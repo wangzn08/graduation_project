@@ -1,117 +1,247 @@
 // -----------------------------------------------------------------------------
-// reed_muller_decode : duplicated RM(1,7) decoder via Fast Hadamard Transform.
-// Per block (one RS symbol): expand_and_sum the MULT copies -> 128 small ints;
-// 7-pass FHT butterfly; transform[0] -= 64*MULT; argmax|.| (find_peaks) ->
-// message byte = peak_pos | (peak_val>0 ? 128 : 0). Bit-exact vs C.
-// Defaults hqc-1: N1=46, N2=384, MULT=3.
+// reed_muller_decode : area-first RM(1,7) decoder.
+//
+// The FHT and argmax are intentionally time-multiplexed. Two 128x16 true-dual-
+// port memories ping-pong FHT passes: a source pass performs two synchronous
+// reads, then the following cycle writes its sum/difference to the other bank.
+// This replaces the 128-way butterfly network and 255-node argmax tree while
+// preserving the exact transform, tie rule (lowest index), and output format.
 // -----------------------------------------------------------------------------
 module reed_muller_decode #(
     parameter int N1     = 46,
     parameter int N2     = 384,
     parameter int MULT   = 3,
-    parameter int STREAM = 0            // 0: flat cdw_flat ; 1: block-serial bank read
+    parameter int STREAM = 0
 ) (
     input  logic              clk,
     input  logic              rst_n,
     input  logic              start,
-    input  logic [N1*N2-1:0]  cdw_flat,   // used when STREAM==0
-    // block-serial codeword read (STREAM==1): drive cdw_addr, the addressed 64-bit
-    // word returns on cdw_word ONE cycle later (registered/BRAM-style read). Left
-    // unconnected (and unused) when STREAM==0.
+    input  logic [N1*N2-1:0]  cdw_flat,
     output logic [9:0]        cdw_addr,
     input  logic [63:0]       cdw_word,
     output logic [N1*8-1:0]   msg_flat,
     output logic              busy,
     output logic              done
 );
-    localparam int NBW = N2/64;         // 64-bit words per block (384/64 = 6)
-    logic signed [15:0] had [0:127];
-    logic [$clog2(N1+1)-1:0] bi;        // block index
-    logic [2:0]  pass;                  // FHT pass 0..6
-    logic [3:0]  wl;                    // STREAM: word-load counter (0..NBW)
-    logic [N2-1:0] blk;                 // STREAM: the currently loaded block
+    localparam int NBW = N2 / 64;
+
+    logic [$clog2(N1+1)-1:0] bi;
+    logic [3:0] wl;
+    logic [N2-1:0] blk;
     logic [N1*8-1:0] msg_r;
     assign msg_flat = msg_r;
 
-    // block source: loaded block reg (STREAM) or a slice of the flat codeword.
     wire [N2-1:0] blk_src = (STREAM != 0) ? blk : cdw_flat[bi*N2 +: N2];
-    // STREAM: address the bank word bi*NBW + wl (issue pointer)
     assign cdw_addr = 10'(bi) * NBW + 10'(wl);
 
-    typedef enum logic [2:0] {R_IDLE, R_LOAD, R_INIT, R_HAD, R_PEAK, R_DONE} st_t;
+    // Each memory has two independent ports. It is read only while selected as
+    // a source, and written only while selected as a destination.
+    logic signed [15:0] h0_r0, h0_r1, h1_r0, h1_r1;
+    logic [6:0] rd_addr0, rd_addr1;
+    logic [6:0] wr_addr0, wr_addr1;
+    logic signed [15:0] wr_data0, wr_data1;
+    logic wr_h0, wr_h1;
+
+    typedef enum logic [3:0] {
+        R_IDLE, R_LOAD, R_INIT, R_FHT_READ, R_FHT_WRITE,
+        R_PEAK_READ, R_PEAK_EVAL, R_DONE
+    } st_t;
     st_t st;
 
-    // expand_and_sum for the current block: exp[p] = sum_c block[c*128+p]
-    function automatic logic signed [15:0] expsum(input int p);
-        logic [15:0] s; s = '0;
-        for (int c = 0; c < MULT; c++) s += blk_src[c*128 + p] ? 16'd1 : 16'd0;
-        return $signed(s);
+    logic [5:0] init_i, butterfly_i;
+    logic [2:0] pass;
+    logic       src_h1;
+    logic [6:0] peak_i, best_pos;
+    logic [15:0] best_abs;
+    logic        best_sgn;
+
+    function automatic logic signed [15:0] expsum(input logic [6:0] p);
+        logic [15:0] s;
+        begin
+            s = '0;
+            for (int c = 0; c < MULT; c++)
+                s += blk_src[c*128 + p] ? 16'd1 : 16'd0;
+            expsum = $signed(s);
+        end
     endfunction
 
-    // one FHT pass (combinational next-state)
-    logic signed [15:0] nhad [0:127];
+    logic signed [15:0] fht_a, fht_b, fht_sum, fht_diff;
+    logic signed [15:0] peak_val;
+    logic [15:0] peak_abs;
+    logic peak_sgn;
     always_comb begin
-        for (int j = 0; j < 64; j++) begin
-            nhad[j]      = had[2*j] + had[2*j+1];
-            nhad[j+64]   = had[2*j] - had[2*j+1];
+        rd_addr0 = (st == R_PEAK_READ) ? peak_i : {butterfly_i, 1'b0};
+        rd_addr1 = {butterfly_i, 1'b1};
+        fht_a = src_h1 ? h1_r0 : h0_r0;
+        fht_b = src_h1 ? h1_r1 : h0_r1;
+        fht_sum = fht_a + fht_b;
+        fht_diff = fht_a - fht_b;
+        peak_val = src_h1 ? h1_r0 : h0_r0;
+        if (peak_i == 0) peak_val = peak_val - 16'(64*MULT);
+        peak_sgn = (peak_val > 0);
+        peak_abs = peak_val[15] ? -peak_val : peak_val;
+
+        wr_addr0 = '0;
+        wr_addr1 = '0;
+        wr_data0 = '0;
+        wr_data1 = '0;
+        wr_h0 = 1'b0;
+        wr_h1 = 1'b0;
+        if (st == R_INIT) begin
+            wr_addr0 = {1'b0, init_i};
+            wr_addr1 = {1'b1, init_i};
+            wr_data0 = expsum({1'b0, init_i});
+            wr_data1 = expsum({1'b1, init_i});
+            wr_h0 = 1'b1;
+        end else if (st == R_FHT_WRITE) begin
+            wr_addr0 = {1'b0, butterfly_i};
+            wr_addr1 = {1'b1, butterfly_i};
+            wr_data0 = fht_sum;
+            wr_data1 = fht_diff;
+            wr_h0 = src_h1;
+            wr_h1 = !src_h1;
         end
     end
 
-    // find_peaks: BALANCED-TREE first-argmax of |had[q]| over q=0..127 (lowest q
-    // wins ties). 7-level structural tree — a sequential scan instead ripples into
-    // a 128-deep comparator chain (~110 ns crit path under DC; see README §4).
-    // Key = {|val|, ~q}: one max() picks max-abs, then (via ~q) min index. Keys are
-    // unique (the ~q field), so `>=` is exact. Carry the sign bit (val>0) for the
-    // message byte. Bit-exact with the original scan.  Node i: kids 2i, 2i+1; root=1.
-    logic [23:0] tkey [1:255];
-    logic        tsgn [1:255];
-    genvar gi;
-    generate
-        for (gi = 0; gi < 128; gi++) begin : g_leaf
-            wire signed [15:0] lv = (gi==0) ? (had[0] - 16'(64*MULT)) : had[gi];
-            wire [15:0]        la = lv[15] ? (-lv) : lv;
-            assign tkey[128+gi] = {la, ~gi[7:0]};      // higher key: bigger |val|, then lower q
-            assign tsgn[128+gi] = (lv > 0);
-        end
-        for (gi = 1; gi < 128; gi++) begin : g_node
-            wire sel = (tkey[2*gi] >= tkey[2*gi+1]);
-            assign tkey[gi] = sel ? tkey[2*gi] : tkey[2*gi+1];
-            assign tsgn[gi] = sel ? tsgn[2*gi] : tsgn[2*gi+1];
-        end
-    endgenerate
-    logic       best_sgn;
-    logic [7:0] best_pos;
-    assign best_sgn = tsgn[1];
-    assign best_pos = ~tkey[1][7:0];                   // recover q from the ~q field
+`ifdef HQC_VIVADO
+    // XPM is required here because each selected destination needs two writes
+    // per clock, while the other bank uses both ports as synchronous readers.
+    xpm_memory_tdpram #(
+        .ADDR_WIDTH_A(7), .ADDR_WIDTH_B(7), .AUTO_SLEEP_TIME(0),
+        .BYTE_WRITE_WIDTH_A(16), .BYTE_WRITE_WIDTH_B(16),
+        .CLOCKING_MODE("common_clock"), .ECC_MODE("no_ecc"),
+        .MEMORY_INIT_FILE("none"), .MEMORY_INIT_PARAM("0"),
+        .MEMORY_OPTIMIZATION("true"), .MEMORY_PRIMITIVE("block"),
+        .MEMORY_SIZE(2048), .READ_DATA_WIDTH_A(16), .READ_DATA_WIDTH_B(16),
+        .READ_LATENCY_A(1), .READ_LATENCY_B(1), .READ_RESET_VALUE_A("0"),
+        .READ_RESET_VALUE_B("0"), .USE_EMBEDDED_CONSTRAINT(0),
+        .USE_MEM_INIT(0), .WAKEUP_TIME("disable_sleep"),
+        .WRITE_DATA_WIDTH_A(16), .WRITE_DATA_WIDTH_B(16),
+        .WRITE_MODE_A("read_first"), .WRITE_MODE_B("read_first")
+    ) u_h0 (
+        .clka(clk), .ena(1'b1), .wea(wr_h0),
+        .addra(wr_h0 ? wr_addr0 : rd_addr0), .dina(wr_data0),
+        .injectsbiterra(1'b0), .injectdbiterra(1'b0), .regcea(1'b1),
+        .rsta(1'b0), .douta(h0_r0), .sbiterra(), .dbiterra(),
+        .clkb(clk), .enb(1'b1), .web(wr_h0),
+        .addrb(wr_h0 ? wr_addr1 : rd_addr1), .dinb(wr_data1),
+        .injectsbiterrb(1'b0), .injectdbiterrb(1'b0), .regceb(1'b1),
+        .rstb(1'b0), .doutb(h0_r1), .sbiterrb(), .dbiterrb(), .sleep(1'b0)
+    );
+    xpm_memory_tdpram #(
+        .ADDR_WIDTH_A(7), .ADDR_WIDTH_B(7), .AUTO_SLEEP_TIME(0),
+        .BYTE_WRITE_WIDTH_A(16), .BYTE_WRITE_WIDTH_B(16),
+        .CLOCKING_MODE("common_clock"), .ECC_MODE("no_ecc"),
+        .MEMORY_INIT_FILE("none"), .MEMORY_INIT_PARAM("0"),
+        .MEMORY_OPTIMIZATION("true"), .MEMORY_PRIMITIVE("block"),
+        .MEMORY_SIZE(2048), .READ_DATA_WIDTH_A(16), .READ_DATA_WIDTH_B(16),
+        .READ_LATENCY_A(1), .READ_LATENCY_B(1), .READ_RESET_VALUE_A("0"),
+        .READ_RESET_VALUE_B("0"), .USE_EMBEDDED_CONSTRAINT(0),
+        .USE_MEM_INIT(0), .WAKEUP_TIME("disable_sleep"),
+        .WRITE_DATA_WIDTH_A(16), .WRITE_DATA_WIDTH_B(16),
+        .WRITE_MODE_A("read_first"), .WRITE_MODE_B("read_first")
+    ) u_h1 (
+        .clka(clk), .ena(1'b1), .wea(wr_h1),
+        .addra(wr_h1 ? wr_addr0 : rd_addr0), .dina(wr_data0),
+        .injectsbiterra(1'b0), .injectdbiterra(1'b0), .regcea(1'b1),
+        .rsta(1'b0), .douta(h1_r0), .sbiterra(), .dbiterra(),
+        .clkb(clk), .enb(1'b1), .web(wr_h1),
+        .addrb(wr_h1 ? wr_addr1 : rd_addr1), .dinb(wr_data1),
+        .injectsbiterrb(1'b0), .injectdbiterrb(1'b0), .regceb(1'b1),
+        .rstb(1'b0), .doutb(h1_r1), .sbiterrb(), .dbiterrb(), .sleep(1'b0)
+    );
+`else
+    (* ram_style = "block" *) logic signed [15:0] h0 [0:127];
+    (* ram_style = "block" *) logic signed [15:0] h1 [0:127];
+    // Behavioral ModelSim model with the same common-clock read-first timing.
+    always_ff @(posedge clk) begin
+        if (wr_h0) h0[wr_addr0] <= wr_data0;
+        h0_r0 <= h0[rd_addr0];
+    end
+    always_ff @(posedge clk) begin
+        if (wr_h0) h0[wr_addr1] <= wr_data1;
+        h0_r1 <= h0[rd_addr1];
+    end
+    always_ff @(posedge clk) begin
+        if (wr_h1) h1[wr_addr0] <= wr_data0;
+        h1_r0 <= h1[rd_addr0];
+    end
+    always_ff @(posedge clk) begin
+        if (wr_h1) h1[wr_addr1] <= wr_data1;
+        h1_r1 <= h1[rd_addr1];
+    end
+`endif
 
     assign busy = (st != R_IDLE) && (st != R_DONE);
     assign done = (st == R_DONE);
 
-    integer p;
     always_ff @(posedge clk or negedge rst_n) begin
-        if (!rst_n) st <= R_IDLE;
-        else unique case (st)
-            R_IDLE: if (start) begin bi <= '0; wl <= '0; st <= (STREAM != 0) ? R_LOAD : R_INIT; end
-            // STREAM: pipelined block load. cdw_addr = bi*NBW+wl (issue pointer);
-            // the word returns 1 cycle later, so capture blk[wl-1] while issuing wl.
+        if (!rst_n) begin
+            st <= R_IDLE;
+        end else unique case (st)
+            R_IDLE: if (start) begin
+                bi <= '0;
+                wl <= '0;
+                init_i <= '0;
+                st <= (STREAM != 0) ? R_LOAD : R_INIT;
+            end
             R_LOAD: begin
                 if (wl != 0) blk[(wl-1)*64 +: 64] <= cdw_word;
                 if (wl == NBW[3:0]) st <= R_INIT;
-                else wl <= wl + 4'd1;
+                else wl <= wl + 1'b1;
             end
             R_INIT: begin
-                for (p = 0; p < 128; p++) had[p] <= expsum(p);
-                pass <= '0; st <= R_HAD;
+                if (init_i == 6'd63) begin
+                    init_i <= '0;
+                    butterfly_i <= '0;
+                    pass <= '0;
+                    src_h1 <= 1'b0;
+                    st <= R_FHT_READ;
+                end else init_i <= init_i + 1'b1;
             end
-            R_HAD: begin
-                for (p = 0; p < 128; p++) had[p] <= nhad[p];
-                if (pass == 3'd6) st <= R_PEAK; else pass <= pass + 1'b1;
+            R_FHT_READ: st <= R_FHT_WRITE;
+            R_FHT_WRITE: begin
+                if (butterfly_i == 6'd63) begin
+                    butterfly_i <= '0;
+                    src_h1 <= !src_h1;
+                    if (pass == 3'd6) begin
+                        peak_i <= '0;
+                        best_abs <= '0;
+                        best_pos <= '0;
+                        best_sgn <= 1'b0;
+                        st <= R_PEAK_READ;
+                    end else begin
+                        pass <= pass + 1'b1;
+                        st <= R_FHT_READ;
+                    end
+                end else begin
+                    butterfly_i <= butterfly_i + 1'b1;
+                    st <= R_FHT_READ;
+                end
             end
-            R_PEAK: begin
-                // 1-cycle balanced-tree argmax (was a 128-cycle serial scan)
-                msg_r[8*bi +: 8] <= {best_sgn, best_pos[6:0]};
-                if (bi == N1-1) st <= R_DONE;
-                else begin bi <= bi + 1'b1; wl <= '0; st <= (STREAM != 0) ? R_LOAD : R_INIT; end
+            R_PEAK_READ: st <= R_PEAK_EVAL;
+            R_PEAK_EVAL: begin
+                if (peak_abs > best_abs) begin
+                    best_abs <= peak_abs;
+                    best_pos <= peak_i;
+                    best_sgn <= peak_sgn;
+                end
+                if (peak_i == 7'd127) begin
+                    if (peak_abs > best_abs)
+                        msg_r[8*bi +: 8] <= {peak_sgn, peak_i[6:0]};
+                    else
+                        msg_r[8*bi +: 8] <= {best_sgn, best_pos[6:0]};
+                    if (bi == N1-1) st <= R_DONE;
+                    else begin
+                        bi <= bi + 1'b1;
+                        wl <= '0;
+                        init_i <= '0;
+                        st <= (STREAM != 0) ? R_LOAD : R_INIT;
+                    end
+                end else begin
+                    peak_i <= peak_i + 1'b1;
+                    st <= R_PEAK_READ;
+                end
             end
             R_DONE: st <= R_IDLE;
             default: st <= R_IDLE;

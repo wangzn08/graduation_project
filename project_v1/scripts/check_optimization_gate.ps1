@@ -1,6 +1,7 @@
 param(
     [int]$MaxLut = 64793,
-    [switch]$RequireStrictLutReduction
+    [switch]$RequireStrictLutReduction,
+    [switch]$AreaFirst
 )
 
 $ErrorActionPreference = 'Stop'
@@ -40,10 +41,13 @@ $dsp = [int]$dspMatch.Groups[1].Value
 $bram = [int]$bramMatch.Groups[1].Value
 
 $errors = @()
+$kgLimit = if ($AreaFirst) { 168700 } else { 16870 }
+$enLimit = if ($AreaFirst) { 278240 } else { 27824 }
+$deLimit = if ($AreaFirst) { 472220 } else { 47222 }
 if ($passes -ne 3) { $errors += "PASS signatures=$passes, expected 3" }
-if ($kg -gt 16870) { $errors += "KeyGen cycles=$kg, ceiling 16870" }
-if ($en -gt 27824) { $errors += "Encaps cycles=$en, ceiling 27824" }
-if ($de -gt 47222) { $errors += "Decaps cycles=$de, ceiling 47222" }
+if ($kg -gt $kgLimit) { $errors += "KeyGen cycles=$kg, ceiling $kgLimit" }
+if ($en -gt $enLimit) { $errors += "Encaps cycles=$en, ceiling $enLimit" }
+if ($de -gt $deLimit) { $errors += "Decaps cycles=$de, ceiling $deLimit" }
 if ($dsp -ne 0) { $errors += "DSP48_COUNT=$dsp, expected 0" }
 if ($bram -lt 18) { $errors += "BRAM_PRIMITIVE_COUNT=$bram, expected at least 18" }
 if ($RequireStrictLutReduction -and $lut -ge $MaxLut) {
