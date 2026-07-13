@@ -57,7 +57,7 @@
 - Consumes: `reports/modelsim/simulation.log`, `reports/post_synth_utilization.rpt`, `reports/post_synth_hierarchy.rpt`, and `reports/resource_gate.txt`.
 - Produces: process exit code 0 only when functional, cycle, LUT, DSP, and BRAM gates all pass; writes `reports/optimization_gate.txt`.
 
-- [ ] **Step 1: Preserve the current reports as immutable comparison evidence**
+- [x] **Step 1: Preserve the current reports as immutable comparison evidence**
 
 Run from `E:/code/hqc_vivado/project_v1`:
 
@@ -73,7 +73,7 @@ Copy-Item reports/modelsim/simulation.log reports/baseline/
 
 Expected: six files exist under `reports/baseline/` and still show 64,793 post-synthesis LUT, 20 BRAM primitives, zero DSP, and the three baseline cycle counts.
 
-- [ ] **Step 2: Add a synthesis-only mode to the Vivado flow**
+- [x] **Step 2: Add a synthesis-only mode to the Vivado flow**
 
 At the beginning of `scripts/run_vivado.tcl`, add:
 
@@ -94,7 +94,7 @@ if {$synth_only} {
 }
 ```
 
-- [ ] **Step 3: Create the optimization gate script**
+- [x] **Step 3: Create the optimization gate script**
 
 Create `scripts/check_optimization_gate.ps1` with these fixed limits and parsing rules:
 
@@ -149,7 +149,7 @@ if ($errors.Count) { throw ($errors -join '; ') }
 $summary
 ```
 
-- [ ] **Step 4: Verify the gate against the unchanged baseline**
+- [x] **Step 4: Verify the gate against the unchanged baseline**
 
 Run:
 
@@ -161,7 +161,7 @@ $env:HQC_SYNTH_ONLY='1'; .\scripts\run_vivado.ps1
 
 Expected: `STATUS=PASS`, cycles exactly 16,870 / 27,824 / 47,222, LUT 64,793 or the currently reproduced equivalent, DSP 0, BRAM count at least 20.
 
-- [ ] **Step 5: Record the baseline commit/checkpoint**
+- [x] **Step 5: Record the baseline commit/checkpoint**
 
 If the workspace is a Git repository:
 
@@ -183,7 +183,7 @@ If it is not a Git repository, preserve the baseline directory and record file h
 - Consumes: opened post-synthesis design and current RTL hierarchy.
 - Produces: ranked LUT cells by reference type and hierarchy, plus an explicit list of arrays that cannot infer BRAM due to access semantics.
 
-- [ ] **Step 1: Add cell-level LUT reporting**
+- [x] **Step 1: Add cell-level LUT reporting**
 
 Create `scripts/report_lut_hotspots.tcl`:
 
@@ -199,7 +199,7 @@ close $out
 close_project
 ```
 
-- [ ] **Step 2: Run the hotspot report**
+- [x] **Step 2: Run the hotspot report**
 
 Run:
 
@@ -210,7 +210,7 @@ New-Item -ItemType Directory -Force reports/optimization | Out-Null
 
 Expected: the report ranks the same major blocks seen in `post_synth_hierarchy.rpt` and exposes whether LUTs sit in muxes, arithmetic, or replicated control.
 
-- [ ] **Step 3: Classify every RTL array**
+- [x] **Step 3: Classify every RTL array**
 
 Document these current classes in `rtl-memory-audit.md`:
 
