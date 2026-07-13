@@ -52,81 +52,25 @@ module reed_solomon_decode #(
         minw = (x < DELTA) ? x[7:0] : DELTA[7:0];
     endfunction
 
-    // ---- parallel syndrome evaluation (replaces the serial single-mul Horner) ----
-    // points[i] = alpha^(i+1) (alpha=2): a constant by-2 chain that folds at synth.
-    logic [7:0] points [0:TD-1];
-    assign points[0] = 8'd2;
-    genvar gpp;
-    generate for (gpp = 1; gpp < TD; gpp++)
-        gf256_mul u_pgen (.a(points[gpp-1]), .b(8'd2), .p(points[gpp]));
-    endgenerate
-    // sg[i] = synd[i] * points[i] : TD parallel field mults => one Horner step/cycle.
-    logic [7:0] sg [0:TD-1];
-    genvar gss;
-    generate for (gss = 0; gss < TD; gss++)
-        gf256_mul u_synmul (.a(synd[gss]), .b(points[gss]), .p(sg[gss]));
-    endgenerate
-
-    // ---- Chien sigma(xneg): TWO pipelined half-Horners (~7-8 gf_mul deep each) ----
-    // The full 15-deep combinational Horner synthesized to a ~17 ns critical path;
-    // splitting it at chev[HSPLIT] with a midpoint register keeps each per-cycle GF
-    // chain shallow (2 cycles/position). Bit-exact: same Horner, registered midway.
-    localparam int HSPLIT = 8;
-    genvar gch;
-    // hi: chev[DELTA..HSPLIT] = Horner over sigma[DELTA..HSPLIT]
-    logic [7:0] chev_hi [HSPLIT:DELTA];
-    assign chev_hi[DELTA] = sigma[DELTA];
-    generate for (gch = DELTA-1; gch >= HSPLIT; gch--) begin : g_chi_hi
-        logic [7:0] cm;
-        gf256_mul u_chh (.a(chev_hi[gch+1]), .b(xneg), .p(cm));
-        assign chev_hi[gch] = cm ^ sigma[gch];
-    end endgenerate
-    logic [7:0] chmid;                          // = chev[HSPLIT], registered
-    // lo: chev[HSPLIT..0] continuing from chmid over sigma[HSPLIT-1..0]
-    logic [7:0] chev_lo [0:HSPLIT];
-    assign chev_lo[HSPLIT] = chmid;
-    generate for (gch = HSPLIT-1; gch >= 0; gch--) begin : g_chi_lo
-        logic [7:0] cm;
-        gf256_mul u_chl (.a(chev_lo[gch+1]), .b(xneg), .p(cm));
-        assign chev_lo[gch] = cm ^ sigma[gch];
-    end endgenerate
-    logic [7:0] sigma_at_xneg;
-    assign sigma_at_xneg = chev_lo[0];
-
-    // ---- parallel Berlekamp-Massey datapaths (replace the two serial inner loops) ----
-    // UP: sigma[k] ^= dd*xsp[k]  (k=1..DELTA, masked by minw(mu+1))
-    logic [7:0] bmup [1:DELTA];
-    genvar gup;
-    generate for (gup = 1; gup <= DELTA; gup++)
-        gf256_mul u_bmup (.a(dd), .b(xsp[gup]), .p(bmup[gup]));
-    endgenerate
-    // DL: discrepancy d = synd[mu+1] ^ XOR_{i<=minw} sigma[i]*synd[mu+1-i]
-    logic [7:0] dlb [1:DELTA];
-    always_comb begin
-        for (int i = 1; i <= DELTA; i++) begin
-            logic [7:0] ix;
-            ix     = ((mu + 16'd1) >= i) ? (mu[7:0] + 8'd1 - i[7:0]) : 8'd0;
-            dlb[i] = ((mu + 16'd1) >= i) ? synd[ix] : 8'd0;
+    // Area-first mode: all syndrome, Berlekamp, and Chien products share u_g.
+    // `alpha_pow` is a small constant-field network, not a GF multiplier array.
+    function automatic logic [7:0] alpha_pow(input logic [5:0] n);
+        logic [7:0] v;
+        begin
+            v = 8'd1;
+            for (int q = 0; q < TD; q++)
+                if (q <= n) v = {v[6:0],1'b0} ^ (v[7] ? 8'h1D : 8'h00);
+            alpha_pow = v;
         end
-    end
-    logic [7:0] dlp [1:DELTA];
-    genvar gdl;
-    generate for (gdl = 1; gdl <= DELTA; gdl++)
-        gf256_mul u_bmdl (.a(sigma[gdl]), .b(dlb[gdl]), .p(dlp[gdl]));
-    endgenerate
-    logic [7:0] bmd;
-    always_comb begin
-        logic [5:0] mp1;
-        mp1 = (mu < TD-1) ? (mu[5:0] + 6'd1) : 6'd0;   // synd[mu+1]; valid only when DL runs
-        bmd = synd[mp1];
-        for (int i = 1; i <= DELTA; i++)
-            if (i <= minw(mu + 16'd1)) bmd = bmd ^ dlp[i];
-    end
+    endfunction
+    logic [5:0] gf_i;
+    logic [7:0] gf_acc, chien_acc;
 
     typedef enum logic [5:0] {
-        T_IDLE, T_SY_INIT, T_SY_H,
-        T_BM_INIT, T_BM_CP, T_BM_DD, T_BM_UP, T_BM_MK, T_BM_XS, T_BM_DL,
-        T_CH_INIT, T_CH_HI, T_CH_LO, T_CH_NX,
+        T_IDLE, T_SY_INIT, T_SY_MUL, T_SY_STORE,
+        T_BM_INIT, T_BM_CP, T_BM_DD, T_BM_UP_MUL, T_BM_UP_STORE, T_BM_MK, T_BM_XS,
+        T_BM_DL_INIT, T_BM_DL_MUL, T_BM_DL_STORE,
+        T_CH_INIT, T_CH_MUL, T_CH_STORE, T_CH_NX,
         T_Z_INIT, T_Z1, T_ZI, T_ZJ,
         T_F_INIT, T_F_I, T_FJ, T_FJ2, T_FK, T_FK2, T_FE,
         T_FP_INIT, T_FP, T_CORR, T_DONE
@@ -145,9 +89,13 @@ module reed_solomon_decode #(
     always_comb begin
         ga = 8'd0; gb = 8'd0; va = 8'd0;
         unique case (st)
+            T_SY_MUL : begin ga = synd[gf_i]; gb = alpha_pow(gf_i);           end
             T_BM_DD : begin va = dp; ga = d;   gb = vp;                       end
+            T_BM_UP_MUL: begin ga = dd; gb = xsp[gf_i];                       end
+            T_BM_DL_MUL: begin ga = sigma[gf_i]; gb = synd[mu + 16'd1 - gf_i];end
             T_CH_INIT:begin va = 8'd2;                                        end
-            T_CH_LO : begin va = xneg;                                        end
+            T_CH_MUL : begin ga = chien_acc; gb = xneg;                       end
+            T_CH_STORE:begin va = xneg;                                       end
             T_CH_NX : begin ga = xneg;         gb = ainv;                     end
             T_ZJ    : begin ga = sigma[cj];    gb = synd[ci - cj - 8'd1];     end
             T_F_I   : begin va = beta[ci];                                    end
@@ -168,15 +116,19 @@ module reed_solomon_decode #(
             for (k=0;k<TD;k++) synd[k] <= 8'd0;
             st <= T_SY_INIT;
         end
-        // ---------- syndromes (parallel: TD accumulators, 1 Horner step/cycle) ----------
+        // ---------- syndromes: one Horner product per cycle pair ----------
         T_SY_INIT: begin
             for (k=0;k<TD;k++) synd[k] <= 8'd0;
-            cj <= N1-1; st <= T_SY_H;
+            cj <= N1-1; gf_i <= '0; st <= T_SY_MUL;
         end
-        T_SY_H: begin
-            for (k=0;k<TD;k++) synd[k] <= sg[k] ^ cdw[cj];   // synd[k] = synd[k]*pt[k] ^ cdw[cj]
-            if (cj == 0) st <= T_BM_INIT;
-            else cj <= cj - 8'd1;
+        T_SY_MUL: st <= T_SY_STORE;
+        T_SY_STORE: begin
+            synd[gf_i] <= gp ^ cdw[cj];
+            if (gf_i == TD-1) begin
+                gf_i <= '0;
+                if (cj == 0) st <= T_BM_INIT;
+                else begin cj <= cj - 8'd1; st <= T_SY_MUL; end
+            end else begin gf_i <= gf_i + 1'b1; st <= T_SY_MUL; end
         end
         // ---------- Berlekamp ELP ----------
         T_BM_INIT: begin
@@ -186,10 +138,12 @@ module reed_solomon_decode #(
             degs <= 16'd0; degsp <= 16'd0; mu <= 16'd0; st <= T_BM_CP;
         end
         T_BM_CP: begin for (k=0;k<=DELTA;k++) scopy[k] <= sigma[k]; degsc <= degs; st <= T_BM_DD; end
-        T_BM_DD: begin dd <= gp; st <= T_BM_UP; end                  // dd = d * inv(dp)
-        T_BM_UP: begin                                              // sigma[k] ^= dd*xsp[k] (parallel)
-            for (k=1;k<=DELTA;k++) if (k <= minw(mu+1)) sigma[k] <= sigma[k] ^ bmup[k];
-            st <= T_BM_MK;
+        T_BM_DD: begin dd <= gp; gf_i <= 6'd1; st <= T_BM_UP_MUL; end // dd = d * inv(dp)
+        T_BM_UP_MUL: st <= T_BM_UP_STORE;
+        T_BM_UP_STORE: begin
+            sigma[gf_i] <= sigma[gf_i] ^ gp;
+            if (gf_i == minw(mu + 16'd1)) st <= T_BM_MK;
+            else begin gf_i <= gf_i + 1'b1; st <= T_BM_UP_MUL; end
         end
         T_BM_MK: begin
             degX   = mu - pp;
@@ -201,24 +155,39 @@ module reed_solomon_decode #(
         T_BM_XS: begin
             if (mask12) begin pp <= mu; dp <= d; degsp <= degsc; end
             for (k=DELTA;k>=1;k--) xsp[k] <= mask12 ? scopy[k-1] : xsp[k-1];
-            st <= T_BM_DL;
+            st <= T_BM_DL_INIT;
         end
-        T_BM_DL: begin d <= bmd; mu <= mu + 16'd1; st <= T_BM_CP; end // discrepancy (parallel dot-product)
-        // ---------- Chien search (2-stage pipelined Horner: shallow GF chain) ----------
-        T_CH_INIT: begin ainv <= vp; xneg <= 8'd1; cp <= 8'd0; ctr <= 8'd0; st <= T_CH_HI; end
-        T_CH_HI:   begin chmid <= chev_hi[HSPLIT]; st <= T_CH_LO; end        // register midpoint
-        T_CH_LO:   begin                                                    // sigma_at_xneg now valid
-            if (sigma_at_xneg == 8'd0) begin
+        T_BM_DL_INIT: begin gf_acc <= synd[mu + 16'd1]; gf_i <= 6'd1; st <= T_BM_DL_MUL; end
+        T_BM_DL_MUL: st <= T_BM_DL_STORE;
+        T_BM_DL_STORE: begin
+            gf_acc <= gf_acc ^ gp;
+            if (gf_i == minw(mu + 16'd1)) begin d <= gf_acc ^ gp; mu <= mu + 16'd1; st <= T_BM_CP; end
+            else begin gf_i <= gf_i + 1'b1; st <= T_BM_DL_MUL; end
+        end
+        // ---------- Chien search: one Horner multiply per coefficient ----------
+        T_CH_INIT: begin ainv <= vp; xneg <= 8'd1; cp <= 8'd0; ctr <= 8'd0; chien_acc <= sigma[DELTA]; gf_i <= DELTA-1; st <= T_CH_MUL; end
+        T_CH_MUL: st <= T_CH_STORE;
+        T_CH_STORE: begin
+            chien_acc <= gp ^ sigma[gf_i];
+            if (gf_i == 0) begin
+                if ((gp ^ sigma[0]) == 8'd0) begin
                 errf[cp] <= 1'b1; beta[ctr] <= vp; ctr <= ctr + 8'd1;       // vp = inv(xneg) = alpha^cp
             end else errf[cp] <= 1'b0;
-            st <= T_CH_NX;
+                st <= T_CH_NX;
+            end else begin gf_i <= gf_i - 1'b1; st <= T_CH_MUL; end
         end
         T_CH_NX: begin
             if (cp == N1-1) begin
                 dreal <= ctr;
                 for (k=0;k<DELTA;k++) if (k >= ctr) beta[k] <= 8'd0;
                 st <= T_Z_INIT;
-            end else begin xneg <= gp; cp <= cp + 8'd1; st <= T_CH_HI; end
+            end else begin
+                xneg <= gp;
+                cp <= cp + 8'd1;
+                chien_acc <= sigma[DELTA];
+                gf_i <= DELTA-1;
+                st <= T_CH_MUL;
+            end
         end
         // ---------- z-poly ----------
         T_Z_INIT: begin
