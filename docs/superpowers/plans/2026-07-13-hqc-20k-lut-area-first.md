@@ -27,11 +27,11 @@
 - Consumes the existing flat/streamed 384-bit RM block inputs.
 - Produces unchanged `msg_flat`, `busy`, and `done` behavior, with longer internal latency only.
 
-- [ ] Write the serial FHT test expectation by retaining the complete KEM C-vector regression and recording its current all-pass output.
-- [ ] Replace 128 parallel Hadamard registers and the 255-node peak tree with mirrored BRAM banks, one serial butterfly, and one serial argmax comparator.
-- [ ] Run ModelSim and verify all three vector stages pass.
-- [ ] Run synthesis-only Vivado and require lower `u_rm` LUT utilization, no DSP, and BRAM inference.
-- [ ] Commit the accepted replacement.
+- [x] Write the serial FHT test expectation by retaining the complete KEM C-vector regression and recording its current all-pass output.
+- [x] Replace 128 parallel Hadamard registers and the 255-node peak tree with mirrored BRAM banks, one serial butterfly, and one serial argmax comparator.
+- [x] Run ModelSim and verify all three vector stages pass: `16870 / 27824 / 102744` cycles.
+- [x] Run synthesis-only Vivado and require lower `u_rm` LUT utilization, no DSP, and BRAM inference: `u_rm=545` LUT, two `RAMB18E1`, DSP=0.
+- [x] Commit the accepted replacement: `f5bd60b`.
 
 ### Task 2: Fold Reed-Solomon decode
 
