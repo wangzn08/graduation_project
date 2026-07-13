@@ -26,7 +26,7 @@ $de = [int]$deMatch.Groups[1].Value
 $passes = ([regex]::Matches($sim, 'SIM RESULT: ALL TESTS PASSED')).Count
 
 $utilText = Get-Content $util -Raw
-$lutMatch = [regex]::Match($utilText, '(?m)^\| Slice LUTs\s+\|\s+(\d+)')
+$lutMatch = [regex]::Match($utilText, '(?m)^\| Slice LUTs\*?\s+\|\s+(\d+)')
 if (-not $lutMatch.Success) { throw 'Unable to parse Slice LUTs' }
 $lut = [int]$lutMatch.Groups[1].Value
 
