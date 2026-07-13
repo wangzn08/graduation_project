@@ -108,8 +108,6 @@ module hqc_kem_top import hqc_kem_pkg::*; #(
     // ---- sparse support indices latched from the sampler ---------------------
     // keygen: y/x ; encaps: r2/e/r1.  Declared early: the shared multiplier and
     // the mode-dependent control muxes below reference them.
-    logic [MAX_W*LOGN-1:0] y_idx, x_idx;          // keygen
-    logic [MAX_W*LOGN-1:0] r2_idx, e_idx, r1_idx; // encaps
 
     // ---- per-op latched state (encaps inputs / hash results) -----------------
     mode_e        op_mode;                        // latched `mode` at start
@@ -133,6 +131,7 @@ module hqc_kem_top import hqc_kem_pkg::*; #(
 
     // ---- mode-dependent shared-resource controls -----------------------------
     logic        samp_stype;  logic [255:0] samp_seed;
+    logic [MAX_W*LOGN-1:0] smp_s0, smp_s1, smp_s2;
     logic [MAX_W*LOGN-1:0] mul_idx;  logic [WGW-1:0] mul_weight;
 
     // ENCAPS, or the decaps re-encrypt (reenc) => SUPPORT2 / theta / r2 / OMEGA_R.
@@ -141,7 +140,7 @@ module hqc_kem_top import hqc_kem_pkg::*; #(
     assign samp_stype = samp_r2 ? 1'b1 : 1'b0;
     assign samp_seed  = samp_r2              ? k_theta_reg[511:256] :
                         (op_mode == DECAPS)  ? seed_dk_q            : seed_dk;
-    assign mul_idx    = samp_r2 ? r2_idx : y_idx;
+    assign mul_idx    = smp_s0;
     assign mul_weight = samp_r2 ? OMEGA_R[WGW-1:0] : OMEGA[WGW-1:0];
 
     // =====================================================================
@@ -182,7 +181,6 @@ module hqc_kem_top import hqc_kem_pkg::*; #(
     logic [15:0]           smp_sp_msglen;
     logic [63:0]           smp_sp_msg_lane;
     logic                  smp_sp_sq_next;
-    logic [MAX_W*LOGN-1:0] smp_s0, smp_s1, smp_s2;
 
     hqc_sampler_idx #(.N(N), .MAX_W(MAX_W), .LOGN(LOGN), .OMEGA(OMEGA),
                       .W_R(OMEGA_R), .W_E(OMEGA_E)) u_sampler (
@@ -328,9 +326,9 @@ module hqc_kem_top import hqc_kem_pkg::*; #(
     logic [MAX_W*LOGN-1:0] scat_src;
     always_comb begin
         unique case (state)
-            ES_R1SCAT: scat_src = r1_idx;
-            ES_ESCAT:  scat_src = e_idx;
-            default:   scat_src = x_idx;
+            ES_R1SCAT: scat_src = smp_s2;
+            ES_ESCAT:  scat_src = smp_s1;
+            default:   scat_src = smp_s1;
         endcase
     end
     logic [LOGN-1:0] scat_xi;
@@ -599,8 +597,7 @@ module hqc_kem_top import hqc_kem_pkg::*; #(
             state <= KS_IDLE;
             seq_sp_start <= 1'b0; smp_start <= 1'b0; mul_start <= 1'b0; ce_start <= 1'b0; cd_start <= 1'b0;
             di <= '0; hc <= '0; cc <= '0; ac <= '0; sc <= '0; aph <= '0; lc <= '0;
-            seed_dk <= '0; seed_ek <= '0; y_idx <= '0; x_idx <= '0;
-            r2_idx <= '0; e_idx <= '0; r1_idx <= '0;
+            seed_dk <= '0; seed_ek <= '0;
             seed_ek_q <= '0; hash_ek_q <= '0; m_q <= '0; salt_q <= '0; k_theta_reg <= '0;
             op_mode <= KEYGEN;
             xd_lat <= '0; tmp_lat <= '0;
@@ -663,8 +660,6 @@ module hqc_kem_top import hqc_kem_pkg::*; #(
                     di <= di + 4'd1;
                 end
                 KS_SAMP: if (smp_done && !smp_start) begin
-                    y_idx <= smp_s0;
-                    x_idx <= smp_s1;
                     msg_buf[0] <= seed_ek[63:0];
                     msg_buf[1] <= seed_ek[127:64];
                     msg_buf[2] <= seed_ek[191:128];
@@ -763,9 +758,6 @@ module hqc_kem_top import hqc_kem_pkg::*; #(
                 end
                 // 4. sample3(theta) -> r2,e,r1 ; then kick genh(seed_ek)
                 ES_S3: if (smp_done && !smp_start) begin
-                    r2_idx <= smp_s0;
-                    e_idx  <= smp_s1;
-                    r1_idx <= smp_s2;
                     msg_buf[0] <= seed_ek_q[63:0];
                     msg_buf[1] <= seed_ek_q[127:64];
                     msg_buf[2] <= seed_ek_q[191:128];
@@ -871,7 +863,6 @@ module hqc_kem_top import hqc_kem_pkg::*; #(
                 end
                 // 3. y = support1(seed_dk) ; take s0 (NROUNDS-invariant), ignore s1
                 DS_SAMPY: if (smp_done && !smp_start) begin
-                    y_idx     <= smp_s0;
                     mul_start <= 1'b1;
                     state     <= DS_MUL;
                 end
