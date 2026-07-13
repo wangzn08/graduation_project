@@ -227,6 +227,12 @@ Expected: no large unaccounted array is labeled as an immediate BRAM conversion 
 
 ### Task 3: Reduce sampler area without changing accepted-index timing
 
+**Checkpoint result:** The first accepted candidate registers the packed
+`r2/e/r1` outputs in `hqc_sample3_core.sv` during the existing `S_STORE` state.
+At `P=2`, this reduced post-synthesis LUT from 64,783 to 63,947 while keeping
+KeyGen 16,870, Encaps 27,824, Decaps 47,222, BRAM 20, and DSP 0. Further
+sampler changes remain subject to the same gate.
+
 **Files:**
 - Modify: `project_v1/src/rtl/sampler/hqc_sample2_core.sv`
 - Modify: `project_v1/src/rtl/sampler/hqc_sample3_core.sv`
