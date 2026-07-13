@@ -70,7 +70,12 @@ module hqc_kem_mem #(
 `else
     parameter int P      = 8,
 `endif
-    parameter int NBANK  = 16
+    parameter int NBANK  = 16,
+    // 1: flatten named banks into two mirrored read memories. The copies give
+    // the multiplier and sequencer independent read ports without a wide bank
+    // output mux. Writes are broadcast, so the externally visible storage is
+    // unchanged.
+    parameter bit PACKED_BANKS = 1'b1
 ) (
     input  logic clk, rst_n,
     // ---- multiplier P-ported face (mem is the storage; the multiplier drives addr/we/wdata)
@@ -108,10 +113,10 @@ module hqc_kem_mem #(
     // =========================================================================
     // Word w of bank bk lives at bank_ps[bk][w % P][w / P].
     // per-sub-bank registered read output (bank-select mux is on the OUTPUT side)
+    generate if (!PACKED_BANKS) begin : g_unpacked
     logic [W-1:0] rd_reg [0:NBANK-1][0:P-1];
 
     genvar gb, gp;
-    generate
         for (gb = 0; gb < NBANK; gb++) begin : g_bank
             for (gp = 0; gp < P; gp++) begin : g_sub
                 // Keep each physical RAM in a fixed generate scope. Vivado does
@@ -161,7 +166,6 @@ module hqc_kem_mem #(
                 assign rd_reg[gb][gp] = mem_rdata;
             end
         end
-    endgenerate
 
     // registered output selectors : reproduce the bank/word valid when the read
     // was issued (registered read -> 1-cycle latency, phase-1 identical).
@@ -180,6 +184,58 @@ module hqc_kem_mem #(
             b_rdata_flat[p*W +: W] = rd_reg[b_bank_sel_q][p];
         seq_rdata = rd_reg[seq_bank_q][seq_addr_q % P];
     end
+    end else begin : g_packed
+        localparam int MD  = NBANK * BDEPTH;
+        localparam int MDW = (MD <= 1) ? 1 : $clog2(MD);
+
+        logic [W-1:0] b_rd [0:P-1], seq_rd [0:P-1];
+        logic [MDW-1:0] wr_addr [0:P-1], b_rd_addr [0:P-1], seq_rd_addr [0:P-1];
+        logic [P-1:0] wr_en;
+        logic [W-1:0] wr_data [0:P-1];
+        logic [PW-1:0] seq_lane_q;
+
+        always_comb begin
+            for (int p = 0; p < P; p++) begin
+                // The original schedule gives the multiplier write priority.
+                // A sequencer write targets one physical lane; simultaneous
+                // writes to different lanes remain independent RAM writes.
+                wr_en[p] = o_we[p] || (seq_we && ((seq_addr % P) == p));
+                if (o_we[p]) begin
+                    wr_addr[p] = MDW'(o_bank_sel * BDEPTH +
+                                      o_addr_flat[p*AWB +: AWB] / P);
+                    wr_data[p] = o_wdata_flat[p*W +: W];
+                end else begin
+                    wr_addr[p] = MDW'(seq_bank * BDEPTH + seq_addr / P);
+                    wr_data[p] = seq_wdata;
+                end
+                b_rd_addr[p] = MDW'(b_bank_sel * BDEPTH +
+                                    b_addr_flat[p*AWB +: AWB] / P);
+                seq_rd_addr[p] = MDW'(seq_bank * BDEPTH + seq_addr / P);
+            end
+        end
+
+        genvar pp;
+        for (pp = 0; pp < P; pp++) begin : g_packed_lane
+            (* ram_style = "block" *) logic [W-1:0] b_mem [0:MD-1];
+            (* ram_style = "block" *) logic [W-1:0] seq_mem [0:MD-1];
+            always_ff @(posedge clk) begin
+                if (wr_en[pp]) begin
+                    b_mem[wr_addr[pp]]   <= wr_data[pp];
+                    seq_mem[wr_addr[pp]] <= wr_data[pp];
+                end
+                b_rd[pp]   <= b_mem[b_rd_addr[pp]];
+                seq_rd[pp] <= seq_mem[seq_rd_addr[pp]];
+            end
+        end
+
+        always_ff @(posedge clk) seq_lane_q <= PW'(seq_addr % P);
+        always_comb begin
+            for (int p = 0; p < P; p++)
+                b_rdata_flat[p*W +: W] = b_rd[p];
+            seq_rdata = seq_rd[seq_lane_q];
+        end
+    end
+    endgenerate
 
     // =========================================================================
     //  (b) ACCUMULATOR : P sub-banks + P x P crossbar (coarse offset rotates)

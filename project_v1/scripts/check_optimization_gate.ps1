@@ -45,7 +45,7 @@ if ($kg -gt 16870) { $errors += "KeyGen cycles=$kg, ceiling 16870" }
 if ($en -gt 27824) { $errors += "Encaps cycles=$en, ceiling 27824" }
 if ($de -gt 47222) { $errors += "Decaps cycles=$de, ceiling 47222" }
 if ($dsp -ne 0) { $errors += "DSP48_COUNT=$dsp, expected 0" }
-if ($bram -lt 20) { $errors += "BRAM_PRIMITIVE_COUNT=$bram, expected at least 20" }
+if ($bram -lt 18) { $errors += "BRAM_PRIMITIVE_COUNT=$bram, expected at least 18" }
 if ($RequireStrictLutReduction -and $lut -ge $MaxLut) {
     $errors += "Slice LUTs=$lut, must be below $MaxLut"
 }

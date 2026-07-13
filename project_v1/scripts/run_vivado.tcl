@@ -36,8 +36,10 @@ foreach cell $bram_cells {
 }
 close $fp
 if {[llength $dsp_cells] != 0} { error "DSP48 primitives found after synthesis" }
-if {[llength $bram_cells] < 20} {
-    error "Expected at least 20 BRAM primitives for P=2 shared banks, found [llength $bram_cells]"
+if {[llength $bram_cells] < 18} {
+    # Packed mirrored banks use sixteen RAMB36E1s and the accumulator uses two.
+    # A lower count would indicate that a required shared vector store was lost.
+    error "Expected at least 18 BRAM primitives for P=2 shared banks, found [llength $bram_cells]"
 }
 
 if {$synth_only} {
