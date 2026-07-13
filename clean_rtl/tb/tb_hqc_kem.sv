@@ -1,0 +1,154 @@
+`timescale 1ns/1ps
+// -----------------------------------------------------------------------------
+// tb_hqc_kem : bit-exactness for the unified hqc_kem_top. Runs two sequential
+// sub-tests on the SAME shared engine:
+//   (1) KEYGEN  -> compares seed_ek, seed_dk, every word of s   (keygen golden)
+//   (2) ENCAPS  -> compares every word of u, every word of v, K (encaps golden)
+// KEYGEN must still pass unchanged; ENCAPS reuses the shared sponge/mul/encoder.
+// -----------------------------------------------------------------------------
+module tb_hqc_kem;
+    import hqc_kem_pkg::*;
+    localparam int N=17669, NWORDS=277, MAX_W=75, LOGN=15, W=64, OMEGA=66;
+    localparam int N1=46, K=16, N2=384, MULT=3, OMEGA_R=75, OMEGA_E=75;
+    localparam int N1N2W=(N1*N2)/64;
+`ifdef PVAL
+    localparam int P=`PVAL;
+`else
+    localparam int P=8;
+`endif
+    logic clk=0; always #5 clk=~clk;
+    logic rst_n, start, busy, done;
+    mode_e mode;
+    logic [255:0] seed, seed_ek, seed_dk, k_out;
+    logic [255:0] seed_ek_in, seed_dk_in;
+    logic [NWORDS*W-1:0] u_in;
+    logic [127:0] m_in, salt_in, sigma_in;
+    logic [N1*N2-1:0] v_in;
+    // streamed dense-vector I/O ports
+    logic [1:0]  wr_vec;  logic [9:0] wr_addr;  logic [63:0] wr_data;  logic wr_en;
+    logic [1:0]  rd_vec;
+    logic [9:0]  rd_addr;
+    logic [63:0] rd_data;
+    logic        rd_valid;
+    logic [63:0] rdw;            // scratch: one streamed output word
+
+    // read one output word: pick vector (0=s,1=u,2=v), drive addr, sample the
+    // registered bank read one cycle later. Only valid while the engine is idle.
+    task automatic read_vec(input [1:0] vec, input [9:0] addr, output [63:0] data);
+        rd_vec = vec; rd_addr = addr;
+        @(posedge clk);          // addr sampled into the bank read
+        @(negedge clk);          // seq_rdata (=rd_data) settled
+        data = rd_data;
+    endtask
+
+    // stream one input word into a bank (engine must be idle). Word committed at
+    // the posedge; leaves wr_en low afterwards.
+    task automatic wr_word(input [1:0] vec, input [9:0] addr, input [63:0] data);
+        wr_vec = vec; wr_addr = addr; wr_data = data; wr_en = 1'b1;
+        @(posedge clk);
+        wr_en = 1'b0;
+    endtask
+
+`ifdef GATE_SIM
+    // gate netlist: parameters are baked in (module renamed to hqc_kem_top), no #()
+    hqc_kem_top dut(
+        .clk,.rst_n,.start,.mode,.seed,.seed_ek_in,.m_in,.salt_in,
+        .seed_dk_in,.sigma_in,.u_in,.v_in,
+        .seed_ek,.seed_dk,.wr_vec,.wr_addr,.wr_data,.wr_en,
+        .rd_vec,.rd_addr,.rd_data,.rd_valid,.k_out,.busy,.done);
+`else
+    hqc_kem_top #(.N(N),.NWORDS(NWORDS),.MAX_W(MAX_W),.LOGN(LOGN),.W(W),.OMEGA(OMEGA),
+                  .N1(N1),.K(K),.N2(N2),.MULT(MULT),.OMEGA_R(OMEGA_R),.OMEGA_E(OMEGA_E),.P(P)) dut(
+        .clk,.rst_n,.start,.mode,.seed,.seed_ek_in,.m_in,.salt_in,
+        .seed_dk_in,.sigma_in,.u_in,.v_in,
+        .seed_ek,.seed_dk,.wr_vec,.wr_addr,.wr_data,.wr_en,
+        .rd_vec,.rd_addr,.rd_data,.rd_valid,.k_out,.busy,.done);
+`endif
+
+    // keygen golden
+    logic [63:0] sw[0:3], eke[0:3], dke[0:3], se[0:NWORDS-1];
+    // encaps golden
+    logic [63:0] esw[0:3], esm[0:NWORDS-1], emw[0:1], esa[0:1];
+    logic [63:0] ue[0:NWORDS-1], ve[0:N1N2W-1], kw[0:3];
+    // decaps golden
+    logic [63:0] deke[0:3], dse[0:NWORDS-1], ddke[0:3], dsig[0:1];
+    logic [63:0] due[0:NWORDS-1], dve[0:N1N2W-1], dsae[0:1], dKe[0:3];
+    integer i, errors, cyc, kgcyc, encyc, dccyc;
+
+    initial begin
+        // ---------------- load golden vectors ----------------
+        $readmemh("../tb/vectors/kgseed.mem",sw);
+        $readmemh("../tb/vectors/kgseedek.mem",eke);
+        $readmemh("../tb/vectors/kgseeddk.mem",dke);
+        $readmemh("../tb/vectors/kgs.mem",se);
+        $readmemh("../tb/vectors/ekseed.mem",esw);
+        $readmemh("../tb/vectors/eks.mem",esm);
+        $readmemh("../tb/vectors/ekm.mem",emw);
+        $readmemh("../tb/vectors/eksalt.mem",esa);
+        $readmemh("../tb/vectors/eku.mem",ue);
+        $readmemh("../tb/vectors/ekv.mem",ve);
+        $readmemh("../tb/vectors/ekK.mem",kw);
+
+        for(i=0;i<4;i++) seed[64*i+:64]=sw[i];
+        for(i=0;i<4;i++) seed_ek_in[64*i+:64]=esw[i];
+        for(i=0;i<2;i++) begin m_in[64*i+:64]=emw[i]; salt_in[64*i+:64]=esa[i]; end
+
+        // ---------------- reset ----------------
+        rd_vec=0; rd_addr=0; wr_vec=0; wr_addr=0; wr_data=0; wr_en=0;
+        rst_n=0; start=0; mode=KEYGEN; repeat(4)@(posedge clk); rst_n=1; @(posedge clk);
+
+        // ================= sub-test 1 : KEYGEN =================
+        mode=KEYGEN; @(posedge clk);
+        start=1; @(posedge clk); start=0;
+        cyc=0; while(!done) begin @(posedge clk); cyc=cyc+1; if(cyc>60000) begin $display("MISMATCH keygen timeout"); $fatal(1); end end
+        kgcyc=cyc;
+        errors=0;
+        for(i=0;i<4;i++) if(seed_ek[64*i+:64]!==eke[i]) begin $display("MISMATCH seed_ek %0d got %016h exp %016h",i,seed_ek[64*i+:64],eke[i]); errors++; end
+        for(i=0;i<4;i++) if(seed_dk[64*i+:64]!==dke[i]) begin $display("MISMATCH seed_dk %0d got %016h exp %016h",i,seed_dk[64*i+:64],dke[i]); errors++; end
+        for(i=0;i<NWORDS;i++) begin read_vec(2'd0,i[9:0],rdw); if(rdw!==se[i]) begin if(errors<8)$display("MISMATCH s %0d got %016h exp %016h",i,rdw,se[i]); errors++; end end
+        if(errors!=0) begin $display("MISMATCH: %0d (keygen)",errors); $fatal(1); end
+        $display("SIM RESULT: ALL TESTS PASSED  (keygen cycles=%0d)",kgcyc);
+
+        // wait for the engine to settle back to idle
+        repeat(3)@(posedge clk);
+
+        // ================= sub-test 2 : ENCAPS =================
+        // stream the input s (of the ek) into BANK_S (was the flat s_in load)
+        for(i=0;i<NWORDS;i++) wr_word(2'd0,i[9:0],esm[i]);
+        mode=ENCAPS; @(posedge clk);
+        start=1; @(posedge clk); start=0;
+        cyc=0; while(!done) begin @(posedge clk); cyc=cyc+1; if(cyc>200000) begin $display("MISMATCH encaps timeout state=%0d",dut.state); $fatal(1); end end
+        encyc=cyc;
+        errors=0;
+        for(i=0;i<NWORDS;i++) begin read_vec(2'd1,i[9:0],rdw); if(rdw!==ue[i]) begin if(errors<4)$display("MISMATCH u %0d got %016h exp %016h",i,rdw,ue[i]); errors++; end end
+        for(i=0;i<N1N2W;i++) begin read_vec(2'd2,i[9:0],rdw); if(rdw!==ve[i]) begin if(errors<8)$display("MISMATCH v %0d got %016h exp %016h",i,rdw,ve[i]); errors++; end end
+        for(i=0;i<4;i++) if(k_out[64*i+:64]!==kw[i]) begin if(errors<12)$display("MISMATCH K %0d got %016h exp %016h",i,k_out[64*i+:64],kw[i]); errors++; end
+        if(errors!=0) begin $display("MISMATCH: %0d (encaps)",errors); $fatal(1); end
+        $display("SIM RESULT: ALL TESTS PASSED  (encaps cycles=%0d)",encyc);
+
+        // wait for the engine to settle back to idle
+        repeat(3)@(posedge clk);
+
+        // ================= sub-test 3 : DECAPS =================
+        $readmemh("../tb/vectors/dseedek.mem",deke); $readmemh("../tb/vectors/ds.mem",dse);
+        $readmemh("../tb/vectors/dseeddk.mem",ddke); $readmemh("../tb/vectors/dsigma.mem",dsig);
+        $readmemh("../tb/vectors/du.mem",due);       $readmemh("../tb/vectors/dv.mem",dve);
+        $readmemh("../tb/vectors/dsalt.mem",dsae);   $readmemh("../tb/vectors/dK.mem",dKe);
+        for(i=0;i<4;i++) begin seed_ek_in[64*i+:64]=deke[i]; seed_dk_in[64*i+:64]=ddke[i]; end
+        for(i=0;i<2;i++) begin sigma_in[64*i+:64]=dsig[i]; salt_in[64*i+:64]=dsae[i]; end
+        for(i=0;i<NWORDS;i++) u_in[64*i+:64]=due[i];      // u still flat (loaded internally)
+        for(i=0;i<N1N2W;i++) v_in[64*i+:64]=dve[i];       // v still flat
+        for(i=0;i<NWORDS;i++) wr_word(2'd0,i[9:0],dse[i]);// stream input s -> BANK_S
+
+        mode=DECAPS; @(posedge clk);
+        start=1; @(posedge clk); start=0;
+        cyc=0; while(!done) begin @(posedge clk); cyc=cyc+1; if(cyc>400000) begin $display("MISMATCH decaps timeout state=%0d",dut.state); $fatal(1); end end
+        dccyc=cyc;
+        errors=0;
+        for(i=0;i<4;i++) if(k_out[64*i+:64]!==dKe[i]) begin $display("MISMATCH dK %0d got %016h exp %016h",i,k_out[64*i+:64],dKe[i]); errors++; end
+        if(errors!=0) begin $display("MISMATCH: %0d (decaps)",errors); $fatal(1); end
+        $display("SIM RESULT: ALL TESTS PASSED  (decaps cycles=%0d)",dccyc);
+
+        $finish;
+    end
+endmodule

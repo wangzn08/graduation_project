@@ -1,0 +1,9 @@
+../rtl/hash/keccak_f1600.sv
+../rtl/hash/hqc_xof.sv
+../rtl/hash/hqc_sponge.sv
+../rtl/sampler/hqc_sample2.sv
+../rtl/sampler/hqc_sample3.sv
+../rtl/sampler/hqc_sample2_core.sv
+../rtl/sampler/hqc_sample3_core.sv
+../rtl/sampler/hqc_sampler_idx.sv
+../tb/tb_sampler_idx.sv

@@ -1,0 +1,12 @@
+../rtl/core/hqc_funnel_shifter.sv
+../rtl/core/hqc_sparse_mul.sv
+../rtl/core/hqc_macc_stage.sv
+../rtl/core/hqc_sparse_mul_p.sv
+../rtl/hash/keccak_f1600.sv
+../rtl/hash/sha3_core.sv
+../rtl/hash/hqc_sha3_hash.sv
+../rtl/hash/hqc_xof.sv
+../rtl/sampler/hqc_sample2.sv
+../rtl/codec/hqc_pke_keygen.sv
+../rtl/legacy/hqc_keygen.sv
+../tb/tb_keygen.sv

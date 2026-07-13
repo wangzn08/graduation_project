@@ -1,0 +1,16 @@
+../rtl/core/hqc_funnel_shifter.sv
+../rtl/core/hqc_sparse_mul.sv
+../rtl/core/hqc_macc_stage.sv
+../rtl/core/hqc_sparse_mul_p.sv
+../rtl/hash/keccak_f1600.sv
+../rtl/hash/sha3_core.sv
+../rtl/hash/hqc_sha3_hash.sv
+../rtl/hash/hqc_xof.sv
+../rtl/sampler/hqc_sample3.sv
+../rtl/core/gf256_mul.sv
+../rtl/codec/reed_solomon_encode.sv
+../rtl/codec/reed_muller_encode.sv
+../rtl/codec/hqc_code_encode.sv
+../rtl/codec/hqc_pke_encrypt.sv
+../rtl/legacy/hqc_encaps.sv
+../tb/tb_encaps.sv

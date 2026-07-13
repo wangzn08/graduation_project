@@ -1,0 +1,40 @@
+proc collect_sv {dir} {
+    set result [glob -nocomplain -types f -directory $dir *.sv]
+    foreach child [glob -nocomplain -types d -directory $dir *] {
+        set result [concat $result [collect_sv $child]]
+    }
+    return $result
+}
+
+set script_dir [file dirname [file normalize [info script]]]
+set root [file normalize [file join $script_dir ..]]
+open_project [file join $root project_v1.xpr]
+
+set old_sources [get_files -quiet -of_objects [get_filesets sources_1]]
+if {[llength $old_sources] > 0} { remove_files -quiet $old_sources }
+
+set packages [list \
+    [file join $root src rtl common hqc_pkg.sv] \
+    [file join $root src rtl common hqc_kem_pkg.sv]]
+set ordered $packages
+foreach file [lsort [collect_sv [file join $root src rtl]]] {
+    if {[lsearch -exact $packages $file] < 0} { lappend ordered $file }
+}
+add_files -norecurse -fileset sources_1 $ordered
+set_property file_type SystemVerilog [get_files -of_objects [get_filesets sources_1]]
+set_property top hqc_kem_top [get_filesets sources_1]
+set_property top_auto_set 0 [get_filesets sources_1]
+set_property generic {P=2} [get_filesets sources_1]
+
+set xdc [file join $root constraints hqc_kem_top.xdc]
+if {[llength [get_files -quiet $xdc]] == 0} {
+    add_files -norecurse -fileset constrs_1 $xdc
+}
+set_property target_constrs_file $xdc [get_filesets constrs_1]
+
+set_property STEPS.SYNTH_DESIGN.ARGS.MAX_DSP 0 [get_runs synth_1]
+set_property -name {STEPS.SYNTH_DESIGN.ARGS.MORE OPTIONS} \
+    -value {-mode out_of_context} -objects [get_runs synth_1]
+set_property STEPS.SYNTH_DESIGN.ARGS.FLATTEN_HIERARCHY rebuilt [get_runs synth_1]
+update_compile_order -fileset sources_1
+close_project

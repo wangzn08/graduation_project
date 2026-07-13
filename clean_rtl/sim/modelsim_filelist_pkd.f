@@ -1,0 +1,9 @@
+../rtl/core/hqc_funnel_shifter.sv
+../rtl/core/hqc_sparse_mul.sv
+../rtl/core/gf256_mul.sv
+../rtl/core/gf256_inv.sv
+../rtl/codec/reed_solomon_decode.sv
+../rtl/codec/reed_muller_decode.sv
+../rtl/codec/hqc_code_decode.sv
+../rtl/codec/hqc_pke_decrypt.sv
+../tb/tb_pke_decrypt.sv
