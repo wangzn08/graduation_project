@@ -217,7 +217,7 @@ module hqc_kem_top import hqc_kem_pkg::*; #(
     logic            seq_we;
     logic [W-1:0]    seq_wdata, seq_rdata;
 
-    logic            mul_start, mul_done;
+    logic            mul_start, mul_busy, mul_done;
 
     hqc_sparse_mul_p #(.N(N), .NWORDS(NWORDS), .MAX_W(MAX_W), .LOGN(LOGN), .W(W), .P(P)) u_mul (
         .clk, .rst_n,
@@ -234,7 +234,7 @@ module hqc_kem_top import hqc_kem_pkg::*; #(
         .o_addr_flat (m_o_addr),
         .o_we        (m_o_we),
         .o_wdata_flat(m_o_wdata),
-        .busy        (),
+        .busy        (mul_busy),
         .done        (mul_done)
     );
 
@@ -252,6 +252,7 @@ module hqc_kem_top import hqc_kem_pkg::*; #(
         .o_wdata_flat(m_o_wdata),
         .b_bank_sel  (b_bank_sel),
         .o_bank_sel  (o_bank_sel),
+        .mul_read_en (mul_busy),
         .seq_bank    (seq_bank),
         .seq_addr    (seq_addr),
         .seq_we      (seq_we),

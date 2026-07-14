@@ -6,6 +6,7 @@
 ../../project_v1/src/rtl/sampler/hqc_sample2_core.sv
 ../../project_v1/src/rtl/sampler/hqc_sample3_core.sv
 ../../project_v1/src/rtl/sampler/hqc_sampler_idx.sv
+../../project_v1/src/rtl/mem/hqc_bram_sdpram.sv
 ../../project_v1/src/rtl/mem/hqc_kem_mem.sv
 ../../project_v1/src/rtl/core/hqc_funnel_shifter.sv
 ../../project_v1/src/rtl/core/hqc_macc_stage.sv

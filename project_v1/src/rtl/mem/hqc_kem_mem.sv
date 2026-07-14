@@ -71,10 +71,8 @@ module hqc_kem_mem #(
     parameter int P      = 8,
 `endif
     parameter int NBANK  = 16,
-    // 1: flatten named banks into two mirrored read memories. The copies give
-    // the multiplier and sequencer independent read ports without a wide bank
-    // output mux. Writes are broadcast, so the externally visible storage is
-    // unchanged.
+    // 1: flatten named banks into one memory per P lane. The multiplier and
+    // sequencer are mutually exclusive owners of its synchronous read port.
     parameter bit PACKED_BANKS = 1'b1
 ) (
     input  logic clk, rst_n,
@@ -92,6 +90,7 @@ module hqc_kem_mem #(
     // ---- bank aliasing: which named bank backs the multiplier b (read) and o (write)
     input  logic [$clog2(NBANK)-1:0]      b_bank_sel,
     input  logic [$clog2(NBANK)-1:0]      o_bank_sel,
+    input  logic                          mul_read_en,
     // ---- sequencer generic face: one W-word read/write into a named bank
     input  logic [$clog2(NBANK)-1:0]      seq_bank,
     input  logic [$clog2(NWORDS)-1:0]     seq_addr,
@@ -188,11 +187,37 @@ module hqc_kem_mem #(
         localparam int MD  = NBANK * BDEPTH;
         localparam int MDW = (MD <= 1) ? 1 : $clog2(MD);
 
-        logic [W-1:0] b_rd [0:P-1], seq_rd [0:P-1];
-        logic [MDW-1:0] wr_addr [0:P-1], b_rd_addr [0:P-1], seq_rd_addr [0:P-1];
+        logic [W-1:0] rd [0:P-1];
+        logic [MDW-1:0] wr_addr [0:P-1], rd_addr [0:P-1];
         logic [P-1:0] wr_en;
         logic [W-1:0] wr_data [0:P-1];
         logic [PW-1:0] seq_lane_q;
+
+        // A small constant table avoids synthesizing bank*BDEPTH as a general
+        // multiplier when DSP use is disabled.
+        function automatic logic [MDW-1:0] bank_base(input logic [BSW-1:0] bank);
+            begin
+                case (bank)
+                    0:  bank_base = MDW'(0*BDEPTH);
+                    1:  bank_base = MDW'(1*BDEPTH);
+                    2:  bank_base = MDW'(2*BDEPTH);
+                    3:  bank_base = MDW'(3*BDEPTH);
+                    4:  bank_base = MDW'(4*BDEPTH);
+                    5:  bank_base = MDW'(5*BDEPTH);
+                    6:  bank_base = MDW'(6*BDEPTH);
+                    7:  bank_base = MDW'(7*BDEPTH);
+                    8:  bank_base = MDW'(8*BDEPTH);
+                    9:  bank_base = MDW'(9*BDEPTH);
+                    10: bank_base = MDW'(10*BDEPTH);
+                    11: bank_base = MDW'(11*BDEPTH);
+                    12: bank_base = MDW'(12*BDEPTH);
+                    13: bank_base = MDW'(13*BDEPTH);
+                    14: bank_base = MDW'(14*BDEPTH);
+                    15: bank_base = MDW'(15*BDEPTH);
+                    default: bank_base = '0;
+                endcase
+            end
+        endfunction
 
         always_comb begin
             for (int p = 0; p < P; p++) begin
@@ -201,38 +226,33 @@ module hqc_kem_mem #(
                 // writes to different lanes remain independent RAM writes.
                 wr_en[p] = o_we[p] || (seq_we && ((seq_addr % P) == p));
                 if (o_we[p]) begin
-                    wr_addr[p] = MDW'(o_bank_sel * BDEPTH +
-                                      o_addr_flat[p*AWB +: AWB] / P);
+                    wr_addr[p] = bank_base(o_bank_sel) +
+                                 MDW'(o_addr_flat[p*AWB +: AWB] / P);
                     wr_data[p] = o_wdata_flat[p*W +: W];
                 end else begin
-                    wr_addr[p] = MDW'(seq_bank * BDEPTH + seq_addr / P);
+                    wr_addr[p] = bank_base(seq_bank) + MDW'(seq_addr / P);
                     wr_data[p] = seq_wdata;
                 end
-                b_rd_addr[p] = MDW'(b_bank_sel * BDEPTH +
-                                    b_addr_flat[p*AWB +: AWB] / P);
-                seq_rd_addr[p] = MDW'(seq_bank * BDEPTH + seq_addr / P);
+                if (mul_read_en)
+                    rd_addr[p] = bank_base(b_bank_sel) +
+                                 MDW'(b_addr_flat[p*AWB +: AWB] / P);
+                else
+                    rd_addr[p] = bank_base(seq_bank) + MDW'(seq_addr / P);
             end
         end
 
         genvar pp;
         for (pp = 0; pp < P; pp++) begin : g_packed_lane
-            (* ram_style = "block" *) logic [W-1:0] b_mem [0:MD-1];
-            (* ram_style = "block" *) logic [W-1:0] seq_mem [0:MD-1];
-            always_ff @(posedge clk) begin
-                if (wr_en[pp]) begin
-                    b_mem[wr_addr[pp]]   <= wr_data[pp];
-                    seq_mem[wr_addr[pp]] <= wr_data[pp];
-                end
-                b_rd[pp]   <= b_mem[b_rd_addr[pp]];
-                seq_rd[pp] <= seq_mem[seq_rd_addr[pp]];
-            end
+            hqc_bram_sdpram #(.DEPTH(MD), .AW(MDW), .W(W)) u_ram (
+                .clk, .we(wr_en[pp]), .waddr(wr_addr[pp]),
+                .wdata(wr_data[pp]), .raddr(rd_addr[pp]), .rdata(rd[pp]));
         end
 
         always_ff @(posedge clk) seq_lane_q <= PW'(seq_addr % P);
         always_comb begin
             for (int p = 0; p < P; p++)
-                b_rdata_flat[p*W +: W] = b_rd[p];
-            seq_rdata = seq_rd[seq_lane_q];
+                b_rdata_flat[p*W +: W] = rd[p];
+            seq_rdata = rd[seq_lane_q];
         end
     end
     endgenerate

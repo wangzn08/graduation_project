@@ -49,7 +49,8 @@ if ($kg -gt $kgLimit) { $errors += "KeyGen cycles=$kg, ceiling $kgLimit" }
 if ($en -gt $enLimit) { $errors += "Encaps cycles=$en, ceiling $enLimit" }
 if ($de -gt $deLimit) { $errors += "Decaps cycles=$de, ceiling $deLimit" }
 if ($dsp -ne 0) { $errors += "DSP48_COUNT=$dsp, expected 0" }
-if ($bram -lt 18) { $errors += "BRAM_PRIMITIVE_COUNT=$bram, expected at least 18" }
+if ($bram -lt 10) { $errors += "BRAM_PRIMITIVE_COUNT=$bram, expected at least 10" }
+if ($bram -gt 64) { $errors += "BRAM_PRIMITIVE_COUNT=$bram, exceeds 32 BRAM tiles" }
 if ($RequireStrictLutReduction -and $lut -ge $MaxLut) {
     $errors += "Slice LUTs=$lut, must be below $MaxLut"
 }
