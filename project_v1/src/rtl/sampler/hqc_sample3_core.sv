@@ -25,31 +25,32 @@ module hqc_sample3_core #(
     // an index < MAX_W -- both fit in 16 bits. Storing/comparing at 16b instead of
     // 32b shrinks the arrays, the MAX_W-wide dup comparator, and the read muxes.
     logic [15:0] support [0:MAX_W-1];
-    logic [15:0] r2s [0:MAX_W-1], es [0:MAX_W-1], r1s [0:MAX_W-1];
     logic [$clog2(MAX_W+1)-1:0] i;
     logic signed [31:0] di;
     logic [1:0]  round;
     logic        half;                       // 0: next u32 = low; 1: high
     logic [$clog2(MAX_W+1)-1:0] cur_w;
 
-    // current u32 + fused support value. [R4] (N-i) fits 16b -> 32x16 multiply
-    // (was 32x32); prod[63:32] (= product>>32 < N < 2^15) is bit-identical.
+    // Current u32 is multiplied by (N-i) with one 48-bit shift/add datapath.
+    // Serializing 16 multiplier bits removes the large LUT multiplier.
     logic [31:0] u32;
-    (* use_dsp = "no" *) logic [63:0] prod;
     assign u32  = half ? wword[63:32] : wword[31:0];
-    assign prod = u32 * 16'(N - i);
+    logic [47:0] mul_acc, mul_mcand, mul_sum;
+    logic [15:0] mul_factor;
+    logic [4:0]  mul_count;
+    logic        mul_half;
+    assign mul_sum = mul_acc + (mul_factor[0] ? mul_mcand : 48'd0);
 
-    // dup-fix candidate
-    logic found;
-    always_comb begin
-        found = 1'b0;
-        for (int j = 0; j < MAX_W; j++)
-            if (j > di && j < cur_w && support[j] == support[di]) found = 1'b1;
-    end
+    // Scan later entries with one comparator. This is the same reverse
+    // duplicate-fix rule, serialized to avoid MAX_W dynamic read muxes.
+    logic [$clog2(MAX_W+1)-1:0] scan_j;
+    logic dup_found;
 
-    typedef enum logic [2:0] {S_IDLE,S_INIT,S_READ,S_SKIP,S_DUP,S_STORE,S_DONE} st_t;
+    typedef enum logic [3:0] {S_IDLE,S_INIT,S_READ,S_MUL,S_SKIP,S_DUP,S_DUP_SCAN,
+                              S_STORE,S_DONE} st_t;
     st_t st;
-    assign wack = ((st==S_READ) && wvalid && half) || ((st==S_SKIP) && wvalid && half);
+    assign wack = ((st==S_MUL) && (mul_count==5'd15) && mul_half) ||
+                  ((st==S_SKIP) && wvalid && half);
     assign done = (st==S_DONE);
 
     integer k;
@@ -64,26 +65,51 @@ module hqc_sample3_core #(
                     i<=0; if (wvalid) st<=S_READ;   // wait first word
                 end
                 S_READ: if (wvalid) begin
-                    support[i] <= 16'(i + prod[63:32]);   // value < N < 2^15 -> exact
-                    i <= i + 1'b1; half <= ~half;
-                    if (i == cur_w-1) st <= S_SKIP;
+                    mul_acc    <= '0;
+                    mul_mcand  <= {16'd0, u32};
+                    mul_factor <= 16'(N-i);
+                    mul_count  <= '0;
+                    mul_half   <= half;
+                    st         <= S_MUL;
+                end
+                S_MUL: begin
+                    mul_acc    <= mul_sum;
+                    mul_mcand  <= mul_mcand << 1;
+                    mul_factor <= mul_factor >> 1;
+                    if (mul_count == 5'd15) begin
+                        support[i] <= 16'(i + mul_sum[47:32]);
+                        i <= i + 1'b1;
+                        half <= ~mul_half;
+                        if (i == cur_w-1) st <= S_SKIP;
+                        else st <= S_READ;
+                    end else mul_count <= mul_count + 1'b1;
                 end
                 S_SKIP: begin                         // skip dangling high u32 if odd weight
                     if (!half) begin di <= $signed({1'b0,cur_w})-2; st<=S_DUP; end
                     else if (wvalid) begin half<=1'b0; di <= $signed({1'b0,cur_w})-2; st<=S_DUP; end
                 end
                 S_DUP: if (di < 0) st<=S_STORE;
-                       else begin if (found) support[di]<=di[15:0]; di<=di-1; end
+                       else begin
+                           scan_j <= di[$clog2(MAX_W+1)-1:0] + 1'b1;
+                           dup_found <= 1'b0;
+                           st <= S_DUP_SCAN;
+                       end
+                S_DUP_SCAN: begin
+                    if (support[scan_j] == support[di]) dup_found <= 1'b1;
+                    if (scan_j == cur_w-1) begin
+                        if (dup_found || support[scan_j] == support[di])
+                            support[di] <= di[15:0];
+                        di <= di-1;
+                        st <= S_DUP;
+                    end else scan_j <= scan_j + 1'b1;
+                end
                 S_STORE: begin
                     for (k=0;k<MAX_W;k++) begin
                         if (round==0) begin
-                            r2s[k]<=support[k];
                             r2_idx_flat[k*LOGN +: LOGN] <= support[k][LOGN-1:0];
                         end else if (round==1) begin
-                            es[k]<=support[k];
                             e_idx_flat[k*LOGN +: LOGN] <= support[k][LOGN-1:0];
                         end else begin
-                            r1s[k]<=support[k];
                             r1_idx_flat[k*LOGN +: LOGN] <= support[k][LOGN-1:0];
                         end
                     end
