@@ -45,10 +45,16 @@ module hqc_sample3_core #(
     // duplicate-fix rule, serialized to avoid MAX_W dynamic read muxes.
     logic [$clog2(MAX_W+1)-1:0] scan_j;
     logic dup_found;
+    logic [15:0] dup_target;
+    logic [$clog2(MAX_W)-1:0] support_rd_addr;
+    logic [15:0] support_rd;
 
-    typedef enum logic [3:0] {S_IDLE,S_INIT,S_READ,S_MUL,S_SKIP,S_DUP,S_DUP_SCAN,
+    typedef enum logic [3:0] {S_IDLE,S_INIT,S_READ,S_MUL,S_SKIP,S_DUP,S_DUP_LOAD,S_DUP_SCAN,
                               S_STORE,S_DONE} st_t;
     st_t st;
+    assign support_rd_addr = (st == S_DUP_LOAD) ? di[$clog2(MAX_W)-1:0]
+                                                 : scan_j[$clog2(MAX_W)-1:0];
+    assign support_rd = support[support_rd_addr];
     assign wack = ((st==S_MUL) && (mul_count==5'd15) && mul_half) ||
                   ((st==S_SKIP) && wvalid && half);
     assign done = (st==S_DONE);
@@ -91,13 +97,17 @@ module hqc_sample3_core #(
                 S_DUP: if (di < 0) st<=S_STORE;
                        else begin
                            scan_j <= di[$clog2(MAX_W+1)-1:0] + 1'b1;
-                           dup_found <= 1'b0;
-                           st <= S_DUP_SCAN;
+                            dup_found <= 1'b0;
+                            st <= S_DUP_LOAD;
                        end
+                S_DUP_LOAD: begin
+                    dup_target <= support_rd;
+                    st <= S_DUP_SCAN;
+                end
                 S_DUP_SCAN: begin
-                    if (support[scan_j] == support[di]) dup_found <= 1'b1;
+                    if (support_rd == dup_target) dup_found <= 1'b1;
                     if (scan_j == cur_w-1) begin
-                        if (dup_found || support[scan_j] == support[di])
+                        if (dup_found || support_rd == dup_target)
                             support[di] <= di[15:0];
                         di <= di-1;
                         st <= S_DUP;
