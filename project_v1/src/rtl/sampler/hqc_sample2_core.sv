@@ -28,27 +28,28 @@ module hqc_sample2_core #(
     input  logic                  xbusy
 );
     localparam int RBS = 3*OMEGA;               // bytes per refill request (used)
-    localparam int NW  = (RBS + 7)/8;            // words squeezed per refill
-    localparam int BUFB = NW*64;
+    localparam int NW  = (RBS + 7)/8;            // 27 words per refill
+    localparam int REFILL_BYTES = NW*8;           // 216 bytes; last 18 are discarded
 
-    logic [BUFB-1:0] buf_bits;                   // current refill (little-endian bytes)
-    logic [$clog2(NW+1)-1:0] wc;                 // refill word counter
-    logic [$clog2(RBS+1)-1:0] jb;                // byte offset into refill (0..RBS)
+    logic [2:0] byte_idx;
+    logic [$clog2(REFILL_BYTES)-1:0] refill_byte;
+    logic [1:0] cand_fill;
+    logic [23:0] cand_shift, cand_q;
+    logic discard_refill;
     logic [$clog2(OMEGA+1)-1:0] i;               // accepted count this round
     logic round;                                 // 0 = y, 1 = x
     logic [LOGN-1:0] cur [0:OMEGA-1];            // accepted indices this round
 
-    // candidate: 3 bytes big-endian from buf at offset jb
-    logic [23:0] field, cand;
-    assign field = buf_bits[jb*8 +: 24];
-    assign cand  = {field[7:0], field[15:8], field[23:16]};
+    // Candidate bytes are consumed in SHAKE stream order and assembled big-endian.
+    logic [7:0] stream_byte;
+    assign stream_byte = wword[byte_idx*8 +: 8];
 
     // barrett_reduce(cand)
     (* use_dsp = "no" *) logic [41:0] qprod;
     logic [9:0] q; logic [31:0] r0; logic [LOGN-1:0] red;
-    assign qprod = cand * N_MU[17:0];
+    assign qprod = cand_q * N_MU[17:0];
     assign q     = qprod[41:32];
-    assign r0    = cand - q * N[15:0];
+    assign r0    = cand_q - q * N[15:0];
     assign red   = (r0 >= N) ? (r0 - N) : r0[LOGN-1:0];
 
     // Scan the accepted support one entry per cycle. The old parallel compare
@@ -56,46 +57,54 @@ module hqc_sample2_core #(
     // 50 MHz target; this preserves the rejection-sampling sequence exactly.
     logic [$clog2(OMEGA+1)-1:0] check_k;
 
-    typedef enum logic [2:0] {S_IDLE,S_INIT,S_REFILL,S_CAND,S_CHECK,S_PACK,S_DONE} st_t;
+    typedef enum logic [2:0] {S_IDLE,S_INIT,S_FETCH,S_CAND,S_CHECK,S_PACK,S_DONE} st_t;
     st_t st;
-    assign wack = (st==S_REFILL) && wvalid;
+    assign wack = (st==S_FETCH) && wvalid && (byte_idx==3'd7);
 
     logic done_r; assign done = done_r;
 
     integer p;
     always_ff @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
-            st<=S_IDLE; xinit<=0; done_r<=0; round<=0; i<=0; jb<=RBS[$bits(jb)-1:0]; wc<=0; check_k<=0;
+            st<=S_IDLE; xinit<=0; done_r<=0; round<=0; i<=0;
+            byte_idx<=0; refill_byte<=0; cand_fill<=0; discard_refill<=0; check_k<=0;
             y_idx_flat<='0; x_idx_flat<='0;
         end else begin
             xinit<=0; done_r<=0;
             unique case (st)
-                S_IDLE: if (start) begin xinit<=1; round<=0; i<=0; jb<=RBS[$bits(jb)-1:0]; st<=S_INIT; end
-                S_INIT: begin wc<=0; st<=S_REFILL; end       // wait for xof, then refill
-                S_REFILL: if (wvalid) begin
-                            buf_bits[wc*64 +: 64] <= wword;
-                            if (wc==NW-1) begin wc<=0; jb<=0; st<=S_CAND; end
-                            else wc<=wc+1;
+                S_IDLE: if (start) begin
+                            xinit<=1; round<=0; i<=0; byte_idx<=0; refill_byte<=0;
+                            cand_fill<=0; discard_refill<=0; st<=S_INIT;
                         end
+                S_INIT: st<=S_FETCH;
+                S_FETCH: if (wvalid) begin
+                    if (!discard_refill && refill_byte < RBS) begin
+                        cand_shift <= {cand_shift[15:0], stream_byte};
+                        if (cand_fill == 2) begin
+                            cand_q <= {cand_shift[15:0], stream_byte};
+                            cand_fill <= 0;
+                            st <= S_CAND;
+                        end else cand_fill <= cand_fill + 1'b1;
+                    end
+                    if (byte_idx == 3'd7) byte_idx <= 0;
+                    else byte_idx <= byte_idx + 1'b1;
+                    if (refill_byte == REFILL_BYTES-1) begin
+                        refill_byte <= 0;
+                        cand_fill <= 0;
+                        discard_refill <= 0;
+                    end else refill_byte <= refill_byte + 1'b1;
+                end
                 S_CAND: begin
-                            if (jb == RBS[$bits(jb)-1:0]) begin wc<=0; st<=S_REFILL; end
-                            else begin
-                                if (cand >= THRESH) begin
-                                    jb <= jb + 3;
-                                end else begin
-                                    check_k <= 0;
-                                    st <= S_CHECK;
-                                end
-                            end
-                        end
+                    if (cand_q >= THRESH) st <= S_FETCH;
+                    else begin check_k <= 0; st <= S_CHECK; end
+                end
                 S_CHECK: begin
                             if (i == 0 || check_k == i) begin
                                 cur[i] <= red;
-                                jb <= jb + 3;
                                 if (i==OMEGA-1) st<=S_PACK; else begin i<=i+1; st<=S_CAND; end
+                                if (i!=OMEGA-1) st<=S_FETCH;
                             end else if (cur[check_k] == red) begin
-                                jb <= jb + 3;
-                                st <= S_CAND;
+                                st <= S_FETCH;
                             end else begin
                                 check_k <= check_k + 1'b1;
                             end
@@ -106,7 +115,9 @@ module hqc_sample2_core #(
                                 else             x_idx_flat[p*LOGN +: LOGN] <= cur[p];
                             end
                             if (round != (NROUNDS-1)) begin
-                                round<=round+1'b1; i<=0; jb<=RBS[$bits(jb)-1:0]; st<=S_CAND;
+                                round<=round+1'b1; i<=0;
+                                discard_refill <= (refill_byte != 0);
+                                st<=S_FETCH;
                             end else begin
                                 done_r<=1'b1; st<=S_DONE;
                             end
