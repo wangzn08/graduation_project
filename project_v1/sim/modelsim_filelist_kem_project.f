@@ -1,5 +1,7 @@
 ../../project_v1/src/rtl/common/hqc_kem_pkg.sv
 ../../project_v1/src/rtl/hash/keccak_f1600.sv
+../../project_v1/src/rtl/hash/hqc_keccak_lane_ram.sv
+../../project_v1/src/rtl/hash/keccak_f1600_serial.sv
 ../../project_v1/src/rtl/hash/hqc_sponge.sv
 ../../project_v1/src/rtl/sampler/hqc_sample2_core.sv
 ../../project_v1/src/rtl/sampler/hqc_sample3_core.sv
@@ -18,4 +20,4 @@
 ../../project_v1/src/rtl/codec/hqc_code_decode.sv
 ../../project_v1/src/rtl/codec/hqc_fo_select.sv
 ../../project_v1/src/rtl/top/hqc_kem_top.sv
-../tb/tb_hqc_kem.sv
+../../project_v1/sim/tb_hqc_kem_area.sv

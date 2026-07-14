@@ -41,7 +41,8 @@ module hqc_sponge #(
 
     logic [1599:0] s, kout;
     logic          kstart, kdone;
-    keccak_f1600 u_kec (.clk, .rst_n, .start(kstart), .state_in(s), .state_out(kout), .done(kdone));
+    keccak_f1600_serial u_kec (
+        .clk, .rst_n, .start(kstart), .state_in(s), .state_out(kout), .done(kdone));
 
     // ---- latched per-call config (derived from domain at start) ---------------
     logic [4:0]  lpb;          // lanes per rate block: 9 (rate 72) or 17 (rate 136)

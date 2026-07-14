@@ -10,6 +10,8 @@ if {[info exists ::env(HQC_SYNTH_ONLY)] && $::env(HQC_SYNTH_ONLY) eq "1"} {
 
 open_project [file join $root project_v1.xpr]
 set_property verilog_define {HQC_VIVADO} [get_filesets sources_1]
+set_property AUTO_INCREMENTAL_CHECKPOINT 0 [get_runs synth_1]
+set_property INCREMENTAL_CHECKPOINT "" [get_runs synth_1]
 reset_run synth_1
 launch_runs synth_1 -jobs 4
 wait_on_run synth_1

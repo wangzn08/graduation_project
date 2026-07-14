@@ -33,6 +33,11 @@ if {[llength [get_files -quiet $xdc]] == 0} {
 set_property target_constrs_file $xdc [get_filesets constrs_1]
 
 set_property STEPS.SYNTH_DESIGN.ARGS.MAX_DSP 0 [get_runs synth_1]
+# Area iterations change memory topology frequently. Reusing the previous DCP
+# can crash Vivado while it tries to mimic an incompatible hierarchy and also
+# makes before/after utilization less reproducible.
+set_property AUTO_INCREMENTAL_CHECKPOINT 0 [get_runs synth_1]
+set_property INCREMENTAL_CHECKPOINT "" [get_runs synth_1]
 set_property -name {STEPS.SYNTH_DESIGN.ARGS.MORE OPTIONS} \
     -value {-mode out_of_context} -objects [get_runs synth_1]
 set_property STEPS.SYNTH_DESIGN.ARGS.FLATTEN_HIERARCHY rebuilt [get_runs synth_1]
