@@ -9,7 +9,9 @@ $rules = @(
     @{ Name = 'wide_keccak_output'; Pattern = 'output\s+logic\s+\[1599:0\]' },
     @{ Name = 'flat_index_bus'; Pattern = 'MAX_W\s*\*\s*LOGN\s*-\s*1\s*:\s*0.*idx' },
     @{ Name = 'flat_hash_j'; Pattern = '\bhj_msg\b' },
-    @{ Name = 'dynamic_bank_scale'; Pattern = '\bbank\s*\*\s*BDEPTH' }
+    @{ Name = 'dynamic_bank_scale'; Pattern = '\bbank\s*\*\s*BDEPTH' },
+    @{ Name = 'flat_u_dynamic_select'; Pattern = '\bu_in\s*\[[^\]]*\+\s*:' },
+    @{ Name = 'flat_v_dynamic_select'; Pattern = '\bv_in\s*\[[^\]]*\+\s*:' }
 )
 $violations = [System.Collections.Generic.List[string]]::new()
 $excludedNames = @(

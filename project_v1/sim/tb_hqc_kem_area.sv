@@ -143,9 +143,12 @@ module tb_hqc_kem;
         $readmemh($sformatf("%s/dsalt.mem",vec_dir),dsae);   $readmemh($sformatf("%s/dK.mem",vec_dir),dKe);
         for(i=0;i<4;i++) begin seed_ek_in[64*i+:64]=deke[i]; seed_dk_in[64*i+:64]=ddke[i]; end
         for(i=0;i<2;i++) begin sigma_in[64*i+:64]=dsig[i]; salt_in[64*i+:64]=dsae[i]; end
-        for(i=0;i<NWORDS;i++) u_in[64*i+:64]=due[i];      // u still flat (loaded internally)
-        for(i=0;i<N1N2W;i++) v_in[64*i+:64]=dve[i];       // v still flat
-        for(i=0;i<NWORDS;i++) wr_word(2'd0,i[9:0],dse[i]);// stream input s -> BANK_S
+        // The area interface streams all large vectors. Poison the legacy flat
+        // ciphertext ports so this test cannot pass through the old wide muxes.
+        u_in='1; v_in='0;
+        for(i=0;i<NWORDS;i++) wr_word(2'd0,i[9:0],dse[i]);
+        for(i=0;i<NWORDS;i++) wr_word(2'd1,i[9:0],due[i]);
+        for(i=0;i<N1N2W;i++) wr_word(2'd2,i[9:0],dve[i]);
 
         mode=DECAPS; @(posedge clk);
         start=1; @(posedge clk); start=0;
@@ -163,9 +166,10 @@ module tb_hqc_kem;
             $readmemh($sformatf("%s/rdu.mem",vec_dir),rdue);
             $readmemh($sformatf("%s/rdv.mem",vec_dir),rdve);
             $readmemh($sformatf("%s/rdK.mem",vec_dir),rdKe);
-            for(i=0;i<NWORDS;i++) u_in[64*i+:64]=rdue[i];
-            for(i=0;i<N1N2W;i++) v_in[64*i+:64]=rdve[i];
+            u_in='1; v_in='0;
             for(i=0;i<NWORDS;i++) wr_word(2'd0,i[9:0],dse[i]);
+            for(i=0;i<NWORDS;i++) wr_word(2'd1,i[9:0],rdue[i]);
+            for(i=0;i<N1N2W;i++) wr_word(2'd2,i[9:0],rdve[i]);
 
             mode=DECAPS; @(posedge clk);
             start=1; @(posedge clk); start=0;

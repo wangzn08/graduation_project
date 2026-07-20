@@ -308,7 +308,7 @@ module hqc_kem_top import hqc_kem_pkg::*; #(
         ES_S3, ES_GENH_RUN, ES_GENH_PULL, ES_CE, ES_R1CLR, ES_R1SCAT,
         ES_ECLR, ES_ESCAT, ES_MUL1, ES_UADD, ES_MUL2, ES_VADD,
         // decaps  (re-encrypt reuses the ES_* states with reenc=1)
-        DS_LOADU, DS_LOADOU, DS_LOADOV, DS_HH_RUN, DS_HH_PULL, DS_SAMPY, DS_MUL,
+        DS_HH_RUN, DS_HH_PULL, DS_SAMPY, DS_MUL,
         DS_EM, DS_DEC, DS_CMP, DS_HJSET, DS_HJ_RUN, DS_HJ_PULL, DS_FO
     } ks_t;
     ks_t state;
@@ -318,11 +318,11 @@ module hqc_kem_top import hqc_kem_pkg::*; #(
     logic [63:0] msg_buf [0:8];
 
     logic [3:0]  di;                 // hash squeeze lane index
-    logic [9:0]  hc, cc, lc;         // genh / clear / s-load word counters (ac above)
+    logic [9:0]  hc, cc;             // genh / clear word counters (ac above)
     logic [7:0]  sc;                 // scatter index
     logic [1:0]  aph;                // multi-operand add phase
     logic        dec_match;          // FO-compare accumulator (1 = all words equal)
-    logic        cmp_vp;             // DS_CMP phase: 0 = u vs u_in, 1 = v vs v_in
+    logic        cmp_vp;             // DS_CMP phase: 0 = u banks, 1 = v banks
 
     logic [W-1:0] xd_lat, tmp_lat;   // add-combine operand latches
     logic [7:0] hj_u_tail, hj_v_tail, hj_v_prev;
@@ -491,19 +491,6 @@ module hqc_kem_top import hqc_kem_pkg::*; #(
                     end
                 endcase
             end
-            // ---- decaps u load (s/v are streamed in externally) ----
-            DS_LOADOU: begin
-                seq_bank  = BSW'(BANK_ORIG_U);
-                seq_addr  = lc[AWB-1:0];
-                seq_we    = 1'b1;
-                seq_wdata = u_in[64*lc +: 64];
-            end
-            DS_LOADOV: begin
-                seq_bank  = BSW'(BANK_ORIG_V);
-                seq_addr  = lc[AWB-1:0];
-                seq_we    = 1'b1;
-                seq_wdata = v_in[64*lc +: 64];
-            end
             ES_HH_RUN, DS_HH_RUN: begin
                 seq_bank  = BSW'(BANK_S);
                 seq_addr  = hh_seq_addr;        // BANK_S word feeding the sponge stream
@@ -604,7 +591,7 @@ module hqc_kem_top import hqc_kem_pkg::*; #(
             if (wr_en) begin
                 seq_we    = 1'b1;
                 seq_bank  = (wr_vec == 2'd0) ? BSW'(BANK_S) :
-                            (wr_vec == 2'd1) ? BSW'(BANK_U) : BSW'(BANK_V);
+                            (wr_vec == 2'd1) ? BSW'(BANK_ORIG_U) : BSW'(BANK_ORIG_V);
                 seq_addr  = wr_addr[AWB-1:0];
                 seq_wdata = wr_data;
             end else begin
@@ -642,7 +629,7 @@ module hqc_kem_top import hqc_kem_pkg::*; #(
         if (!rst_n) begin
             state <= KS_IDLE;
             seq_sp_start <= 1'b0; smp_start <= 1'b0; mul_start <= 1'b0; ce_start <= 1'b0; cd_start <= 1'b0;
-            di <= '0; hc <= '0; cc <= '0; ac <= '0; sc <= '0; aph <= '0; lc <= '0;
+            di <= '0; hc <= '0; cc <= '0; ac <= '0; sc <= '0; aph <= '0;
             seed_dk <= '0; seed_ek <= '0;
             seed_ek_q <= '0; hash_ek_q <= '0; m_q <= '0; salt_q <= '0; k_theta_reg <= '0;
             op_mode <= KEYGEN;
@@ -654,6 +641,10 @@ module hqc_kem_top import hqc_kem_pkg::*; #(
             for (mb = 0; mb < 9; mb++) msg_buf[mb] <= '0;
         end else begin
             seq_sp_start <= 1'b0; smp_start <= 1'b0; mul_start <= 1'b0; ce_start <= 1'b0; cd_start <= 1'b0;
+            if (!busy && wr_en && wr_vec == 2'd1 && wr_addr == NWORDS-1)
+                hj_u_tail <= wr_data[7:0];
+            if (!busy && wr_en && wr_vec == 2'd2 && wr_addr == N1N2W-1)
+                hj_v_tail <= wr_data[63:56];
             if (state == DS_HJ_RUN && sponge_msg_rd_addr != hj_addr_q) begin
                 if (sponge_msg_rd_addr > 10'd282 && sponge_msg_rd_addr < 10'd558)
                     hj_v_prev <= seq_rdata[63:56];
@@ -688,10 +679,8 @@ module hqc_kem_top import hqc_kem_pkg::*; #(
                         seed_dk_q <= seed_dk_in;
                         sigma_q   <= sigma_in;
                         salt_q    <= salt_in;
-                        hj_u_tail  <= u_in[VEC_NB*8-1 -: 8];
-                        hj_v_tail  <= v_in[VEC_VB*8-1 -: 8];
-                        lc        <= '0;
-                        state     <= DS_LOADOU;  // preserve original u/v in narrow banks
+                        seq_sp_start <= 1'b1;
+                        state     <= DS_HH_RUN;
                     end
                 end
 
@@ -907,17 +896,7 @@ module hqc_kem_top import hqc_kem_pkg::*; #(
                 end
 
                 // =================== DECAPS ===================
-                // 1. (s pre-streamed to BANK_S -- re-encrypt mul#2 operand + hash_h source)
-                // 1b. load u_in -> BANK_U (pke_decrypt mul b operand)
-                DS_LOADOU: begin
-                    if (lc == NWORDS-1) begin lc <= '0; state <= DS_LOADOV; end
-                    else lc <= lc + 10'd1;
-                end
-                DS_LOADOV: begin
-                    if (lc == N1N2W-1) begin
-                        seq_sp_start <= 1'b1; lc <= '0; state <= DS_HH_RUN;
-                    end else lc <= lc + 10'd1;
-                end
+                // s/u/v are pre-streamed to BANK_S/BANK_ORIG_U/BANK_ORIG_V.
                 // 2. hash_ek_reg = hash_h(seed_ek || s_bytes || 0x01) ; pull 4 lanes
                 DS_HH_RUN: if (sponge_done && !seq_sp_start) begin
                     di <= '0; state <= DS_HH_PULL;
