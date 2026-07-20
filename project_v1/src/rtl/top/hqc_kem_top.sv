@@ -86,7 +86,9 @@ module hqc_kem_top import hqc_kem_pkg::*; #(
     localparam int BANK_E    = 6;   // e dense  (encaps)
     localparam int BANK_U    = 7;   // decaps ciphertext u (b operand of pke_decrypt mul)
     localparam int BANK_V    = 8;   // decaps ciphertext v (streamed in; FO compare + hash_j + em)
-    localparam int NBANK     = 9;
+    localparam int BANK_ORIG_U = 9; // immutable decaps ciphertext u for hash_j
+    localparam int BANK_ORIG_V = 10;// immutable decaps ciphertext v for hash_j
+    localparam int NBANK     = 11;
 
     localparam int N1N2W = (N1*N2)/W;          // 276 (v words)
     localparam int SB    = 2209;               // VEC_N_SIZE_BYTES
@@ -98,7 +100,6 @@ module hqc_kem_top import hqc_kem_pkg::*; #(
     localparam int VEC_VB   = (N1*N2)/8;       // 2208 (v bytes)
     localparam int HJ_MB    = 32 + 16 + VEC_NB + VEC_VB + 16 + 1; // 4482
     localparam int HJ_NLANE = (HJ_MB + 7) / 8; // 561 (64-bit lanes feeding the sponge)
-    localparam int HJ_W     = HJ_NLANE * 64;   // padded flat width
 
     localparam int AWB  = $clog2(NWORDS);      // bank word address width
     localparam int AWA  = $clog2(2*NWORDS);    // accumulator address width
@@ -295,11 +296,6 @@ module hqc_kem_top import hqc_kem_pkg::*; #(
         .em_addr(cd_em_addr), .em_word(seq_rdata), .msg_flat(m_dec_w),
         .busy(), .done(cd_done));
 
-    // ---- decaps hash_j message: hash_ek || sigma || u || v || salt || 0x03 ---
-    logic [HJ_W-1:0] hj_msg;
-    assign hj_msg = {{(HJ_W - HJ_MB*8){1'b0}}, 8'h03, salt_q, v_in[VEC_VB*8-1:0],
-                     u_in[VEC_NB*8-1:0], sigma_q, hash_ek_reg};
-
     // =====================================================================
     //  Mode-FSM
     // =====================================================================
@@ -312,7 +308,7 @@ module hqc_kem_top import hqc_kem_pkg::*; #(
         ES_S3, ES_GENH_RUN, ES_GENH_PULL, ES_CE, ES_R1CLR, ES_R1SCAT,
         ES_ECLR, ES_ESCAT, ES_MUL1, ES_UADD, ES_MUL2, ES_VADD,
         // decaps  (re-encrypt reuses the ES_* states with reenc=1)
-        DS_LOADU, DS_HH_RUN, DS_HH_PULL, DS_SAMPY, DS_MUL,
+        DS_LOADU, DS_LOADOU, DS_LOADOV, DS_HH_RUN, DS_HH_PULL, DS_SAMPY, DS_MUL,
         DS_EM, DS_DEC, DS_CMP, DS_HJSET, DS_HJ_RUN, DS_HJ_PULL, DS_FO
     } ks_t;
     ks_t state;
@@ -329,6 +325,8 @@ module hqc_kem_top import hqc_kem_pkg::*; #(
     logic        cmp_vp;             // DS_CMP phase: 0 = u vs u_in, 1 = v vs v_in
 
     logic [W-1:0] xd_lat, tmp_lat;   // add-combine operand latches
+    logic [7:0] hj_u_tail, hj_v_tail, hj_v_prev;
+    logic [9:0] hj_addr_q;
 
     logic seq_sp_start;              // this-top's sponge start pulse (registered)
 
@@ -415,9 +413,26 @@ module hqc_kem_top import hqc_kem_pkg::*; #(
                 sponge_msg_lane = {48'd0, 8'h01, seq_rdata[7:0]};    // last s byte (BANK_S[276]) + domain
             else
                 sponge_msg_lane = 64'd0;
-        end else if (state == DS_HJ_RUN)
-            sponge_msg_lane = (sponge_msg_rd_addr < 10'(HJ_NLANE))
-                            ? hj_msg[64*sponge_msg_rd_addr +: 64] : 64'd0;
+        end else if (state == DS_HJ_RUN) begin
+            if (sponge_msg_rd_addr < 10'd4)
+                sponge_msg_lane = hash_ek_reg[64*sponge_msg_rd_addr[1:0] +: 64];
+            else if (sponge_msg_rd_addr < 10'd6)
+                sponge_msg_lane = sigma_q[64*(sponge_msg_rd_addr-10'd4) +: 64];
+            else if (sponge_msg_rd_addr < 10'd282)
+                sponge_msg_lane = seq_rdata;
+            else if (sponge_msg_rd_addr == 10'd282)
+                sponge_msg_lane = {seq_rdata[55:0], hj_u_tail};
+            else if (sponge_msg_rd_addr < 10'd558)
+                sponge_msg_lane = {seq_rdata[55:0], hj_v_prev};
+            else if (sponge_msg_rd_addr == 10'd558)
+                sponge_msg_lane = {salt_q[55:0], hj_v_tail};
+            else if (sponge_msg_rd_addr == 10'd559)
+                sponge_msg_lane = {salt_q[119:64], salt_q[63:56]};
+            else if (sponge_msg_rd_addr == 10'd560)
+                sponge_msg_lane = {48'd0, 8'h03, salt_q[127:120]};
+            else
+                sponge_msg_lane = 64'd0;
+        end
         else
             sponge_msg_lane = (sponge_msg_rd_addr < 10'd9)
                             ? msg_buf[sponge_msg_rd_addr[3:0]] : 64'd0;
@@ -482,6 +497,18 @@ module hqc_kem_top import hqc_kem_pkg::*; #(
                 seq_addr  = lc[AWB-1:0];
                 seq_we    = 1'b1;
                 seq_wdata = u_in[64*lc +: 64];
+            end
+            DS_LOADOU: begin
+                seq_bank  = BSW'(BANK_ORIG_U);
+                seq_addr  = lc[AWB-1:0];
+                seq_we    = 1'b1;
+                seq_wdata = u_in[64*lc +: 64];
+            end
+            DS_LOADOV: begin
+                seq_bank  = BSW'(BANK_ORIG_V);
+                seq_addr  = lc[AWB-1:0];
+                seq_we    = 1'b1;
+                seq_wdata = v_in[64*lc +: 64];
             end
             ES_HH_RUN, DS_HH_RUN: begin
                 seq_bank  = BSW'(BANK_S);
@@ -560,6 +587,16 @@ module hqc_kem_top import hqc_kem_pkg::*; #(
                 seq_bank = cmp_vp ? BSW'(BANK_XD) : BSW'(BANK_U);
                 seq_addr = ac[AWB-1:0];
             end
+            DS_HJ_RUN: begin
+                if (sponge_msg_rd_addr >= 10'd6 && sponge_msg_rd_addr < 10'd282) begin
+                    seq_bank = BSW'(BANK_ORIG_U);
+                    seq_addr = AWB'(sponge_msg_rd_addr - 10'd6);
+                end else if (sponge_msg_rd_addr >= 10'd282 && sponge_msg_rd_addr < 10'd558) begin
+                    seq_bank = BSW'(BANK_ORIG_V);
+                    seq_addr = AWB'((sponge_msg_rd_addr == 10'd282) ? 0 :
+                                    sponge_msg_rd_addr - 10'd282);
+                end
+            end
             default: ;
         endcase
         // external streamed I/O: while idle the FSM isn't using the seq face, so
@@ -615,9 +652,15 @@ module hqc_kem_top import hqc_kem_pkg::*; #(
             seed_dk_q <= '0; sigma_q <= '0;
             hash_ek_reg <= '0; k_bar_reg <= '0; k_dec_reg <= '0; reenc <= 1'b0;
             dec_match <= 1'b1; cmp_vp <= 1'b0;
+            hj_u_tail <= '0; hj_v_tail <= '0; hj_v_prev <= '0; hj_addr_q <= '0;
             for (mb = 0; mb < 9; mb++) msg_buf[mb] <= '0;
         end else begin
             seq_sp_start <= 1'b0; smp_start <= 1'b0; mul_start <= 1'b0; ce_start <= 1'b0; cd_start <= 1'b0;
+            if (state == DS_HJ_RUN && sponge_msg_rd_addr != hj_addr_q) begin
+                if (sponge_msg_rd_addr > 10'd282 && sponge_msg_rd_addr < 10'd558)
+                    hj_v_prev <= seq_rdata[63:56];
+                hj_addr_q <= sponge_msg_rd_addr;
+            end
             unique case (state)
                 // =================== dispatch ===================
                 KS_IDLE: begin
@@ -647,6 +690,8 @@ module hqc_kem_top import hqc_kem_pkg::*; #(
                         seed_dk_q <= seed_dk_in;
                         sigma_q   <= sigma_in;
                         salt_q    <= salt_in;
+                        hj_u_tail  <= u_in[VEC_NB*8-1 -: 8];
+                        hj_v_tail  <= v_in[VEC_VB*8-1 -: 8];
                         lc        <= '0;
                         state     <= DS_LOADU;   // s pre-streamed; u still loaded internally
                     end
@@ -867,8 +912,17 @@ module hqc_kem_top import hqc_kem_pkg::*; #(
                 // 1. (s pre-streamed to BANK_S -- re-encrypt mul#2 operand + hash_h source)
                 // 1b. load u_in -> BANK_U (pke_decrypt mul b operand)
                 DS_LOADU: begin
-                    if (lc == NWORDS-1) begin seq_sp_start <= 1'b1; lc <= '0; state <= DS_HH_RUN; end
+                    if (lc == NWORDS-1) begin lc <= '0; state <= DS_LOADOU; end
                     else lc <= lc + 10'd1;
+                end
+                DS_LOADOU: begin
+                    if (lc == NWORDS-1) begin lc <= '0; state <= DS_LOADOV; end
+                    else lc <= lc + 10'd1;
+                end
+                DS_LOADOV: begin
+                    if (lc == N1N2W-1) begin
+                        seq_sp_start <= 1'b1; lc <= '0; state <= DS_HH_RUN;
+                    end else lc <= lc + 10'd1;
                 end
                 // 2. hash_ek_reg = hash_h(seed_ek || s_bytes || 0x01) ; pull 4 lanes
                 DS_HH_RUN: if (sponge_done && !seq_sp_start) begin
@@ -931,7 +985,7 @@ module hqc_kem_top import hqc_kem_pkg::*; #(
                 end
                 // 6. K_bar = hash_j(hash_ek || sigma || u || v || salt || 0x03)
                 DS_HJSET: begin
-                    seq_sp_start <= 1'b1; di <= '0; state <= DS_HJ_RUN;
+                    seq_sp_start <= 1'b1; di <= '0; hj_addr_q <= '0; state <= DS_HJ_RUN;
                 end
                 DS_HJ_RUN: if (sponge_done && !seq_sp_start) begin
                     di <= '0; state <= DS_HJ_PULL;
