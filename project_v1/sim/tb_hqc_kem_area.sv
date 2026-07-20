@@ -1,10 +1,10 @@
 `timescale 1ns/1ps
 // -----------------------------------------------------------------------------
-// tb_hqc_kem : bit-exactness for the unified hqc_kem_top. Runs two sequential
+// tb_hqc_kem : bit-exactness for the unified hqc_kem_top. Runs three sequential
 // sub-tests on the SAME shared engine:
 //   (1) KEYGEN  -> compares seed_ek, seed_dk, every word of s   (keygen golden)
 //   (2) ENCAPS  -> compares every word of u, every word of v, K (encaps golden)
-// KEYGEN must still pass unchanged; ENCAPS reuses the shared sponge/mul/encoder.
+//   (3) DECAPS  -> compares K and optionally exercises the FO reject path
 // -----------------------------------------------------------------------------
 module tb_hqc_kem;
     import hqc_kem_pkg::*;
@@ -73,21 +73,28 @@ module tb_hqc_kem;
     // decaps golden
     logic [63:0] deke[0:3], dse[0:NWORDS-1], ddke[0:3], dsig[0:1];
     logic [63:0] due[0:NWORDS-1], dve[0:N1N2W-1], dsae[0:1], dKe[0:3];
-    integer i, errors, cyc, kgcyc, encyc, dccyc;
+    logic [63:0] rdue[0:NWORDS-1], rdve[0:N1N2W-1], rdKe[0:3];
+    integer i, errors, cyc, kgcyc, encyc, dccyc, rejcyc, run_reject, key_differs;
+    string vec_dir;
 
     initial begin
+        vec_dir = "../tb/vectors";
+        run_reject = 0;
+        void'($value$plusargs("VEC_DIR=%s", vec_dir));
+        run_reject = $test$plusargs("RUN_REJECT");
+
         // ---------------- load golden vectors ----------------
-        $readmemh("../tb/vectors/kgseed.mem",sw);
-        $readmemh("../tb/vectors/kgseedek.mem",eke);
-        $readmemh("../tb/vectors/kgseeddk.mem",dke);
-        $readmemh("../tb/vectors/kgs.mem",se);
-        $readmemh("../tb/vectors/ekseed.mem",esw);
-        $readmemh("../tb/vectors/eks.mem",esm);
-        $readmemh("../tb/vectors/ekm.mem",emw);
-        $readmemh("../tb/vectors/eksalt.mem",esa);
-        $readmemh("../tb/vectors/eku.mem",ue);
-        $readmemh("../tb/vectors/ekv.mem",ve);
-        $readmemh("../tb/vectors/ekK.mem",kw);
+        $readmemh($sformatf("%s/kgseed.mem",vec_dir),sw);
+        $readmemh($sformatf("%s/kgseedek.mem",vec_dir),eke);
+        $readmemh($sformatf("%s/kgseeddk.mem",vec_dir),dke);
+        $readmemh($sformatf("%s/kgs.mem",vec_dir),se);
+        $readmemh($sformatf("%s/ekseed.mem",vec_dir),esw);
+        $readmemh($sformatf("%s/eks.mem",vec_dir),esm);
+        $readmemh($sformatf("%s/ekm.mem",vec_dir),emw);
+        $readmemh($sformatf("%s/eksalt.mem",vec_dir),esa);
+        $readmemh($sformatf("%s/eku.mem",vec_dir),ue);
+        $readmemh($sformatf("%s/ekv.mem",vec_dir),ve);
+        $readmemh($sformatf("%s/ekK.mem",vec_dir),kw);
 
         for(i=0;i<4;i++) seed[64*i+:64]=sw[i];
         for(i=0;i<4;i++) seed_ek_in[64*i+:64]=esw[i];
@@ -130,10 +137,10 @@ module tb_hqc_kem;
         repeat(3)@(posedge clk);
 
         // ================= sub-test 3 : DECAPS =================
-        $readmemh("../tb/vectors/dseedek.mem",deke); $readmemh("../tb/vectors/ds.mem",dse);
-        $readmemh("../tb/vectors/dseeddk.mem",ddke); $readmemh("../tb/vectors/dsigma.mem",dsig);
-        $readmemh("../tb/vectors/du.mem",due);       $readmemh("../tb/vectors/dv.mem",dve);
-        $readmemh("../tb/vectors/dsalt.mem",dsae);   $readmemh("../tb/vectors/dK.mem",dKe);
+        $readmemh($sformatf("%s/dseedek.mem",vec_dir),deke); $readmemh($sformatf("%s/ds.mem",vec_dir),dse);
+        $readmemh($sformatf("%s/dseeddk.mem",vec_dir),ddke); $readmemh($sformatf("%s/dsigma.mem",vec_dir),dsig);
+        $readmemh($sformatf("%s/du.mem",vec_dir),due);       $readmemh($sformatf("%s/dv.mem",vec_dir),dve);
+        $readmemh($sformatf("%s/dsalt.mem",vec_dir),dsae);   $readmemh($sformatf("%s/dK.mem",vec_dir),dKe);
         for(i=0;i<4;i++) begin seed_ek_in[64*i+:64]=deke[i]; seed_dk_in[64*i+:64]=ddke[i]; end
         for(i=0;i<2;i++) begin sigma_in[64*i+:64]=dsig[i]; salt_in[64*i+:64]=dsae[i]; end
         for(i=0;i<NWORDS;i++) u_in[64*i+:64]=due[i];      // u still flat (loaded internally)
@@ -148,6 +155,32 @@ module tb_hqc_kem;
         for(i=0;i<4;i++) if(k_out[64*i+:64]!==dKe[i]) begin $display("MISMATCH dK %0d got %016h exp %016h",i,k_out[64*i+:64],dKe[i]); errors++; end
         if(errors!=0) begin $display("MISMATCH: %0d (decaps)",errors); $fatal(1); end
         $display("SIM RESULT: ALL TESTS PASSED  (decaps cycles=%0d)",dccyc);
+
+        if(run_reject) begin
+            // The C oracle flips one ciphertext bit and computes the implicit-
+            // rejection key from sigma and the received ciphertext.
+            repeat(3)@(posedge clk);
+            $readmemh($sformatf("%s/rdu.mem",vec_dir),rdue);
+            $readmemh($sformatf("%s/rdv.mem",vec_dir),rdve);
+            $readmemh($sformatf("%s/rdK.mem",vec_dir),rdKe);
+            for(i=0;i<NWORDS;i++) u_in[64*i+:64]=rdue[i];
+            for(i=0;i<N1N2W;i++) v_in[64*i+:64]=rdve[i];
+            for(i=0;i<NWORDS;i++) wr_word(2'd0,i[9:0],dse[i]);
+
+            mode=DECAPS; @(posedge clk);
+            start=1; @(posedge clk); start=0;
+            cyc=0; while(!done) begin @(posedge clk); cyc=cyc+1; if(cyc>4722200) begin $display("MISMATCH FO reject timeout state=%0d",dut.state); $fatal(1); end end
+            rejcyc=cyc;
+            errors=0;
+            key_differs=0;
+            for(i=0;i<4;i++) begin
+                if(k_out[64*i+:64]!==rdKe[i]) begin $display("MISMATCH reject K %0d got %016h exp %016h",i,k_out[64*i+:64],rdKe[i]); errors++; end
+                if(rdKe[i]!==dKe[i]) key_differs=1;
+            end
+            if(!key_differs) begin $display("MISMATCH reject K equals valid K"); errors++; end
+            if(errors!=0) begin $display("MISMATCH: %0d (FO reject)",errors); $fatal(1); end
+            $display("SIM RESULT: FO REJECT PASSED  (decaps cycles=%0d)",rejcyc);
+        end
 
         $finish;
     end

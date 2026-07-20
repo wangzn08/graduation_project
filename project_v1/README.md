@@ -61,6 +61,9 @@ cd E:\code\hqc_vivado\project_v1
 # ModelSim 完整 KEM 回归
 .\scripts\run_modelsim_project.ps1 -PVal 2
 
+# 重新编译 C 参考模型，生成并验证 10 组 KEM + FO reject 向量
+.\scripts\run_modelsim_multikem.ps1 -Cases 10 -PVal 2
+
 # 独立模块测试
 .\scripts\run_modelsim_keccak_stream.ps1
 .\scripts\run_modelsim_idx_store.ps1
@@ -94,7 +97,19 @@ cd E:\code\hqc_vivado\project_v1
 | 50 MHz routed-checkpoint WNS/TNS | +1.017 ns / 0 ns |
 
 ModelSim 对 keygen 的 `seed_ek/seed_dk/s`、encaps 的 `u/v/K` 和 decaps 的
-`K` 进行完整比较，当前三阶段均输出 `SIM RESULT: ALL TESTS PASSED`。
+`K` 进行完整比较。项目本地的多向量回归会从当前 C 参考源码重新编译生成器，
+执行 10 组不同 seed、message、salt 和 sigma，并将每组篡改密文的隐式拒绝密钥
+与 `crypto_kem_dec` 逐字比较。当前 10 组共 30 个正常阶段和 10 个 FO reject
+阶段全部通过。采样拒绝次数与输入相关，因此多向量 keygen/decaps 周期会小幅变化。
+
+### 仿真与黄金模型文件
+
+- `tools/gen_multikem_vectors.c`：调用当前 HQC-128 C 参考实现，生成相互一致的
+  keygen、encaps、有效 decaps 和单比特篡改 FO reject 向量。
+- `scripts/generate_multikem_vectors.ps1`：编译 C 生成器并写出指定数量的 `.mem` 向量集。
+- `scripts/run_modelsim_multikem.ps1`：RTL 只编译一次，逐组运行 KEM 与 FO reject 回归并汇总结果。
+- `sim/tb_hqc_kem_area.sv`：统一 KEM testbench；`VEC_DIR` 选择向量目录，
+  `RUN_REJECT` 控制是否追加隐式拒绝测试。
 
 ## 报告位置
 
@@ -106,6 +121,7 @@ ModelSim 对 keygen 的 `seed_ek/seed_dk/s`、encaps 的 `u/v/K` 和 decaps 的
 - `reports/post_route_50mhz_timing.rpt`：50 MHz 复算时序。
 - `reports/post_route_drc.rpt`：布局布线后 DRC。
 - `reports/optimization_gate.txt`：面积、DSP、BRAM和周期汇总。
+- `reports/modelsim/multikem_summary.txt`：10 组 C 黄金向量与 FO reject 回归汇总。
 
 ## 约束边界
 

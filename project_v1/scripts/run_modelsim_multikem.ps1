@@ -1,0 +1,66 @@
+param(
+    [ValidateRange(1,1000)][int]$Cases = 10,
+    [ValidateSet(2)][int]$PVal = 2
+)
+
+$ErrorActionPreference = "Stop"
+$ProjectRoot = Resolve-Path (Join-Path $PSScriptRoot "..")
+$CleanRoot = Resolve-Path (Join-Path $ProjectRoot "..\clean_rtl")
+$SimDir = Join-Path $CleanRoot "sim"
+$Filelist = Join-Path $ProjectRoot "sim\modelsim_filelist_kem_project.f"
+$VectorRoot = Join-Path $ProjectRoot "sim\multikem_vectors"
+$LogDir = Join-Path $ProjectRoot "reports\modelsim"
+$Summary = Join-Path $LogDir "multikem_summary.txt"
+$Library = "work_multikem"
+$ModelSimBin = "E:\modelsim\win64"
+$LicenseFile = "E:\modelsim\LICENSE.TXT"
+
+& (Join-Path $PSScriptRoot "generate_multikem_vectors.ps1") -Cases $Cases
+if ($LASTEXITCODE -ne 0) { throw "multi-KEM vector generation failed" }
+
+$env:LM_LICENSE_FILE = $LicenseFile
+$env:MGLS_LICENSE_FILE = $LicenseFile
+$env:PATH = "$ModelSimBin;$env:PATH"
+New-Item -ItemType Directory -Force $LogDir | Out-Null
+
+$summaryLines = @(
+    "HQC PROJECT-LOCAL MULTI-KEM REGRESSION",
+    "CASES=$Cases",
+    "P=$PVal"
+)
+
+Push-Location $SimDir
+try {
+    Remove-Item -Recurse -Force -ErrorAction SilentlyContinue $Library
+    & vlib $Library
+    if ($LASTEXITCODE -ne 0) { throw "vlib failed" }
+    & vmap $Library $Library
+    if ($LASTEXITCODE -ne 0) { throw "vmap failed" }
+    & vlog -sv -work $Library "+define+PVAL=$PVal" "+define+VARIANT=1" "+define+WB=64" -f $Filelist -l (Join-Path $LogDir "multikem_compile.log")
+    if ($LASTEXITCODE -ne 0) { throw "vlog failed" }
+
+    for ($case = 0; $case -lt $Cases; $case++) {
+        $caseName = "case_{0:D2}" -f $case
+        $caseDir = (Join-Path $VectorRoot $caseName).Replace('\','/')
+        $caseLog = Join-Path $LogDir ("multikem_{0}.log" -f $caseName)
+        & vsim -c -quiet -L $Library "$Library.tb_hqc_kem" "+VEC_DIR=$caseDir" "+RUN_REJECT" -do "run -all; quit -f" -l $caseLog
+        if ($LASTEXITCODE -ne 0) { throw "vsim failed for $caseName" }
+
+        $logText = Get-Content $caseLog -Raw
+        $normalPasses = ([regex]::Matches($logText, "SIM RESULT: ALL TESTS PASSED")).Count
+        $rejectPasses = ([regex]::Matches($logText, "SIM RESULT: FO REJECT PASSED")).Count
+        if ($normalPasses -ne 3 -or $rejectPasses -ne 1) {
+            throw "$caseName failed: normal=$normalPasses reject=$rejectPasses (see $caseLog)"
+        }
+        $summaryLines += ("{0}=PASS normal={1} reject={2}" -f $caseName,$normalPasses,$rejectPasses)
+        Write-Host "PASS $caseName (normal=$normalPasses, FO-reject=$rejectPasses)"
+    }
+}
+finally {
+    Pop-Location
+}
+
+$summaryLines += "FO_REJECT_CASES=$Cases"
+$summaryLines += "STATUS=PASS"
+Set-Content -Path $Summary -Value $summaryLines -Encoding ascii
+Write-Host "PASS $Cases project-local C KEM vector sets; summary: $Summary"

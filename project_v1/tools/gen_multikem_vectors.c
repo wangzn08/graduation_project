@@ -1,0 +1,142 @@
+// Generate one coherent HQC-128 keygen/encaps/decaps vector set plus a
+// ciphertext-bit-flip FO-reject vector. The C reference is the sole oracle.
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include "api.h"
+#include "parameters.h"
+#include "symmetric.h"
+#include "hqc.h"
+#include "parsing.h"
+
+static const char *out_dir;
+
+static uint8_t pattern(int case_id, int index, uint8_t tag) {
+    uint32_t x = (uint32_t)(case_id + 1) * 0x9e3779b9u;
+    x ^= (uint32_t)(index + 17) * 0x45d9f3bu;
+    x ^= (uint32_t)tag * 0x27d4eb2du;
+    x ^= x >> 16;
+    x *= 0x7feb352du;
+    x ^= x >> 15;
+    return (uint8_t)x;
+}
+
+static uint64_t pack_le(const uint8_t *bytes, int offset, int count) {
+    uint64_t word = 0;
+    for (int i = 0; i < count; ++i) word |= (uint64_t)bytes[offset + i] << (8 * i);
+    return word;
+}
+
+static void dump_words(const char *name, const uint64_t *words, int count) {
+    char path[1024];
+    snprintf(path, sizeof path, "%s/%s.mem", out_dir, name);
+    FILE *file = fopen(path, "w");
+    if (file == NULL) { perror(path); exit(2); }
+    for (int i = 0; i < count; ++i)
+        fprintf(file, "%016llx\n", (unsigned long long)words[i]);
+    fclose(file);
+}
+
+static void dump_bytes(const char *name, const uint8_t *bytes, int byte_count) {
+    int words = (byte_count + 7) / 8;
+    uint64_t *packed = calloc((size_t)words, sizeof(*packed));
+    if (packed == NULL) exit(2);
+    for (int i = 0; i < words; ++i) {
+        int remaining = byte_count - 8 * i;
+        packed[i] = pack_le(bytes, 8 * i, remaining >= 8 ? 8 : remaining);
+    }
+    dump_words(name, packed, words);
+    free(packed);
+}
+
+int main(int argc, char **argv) {
+    if (argc != 3) {
+        fprintf(stderr, "usage: %s CASE_ID OUTPUT_DIR\n", argv[0]);
+        return 2;
+    }
+    int case_id = atoi(argv[1]);
+    out_dir = argv[2];
+
+    uint8_t seed[SEED_BYTES];
+    uint8_t message[PARAM_SECURITY_BYTES];
+    uint8_t salt[SALT_BYTES];
+    uint8_t sigma[PARAM_SECURITY_BYTES];
+    for (int i = 0; i < SEED_BYTES; ++i) seed[i] = pattern(case_id, i, 0x11);
+    for (int i = 0; i < PARAM_SECURITY_BYTES; ++i) {
+        message[i] = pattern(case_id, i, 0x22);
+        sigma[i] = pattern(case_id, i, 0x33);
+    }
+    for (int i = 0; i < SALT_BYTES; ++i) salt[i] = pattern(case_id, i, 0x44);
+
+    uint8_t ek[PUBLIC_KEY_BYTES] = {0};
+    uint8_t dk_pke[64] = {0};
+    hqc_pke_keygen(ek, dk_pke, seed);
+    uint8_t seed_dk[SEED_BYTES];
+    memcpy(seed_dk, dk_pke, SEED_BYTES);
+
+    dump_bytes("kgseed", seed, SEED_BYTES);
+    dump_bytes("kgseedek", ek, SEED_BYTES);
+    dump_bytes("kgseeddk", seed_dk, SEED_BYTES);
+    dump_bytes("kgs", ek + SEED_BYTES, VEC_N_SIZE_BYTES);
+
+    uint8_t hash_ek[SEED_BYTES];
+    uint8_t k_theta[SHARED_SECRET_BYTES + SEED_BYTES];
+    uint8_t theta[SEED_BYTES];
+    hash_h(hash_ek, ek);
+    hash_g(k_theta, hash_ek, message, salt);
+    memcpy(theta, k_theta + SHARED_SECRET_BYTES, SEED_BYTES);
+
+    ciphertext_kem_t ciphertext = {0};
+    hqc_pke_encrypt(&ciphertext.c_pke, ek, (uint64_t *)message, theta);
+    memcpy(ciphertext.salt, salt, SALT_BYTES);
+
+    dump_bytes("ekseed", ek, SEED_BYTES);
+    dump_bytes("eks", ek + SEED_BYTES, VEC_N_SIZE_BYTES);
+    dump_bytes("ekm", message, PARAM_SECURITY_BYTES);
+    dump_bytes("eksalt", salt, SALT_BYTES);
+    dump_words("eku", ciphertext.c_pke.u, VEC_N_SIZE_64);
+    dump_words("ekv", ciphertext.c_pke.v, VEC_N1N2_SIZE_64);
+    dump_bytes("ekK", k_theta, SHARED_SECRET_BYTES);
+
+    uint8_t dk_kem[CRYPTO_SECRETKEYBYTES] = {0};
+    memcpy(dk_kem, ek, PUBLIC_KEY_BYTES);
+    memcpy(dk_kem + PUBLIC_KEY_BYTES, seed_dk, SEED_BYTES);
+    memcpy(dk_kem + PUBLIC_KEY_BYTES + SEED_BYTES, sigma, PARAM_SECURITY_BYTES);
+
+    uint8_t serialized[CIPHERTEXT_BYTES] = {0};
+    uint8_t dec_key[SHARED_SECRET_BYTES] = {0};
+    hqc_c_kem_to_string(serialized, &ciphertext);
+    crypto_kem_dec(dec_key, serialized, dk_kem);
+    if (memcmp(dec_key, k_theta, SHARED_SECRET_BYTES) != 0) {
+        fprintf(stderr, "case %d valid decapsulation key mismatch\n", case_id);
+        return 3;
+    }
+
+    dump_bytes("dseedek", ek, SEED_BYTES);
+    dump_bytes("ds", ek + SEED_BYTES, VEC_N_SIZE_BYTES);
+    dump_bytes("dseeddk", seed_dk, SEED_BYTES);
+    dump_bytes("dsigma", sigma, PARAM_SECURITY_BYTES);
+    dump_words("du", ciphertext.c_pke.u, VEC_N_SIZE_64);
+    dump_words("dv", ciphertext.c_pke.v, VEC_N1N2_SIZE_64);
+    dump_bytes("dsalt", salt, SALT_BYTES);
+    dump_bytes("dK", dec_key, SHARED_SECRET_BYTES);
+
+    ciphertext_kem_t rejected = ciphertext;
+    rejected.c_pke.u[0] ^= UINT64_C(1);
+    memset(serialized, 0, sizeof serialized);
+    hqc_c_kem_to_string(serialized, &rejected);
+    uint8_t reject_key[SHARED_SECRET_BYTES] = {0};
+    crypto_kem_dec(reject_key, serialized, dk_kem);
+    dump_words("rdu", rejected.c_pke.u, VEC_N_SIZE_64);
+    dump_words("rdv", rejected.c_pke.v, VEC_N1N2_SIZE_64);
+    dump_bytes("rdK", reject_key, SHARED_SECRET_BYTES);
+
+    if (memcmp(dec_key, reject_key, SHARED_SECRET_BYTES) == 0) {
+        fprintf(stderr, "case %d reject key unexpectedly equals valid key\n", case_id);
+        return 4;
+    }
+    printf("MULTIKEM CASE %d GENERATED validK=%02x%02x rejectK=%02x%02x\n",
+           case_id, dec_key[0], dec_key[1], reject_key[0], reject_key[1]);
+    return 0;
+}
