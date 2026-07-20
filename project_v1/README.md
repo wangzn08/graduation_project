@@ -116,26 +116,28 @@ cd E:\code\hqc_vivado\project_v1
 
 | 项目 | 结果 |
 | --- | ---: |
-| Post-synth Slice LUT | 9,903 |
-| Post-route Slice LUT | 9,742 |
-| `u_mem` post-synth LUT | 567 |
-| Slice Registers | 8,948 |
+| Post-synth Slice LUT | 9,848 |
+| Post-route Slice LUT | 9,681 |
+| `u_mem` post-synth LUT | 626 |
+| Slice Registers | 8,936 |
 | RAMB36E1 | 12 |
 | RAMB18E1 | 3 |
 | DSP48E1 | 0 |
 | Keygen cycles | 472,165 |
 | Encaps cycles | 949,650 |
 | Decaps cycles | 1,807,422 |
-| 10 MHz post-route WNS/TNS | +81.826 ns / 0 ns |
-| 50 MHz routed-checkpoint WNS/TNS | +1.826 ns / 0 ns |
+| 10 MHz post-route WNS/TNS | +80.790 ns / 0 ns |
+| 50 MHz routed-checkpoint WNS/TNS | +0.790 ns / 0 ns |
 
 ModelSim 对 keygen 的 `seed_ek/seed_dk/s`、encaps 的 `u/v/K` 和 decaps 的
 `K` 进行完整比较。项目本地的多向量回归会从当前 C 参考源码重新编译生成器，
 执行 10 组不同 seed、message、salt 和 sigma，并将每组篡改密文的隐式拒绝密钥
 与 `crypto_kem_dec` 逐字比较。当前 10 组共 30 个正常阶段和 10 个 FO reject
 阶段全部通过。采样拒绝次数与输入相关，因此多向量 keygen/decaps 周期会小幅变化。
-测试平台将独立对齐的 C `u/v/salt` 向量按字节重新打包成 4,433-byte `cKEM`
-输入流，覆盖 `u/v` 跨 64-bit 边界的内部解析路径。
+C 生成器调用 `hqc_c_kem_to_string()` 直接输出 4,433-byte `cKEM`；多向量测试
+将这个标准序列化结果原样送入 RTL，覆盖 `u/v` 跨 64-bit 边界的内部解析路径。
+testbench 还检查输入流同时有效时的仲裁、已接受启动周期的反压，以及错误 `last`
+不能使截断密文进入 decaps。
 
 ### 仿真与黄金模型文件
 
@@ -165,3 +167,8 @@ ModelSim 对 keygen 的 `seed_ek/seed_dk/s`、encaps 的 `u/v/K` 和 decaps 的
 `set_input_delay` 或 `set_output_delay`。当前50 MHz结果证明内部寄存器路径满足
 20 ns，但不等同于完整板级时序签核；提供板卡、接口协议和外部时序后还需补齐
 I/O约束并重新实现。
+
+当前 post-route DRC 没有 error 或 critical warning，但保留 43 条普通 warning：
+1 条缺少板级 `CFGBVS/CONFIG_VOLTAGE`，40 条是异步复位寄存器驱动 BRAM
+地址/控制端的 `REQP-1839/1840` 检查，另 2 条是规则显示上限提示。后续板级签核
+需要补齐配置电压，并将 BRAM 地址和控制路径上的状态寄存器改为同步复位后重新实现。
