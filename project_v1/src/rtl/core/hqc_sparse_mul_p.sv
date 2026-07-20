@@ -39,7 +39,10 @@ module hqc_sparse_mul_p #(
     input  logic                          rst_n,
     input  logic                          start,
     input  logic [$clog2(MAX_W+1)-1:0]    weight,
-    input  logic [MAX_W*LOGN-1:0]         idx_flat,
+    output logic                          idx_re,
+    output logic [6:0]                    idx_addr,
+    input  logic [LOGN-1:0]               idx_rdata,
+    input  logic                          idx_rvalid,
 
     output logic [P*$clog2(NWORDS)-1:0]   b_addr_flat,
     input  logic [P*W-1:0]                b_rdata_flat,
@@ -66,7 +69,7 @@ module hqc_sparse_mul_p #(
     localparam logic [W-1:0] MASK_LAST =
         (RMOD == 0) ? {W{1'b1}} : ((W'(1) << RMOD) - W'(1));
 
-    typedef enum logic [3:0] {S_IDLE, S_CLR, S_LOAD, S_STREAM,
+    typedef enum logic [3:0] {S_IDLE, S_CLR, S_LOAD, S_IDX_WAIT, S_STREAM,
                               S_RED0, S_RED1, S_RED2, S_RED3, S_DONE} state_t;
     state_t state;
 
@@ -81,8 +84,8 @@ module hqc_sparse_mul_p #(
     logic [W-1:0]              t0 [P];
     logic [W-1:0]              t1 [P];
 
-    logic [LOGN-1:0] idx_k;
-    assign idx_k = idx_flat[k*LOGN +: LOGN];
+    assign idx_re = (state == S_LOAD);
+    assign idx_addr = k[6:0];
 
     // ---- stream datapath = verified MACC stage (cur aligned to base_wr) ----
     logic [P*W-1:0] cur_msk_flat, stream_out;
@@ -178,9 +181,11 @@ module hqc_sparse_mul_p #(
                            k <= '0; state <= S_LOAD;
                        end else base <= base + BW'(P);
 
-                S_LOAD: begin
-                    coarse        <= idx_k[LOGN-1:LOG_W];
-                    fine          <= idx_k[LOG_W-1:0];
+                S_LOAD: state <= S_IDX_WAIT;
+
+                S_IDX_WAIT: if (idx_rvalid) begin
+                    coarse        <= idx_rdata[LOGN-1:LOG_W];
+                    fine          <= idx_rdata[LOG_W-1:0];
                     prev_boundary <= '0;
                     base          <= '0;
                     base_wr       <= '0;

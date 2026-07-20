@@ -17,8 +17,15 @@ module hqc_sample2_core #(
     parameter longint THRESH = 16767881
 ) (
     input  logic                  clk, rst_n, start,
-    output logic [MAX_W*LOGN-1:0] y_idx_flat,
-    output logic [MAX_W*LOGN-1:0] x_idx_flat,
+    output logic                  idx_we,
+    output logic [2:0]            idx_wbank,
+    output logic [6:0]            idx_waddr,
+    output logic [LOGN-1:0]       idx_wdata,
+    output logic                  idx_re,
+    output logic [2:0]            idx_rbank,
+    output logic [6:0]            idx_raddr,
+    input  logic [LOGN-1:0]       idx_rdata,
+    input  logic                  idx_rvalid,
     output logic                  done,
     // external shared-sponge SHAKE handshake (replaces the internal hqc_xof)
     output logic                  xinit,
@@ -38,7 +45,6 @@ module hqc_sample2_core #(
     logic discard_refill;
     logic [$clog2(OMEGA+1)-1:0] i;               // accepted count this round
     logic round;                                 // 0 = y, 1 = x
-    logic [LOGN-1:0] cur [0:OMEGA-1];            // accepted indices this round
 
     // Candidate bytes are consumed in SHAKE stream order and assembled big-endian.
     logic [7:0] stream_byte;
@@ -57,18 +63,24 @@ module hqc_sample2_core #(
     // 50 MHz target; this preserves the rejection-sampling sequence exactly.
     logic [$clog2(OMEGA+1)-1:0] check_k;
 
-    typedef enum logic [2:0] {S_IDLE,S_INIT,S_FETCH,S_CAND,S_CHECK,S_PACK,S_DONE} st_t;
+    typedef enum logic [3:0] {S_IDLE,S_INIT,S_FETCH,S_CAND,S_CHECK_REQ,
+                              S_CHECK_WAIT,S_ACCEPT,S_PACK,S_DONE} st_t;
     st_t st;
     assign wack = (st==S_FETCH) && wvalid && (byte_idx==3'd7);
+    assign idx_re = (st == S_CHECK_REQ);
+    assign idx_rbank = {2'b0, round};
+    assign idx_raddr = check_k[6:0];
+    assign idx_we = (st == S_ACCEPT);
+    assign idx_wbank = {2'b0, round};
+    assign idx_waddr = i[6:0];
+    assign idx_wdata = red;
 
     logic done_r; assign done = done_r;
 
-    integer p;
     always_ff @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
             st<=S_IDLE; xinit<=0; done_r<=0; round<=0; i<=0;
             byte_idx<=0; refill_byte<=0; cand_fill<=0; discard_refill<=0; check_k<=0;
-            y_idx_flat<='0; x_idx_flat<='0;
         end else begin
             xinit<=0; done_r<=0;
             unique case (st)
@@ -96,24 +108,20 @@ module hqc_sample2_core #(
                 end
                 S_CAND: begin
                     if (cand_q >= THRESH) st <= S_FETCH;
-                    else begin check_k <= 0; st <= S_CHECK; end
+                    else if (i == 0) st <= S_ACCEPT;
+                    else begin check_k <= 0; st <= S_CHECK_REQ; end
                 end
-                S_CHECK: begin
-                            if (i == 0 || check_k == i) begin
-                                cur[i] <= red;
-                                if (i==OMEGA-1) st<=S_PACK; else begin i<=i+1; st<=S_CAND; end
-                                if (i!=OMEGA-1) st<=S_FETCH;
-                            end else if (cur[check_k] == red) begin
-                                st <= S_FETCH;
-                            end else begin
-                                check_k <= check_k + 1'b1;
-                            end
-                        end
+                S_CHECK_REQ: st <= S_CHECK_WAIT;
+                S_CHECK_WAIT: if (idx_rvalid) begin
+                    if (idx_rdata == red) st <= S_FETCH;
+                    else if (check_k + 1'b1 == i) st <= S_ACCEPT;
+                    else begin check_k <= check_k + 1'b1; st <= S_CHECK_REQ; end
+                end
+                S_ACCEPT: begin
+                    if (i==OMEGA-1) st<=S_PACK;
+                    else begin i<=i+1; st<=S_FETCH; end
+                end
                 S_PACK: begin
-                            for (p=0;p<OMEGA;p++) begin
-                                if (round==1'b0) y_idx_flat[p*LOGN +: LOGN] <= cur[p];
-                                else             x_idx_flat[p*LOGN +: LOGN] <= cur[p];
-                            end
                             if (round != (NROUNDS-1)) begin
                                 round<=round+1'b1; i<=0;
                                 discard_refill <= (refill_byte != 0);

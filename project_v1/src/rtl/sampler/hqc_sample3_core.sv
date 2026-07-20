@@ -12,7 +12,15 @@ module hqc_sample3_core #(
     parameter int W_R=75, parameter int W_E=75
 ) (
     input  logic                  clk, rst_n, start,
-    output logic [MAX_W*LOGN-1:0] r2_idx_flat, e_idx_flat, r1_idx_flat,
+    output logic                  idx_we,
+    output logic [2:0]            idx_wbank,
+    output logic [6:0]            idx_waddr,
+    output logic [LOGN-1:0]       idx_wdata,
+    output logic                  idx_re,
+    output logic [2:0]            idx_rbank,
+    output logic [6:0]            idx_raddr,
+    input  logic [LOGN-1:0]       idx_rdata,
+    input  logic                  idx_rvalid,
     output logic                  done,
     // external shared-sponge SHAKE handshake (replaces the internal hqc_xof)
     output logic                  xinit,
@@ -24,7 +32,6 @@ module hqc_sample3_core #(
     // [R4] indices are in [0,N) with N=17669 < 2^15, and the dup-fix marker di is
     // an index < MAX_W -- both fit in 16 bits. Storing/comparing at 16b instead of
     // 32b shrinks the arrays, the MAX_W-wide dup comparator, and the read muxes.
-    logic [15:0] support [0:MAX_W-1];
     logic [$clog2(MAX_W+1)-1:0] i;
     logic signed [31:0] di;
     logic [1:0]  round;
@@ -46,20 +53,23 @@ module hqc_sample3_core #(
     logic [$clog2(MAX_W+1)-1:0] scan_j;
     logic dup_found;
     logic [15:0] dup_target;
-    logic [$clog2(MAX_W)-1:0] support_rd_addr;
-    logic [15:0] support_rd;
-
-    typedef enum logic [3:0] {S_IDLE,S_INIT,S_READ,S_MUL,S_SKIP,S_DUP,S_DUP_LOAD,S_DUP_SCAN,
-                              S_STORE,S_DONE} st_t;
+    typedef enum logic [3:0] {S_IDLE,S_INIT,S_READ,S_MUL,S_SKIP,S_DUP,
+                              S_TARGET_REQ,S_TARGET_WAIT,S_SCAN_REQ,S_SCAN_WAIT,
+                              S_DUP_WRITE,S_DONE} st_t;
     st_t st;
-    assign support_rd_addr = (st == S_DUP_LOAD) ? di[$clog2(MAX_W)-1:0]
-                                                 : scan_j[$clog2(MAX_W)-1:0];
-    assign support_rd = support[support_rd_addr];
     assign wack = ((st==S_MUL) && (mul_count==5'd15) && mul_half) ||
                   ((st==S_SKIP) && wvalid && half);
     assign done = (st==S_DONE);
+    assign idx_we = ((st == S_MUL) && (mul_count == 5'd15)) ||
+                    (st == S_DUP_WRITE);
+    assign idx_wbank = {1'b0, round};
+    assign idx_waddr = (st == S_DUP_WRITE) ? di[6:0] : i[6:0];
+    assign idx_wdata = (st == S_DUP_WRITE) ? di[LOGN-1:0] :
+                       LOGN'(i + mul_sum[47:32]);
+    assign idx_re = (st == S_TARGET_REQ) || (st == S_SCAN_REQ);
+    assign idx_rbank = {1'b0, round};
+    assign idx_raddr = (st == S_TARGET_REQ) ? di[6:0] : scan_j[6:0];
 
-    integer k;
     always_ff @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin st<=S_IDLE; xinit<=0; end
         else begin
@@ -83,7 +93,6 @@ module hqc_sample3_core #(
                     mul_mcand  <= mul_mcand << 1;
                     mul_factor <= mul_factor >> 1;
                     if (mul_count == 5'd15) begin
-                        support[i] <= 16'(i + mul_sum[47:32]);
                         i <= i + 1'b1;
                         half <= ~mul_half;
                         if (i == cur_w-1) st <= S_SKIP;
@@ -94,42 +103,34 @@ module hqc_sample3_core #(
                     if (!half) begin di <= $signed({1'b0,cur_w})-2; st<=S_DUP; end
                     else if (wvalid) begin half<=1'b0; di <= $signed({1'b0,cur_w})-2; st<=S_DUP; end
                 end
-                S_DUP: if (di < 0) st<=S_STORE;
+                S_DUP: if (di < 0) begin
+                           if (round==2) st<=S_DONE;
+                           else begin
+                               round<=round+1; i<=0;
+                               cur_w <= (round==0) ? W_E[$clog2(MAX_W+1)-1:0] : W_R[$clog2(MAX_W+1)-1:0];
+                               st<=S_READ;
+                           end
+                       end
                        else begin
                            scan_j <= di[$clog2(MAX_W+1)-1:0] + 1'b1;
                             dup_found <= 1'b0;
-                            st <= S_DUP_LOAD;
+                            st <= S_TARGET_REQ;
                        end
-                S_DUP_LOAD: begin
-                    dup_target <= support_rd;
-                    st <= S_DUP_SCAN;
+                S_TARGET_REQ: st <= S_TARGET_WAIT;
+                S_TARGET_WAIT: if (idx_rvalid) begin
+                    dup_target <= {1'b0, idx_rdata};
+                    st <= S_SCAN_REQ;
                 end
-                S_DUP_SCAN: begin
-                    if (support_rd == dup_target) dup_found <= 1'b1;
+                S_SCAN_REQ: st <= S_SCAN_WAIT;
+                S_SCAN_WAIT: if (idx_rvalid) begin
+                    if ({1'b0, idx_rdata} == dup_target) dup_found <= 1'b1;
                     if (scan_j == cur_w-1) begin
-                        if (dup_found || support_rd == dup_target)
-                            support[di] <= di[15:0];
-                        di <= di-1;
-                        st <= S_DUP;
-                    end else scan_j <= scan_j + 1'b1;
+                        if (dup_found || ({1'b0, idx_rdata} == dup_target))
+                            st <= S_DUP_WRITE;
+                        else begin di <= di-1; st <= S_DUP; end
+                    end else begin scan_j <= scan_j + 1'b1; st <= S_SCAN_REQ; end
                 end
-                S_STORE: begin
-                    for (k=0;k<MAX_W;k++) begin
-                        if (round==0) begin
-                            r2_idx_flat[k*LOGN +: LOGN] <= support[k][LOGN-1:0];
-                        end else if (round==1) begin
-                            e_idx_flat[k*LOGN +: LOGN] <= support[k][LOGN-1:0];
-                        end else begin
-                            r1_idx_flat[k*LOGN +: LOGN] <= support[k][LOGN-1:0];
-                        end
-                    end
-                    if (round==2) st<=S_DONE;
-                    else begin
-                        round<=round+1; i<=0;
-                        cur_w <= (round==0) ? W_E[$clog2(MAX_W+1)-1:0] : W_R[$clog2(MAX_W+1)-1:0];
-                        st<=S_READ;
-                    end
-                end
+                S_DUP_WRITE: begin di <= di-1; st <= S_DUP; end
                 S_DONE: st<=S_IDLE;
                 default: st<=S_IDLE;
             endcase

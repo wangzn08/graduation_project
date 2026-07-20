@@ -131,8 +131,13 @@ module hqc_kem_top import hqc_kem_pkg::*; #(
 
     // ---- mode-dependent shared-resource controls -----------------------------
     logic        samp_stype;  logic [255:0] samp_seed;
-    logic [MAX_W*LOGN-1:0] smp_s0, smp_s1, smp_s2;
-    logic [MAX_W*LOGN-1:0] mul_idx;  logic [WGW-1:0] mul_weight;
+    logic [WGW-1:0] mul_weight;
+    logic idx_re_mux, idx_rvalid;
+    logic [2:0] idx_rbank_mux;
+    logic [6:0] idx_raddr_mux;
+    logic [LOGN-1:0] idx_rdata;
+    logic mul_idx_re;
+    logic [6:0] mul_idx_addr;
 
     // ENCAPS, or the decaps re-encrypt (reenc) => SUPPORT2 / theta / r2 / OMEGA_R.
     // decaps pke_decrypt (op_mode==DECAPS, reenc=0) => SUPPORT1 / seed_dk_q / y / OMEGA.
@@ -140,7 +145,6 @@ module hqc_kem_top import hqc_kem_pkg::*; #(
     assign samp_stype = samp_r2 ? 1'b1 : 1'b0;
     assign samp_seed  = samp_r2              ? k_theta_reg[511:256] :
                         (op_mode == DECAPS)  ? seed_dk_q            : seed_dk;
-    assign mul_idx    = smp_s0;
     assign mul_weight = samp_r2 ? OMEGA_R[WGW-1:0] : OMEGA[WGW-1:0];
 
     // =====================================================================
@@ -198,9 +202,11 @@ module hqc_kem_top import hqc_kem_pkg::*; #(
         .sp_sq_next (smp_sp_sq_next),
         .sp_busy    (sponge_busy),
         .sp_done    (sponge_done),
-        .s0_idx_flat(smp_s0),
-        .s1_idx_flat(smp_s1),
-        .s2_idx_flat(smp_s2),
+        .idx_re     (idx_re_mux),
+        .idx_rbank  (idx_rbank_mux),
+        .idx_raddr  (idx_raddr_mux),
+        .idx_rdata  (idx_rdata),
+        .idx_rvalid (idx_rvalid),
         .done       (smp_done)
     );
 
@@ -223,7 +229,10 @@ module hqc_kem_top import hqc_kem_pkg::*; #(
         .clk, .rst_n,
         .start       (mul_start),
         .weight      (mul_weight),
-        .idx_flat    (mul_idx),
+        .idx_re      (mul_idx_re),
+        .idx_addr    (mul_idx_addr),
+        .idx_rdata   (idx_rdata),
+        .idx_rvalid  (idx_rvalid),
         .b_addr_flat (m_b_addr),
         .b_rdata_flat(m_b_rdata),
         .acc_addr_flat(m_acc_addr),
@@ -323,19 +332,20 @@ module hqc_kem_top import hqc_kem_pkg::*; #(
 
     logic seq_sp_start;              // this-top's sponge start pulse (registered)
 
-    // ---- scatter address math (keygen x / encaps r1,e) -----------------------
-    logic [MAX_W*LOGN-1:0] scat_src;
-    always_comb begin
-        unique case (state)
-            ES_R1SCAT: scat_src = smp_s2;
-            ES_ESCAT:  scat_src = smp_s1;
-            default:   scat_src = smp_s1;
-        endcase
-    end
+    // ---- shared sparse-index read arbitration -------------------------------
+    // Multiplier always consumes bank0 (y/r2). Scatter consumes bank1 for x/e
+    // and bank2 for r1. Operations are sequenced and therefore never contend.
+    wire scat_active = (state == KS_SCAT) || (state == ES_R1SCAT) ||
+                       (state == ES_ESCAT);
+    wire scat_idx_req = scat_active && (aph == 2'd0);
+    assign idx_re_mux = mul_idx_re | scat_idx_req;
+    assign idx_rbank_mux = mul_idx_re ? 3'd0 :
+                           (state == ES_R1SCAT) ? 3'd2 : 3'd1;
+    assign idx_raddr_mux = mul_idx_re ? mul_idx_addr : sc[6:0];
+
     logic [LOGN-1:0] scat_xi;
     logic [AWB-1:0]  scat_word;
     logic [5:0]      scat_bit;
-    assign scat_xi   = scat_src[sc*LOGN +: LOGN];
     assign scat_word = scat_xi[LOGN-1:6];
     assign scat_bit  = scat_xi[5:0];
 
@@ -449,7 +459,7 @@ module hqc_kem_top import hqc_kem_pkg::*; #(
             KS_SCAT: begin
                 seq_bank  = BSW'(BANK_XD);
                 seq_addr  = scat_word;
-                seq_we    = (aph == 2'd1);
+                seq_we    = (aph == 2'd3);
                 seq_wdata = seq_rdata | (64'd1 << scat_bit);
             end
             // aph0 drive BANK_XD read ; aph1 capture xd + drive BANK_TMP read ;
@@ -507,7 +517,7 @@ module hqc_kem_top import hqc_kem_pkg::*; #(
             ES_R1SCAT: begin
                 seq_bank  = BSW'(BANK_R1);
                 seq_addr  = scat_word;
-                seq_we    = (aph == 2'd1);
+                seq_we    = (aph == 2'd3);
                 seq_wdata = seq_rdata | (64'd1 << scat_bit);
             end
             ES_ECLR: begin
@@ -519,7 +529,7 @@ module hqc_kem_top import hqc_kem_pkg::*; #(
             ES_ESCAT: begin
                 seq_bank  = BSW'(BANK_E);
                 seq_addr  = scat_word;
-                seq_we    = (aph == 2'd1);
+                seq_we    = (aph == 2'd3);
                 seq_wdata = seq_rdata | (64'd1 << scat_bit);
             end
             ES_UADD: begin
@@ -683,12 +693,16 @@ module hqc_kem_top import hqc_kem_pkg::*; #(
                 end
                 // scatter RMW: aph0 drive read, aph1 write (sync-read memory)
                 KS_SCAT: begin
-                    if (aph == 2'd0) aph <= 2'd1;
-                    else begin
-                        aph <= 2'd0;
-                        if (sc == OMEGA-1) begin mul_start <= 1'b1; state <= KS_MUL; end
-                        else sc <= sc + 8'd1;
-                    end
+                    unique case (aph)
+                        2'd0: aph <= 2'd1; // issue index read
+                        2'd1: if (idx_rvalid) begin scat_xi <= idx_rdata; aph <= 2'd2; end
+                        2'd2: aph <= 2'd3; // issue vector word read
+                        default: begin
+                            aph <= 2'd0;
+                            if (sc == OMEGA-1) begin mul_start <= 1'b1; state <= KS_MUL; end
+                            else sc <= sc + 8'd1;
+                        end
+                    endcase
                 end
                 KS_MUL: if (mul_done && !mul_start) begin
                     ac <= '0; aph <= '0; state <= KS_ADD;
@@ -784,12 +798,16 @@ module hqc_kem_top import hqc_kem_pkg::*; #(
                     cc <= cc + 10'd1;
                 end
                 ES_R1SCAT: begin
-                    if (aph == 2'd0) aph <= 2'd1;
-                    else begin
-                        aph <= 2'd0;
-                        if (sc == OMEGA_R-1) begin cc <= '0; state <= ES_ECLR; end
-                        else sc <= sc + 8'd1;
-                    end
+                    unique case (aph)
+                        2'd0: aph <= 2'd1;
+                        2'd1: if (idx_rvalid) begin scat_xi <= idx_rdata; aph <= 2'd2; end
+                        2'd2: aph <= 2'd3;
+                        default: begin
+                            aph <= 2'd0;
+                            if (sc == OMEGA_R-1) begin cc <= '0; state <= ES_ECLR; end
+                            else sc <= sc + 8'd1;
+                        end
+                    endcase
                 end
                 // 8. scatter e -> BANK_E
                 ES_ECLR: begin
@@ -797,12 +815,16 @@ module hqc_kem_top import hqc_kem_pkg::*; #(
                     cc <= cc + 10'd1;
                 end
                 ES_ESCAT: begin
-                    if (aph == 2'd0) aph <= 2'd1;
-                    else begin
-                        aph <= 2'd0;
-                        if (sc == OMEGA_E-1) begin mul_start <= 1'b1; state <= ES_MUL1; end
-                        else sc <= sc + 8'd1;
-                    end
+                    unique case (aph)
+                        2'd0: aph <= 2'd1;
+                        2'd1: if (idx_rvalid) begin scat_xi <= idx_rdata; aph <= 2'd2; end
+                        2'd2: aph <= 2'd3;
+                        default: begin
+                            aph <= 2'd0;
+                            if (sc == OMEGA_E-1) begin mul_start <= 1'b1; state <= ES_MUL1; end
+                            else sc <= sc + 8'd1;
+                        end
+                    endcase
                 end
                 // 9. mul #1: r2*h -> BANK_TMP ; u = r1 ^ tmp
                 ES_MUL1: if (mul_done && !mul_start) begin

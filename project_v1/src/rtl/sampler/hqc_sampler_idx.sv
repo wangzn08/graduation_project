@@ -45,10 +45,12 @@ module hqc_sampler_idx #(
     output logic                  sp_sq_next,
     input  logic                  sp_busy,
     input  logic                  sp_done,
-    // ---- index outputs -------------------------------------------------------
-    output logic [MAX_W*LOGN-1:0] s0_idx_flat,   // y  / r2
-    output logic [MAX_W*LOGN-1:0] s1_idx_flat,   // x  / e
-    output logic [MAX_W*LOGN-1:0] s2_idx_flat,   //    / r1
+    // ---- shared addressed index store read port -----------------------------
+    input  logic                  idx_re,
+    input  logic [2:0]            idx_rbank,
+    input  logic [6:0]            idx_raddr,
+    output logic [LOGN-1:0]       idx_rdata,
+    output logic                  idx_rvalid,
     output logic                  done
 );
     localparam logic [2:0] X_SHAKE = 3'd4;
@@ -83,10 +85,19 @@ module hqc_sampler_idx #(
 
     // ---- support1 core (sample2) : y, x --------------------------------------
     logic                  c2_xinit, c2_wack, c2_done;
-    logic [MAX_W*LOGN-1:0] c2_y, c2_x;
+    logic c2_iwe;
+    logic [2:0] c2_ibank;
+    logic [6:0] c2_iaddr;
+    logic [LOGN-1:0] c2_idata;
+    logic c2_ire;
+    logic [2:0] c2_irbank;
+    logic [6:0] c2_iraddr;
     hqc_sample2_core #(.N(N), .OMEGA(OMEGA), .LOGN(LOGN), .MAX_W(MAX_W), .NROUNDS(2)) u_s1 (
         .clk, .rst_n, .start(c2_start),
-        .y_idx_flat(c2_y), .x_idx_flat(c2_x), .done(c2_done),
+        .idx_we(c2_iwe), .idx_wbank(c2_ibank), .idx_waddr(c2_iaddr),
+        .idx_wdata(c2_idata), .idx_re(c2_ire), .idx_rbank(c2_irbank),
+        .idx_raddr(c2_iraddr), .idx_rdata(idx_rdata),
+        .idx_rvalid(idx_rvalid), .done(c2_done),
         .xinit (c2_xinit),
         .wword (sp_sq_lane),
         .wvalid(sp_sq_valid & ~active_q),   // stream only to the active core
@@ -96,10 +107,19 @@ module hqc_sampler_idx #(
 
     // ---- support2 core (sample3) : r2, e, r1 ---------------------------------
     logic                  c3_xinit, c3_wack, c3_done;
-    logic [MAX_W*LOGN-1:0] c3_r2, c3_e, c3_r1;
+    logic c3_iwe;
+    logic [2:0] c3_ibank;
+    logic [6:0] c3_iaddr;
+    logic [LOGN-1:0] c3_idata;
+    logic c3_ire;
+    logic [2:0] c3_irbank;
+    logic [6:0] c3_iraddr;
     hqc_sample3_core #(.N(N), .MAX_W(MAX_W), .LOGN(LOGN), .W_R(W_R), .W_E(W_E)) u_s2 (
         .clk, .rst_n, .start(c3_start),
-        .r2_idx_flat(c3_r2), .e_idx_flat(c3_e), .r1_idx_flat(c3_r1), .done(c3_done),
+        .idx_we(c3_iwe), .idx_wbank(c3_ibank), .idx_waddr(c3_iaddr),
+        .idx_wdata(c3_idata), .idx_re(c3_ire), .idx_rbank(c3_irbank),
+        .idx_raddr(c3_iraddr), .idx_rdata(idx_rdata),
+        .idx_rvalid(idx_rvalid), .done(c3_done),
         .xinit (c3_xinit),
         .wword (sp_sq_lane),
         .wvalid(sp_sq_valid & active_q),    // stream only to the active core
@@ -111,9 +131,28 @@ module hqc_sampler_idx #(
     assign sp_start   = c2_xinit | c3_xinit;   // only the active core pulses xinit
     assign sp_sq_next = c2_wack  | c3_wack;     // inactive core's wack is 0 (wvalid=0)
 
-    // ---- outputs / done : steered by the latched selection -------------------
-    assign done        = c2_done | c3_done;
-    assign s0_idx_flat = active_q ? c3_r2 : c2_y;
-    assign s1_idx_flat = active_q ? c3_e  : c2_x;
-    assign s2_idx_flat = active_q ? c3_r1 : '0;
+    // Sampling and consumption never overlap, so both samplers share one write
+    // port and the multiplier/scatter logic owns the read port after done.
+    logic idx_we_i;
+    logic [2:0] idx_wbank_i;
+    logic [6:0] idx_waddr_i;
+    logic [LOGN-1:0] idx_wdata_i;
+    logic idx_re_i;
+    logic [2:0] idx_rbank_i;
+    logic [6:0] idx_raddr_i;
+    assign idx_we_i    = active_q ? c3_iwe   : c2_iwe;
+    assign idx_wbank_i = active_q ? c3_ibank : c2_ibank;
+    assign idx_waddr_i = active_q ? c3_iaddr : c2_iaddr;
+    assign idx_wdata_i = active_q ? c3_idata : c2_idata;
+    assign idx_re_i    = c2_ire | c3_ire | idx_re;
+    assign idx_rbank_i = c3_ire ? c3_irbank : c2_ire ? c2_irbank : idx_rbank;
+    assign idx_raddr_i = c3_ire ? c3_iraddr : c2_ire ? c2_iraddr : idx_raddr;
+
+    hqc_idx_store u_idx_mem (
+        .clk, .rst_n, .we(idx_we_i), .wbank(idx_wbank_i),
+        .waddr(idx_waddr_i), .wdata(idx_wdata_i), .re(idx_re_i),
+        .rbank(idx_rbank_i), .raddr(idx_raddr_i), .rdata(idx_rdata),
+        .rvalid(idx_rvalid));
+
+    assign done = c2_done | c3_done;
 endmodule

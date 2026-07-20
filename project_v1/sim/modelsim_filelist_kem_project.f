@@ -4,6 +4,7 @@
 ../../project_v1/src/rtl/hash/keccak_f1600_serial.sv
 ../../project_v1/src/rtl/hash/hqc_keccak_stream_core.sv
 ../../project_v1/src/rtl/hash/hqc_sponge.sv
+../../project_v1/src/rtl/sampler/hqc_idx_store.sv
 ../../project_v1/src/rtl/sampler/hqc_sample2_core.sv
 ../../project_v1/src/rtl/sampler/hqc_sample3_core.sv
 ../../project_v1/src/rtl/sampler/hqc_sampler_idx.sv
