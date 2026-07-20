@@ -11,7 +11,23 @@
 - sampler、稀疏乘法器和 scatter 共享一个三 bank 索引 BRAM，不再传递宽索引总线。
 - 原始 decaps ciphertext 保存在只读生命周期 bank 中，解密、FO 比较和 Hash-J
   都通过窄 BRAM 端口访问，不再构造 35,904-bit Hash-J 消息。
+- decaps 的 `s/u/v` 在 `start` 前通过现有 64-bit 写接口直接预装到 BRAM，
+  不再从 17k-bit `u_in/v_in` 总线动态选字。
 - 所有乘法路径禁止 DSP，当前综合网表中 `DSP48_COUNT=0`。
+
+## Decaps 输入协议
+
+当 `busy=0` 时，调用方通过 `wr_en/wr_vec/wr_addr/wr_data` 依次写入：
+
+| `wr_vec` | 内容 | 64-bit 字数 |
+| ---: | --- | ---: |
+| 0 | 私钥向量 `s` | 277 |
+| 1 | 接收密文 `u` | 277 |
+| 2 | 接收密文 `v` | 276 |
+
+最后一个字写入后，继续使用原有 `mode=DECAPS` 和 `start/busy/done` 握手。
+`hqc_kem_top` 仍保留 `u_in/v_in` 端口以兼容现有封装，但面积版数据通路不消费
+这两个宽端口；重新接入它们会恢复约一万 LUT 的动态选择树。
 
 ## 生产 RTL 文件
 
@@ -74,7 +90,7 @@ cd E:\code\hqc_vivado\project_v1
 # 结构与面积门禁；周期只记录，不作为当前面积阶段门禁
 .\scripts\check_arch2_structure.ps1
 .\scripts\check_optimization_gate.ps1 -IgnoreCycles `
-    -RequireStrictLutReduction -MaxLut 20000
+    -RequireStrictLutReduction -MaxLut 12000
 
 # 对当前 routed checkpoint 重新施加 20 ns 时钟并评估 50 MHz
 .\scripts\report_50mhz.ps1
@@ -84,23 +100,25 @@ cd E:\code\hqc_vivado\project_v1
 
 | 项目 | 结果 |
 | --- | ---: |
-| Post-synth Slice LUT | 19,246 |
-| Post-route Slice LUT | 19,082 |
-| Slice Registers | 8,809 |
+| Post-synth Slice LUT | 9,626 |
+| Post-route Slice LUT | 9,327 |
+| `u_mem` post-synth LUT | 489 |
+| Slice Registers | 8,735 |
 | RAMB36E1 | 12 |
 | RAMB18E1 | 3 |
 | DSP48E1 | 0 |
 | Keygen cycles | 472,165 |
 | Encaps cycles | 949,650 |
-| Decaps cycles | 1,807,975 |
-| 10 MHz post-route WNS/TNS | +81.017 ns / 0 ns |
-| 50 MHz routed-checkpoint WNS/TNS | +1.017 ns / 0 ns |
+| Decaps cycles | 1,807,422 |
+| 10 MHz post-route WNS/TNS | +80.737 ns / 0 ns |
+| 50 MHz routed-checkpoint WNS/TNS | +0.737 ns / 0 ns |
 
 ModelSim 对 keygen 的 `seed_ek/seed_dk/s`、encaps 的 `u/v/K` 和 decaps 的
 `K` 进行完整比较。项目本地的多向量回归会从当前 C 参考源码重新编译生成器，
 执行 10 组不同 seed、message、salt 和 sigma，并将每组篡改密文的隐式拒绝密钥
 与 `crypto_kem_dec` 逐字比较。当前 10 组共 30 个正常阶段和 10 个 FO reject
 阶段全部通过。采样拒绝次数与输入相关，因此多向量 keygen/decaps 周期会小幅变化。
+测试期间 `u_in/v_in` 固定为毒值，保证结果只能来自流式预装的 BRAM 数据。
 
 ### 仿真与黄金模型文件
 
