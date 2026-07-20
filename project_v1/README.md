@@ -11,23 +11,39 @@
 - sampler、稀疏乘法器和 scatter 共享一个三 bank 索引 BRAM，不再传递宽索引总线。
 - 原始 decaps ciphertext 保存在只读生命周期 bank 中，解密、FO 比较和 Hash-J
   都通过窄 BRAM 端口访问，不再构造 35,904-bit Hash-J 消息。
-- decaps 的 `s/u/v` 在 `start` 前通过现有 64-bit 写接口直接预装到 BRAM，
-  不再从 17k-bit `u_in/v_in` 总线动态选字。
+- 公钥向量 `s` 和序列化密文通过 64-bit ready/valid 流装入 BRAM；顶层不再
+  暴露 17k-bit `u_in/v_in` 或内部 bank 写接口。
 - 所有乘法路径禁止 DSP，当前综合网表中 `DSP48_COUNT=0`。
 
-## Decaps 输入协议
+## 输入流协议
 
-当 `busy=0` 时，调用方通过 `wr_en/wr_vec/wr_addr/wr_data` 依次写入：
+输入传输在时钟上升沿的 `valid && ready` 时发生，数据按小端字节顺序放在
+`data[63:0]` 中。输入流只在 `busy=0` 时接收；如果 key 和 ciphertext 同时有效，
+ciphertext 优先。
 
-| `wr_vec` | 内容 | 64-bit 字数 |
-| ---: | --- | ---: |
-| 0 | 私钥向量 `s` | 277 |
-| 1 | 接收密文 `u` | 277 |
-| 2 | 接收密文 `v` | 276 |
+### 公钥向量流
 
-最后一个字写入后，继续使用原有 `mode=DECAPS` 和 `start/busy/done` 握手。
-`hqc_kem_top` 仍保留 `u_in/v_in` 端口以兼容现有封装，但面积版数据通路不消费
-这两个宽端口；重新接入它们会恢复约一万 LUT 的动态选择树。
+ENCAPS 和 DECAPS 启动前，通过 `key_data/key_valid/key_ready/key_last` 写入公钥
+中的 2,209-byte 向量 `s`。共传输 277 个 64-bit beat，beat 276 只使用低字节并
+同时拉高 `key_last`。数据顺序写入 `BANK_S`。
+
+### 密文流
+
+DECAPS 启动前，通过 `ct_data/ct_valid/ct_ready/ct_last` 输入完整的标准序列：
+
+| 字段 | 字节数 | 密文字节范围 |
+| --- | ---: | ---: |
+| `u` | 2,209 | 0..2,208 |
+| `v` | 2,208 | 2,209..4,416 |
+| `salt` | 16 | 4,417..4,432 |
+
+`cKEM = u || v || salt` 总计 4,433 bytes、555 个 64-bit beat；beat 554 只使用
+`ct_data[7:0]` 并拉高 `ct_last`。内部解析器处理 `u/v` 间的非 64-bit 对齐，
+将 `u/v` 分别写入 `BANK_ORIG_U/V`，并锁存 salt。
+
+KEYGEN 不需要预装。ENCAPS 在完整 key stream 后启动；DECAPS 在完整 key 和
+ciphertext stream 后启动。最后一个 beat 被接受后的下一周期，继续使用原有
+`mode/start/busy/done` 握手。长度或 `last` 位置不正确的数据不会被标记为可启动。
 
 ## 生产 RTL 文件
 
@@ -100,25 +116,26 @@ cd E:\code\hqc_vivado\project_v1
 
 | 项目 | 结果 |
 | --- | ---: |
-| Post-synth Slice LUT | 9,626 |
-| Post-route Slice LUT | 9,327 |
-| `u_mem` post-synth LUT | 489 |
-| Slice Registers | 8,735 |
+| Post-synth Slice LUT | 9,903 |
+| Post-route Slice LUT | 9,742 |
+| `u_mem` post-synth LUT | 567 |
+| Slice Registers | 8,948 |
 | RAMB36E1 | 12 |
 | RAMB18E1 | 3 |
 | DSP48E1 | 0 |
 | Keygen cycles | 472,165 |
 | Encaps cycles | 949,650 |
 | Decaps cycles | 1,807,422 |
-| 10 MHz post-route WNS/TNS | +80.737 ns / 0 ns |
-| 50 MHz routed-checkpoint WNS/TNS | +0.737 ns / 0 ns |
+| 10 MHz post-route WNS/TNS | +81.826 ns / 0 ns |
+| 50 MHz routed-checkpoint WNS/TNS | +1.826 ns / 0 ns |
 
 ModelSim 对 keygen 的 `seed_ek/seed_dk/s`、encaps 的 `u/v/K` 和 decaps 的
 `K` 进行完整比较。项目本地的多向量回归会从当前 C 参考源码重新编译生成器，
 执行 10 组不同 seed、message、salt 和 sigma，并将每组篡改密文的隐式拒绝密钥
 与 `crypto_kem_dec` 逐字比较。当前 10 组共 30 个正常阶段和 10 个 FO reject
 阶段全部通过。采样拒绝次数与输入相关，因此多向量 keygen/decaps 周期会小幅变化。
-测试期间 `u_in/v_in` 固定为毒值，保证结果只能来自流式预装的 BRAM 数据。
+测试平台将独立对齐的 C `u/v/salt` 向量按字节重新打包成 4,433-byte `cKEM`
+输入流，覆盖 `u/v` 跨 64-bit 边界的内部解析路径。
 
 ### 仿真与黄金模型文件
 
