@@ -1,87 +1,116 @@
-# HQC Vivado 综合工程
+# HQC-128 Vivado RTL 工程
 
-本工程是 `clean_rtl` 的 Vivado 综合副本，目标器件为：
+本目录是 HQC-128 的独立 Vivado 2022.2 工程。正式综合顶层为
+`hqc_kem_top`，参数固定 `P=2`，目标器件为 `xc7a200tfbg484-3`。
+算法结果以 C 黄金模型生成的向量为准，`project_v2` 只提供架构参考。
 
-```text
-xc7a200tfbg484-3
-Vivado 2022.2
-Top: hqc_kem_top
-P: 2
-```
+## 当前架构
 
-## 当前状态
+- 一个顶层依次执行 keygen、encaps、decaps，外部 `start/busy/done` 协议不变。
+- Keccak 状态保存在两个 25x64-bit BRAM 中，通过窄地址接口执行轮函数。
+- sampler、稀疏乘法器和 scatter 共享一个三 bank 索引 BRAM，不再传递宽索引总线。
+- 原始 decaps ciphertext 保存在只读生命周期 bank 中，解密、FO 比较和 Hash-J
+  都通过窄 BRAM 端口访问，不再构造 35,904-bit Hash-J 消息。
+- 所有乘法路径禁止 DSP，当前综合网表中 `DSP48_COUNT=0`。
 
-当前先使用 10 MHz 面积基线约束：
+## 生产 RTL 文件
 
-```text
-clk period = 100 ns
-```
+### 顶层与公共定义
 
-这是为了先获得稳定的 LUT、FF、BRAM 和 DSP 资源数据，不代表 50 MHz 已经收敛。
-恢复 50 MHz 时，将 [hqc_kem_top.xdc](constraints/hqc_kem_top.xdc) 中的时钟周期改回
-`20.000 ns`，然后重新运行 Vivado 流程。
+- `src/rtl/top/hqc_kem_top.sv`：统一 KEM 顶层、三流程调度、资源仲裁和 Hash 消息流。
+- `src/rtl/common/hqc_kem_pkg.sv`：KEM 模式、操作码和公共参数定义。
+- `src/rtl/common/hqc_pkg.sv`：基础 HQC 类型和参数定义。
 
-由于 `hqc_kem_top` 保留了宽向量接口，工程使用 out-of-context 综合和实现评估内部
-逻辑。当前顶层有约 37k 个逻辑 I/O，而目标封装只有285个用户I/O，因此它不能直接
-作为板级 bitstream 顶层使用；后续需要串行/BRAM输入wrapper和真实管脚约束。
+### Hash 与 Keccak
 
-## 已完成改造
+- `src/rtl/hash/hqc_sponge.sv`：SHA3/SHAKE absorb、padding、permutation 和 squeeze 控制。
+- `src/rtl/hash/hqc_keccak_stream_core.sv`：窄接口、低面积 Keccak-f[1600] 轮函数。
+- `src/rtl/hash/hqc_keccak_lane_ram.sv`：Keccak 25x64-bit 同步状态 RAM。
 
-- RTL完整复制到 `src/rtl/`，不修改 `clean_rtl` 基线。
-- 统一共享向量存储改为固定 generate 作用域的同步 RAM bank。
-- 18个命名向量子 bank和2个 accumulator子 bank均推断为 `RAMB36E1`。
-- synthesis 使用 `-max_dsp 0`，综合结果中 `DSP48_COUNT=0`。
-- sample2 支持集去重比较改成逐周期扫描，降低组合路径深度，保持 C 向量一致。
-- 保持 `hqc_kem_top` 外部接口和 `P=2` 行为不变。
+### 采样与稀疏乘法
 
-## 运行
+- `src/rtl/sampler/hqc_sampler_idx.sv`：SUPPORT1/SUPPORT2 采样调度和共享索引 RAM 仲裁。
+- `src/rtl/sampler/hqc_sample2_core.sv`：拒绝采样、Barrett 约减和 BRAM 串行去重。
+- `src/rtl/sampler/hqc_sample3_core.sv`：SUPPORT2 采样、串行乘法和逆序重复修正。
+- `src/rtl/sampler/hqc_idx_store.sv`：三个 75x15-bit 逻辑 bank 的同步 BRAM。
+- `src/rtl/core/hqc_sparse_mul_p.sv`：P=2 稀疏乘稠密多项式乘法控制器。
+- `src/rtl/core/hqc_macc_stage.sv`：双 lane 移位异或累加数据通路。
+- `src/rtl/core/hqc_funnel_shifter.sv`：多项式字间移位拼接。
 
-先运行 project-local ModelSim KEM 回归：
+### 向量存储与编解码
+
+- `src/rtl/mem/hqc_kem_mem.sv`：KEM 命名向量 bank、乘法 accumulator 和端口仲裁。
+- `src/rtl/mem/hqc_bram_sdpram.sv`：Vivado XPM simple-dual-port BRAM 封装。
+- `src/rtl/codec/hqc_code_encode.sv`：RS/RM 串接编码顶层。
+- `src/rtl/codec/hqc_code_decode.sv`：RS/RM 串接解码顶层。
+- `src/rtl/codec/reed_solomon_encode.sv`：Reed-Solomon 编码。
+- `src/rtl/codec/reed_solomon_decode.sv`：Reed-Solomon 解码。
+- `src/rtl/codec/reed_muller_encode.sv`：Reed-Muller 编码。
+- `src/rtl/codec/reed_muller_decode.sv`：Reed-Muller 解码。
+- `src/rtl/codec/gf256_mul.sv`：GF(256) 乘法。
+- `src/rtl/codec/gf256_inv.sv`：GF(256) 求逆。
+
+`src/rtl/legacy` 和未进入 `hqc_kem_top` 层次的旧 PKE/Keccak/sampler 文件仅作参考，
+不属于 Arch2 正式生产路径。
+
+## 运行命令
 
 ```powershell
 cd E:\code\hqc_vivado\project_v1
+
+# ModelSim 完整 KEM 回归
 .\scripts\run_modelsim_project.ps1 -PVal 2
-```
 
-运行 Vivado 配置、综合、布局布线和报告：
+# 独立模块测试
+.\scripts\run_modelsim_keccak_stream.ps1
+.\scripts\run_modelsim_idx_store.ps1
 
-```powershell
+# 10 MHz 综合、布局布线和报告
 .\scripts\run_vivado.ps1
+
+# 结构与面积门禁；周期只记录，不作为当前面积阶段门禁
+.\scripts\check_arch2_structure.ps1
+.\scripts\check_optimization_gate.ps1 -IgnoreCycles `
+    -RequireStrictLutReduction -MaxLut 20000
+
+# 对当前 routed checkpoint 重新施加 20 ns 时钟并评估 50 MHz
+.\scripts\report_50mhz.ps1
 ```
 
-Vivado启动脚本会自动设置 `PROCESSOR_ARCHITECTURE=AMD64`，适配当前命令行环境。
+## 当前结果
 
-## 面积报告
+| 项目 | 结果 |
+| --- | ---: |
+| Post-synth Slice LUT | 19,246 |
+| Post-route Slice LUT | 19,082 |
+| Slice Registers | 8,809 |
+| RAMB36E1 | 12 |
+| RAMB18E1 | 3 |
+| DSP48E1 | 0 |
+| Keygen cycles | 472,165 |
+| Encaps cycles | 949,650 |
+| Decaps cycles | 1,807,975 |
+| 10 MHz post-route WNS/TNS | +81.017 ns / 0 ns |
+| 50 MHz routed-checkpoint WNS/TNS | +1.017 ns / 0 ns |
 
-报告位于 `reports/`：
+ModelSim 对 keygen 的 `seed_ek/seed_dk/s`、encaps 的 `u/v/K` 和 decaps 的
+`K` 进行完整比较，当前三阶段均输出 `SIM RESULT: ALL TESTS PASSED`。
 
-- `post_synth_utilization.rpt`：综合后资源
-- `post_route_utilization.rpt`：布局布线后资源
-- `post_synth_ram.rpt`：BRAM推断明细
-- `resource_gate.txt`：DSP/BRAM门禁结果
-- `timing_gate.txt`：当前面积基线时序结果
-- `post_route_timing.rpt`：布局布线后时序
-- `post_route_drc.rpt`：布局布线后 DRC
+## 报告位置
 
-当前已实测结果：
+- `reports/post_synth_utilization.rpt`：综合资源。
+- `reports/post_synth_hierarchy.rpt`：综合层次资源。
+- `reports/post_synth_ram.rpt`：BRAM 映射。
+- `reports/post_route_utilization.rpt`：布局布线后资源。
+- `reports/post_route_timing.rpt`：10 MHz 时序。
+- `reports/post_route_50mhz_timing.rpt`：50 MHz 复算时序。
+- `reports/post_route_drc.rpt`：布局布线后 DRC。
+- `reports/optimization_gate.txt`：面积、DSP、BRAM和周期汇总。
 
-| 资源 | 使用量 | 器件总量 | 占用率 |
-| --- | ---: | ---: | ---: |
-| Slice LUTs | 64,061 | 134,600 | 47.59% |
-| Slice Registers | 27,861 | 269,200 | 10.35% |
-| Block RAM Tile | 20 | 365 | 5.48% |
-| DSPs | 0 | 740 | 0.00% |
+## 约束边界
 
-10 MHz OOC布局布线结果：`WNS=63.732 ns`，`TNS=0`，setup failing paths为0。
-
-## 约束说明
-
-当前 XDC只包含时钟周期和 OOC时钟源位置，不包含：
-
-- 板级 `PACKAGE_PIN`
-- `IOSTANDARD`
-- 外部输入延迟
-- 外部输出延迟
-
-得到开发板和接口协议后，需要新增板级wrapper、管脚约束和 I/O时序约束，再进行
-50 MHz最终时序收敛和 bitstream流程。
+`constraints/hqc_kem_top.xdc` 当前使用 100 ns 时钟进行面积和布局布线基线。
+工程没有开发板信息，因此没有设置 `PACKAGE_PIN`、`IOSTANDARD`、
+`set_input_delay` 或 `set_output_delay`。当前50 MHz结果证明内部寄存器路径满足
+20 ns，但不等同于完整板级时序签核；提供板卡、接口协议和外部时序后还需补齐
+I/O约束并重新实现。

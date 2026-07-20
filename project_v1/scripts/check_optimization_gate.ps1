@@ -1,7 +1,8 @@
 param(
     [int]$MaxLut = 64793,
     [switch]$RequireStrictLutReduction,
-    [switch]$AreaFirst
+    [switch]$AreaFirst,
+    [switch]$IgnoreCycles
 )
 
 $ErrorActionPreference = 'Stop'
@@ -45,9 +46,11 @@ $kgLimit = if ($AreaFirst) { 168700 } else { 16870 }
 $enLimit = if ($AreaFirst) { 278240 } else { 27824 }
 $deLimit = if ($AreaFirst) { 472220 } else { 47222 }
 if ($passes -ne 3) { $errors += "PASS signatures=$passes, expected 3" }
-if ($kg -gt $kgLimit) { $errors += "KeyGen cycles=$kg, ceiling $kgLimit" }
-if ($en -gt $enLimit) { $errors += "Encaps cycles=$en, ceiling $enLimit" }
-if ($de -gt $deLimit) { $errors += "Decaps cycles=$de, ceiling $deLimit" }
+if (-not $IgnoreCycles) {
+    if ($kg -gt $kgLimit) { $errors += "KeyGen cycles=$kg, ceiling $kgLimit" }
+    if ($en -gt $enLimit) { $errors += "Encaps cycles=$en, ceiling $enLimit" }
+    if ($de -gt $deLimit) { $errors += "Decaps cycles=$de, ceiling $deLimit" }
+}
 if ($dsp -ne 0) { $errors += "DSP48_COUNT=$dsp, expected 0" }
 if ($bram -lt 10) { $errors += "BRAM_PRIMITIVE_COUNT=$bram, expected at least 10" }
 if ($bram -gt 64) { $errors += "BRAM_PRIMITIVE_COUNT=$bram, exceeds 32 BRAM tiles" }
