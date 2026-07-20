@@ -64,7 +64,8 @@ module hqc_keccak_stream_core (
 
     typedef enum logic [3:0] {
         S_IDLE, S_THETA_C, S_THETA_D, S_THETA_APPLY,
-        S_RHOPI, S_CHI_LOAD, S_CHI_WRITE, S_IOTA_READ,
+        S_RHOPI_READ, S_RHOPI_ROTATE, S_RHOPI_WRITE,
+        S_CHI_LOAD, S_CHI_WRITE, S_IOTA_READ,
         S_IOTA_WRITE, S_DONE
     } state_t;
     state_t state;
@@ -85,6 +86,8 @@ module hqc_keccak_stream_core (
     logic       pipe_valid;
     logic [2:0] col, row;
     logic [4:0] round;
+    logic [63:0] rho_data;
+    logic [5:0]  rho_left;
 
     assign done = (state == S_DONE);
     assign busy = (state != S_IDLE) && (state != S_DONE);
@@ -105,7 +108,7 @@ module hqc_keccak_stream_core (
             a_raddr = read_addr;
 
         case (state)
-            S_THETA_C, S_THETA_APPLY, S_RHOPI:
+            S_THETA_C, S_THETA_APPLY, S_RHOPI_READ:
                 if (issue_lane < 25) a_raddr = issue_lane[4:0];
             S_CHI_LOAD:
                 if (issue_lane < 5) b_raddr = 5'(row*5 + issue_lane);
@@ -118,10 +121,10 @@ module hqc_keccak_stream_core (
             a_waddr = lane_q;
             a_wdata = a_rdata ^ d[lane_q % 5];
         end
-        if (state == S_RHOPI && pipe_valid) begin
+        if (state == S_RHOPI_WRITE) begin
             b_we = 1'b1;
             b_waddr = pi_dest(lane_q);
-            b_wdata = rotl64(a_rdata, rho_offset(lane_q));
+            b_wdata = rho_data;
         end
         if (state == S_CHI_WRITE) begin
             a_we = 1'b1;
@@ -145,6 +148,8 @@ module hqc_keccak_stream_core (
             round <= '0;
             col <= '0;
             row <= '0;
+            rho_data <= '0;
+            rho_left <= '0;
         end else begin
             unique case (state)
                 S_IDLE: if (start) begin
@@ -179,7 +184,7 @@ module hqc_keccak_stream_core (
                     end else issue_lane <= issue_lane + 1'b1;
                 end
 
-                S_THETA_APPLY, S_RHOPI: begin
+                S_THETA_APPLY: begin
                     if (issue_lane < 25) begin
                         lane_q <= issue_lane[4:0];
                         issue_lane <= issue_lane + 1'b1;
@@ -188,8 +193,39 @@ module hqc_keccak_stream_core (
                     if (pipe_valid && lane_q == 5'd24) begin
                         issue_lane <= '0;
                         pipe_valid <= 1'b0;
-                        if (state == S_THETA_APPLY) state <= S_RHOPI;
-                        else begin row <= '0; state <= S_CHI_LOAD; end
+                        state <= S_RHOPI_READ;
+                    end
+                end
+
+                S_RHOPI_READ: begin
+                    if (!pipe_valid) begin
+                        lane_q <= issue_lane[4:0];
+                        pipe_valid <= 1'b1;
+                    end else begin
+                        rho_data <= a_rdata;
+                        rho_left <= rho_offset(lane_q);
+                        pipe_valid <= 1'b0;
+                        state <= S_RHOPI_ROTATE;
+                    end
+                end
+
+                S_RHOPI_ROTATE: begin
+                    if (rho_left == 0) begin
+                        state <= S_RHOPI_WRITE;
+                    end else begin
+                        rho_data <= {rho_data[62:0], rho_data[63]};
+                        rho_left <= rho_left - 1'b1;
+                    end
+                end
+
+                S_RHOPI_WRITE: begin
+                    if (issue_lane == 6'd24) begin
+                        issue_lane <= '0;
+                        row <= '0;
+                        state <= S_CHI_LOAD;
+                    end else begin
+                        issue_lane <= issue_lane + 1'b1;
+                        state <= S_RHOPI_READ;
                     end
                 end
 

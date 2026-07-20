@@ -100,7 +100,7 @@ module tb_hqc_kem;
         // ================= sub-test 1 : KEYGEN =================
         mode=KEYGEN; @(posedge clk);
         start=1; @(posedge clk); start=0;
-        cyc=0; while(!done) begin @(posedge clk); cyc=cyc+1; if(cyc>168700) begin $display("MISMATCH keygen timeout"); $fatal(1); end end
+        cyc=0; while(!done) begin @(posedge clk); cyc=cyc+1; if(cyc>1687000) begin $display("MISMATCH keygen timeout"); $fatal(1); end end
         kgcyc=cyc;
         errors=0;
         for(i=0;i<4;i++) if(seed_ek[64*i+:64]!==eke[i]) begin $display("MISMATCH seed_ek %0d got %016h exp %016h",i,seed_ek[64*i+:64],eke[i]); errors++; end
@@ -117,7 +117,7 @@ module tb_hqc_kem;
         for(i=0;i<NWORDS;i++) wr_word(2'd0,i[9:0],esm[i]);
         mode=ENCAPS; @(posedge clk);
         start=1; @(posedge clk); start=0;
-        cyc=0; while(!done) begin @(posedge clk); cyc=cyc+1; if(cyc>278240) begin $display("MISMATCH encaps timeout state=%0d",dut.state); $fatal(1); end end
+        cyc=0; while(!done) begin @(posedge clk); cyc=cyc+1; if(cyc>2782400) begin $display("MISMATCH encaps timeout state=%0d",dut.state); $fatal(1); end end
         encyc=cyc;
         errors=0;
         for(i=0;i<NWORDS;i++) begin read_vec(2'd1,i[9:0],rdw); if(rdw!==ue[i]) begin if(errors<4)$display("MISMATCH u %0d got %016h exp %016h",i,rdw,ue[i]); errors++; end end
@@ -142,7 +142,7 @@ module tb_hqc_kem;
 
         mode=DECAPS; @(posedge clk);
         start=1; @(posedge clk); start=0;
-        cyc=0; while(!done) begin @(posedge clk); cyc=cyc+1; if(cyc>472220) begin $display("MISMATCH decaps timeout state=%0d",dut.state); $fatal(1); end end
+        cyc=0; while(!done) begin @(posedge clk); cyc=cyc+1; if(cyc>4722200) begin $display("MISMATCH decaps timeout state=%0d",dut.state); $fatal(1); end end
         dccyc=cyc;
         errors=0;
         for(i=0;i<4;i++) if(k_out[64*i+:64]!==dKe[i]) begin $display("MISMATCH dK %0d got %016h exp %016h",i,k_out[64*i+:64],dKe[i]); errors++; end

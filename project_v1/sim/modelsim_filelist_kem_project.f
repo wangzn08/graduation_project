@@ -2,6 +2,7 @@
 ../../project_v1/src/rtl/hash/keccak_f1600.sv
 ../../project_v1/src/rtl/hash/hqc_keccak_lane_ram.sv
 ../../project_v1/src/rtl/hash/keccak_f1600_serial.sv
+../../project_v1/src/rtl/hash/hqc_keccak_stream_core.sv
 ../../project_v1/src/rtl/hash/hqc_sponge.sv
 ../../project_v1/src/rtl/sampler/hqc_sample2_core.sv
 ../../project_v1/src/rtl/sampler/hqc_sample3_core.sv

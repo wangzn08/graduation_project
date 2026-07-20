@@ -37,12 +37,12 @@ module tb_keccak_stream_equiv;
             start = 1'b0;
 
             timeout = 0;
-            while (!ref_done && timeout < 20000) begin
+            while (!ref_done && timeout < 100000) begin
                 @(posedge clk);
                 timeout++;
             end
             if (!ref_done) $fatal(1, "reference timeout case=%0d", case_id);
-            while (!done && timeout < 20000) begin
+            while (!done && timeout < 100000) begin
                 @(posedge clk);
                 timeout++;
             end
