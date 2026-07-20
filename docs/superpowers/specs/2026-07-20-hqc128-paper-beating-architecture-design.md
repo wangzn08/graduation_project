@@ -32,16 +32,19 @@ read-only architectural reference and is never compiled into `project_v1`.
 - Preserve `P=2`, prohibit DSP primitives, and do not import v2 constants,
   state machines, bit ordering, or serialized formats.
 
-## 3. Hard Acceptance Gates
+## 3. Phased Acceptance Gates
 
-All gates apply to one integrated build. Meeting area or timing in separate
-experimental configurations is insufficient.
+Performance is closed before area optimization. Phase A accepts the fast
+architecture only on function, cycle count, latency, clock, DSP, BRAM mapping,
+and structural mux safety. Slice LUT and BRAM tile totals are reported in Phase
+A but do not reject the build. Phase B then reduces area while preserving every
+Phase A result; its final gates must pass in one integrated build.
 
 | Metric | Required result |
 | --- | ---: |
 | Device | `xc7a200tfbg484-3` |
-| Post-synthesis Slice LUT | `< 20,000` |
-| BRAM tile equivalent | `<= 28` |
+| Phase B post-synthesis Slice LUT | `< 20,000` |
+| Phase B BRAM tile equivalent | `<= 28` |
 | DSP48E1 | `0` |
 | Post-route clock | `150 MHz` (`6.667 ns`) |
 | Post-route WNS/TNS | `WNS >= 0 ns`, `TNS = 0 ns` |
@@ -60,6 +63,35 @@ Large retained arrays must map to RAMB18/RAMB36. Small constant tables,
 shallow FIFOs, and multi-read compare state may use registers or distributed
 RAM only when the hierarchy report shows a net LUT reduction.
 
+### 3.1 Phase A Structural Mux Gate
+
+The performance implementation must not recreate the former approximately
+10,000-LUT wide selector. These rules are hard gates during Phase A:
+
+- Dense HQC vectors exist only in addressed 128-bit memory words. Production
+  RTL must not declare a flat `N`-bit polynomial register, output, temporary,
+  or module connection.
+- Hash messages are descriptor streams. Production RTL must not concatenate a
+  complete public key, ciphertext, `u`, `v`, or Hash-J message.
+- Dynamic part-selects and variable shifts may operate on at most 128 data
+  bits. The 1600-bit Keccak round state is the sole exception, and all rho
+  rotations in that state are fixed wiring selected at elaboration.
+- A memory client selects one of seven slot identifiers before issuing an
+  address. It must not select among seven complete vector buses after reading.
+- No lifecycle bank is mirrored into flip-flops. The multiplier sees one
+  logical `139 x 128` dense polynomial through `l` 128-bit read ports. Any
+  physical BRAM replication used to realize those ports is confined to that
+  active operand and remains invisible to the algorithm and sequencer.
+- Every synthesis records hierarchical LUTs, MUXF7/MUXF8 counts, high-fanout
+  nets, and the ten largest LUT hierarchies. A new top, memory, or message
+  streaming hierarchy increase above 3,000 LUT triggers a blocking cone audit;
+  it is accepted only after the report proves the increase is arithmetic or
+  fixed Keccak logic rather than full-vector selection.
+
+Phase A completion produces a frozen performance commit and area-hotspot
+report. Phase B receives its own implementation plan based on that measured
+netlist instead of applying speculative serialization during Phase A.
+
 ## 4. Selected Architecture
 
 ### 4.1 Internal Vector Format and Memory
@@ -68,24 +100,31 @@ The external streams remain 64 bits wide. A boundary packer/unpacker converts
 them to 128-bit internal vector words. An HQC polynomial therefore contains
 139 internal words; the final word is masked to `N=17669` bits.
 
-Each 128-bit vector slot is implemented as two synchronized 64-bit BRAM halves.
+Each vector slot is declared and addressed as one logical `139 x 128` block
+RAM. This is the exact `B=128` word organization used by the paper. Vivado may
+split one logical 128-bit word across multiple RAMB18/RAMB36 primitives because
+an Artix-7 primitive has a narrower native data port; that physical packing must
+not leak into RTL clients as independent 64-bit banks.
+
 Logical vectors are assigned to physical slots by lifetime, not by permanent
 algorithmic name. Seven physical vector slots cover the maximum live set in
 decapsulation: public data, original ciphertext, regenerated public vector,
 reencryption results, and one scratch/result slot.
 
-The sparse multiplier needs four independent reads from its active dense
-operand. The selected operand is copied or broadcast into four identical read
-images. The primary slot is one image, so only three extra 128-bit images are
-required. Replication is local to the active multiplier operand and is not
-applied to every named vector.
+Following the paper, the sparse multiplier is parameterized by the number `l`
+of sparse indices processed in parallel. Phase A fixes `l=4`. It therefore
+requires four independent 128-bit read ports on one logical active dense
+polynomial. Because FPGA block RAM cannot provide four arbitrary read ports, a
+write-broadcast or a 139-cycle pre-copy may create four physical read images.
+These are read-port realizations of the same `139 x 128` operand, not four
+algorithm-visible vectors and not a 512-bit memory word.
 
 The memory budget is:
 
 | Storage | BRAM tile budget |
 | --- | ---: |
 | Seven 128-bit vector slots | 14 |
-| Three additional multiplier read images | 6 |
+| Three additional physical read-port images for `l=4` | 6 |
 | codec scratch/state | 4 |
 | stream FIFOs and residual scratch | 2 |
 | routing/fallback margin | 2 |
@@ -139,24 +178,33 @@ sampler, index state, and stream adapter together have a 2,000-LUT target.
 
 ### 4.4 Sparse Polynomial Multiplier
 
-Replace the current 64-bit, one-index-at-a-time controller with a 128-bit
-output-word engine that processes four sparse indices per cycle. For one output
-word, four dense-operand replicas provide adjacent source words for the four
-cyclic shifts. Four fixed 128-bit funnel shifts are XOR-reduced into a local
-accumulator. The accumulator is written once after all index groups have been
-processed, avoiding BRAM read-modify-write for every support element.
+Replace the current 64-bit, one-index-at-a-time controller with the paper's
+word-wise shift-and-add organization. The dense operand and result are both
+stored as exactly 139 logical 128-bit words. One lane processes one 128-bit
+dense word for one sparse index; `l=4` lanes process four sparse indices in
+parallel, but the architectural word size remains 128 bits. Four pipelined
+128-bit funnel shifts are XOR-reduced to one 128-bit contribution and merged
+through the result RAM's read/write path.
+
+Reduction modulo `x^N - 1` is performed immediately by changing the result word
+address and applying fixed non-word-aligned boundary correction as each shifted
+word is accumulated. The design must never create a `2*N`-bit or 278-word
+intermediate product, and it must not run a later fold/reduction sweep. The
+accumulator is one `139 x 128` block RAM with a single logical read port and a
+single logical write port, matching the paper's minimum-word result storage.
 
 For maximum weight 75, a multiplication uses
 `139 * ceil(75/4) = 2,641` compute cycles. Load, final mask, and pipeline flush
 must keep the accepted-command-to-done total at or below 2,800 cycles. A dense
-vector produced internally is always broadcast into all four images as it is
-written. A preloaded or previously retained vector is copied before the
-multiply, with an exact 139-cycle copy schedule included in the 2,800-cycle
-limit.
+vector produced internally is broadcast to the physical read-port images as
+each 128-bit word is written. A preloaded or previously retained vector is
+copied before the multiply, with an exact 139-cycle copy schedule included in
+the 2,800-cycle limit.
 
 Cyclic reduction at `x^N - 1`, non-word-aligned wrap, and the final 123 unused
-bits are handled by fixed address correction and masks, not general dividers or
-dynamic-width shifters. The multiplier and its local read/shift fabric have a
+bits are handled in the same accumulation pass by fixed address correction,
+funnel alignment, and masks, not general dividers, dynamic-width shifters, or a
+post-product fold. The multiplier and its local read/shift fabric have a
 3,500-LUT target.
 
 ### 4.5 Reed-Solomon and Reed-Muller Codec

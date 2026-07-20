@@ -2,9 +2,9 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Build a current-standard, single-parameter HQC-128 RTL accelerator that uses fewer than 20,000 Slice LUTs and beats the reference paper's HQC-128 latency on `xc7a200tfbg484-3` without DSPs.
+**Goal:** Build a current-standard, single-parameter HQC-128 RTL accelerator that first beats the reference paper's HQC-128 latency on `xc7a200tfbg484-3` without DSPs, then reduce the frozen fast architecture below 20,000 Slice LUTs.
 
-**Architecture:** Keep the existing 64-bit semantic top-level streams and convert data to seven lifetime-managed 128-bit BRAM vector slots. Replace the area-first engines with a 24-cycle Keccak permutation, streaming sponge, bounded-parallel sampler and codec, four-index sparse multiplier, and static HQC-128 descriptor sequencer. Keep the validated 9,848-LUT implementation available until the fast core passes module, KEM, synthesis, and route gates.
+**Architecture:** Keep the existing 64-bit semantic top-level streams and convert data to seven lifetime-managed `139 x 128` BRAM vector slots. Replace the area-first engines with a 24-cycle Keccak permutation, streaming sponge, bounded-parallel sampler and codec, the paper's `B=128` word-wise shift-and-add multiplier with `l=4` index lanes and immediate cyclic reduction, and a static HQC-128 descriptor sequencer. Keep the validated 9,848-LUT implementation available until the fast core passes module, KEM, synthesis, and route gates.
 
 **Tech Stack:** SystemVerilog, ModelSim at `E:\modelsim\win64`, C11/GCC official HQC reference, Vivado 2022.2 Tcl/PowerShell automation, target `xc7a200tfbg484-3`.
 
@@ -16,7 +16,8 @@
 - Keep `hqc_kem_top`, its ports, `mode`, formats, and `start/busy/done` protocol unchanged.
 - Keep the 64-bit key and serialized `cKEM = u || v || salt` ready/valid streams and current malformed-`last` behavior unchanged.
 - Fix HQC-128, `N=17669`, `P=2`, and target `xc7a200tfbg484-3`.
-- Require post-synthesis Slice LUT `< 20,000`, BRAM tile equivalent `<= 28`, and `DSP48E1=0` in one integrated build.
+- Phase A requires functional equivalence, the cycle/latency targets, 150 MHz timing, `DSP48E1=0`, block-RAM mapping for every large retained array, and the structural wide-mux gate. Slice LUT and BRAM totals are measured but do not reject Phase A.
+- Phase B starts only from the frozen Phase A performance commit and requires post-synthesis Slice LUT `< 20,000` and BRAM tile equivalent `<= 28` in the same integrated build without worsening any Phase A result.
 - Constrain the implementation to `6.667 ns`; require post-route `WNS >= 0 ns` and `TNS = 0 ns`.
 - Require cycles `< 5,850` keygen, `< 12,300` encaps, and `< 19,200` decaps from accepted `start` through `done`.
 - Require measured latency `< 39 us`, `< 82 us`, and `< 128 us` at the achieved post-route frequency.
@@ -38,10 +39,10 @@ New files have one responsibility each:
 - `project_v1/src/rtl/hash/hqc_sponge_fast.sv`: streaming absorb, padding, permutation, and squeeze.
 - `project_v1/src/rtl/sampler/hqc_sampler_fast.sv`: SUPPORT1/SUPPORT2 candidate pipeline and index compare bank.
 - `project_v1/src/rtl/mem/hqc_vec128_bram.sv`: one 139x128 simple-dual-port vector slot.
-- `project_v1/src/rtl/mem/hqc_kem_mem128.sv`: seven-slot ownership, three multiplier replicas, and static arbitration.
+- `project_v1/src/rtl/mem/hqc_kem_mem128.sv`: seven-slot ownership, paper-style 128-bit multiplier read views, and static arbitration.
 - `project_v1/src/rtl/mem/hqc_stream64_pack128.sv`: semantic-stream 64-to-128 packing and field-boundary handling.
 - `project_v1/src/rtl/mem/hqc_stream128_unpack64.sv`: 128-to-64 external result reads.
-- `project_v1/src/rtl/core/hqc_sparse_mul_128x4.sv`: four-index, 128-bit cyclic sparse multiplier.
+- `project_v1/src/rtl/core/hqc_sparse_mul_b128_l4.sv`: paper-style `B=128`, `l=4` cyclic sparse multiplier.
 - `project_v1/src/rtl/codec/hqc_rm_fast.sv`: direct RM encoder and 64-butterfly decoder.
 - `project_v1/src/rtl/codec/hqc_rs_fast.sv`: parallel syndrome front end and four-lane GF correction engine.
 - `project_v1/src/rtl/codec/hqc_codec_fast.sv`: byte-stream RS/RM composition.
@@ -188,15 +189,16 @@ git commit -m "test: pin official HQC-128 C oracle"
 - [ ] **Step 1: Write fixture tests for every gate**
 
 Create temporary report fixtures for exactly 19,999 LUT, 28.0 BRAM tiles,
-zero DSP, cycle counts 5,849/12,299/19,199, and WNS 0.000. Add one failing
-fixture per boundary: 20,000 LUT, 28.5 BRAM, one DSP, each cycle equal to its
-ceiling, and WNS -0.001.
+zero DSP, cycle counts 5,849/12,299/19,199, and WNS 0.000. Add failing fixtures
+for one DSP, each cycle equal to its ceiling, and WNS -0.001 in both phases.
+Add 20,000-LUT and 28.5-BRAM fixtures that pass with `-Phase A` while reporting
+the overage, and fail with `-Phase B`.
 
 ```powershell
-& $Gate -ReportRoot $PassRoot
+& $Gate -Phase A -ReportRoot $PassRoot
 if ($LASTEXITCODE -ne 0) { throw 'Passing fixture was rejected' }
 foreach ($root in $FailRoots) {
-    & $Gate -ReportRoot $root
+    & $Gate -Phase A -ReportRoot $root
     if ($LASTEXITCODE -eq 0) { throw "Failing fixture accepted: $root" }
 }
 ```
@@ -223,8 +225,9 @@ $EncapsUs = 1e6 * $EncapsCycles / $AchievedHz
 $DecapsUs = 1e6 * $DecapsCycles / $AchievedHz
 ```
 
-Reject equality at each strict LUT/cycle/latency ceiling. Require
-`$BramTiles -le 28`, `$Dsp -eq 0`, `$Wns -ge 0`, and `$Tns -eq 0`.
+Reject equality at each strict cycle/latency ceiling. In both phases require
+`$Dsp -eq 0`, `$Wns -ge 0`, and `$Tns -eq 0`. Always report LUT and BRAM totals,
+but require LUT `< 20000` and `$BramTiles -le 28` only with `-Phase B`.
 Before parsing reports, scan `setup_project.tcl` and every production filelist;
 fail if any path contains `project_v2` or resolves outside `project_v1/src/rtl`
 except for the explicitly project-local testbench path.
@@ -273,8 +276,8 @@ if {$selected_top eq "hqc_kem_top" || $selected_top eq "hqc_kem_fast_core"} {
 
 Remove the legacy Tcl checks that require at least ten BRAM primitives and
 allow up to 64 primitives. Keep the Tcl `DSP48_COUNT != 0` failure. Leaf
-scripts enforce their own BRAM expectations; the final PowerShell gate enforces
-the integrated `BRAM_TILES <= 28` requirement.
+scripts enforce RAM shape and mapping. The PowerShell gate reports integrated
+BRAM in Phase A and enforces `BRAM_TILES <= 28` in Phase B.
 
 - [ ] **Step 5: Verify fixture gates and prove the current architecture fails performance**
 
@@ -580,7 +583,7 @@ git commit -m "feat: add bounded-parallel HQC sampler"
 - Modify: `project_v1/src/rtl/common/hqc_kem_pkg.sv`
 
 **Interfaces:**
-- Consumes: one sequencer port, one result-read port, and four multiplier replica read addresses.
+- Consumes: one sequencer port, one result-read port, and `l=4` multiplier read addresses for one logical dense operand.
 - Produces: one-cycle read-valid data, slot ownership checks, and exact stream packing/unpacking.
 
 Add exact types:
@@ -592,10 +595,11 @@ localparam int VEC128_WORDS = 139;
 localparam int VEC128_LAST_BITS = 5;
 ```
 
-- [ ] **Step 1: Write stream, owner, and replica tests**
+- [ ] **Step 1: Write stream, owner, and 128-bit word tests**
 
 Test all 139 addresses in all seven slots, read-first behavior, one-cycle
-valid, owner exclusion, four independent replica reads, final 5-bit mask,
+valid, owner exclusion, four independent 128-bit read views of the same logical
+dense operand, final 5-bit mask,
 2,209-byte key packing, and 4,433-byte ciphertext packing across the unaligned
 `u/v/salt` boundary. Drive random backpressure on each semantic stream.
 
@@ -609,25 +613,28 @@ Expected: FAIL with unresolved `hqc_kem_mem128`.
 
 - [ ] **Step 3: Implement one physical vector slot**
 
-Instantiate two 64-bit simple-dual-port block RAM halves. Use synchronous
-read-first behavior and synchronous control reset only:
+Declare one logical 139-word by 128-bit simple-dual-port block RAM. Use
+synchronous read-first behavior and synchronous control reset only. Vivado may
+pack the 128-bit data port into multiple physical RAMB18/RAMB36 primitives, but
+the RTL interface and address space remain one 128-bit word:
 
 ```systemverilog
-(* ram_style = "block" *) logic [63:0] lo_mem [0:138];
-(* ram_style = "block" *) logic [63:0] hi_mem [0:138];
+(* ram_style = "block" *) logic [127:0] mem [0:138];
 always_ff @(posedge clk) begin
-    if (we) begin lo_mem[waddr] <= wdata[63:0]; hi_mem[waddr] <= wdata[127:64]; end
-    if (re) begin rdata_q <= {hi_mem[raddr], lo_mem[raddr]}; rvalid_q <= 1'b1; end
+    if (we) mem[waddr] <= wdata;
+    if (re) begin rdata_q <= mem[raddr]; rvalid_q <= 1'b1; end
     else rvalid_q <= 1'b0;
 end
 ```
 
-- [ ] **Step 4: Implement seven slots and active-operand replicas**
+- [ ] **Step 4: Implement seven slots and the paper's `l` read ports**
 
-Map seven logical slots to 14 RAMB36-equivalent halves. Broadcast an internally
-generated dense word to its primary slot and three replica images in one write
-cycle. For preloaded vectors, implement an exact 139-cycle sequential copy.
-Only the active dense operand has replicas.
+Map seven logical `139 x 128` slots to 14 BRAM tile equivalents. Present the
+active multiplier operand as one logical polynomial with four independent
+128-bit read ports. Realize the additional FPGA read ports with three physical
+read images, broadcasting each internally generated 128-bit word in one cycle
+or performing an exact 139-cycle copy for a preloaded vector. These images are
+not separate vector slots and must never be exposed as a 512-bit word.
 
 - [ ] **Step 5: Implement semantic pack/unpack and assertions**
 
@@ -643,8 +650,9 @@ priority when both streams are valid. Assert on owner conflict or address 139+.
 & .\project_v1\scripts\run_vivado.ps1 -SynthOnly -Top hqc_kem_mem128
 ```
 
-Expected: memory test PASS; no LUTRAM for vector slots; slot plus replica
-storage uses 20 BRAM tile equivalents; DSP=0; no REQP-1839/1840 asynchronous
+Expected: memory test PASS; every dense/result memory reports width 128 and
+depth 139; no LUTRAM for vector slots; slots plus physical read-port images use
+20 BRAM tile equivalents; DSP=0; no REQP-1839/1840 asynchronous
 BRAM-control warnings from the new hierarchy.
 
 - [ ] **Step 7: Commit the memory architecture**
@@ -654,37 +662,38 @@ git add project_v1/src/rtl/common/hqc_kem_pkg.sv project_v1/src/rtl/mem/hqc_vec1
 git commit -m "feat: add lifetime-managed 128-bit KEM memory"
 ```
 
-### Task 7: Implement the Four-Index Sparse Multiplier
+### Task 7: Implement the Paper-Style `B=128`, `l=4` Sparse Multiplier
 
 **Files:**
-- Create: `project_v1/src/rtl/core/hqc_sparse_mul_128x4.sv`
-- Create: `project_v1/sim/tb_sparse_mul_128x4.sv`
-- Create: `project_v1/scripts/run_modelsim_sparse_mul_128x4.ps1`
-- Create: `project_v1/scripts/synth_sparse_mul_128x4.tcl`
-- Create: `project_v1/scripts/synth_sparse_mul_128x4.ps1`
+- Create: `project_v1/src/rtl/core/hqc_sparse_mul_b128_l4.sv`
+- Create: `project_v1/sim/tb_sparse_mul_b128_l4.sv`
+- Create: `project_v1/scripts/run_modelsim_sparse_mul_b128_l4.ps1`
+- Create: `project_v1/scripts/synth_sparse_mul_b128_l4.tcl`
+- Create: `project_v1/scripts/synth_sparse_mul_b128_l4.ps1`
 
 **Interfaces:**
-- Consumes: four sampled indices, four sequential dense replicas, and one destination accumulator port.
+- Consumes: four sampled indices, four 128-bit read ports on one logical dense polynomial, and one `139 x 128` result RAM read/write port.
 - Produces: a masked 139-word cyclic product in at most 2,800 cycles.
 
 ```systemverilog
-module hqc_sparse_mul_128x4 #(
-    parameter int N=17669, WORDS=139, LOGN=15, MAX_W=75
+module hqc_sparse_mul_b128_l4 #(
+    parameter int N=17669, B=128, WORDS=139, LOGN=15,
+    parameter int MAX_W=75, INDEX_LANES=4
 ) (
     input logic clk, rst_n, start,
     input logic [6:0] weight,
-    output logic [3:0] idx_re,
-    output logic [4*7-1:0] idx_addr_flat,
-    input logic [4*LOGN-1:0] idx_rdata_flat,
-    input logic [3:0] idx_rvalid,
-    output logic [3:0] src_re,
-    output logic [4*8-1:0] src_addr_flat,
-    input logic [4*128-1:0] src_rdata_flat,
-    input logic [3:0] src_rvalid,
+    output logic idx_re [INDEX_LANES],
+    output logic [6:0] idx_addr [INDEX_LANES],
+    input logic [LOGN-1:0] idx_rdata [INDEX_LANES],
+    input logic idx_rvalid [INDEX_LANES],
+    output logic src_re [INDEX_LANES],
+    output logic [7:0] src_addr [INDEX_LANES],
+    input logic [B-1:0] src_rdata [INDEX_LANES],
+    input logic src_rvalid [INDEX_LANES],
     output logic acc_re, acc_we,
     output logic [7:0] acc_addr,
-    output logic [127:0] acc_wdata,
-    input logic [127:0] acc_rdata,
+    output logic [B-1:0] acc_wdata,
+    input logic [B-1:0] acc_rdata,
     input logic acc_rvalid,
     output logic busy, done
 );
@@ -699,18 +708,19 @@ single-bit, all-one, alternating, and 100 random dense operands. Compare all
 - [ ] **Step 2: Run the test and verify the module is missing**
 
 ```powershell
-& .\project_v1\scripts\run_modelsim_sparse_mul_128x4.ps1
+& .\project_v1\scripts\run_modelsim_sparse_mul_b128_l4.ps1
 ```
 
-Expected: FAIL with unresolved `hqc_sparse_mul_128x4`.
+Expected: FAIL with unresolved `hqc_sparse_mul_b128_l4`.
 
 - [ ] **Step 3: Implement group-outer, word-inner traversal**
 
-For each group of four indices, sweep output words 0 through 138. Each replica
-address advances sequentially, allowing one cached previous source word to
-form the fixed 256-bit funnel input. Read the prior accumulator word and write
-the XOR result one pipeline stage later. For group zero, ignore old accumulator
-contents instead of clearing the full BRAM.
+For each group of four indices, sweep result words 0 through 138. Each lane reads
+one 128-bit dense word per cycle from its read port; a cached adjacent word forms
+that lane's fixed 256-bit funnel input. The four 128-bit lane contributions are
+XOR-reduced to one 128-bit value. Read the matching 128-bit accumulator word and
+write the merged value one pipeline stage later. For group zero, ignore old RAM
+contents instead of clearing the full result memory.
 
 ```systemverilog
 group_count = (weight + 3) >> 2;
@@ -718,28 +728,32 @@ contribution = lane0_shifted ^ lane1_shifted ^ lane2_shifted ^ lane3_shifted;
 acc_wdata = (group_q == 0) ? contribution : (acc_rdata ^ contribution);
 ```
 
-- [ ] **Step 4: Implement fixed cyclic correction and final mask**
+- [ ] **Step 4: Implement immediate cyclic reduction and final mask**
 
-Compute quotient/remainder by fixed compare/subtract against 139 and account
-for the polynomial's 5-bit final word. On the final group, mask
-`acc_wdata[127:5]` at address 138. Use fixed 128-bit barrel stages selected by
-the low seven index bits; apply `(* use_dsp = "no" *)`.
+Split each 15-bit sparse index into a 128-bit word displacement and a seven-bit
+intra-word shift. Change the source/result address and funnel alignment so every
+contribution is reduced modulo `x^17669-1` before the 128-bit accumulator write.
+Handle the five valid bits in result word 138 with fixed wrap XOR and mask logic.
+Do not allocate a 278-word or `2*N` intermediate and do not add a later fold
+state. Pipeline the 128-bit barrel stages and apply `(* use_dsp = "no" *)`.
 
 - [ ] **Step 5: Run function, cycle, synthesis, and timing gates**
 
 ```powershell
-& .\project_v1\scripts\run_modelsim_sparse_mul_128x4.ps1
-& .\project_v1\scripts\synth_sparse_mul_128x4.ps1
+& .\project_v1\scripts\run_modelsim_sparse_mul_b128_l4.ps1
+& .\project_v1\scripts\synth_sparse_mul_b128_l4.ps1
 ```
 
 Expected: every vector bit passes, every multiplication is at most 2,800
-cycles, LUT `<= 3,500`, DSP=0, and timing nonnegative at 6.667 ns.
+cycles, the RAM report contains one `139 x 128` dense operand and one `139 x
+128` result, there is no double-length product/fold state, DSP=0, and timing is
+nonnegative at 6.667 ns. LUT is reported during Phase A and gated in Phase B.
 
 - [ ] **Step 6: Commit the multiplier**
 
 ```powershell
-git add project_v1/src/rtl/core/hqc_sparse_mul_128x4.sv project_v1/sim/tb_sparse_mul_128x4.sv project_v1/scripts/run_modelsim_sparse_mul_128x4.ps1 project_v1/scripts/synth_sparse_mul_128x4.*
-git commit -m "feat: add four-index sparse multiplier"
+git add project_v1/src/rtl/core/hqc_sparse_mul_b128_l4.sv project_v1/sim/tb_sparse_mul_b128_l4.sv project_v1/scripts/run_modelsim_sparse_mul_b128_l4.ps1 project_v1/scripts/synth_sparse_mul_b128_l4.*
+git commit -m "feat: add paper-style B128 sparse multiplier"
 ```
 
 ### Task 8: Implement the Fast Reed-Muller Engine
@@ -948,9 +962,9 @@ segments.
 
 Encode the official HQC-128 sequence as a constant descriptor ROM: seed
 expansion, SUPPORT1 sampling of `x/y`, dense `h` generation with broadcast to
-four replicas, one sparse multiply, XOR with `x`, and public/secret seed
-completion. Launch independent sampler/hash preparation when their engines and
-memory owners do not conflict.
+the multiplier's four 128-bit read views, one sparse multiply, XOR with `x`, and
+public/secret seed completion. Launch independent sampler/hash preparation when
+their engines and memory owners do not conflict.
 
 - [ ] **Step 5: Connect all fast units with a dependency scoreboard**
 
@@ -966,8 +980,8 @@ collision, completion without an outstanding command, and start while busy.
 & .\project_v1\scripts\run_vivado.ps1 -SynthOnly -Top hqc_kem_fast_core
 ```
 
-Expected: ten keygen cases pass, cycles `< 5,850`, DSP=0, BRAM `<= 28` tiles,
-and projected integrated LUT remains below 20,000.
+Expected: ten keygen cases pass, cycles `< 5,850`, DSP=0, all vector/result RAMs
+map as `139 x 128` block RAM, and LUT/BRAM totals are recorded for Phase B.
 
 - [ ] **Step 7: Commit fast keygen integration**
 
@@ -1007,13 +1021,13 @@ or produces the first C vector.
 
 Schedule public-key hash, `G`, SUPPORT2 samples `r1/r2/e`, RS/RM encoding,
 `r2*h`, `r1*s`, vector XORs, and final `H_J`/key selection in official order.
-Broadcast each active dense operand into the multiplier replicas during its
-production or perform the exact 139-cycle copy before multiply.
+Broadcast each active dense operand into the multiplier's physical 128-bit read
+views during production or perform the exact 139-cycle copy before multiply.
 
 - [ ] **Step 4: Add safe overlap**
 
 Overlap message encoding with SUPPORT2 sampling and permit sponge input
-preparation while the multiplier owns only its replicas and accumulator.
+preparation while the multiplier owns only its read views and result RAM.
 Serialize the two sparse products through the single multiplier. Verify through
 assertions that no overlap changes SHAKE byte order or physical slot ownership.
 
@@ -1024,8 +1038,8 @@ assertions that no overlap changes SHAKE byte order or physical slot ownership.
 & .\project_v1\scripts\run_vivado.ps1 -SynthOnly -Top hqc_kem_fast_core
 ```
 
-Expected: ten cases pass bit-for-bit, encaps cycles `< 12,300`, total LUT
-`< 20,000`, BRAM `<= 28`, DSP=0.
+Expected: ten cases pass bit-for-bit, encaps cycles `< 12,300`, DSP=0, all large
+retained arrays map to BRAM, and LUT/BRAM totals are recorded for Phase B.
 
 - [ ] **Step 6: Commit encapsulation**
 
@@ -1097,7 +1111,7 @@ Vivado source manifest if they are no longer dependencies.
 & .\project_v1\scripts\run_modelsim_sponge_fast.ps1
 & .\project_v1\scripts\run_modelsim_sampler_fast.ps1
 & .\project_v1\scripts\run_modelsim_kem_mem128.ps1
-& .\project_v1\scripts\run_modelsim_sparse_mul_128x4.ps1
+& .\project_v1\scripts\run_modelsim_sparse_mul_b128_l4.ps1
 & .\project_v1\scripts\run_modelsim_rm_fast.ps1
 & .\project_v1\scripts\run_modelsim_codec_fast.ps1
 & .\project_v1\scripts\run_modelsim_project.ps1 -PVal 2
@@ -1115,7 +1129,7 @@ git add project_v1/src/rtl/top/hqc_kem_seq_fast.sv project_v1/src/rtl/top/hqc_ke
 git commit -m "feat: switch production top to fast HQC KEM"
 ```
 
-### Task 13: Close 150 MHz, Enforce All Gates, and Document Results
+### Task 13: Close Phase A Performance, Audit Area, and Document Results
 
 **Files:**
 - Modify: `project_v1/scripts/setup_project.tcl`
@@ -1136,9 +1150,11 @@ git commit -m "feat: switch production top to fast HQC KEM"
 & .\project_v1\scripts\summarize_area.ps1
 ```
 
-Expected: synthesis completes, Slice LUT `< 20,000`, DSP=0, BRAM tile
-equivalent `<= 28`, no large array in LUTRAM/FF, no latch/multiple-driver/
-unresolved-module warning, and each hierarchy is within its design budget.
+Expected: synthesis completes, DSP=0, every large dense/result array maps to a
+`139 x 128` block RAM, no large array lands in LUTRAM/FF, and there is no
+latch/multiple-driver/unresolved-module warning. Record Slice LUT, BRAM tile,
+MUXF7/MUXF8, high-fanout, and top-ten hierarchy totals without rejecting Phase A
+on aggregate LUT/BRAM.
 
 - [ ] **Step 2: Route at 6.667 ns and inspect the worst paths**
 
@@ -1154,15 +1170,15 @@ constraints, not core timing failures.
 - [ ] **Step 3: Run the combined hard gate**
 
 ```powershell
-& .\project_v1\scripts\check_paper_beating_gate.ps1
+& .\project_v1\scripts\check_paper_beating_gate.ps1 -Phase A
 ```
 
 Expected `project_v1/reports/paper_beating_gate.txt`:
 
 ```text
 FUNCTION=PASS
-SLICE_LUTS=PASS
-BRAM_TILES=PASS
+SLICE_LUTS=REPORT_ONLY
+BRAM_TILES=REPORT_ONLY
 DSP48E1=PASS
 KEYGEN_CYCLES=PASS
 ENCAPS_CYCLES=PASS
@@ -1215,10 +1231,14 @@ Expected: only the intended files are staged; `output/`, `project_v2/`, and
 - [ ] Ten keygen/encaps/decaps cases and ten FO-reject cases pass.
 - [ ] Public `hqc_kem_top` interface and semantic stream behavior are unchanged.
 - [ ] Keygen, encaps, and decaps cycles are below 5,850/12,300/19,200.
-- [ ] Post-synthesis Slice LUT is below 20,000 in the same configuration.
-- [ ] BRAM tile equivalent is at most 28 and all large storage is block RAM.
+- [ ] Post-synthesis Slice LUT, BRAM tiles, MUXF7/MUXF8, high-fanout nets, and
+      top-ten hierarchies are recorded as the Phase B starting point.
+- [ ] All large storage is block RAM and every dense/result polynomial uses a
+      logical `139 x 128` organization.
 - [ ] DSP48E1 count is zero.
 - [ ] Post-route WNS is nonnegative and TNS is zero at 6.667 ns.
 - [ ] Measured latencies beat 39/82/128 us.
 - [ ] No latch, multiple driver, unresolved module, DRC error, or critical warning remains.
 - [ ] README identifies every source/test/script and records reproducible commands and reports.
+- [ ] A follow-on Phase B area plan is based on the measured Phase A netlist and
+      retains the final `<20,000` LUT and `<=28` BRAM hard gates.
