@@ -11,7 +11,10 @@ $rules = @(
     @{ Name = 'flat_hash_j'; Pattern = '\bhj_msg\b' },
     @{ Name = 'dynamic_bank_scale'; Pattern = '\bbank\s*\*\s*BDEPTH' },
     @{ Name = 'flat_u_dynamic_select'; Pattern = '\bu_in\s*\[[^\]]*\+\s*:' },
-    @{ Name = 'flat_v_dynamic_select'; Pattern = '\bv_in\s*\[[^\]]*\+\s*:' }
+    @{ Name = 'flat_v_dynamic_select'; Pattern = '\bv_in\s*\[[^\]]*\+\s*:' },
+    @{ Name = 'flat_u_input_port'; Pattern = '\binput\s+logic[^;]*\bu_in\b' },
+    @{ Name = 'flat_v_input_port'; Pattern = '\binput\s+logic[^;]*\bv_in\b' },
+    @{ Name = 'raw_bank_write_port'; Pattern = '\binput\s+logic[^;]*\bwr_(vec|addr|data|en)\b' }
 )
 $violations = [System.Collections.Generic.List[string]]::new()
 $excludedNames = @(

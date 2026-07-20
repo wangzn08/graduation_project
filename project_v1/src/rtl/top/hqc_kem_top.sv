@@ -54,21 +54,21 @@ module hqc_kem_top import hqc_kem_pkg::*; #(
     input  logic [255:0]        seed,        // KEYGEN input
     input  logic [255:0]        seed_ek_in,  // ENCAPS input  (= seed_ek of the ek)
     input  logic [127:0]        m_in,        // ENCAPS input  (message)
-    input  logic [127:0]        salt_in,     // ENCAPS/DECAPS input (salt)
+    input  logic [127:0]        salt_in,     // ENCAPS input salt
     input  logic [255:0]        seed_dk_in,  // DECAPS input  (seed_dk of the dk)
     input  logic [127:0]        sigma_in,    // DECAPS input  (sigma of the dk)
-    input  logic [NWORDS*W-1:0] u_in,        // compatibility-only flat ciphertext u (unused)
-    input  logic [N1*N2-1:0]    v_in,        // compatibility-only flat ciphertext v (unused)
+    // ---- semantic input streams (active only while busy==0) -----------------
+    input  logic [63:0]         key_data,    // serialized public-key vector s
+    input  logic                key_valid,
+    output logic                key_ready,
+    input  logic                key_last,
+    input  logic [63:0]         ct_data,     // serialized cKEM = u || v || salt
+    input  logic                ct_valid,
+    output logic                ct_ready,
+    input  logic                ct_last,
     output logic [255:0]        seed_ek,     // KEYGEN output
     output logic [255:0]        seed_dk,     // KEYGEN output
-    // ---- streamed dense-vector I/O (active only when busy==0) -----------------
-    // Wide vectors live in the (black-boxed SRAM) banks. Inputs are STREAMED IN
-    // via the write port before `start`; outputs are read out after `done`.
-    // Both reuse the single seq bank port.
-    input  logic [1:0]          wr_vec,      // write: 0=s(BANK_S) 1=u(BANK_U) 2=v(BANK_V)
-    input  logic [9:0]          wr_addr,
-    input  logic [63:0]         wr_data,
-    input  logic                wr_en,
+    // ---- streamed dense-vector outputs (active only while busy==0) -----------
     input  logic [1:0]          rd_vec,      // read : 0=s(BANK_S) 1=u(BANK_U) 2=v_out(BANK_XD)
     input  logic [9:0]          rd_addr,     // word address
     output logic [63:0]         rd_data,     // registered read data (1-cycle latency)
@@ -92,6 +92,9 @@ module hqc_kem_top import hqc_kem_pkg::*; #(
 
     localparam int N1N2W = (N1*N2)/W;          // 276 (v words)
     localparam int SB    = 2209;               // VEC_N_SIZE_BYTES
+    localparam int VB    = (N1*N2)/8;          // 2208
+    localparam int CTB   = SB + VB + 16;        // 4433 serialized cKEM bytes
+    localparam int CTW   = (CTB + 7)/8;         // 555 stream words
     localparam int HH_MB = 32 + SB + 1;        // 2242 (hash_h message bytes)
     localparam int HG_MB = 65;                 // hash_g message bytes
 
@@ -124,6 +127,12 @@ module hqc_kem_top import hqc_kem_pkg::*; #(
     logic [255:0]        hash_ek_reg;             // hash_h(seed_ek||s||0x01)
     logic [255:0]        k_bar_reg;               // implicit-reject key
     logic [255:0]        k_dec_reg;               // FO-selected decaps shared key
+    logic [127:0]        ct_salt;                  // salt parsed from cKEM
+    logic [55:0]         ct_carry;                 // seven-byte alignment carry
+    logic [$clog2(NWORDS)-1:0] key_count;
+    logic [$clog2(CTW)-1:0]    ct_count;
+    logic                key_loaded, ct_loaded;
+    logic                key_fire, ct_fire;
     // em = v ^ trunc(u*y) is stored in BANK_XD (a bank) and streamed block-serial
     // into the code decoder (STREAM=1) -- no wide em_dec top register.
     logic [9:0]          cd_em_addr;              // decoder's block-serial em read addr
@@ -583,16 +592,29 @@ module hqc_kem_top import hqc_kem_pkg::*; #(
             end
             default: ;
         endcase
-        // external streamed I/O: while idle the FSM isn't using the seq face, so
-        // route the write port (input stream-in) or read port (output stream-out)
-        // into the bank. Writes take priority (inputs are streamed before start).
+        // While idle, semantic inputs and output reads share the seq face.
+        // Ciphertext has priority if both input valid signals are asserted.
         if (!busy) begin
-            if (wr_en) begin
+            if (ct_fire && ct_count <= 10'd275) begin
                 seq_we    = 1'b1;
-                seq_bank  = (wr_vec == 2'd0) ? BSW'(BANK_S) :
-                            (wr_vec == 2'd1) ? BSW'(BANK_ORIG_U) : BSW'(BANK_ORIG_V);
-                seq_addr  = wr_addr[AWB-1:0];
-                seq_wdata = wr_data;
+                seq_bank  = BSW'(BANK_ORIG_U);
+                seq_addr  = AWB'(ct_count);
+                seq_wdata = ct_data;
+            end else if (ct_fire && ct_count == 10'd276) begin
+                seq_we    = 1'b1;
+                seq_bank  = BSW'(BANK_ORIG_U);
+                seq_addr  = AWB'(NWORDS-1);
+                seq_wdata = {56'd0, ct_data[7:0]};
+            end else if (ct_fire && ct_count >= 10'd277 && ct_count <= 10'd552) begin
+                seq_we    = 1'b1;
+                seq_bank  = BSW'(BANK_ORIG_V);
+                seq_addr  = AWB'(ct_count - 10'd277);
+                seq_wdata = {ct_data[7:0], ct_carry};
+            end else if (key_fire) begin
+                seq_we    = 1'b1;
+                seq_bank  = BSW'(BANK_S);
+                seq_addr  = AWB'(key_count);
+                seq_wdata = (key_count == NWORDS-1) ? {56'd0, key_data[7:0]} : key_data;
             end else begin
                 seq_we   = 1'b0;
                 seq_bank = (rd_vec == 2'd0) ? BSW'(BANK_S) :
@@ -606,10 +628,14 @@ module hqc_kem_top import hqc_kem_pkg::*; #(
     // rd_data is the registered bank read; rd_valid tracks the 1-cycle-old read
     // window (reads are honoured only while the engine is idle -- see the seq
     // face override below). No wide s_reg/u_reg/v_reg materialization.
-    assign rd_data = seq_rdata;
+    assign ct_ready  = !busy;
+    assign key_ready = !busy && !ct_valid;
+    assign ct_fire   = ct_valid && ct_ready;
+    assign key_fire  = key_valid && key_ready;
+    assign rd_data   = seq_rdata;
     always_ff @(posedge clk or negedge rst_n) begin
         if (!rst_n) rd_valid <= 1'b0;
-        else        rd_valid <= !busy;   // rd_data valid the cycle after rd_addr
+        else        rd_valid <= !busy && !ct_fire && !key_fire;
     end
 
     // ---- FO re-encryption check : streamed word-wise equality accumulator -----
@@ -637,13 +663,41 @@ module hqc_kem_top import hqc_kem_pkg::*; #(
             hash_ek_reg <= '0; k_bar_reg <= '0; k_dec_reg <= '0; reenc <= 1'b0;
             dec_match <= 1'b1; cmp_vp <= 1'b0;
             hj_u_tail <= '0; hj_v_tail <= '0; hj_v_prev <= '0; hj_addr_q <= '0;
+            ct_salt <= '0; ct_carry <= '0; key_count <= '0; ct_count <= '0;
+            key_loaded <= 1'b0; ct_loaded <= 1'b0;
             for (mb = 0; mb < 9; mb++) msg_buf[mb] <= '0;
         end else begin
             seq_sp_start <= 1'b0; smp_start <= 1'b0; mul_start <= 1'b0; ce_start <= 1'b0; cd_start <= 1'b0;
-            if (!busy && wr_en && wr_vec == 2'd1 && wr_addr == NWORDS-1)
-                hj_u_tail <= wr_data[7:0];
-            if (!busy && wr_en && wr_vec == 2'd2 && wr_addr == N1N2W-1)
-                hj_v_tail <= wr_data[63:56];
+            if (key_fire) begin
+                if (key_count == 0) key_loaded <= 1'b0;
+                if (key_last || key_count == NWORDS-1) begin
+                    key_loaded <= key_last && (key_count == NWORDS-1);
+                    key_count  <= '0;
+                end else begin
+                    key_count <= key_count + 1'b1;
+                end
+            end
+            if (ct_fire) begin
+                if (ct_count == 0) ct_loaded <= 1'b0;
+                if (ct_count == 10'd276) begin
+                    hj_u_tail <= ct_data[7:0];
+                    ct_carry  <= ct_data[63:8];
+                end else if (ct_count >= 10'd277 && ct_count <= 10'd552) begin
+                    ct_carry <= ct_data[63:8];
+                    if (ct_count == 10'd552) hj_v_tail <= ct_data[7:0];
+                end else if (ct_count == 10'd553) begin
+                    ct_salt[63:0] <= {ct_data[7:0], ct_carry};
+                    ct_carry      <= ct_data[63:8];
+                end else if (ct_count == 10'd554) begin
+                    ct_salt[127:64] <= {ct_data[7:0], ct_carry};
+                end
+                if (ct_last || ct_count == CTW-1) begin
+                    ct_loaded <= ct_last && (ct_count == CTW-1);
+                    ct_count  <= '0;
+                end else begin
+                    ct_count <= ct_count + 1'b1;
+                end
+            end
             if (state == DS_HJ_RUN && sponge_msg_rd_addr != hj_addr_q) begin
                 if (sponge_msg_rd_addr > 10'd282 && sponge_msg_rd_addr < 10'd558)
                     hj_v_prev <= seq_rdata[63:56];
@@ -663,21 +717,24 @@ module hqc_kem_top import hqc_kem_pkg::*; #(
                         seq_sp_start <= 1'b1;
                         di    <= '0;
                         state <= KS_HI_RUN;
-                    end else if (start && mode == ENCAPS) begin
+                    end else if (start && mode == ENCAPS && key_loaded) begin
                         op_mode   <= ENCAPS;
                         reenc     <= 1'b0;
+                        key_loaded <= 1'b0;
                         seed_ek_q <= seed_ek_in;
                         m_q       <= m_in;
                         salt_q    <= salt_in;
                         seq_sp_start <= 1'b1;   // s pre-streamed to BANK_S -> hash_h now
                         state     <= ES_HH_RUN;
-                    end else if (start && mode == DECAPS) begin
+                    end else if (start && mode == DECAPS && key_loaded && ct_loaded) begin
                         op_mode   <= DECAPS;
                         reenc     <= 1'b0;
+                        key_loaded <= 1'b0;
+                        ct_loaded  <= 1'b0;
                         seed_ek_q <= seed_ek_in;
                         seed_dk_q <= seed_dk_in;
                         sigma_q   <= sigma_in;
-                        salt_q    <= salt_in;
+                        salt_q    <= ct_salt;
                         seq_sp_start <= 1'b1;
                         state     <= DS_HH_RUN;
                     end

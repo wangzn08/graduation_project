@@ -21,11 +21,11 @@ module tb_hqc_kem;
     mode_e mode;
     logic [255:0] seed, seed_ek, seed_dk, k_out;
     logic [255:0] seed_ek_in, seed_dk_in;
-    logic [NWORDS*W-1:0] u_in;
     logic [127:0] m_in, salt_in, sigma_in;
-    logic [N1*N2-1:0] v_in;
-    // streamed dense-vector I/O ports
-    logic [1:0]  wr_vec;  logic [9:0] wr_addr;  logic [63:0] wr_data;  logic wr_en;
+    // semantic input streams and streamed dense-vector output ports
+    logic [63:0] key_data, ct_data;
+    logic        key_valid, key_ready, key_last;
+    logic        ct_valid, ct_ready, ct_last;
     logic [1:0]  rd_vec;
     logic [9:0]  rd_addr;
     logic [63:0] rd_data;
@@ -41,27 +41,35 @@ module tb_hqc_kem;
         data = rd_data;
     endtask
 
-    // stream one input word into a bank (engine must be idle). Word committed at
-    // the posedge; leaves wr_en low afterwards.
-    task automatic wr_word(input [1:0] vec, input [9:0] addr, input [63:0] data);
-        wr_vec = vec; wr_addr = addr; wr_data = data; wr_en = 1'b1;
-        @(posedge clk);
-        wr_en = 1'b0;
+    task automatic send_key_word(input [63:0] data, input logic last);
+        @(negedge clk);
+        key_data = data; key_last = last; key_valid = 1'b1;
+        do @(posedge clk); while (!key_ready);
+        @(negedge clk);
+        key_valid = 1'b0; key_last = 1'b0;
+    endtask
+
+    task automatic send_ct_word(input [63:0] data, input logic last);
+        @(negedge clk);
+        ct_data = data; ct_last = last; ct_valid = 1'b1;
+        do @(posedge clk); while (!ct_ready);
+        @(negedge clk);
+        ct_valid = 1'b0; ct_last = 1'b0;
     endtask
 
 `ifdef GATE_SIM
     // gate netlist: parameters are baked in (module renamed to hqc_kem_top), no #()
     hqc_kem_top dut(
         .clk,.rst_n,.start,.mode,.seed,.seed_ek_in,.m_in,.salt_in,
-        .seed_dk_in,.sigma_in,.u_in,.v_in,
-        .seed_ek,.seed_dk,.wr_vec,.wr_addr,.wr_data,.wr_en,
+        .seed_dk_in,.sigma_in,.key_data,.key_valid,.key_ready,.key_last,
+        .ct_data,.ct_valid,.ct_ready,.ct_last,.seed_ek,.seed_dk,
         .rd_vec,.rd_addr,.rd_data,.rd_valid,.k_out,.busy,.done);
 `else
     hqc_kem_top #(.N(N),.NWORDS(NWORDS),.MAX_W(MAX_W),.LOGN(LOGN),.W(W),.OMEGA(OMEGA),
                   .N1(N1),.K(K),.N2(N2),.MULT(MULT),.OMEGA_R(OMEGA_R),.OMEGA_E(OMEGA_E),.P(P)) dut(
         .clk,.rst_n,.start,.mode,.seed,.seed_ek_in,.m_in,.salt_in,
-        .seed_dk_in,.sigma_in,.u_in,.v_in,
-        .seed_ek,.seed_dk,.wr_vec,.wr_addr,.wr_data,.wr_en,
+        .seed_dk_in,.sigma_in,.key_data,.key_valid,.key_ready,.key_last,
+        .ct_data,.ct_valid,.ct_ready,.ct_last,.seed_ek,.seed_dk,
         .rd_vec,.rd_addr,.rd_data,.rd_valid,.k_out,.busy,.done);
 `endif
 
@@ -76,6 +84,40 @@ module tb_hqc_kem;
     logic [63:0] rdue[0:NWORDS-1], rdve[0:N1N2W-1], rdKe[0:3];
     integer i, errors, cyc, kgcyc, encyc, dccyc, rejcyc, run_reject, key_differs;
     string vec_dir;
+
+    localparam int U_BYTES  = (N+7)/8;
+    localparam int V_BYTES  = (N1*N2)/8;
+    localparam int CT_BYTES = U_BYTES + V_BYTES + 16;
+    localparam int CT_WORDS = (CT_BYTES+7)/8;
+
+    // Serialize the exact HQC cKEM byte string u || v || salt. The source .mem
+    // arrays are independently 64-bit aligned, while v starts one byte into
+    // ciphertext beat 276, so this packing deliberately crosses that boundary.
+    task automatic load_ciphertext(input logic use_reject);
+        integer beat, lane, byte_pos, field_pos;
+        logic [63:0] packed_word, source_word;
+        begin
+            for (beat=0; beat<CT_WORDS; beat=beat+1) begin
+                packed_word = '0;
+                for (lane=0; lane<8; lane=lane+1) begin
+                    byte_pos = beat*8 + lane;
+                    if (byte_pos < U_BYTES) begin
+                        source_word = use_reject ? rdue[byte_pos/8] : due[byte_pos/8];
+                        packed_word[8*lane +: 8] = source_word[8*(byte_pos%8) +: 8];
+                    end else if (byte_pos < U_BYTES+V_BYTES) begin
+                        field_pos = byte_pos-U_BYTES;
+                        source_word = use_reject ? rdve[field_pos/8] : dve[field_pos/8];
+                        packed_word[8*lane +: 8] = source_word[8*(field_pos%8) +: 8];
+                    end else if (byte_pos < CT_BYTES) begin
+                        field_pos = byte_pos-U_BYTES-V_BYTES;
+                        source_word = dsae[field_pos/8];
+                        packed_word[8*lane +: 8] = source_word[8*(field_pos%8) +: 8];
+                    end
+                end
+                send_ct_word(packed_word, beat == CT_WORDS-1);
+            end
+        end
+    endtask
 
     initial begin
         vec_dir = "../tb/vectors";
@@ -101,7 +143,9 @@ module tb_hqc_kem;
         for(i=0;i<2;i++) begin m_in[64*i+:64]=emw[i]; salt_in[64*i+:64]=esa[i]; end
 
         // ---------------- reset ----------------
-        rd_vec=0; rd_addr=0; wr_vec=0; wr_addr=0; wr_data=0; wr_en=0;
+        rd_vec=0; rd_addr=0;
+        key_data=0; key_valid=0; key_last=0;
+        ct_data=0; ct_valid=0; ct_last=0;
         rst_n=0; start=0; mode=KEYGEN; repeat(4)@(posedge clk); rst_n=1; @(posedge clk);
 
         // ================= sub-test 1 : KEYGEN =================
@@ -120,8 +164,7 @@ module tb_hqc_kem;
         repeat(3)@(posedge clk);
 
         // ================= sub-test 2 : ENCAPS =================
-        // stream the input s (of the ek) into BANK_S (was the flat s_in load)
-        for(i=0;i<NWORDS;i++) wr_word(2'd0,i[9:0],esm[i]);
+        for(i=0;i<NWORDS;i++) send_key_word(esm[i], i==NWORDS-1);
         mode=ENCAPS; @(posedge clk);
         start=1; @(posedge clk); start=0;
         cyc=0; while(!done) begin @(posedge clk); cyc=cyc+1; if(cyc>2782400) begin $display("MISMATCH encaps timeout state=%0d",dut.state); $fatal(1); end end
@@ -142,13 +185,9 @@ module tb_hqc_kem;
         $readmemh($sformatf("%s/du.mem",vec_dir),due);       $readmemh($sformatf("%s/dv.mem",vec_dir),dve);
         $readmemh($sformatf("%s/dsalt.mem",vec_dir),dsae);   $readmemh($sformatf("%s/dK.mem",vec_dir),dKe);
         for(i=0;i<4;i++) begin seed_ek_in[64*i+:64]=deke[i]; seed_dk_in[64*i+:64]=ddke[i]; end
-        for(i=0;i<2;i++) begin sigma_in[64*i+:64]=dsig[i]; salt_in[64*i+:64]=dsae[i]; end
-        // The area interface streams all large vectors. Poison the legacy flat
-        // ciphertext ports so this test cannot pass through the old wide muxes.
-        u_in='1; v_in='0;
-        for(i=0;i<NWORDS;i++) wr_word(2'd0,i[9:0],dse[i]);
-        for(i=0;i<NWORDS;i++) wr_word(2'd1,i[9:0],due[i]);
-        for(i=0;i<N1N2W;i++) wr_word(2'd2,i[9:0],dve[i]);
+        for(i=0;i<2;i++) begin sigma_in[64*i+:64]=dsig[i]; salt_in[64*i+:64]='1; end
+        for(i=0;i<NWORDS;i++) send_key_word(dse[i], i==NWORDS-1);
+        load_ciphertext(1'b0);
 
         mode=DECAPS; @(posedge clk);
         start=1; @(posedge clk); start=0;
@@ -166,10 +205,8 @@ module tb_hqc_kem;
             $readmemh($sformatf("%s/rdu.mem",vec_dir),rdue);
             $readmemh($sformatf("%s/rdv.mem",vec_dir),rdve);
             $readmemh($sformatf("%s/rdK.mem",vec_dir),rdKe);
-            u_in='1; v_in='0;
-            for(i=0;i<NWORDS;i++) wr_word(2'd0,i[9:0],dse[i]);
-            for(i=0;i<NWORDS;i++) wr_word(2'd1,i[9:0],rdue[i]);
-            for(i=0;i<N1N2W;i++) wr_word(2'd2,i[9:0],rdve[i]);
+            for(i=0;i<NWORDS;i++) send_key_word(dse[i], i==NWORDS-1);
+            load_ciphertext(1'b1);
 
             mode=DECAPS; @(posedge clk);
             start=1; @(posedge clk); start=0;
