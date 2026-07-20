@@ -125,7 +125,7 @@ module tb_hqc_kem;
     // Serialize the exact HQC cKEM byte string u || v || salt. The source .mem
     // arrays are independently 64-bit aligned, while v starts one byte into
     // ciphertext beat 276, so this packing deliberately crosses that boundary.
-    task automatic load_ciphertext(input logic use_reject);
+    task automatic load_ciphertext(input logic use_reject, input logic final_last);
         integer beat, lane, byte_pos, field_pos;
         logic [63:0] packed_word, source_word;
         begin
@@ -150,7 +150,7 @@ module tb_hqc_kem;
                         end
                     end
                 end
-                send_ct_word(packed_word, beat == CT_WORDS-1);
+                send_ct_word(packed_word, final_last && beat == CT_WORDS-1);
             end
         end
     endtask
@@ -199,6 +199,16 @@ module tb_hqc_kem;
         key_valid=0; ct_valid=0;
         rst_n=0; repeat(2)@(posedge clk); @(negedge clk); rst_n=1;
 
+        // A premature key last must not mark a partial public key as usable.
+        send_key_word(64'h0123456789abcdef, 1'b1);
+        @(negedge clk); mode=ENCAPS; start=1'b1; @(posedge clk); @(negedge clk);
+        start=1'b0;
+        if (busy !== 1'b0) begin
+            $display("MISMATCH encaps accepted truncated public key");
+            $fatal(1);
+        end
+        rst_n=0; repeat(2)@(posedge clk); @(negedge clk); rst_n=1;
+
         // ================= sub-test 1 : KEYGEN =================
         mode=KEYGEN; @(posedge clk);
         start=1; @(posedge clk); start=0;
@@ -215,6 +225,14 @@ module tb_hqc_kem;
         repeat(3)@(posedge clk);
 
         // ================= sub-test 2 : ENCAPS =================
+        // A full-length key without last is also incomplete.
+        for(i=0;i<NWORDS;i++) send_key_word(esm[i], 1'b0);
+        @(negedge clk); mode=ENCAPS; start=1'b1; @(posedge clk); @(negedge clk);
+        start=1'b0;
+        if (busy !== 1'b0) begin
+            $display("MISMATCH encaps accepted public key without last");
+            $fatal(1);
+        end
         for(i=0;i<NWORDS;i++) send_key_word(esm[i], i==NWORDS-1);
         start_with_key_collision(ENCAPS);
         cyc=0; while(!done) begin @(posedge clk); cyc=cyc+1; if(cyc>2782400) begin $display("MISMATCH encaps timeout state=%0d",dut.state); $fatal(1); end end
@@ -246,7 +264,14 @@ module tb_hqc_kem;
             $display("MISMATCH decaps accepted truncated ciphertext");
             $fatal(1);
         end
-        load_ciphertext(1'b0);
+        load_ciphertext(1'b0, 1'b0);
+        @(negedge clk); mode=DECAPS; start=1'b1; @(posedge clk); @(negedge clk);
+        start=1'b0;
+        if (busy !== 1'b0) begin
+            $display("MISMATCH decaps accepted ciphertext without last");
+            $fatal(1);
+        end
+        load_ciphertext(1'b0, 1'b1);
 
         start_with_ct_collision(DECAPS);
         cyc=0; while(!done) begin @(posedge clk); cyc=cyc+1; if(cyc>4722200) begin $display("MISMATCH decaps timeout state=%0d",dut.state); $fatal(1); end end
@@ -265,7 +290,7 @@ module tb_hqc_kem;
             if(use_serialized_ct) $readmemh($sformatf("%s/rdct.mem",vec_dir),rdct);
             $readmemh($sformatf("%s/rdK.mem",vec_dir),rdKe);
             for(i=0;i<NWORDS;i++) send_key_word(dse[i], i==NWORDS-1);
-            load_ciphertext(1'b1);
+            load_ciphertext(1'b1, 1'b1);
 
             start_with_ct_collision(DECAPS);
             cyc=0; while(!done) begin @(posedge clk); cyc=cyc+1; if(cyc>4722200) begin $display("MISMATCH FO reject timeout state=%0d",dut.state); $fatal(1); end end
