@@ -154,7 +154,7 @@ written. A preloaded or previously retained vector is copied before the
 multiply, with an exact 139-cycle copy schedule included in the 2,800-cycle
 limit.
 
-Cyclic reduction at `x^N - 1`, non-word-aligned wrap, and the final 27 unused
+Cyclic reduction at `x^N - 1`, non-word-aligned wrap, and the final 123 unused
 bits are handled by fixed address correction and masks, not general dividers or
 dynamic-width shifters. The multiplier and its local read/shift fabric have a
 3,500-LUT target.
