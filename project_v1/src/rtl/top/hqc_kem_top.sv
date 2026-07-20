@@ -57,8 +57,8 @@ module hqc_kem_top import hqc_kem_pkg::*; #(
     input  logic [127:0]        salt_in,     // ENCAPS/DECAPS input (salt)
     input  logic [255:0]        seed_dk_in,  // DECAPS input  (seed_dk of the dk)
     input  logic [127:0]        sigma_in,    // DECAPS input  (sigma of the dk)
-    input  logic [NWORDS*W-1:0] u_in,        // DECAPS input  (ciphertext u, dense)
-    input  logic [N1*N2-1:0]    v_in,        // DECAPS input  (ciphertext v, dense)
+    input  logic [NWORDS*W-1:0] u_in,        // compatibility-only flat ciphertext u (unused)
+    input  logic [N1*N2-1:0]    v_in,        // compatibility-only flat ciphertext v (unused)
     output logic [255:0]        seed_ek,     // KEYGEN output
     output logic [255:0]        seed_dk,     // KEYGEN output
     // ---- streamed dense-vector I/O (active only when busy==0) -----------------
@@ -118,10 +118,9 @@ module hqc_kem_top import hqc_kem_pkg::*; #(
 
     // ---- decaps-only latched state ------------------------------------------
     logic [255:0]        seed_dk_q, sigma_q;      // input seed_dk / sigma
-    // input ciphertext u/v are referenced DIRECTLY off the stable flat inputs
-    // (u_in/v_in, held constant for the whole op by the environment) for the FO
-    // compare + hash_j + em -- no wide u_cmp/v_cmp latch. (same trick as s_in in
-    // hash_h). u_in is also loaded to BANK_U for the pke_decrypt multiplier.
+    // Before DECAPS starts, the environment streams the received ciphertext into
+    // BANK_ORIG_U/V. Those immutable banks feed decrypt, FO compare, hash_j and em;
+    // no wide ciphertext latch or dynamic flat-bus selector is instantiated.
     logic [255:0]        hash_ek_reg;             // hash_h(seed_ek||s||0x01)
     logic [255:0]        k_bar_reg;               // implicit-reject key
     logic [255:0]        k_dec_reg;               // FO-selected decaps shared key
@@ -614,9 +613,9 @@ module hqc_kem_top import hqc_kem_pkg::*; #(
     end
 
     // ---- FO re-encryption check : streamed word-wise equality accumulator -----
-    // The re-encrypt writes u' -> BANK_U and v' -> BANK_XD; the ORIGINAL cipher-
-    // text is the stable u_in/v_in. DS_CMP streams both banks vs u_in/v_in into a
-    // single dec_match flop (1 bit) -- no wide ~17.7k-bit compare / no u_out/v_reg.
+    // The re-encrypt writes u' -> BANK_U and v' -> BANK_XD. DS_CMP streams those
+    // candidates against BANK_ORIG_U/V into one dec_match flop, avoiding a wide
+    // ~17.7k-bit comparator and wide ciphertext output registers.
     // (dec_match / cmp_vp declared up with the FSM counters, above.)
 
     assign busy  = (state != KS_IDLE) && (state != KS_DONE);
@@ -941,8 +940,8 @@ module hqc_kem_top import hqc_kem_pkg::*; #(
                     state     <= ES_HG_SET;
                 end
                 // 5. (re-encrypt runs ES_HG_SET .. ES_VADD with reenc=1)
-                // 5b. streamed FO compare: u'(BANK_U) vs u_in, then v'(BANK_XD) vs
-                //     v_in, accumulated into the 1-bit dec_match (sync-read: aph0
+                // 5b. streamed FO compare: u'(BANK_U) vs BANK_ORIG_U, then
+                //     v'(BANK_XD) vs BANK_ORIG_V, accumulated into dec_match (aph0
                 //     issues the bank read, aph1 compares the returned word).
                 DS_CMP: begin
                     unique case (aph)
