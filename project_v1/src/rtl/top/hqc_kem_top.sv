@@ -446,7 +446,7 @@ module hqc_kem_top import hqc_kem_pkg::*; #(
             b_bank_sel = BSW'(BANK_S);
             o_bank_sel = BSW'(BANK_TMP2);
         end else if (state == DS_MUL) begin
-            b_bank_sel = BSW'(BANK_U);          // pke_decrypt: y * u
+            b_bank_sel = BSW'(BANK_ORIG_U);     // pke_decrypt: y * original u
         end
     end
 
@@ -492,12 +492,6 @@ module hqc_kem_top import hqc_kem_pkg::*; #(
                 endcase
             end
             // ---- decaps u load (s/v are streamed in externally) ----
-            DS_LOADU: begin
-                seq_bank  = BSW'(BANK_U);
-                seq_addr  = lc[AWB-1:0];
-                seq_we    = 1'b1;
-                seq_wdata = u_in[64*lc +: 64];
-            end
             DS_LOADOU: begin
                 seq_bank  = BSW'(BANK_ORIG_U);
                 seq_addr  = lc[AWB-1:0];
@@ -516,12 +510,13 @@ module hqc_kem_top import hqc_kem_pkg::*; #(
             end
             DS_EM: begin
                 unique case (aph)
-                    2'd0: begin seq_bank = BSW'(BANK_TMP); seq_addr = ac[AWB-1:0]; end
-                    default: begin   // aph1: em = v_in ^ BANK_TMP(y*u) -> BANK_XD
+                    2'd0: begin seq_bank = BSW'(BANK_ORIG_V); seq_addr = ac[AWB-1:0]; end
+                    2'd1: begin seq_bank = BSW'(BANK_TMP); seq_addr = ac[AWB-1:0]; end
+                    default: begin
                         seq_bank  = BSW'(BANK_XD);
                         seq_addr  = ac[AWB-1:0];
                         seq_we    = 1'b1;
-                        seq_wdata = v_in[64*ac +: 64] ^ seq_rdata;  // seq_rdata=BANK_TMP[ac]
+                        seq_wdata = xd_lat ^ seq_rdata;
                     end
                 endcase
             end
@@ -584,7 +579,10 @@ module hqc_kem_top import hqc_kem_pkg::*; #(
                 endcase
             end
             DS_CMP: begin            // stream u'(BANK_U)/v'(BANK_XD) for the FO compare
-                seq_bank = cmp_vp ? BSW'(BANK_XD) : BSW'(BANK_U);
+                if (aph == 2'd0)
+                    seq_bank = cmp_vp ? BSW'(BANK_XD) : BSW'(BANK_U);
+                else
+                    seq_bank = cmp_vp ? BSW'(BANK_ORIG_V) : BSW'(BANK_ORIG_U);
                 seq_addr = ac[AWB-1:0];
             end
             DS_HJ_RUN: begin
@@ -693,7 +691,7 @@ module hqc_kem_top import hqc_kem_pkg::*; #(
                         hj_u_tail  <= u_in[VEC_NB*8-1 -: 8];
                         hj_v_tail  <= v_in[VEC_VB*8-1 -: 8];
                         lc        <= '0;
-                        state     <= DS_LOADU;   // s pre-streamed; u still loaded internally
+                        state     <= DS_LOADOU;  // preserve original u/v in narrow banks
                     end
                 end
 
@@ -911,10 +909,6 @@ module hqc_kem_top import hqc_kem_pkg::*; #(
                 // =================== DECAPS ===================
                 // 1. (s pre-streamed to BANK_S -- re-encrypt mul#2 operand + hash_h source)
                 // 1b. load u_in -> BANK_U (pke_decrypt mul b operand)
-                DS_LOADU: begin
-                    if (lc == NWORDS-1) begin lc <= '0; state <= DS_LOADOU; end
-                    else lc <= lc + 10'd1;
-                end
                 DS_LOADOU: begin
                     if (lc == NWORDS-1) begin lc <= '0; state <= DS_LOADOV; end
                     else lc <= lc + 10'd1;
@@ -950,12 +944,15 @@ module hqc_kem_top import hqc_kem_pkg::*; #(
                 // 4b. em[i] = v[i] ^ trunc(y*u)[i]  (i<276) -> BANK_XD ; then decode
                 // aph0 drive BANK_TMP read, aph1 write BANK_XD (seq face) -- sync read
                 DS_EM: begin
-                    if (aph == 2'd0) aph <= 2'd1;
-                    else begin
-                        aph <= 2'd0;
-                        if (ac == N1N2W-1) begin cd_start <= 1'b1; state <= DS_DEC; end
-                        else ac <= ac + 10'd1;
-                    end
+                    unique case (aph)
+                        2'd0: aph <= 2'd1;
+                        2'd1: begin xd_lat <= seq_rdata; aph <= 2'd2; end
+                        default: begin
+                            aph <= 2'd0;
+                            if (ac == N1N2W-1) begin cd_start <= 1'b1; state <= DS_DEC; end
+                            else ac <= ac + 10'd1;
+                        end
+                    endcase
                 end
                 // 4c. m' = code_decode(em from BANK_XD) ; hand off to re-encrypt (ES_HG_SET)
                 DS_DEC: if (cd_done) begin
@@ -969,19 +966,21 @@ module hqc_kem_top import hqc_kem_pkg::*; #(
                 //     v_in, accumulated into the 1-bit dec_match (sync-read: aph0
                 //     issues the bank read, aph1 compares the returned word).
                 DS_CMP: begin
-                    if (aph == 2'd0) aph <= 2'd1;
-                    else begin
-                        aph <= 2'd0;
-                        if (!cmp_vp) begin                      // comparing u' vs u_in
-                            if (seq_rdata != u_in[64*ac +: 64]) dec_match <= 1'b0;
-                            if (ac == NWORDS-1) begin cmp_vp <= 1'b1; ac <= '0; end
-                            else ac <= ac + 10'd1;
-                        end else begin                          // comparing v' vs v_in
-                            if (seq_rdata != v_in[64*ac +: 64]) dec_match <= 1'b0;
-                            if (ac == N1N2W-1) state <= DS_HJSET;
-                            else ac <= ac + 10'd1;
+                    unique case (aph)
+                        2'd0: aph <= 2'd1;
+                        2'd1: begin xd_lat <= seq_rdata; aph <= 2'd2; end
+                        default: begin
+                            aph <= 2'd0;
+                            if (xd_lat != seq_rdata) dec_match <= 1'b0;
+                            if (!cmp_vp) begin
+                                if (ac == NWORDS-1) begin cmp_vp <= 1'b1; ac <= '0; end
+                                else ac <= ac + 10'd1;
+                            end else begin
+                                if (ac == N1N2W-1) state <= DS_HJSET;
+                                else ac <= ac + 10'd1;
+                            end
                         end
-                    end
+                    endcase
                 end
                 // 6. K_bar = hash_j(hash_ek || sigma || u || v || salt || 0x03)
                 DS_HJSET: begin
