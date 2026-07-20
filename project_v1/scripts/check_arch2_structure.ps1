@@ -1,0 +1,37 @@
+param(
+    [string]$RtlRoot = (Join-Path (Split-Path $PSScriptRoot -Parent) 'src\rtl'),
+    [string]$ReportRoot = (Join-Path (Split-Path $PSScriptRoot -Parent) 'reports')
+)
+
+$ErrorActionPreference = 'Stop'
+$rules = @(
+    @{ Name = 'wide_keccak_input'; Pattern = 'input\s+logic\s+\[1599:0\]' },
+    @{ Name = 'wide_keccak_output'; Pattern = 'output\s+logic\s+\[1599:0\]' },
+    @{ Name = 'flat_index_bus'; Pattern = 'MAX_W\s*\*\s*LOGN\s*-\s*1\s*:\s*0.*idx' },
+    @{ Name = 'flat_hash_j'; Pattern = '\bhj_msg\b' },
+    @{ Name = 'dynamic_bank_scale'; Pattern = 'bank\w*\s*\*\s*BDEPTH' }
+)
+$violations = [System.Collections.Generic.List[string]]::new()
+Get-ChildItem -LiteralPath $RtlRoot -Recurse -Filter '*.sv' | ForEach-Object {
+    $path = $_.FullName
+    $lineNumber = 0
+    Get-Content -LiteralPath $path | ForEach-Object {
+        $lineNumber++
+        $line = $_
+        foreach ($rule in $rules) {
+            if ($line -match $rule.Pattern) {
+                $relative = $path.Substring($RtlRoot.Length).TrimStart('\')
+                $violations.Add("$($rule.Name)=$relative`:$lineNumber $($line.Trim())")
+            }
+        }
+    }
+}
+New-Item -ItemType Directory -Force -Path $ReportRoot | Out-Null
+$status = if ($violations.Count) { 'FAIL' } else { 'PASS' }
+@("STATUS=$status", "VIOLATION_COUNT=$($violations.Count)") + $violations |
+    Set-Content -LiteralPath (Join-Path $ReportRoot 'arch2_structure_gate.txt')
+if ($violations.Count) {
+    $violations | ForEach-Object { Write-Host $_ }
+    throw "Arch2 structural gate failed with $($violations.Count) violation(s)"
+}
+Write-Host 'Arch2 structural gate: PASS'

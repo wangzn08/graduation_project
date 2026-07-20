@@ -46,3 +46,5 @@ if (-not $total.Success) { throw 'Unable to parse total Slice LUTs' }
 ) | Format-Table -AutoSize
 
 "TOTAL_SLICE_LUTS=$($total.Groups[1].Value)"
+"ARCH2_BASELINE_SLICE_LUTS=44308"
+"ARCH2_LUT_DELTA=$([int]$total.Groups[1].Value - 44308)"
