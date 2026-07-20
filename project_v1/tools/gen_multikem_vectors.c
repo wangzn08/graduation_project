@@ -120,6 +120,7 @@ int main(int argc, char **argv) {
     dump_words("du", ciphertext.c_pke.u, VEC_N_SIZE_64);
     dump_words("dv", ciphertext.c_pke.v, VEC_N1N2_SIZE_64);
     dump_bytes("dsalt", salt, SALT_BYTES);
+    dump_bytes("dct", serialized, CIPHERTEXT_BYTES);
     dump_bytes("dK", dec_key, SHARED_SECRET_BYTES);
 
     ciphertext_kem_t rejected = ciphertext;
@@ -130,6 +131,7 @@ int main(int argc, char **argv) {
     crypto_kem_dec(reject_key, serialized, dk_kem);
     dump_words("rdu", rejected.c_pke.u, VEC_N_SIZE_64);
     dump_words("rdv", rejected.c_pke.v, VEC_N1N2_SIZE_64);
+    dump_bytes("rdct", serialized, CIPHERTEXT_BYTES);
     dump_bytes("rdK", reject_key, SHARED_SECRET_BYTES);
 
     if (memcmp(dec_key, reject_key, SHARED_SECRET_BYTES) == 0) {

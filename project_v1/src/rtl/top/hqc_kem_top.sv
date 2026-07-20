@@ -132,7 +132,7 @@ module hqc_kem_top import hqc_kem_pkg::*; #(
     logic [$clog2(NWORDS)-1:0] key_count;
     logic [$clog2(CTW)-1:0]    ct_count;
     logic                key_loaded, ct_loaded;
-    logic                key_fire, ct_fire;
+    logic                key_fire, ct_fire, start_accept;
     // em = v ^ trunc(u*y) is stored in BANK_XD (a bank) and streamed block-serial
     // into the code decoder (STREAM=1) -- no wide em_dec top register.
     logic [9:0]          cd_em_addr;              // decoder's block-serial em read addr
@@ -628,8 +628,12 @@ module hqc_kem_top import hqc_kem_pkg::*; #(
     // rd_data is the registered bank read; rd_valid tracks the 1-cycle-old read
     // window (reads are honoured only while the engine is idle -- see the seq
     // face override below). No wide s_reg/u_reg/v_reg materialization.
-    assign ct_ready  = !busy;
-    assign key_ready = !busy && !ct_valid;
+    assign start_accept = (state == KS_IDLE) && start &&
+                          ((mode == KEYGEN) ||
+                           (mode == ENCAPS && key_loaded) ||
+                           (mode == DECAPS && key_loaded && ct_loaded));
+    assign ct_ready  = !busy && !start_accept;
+    assign key_ready = !busy && !start_accept && !ct_valid;
     assign ct_fire   = ct_valid && ct_ready;
     assign key_fire  = key_valid && key_ready;
     assign rd_data   = seq_rdata;
@@ -668,6 +672,13 @@ module hqc_kem_top import hqc_kem_pkg::*; #(
             for (mb = 0; mb < 9; mb++) msg_buf[mb] <= '0;
         end else begin
             seq_sp_start <= 1'b0; smp_start <= 1'b0; mul_start <= 1'b0; ce_start <= 1'b0; cd_start <= 1'b0;
+            if (start_accept) begin
+                key_count  <= '0;
+                ct_count   <= '0;
+                ct_carry   <= '0;
+                key_loaded <= 1'b0;
+                ct_loaded  <= 1'b0;
+            end
             if (key_fire) begin
                 if (key_count == 0) key_loaded <= 1'b0;
                 if (key_last || key_count == NWORDS-1) begin
@@ -706,7 +717,7 @@ module hqc_kem_top import hqc_kem_pkg::*; #(
             unique case (state)
                 // =================== dispatch ===================
                 KS_IDLE: begin
-                    if (start && mode == KEYGEN) begin
+                    if (start_accept && mode == KEYGEN) begin
                         op_mode <= KEYGEN;
                         reenc   <= 1'b0;
                         msg_buf[0] <= seed[63:0];
@@ -717,7 +728,7 @@ module hqc_kem_top import hqc_kem_pkg::*; #(
                         seq_sp_start <= 1'b1;
                         di    <= '0;
                         state <= KS_HI_RUN;
-                    end else if (start && mode == ENCAPS && key_loaded) begin
+                    end else if (start_accept && mode == ENCAPS) begin
                         op_mode   <= ENCAPS;
                         reenc     <= 1'b0;
                         key_loaded <= 1'b0;
@@ -726,7 +737,7 @@ module hqc_kem_top import hqc_kem_pkg::*; #(
                         salt_q    <= salt_in;
                         seq_sp_start <= 1'b1;   // s pre-streamed to BANK_S -> hash_h now
                         state     <= ES_HH_RUN;
-                    end else if (start && mode == DECAPS && key_loaded && ct_loaded) begin
+                    end else if (start_accept && mode == DECAPS) begin
                         op_mode   <= DECAPS;
                         reenc     <= 1'b0;
                         key_loaded <= 1'b0;

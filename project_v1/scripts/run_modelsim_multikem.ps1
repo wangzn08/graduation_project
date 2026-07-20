@@ -43,7 +43,7 @@ try {
         $caseName = "case_{0:D2}" -f $case
         $caseDir = (Join-Path $VectorRoot $caseName).Replace('\','/')
         $caseLog = Join-Path $LogDir ("multikem_{0}.log" -f $caseName)
-        & vsim -c -quiet -L $Library "$Library.tb_hqc_kem" "+VEC_DIR=$caseDir" "+RUN_REJECT" -do "run -all; quit -f" -l $caseLog
+        & vsim -c -quiet -L $Library "$Library.tb_hqc_kem" "+VEC_DIR=$caseDir" "+RUN_REJECT" "+USE_SERIALIZED_CT" -do "run -all; quit -f" -l $caseLog
         if ($LASTEXITCODE -ne 0) { throw "vsim failed for $caseName" }
 
         $logText = Get-Content $caseLog -Raw

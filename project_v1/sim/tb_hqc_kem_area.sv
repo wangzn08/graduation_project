@@ -57,6 +57,36 @@ module tb_hqc_kem;
         ct_valid = 1'b0; ct_last = 1'b0;
     endtask
 
+    // A valid start owns the idle memory port. Present a conflicting first beat
+    // from the next object and require backpressure on that same cycle.
+    task automatic start_with_key_collision(input mode_e launch_mode);
+        @(negedge clk);
+        mode = launch_mode; start = 1'b1;
+        key_data = 64'hdeaddeaddeaddead; key_last = 1'b0; key_valid = 1'b1;
+        #1;
+        if (key_ready !== 1'b0) begin
+            $display("MISMATCH key_ready high during accepted start");
+            $fatal(1);
+        end
+        @(posedge clk);
+        @(negedge clk);
+        start = 1'b0; key_valid = 1'b0;
+    endtask
+
+    task automatic start_with_ct_collision(input mode_e launch_mode);
+        @(negedge clk);
+        mode = launch_mode; start = 1'b1;
+        ct_data = 64'hbad0bad0bad0bad0; ct_last = 1'b0; ct_valid = 1'b1;
+        #1;
+        if (ct_ready !== 1'b0) begin
+            $display("MISMATCH ct_ready high during accepted start");
+            $fatal(1);
+        end
+        @(posedge clk);
+        @(negedge clk);
+        start = 1'b0; ct_valid = 1'b0;
+    endtask
+
 `ifdef GATE_SIM
     // gate netlist: parameters are baked in (module renamed to hqc_kem_top), no #()
     hqc_kem_top dut(
@@ -73,6 +103,11 @@ module tb_hqc_kem;
         .rd_vec,.rd_addr,.rd_data,.rd_valid,.k_out,.busy,.done);
 `endif
 
+    localparam int U_BYTES  = (N+7)/8;
+    localparam int V_BYTES  = (N1*N2)/8;
+    localparam int CT_BYTES = U_BYTES + V_BYTES + 16;
+    localparam int CT_WORDS = (CT_BYTES+7)/8;
+
     // keygen golden
     logic [63:0] sw[0:3], eke[0:3], dke[0:3], se[0:NWORDS-1];
     // encaps golden
@@ -82,13 +117,10 @@ module tb_hqc_kem;
     logic [63:0] deke[0:3], dse[0:NWORDS-1], ddke[0:3], dsig[0:1];
     logic [63:0] due[0:NWORDS-1], dve[0:N1N2W-1], dsae[0:1], dKe[0:3];
     logic [63:0] rdue[0:NWORDS-1], rdve[0:N1N2W-1], rdKe[0:3];
-    integer i, errors, cyc, kgcyc, encyc, dccyc, rejcyc, run_reject, key_differs;
+    logic [63:0] dct[0:CT_WORDS-1], rdct[0:CT_WORDS-1];
+    integer i, errors, cyc, kgcyc, encyc, dccyc, rejcyc;
+    integer run_reject, use_serialized_ct, key_differs;
     string vec_dir;
-
-    localparam int U_BYTES  = (N+7)/8;
-    localparam int V_BYTES  = (N1*N2)/8;
-    localparam int CT_BYTES = U_BYTES + V_BYTES + 16;
-    localparam int CT_WORDS = (CT_BYTES+7)/8;
 
     // Serialize the exact HQC cKEM byte string u || v || salt. The source .mem
     // arrays are independently 64-bit aligned, while v starts one byte into
@@ -98,20 +130,24 @@ module tb_hqc_kem;
         logic [63:0] packed_word, source_word;
         begin
             for (beat=0; beat<CT_WORDS; beat=beat+1) begin
-                packed_word = '0;
-                for (lane=0; lane<8; lane=lane+1) begin
-                    byte_pos = beat*8 + lane;
-                    if (byte_pos < U_BYTES) begin
-                        source_word = use_reject ? rdue[byte_pos/8] : due[byte_pos/8];
-                        packed_word[8*lane +: 8] = source_word[8*(byte_pos%8) +: 8];
-                    end else if (byte_pos < U_BYTES+V_BYTES) begin
-                        field_pos = byte_pos-U_BYTES;
-                        source_word = use_reject ? rdve[field_pos/8] : dve[field_pos/8];
-                        packed_word[8*lane +: 8] = source_word[8*(field_pos%8) +: 8];
-                    end else if (byte_pos < CT_BYTES) begin
-                        field_pos = byte_pos-U_BYTES-V_BYTES;
-                        source_word = dsae[field_pos/8];
-                        packed_word[8*lane +: 8] = source_word[8*(field_pos%8) +: 8];
+                if (use_serialized_ct) begin
+                    packed_word = use_reject ? rdct[beat] : dct[beat];
+                end else begin
+                    packed_word = '0;
+                    for (lane=0; lane<8; lane=lane+1) begin
+                        byte_pos = beat*8 + lane;
+                        if (byte_pos < U_BYTES) begin
+                            source_word = use_reject ? rdue[byte_pos/8] : due[byte_pos/8];
+                            packed_word[8*lane +: 8] = source_word[8*(byte_pos%8) +: 8];
+                        end else if (byte_pos < U_BYTES+V_BYTES) begin
+                            field_pos = byte_pos-U_BYTES;
+                            source_word = use_reject ? rdve[field_pos/8] : dve[field_pos/8];
+                            packed_word[8*lane +: 8] = source_word[8*(field_pos%8) +: 8];
+                        end else if (byte_pos < CT_BYTES) begin
+                            field_pos = byte_pos-U_BYTES-V_BYTES;
+                            source_word = dsae[field_pos/8];
+                            packed_word[8*lane +: 8] = source_word[8*(field_pos%8) +: 8];
+                        end
                     end
                 end
                 send_ct_word(packed_word, beat == CT_WORDS-1);
@@ -122,8 +158,10 @@ module tb_hqc_kem;
     initial begin
         vec_dir = "../tb/vectors";
         run_reject = 0;
+        use_serialized_ct = 0;
         void'($value$plusargs("VEC_DIR=%s", vec_dir));
         run_reject = $test$plusargs("RUN_REJECT");
+        use_serialized_ct = $test$plusargs("USE_SERIALIZED_CT");
 
         // ---------------- load golden vectors ----------------
         $readmemh($sformatf("%s/kgseed.mem",vec_dir),sw);
@@ -148,6 +186,19 @@ module tb_hqc_kem;
         ct_data=0; ct_valid=0; ct_last=0;
         rst_n=0; start=0; mode=KEYGEN; repeat(4)@(posedge clk); rst_n=1; @(posedge clk);
 
+        // Ciphertext wins if both semantic streams are offered together. Reset
+        // after the probe so its accepted word cannot affect the KEM tests.
+        @(negedge clk);
+        key_valid=1; ct_valid=1;
+        #1;
+        if (ct_ready !== 1'b1 || key_ready !== 1'b0) begin
+            $display("MISMATCH simultaneous stream arbitration");
+            $fatal(1);
+        end
+        @(posedge clk); @(negedge clk);
+        key_valid=0; ct_valid=0;
+        rst_n=0; repeat(2)@(posedge clk); @(negedge clk); rst_n=1;
+
         // ================= sub-test 1 : KEYGEN =================
         mode=KEYGEN; @(posedge clk);
         start=1; @(posedge clk); start=0;
@@ -165,8 +216,7 @@ module tb_hqc_kem;
 
         // ================= sub-test 2 : ENCAPS =================
         for(i=0;i<NWORDS;i++) send_key_word(esm[i], i==NWORDS-1);
-        mode=ENCAPS; @(posedge clk);
-        start=1; @(posedge clk); start=0;
+        start_with_key_collision(ENCAPS);
         cyc=0; while(!done) begin @(posedge clk); cyc=cyc+1; if(cyc>2782400) begin $display("MISMATCH encaps timeout state=%0d",dut.state); $fatal(1); end end
         encyc=cyc;
         errors=0;
@@ -184,13 +234,21 @@ module tb_hqc_kem;
         $readmemh($sformatf("%s/dseeddk.mem",vec_dir),ddke); $readmemh($sformatf("%s/dsigma.mem",vec_dir),dsig);
         $readmemh($sformatf("%s/du.mem",vec_dir),due);       $readmemh($sformatf("%s/dv.mem",vec_dir),dve);
         $readmemh($sformatf("%s/dsalt.mem",vec_dir),dsae);   $readmemh($sformatf("%s/dK.mem",vec_dir),dKe);
+        if(use_serialized_ct) $readmemh($sformatf("%s/dct.mem",vec_dir),dct);
         for(i=0;i<4;i++) begin seed_ek_in[64*i+:64]=deke[i]; seed_dk_in[64*i+:64]=ddke[i]; end
         for(i=0;i<2;i++) begin sigma_in[64*i+:64]=dsig[i]; salt_in[64*i+:64]='1; end
         for(i=0;i<NWORDS;i++) send_key_word(dse[i], i==NWORDS-1);
+        // An early last leaves ct_loaded clear and must not launch decapsulation.
+        send_ct_word(64'h0123456789abcdef, 1'b1);
+        @(negedge clk); mode=DECAPS; start=1'b1; @(posedge clk); @(negedge clk);
+        start=1'b0;
+        if (busy !== 1'b0) begin
+            $display("MISMATCH decaps accepted truncated ciphertext");
+            $fatal(1);
+        end
         load_ciphertext(1'b0);
 
-        mode=DECAPS; @(posedge clk);
-        start=1; @(posedge clk); start=0;
+        start_with_ct_collision(DECAPS);
         cyc=0; while(!done) begin @(posedge clk); cyc=cyc+1; if(cyc>4722200) begin $display("MISMATCH decaps timeout state=%0d",dut.state); $fatal(1); end end
         dccyc=cyc;
         errors=0;
@@ -204,12 +262,12 @@ module tb_hqc_kem;
             repeat(3)@(posedge clk);
             $readmemh($sformatf("%s/rdu.mem",vec_dir),rdue);
             $readmemh($sformatf("%s/rdv.mem",vec_dir),rdve);
+            if(use_serialized_ct) $readmemh($sformatf("%s/rdct.mem",vec_dir),rdct);
             $readmemh($sformatf("%s/rdK.mem",vec_dir),rdKe);
             for(i=0;i<NWORDS;i++) send_key_word(dse[i], i==NWORDS-1);
             load_ciphertext(1'b1);
 
-            mode=DECAPS; @(posedge clk);
-            start=1; @(posedge clk); start=0;
+            start_with_ct_collision(DECAPS);
             cyc=0; while(!done) begin @(posedge clk); cyc=cyc+1; if(cyc>4722200) begin $display("MISMATCH FO reject timeout state=%0d",dut.state); $fatal(1); end end
             rejcyc=cyc;
             errors=0;
