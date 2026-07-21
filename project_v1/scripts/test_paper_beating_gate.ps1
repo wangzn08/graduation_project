@@ -23,10 +23,22 @@ function New-ProvenanceProject(
         'set packages [list [file join $root src rtl fixture.sv]]'
         'set ordered [collect_sv [file join $root src rtl]]'
         'add_files -norecurse -fileset sources_1 $ordered'
+        'set xdc [file join $root constraints hqc_kem_top.xdc]'
+        'add_files -norecurse -fileset constrs_1 $xdc'
     )
     if ($SetupOutside -eq 'add_files') { $setup += 'add_files [file join $root .. outside_setup outside.sv]' }
     if ($SetupOutside -eq 'collect_sv') { $setup += 'set escaped [collect_sv [file join $root .. outside_setup]]' }
     if ($SetupOutside -eq 'project_v2') { $setup += 'add_files [file join $root project_v2 src rtl fixture.sv]' }
+    if ($SetupOutside -eq 'literal') { $setup += 'add_files ../outside/outside.sv' }
+    if ($SetupOutside -eq 'indirect') {
+        $setup += 'set evil [file join $root .. outside outside.sv]'
+        $setup += 'add_files $evil'
+    }
+    if ($SetupOutside -eq 'multiline_packages') {
+        $setup += 'set packages [list \'
+        $setup += '    [file join $root .. outside outside.sv] \'
+        $setup += '    [file join $root src rtl fixture.sv]]'
+    }
     Write-Text (Join-Path $Root 'scripts\setup_project.tcl') $setup
     Write-Text (Join-Path $Root 'src\rtl\fixture.sv') @('module fixture; endmodule')
     Write-Text (Join-Path $Root 'sim\tb_hqc_kem_area.sv') @('module tb_hqc_kem_area; endmodule')
@@ -35,6 +47,7 @@ function New-ProvenanceProject(
         'direct' { $filelist += '../../outside_filelist.sv' }
         'include' { $filelist += '-f ../../outside_filelist.f' }
         'verilog' { $filelist += '-v ../../outside_filelist.sv' }
+        'unknown' { $filelist += '-y ../../outside_filelist' }
         'project_v2' { $filelist += '../../project_v2/src/rtl/fixture.sv' }
     }
     Write-Text (Join-Path $Root 'sim\modelsim_filelist_fixture.f') $filelist
@@ -168,6 +181,11 @@ function Assert-GateFails([string]$Phase, [string]$ReportRoot, [string]$SourceRo
     }
 }
 
+function Assert-ReportContains([string]$ReportRoot, [string]$Pattern, [string]$Label) {
+    $report = Get-Content -Raw (Join-Path $ReportRoot 'paper_beating_gate.txt')
+    if ($report -notmatch $Pattern) { Add-Failure "$Label did not report $Pattern" }
+}
+
 try {
     if (-not (Test-Path -LiteralPath $Gate)) { throw "Missing gate implementation: $Gate" }
 
@@ -197,16 +215,16 @@ try {
     )
     Assert-GatePasses -Phase A -ReportRoot $modelsimPrefix -SourceRoot $GoodProject -Label 'ModelSim transcript-prefixed signatures'
 
-    $staleLeaf = New-Fixture -Name 'stale_route_fresh_leaf_synth' -Top hqc_kem_mem128 -Stage synth -RunId fresh_leaf
-    Write-StageReports -Root $staleLeaf -Stage route -Top hqc_kem_top -RunId stale_route -Lut 19999 -Wns '0.000' -Tns '0.000' -AchievedHz 150000000
-    Assert-GateFails -Phase A -ReportRoot $staleLeaf -SourceRoot $GoodProject -Label 'stale route plus fresh leaf synth' -ExpectedGate 'REPORT_IDENTITY'
+    $staleRoute = New-Fixture -Name 'stale_route_fresh_synth' -Top hqc_kem_top -Stage synth -RunId fresh_synth
+    Write-StageReports -Root $staleRoute -Stage route -Top hqc_kem_top -RunId stale_route -Lut 19999 -Wns '0.000' -Tns '0.000' -AchievedHz 150000000
+    Assert-GateFails -Phase A -ReportRoot $staleRoute -SourceRoot $GoodProject -Label 'stale route plus fresh synth' -ExpectedGate 'REPORT_COHERENCE' -ExpectedPass @('REPORT_IDENTITY')
 
-    foreach ($kind in @('add_files', 'collect_sv', 'project_v2')) {
+    foreach ($kind in @('add_files', 'collect_sv', 'project_v2', 'literal', 'indirect', 'multiline_packages')) {
         $project = Join-Path $TempRoot "setup_$kind"
         New-ProvenanceProject -Root $project -SetupOutside $kind
         Assert-GateFails -Phase A -ReportRoot $pass -SourceRoot $project -Label "setup $kind outside RTL" -ExpectedGate 'PROVENANCE'
     }
-    foreach ($kind in @('direct', 'include', 'verilog', 'project_v2')) {
+    foreach ($kind in @('direct', 'include', 'verilog', 'unknown', 'project_v2')) {
         $project = Join-Path $TempRoot "filelist_$kind"
         New-ProvenanceProject -Root $project -FilelistOutside $kind
         Assert-GateFails -Phase A -ReportRoot $pass -SourceRoot $project -Label "filelist $kind outside RTL" -ExpectedGate 'PROVENANCE'
@@ -214,8 +232,14 @@ try {
 
     Assert-GateFails -Phase A -ReportRoot (New-Fixture -Name 'dsp_a' -Dsp 1) -SourceRoot $GoodProject -Label 'one DSP in Phase A' -ExpectedGate 'DSP48'
     Assert-GateFails -Phase B -ReportRoot (New-Fixture -Name 'dsp_b' -Dsp 1) -SourceRoot $GoodProject -Label 'one DSP in Phase B' -ExpectedGate 'DSP48'
+    Assert-GateFails -Phase A -ReportRoot (New-Fixture -Name 'wns_a' -Wns '-0.001') -SourceRoot $GoodProject -Label 'negative WNS in Phase A' -ExpectedGate 'WNS'
+    Assert-GateFails -Phase B -ReportRoot (New-Fixture -Name 'wns_b' -Wns '-0.001') -SourceRoot $GoodProject -Label 'negative WNS in Phase B' -ExpectedGate 'WNS'
     Assert-GateFails -Phase A -ReportRoot (New-Fixture -Name 'tns_a' -Tns '-0.001') -SourceRoot $GoodProject -Label 'nonzero TNS in Phase A' -ExpectedGate 'TNS'
     Assert-GateFails -Phase B -ReportRoot (New-Fixture -Name 'tns_b' -Tns '-0.001') -SourceRoot $GoodProject -Label 'nonzero TNS in Phase B' -ExpectedGate 'TNS'
+
+    Assert-GateFails -Phase A -ReportRoot (New-Fixture -Name 'keygen_cycles_equal' -Keygen 5850) -SourceRoot $GoodProject -Label 'keygen cycle equality' -ExpectedGate 'KEYGEN_CYCLES'
+    Assert-GateFails -Phase A -ReportRoot (New-Fixture -Name 'encaps_cycles_equal' -Encaps 12300) -SourceRoot $GoodProject -Label 'encaps cycle equality' -ExpectedGate 'ENCAPS_CYCLES'
+    Assert-GateFails -Phase A -ReportRoot (New-Fixture -Name 'decaps_cycles_equal' -Decaps 19200) -SourceRoot $GoodProject -Label 'decaps cycle equality' -ExpectedGate 'DECAPS_CYCLES'
 
     $keygenHz = 1e6 * 5849 / 39.0
     $encapsHz = 1e6 * 12299 / 82.0
@@ -230,9 +254,11 @@ try {
 
     $lutOver = New-Fixture -Name 'lut_phase_a' -Lut 20000
     Assert-GatePasses -Phase A -ReportRoot $lutOver -SourceRoot $GoodProject -Label '20,000 LUT Phase A reporting only'
+    Assert-ReportContains -ReportRoot $lutOver -Pattern '(?m)^SLICE_LUTS=20000\r?$' -Label '20,000 LUT Phase A'
     Assert-GateFails -Phase B -ReportRoot $lutOver -SourceRoot $GoodProject -Label '20,000 LUT Phase B' -ExpectedGate 'SLICE_LUTS'
     $bramOver = New-Fixture -Name 'bram_phase_a' -Ramb36 28 -Ramb18 1
     Assert-GatePasses -Phase A -ReportRoot $bramOver -SourceRoot $GoodProject -Label '28.5 BRAM tiles Phase A reporting only'
+    Assert-ReportContains -ReportRoot $bramOver -Pattern '(?m)^BRAM_TILES=28.5\r?$' -Label '28.5 BRAM Phase A'
     Assert-GateFails -Phase B -ReportRoot $bramOver -SourceRoot $GoodProject -Label '28.5 BRAM tiles Phase B' -ExpectedGate 'BRAM_TILES'
 
     if ($Failures.Count) { throw ($Failures -join [Environment]::NewLine) }

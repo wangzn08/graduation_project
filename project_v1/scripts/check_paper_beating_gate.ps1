@@ -89,13 +89,35 @@ function Test-SourceProvenance([string]$Root) {
     } else {
         $setupText = Get-Content -LiteralPath $setup -Raw
         if ($setupText -match '(?i)project_v2') { $violations.Add("project_v2 reference in $setup") }
-        foreach ($line in Get-Content -LiteralPath $setup) {
-            if ($line -notmatch '(?:collect_sv|add_files|set\s+packages)') { continue }
-            foreach ($match in [regex]::Matches($line, '\[file\s+join\s+\$root\s+([^\]]+)\]')) {
-                $resolved = Resolve-FileJoinRoot -Root $Root -Parts $match.Groups[1].Value
+        $collectRoots = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
+        foreach ($match in [regex]::Matches($setupText, '(?is)collect_sv\s*\[\s*file\s+join\s+\$root\s+([^\]]+)\]')) {
+            $resolved = Resolve-FileJoinRoot -Root $Root -Parts $match.Groups[1].Value
+            $collectRoots.Add($resolved) | Out-Null
+            if (-not (Test-SourcePath -Path $resolved -RtlRoot $rtlRoot -Testbench $testbench)) {
+                $violations.Add("collect_sv root outside src/rtl: ${setup}: $resolved")
+            }
+        }
+        foreach ($match in [regex]::Matches($setupText, '(?is)\[\s*file\s+join\s+\$root\s+([^\]]+)\]')) {
+            $resolved = Resolve-FileJoinRoot -Root $Root -Parts $match.Groups[1].Value
+            $extension = [System.IO.Path]::GetExtension($resolved).ToLowerInvariant()
+            $knownConstraint = $resolved.Equals([System.IO.Path]::GetFullPath((Join-Path $Root 'constraints\hqc_kem_top.xdc')), [System.StringComparison]::OrdinalIgnoreCase)
+            if ($extension -in @('.sv', '.v')) {
                 if (-not (Test-SourcePath -Path $resolved -RtlRoot $rtlRoot -Testbench $testbench)) {
                     $violations.Add("setup source path outside src/rtl: ${setup}: $resolved")
                 }
+            } elseif ($collectRoots.Contains($resolved)) {
+                continue
+            } elseif ($knownConstraint) {
+                continue
+            }
+        }
+        foreach ($line in Get-Content -LiteralPath $setup) {
+            if ($line -notmatch '\badd_files\b') { continue }
+            $normalized = ($line -replace '\s+', ' ').Trim()
+            $sourceAllowed = $normalized -match '^add_files -norecurse -fileset sources_1 \$ordered$'
+            $constraintAllowed = $normalized -match '^add_files -norecurse -fileset constrs_1 \$xdc$'
+            if (-not ($sourceAllowed -or $constraintAllowed)) {
+                $violations.Add("unrecognized add_files form in ${setup}: $normalized")
             }
         }
     }
@@ -110,27 +132,33 @@ function Test-SourceProvenance([string]$Root) {
         }
         foreach ($rawLine in Get-Content -LiteralPath $resolvedFilelist) {
             $line = $rawLine.Trim()
-            if (-not $line -or $line.StartsWith('#') -or $line.StartsWith('//') -or $line.StartsWith('+')) { continue }
+            if (-not $line -or $line.StartsWith('#') -or $line.StartsWith('//')) { continue }
             if ($line -match '(?i)project_v2') {
                 $violations.Add("project_v2 reference in ${resolvedFilelist}: $line")
                 continue
             }
-            $option = [regex]::Match($line, '^(?:-f|-v)\s+(.+)$')
+            $option = [regex]::Match($line, '^-(\S+)\s+(.+)$')
             if ($option.Success) {
-                $value = $option.Groups[1].Value.Trim().Trim('"')
+                $name = $option.Groups[1].Value
+                $value = $option.Groups[2].Value.Trim().Trim('"')
                 $target = [System.IO.Path]::GetFullPath((Join-Path (Split-Path -Parent $resolvedFilelist) $value))
-                if ($line -match '^-f\s+') {
+                if ($name -eq 'f') {
                     if (-not $target.StartsWith($Root.TrimEnd('\') + '\', [System.StringComparison]::OrdinalIgnoreCase)) {
                         $violations.Add("filelist include outside project_v1: ${resolvedFilelist}: $line")
                     } else {
                         Visit-Filelist $target
                     }
-                } elseif (-not (Test-SourcePath -Path $target -RtlRoot $rtlRoot -Testbench $testbench)) {
+                } elseif ($name -eq 'v' -and -not (Test-SourcePath -Path $target -RtlRoot $rtlRoot -Testbench $testbench)) {
                     $violations.Add("filelist source path outside src/rtl: ${resolvedFilelist}: $line")
+                } elseif ($name -ne 'v') {
+                    $violations.Add("unrecognized filelist option in ${resolvedFilelist}: $line")
                 }
                 continue
             }
-            if ($line.StartsWith('-')) { continue }
+            if ($line.StartsWith('-') -or $line.StartsWith('+')) {
+                $violations.Add("unrecognized filelist option in ${resolvedFilelist}: $line")
+                continue
+            }
             $target = [System.IO.Path]::GetFullPath((Join-Path (Split-Path -Parent $resolvedFilelist) $line.Trim('"')))
             if (-not (Test-SourcePath -Path $target -RtlRoot $rtlRoot -Testbench $testbench)) {
                 $violations.Add("filelist source path outside src/rtl: ${resolvedFilelist}: $line")

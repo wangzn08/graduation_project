@@ -273,3 +273,86 @@ latency gates, plus WNS/TNS at 150 MHz. It also reported `SLICE_LUTS=9966`,
   helpers flag any exception as a test failure.
 - Confirmed only Task 2 scripts and this evidence report changed; RTL and
   unrelated `tmp/` were not modified.
+
+## Second Re-Review Follow-Up: Restricted Manifest Parsing
+
+### RED Evidence
+
+The second re-review cases were added before changing the provenance parser:
+
+```powershell
+& .\project_v1\scripts\test_paper_beating_gate.ps1
+```
+
+The required RED run failed with:
+
+```text
+Failing fixture accepted: setup literal outside RTL
+Failing fixture accepted: setup indirect outside RTL
+Failing fixture accepted: setup multiline_packages outside RTL
+Failing fixture accepted: filelist unknown outside RTL
+```
+
+The added tests also require a fresh `hqc_kem_top` synth identity with stale
+same-top route files to keep `REPORT_IDENTITY=PASS` while failing
+`REPORT_COHERENCE`, restore exact cycle equality failures at
+5,850/12,300/19,200, restore WNS -0.001 failures in both phases, and assert
+the Phase A LUT/BRAM overage metrics themselves.
+
+### Implementation and GREEN Evidence
+
+`Test-SourceProvenance` is now a restricted manifest checker rather than a
+partial Tcl interpreter:
+
+- it scans every `[file join $root ...]` expression across the complete Tcl
+  text, including multiline lists;
+- source `.sv`/`.v` paths and `collect_sv` roots must remain in `src/rtl`;
+- only the known `constraints/hqc_kem_top.xdc` expression is accepted outside
+  RTL;
+- only `add_files -norecurse -fileset sources_1 $ordered` and the known
+  `constrs_1 $xdc` form are accepted;
+- filelists recursively accept only `-f` and `-v`; all other `-` or `+`
+  options are violations.
+
+The fixture suite was rerun after the implementation:
+
+```powershell
+& .\project_v1\scripts\test_paper_beating_gate.ps1
+```
+
+Result: exit 0.
+
+```text
+PAPER BEATING GATE FIXTURES: PASS
+```
+
+No Vivado rerun was needed because this follow-up changed only the PowerShell
+provenance parser and fixtures. The existing coherent `hqc_kem_top` SynthOnly
+reports were checked directly:
+
+```powershell
+& .\project_v1\scripts\check_paper_beating_gate.ps1
+```
+
+The focused check returned its expected diagnostic exit 1, with:
+
+```text
+PROVENANCE=PASS project_v1 sources only
+REPORT_STAGE=synth
+REPORT_COHERENCE=PASS stage=synth, id=1784620537_33480
+CURRENT_GATE_FOCUSED_CHECK=PASS
+```
+
+It still reports the intentional current performance and timing failures, not
+a parse or provenance failure.
+
+### Second Re-Review Self-Review
+
+- Confirmed the checked-in `setup_project.tcl` exactly matches the two allowed
+  `add_files` forms and its source roots resolve inside `src/rtl`.
+- Confirmed stale same-top route artifacts are tested as coherence failures,
+  not top-identity failures.
+- Confirmed every restored strict boundary asserts its named gate and Phase A
+  resource overages assert their reported metric lines.
+- Confirmed `project_v1/project_v1.xpr` remains unchanged and `tmp/` remains
+  unstaged; no RTL files changed.
