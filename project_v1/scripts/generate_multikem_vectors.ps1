@@ -1,8 +1,7 @@
 param([ValidateRange(1,1000)][int]$Cases = 10)
 $ErrorActionPreference = "Stop"
 $Project = Resolve-Path (Join-Path $PSScriptRoot "..")
-$Root = Resolve-Path (Join-Path $Project "..")
-$Golden = Join-Path $Root "clean_rtl\golden\hqc_c_ref"
+$Golden = Join-Path $Project "golden\hqc_c_ref"
 $Build = Join-Path $Project "sim\multikem_build"
 $Vectors = Join-Path $Project "sim\multikem_vectors"
 $Exe = Join-Path $Build "gen_multikem_vectors.exe"
