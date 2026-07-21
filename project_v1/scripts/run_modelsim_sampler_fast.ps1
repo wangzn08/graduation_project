@@ -1,0 +1,33 @@
+$ErrorActionPreference = 'Stop'
+$root = Resolve-Path (Join-Path $PSScriptRoot '..')
+$sim = Join-Path $root 'sim\sampler_fast_work'
+$report = Join-Path $root 'reports\modelsim'
+$pkg = Join-Path $root 'src\rtl\common\hqc_kem_pkg.sv'
+$sampler = Join-Path $root 'src\rtl\sampler\hqc_sampler_fast.sv'
+$tb = Join-Path $root 'sim\tb_sampler_fast.sv'
+
+New-Item -ItemType Directory -Force -Path $sim,$report | Out-Null
+$env:LM_LICENSE_FILE = 'E:\modelsim\LICENSE.TXT'
+$env:MGLS_LICENSE_FILE = 'E:\modelsim\LICENSE.TXT'
+
+Push-Location $sim
+try {
+    if (-not (Test-Path work)) { & 'E:\modelsim\win64\vlib.exe' work }
+    & 'E:\modelsim\win64\vmap.exe' work work
+    $sources = @($pkg)
+    if (Test-Path $sampler) { $sources += $sampler }
+    $sources += $tb
+    & 'E:\modelsim\win64\vlog.exe' -sv -svinputport=compat -work work @sources
+    if ($LASTEXITCODE -ne 0) { throw 'Fast Sampler testbench compile failed' }
+
+    $simLog = Join-Path $report 'sampler_fast_simulation.log'
+    & 'E:\modelsim\win64\vsim.exe' -c -novopt -suppress 12110 -quiet -L work `
+        work.tb_sampler_fast -do 'run -all; quit -f' -l $simLog
+    if ($LASTEXITCODE -ne 0) { throw 'Fast Sampler simulation failed' }
+    $simText = Get-Content -Raw $simLog
+    if ($simText -notmatch 'SAMPLER FAST: 300/300 PASSED' -or
+        $simText -notmatch '# Errors: 0,') {
+        throw 'Fast Sampler simulation did not complete cleanly'
+    }
+}
+finally { Pop-Location }

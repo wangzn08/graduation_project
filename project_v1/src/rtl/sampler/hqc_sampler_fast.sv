@@ -1,0 +1,467 @@
+module hqc_sampler_idx_ram #(
+    parameter int DATA_W = 15
+) (
+    input  logic              clk,
+    input  logic              we,
+    input  logic [6:0]        waddr,
+    input  logic [DATA_W-1:0] wdata,
+    input  logic              re,
+    input  logic [6:0]        raddr,
+    output logic [DATA_W-1:0] rdata
+);
+    (* ram_style = "block" *) logic [DATA_W-1:0] mem [0:127];
+    always_ff @(posedge clk) begin
+        if (we)
+            mem[waddr] <= wdata;
+        if (re)
+            rdata <= mem[raddr];
+    end
+endmodule
+
+module hqc_sampler_fast import hqc_kem_pkg::*; #(
+    parameter int N = 17669,
+    parameter int LOGN = 15,
+    parameter int MAX_W = 75
+) (
+    input  logic                 clk,
+    input  logic                 rst_n,
+    input  logic                 start,
+    input  samp_e                stype,
+    input  logic [6:0]           weight,
+    input  logic [63:0]          rand_data,
+    input  logic                 rand_valid,
+    input  logic                 rand_last,
+    output logic                 rand_ready,
+    input  logic [3:0]           idx_re,
+    input  logic [4*7-1:0]       idx_raddr_flat,
+    output logic [4*LOGN-1:0]    idx_rdata_flat,
+    output logic [3:0]           idx_rvalid,
+    output logic [15:0]          rand_bytes_used,
+    output logic                 busy,
+    output logic                 done
+);
+    localparam logic [23:0] REJECTION_LIMIT = 24'd16767881;
+    localparam logic [15:0] N16 = N;
+
+    typedef enum logic [3:0] {
+        SA_IDLE,
+        SA_S1_GET,
+        SA_S1_REDUCE,
+        SA_S1_SCAN_PRIME,
+        SA_S1_SCAN,
+        SA_S1_COMMIT,
+        SA_S2_GET,
+        SA_S2_MUL,
+        SA_S2_FIX_PRIME,
+        SA_S2_FIX_SCAN,
+        SA_S2_COMMIT,
+        SA_FLUSH,
+        SA_DONE
+    } sampler_state_e;
+
+    sampler_state_e state_q;
+    logic [6:0] weight_q;
+    logic [6:0] accepted_count_q;
+
+    logic [63:0] rand_word_q;
+    logic [3:0] rand_byte_pos_q;
+    logic rand_word_valid_q;
+    logic rand_last_word_q;
+    logic [7:0] stream_byte;
+    logic need_random;
+    wire rand_fire = rand_valid && rand_ready;
+
+    logic [23:0] candidate_q;
+    logic [1:0] candidate_byte_q;
+    logic [14:0] reduce_rem_q;
+    logic [2:0] reduce_group_q;
+    logic [3:0] reduce_digits;
+    logic [14:0] reduce_next;
+    logic [14:0] reduced_candidate_q;
+    logic [23:0] completed_candidate;
+
+    logic [47:0] mul_acc_q;
+    logic [47:0] mul_mcand_q;
+    logic [15:0] mul_factor_q;
+    logic [3:0] mul_step_q;
+    logic [47:0] mul_term;
+    logic [47:0] mul_sum;
+    logic [47:0] mul_final_sum;
+    logic [31:0] selected_u32;
+
+    logic [6:0] fix_i_q;
+    logic [14:0] fix_target_q;
+    logic first_fix_scan_q;
+    logic decision_duplicate_q;
+    logic [6:0] scan_base_q;
+    localparam int SCAN_LANES = 14;
+    logic [LOGN-1:0] scan_rdata [0:SCAN_LANES-1];
+    logic scan_re;
+    logic [6:0] scan_raddr [0:SCAN_LANES-1];
+
+    logic compare_duplicate;
+    logic sample_we;
+    logic [6:0] sample_waddr;
+    logic [LOGN-1:0] sample_wdata;
+    logic mem_we_q;
+    logic [6:0] mem_waddr_q;
+    logic [LOGN-1:0] mem_wdata_q;
+
+    function automatic logic [14:0] reduce_radix4_two(
+        input logic [14:0] remainder,
+        input logic [3:0] digits
+    );
+        logic [16:0] value;
+        begin
+            value = remainder;
+            for (int digit_i = 1; digit_i >= 0; digit_i--) begin
+                value = (value << 2) + digits[2*digit_i +: 2];
+                if (value >= 3*N)
+                    value = value - 3*N;
+                else if (value >= 2*N)
+                    value = value - 2*N;
+                else if (value >= N)
+                    value = value - N;
+            end
+            return value[14:0];
+        end
+    endfunction
+
+    function automatic logic [47:0] times_nibble(
+        input logic [47:0] value,
+        input logic [3:0] nibble
+    );
+        case (nibble)
+            4'd0:  times_nibble = '0;
+            4'd1:  times_nibble = value;
+            4'd2:  times_nibble = value << 1;
+            4'd3:  times_nibble = (value << 1) + value;
+            4'd4:  times_nibble = value << 2;
+            4'd5:  times_nibble = (value << 2) + value;
+            4'd6:  times_nibble = (value << 2) + (value << 1);
+            4'd7:  times_nibble = (value << 3) - value;
+            4'd8:  times_nibble = value << 3;
+            4'd9:  times_nibble = (value << 3) + value;
+            4'd10: times_nibble = (value << 3) + (value << 1);
+            4'd11: times_nibble = (value << 3) + (value << 1) + value;
+            4'd12: times_nibble = (value << 3) + (value << 2);
+            4'd13: times_nibble = (value << 4) - (value << 1) - value;
+            4'd14: times_nibble = (value << 4) - (value << 1);
+            default: times_nibble = (value << 4) - value;
+        endcase
+    endfunction
+
+    always_comb begin
+        case (rand_byte_pos_q[2:0])
+            3'd0: stream_byte = rand_word_q[7:0];
+            3'd1: stream_byte = rand_word_q[15:8];
+            3'd2: stream_byte = rand_word_q[23:16];
+            3'd3: stream_byte = rand_word_q[31:24];
+            3'd4: stream_byte = rand_word_q[39:32];
+            3'd5: stream_byte = rand_word_q[47:40];
+            3'd6: stream_byte = rand_word_q[55:48];
+            default: stream_byte = rand_word_q[63:56];
+        endcase
+
+        reduce_digits = candidate_q[23:20];
+        reduce_next = reduce_radix4_two(reduce_rem_q, reduce_digits);
+        completed_candidate = {stream_byte, candidate_q[15:0]};
+
+        selected_u32 = (rand_byte_pos_q == 0) ?
+                       rand_word_q[31:0] : rand_word_q[63:32];
+        mul_term = times_nibble(mul_mcand_q, mul_factor_q[3:0]);
+        mul_sum = mul_acc_q + mul_term;
+        mul_final_sum = mul_acc_q + (mul_mcand_q << 2);
+
+        need_random = (state_q == SA_S1_GET) || (state_q == SA_S2_GET);
+        rand_ready = need_random && !rand_word_valid_q && !rand_last_word_q;
+    end
+
+    always_comb begin
+        compare_duplicate = 1'b0;
+        for (int lane = 0; lane < SCAN_LANES; lane++) begin
+            if (state_q == SA_S1_SCAN && scan_base_q + lane < accepted_count_q &&
+                scan_rdata[lane] == reduced_candidate_q)
+                compare_duplicate = 1'b1;
+            if (state_q == SA_S2_FIX_SCAN && !first_fix_scan_q &&
+                scan_base_q + lane < weight_q &&
+                scan_rdata[lane] == fix_target_q)
+                compare_duplicate = 1'b1;
+            if (state_q == SA_S2_FIX_SCAN && first_fix_scan_q && lane > 0 &&
+                scan_base_q + lane - 1 < weight_q &&
+                scan_rdata[lane] == scan_rdata[0])
+                compare_duplicate = 1'b1;
+        end
+
+        sample_we = 1'b0;
+        sample_waddr = '0;
+        sample_wdata = '0;
+        if (state_q == SA_S1_COMMIT && !decision_duplicate_q) begin
+            sample_we = 1'b1;
+            sample_waddr = accepted_count_q;
+            sample_wdata = reduced_candidate_q;
+        end else if (state_q == SA_S2_MUL && mul_step_q == 4'd3) begin
+            sample_we = 1'b1;
+            sample_waddr = accepted_count_q;
+            sample_wdata = accepted_count_q + mul_final_sum[47:32];
+        end else if (state_q == SA_S2_COMMIT && decision_duplicate_q) begin
+            sample_we = 1'b1;
+            sample_waddr = fix_i_q;
+            sample_wdata = fix_i_q;
+        end
+
+        scan_re = 1'b0;
+        for (int lane = 0; lane < SCAN_LANES; lane++)
+            scan_raddr[lane] = '0;
+        if (!busy && idx_re != 0) begin
+            scan_re = 1'b1;
+            for (int lane = 0; lane < 4; lane++)
+                scan_raddr[lane] = idx_raddr_flat[lane*7 +: 7];
+        end else if (state_q == SA_S2_FIX_PRIME) begin
+            scan_re = 1'b1;
+            scan_raddr[0] = fix_i_q;
+            for (int lane = 1; lane < SCAN_LANES; lane++)
+                scan_raddr[lane] = fix_i_q + lane;
+        end else if (state_q == SA_S1_SCAN_PRIME || state_q == SA_S1_SCAN) begin
+            scan_re = 1'b1;
+            for (int lane = 0; lane < SCAN_LANES; lane++)
+                scan_raddr[lane] = (state_q == SA_S1_SCAN_PRIME) ?
+                    lane : scan_base_q + SCAN_LANES + lane;
+        end else if (state_q == SA_S2_FIX_SCAN) begin
+            scan_re = 1'b1;
+            for (int lane = 0; lane < SCAN_LANES; lane++)
+                scan_raddr[lane] = scan_base_q +
+                    (first_fix_scan_q ? (SCAN_LANES-1) : SCAN_LANES) + lane;
+        end
+    end
+
+    generate
+        for (genvar lane = 0; lane < SCAN_LANES; lane++) begin : g_scan_read_banks
+            hqc_sampler_idx_ram #(.DATA_W(LOGN)) u_mem (
+                .clk,
+                .we(mem_we_q),
+                .waddr(mem_waddr_q),
+                .wdata(mem_wdata_q),
+                .re(scan_re),
+                .raddr(scan_raddr[lane]),
+                .rdata(scan_rdata[lane])
+            );
+        end
+    endgenerate
+
+    always_comb for (int lane = 0; lane < 4; lane++)
+        idx_rdata_flat[lane*LOGN +: LOGN] = scan_rdata[lane];
+
+    always_ff @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
+            idx_rvalid <= '0;
+            mem_we_q <= 1'b0;
+        end else begin
+            idx_rvalid <= idx_re & {4{!busy}};
+            mem_we_q <= sample_we;
+        end
+    end
+
+    always_ff @(posedge clk) begin
+        if (sample_we) begin
+            mem_waddr_q <= sample_waddr;
+            mem_wdata_q <= sample_wdata;
+        end
+        if (state_q == SA_S2_FIX_SCAN && first_fix_scan_q)
+            fix_target_q <= scan_rdata[0];
+    end
+
+    assign done = (state_q == SA_DONE);
+    assign busy = (state_q != SA_IDLE) && (state_q != SA_DONE);
+
+    always_ff @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
+            state_q <= SA_IDLE;
+            weight_q <= '0;
+            accepted_count_q <= '0;
+            rand_word_q <= '0;
+            rand_byte_pos_q <= '0;
+            rand_word_valid_q <= 1'b0;
+            rand_last_word_q <= 1'b0;
+            rand_bytes_used <= '0;
+            candidate_q <= '0;
+            candidate_byte_q <= '0;
+            reduce_rem_q <= '0;
+            reduce_group_q <= '0;
+            reduced_candidate_q <= '0;
+            mul_acc_q <= '0;
+            mul_mcand_q <= '0;
+            mul_factor_q <= '0;
+            mul_step_q <= '0;
+            fix_i_q <= '0;
+            first_fix_scan_q <= 1'b0;
+            decision_duplicate_q <= 1'b0;
+            scan_base_q <= '0;
+        end else begin
+            if (rand_fire) begin
+                rand_word_q <= rand_data;
+                rand_byte_pos_q <= '0;
+                rand_word_valid_q <= 1'b1;
+                rand_last_word_q <= rand_last;
+            end
+
+            unique case (state_q)
+                SA_IDLE: if (start) begin
+                    weight_q <= weight;
+                    accepted_count_q <= '0;
+                    rand_word_valid_q <= 1'b0;
+                    rand_last_word_q <= 1'b0;
+                    rand_bytes_used <= '0;
+                    candidate_byte_q <= '0;
+                    state_q <= (stype == S_SUPPORT1) ? SA_S1_GET : SA_S2_GET;
+                end
+
+                SA_S1_GET: if (rand_word_valid_q) begin
+                    rand_bytes_used <= rand_bytes_used + 1'b1;
+                    if (rand_byte_pos_q == 4'd7) begin
+                        rand_byte_pos_q <= '0;
+                        rand_word_valid_q <= 1'b0;
+                    end else begin
+                        rand_byte_pos_q <= rand_byte_pos_q + 1'b1;
+                    end
+                    case (candidate_byte_q)
+                        2'd0: candidate_q[7:0] <= stream_byte;
+                        2'd1: candidate_q[15:8] <= stream_byte;
+                        default: candidate_q[23:16] <= stream_byte;
+                    endcase
+                    if (candidate_byte_q == 2'd2) begin
+                        candidate_q <= completed_candidate;
+                        candidate_byte_q <= '0;
+                        if (completed_candidate < REJECTION_LIMIT) begin
+                            reduce_rem_q <= '0;
+                            reduce_group_q <= '0;
+                            state_q <= SA_S1_REDUCE;
+                        end
+                    end else begin
+                        candidate_byte_q <= candidate_byte_q + 1'b1;
+                    end
+                end
+
+                SA_S1_REDUCE: begin
+                    reduce_rem_q <= reduce_next;
+                    candidate_q <= candidate_q << 4;
+                    if (reduce_group_q == 3'd5) begin
+                        reduced_candidate_q <= reduce_next;
+                        scan_base_q <= '0;
+                        state_q <= SA_S1_SCAN_PRIME;
+                    end else begin
+                        reduce_group_q <= reduce_group_q + 1'b1;
+                    end
+                end
+
+                SA_S1_SCAN_PRIME: begin
+                    scan_base_q <= '0;
+                    state_q <= SA_S1_SCAN;
+                end
+
+                SA_S1_SCAN: begin
+                    if (compare_duplicate ||
+                        scan_base_q + SCAN_LANES >= accepted_count_q) begin
+                        decision_duplicate_q <= compare_duplicate;
+                        state_q <= SA_S1_COMMIT;
+                    end else begin
+                        scan_base_q <= scan_base_q + SCAN_LANES;
+                    end
+                end
+
+                SA_S1_COMMIT: begin
+                    if (decision_duplicate_q) begin
+                        state_q <= SA_S1_GET;
+                    end else begin
+                        if (accepted_count_q == weight_q-1'b1)
+                            state_q <= SA_FLUSH;
+                        else begin
+                            accepted_count_q <= accepted_count_q + 1'b1;
+                            state_q <= SA_S1_GET;
+                        end
+                    end
+                end
+
+                SA_S2_GET: begin
+                    if (!rand_word_valid_q && rand_fire) begin
+                        mul_acc_q <= '0;
+                        mul_mcand_q <= {16'd0, rand_data[31:0]};
+                        mul_factor_q <= N16 - accepted_count_q;
+                        mul_step_q <= '0;
+                        rand_bytes_used <= rand_bytes_used + 4;
+                        rand_word_q <= rand_data;
+                        rand_byte_pos_q <= 4'd4;
+                        rand_word_valid_q <= 1'b1;
+                        state_q <= SA_S2_MUL;
+                    end else if (rand_word_valid_q) begin
+                        mul_acc_q <= '0;
+                        mul_mcand_q <= {16'd0, selected_u32};
+                        mul_factor_q <= N16 - accepted_count_q;
+                        mul_step_q <= '0;
+                        rand_bytes_used <= rand_bytes_used + 4;
+                        if (rand_byte_pos_q == 0) begin
+                            rand_byte_pos_q <= 4'd4;
+                        end else begin
+                            rand_byte_pos_q <= '0;
+                            rand_word_valid_q <= 1'b0;
+                        end
+                        state_q <= SA_S2_MUL;
+                    end
+                end
+
+                SA_S2_MUL: begin
+                    mul_acc_q <= mul_sum;
+                    mul_mcand_q <= mul_mcand_q << 4;
+                    mul_factor_q <= mul_factor_q >> 4;
+                    if (mul_step_q == 4'd3) begin
+                        if (accepted_count_q == weight_q-1'b1) begin
+                            if (weight_q <= 1) begin
+                                state_q <= SA_FLUSH;
+                            end else begin
+                                fix_i_q <= weight_q - 2;
+                                state_q <= SA_S2_FIX_PRIME;
+                            end
+                        end else begin
+                            accepted_count_q <= accepted_count_q + 1'b1;
+                            state_q <= SA_S2_GET;
+                        end
+                    end else begin
+                        mul_step_q <= mul_step_q + 1'b1;
+                    end
+                end
+
+                SA_S2_FIX_PRIME: begin
+                    scan_base_q <= fix_i_q + 1'b1;
+                    first_fix_scan_q <= 1'b1;
+                    state_q <= SA_S2_FIX_SCAN;
+                end
+
+                SA_S2_FIX_SCAN: begin
+                    if (compare_duplicate ||
+                        (first_fix_scan_q && scan_base_q + SCAN_LANES - 1 >= weight_q) ||
+                        (!first_fix_scan_q && scan_base_q + SCAN_LANES >= weight_q)) begin
+                        decision_duplicate_q <= compare_duplicate;
+                        state_q <= SA_S2_COMMIT;
+                    end else begin
+                        scan_base_q <= scan_base_q +
+                                       (first_fix_scan_q ? (SCAN_LANES-1) : SCAN_LANES);
+                        first_fix_scan_q <= 1'b0;
+                    end
+                end
+
+                SA_S2_COMMIT: begin
+                        if (fix_i_q == 0) begin
+                            state_q <= SA_FLUSH;
+                        end else begin
+                            fix_i_q <= fix_i_q - 1'b1;
+                            state_q <= SA_S2_FIX_PRIME;
+                        end
+                end
+
+                SA_FLUSH: state_q <= SA_DONE;
+                SA_DONE: state_q <= SA_IDLE;
+                default: state_q <= SA_IDLE;
+            endcase
+        end
+    end
+endmodule
