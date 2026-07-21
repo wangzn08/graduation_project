@@ -697,7 +697,7 @@ module hqc_sparse_mul_b128_l4 #(
     input logic [B-1:0] src_rdata [INDEX_LANES],
     input logic src_rvalid [INDEX_LANES],
     output logic acc_re, acc_we,
-    output logic [7:0] acc_addr,
+    output logic [7:0] acc_raddr, acc_waddr,
     output logic [B-1:0] acc_wdata,
     input logic [B-1:0] acc_rdata,
     input logic acc_rvalid,
@@ -725,8 +725,11 @@ For each group of four indices, sweep result words 0 through 138. Each lane read
 one 128-bit dense word per cycle from its read port; a cached adjacent word forms
 that lane's fixed 256-bit funnel input. The four 128-bit lane contributions are
 XOR-reduced to one 128-bit value. Read the matching 128-bit accumulator word and
-write the merged value one pipeline stage later. For group zero, ignore old RAM
-contents instead of clearing the full result memory.
+write the merged value one pipeline stage later. Use independent `acc_raddr` and
+`acc_waddr` signals so the simple-dual-port BRAM can read word `q+1` while
+writing word `q`; the surrounding RAM must not reinterpret a shared delayed
+address. For group zero, ignore old RAM contents instead of clearing the full
+result memory.
 
 ```systemverilog
 group_count = (weight + 3) >> 2;

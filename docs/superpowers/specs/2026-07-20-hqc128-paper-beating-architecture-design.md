@@ -201,8 +201,10 @@ Reduction modulo `x^N - 1` is performed immediately by changing the result word
 address and applying fixed non-word-aligned boundary correction as each shifted
 word is accumulated. The design must never create a `2*N`-bit or 278-word
 intermediate product, and it must not run a later fold/reduction sweep. The
-accumulator is one `139 x 128` block RAM with a single logical read port and a
-single logical write port, matching the paper's minimum-word result storage.
+accumulator is one `139 x 128` simple-dual-port block RAM with independent
+logical read and write addresses, matching the paper's minimum-word result
+storage. This permits reading result word `q+1` while writing the merged result
+for word `q`.
 
 For maximum weight 75, a multiplication uses
 `139 * ceil(75/4) = 2,641` compute cycles. Load, final mask, and pipeline flush
