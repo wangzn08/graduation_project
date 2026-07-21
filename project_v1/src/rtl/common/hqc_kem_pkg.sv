@@ -13,6 +13,12 @@
 // -----------------------------------------------------------------------------
 package hqc_kem_pkg;
 
+    // ---- 128-bit dense-vector memory layout ---------------------------------
+    typedef enum logic [2:0] { SLOT0, SLOT1, SLOT2, SLOT3, SLOT4, SLOT5, SLOT6 } vec_slot_e;
+    typedef enum logic [2:0] { OWN_IDLE, OWN_LOAD, OWN_SEQ, OWN_MUL, OWN_HASH, OWN_READ } mem_owner_e;
+    localparam int VEC128_WORDS = 139;
+    localparam int VEC128_LAST_BITS = 5;
+
     // ---- operation selector (top-level `mode`) --------------------------------
     typedef enum logic [1:0] {
         KEYGEN = 2'd0,
