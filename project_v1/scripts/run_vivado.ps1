@@ -9,6 +9,7 @@ $Vivado = "E:\vivado\Vivado\2022.2\bin\vivado.bat"
 $env:PROCESSOR_ARCHITECTURE = "AMD64"
 $env:HQC_SYNTH_ONLY = if ($SynthOnly) { '1' } else { '0' }
 $env:HQC_TOP = $Top
+$env:HQC_SETUP_SHA256 = (Get-FileHash -LiteralPath (Join-Path $PSScriptRoot 'setup_project.tcl') -Algorithm SHA256).Hash
 
 function Invoke-Vivado([string]$Source, [string]$LogName) {
     Push-Location $Root

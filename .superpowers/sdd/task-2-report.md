@@ -356,3 +356,94 @@ a parse or provenance failure.
   resource overages assert their reported metric lines.
 - Confirmed `project_v1/project_v1.xpr` remains unchanged and `tmp/` remains
   unstaged; no RTL files changed.
+
+## Final Provenance Follow-Up: Executed Source Manifest
+
+### RED Evidence
+
+Before the manifest check was implemented, the new manifest fixtures were
+added and run first:
+
+```powershell
+& .\project_v1\scripts\test_paper_beating_gate.ps1
+```
+
+The RED run exited 1 and reported all four missing checks:
+
+```text
+Failing fixture accepted: manifest root redirection
+manifest root redirection did not name PROVENANCE as FAIL
+Failing fixture accepted: manifest external XDC
+manifest external XDC did not name PROVENANCE as FAIL
+Failing fixture accepted: manifest external VHD and VH
+manifest external VHD and VH did not name PROVENANCE as FAIL
+Failing fixture accepted: manifest stale setup hash
+manifest stale setup hash did not name PROVENANCE as FAIL
+```
+
+### Implementation and GREEN Evidence
+
+`run_vivado.ps1` now calculates the SHA256 of `setup_project.tcl` and exports
+it as `HQC_SETUP_SHA256`. After source and constraint registration,
+`setup_project.tcl` writes `reports/source_provenance_manifest.txt` with the
+setup hash, normalized project root, selected top, each actual `sources_1`
+file, and each actual `constrs_1` file.
+
+The gate now requires that manifest before report parsing. It compares the
+manifest hash with the current setup script, requires its root to equal
+`ProjectRoot`, permits only `hqc_kem_top`, requires every registered source to
+be under `src/rtl`, and requires exactly
+`constraints/hqc_kem_top.xdc`. It retains static `project_v2` and unsupported
+filelist-option rejection, but no longer tries to infer arbitrary Tcl source
+paths.
+
+The full fixture suite was rerun:
+
+```powershell
+& .\project_v1\scripts\test_paper_beating_gate.ps1
+```
+
+Result: exit 0.
+
+```text
+PAPER BEATING GATE FIXTURES: PASS
+```
+
+A focused real setup run, using the same environment contract as the wrapper,
+completed successfully:
+
+```powershell
+$env:PROCESSOR_ARCHITECTURE = 'AMD64'
+$env:HQC_SETUP_SHA256 = (Get-FileHash .\project_v1\scripts\setup_project.tcl -Algorithm SHA256).Hash
+$env:HQC_TOP = 'hqc_kem_top'
+# Vivado batch: scripts/setup_project.tcl
+```
+
+It emitted a manifest with `TOP=hqc_kem_top`, the normalized worktree
+`PROJECT_ROOT`, 46 actual `SOURCE=` records under `src/rtl`, and exactly one
+local `CONSTRAINT=` record. The current-report check then returned its expected
+exit 1 without `REPORT_PARSE` or `PROVENANCE` failure:
+
+```text
+PROVENANCE=PASS project_v1 sources only
+REPORT_STAGE=synth
+REPORT_COHERENCE=PASS stage=synth, id=1784620537_33480
+KEYGEN_CYCLES=FAIL cycles=472165, required <5850
+ENCAPS_CYCLES=FAIL cycles=949650, required <12300
+DECAPS_CYCLES=FAIL cycles=1807422, required <19200
+WNS=FAIL ns=-8.900, required >=0.000
+TNS=FAIL ns=-2138.576, required 0.000
+```
+
+### Final Self-Review
+
+- Confirmed manifest tampering for root redirection, external XDC, external
+  `.vhd`/`.vh`, and a stale setup hash is rejected as `PROVENANCE=FAIL`.
+- Confirmed a setup-script edit after manifest creation cannot pass because
+  the gate hashes the checked-in current script at evaluation time.
+- Confirmed the real evidence is a coherent `hqc_kem_top` synth report set;
+  no stale route files are selected or combined.
+- Confirmed the fixture harness resets `$LASTEXITCODE` to 0 after all expected
+  rejecting fixtures have been asserted, so its PASS result is callable.
+- Confirmed setup still enforces `MAX_DSP=0`, OOC mode, and disabled
+  incremental checkpoints. No RTL or `tmp/` file was modified.

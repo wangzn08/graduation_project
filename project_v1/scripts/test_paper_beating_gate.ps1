@@ -14,7 +14,6 @@ function Add-Failure([string]$Message) { $Failures.Add($Message) }
 
 function New-ProvenanceProject(
     [string]$Root,
-    [string]$SetupOutside = '',
     [string]$FilelistOutside = ''
 ) {
     $setup = @(
@@ -26,22 +25,10 @@ function New-ProvenanceProject(
         'set xdc [file join $root constraints hqc_kem_top.xdc]'
         'add_files -norecurse -fileset constrs_1 $xdc'
     )
-    if ($SetupOutside -eq 'add_files') { $setup += 'add_files [file join $root .. outside_setup outside.sv]' }
-    if ($SetupOutside -eq 'collect_sv') { $setup += 'set escaped [collect_sv [file join $root .. outside_setup]]' }
-    if ($SetupOutside -eq 'project_v2') { $setup += 'add_files [file join $root project_v2 src rtl fixture.sv]' }
-    if ($SetupOutside -eq 'literal') { $setup += 'add_files ../outside/outside.sv' }
-    if ($SetupOutside -eq 'indirect') {
-        $setup += 'set evil [file join $root .. outside outside.sv]'
-        $setup += 'add_files $evil'
-    }
-    if ($SetupOutside -eq 'multiline_packages') {
-        $setup += 'set packages [list \'
-        $setup += '    [file join $root .. outside outside.sv] \'
-        $setup += '    [file join $root src rtl fixture.sv]]'
-    }
     Write-Text (Join-Path $Root 'scripts\setup_project.tcl') $setup
     Write-Text (Join-Path $Root 'src\rtl\fixture.sv') @('module fixture; endmodule')
     Write-Text (Join-Path $Root 'sim\tb_hqc_kem_area.sv') @('module tb_hqc_kem_area; endmodule')
+    Write-Text (Join-Path $Root 'constraints\hqc_kem_top.xdc') @('create_clock -name clk -period 6.667 [get_ports clk]')
     $filelist = @('../src/rtl/fixture.sv', 'tb_hqc_kem_area.sv')
     switch ($FilelistOutside) {
         'direct' { $filelist += '../../outside_filelist.sv' }
@@ -55,6 +42,29 @@ function New-ProvenanceProject(
     if ($FilelistOutside -in @('direct', 'verilog', 'include')) {
         Write-Text (Join-Path $Root '..\outside_filelist.sv') @('module outside_filelist; endmodule')
     }
+}
+
+function Write-ProvenanceManifest(
+    [string]$ReportRoot,
+    [string]$SourceRoot,
+    [string]$RootOverride = '',
+    [string]$HashOverride = '',
+    [string[]]$Sources = @(),
+    [string[]]$Constraints = @()
+) {
+    $setup = Join-Path $SourceRoot 'scripts\setup_project.tcl'
+    if (-not $RootOverride) { $RootOverride = [System.IO.Path]::GetFullPath($SourceRoot) }
+    if (-not $HashOverride) { $HashOverride = (Get-FileHash -LiteralPath $setup -Algorithm SHA256).Hash }
+    if (-not $Sources) { $Sources = @((Join-Path $SourceRoot 'src\rtl\fixture.sv')) }
+    if (-not $Constraints) { $Constraints = @((Join-Path $SourceRoot 'constraints\hqc_kem_top.xdc')) }
+    $lines = @(
+        "SETUP_SHA256=$HashOverride"
+        "PROJECT_ROOT=$RootOverride"
+        'TOP=hqc_kem_top'
+    )
+    $lines += $Sources | ForEach-Object { "SOURCE=$([System.IO.Path]::GetFullPath($_))" }
+    $lines += $Constraints | ForEach-Object { "CONSTRAINT=$([System.IO.Path]::GetFullPath($_))" }
+    Write-Text (Join-Path $ReportRoot 'source_provenance_manifest.txt') $lines
 }
 
 function Write-Identity([string]$Root, [string]$Top, [string]$Stage, [string]$RunId) {
@@ -146,6 +156,8 @@ function New-Fixture(
 }
 
 function Invoke-Gate([string]$Phase, [string]$ReportRoot, [string]$SourceRoot) {
+    $manifest = Join-Path $ReportRoot 'source_provenance_manifest.txt'
+    if (-not (Test-Path -LiteralPath $manifest)) { Write-ProvenanceManifest -ReportRoot $ReportRoot -SourceRoot $SourceRoot }
     $global:LASTEXITCODE = 0
     $exception = $null
     try {
@@ -219,16 +231,35 @@ try {
     Write-StageReports -Root $staleRoute -Stage route -Top hqc_kem_top -RunId stale_route -Lut 19999 -Wns '0.000' -Tns '0.000' -AchievedHz 150000000
     Assert-GateFails -Phase A -ReportRoot $staleRoute -SourceRoot $GoodProject -Label 'stale route plus fresh synth' -ExpectedGate 'REPORT_COHERENCE' -ExpectedPass @('REPORT_IDENTITY')
 
-    foreach ($kind in @('add_files', 'collect_sv', 'project_v2', 'literal', 'indirect', 'multiline_packages')) {
-        $project = Join-Path $TempRoot "setup_$kind"
-        New-ProvenanceProject -Root $project -SetupOutside $kind
-        Assert-GateFails -Phase A -ReportRoot $pass -SourceRoot $project -Label "setup $kind outside RTL" -ExpectedGate 'PROVENANCE'
-    }
     foreach ($kind in @('direct', 'include', 'verilog', 'unknown', 'project_v2')) {
         $project = Join-Path $TempRoot "filelist_$kind"
         New-ProvenanceProject -Root $project -FilelistOutside $kind
         Assert-GateFails -Phase A -ReportRoot $pass -SourceRoot $project -Label "filelist $kind outside RTL" -ExpectedGate 'PROVENANCE'
     }
+
+    $rootRedirect = New-Fixture -Name 'manifest_root_redirect'
+    Write-ProvenanceManifest -ReportRoot $rootRedirect -SourceRoot $GoodProject -RootOverride (Join-Path $TempRoot 'redirected_project')
+    Assert-GateFails -Phase A -ReportRoot $rootRedirect -SourceRoot $GoodProject -Label 'manifest root redirection' -ExpectedGate 'PROVENANCE'
+
+    $externalXdc = New-Fixture -Name 'manifest_external_xdc'
+    $outsideXdc = Join-Path $TempRoot 'outside\outside.xdc'
+    Write-Text $outsideXdc @('create_clock -name bad -period 10 [get_ports clk]')
+    Write-ProvenanceManifest -ReportRoot $externalXdc -SourceRoot $GoodProject -Constraints @($outsideXdc)
+    Assert-GateFails -Phase A -ReportRoot $externalXdc -SourceRoot $GoodProject -Label 'manifest external XDC' -ExpectedGate 'PROVENANCE'
+
+    $externalHeaders = New-Fixture -Name 'manifest_external_headers'
+    $outsideVhd = Join-Path $TempRoot 'outside\outside.vhd'
+    $outsideVh = Join-Path $TempRoot 'outside\outside.vh'
+    Write-Text $outsideVhd @('entity outside_vhd is end outside_vhd;')
+    Write-Text $outsideVh @('`define OUTSIDE 1')
+    Write-ProvenanceManifest -ReportRoot $externalHeaders -SourceRoot $GoodProject -Sources @((Join-Path $GoodProject 'src\rtl\fixture.sv'), $outsideVhd, $outsideVh)
+    Assert-GateFails -Phase A -ReportRoot $externalHeaders -SourceRoot $GoodProject -Label 'manifest external VHD and VH' -ExpectedGate 'PROVENANCE'
+
+    $staleSetup = New-Fixture -Name 'manifest_stale_setup'
+    Write-ProvenanceManifest -ReportRoot $staleSetup -SourceRoot $GoodProject
+    Add-Content -LiteralPath (Join-Path $GoodProject 'scripts\setup_project.tcl') -Value '# stale manifest regression' -Encoding ascii
+    Assert-GateFails -Phase A -ReportRoot $staleSetup -SourceRoot $GoodProject -Label 'manifest stale setup hash' -ExpectedGate 'PROVENANCE'
+    New-ProvenanceProject -Root $GoodProject
 
     Assert-GateFails -Phase A -ReportRoot (New-Fixture -Name 'dsp_a' -Dsp 1) -SourceRoot $GoodProject -Label 'one DSP in Phase A' -ExpectedGate 'DSP48'
     Assert-GateFails -Phase B -ReportRoot (New-Fixture -Name 'dsp_b' -Dsp 1) -SourceRoot $GoodProject -Label 'one DSP in Phase B' -ExpectedGate 'DSP48'
@@ -263,6 +294,7 @@ try {
 
     if ($Failures.Count) { throw ($Failures -join [Environment]::NewLine) }
     Write-Host 'PAPER BEATING GATE FIXTURES: PASS'
+    $global:LASTEXITCODE = 0
 }
 finally {
     Remove-Item -LiteralPath $TempRoot -Recurse -Force -ErrorAction SilentlyContinue

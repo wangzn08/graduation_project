@@ -70,16 +70,12 @@ function Test-SourcePath([string]$Path, [string]$RtlRoot, [string]$Testbench) {
     $Path.Equals($Testbench, [System.StringComparison]::OrdinalIgnoreCase)
 }
 
-function Resolve-FileJoinRoot([string]$Root, [string]$Parts) {
-    $path = $Root
-    foreach ($token in [regex]::Matches($Parts, '\{[^}]*\}|"[^"]*"|\S+')) {
-        $part = $token.Value.Trim('{}').Trim('"')
-        $path = Join-Path $path $part
-    }
-    [System.IO.Path]::GetFullPath($path)
+function Read-ManifestValues([string]$Text, [string]$Name) {
+    $escaped = [regex]::Escape($Name)
+    @([regex]::Matches($Text, "(?im)^\s*$escaped\s*=\s*(.+?)\s*$") | ForEach-Object { $_.Groups[1].Value.Trim() })
 }
 
-function Test-SourceProvenance([string]$Root) {
+function Test-SourceProvenance([string]$Root, [string]$ManifestPath) {
     $violations = [System.Collections.Generic.List[string]]::new()
     $rtlRoot = [System.IO.Path]::GetFullPath((Join-Path $Root 'src\rtl'))
     $testbench = [System.IO.Path]::GetFullPath((Join-Path $Root 'sim\tb_hqc_kem_area.sv'))
@@ -89,37 +85,6 @@ function Test-SourceProvenance([string]$Root) {
     } else {
         $setupText = Get-Content -LiteralPath $setup -Raw
         if ($setupText -match '(?i)project_v2') { $violations.Add("project_v2 reference in $setup") }
-        $collectRoots = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
-        foreach ($match in [regex]::Matches($setupText, '(?is)collect_sv\s*\[\s*file\s+join\s+\$root\s+([^\]]+)\]')) {
-            $resolved = Resolve-FileJoinRoot -Root $Root -Parts $match.Groups[1].Value
-            $collectRoots.Add($resolved) | Out-Null
-            if (-not (Test-SourcePath -Path $resolved -RtlRoot $rtlRoot -Testbench $testbench)) {
-                $violations.Add("collect_sv root outside src/rtl: ${setup}: $resolved")
-            }
-        }
-        foreach ($match in [regex]::Matches($setupText, '(?is)\[\s*file\s+join\s+\$root\s+([^\]]+)\]')) {
-            $resolved = Resolve-FileJoinRoot -Root $Root -Parts $match.Groups[1].Value
-            $extension = [System.IO.Path]::GetExtension($resolved).ToLowerInvariant()
-            $knownConstraint = $resolved.Equals([System.IO.Path]::GetFullPath((Join-Path $Root 'constraints\hqc_kem_top.xdc')), [System.StringComparison]::OrdinalIgnoreCase)
-            if ($extension -in @('.sv', '.v')) {
-                if (-not (Test-SourcePath -Path $resolved -RtlRoot $rtlRoot -Testbench $testbench)) {
-                    $violations.Add("setup source path outside src/rtl: ${setup}: $resolved")
-                }
-            } elseif ($collectRoots.Contains($resolved)) {
-                continue
-            } elseif ($knownConstraint) {
-                continue
-            }
-        }
-        foreach ($line in Get-Content -LiteralPath $setup) {
-            if ($line -notmatch '\badd_files\b') { continue }
-            $normalized = ($line -replace '\s+', ' ').Trim()
-            $sourceAllowed = $normalized -match '^add_files -norecurse -fileset sources_1 \$ordered$'
-            $constraintAllowed = $normalized -match '^add_files -norecurse -fileset constrs_1 \$xdc$'
-            if (-not ($sourceAllowed -or $constraintAllowed)) {
-                $violations.Add("unrecognized add_files form in ${setup}: $normalized")
-            }
-        }
     }
 
     $visited = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
@@ -169,6 +134,59 @@ function Test-SourceProvenance([string]$Root) {
     $filelists = Get-ChildItem -LiteralPath (Join-Path $Root 'sim') -Recurse -Filter '*.f' -File -ErrorAction SilentlyContinue
     if (-not $filelists) { $violations.Add('no production filelists found under sim') }
     foreach ($filelist in $filelists) { Visit-Filelist $filelist.FullName }
+
+    if (-not (Test-Path -LiteralPath $ManifestPath)) {
+        $violations.Add("missing source provenance manifest: $ManifestPath")
+        return $violations
+    }
+
+    $manifest = Get-Content -LiteralPath $ManifestPath -Raw
+    $expectedSetupHash = (Get-FileHash -LiteralPath $setup -Algorithm SHA256).Hash
+    $manifestSetupHash = @(Read-ManifestValues -Text $manifest -Name 'SETUP_SHA256')
+    if ($manifestSetupHash.Count -ne 1 -or -not $manifestSetupHash[0].Equals($expectedSetupHash, [System.StringComparison]::OrdinalIgnoreCase)) {
+        $violations.Add("setup SHA256 does not match current setup script: $ManifestPath")
+    }
+    $manifestRoot = @(Read-ManifestValues -Text $manifest -Name 'PROJECT_ROOT')
+    if ($manifestRoot.Count -ne 1) {
+        $violations.Add("expected exactly one PROJECT_ROOT in $ManifestPath")
+    } else {
+        try {
+            if (-not ([System.IO.Path]::GetFullPath($manifestRoot[0]).Equals($Root, [System.StringComparison]::OrdinalIgnoreCase))) {
+                $violations.Add("manifest project root differs from ProjectRoot: $($manifestRoot[0])")
+            }
+        } catch {
+            $violations.Add("invalid manifest project root: $($manifestRoot[0])")
+        }
+    }
+    $manifestTop = @(Read-ManifestValues -Text $manifest -Name 'TOP')
+    if ($manifestTop.Count -ne 1 -or $manifestTop[0] -ne 'hqc_kem_top') {
+        $violations.Add("manifest selected top is not hqc_kem_top: $($manifestTop -join ',')")
+    }
+    $sources = @(Read-ManifestValues -Text $manifest -Name 'SOURCE')
+    if ($sources.Count -eq 0) { $violations.Add("manifest contains no sources_1 files: $ManifestPath") }
+    foreach ($source in $sources) {
+        try {
+            $sourcePath = [System.IO.Path]::GetFullPath($source)
+            if (-not (Test-SourcePath -Path $sourcePath -RtlRoot $rtlRoot -Testbench '')) {
+                $violations.Add("manifest sources_1 path outside src/rtl: $sourcePath")
+            }
+        } catch {
+            $violations.Add("invalid manifest sources_1 path: $source")
+        }
+    }
+    $constraints = @(Read-ManifestValues -Text $manifest -Name 'CONSTRAINT')
+    $expectedConstraint = [System.IO.Path]::GetFullPath((Join-Path $Root 'constraints\hqc_kem_top.xdc'))
+    if ($constraints.Count -ne 1) {
+        $violations.Add("manifest must contain exactly one constrs_1 file: $ManifestPath")
+    } else {
+        try {
+            if (-not ([System.IO.Path]::GetFullPath($constraints[0]).Equals($expectedConstraint, [System.StringComparison]::OrdinalIgnoreCase))) {
+                $violations.Add("manifest constraint is not project-local hqc_kem_top.xdc: $($constraints[0])")
+            }
+        } catch {
+            $violations.Add("invalid manifest constrs_1 path: $($constraints[0])")
+        }
+    }
     $violations
 }
 
@@ -196,7 +214,7 @@ function Test-ComponentIdentity([string]$Text, [string]$Label, $Identity) {
 }
 
 try {
-    $provenance = Test-SourceProvenance -Root $ProjectRoot
+    $provenance = Test-SourceProvenance -Root $ProjectRoot -ManifestPath (Join-Path $ReportRoot 'source_provenance_manifest.txt')
     Add-Gate -Name 'PROVENANCE' -Passed ($provenance.Count -eq 0) -Detail $(if ($provenance.Count) { $provenance -join ' | ' } else { 'project_v1 sources only' })
 
     $identity = Read-ReportIdentity (Join-Path $ReportRoot 'paper_beating_report_identity.txt')

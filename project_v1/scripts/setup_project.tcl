@@ -38,6 +38,23 @@ if {[llength [get_files -quiet $xdc]] == 0} {
 }
 set_property target_constrs_file $xdc [get_filesets constrs_1]
 
+if {![info exists ::env(HQC_SETUP_SHA256)] || $::env(HQC_SETUP_SHA256) eq ""} {
+    error "HQC_SETUP_SHA256 must be set by run_vivado.ps1"
+}
+set reports_dir [file join $root reports]
+file mkdir $reports_dir
+set provenance [open [file join $reports_dir source_provenance_manifest.txt] w]
+puts $provenance "SETUP_SHA256=$::env(HQC_SETUP_SHA256)"
+puts $provenance "PROJECT_ROOT=[file normalize $root]"
+puts $provenance "TOP=$selected_top"
+foreach source [get_files -quiet -of_objects [get_filesets sources_1]] {
+    puts $provenance "SOURCE=[file normalize $source]"
+}
+foreach constraint [get_files -quiet -of_objects [get_filesets constrs_1]] {
+    puts $provenance "CONSTRAINT=[file normalize $constraint]"
+}
+close $provenance
+
 set_property STEPS.SYNTH_DESIGN.ARGS.MAX_DSP 0 [get_runs synth_1]
 # Area iterations change memory topology frequently. Reusing the previous DCP
 # can crash Vivado while it tries to mimic an incompatible hierarchy and also
