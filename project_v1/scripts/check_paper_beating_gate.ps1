@@ -12,7 +12,6 @@ $Output = Join-Path $ReportRoot 'paper_beating_gate.txt'
 $results = [System.Collections.Generic.List[string]]::new()
 $metrics = [System.Collections.Generic.List[string]]::new()
 $errors = [System.Collections.Generic.List[string]]::new()
-$gateEvaluated = $false
 
 function Add-Gate([string]$Name, [bool]$Passed, [string]$Detail) {
     $status = if ($Passed) { 'PASS' } else { 'FAIL' }
@@ -20,102 +19,208 @@ function Add-Gate([string]$Name, [bool]$Passed, [string]$Detail) {
     if (-not $Passed) { $errors.Add("${Name}: $Detail") }
 }
 
+function Complete-Gate {
+    New-Item -ItemType Directory -Force -Path $ReportRoot | Out-Null
+    $status = if ($errors.Count) { 'FAIL' } else { 'PASS' }
+    @($metrics) + @($results) + "STATUS=$status" | Set-Content -LiteralPath $Output -Encoding ascii
+    Get-Content -LiteralPath $Output
+    $global:LASTEXITCODE = if ($errors.Count) { 1 } else { 0 }
+}
+
 function Read-RequiredText([string]$Path) {
     if (-not (Test-Path -LiteralPath $Path)) { throw "Missing report: $Path" }
-    return Get-Content -LiteralPath $Path -Raw
+    Get-Content -LiteralPath $Path -Raw
 }
 
-function Read-RequiredInt([string]$Text, [string[]]$Patterns, [string]$Name) {
-    foreach ($pattern in $Patterns) {
-        $match = [regex]::Match($Text, $pattern, [System.Text.RegularExpressions.RegexOptions]::IgnoreCase -bor [System.Text.RegularExpressions.RegexOptions]::Multiline)
-        if ($match.Success) { return [int]($match.Groups[1].Value -replace ',', '') }
-    }
-    throw "Unable to parse $Name"
+function Read-UniqueValue([string]$Text, [string]$Name, [string]$Pattern = '(.+)') {
+    $escaped = [regex]::Escape($Name)
+    $matches = [regex]::Matches($Text, "(?im)^\s*$escaped\s*=\s*$Pattern\s*$")
+    if ($matches.Count -ne 1) { throw "Expected exactly one $Name metric, found $($matches.Count)" }
+    $matches[0].Groups[1].Value.Trim()
 }
 
-function Read-RequiredDouble([string]$Text, [string[]]$Patterns, [string]$Name) {
-    foreach ($pattern in $Patterns) {
-        $match = [regex]::Match($Text, $pattern, [System.Text.RegularExpressions.RegexOptions]::IgnoreCase -bor [System.Text.RegularExpressions.RegexOptions]::Multiline)
-        if ($match.Success) { return [double]::Parse($match.Groups[1].Value, $Invariant) }
+function Read-UniqueIntMetric([string]$Text, [string]$Name) {
+    [int](Read-UniqueValue -Text $Text -Name $Name -Pattern '(\d+)')
+}
+
+function Read-UniqueDoubleMetric([string]$Text, [string]$Name) {
+    [double]::Parse((Read-UniqueValue -Text $Text -Name $Name -Pattern '(-?\d+(?:\.\d+)?)'), $Invariant)
+}
+
+function Read-SuccessCycle([string]$Text, [string]$Operation) {
+    $escaped = [regex]::Escape($Operation)
+    $matches = [regex]::Matches($Text, "(?im)^\s*(?:#\s*)?SIM RESULT:\s+ALL TESTS PASSED\s+\(\s*$escaped\s+cycles\s*=\s*(\d+)\s*\)\s*$")
+    if ($matches.Count -ne 1) { throw "Expected exactly one successful $Operation cycle signature, found $($matches.Count)" }
+    [int]$matches[0].Groups[1].Value
+}
+
+function Read-TimingMetric([string]$Text, [string]$Name, [int]$Group) {
+    $direct = [regex]::Matches($Text, "(?im)^\s*$([regex]::Escape($Name))\s*=\s*(-?\d+(?:\.\d+)?)\s*$")
+    if ($direct.Count -eq 1) { return [double]::Parse($direct[0].Groups[1].Value, $Invariant) }
+    if ($direct.Count -gt 1) { throw "Expected exactly one $Name timing metric, found $($direct.Count)" }
+    $summary = [regex]::Match($Text, '(?ims)WNS\(ns\).*?^\s*\|?\s*(-?\d+(?:\.\d+)?)\s*\|?\s+(-?\d+(?:\.\d+)?)')
+    if (-not $summary.Success) { throw "Unable to parse $Name" }
+    [double]::Parse($summary.Groups[$Group].Value, $Invariant)
+}
+
+function Test-SourcePath([string]$Path, [string]$RtlRoot, [string]$Testbench) {
+    $rtlPrefix = $RtlRoot.TrimEnd('\') + '\'
+    $Path.Equals($RtlRoot, [System.StringComparison]::OrdinalIgnoreCase) -or
+    $Path.StartsWith($rtlPrefix, [System.StringComparison]::OrdinalIgnoreCase) -or
+    $Path.Equals($Testbench, [System.StringComparison]::OrdinalIgnoreCase)
+}
+
+function Resolve-FileJoinRoot([string]$Root, [string]$Parts) {
+    $path = $Root
+    foreach ($token in [regex]::Matches($Parts, '\{[^}]*\}|"[^"]*"|\S+')) {
+        $part = $token.Value.Trim('{}').Trim('"')
+        $path = Join-Path $path $part
     }
-    throw "Unable to parse $Name"
+    [System.IO.Path]::GetFullPath($path)
 }
 
 function Test-SourceProvenance([string]$Root) {
     $violations = [System.Collections.Generic.List[string]]::new()
+    $rtlRoot = [System.IO.Path]::GetFullPath((Join-Path $Root 'src\rtl'))
+    $testbench = [System.IO.Path]::GetFullPath((Join-Path $Root 'sim\tb_hqc_kem_area.sv'))
     $setup = Join-Path $Root 'scripts\setup_project.tcl'
     if (-not (Test-Path -LiteralPath $setup)) {
         $violations.Add("missing setup script: $setup")
-    }
-    elseif ((Get-Content -LiteralPath $setup -Raw) -match '(?i)project_v2') {
-        $violations.Add("project_v2 reference in $setup")
-    }
-
-    $rtlRoot = [System.IO.Path]::GetFullPath((Join-Path $Root 'src\rtl'))
-    $rtlPrefix = $rtlRoot.TrimEnd('\') + '\'
-    $testbench = [System.IO.Path]::GetFullPath((Join-Path $Root 'sim\tb_hqc_kem_area.sv'))
-    $filelists = Get-ChildItem -LiteralPath (Join-Path $Root 'sim') -Recurse -Filter '*.f' -File -ErrorAction SilentlyContinue
-    if (-not $filelists) { $violations.Add('no production filelists found under sim') }
-    foreach ($filelist in $filelists) {
-        foreach ($rawLine in Get-Content -LiteralPath $filelist.FullName) {
-            $line = $rawLine.Trim()
-            if (-not $line -or $line.StartsWith('#') -or $line.StartsWith('//') -or $line.StartsWith('+') -or $line.StartsWith('-')) { continue }
-            if ($line -match '(?i)project_v2') {
-                $violations.Add("project_v2 reference in $($filelist.FullName): $line")
-                continue
-            }
-            $resolved = [System.IO.Path]::GetFullPath((Join-Path $filelist.DirectoryName $line))
-            if (-not ($resolved.StartsWith($rtlPrefix, [System.StringComparison]::OrdinalIgnoreCase) -or
-                      $resolved.Equals($testbench, [System.StringComparison]::OrdinalIgnoreCase))) {
-                $violations.Add("production filelist path outside src/rtl: $($filelist.FullName): $line")
+    } else {
+        $setupText = Get-Content -LiteralPath $setup -Raw
+        if ($setupText -match '(?i)project_v2') { $violations.Add("project_v2 reference in $setup") }
+        foreach ($line in Get-Content -LiteralPath $setup) {
+            if ($line -notmatch '(?:collect_sv|add_files|set\s+packages)') { continue }
+            foreach ($match in [regex]::Matches($line, '\[file\s+join\s+\$root\s+([^\]]+)\]')) {
+                $resolved = Resolve-FileJoinRoot -Root $Root -Parts $match.Groups[1].Value
+                if (-not (Test-SourcePath -Path $resolved -RtlRoot $rtlRoot -Testbench $testbench)) {
+                    $violations.Add("setup source path outside src/rtl: ${setup}: $resolved")
+                }
             }
         }
     }
-    return $violations
+
+    $visited = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
+    function Visit-Filelist([string]$Filelist) {
+        $resolvedFilelist = [System.IO.Path]::GetFullPath($Filelist)
+        if (-not $visited.Add($resolvedFilelist)) { return }
+        if (-not (Test-Path -LiteralPath $resolvedFilelist)) {
+            $violations.Add("missing filelist: $resolvedFilelist")
+            return
+        }
+        foreach ($rawLine in Get-Content -LiteralPath $resolvedFilelist) {
+            $line = $rawLine.Trim()
+            if (-not $line -or $line.StartsWith('#') -or $line.StartsWith('//') -or $line.StartsWith('+')) { continue }
+            if ($line -match '(?i)project_v2') {
+                $violations.Add("project_v2 reference in ${resolvedFilelist}: $line")
+                continue
+            }
+            $option = [regex]::Match($line, '^(?:-f|-v)\s+(.+)$')
+            if ($option.Success) {
+                $value = $option.Groups[1].Value.Trim().Trim('"')
+                $target = [System.IO.Path]::GetFullPath((Join-Path (Split-Path -Parent $resolvedFilelist) $value))
+                if ($line -match '^-f\s+') {
+                    if (-not $target.StartsWith($Root.TrimEnd('\') + '\', [System.StringComparison]::OrdinalIgnoreCase)) {
+                        $violations.Add("filelist include outside project_v1: ${resolvedFilelist}: $line")
+                    } else {
+                        Visit-Filelist $target
+                    }
+                } elseif (-not (Test-SourcePath -Path $target -RtlRoot $rtlRoot -Testbench $testbench)) {
+                    $violations.Add("filelist source path outside src/rtl: ${resolvedFilelist}: $line")
+                }
+                continue
+            }
+            if ($line.StartsWith('-')) { continue }
+            $target = [System.IO.Path]::GetFullPath((Join-Path (Split-Path -Parent $resolvedFilelist) $line.Trim('"')))
+            if (-not (Test-SourcePath -Path $target -RtlRoot $rtlRoot -Testbench $testbench)) {
+                $violations.Add("filelist source path outside src/rtl: ${resolvedFilelist}: $line")
+            }
+        }
+    }
+
+    $filelists = Get-ChildItem -LiteralPath (Join-Path $Root 'sim') -Recurse -Filter '*.f' -File -ErrorAction SilentlyContinue
+    if (-not $filelists) { $violations.Add('no production filelists found under sim') }
+    foreach ($filelist in $filelists) { Visit-Filelist $filelist.FullName }
+    $violations
+}
+
+function Read-ReportIdentity([string]$Path) {
+    $text = Read-RequiredText $Path
+    [pscustomobject]@{
+        Id = Read-UniqueValue -Text $text -Name 'REPORT_ID' -Pattern '(\S+)'
+        Top = Read-UniqueValue -Text $text -Name 'TOP' -Pattern '(\S+)'
+        Stage = Read-UniqueValue -Text $text -Name 'COMPLETED_STAGE' -Pattern '(\S+)'
+    }
+}
+
+function Test-ComponentIdentity([string]$Text, [string]$Label, $Identity) {
+    try {
+        $id = Read-UniqueValue -Text $Text -Name 'HQC_REPORT_ID' -Pattern '(\S+)'
+        $top = Read-UniqueValue -Text $Text -Name 'HQC_TOP' -Pattern '(\S+)'
+        $stage = Read-UniqueValue -Text $Text -Name 'HQC_STAGE' -Pattern '(\S+)'
+        if ($id -ne $Identity.Id -or $top -ne $Identity.Top -or $stage -ne $Identity.Stage) {
+            return "$Label identity does not match report identity"
+        }
+    } catch {
+        return "$Label identity missing or ambiguous: $($_.Exception.Message)"
+    }
+    $null
 }
 
 try {
-    New-Item -ItemType Directory -Force -Path $ReportRoot | Out-Null
-
     $provenance = Test-SourceProvenance -Root $ProjectRoot
     Add-Gate -Name 'PROVENANCE' -Passed ($provenance.Count -eq 0) -Detail $(if ($provenance.Count) { $provenance -join ' | ' } else { 'project_v1 sources only' })
 
-    $sim = Read-RequiredText (Join-Path $ReportRoot 'modelsim\simulation.log')
-    $utilPath = Join-Path $ReportRoot 'post_route_utilization.rpt'
-    if (-not (Test-Path -LiteralPath $utilPath)) { $utilPath = Join-Path $ReportRoot 'post_synth_utilization.rpt' }
-    $timingPath = Join-Path $ReportRoot 'post_route_timing.rpt'
-    if (-not (Test-Path -LiteralPath $timingPath)) { $timingPath = Join-Path $ReportRoot 'post_synth_timing.rpt' }
-    $util = Read-RequiredText $utilPath
-    $resource = Read-RequiredText (Join-Path $ReportRoot 'resource_gate.txt')
-    $timing = Read-RequiredText $timingPath
+    $identity = Read-ReportIdentity (Join-Path $ReportRoot 'paper_beating_report_identity.txt')
+    $identityPass = $identity.Top -eq 'hqc_kem_top' -and $identity.Stage -in @('synth', 'route')
+    Add-Gate -Name 'REPORT_IDENTITY' -Passed $identityPass -Detail "top=$($identity.Top), stage=$($identity.Stage), id=$($identity.Id)"
+    if ($identity.Stage -notin @('synth', 'route')) { throw "Unsupported completed stage: $($identity.Stage)" }
 
-    $keygen = Read-RequiredInt $sim @('(?i)keygen\s+cycles\s*=\s*(\d+)') 'keygen cycle count'
-    $encaps = Read-RequiredInt $sim @('(?i)encaps\s+cycles\s*=\s*(\d+)') 'encaps cycle count'
-    $decaps = Read-RequiredInt $sim @('(?i)decaps\s+cycles\s*=\s*(\d+)') 'decaps cycle count'
-    $lut = Read-RequiredInt $util @('(?m)^\|\s*Slice LUTs\*?\s*\|\s*([\d,]+)') 'Slice LUTs'
-    $dsp = Read-RequiredInt $resource @('(?i)DSP48_COUNT\s*=\s*(\d+)') 'DSP48_COUNT'
-    $ramb36 = Read-RequiredInt $resource @('(?i)RAMB36_COUNT\s*=\s*(\d+)') 'RAMB36_COUNT'
-    $ramb18 = Read-RequiredInt $resource @('(?i)RAMB18_COUNT\s*=\s*(\d+)') 'RAMB18_COUNT'
-    $wns = Read-RequiredDouble $timing @('(?im)^WNS\s*=\s*(-?\d+(?:\.\d+)?)', '(?is)WNS\(ns\).*?^\s*\|?\s*(-?\d+(?:\.\d+)?)\s*\|?\s+(-?\d+(?:\.\d+)?)') 'WNS'
-    $tns = Read-RequiredDouble $timing @('(?im)^TNS\s*=\s*(-?\d+(?:\.\d+)?)', '(?is)WNS\(ns\).*?^\s*\|?\s*-?\d+(?:\.\d+)?\s*\|?\s+(-?\d+(?:\.\d+)?)') 'TNS'
-    $achievedMatch = [regex]::Match($timing, '(?im)^ACHIEVED_CLOCK_HZ\s*=\s*(\d+(?:\.\d+)?)')
-    if ($achievedMatch.Success) {
-        $achievedHz = [double]::Parse($achievedMatch.Groups[1].Value, $Invariant)
-    } else {
-        $period = Read-RequiredDouble $timing @(
-            '(?im)^CLOCK_PERIOD_NS\s*=\s*(\d+(?:\.\d+)?)',
-            '(?im)^\|\s*clk\s*\|\s*\{[^}]+\}\s*\|\s*(\d+(?:\.\d+)?)',
-            '(?im)^\s*clk\s+\{[^}]+\}\s+(\d+(?:\.\d+)?)'
-        ) 'clock period'
-        $achievedHz = 1e9 / $period
+    $prefix = if ($identity.Stage -eq 'route') { 'post_route' } else { 'post_synth' }
+    $utilPath = Join-Path $ReportRoot "$prefix`_utilization.rpt"
+    $timingPath = Join-Path $ReportRoot "$prefix`_timing.rpt"
+    $resourcePath = Join-Path $ReportRoot 'resource_gate.txt'
+    $simPath = Join-Path $ReportRoot 'modelsim\simulation.log'
+    $util = Read-RequiredText $utilPath
+    $timing = Read-RequiredText $timingPath
+    $resource = Read-RequiredText $resourcePath
+    $sim = Read-RequiredText $simPath
+
+    $coherence = [System.Collections.Generic.List[string]]::new()
+    if ($identity.Stage -eq 'synth' -and ((Test-Path (Join-Path $ReportRoot 'post_route_utilization.rpt')) -or (Test-Path (Join-Path $ReportRoot 'post_route_timing.rpt')))) {
+        $coherence.Add('stale route reports present after synth-only identity')
     }
+    foreach ($component in @(
+        @{ Label = 'utilization'; Text = $util },
+        @{ Label = 'timing'; Text = $timing },
+        @{ Label = 'resource'; Text = $resource }
+    )) {
+        $mismatch = Test-ComponentIdentity -Text $component.Text -Label $component.Label -Identity $identity
+        if ($mismatch) { $coherence.Add($mismatch) }
+    }
+    Add-Gate -Name 'REPORT_COHERENCE' -Passed ($coherence.Count -eq 0) -Detail $(if ($coherence.Count) { $coherence -join ' | ' } else { "stage=$($identity.Stage), id=$($identity.Id)" })
+
+    $keygen = Read-SuccessCycle -Text $sim -Operation 'keygen'
+    $encaps = Read-SuccessCycle -Text $sim -Operation 'encaps'
+    $decaps = Read-SuccessCycle -Text $sim -Operation 'decaps'
+    $lutMatch = [regex]::Match($util, '(?m)^\|\s*Slice LUTs\*?\s*\|\s*([\d,]+)')
+    if (-not $lutMatch.Success) { throw 'Unable to parse Slice LUTs' }
+    $lut = [int]($lutMatch.Groups[1].Value -replace ',', '')
+    $dsp = Read-UniqueIntMetric -Text $resource -Name 'DSP48_COUNT'
+    $ramb36 = Read-UniqueIntMetric -Text $resource -Name 'RAMB36_COUNT'
+    $ramb18 = Read-UniqueIntMetric -Text $resource -Name 'RAMB18_COUNT'
+    $wns = Read-TimingMetric -Text $timing -Name 'WNS' -Group 1
+    $tns = Read-TimingMetric -Text $timing -Name 'TNS' -Group 2
+    $achievedHz = Read-UniqueDoubleMetric -Text $timing -Name 'ACHIEVED_CLOCK_HZ'
 
     $bramTiles = $ramb36 + 0.5 * $ramb18
     $keygenUs = 1e6 * $keygen / $achievedHz
     $encapsUs = 1e6 * $encaps / $achievedHz
     $decapsUs = 1e6 * $decaps / $achievedHz
-
     $metrics.Add("PHASE=$Phase")
+    $metrics.Add("REPORT_TOP=$($identity.Top)")
+    $metrics.Add("REPORT_STAGE=$($identity.Stage)")
+    $metrics.Add("REPORT_ID=$($identity.Id)")
     $metrics.Add("KEYGEN_CYCLES=$keygen")
     $metrics.Add("ENCAPS_CYCLES=$encaps")
     $metrics.Add("DECAPS_CYCLES=$decaps")
@@ -144,23 +249,10 @@ try {
         Add-Gate -Name 'SLICE_LUTS' -Passed ($lut -lt 20000) -Detail "count=$lut, required <20000"
         Add-Gate -Name 'BRAM_TILES' -Passed ($bramTiles -le 28.0) -Detail "tiles=$($bramTiles.ToString('0.###', $Invariant)), required <=28.000"
     }
-
-    $gateEvaluated = $true
-    $status = if ($errors.Count) { 'FAIL' } else { 'PASS' }
-    @($metrics) + @($results) + "STATUS=$status" | Set-Content -LiteralPath $Output -Encoding ascii
-    Get-Content -LiteralPath $Output
-    if ($errors.Count) {
-        $global:LASTEXITCODE = 1
-        throw ($errors -join '; ')
-    }
-    $global:LASTEXITCODE = 0
 }
 catch {
-    if ($gateEvaluated) { throw }
-    $status = if ($errors.Count) { 'FAIL' } else { 'FAIL' }
-    if (-not (Test-Path -LiteralPath $ReportRoot)) { New-Item -ItemType Directory -Force -Path $ReportRoot | Out-Null }
-    @($metrics) + @($results) + "REPORT_PARSE=FAIL $($_.Exception.Message)" + "STATUS=$status" | Set-Content -LiteralPath $Output -Encoding ascii
-    Get-Content -LiteralPath $Output
-    $global:LASTEXITCODE = 1
-    throw
+    $results.Add("REPORT_PARSE=FAIL $($_.Exception.Message)")
+    $errors.Add("REPORT_PARSE: $($_.Exception.Message)")
 }
+
+Complete-Gate

@@ -167,3 +167,109 @@ for the reported latency calculations.
 The current functional architecture remains far above all three performance
 limits. This is intentional Task 2 evidence: the checker accurately exposes
 the deferred optimization work instead of masking it.
+
+## Review Follow-Up: Identity, Provenance, and Exit Semantics
+
+### Follow-Up RED Evidence
+
+The reviewer findings were encoded as new fixtures before the follow-up
+implementation. The first expanded run was:
+
+```powershell
+& .\project_v1\scripts\test_paper_beating_gate.ps1
+```
+
+It failed with the required behavioral evidence, including:
+
+```text
+Failing fixture accepted: stale route plus fresh leaf synth
+Failing fixture accepted: setup add_files outside RTL
+Failing fixture accepted: setup collect_sv outside RTL
+Failing fixture accepted: filelist include outside RTL
+Failing fixture accepted: filelist verilog outside RTL
+one DSP in Phase A threw instead of returning LASTEXITCODE=1
+nonzero TNS in Phase B threw instead of returning LASTEXITCODE=1
+Failing fixture accepted: failed simulation metrics before raw cycles
+old DSP prefix before anchored metric threw instead of returning success
+Failing fixture accepted: duplicate DSP metrics
+```
+
+The native Vivado timing-summary fixture was then added before its parser
+change and failed with `REPORT_PARSE=FAIL Unable to parse WNS`. The exact
+ModelSim transcript prefix was also added before its parser change and failed
+as `Passing fixture was rejected: ModelSim transcript-prefixed signatures`.
+
+### Follow-Up Implementation
+
+- `run_vivado.tcl` deletes stale `post_synth_*`, `post_route_*`, resource,
+  timing, identity, and gate outputs at the beginning of every run.
+- Each selected utilization/timing report and `resource_gate.txt` is stamped
+  with `HQC_REPORT_ID`, `HQC_TOP`, and `HQC_STAGE`. A separate
+  `paper_beating_report_identity.txt` records `REPORT_ID`, selected top, and
+  completed stage.
+- The checker requires a `hqc_kem_top` identity, selects route reports only
+  when `COMPLETED_STAGE=route`, otherwise uses the coherent synth set, and
+  rejects stale route files after a synth-only identity.
+- Gate failures now write their report and return `$LASTEXITCODE=1` without
+  throwing. Parse/configuration failures also return nonzero with a
+  `REPORT_PARSE=FAIL` line.
+- Provenance now resolves Tcl `collect_sv`/explicit `add_files` file-join
+  roots, recursively follows filelist `-f` includes, validates `-v` sources,
+  and accepts only `src/rtl` or the explicit KEM area testbench.
+- Simulation cycle parsing requires exactly one successful KEM signature per
+  operation, accepts the ModelSim `# ` transcript prefix, and rejects raw
+  failed-cycle text. Resource metrics are line-anchored and reject duplicates.
+
+### Follow-Up GREEN Evidence
+
+Fixture command:
+
+```powershell
+& .\project_v1\scripts\test_paper_beating_gate.ps1
+```
+
+Result: exit 0.
+
+```text
+PAPER BEATING GATE FIXTURES: PASS
+```
+
+The expanded suite verifies the stale-route/fresh-leaf mix, all Tcl and
+filelist escape paths, callable non-throwing failures, both DSP and TNS phase
+failures, isolated strict latency equalities with passing cycle gates, failed
+simulation metrics, transcript prefixes, old/duplicate resource metrics, and
+the original Phase A/B resource boundaries.
+
+Current diagnostic command:
+
+```powershell
+& .\project_v1\scripts\run_vivado.ps1 -SynthOnly
+& .\project_v1\scripts\check_paper_beating_gate.ps1
+```
+
+The synthesis command completed successfully. The gate intentionally returned
+exit 1 with a coherent identity:
+
+```text
+REPORT_TOP=hqc_kem_top
+REPORT_STAGE=synth
+REPORT_ID=1784620537_33480
+REPORT_IDENTITY=PASS top=hqc_kem_top, stage=synth, id=1784620537_33480
+REPORT_COHERENCE=PASS stage=synth, id=1784620537_33480
+```
+
+No `post_route_*` reports remained after the SynthOnly run. The gate reported
+the expected current failures without `REPORT_PARSE`: all three cycle and
+latency gates, plus WNS/TNS at 150 MHz. It also reported `SLICE_LUTS=9966`,
+`BRAM_TILES=13.5`, and `DSP48_COUNT=0` from that same synthesized top.
+
+### Follow-Up Self-Review
+
+- Confirmed route selection is manifest-driven and cannot fall back to stale
+  route filenames after a synth-only identity.
+- Confirmed every report component selected by the gate carries the same run
+  ID, top, and stage as the manifest.
+- Confirmed ordinary rejection is observable by `$LASTEXITCODE` and fixture
+  helpers flag any exception as a test failure.
+- Confirmed only Task 2 scripts and this evidence report changed; RTL and
+  unrelated `tmp/` were not modified.

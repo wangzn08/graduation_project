@@ -3,12 +3,56 @@ set root [file normalize [file join $script_dir ..]]
 set reports [file join $root reports]
 file mkdir $reports
 
+proc append_report_identity {path report_id selected_top stage achieved_hz} {
+    set fp [open $path a]
+    puts $fp "ACHIEVED_CLOCK_HZ=$achieved_hz"
+    puts $fp "HQC_REPORT_ID=$report_id"
+    puts $fp "HQC_TOP=$selected_top"
+    puts $fp "HQC_STAGE=$stage"
+    close $fp
+}
+
+proc write_report_identity {reports report_id selected_top stage} {
+    set fp [open [file join $reports paper_beating_report_identity.txt] w]
+    puts $fp "REPORT_ID=$report_id"
+    puts $fp "TOP=$selected_top"
+    puts $fp "COMPLETED_STAGE=$stage"
+    close $fp
+}
+
+proc write_resource_gate {reports report_id selected_top stage} {
+    set dsp_cells [get_cells -quiet -hierarchical -filter {REF_NAME =~ DSP48*}]
+    set ram36 [get_cells -quiet -hierarchical -filter {REF_NAME =~ RAMB36*}]
+    set ram18 [get_cells -quiet -hierarchical -filter {REF_NAME =~ RAMB18*}]
+    set bram_cells [concat $ram36 $ram18]
+    set tiles [expr {[llength $ram36] + 0.5 * [llength $ram18]}]
+    set fp [open [file join $reports resource_gate.txt] w]
+    puts $fp "DSP48_COUNT=[llength $dsp_cells]"
+    puts $fp "RAMB36_COUNT=[llength $ram36]"
+    puts $fp "RAMB18_COUNT=[llength $ram18]"
+    puts $fp "BRAM_TILES=$tiles"
+    puts $fp "BRAM_PRIMITIVE_COUNT=[llength $bram_cells]"
+    puts $fp "HQC_REPORT_ID=$report_id"
+    puts $fp "HQC_TOP=$selected_top"
+    puts $fp "HQC_STAGE=$stage"
+    foreach cell $bram_cells {
+        puts $fp "BRAM_CELL=$cell REF_NAME=[get_property REF_NAME $cell]"
+    }
+    close $fp
+    if {[llength $dsp_cells] != 0} { error "DSP48 primitives found after synthesis" }
+}
+
 set synth_only 0
 if {[info exists ::env(HQC_SYNTH_ONLY)] && $::env(HQC_SYNTH_ONLY) eq "1"} {
     set synth_only 1
 }
 
 open_project [file join $root project_v1.xpr]
+set selected_top [get_property top [get_filesets sources_1]]
+set report_id "[clock seconds]_[lindex [pid] 0]"
+foreach pattern {post_synth_*.rpt post_route_*.rpt resource_gate.txt timing_gate.txt paper_beating_report_identity.txt paper_beating_gate.txt} {
+    foreach stale [glob -nocomplain -directory $reports $pattern] { file delete -force $stale }
+}
 set_property verilog_define {HQC_VIVADO} [get_filesets sources_1]
 set_property AUTO_INCREMENTAL_CHECKPOINT 0 [get_runs synth_1]
 set_property INCREMENTAL_CHECKPOINT "" [get_runs synth_1]
@@ -28,25 +72,13 @@ report_drc -file [file join $reports post_synth_drc.rpt]
 if {[llength [info commands report_ram_utilization]] > 0} {
     report_ram_utilization -file [file join $reports post_synth_ram.rpt]
 }
-
-set dsp_cells [get_cells -quiet -hierarchical -filter {REF_NAME =~ DSP48*}]
-set ram36 [get_cells -quiet -hierarchical -filter {REF_NAME =~ RAMB36*}]
-set ram18 [get_cells -quiet -hierarchical -filter {REF_NAME =~ RAMB18*}]
-set bram_cells [concat $ram36 $ram18]
-set tiles [expr {[llength $ram36] + 0.5 * [llength $ram18]}]
-set fp [open [file join $reports resource_gate.txt] w]
-puts $fp "DSP48_COUNT=[llength $dsp_cells]"
-puts $fp "RAMB36_COUNT=[llength $ram36]"
-puts $fp "RAMB18_COUNT=[llength $ram18]"
-puts $fp "BRAM_TILES=$tiles"
-puts $fp "BRAM_PRIMITIVE_COUNT=[llength $bram_cells]"
-foreach cell $bram_cells {
-    puts $fp "BRAM_CELL=$cell REF_NAME=[get_property REF_NAME $cell]"
-}
-close $fp
-if {[llength $dsp_cells] != 0} { error "DSP48 primitives found after synthesis" }
+set achieved_hz [expr {1.0e9 / [get_property PERIOD [get_clocks clk]]}]
+append_report_identity [file join $reports post_synth_utilization.rpt] $report_id $selected_top synth $achieved_hz
+append_report_identity [file join $reports post_synth_timing.rpt] $report_id $selected_top synth $achieved_hz
+write_resource_gate $reports $report_id $selected_top synth
 
 if {$synth_only} {
+    write_report_identity $reports $report_id $selected_top synth
     puts "HQC_SYNTH_ONLY=1: stopping after post-synthesis reports"
     close_design
     close_project
@@ -66,6 +98,10 @@ report_utilization -file [file join $reports post_route_utilization.rpt]
 report_timing_summary -delay_type max -max_paths 20 -report_unconstrained -file [file join $reports post_route_timing.rpt]
 check_timing -verbose -file [file join $reports post_route_check_timing.rpt]
 report_drc -file [file join $reports post_route_drc.rpt]
+append_report_identity [file join $reports post_route_utilization.rpt] $report_id $selected_top route $achieved_hz
+append_report_identity [file join $reports post_route_timing.rpt] $report_id $selected_top route $achieved_hz
+write_resource_gate $reports $report_id $selected_top route
+write_report_identity $reports $report_id $selected_top route
 
 set failing [get_timing_paths -quiet -delay_type max -slack_lesser_than 0.0 -max_paths 1]
 set worst [get_timing_paths -quiet -delay_type max -max_paths 1]
