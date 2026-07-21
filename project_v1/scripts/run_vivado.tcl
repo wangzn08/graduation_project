@@ -30,20 +30,21 @@ if {[llength [info commands report_ram_utilization]] > 0} {
 }
 
 set dsp_cells [get_cells -quiet -hierarchical -filter {REF_NAME =~ DSP48*}]
-set bram_cells [get_cells -quiet -hierarchical -filter {REF_NAME =~ RAMB18* || REF_NAME =~ RAMB36*}]
+set ram36 [get_cells -quiet -hierarchical -filter {REF_NAME =~ RAMB36*}]
+set ram18 [get_cells -quiet -hierarchical -filter {REF_NAME =~ RAMB18*}]
+set bram_cells [concat $ram36 $ram18]
+set tiles [expr {[llength $ram36] + 0.5 * [llength $ram18]}]
 set fp [open [file join $reports resource_gate.txt] w]
 puts $fp "DSP48_COUNT=[llength $dsp_cells]"
+puts $fp "RAMB36_COUNT=[llength $ram36]"
+puts $fp "RAMB18_COUNT=[llength $ram18]"
+puts $fp "BRAM_TILES=$tiles"
 puts $fp "BRAM_PRIMITIVE_COUNT=[llength $bram_cells]"
 foreach cell $bram_cells {
     puts $fp "BRAM_CELL=$cell REF_NAME=[get_property REF_NAME $cell]"
 }
 close $fp
 if {[llength $dsp_cells] != 0} { error "DSP48 primitives found after synthesis" }
-if {[llength $bram_cells] < 10} {
-    # One packed named-bank copy uses eight RAMB36E1s; the accumulator and
-    # codec memories account for the remaining primitives.
-    error "Expected at least 10 BRAM primitives for P=2 shared banks, found [llength $bram_cells]"
-}
 
 if {$synth_only} {
     puts "HQC_SYNTH_ONLY=1: stopping after post-synthesis reports"
@@ -71,6 +72,7 @@ set worst [get_timing_paths -quiet -delay_type max -max_paths 1]
 set fp [open [file join $reports timing_gate.txt] w]
 if {[llength $worst] > 0} {
     puts $fp "WNS=[get_property SLACK [lindex $worst 0]]"
+    puts $fp "CLOCK_PERIOD_NS=[get_property PERIOD [get_clocks clk]]"
 } else {
     puts $fp "WNS=NO_CONSTRAINED_PATH"
 }

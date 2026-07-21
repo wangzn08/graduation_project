@@ -22,9 +22,15 @@ foreach file [lsort [collect_sv [file join $root src rtl]]] {
 }
 add_files -norecurse -fileset sources_1 $ordered
 set_property file_type SystemVerilog [get_files -of_objects [get_filesets sources_1]]
-set_property top hqc_kem_top [get_filesets sources_1]
+set selected_top hqc_kem_top
+if {[info exists ::env(HQC_TOP)]} { set selected_top $::env(HQC_TOP) }
+set_property top $selected_top [get_filesets sources_1]
 set_property top_auto_set 0 [get_filesets sources_1]
-set_property generic {P=2} [get_filesets sources_1]
+if {$selected_top eq "hqc_kem_top" || $selected_top eq "hqc_kem_fast_core"} {
+    set_property generic {P=2} [get_filesets sources_1]
+} else {
+    set_property generic {} [get_filesets sources_1]
+}
 
 set xdc [file join $root constraints hqc_kem_top.xdc]
 if {[llength [get_files -quiet $xdc]] == 0} {

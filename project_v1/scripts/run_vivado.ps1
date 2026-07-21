@@ -1,7 +1,14 @@
+param(
+    [switch]$SynthOnly,
+    [string]$Top = 'hqc_kem_top'
+)
+
 $ErrorActionPreference = "Stop"
 $Root = Resolve-Path (Join-Path $PSScriptRoot "..")
 $Vivado = "E:\vivado\Vivado\2022.2\bin\vivado.bat"
 $env:PROCESSOR_ARCHITECTURE = "AMD64"
+$env:HQC_SYNTH_ONLY = if ($SynthOnly) { '1' } else { '0' }
+$env:HQC_TOP = $Top
 
 function Invoke-Vivado([string]$Source, [string]$LogName) {
     Push-Location $Root
