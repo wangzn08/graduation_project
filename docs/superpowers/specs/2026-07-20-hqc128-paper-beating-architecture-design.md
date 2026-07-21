@@ -100,6 +100,14 @@ The external streams remain 64 bits wide. A boundary packer/unpacker converts
 them to 128-bit internal vector words. An HQC polynomial therefore contains
 139 internal words; the final word is masked to `N=17669` bits.
 
+The conversion boundary is the only production 64-bit bulk-data path. Inside
+the KEM core, retained data memories, message/vector movement, module payloads,
+and codec codeword transfers use 128-bit words. Narrow values remain narrow
+where the algorithm defines them: sparse indices are 15 bits, an RS symbol and
+an RM message are 8 bits, and control fields use their minimum widths. In
+particular, 128-bit RS transport means sixteen GF(256) symbols per word; it does
+not change the field arithmetic into GF(2^128).
+
 Each vector slot is declared and addressed as one logical `139 x 128` block
 RAM. This is the exact `B=128` word organization used by the paper. Vivado may
 split one logical 128-bit word across multiple RAMB18/RAMB36 primitives because
@@ -212,21 +220,38 @@ post-product fold. The multiplier and its local read/shift fabric have a
 Restore bounded parallelism instead of the current one-GF-operation and
 one-butterfly architecture.
 
-The RM decoder keeps 128 signed metrics and executes each Hadamard stage with
-64 butterfly units. Seven stages therefore take seven compute cycles per RM
-symbol, followed by a pipelined comparator tree. Encoder generation is direct;
-the encoder and decoder may share source-level GF definitions but execute in
-separate, statically scheduled datapaths.
+The HQC-128 RS codeword has 46 symbols. Each 8-bit symbol maps to three 128-bit
+RM replicas, so the complete concatenated code occupies exactly `46 * 3 = 138`
+128-bit words (17,664 bits). The 139th polynomial word contains the five ring
+padding bits and is zero for the encoded message. Encoding writes these 128-bit
+RM words directly into the destination vector BRAM; decoding reads the same
+three-word grouping. No 384-bit flat codeword bus or dynamic selector is
+allowed.
+
+The RM encoder computes one 128-bit base codeword from an 8-bit symbol using
+fixed 128-bit row XORs and writes it to three consecutive 128-bit words. The RM
+decoder reads those three words, keeps 128 signed metrics, and executes each
+Hadamard stage with 64 butterfly units. Seven stages therefore take seven
+compute cycles per RM symbol, followed by a pipelined comparator tree. Encoder
+and decoder may share source-level constants but execute in separate,
+statically scheduled datapaths.
 
 The RS decoder evaluates all required HQC-128 syndromes in parallel while
-streaming the received symbols. A four-lane GF(256) arithmetic cluster executes
-key-equation and error-evaluation micro-operations. This is deliberately less
-parallel than the paper's all-PE unified decoder: fixed HQC-128 bounds allow a
-smaller schedule while remaining far below the KEM cycle ceilings. Encode and
-decode share the same GF primitive definitions but never infer DSPs.
+streaming the received symbols from 128-bit input registers. The 16-byte RS
+message is one 128-bit word; the 46-byte RS codeword is stored as three 128-bit
+words with a 14-byte valid mask on the last word. A local symbol selector feeds
+native 8-bit GF(256) operations from the current word, and completed symbols are
+packed back into 128-bit words before leaving the codec. A four-lane GF(256)
+arithmetic cluster executes key-equation and error-evaluation micro-operations.
+This is deliberately less parallel than the paper's all-PE unified decoder:
+fixed HQC-128 bounds allow a smaller schedule while remaining far below the KEM
+cycle ceilings. Encode and decode share the same GF primitive definitions but
+never infer DSPs.
 
-Codec state is stored in narrow BRAM/register files with static addresses.
-Codec hierarchy, including PKE encode/decode wrappers, has a 4,000-LUT target.
+Bulk codec state is stored in 128-bit BRAM words with static addresses. Only
+native GF(256) polynomials, counters, and local symbol state use narrow
+registers. Codec hierarchy, including PKE encode/decode wrappers, has a
+4,000-LUT target.
 
 ### 4.6 KEM Sequencer and Overlap
 

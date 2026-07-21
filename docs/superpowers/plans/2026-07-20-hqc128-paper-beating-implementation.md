@@ -16,6 +16,10 @@
 - Keep `hqc_kem_top`, its ports, `mode`, formats, and `start/busy/done` protocol unchanged.
 - Keep the 64-bit key and serialized `cKEM = u || v || salt` ready/valid streams and current malformed-`last` behavior unchanged.
 - Fix HQC-128, `N=17669`, `P=2`, and target `xc7a200tfbg484-3`.
+- Keep 64-bit bulk data only at the public stream boundary. All retained core
+  memories, inter-module bulk payloads, polynomial words, and codec codeword
+  transfers use 128-bit words. Native RS/RM symbols remain 8-bit values inside
+  their local GF(256) and codeword logic.
 - Phase A requires functional equivalence, the cycle/latency targets, 150 MHz timing, `DSP48E1=0`, block-RAM mapping for every large retained array, and the structural wide-mux gate. Slice LUT and BRAM totals are measured but do not reject Phase A.
 - Phase B starts only from the frozen Phase A performance commit and requires post-synthesis Slice LUT `< 20,000` and BRAM tile equivalent `<= 28` in the same integrated build without worsening any Phase A result.
 - Constrain the implementation to `6.667 ns`; require post-route `WNS >= 0 ns` and `TNS = 0 ns`.
@@ -45,7 +49,7 @@ New files have one responsibility each:
 - `project_v1/src/rtl/core/hqc_sparse_mul_b128_l4.sv`: paper-style `B=128`, `l=4` cyclic sparse multiplier.
 - `project_v1/src/rtl/codec/hqc_rm_fast.sv`: direct RM encoder and 64-butterfly decoder.
 - `project_v1/src/rtl/codec/hqc_rs_fast.sv`: parallel syndrome front end and four-lane GF correction engine.
-- `project_v1/src/rtl/codec/hqc_codec_fast.sv`: byte-stream RS/RM composition.
+- `project_v1/src/rtl/codec/hqc_codec_fast.sv`: 128-bit packed RS/RM composition.
 - `project_v1/src/rtl/top/hqc_hash_msg_stream.sv`: descriptor-to-sponge message streaming.
 - `project_v1/src/rtl/top/hqc_kem_seq_fast.sv`: static HQC-128 descriptor program and dependency scoreboard.
 - `project_v1/src/rtl/top/hqc_kem_fast_core.sv`: integration core with the exact production interface.
@@ -766,26 +770,27 @@ git commit -m "feat: add paper-style B128 sparse multiplier"
 - Create: `project_v1/scripts/synth_rm_fast.ps1`
 
 **Interfaces:**
-- Consumes: one byte for encode or one 384-bit repeated RM word for decode.
-- Produces: one 384-bit codeword or one corrected byte.
+- Consumes: one 8-bit RS symbol for encode or three 128-bit RM replica words for decode.
+- Produces: three 128-bit RM replica words or one corrected 8-bit RS symbol.
 
 ```systemverilog
 module hqc_rm_fast (
     input logic clk, rst_n, start, decode,
-    input logic [7:0] byte_in,
-    input logic [383:0] codeword_in,
-    output logic [383:0] codeword_out,
-    output logic [7:0] byte_out,
+    input logic [7:0] symbol_in,
+    input logic [127:0] rm_word_in [0:2],
+    output logic [127:0] rm_word_out [0:2],
+    output logic [7:0] symbol_out,
     output logic busy, done
 );
 ```
 
 - [ ] **Step 1: Write encode, correction-limit, and tie tests**
 
-Test all 256 input bytes for encoding, error-free decoding, official maximum
+Test all 256 input symbols for encoding, error-free decoding, official maximum
 RM error patterns, random correctable patterns, and metric ties. Compare the
-decoded byte and exact 384 output bits with official C vectors. Require decode
-completion in at most 12 cycles.
+decoded symbol and all three exact 128-bit output words with official C vectors.
+Reject any implementation that flattens the three words into a dynamic 384-bit
+selector. Require decode completion in at most 12 cycles.
 
 - [ ] **Step 2: Run the test and verify compilation fails**
 
@@ -795,10 +800,13 @@ completion in at most 12 cycles.
 
 Expected: FAIL with unresolved `hqc_rm_fast`.
 
-- [ ] **Step 3: Implement direct encoding and 64 parallel butterflies**
+- [ ] **Step 3: Implement 128-bit direct encoding and 64 parallel butterflies**
 
-Combine the three repetitions into 128 signed metrics, execute 64 butterfly
-pairs for each of seven FHT stages, and register each stage. Use a seven-level
+Compute the base RM codeword with fixed 128-bit generator-row XORs selected by
+the eight symbol bits, then emit that same 128-bit word on three consecutive
+word positions. For decode, combine the three 128-bit repetitions into 128
+signed metrics, execute 64 butterfly pairs for each of seven FHT stages, and
+register each stage. Use a seven-level
 maximum-magnitude comparator tree with registers after comparator levels 3, 5,
 and 7, using the official sign/tie rule. The seven FHT cycles plus three
 comparison stages and command/done boundaries must remain within 12 cycles.
@@ -839,16 +847,18 @@ git commit -m "feat: add parallel HQC Reed-Muller engine"
 - Create: `project_v1/scripts/synth_codec_fast.ps1`
 
 **Interfaces:**
-- Consumes: 16 message bytes for encode or 46 received bytes for decode.
-- Produces: 46 RS bytes composed with the RM engine, or 16 corrected message bytes.
+- Consumes: one 128-bit message word for encode or three 128-bit packed RS words for decode.
+- Produces: 138 consecutive 128-bit RS/RM words for vector BRAM, or one corrected 128-bit message word.
 
 ```systemverilog
 module hqc_rs_fast (
     input logic clk, rst_n, start, decode,
-    input logic [7:0] in_data,
+    input logic [127:0] in_word,
+    input logic [15:0] in_keep,
     input logic in_valid, in_last,
     output logic in_ready,
-    output logic [7:0] out_data,
+    output logic [127:0] out_word,
+    output logic [15:0] out_keep,
     output logic out_valid, out_last,
     input logic out_ready,
     output logic uncorrectable, busy, done
@@ -859,8 +869,11 @@ module hqc_rs_fast (
 
 Test zero errors, 1 through 15 RS symbol errors, 16 symbol errors marked
 uncorrectable, first/last positions, nonzero error values, and 100 random
-correctable codewords. Add output backpressure and require stable valid data.
-Compare all 46 encoded bytes and 16 decoded bytes with official C vectors.
+correctable codewords. Transfer the 16-byte message as one 128-bit word and the
+46-byte RS codeword as three 128-bit words with `out_keep=16'h3fff` on the last
+word. Add output backpressure and require the full 128-bit payload and keep mask
+to remain stable. Compare all 46 encoded bytes and 16 decoded bytes with
+official C vectors.
 
 - [ ] **Step 2: Run the codec test and verify modules are missing**
 
@@ -872,26 +885,31 @@ Expected: FAIL with unresolved `hqc_rs_fast` and `hqc_codec_fast`.
 
 - [ ] **Step 3: Implement 30 parallel constant syndrome updates**
 
-For each accepted received byte, update all `2*t=30` syndromes using fixed
-GF(256) constant XOR networks. Keep coefficient 89 in the encoder polynomial.
-Do not instantiate a general multiplier for constant powers.
+Latch each accepted 128-bit word, select its valid 8-bit symbols locally, and
+update all `2*t=30` syndromes using fixed GF(256) constant XOR networks. Keep
+coefficient 89 in the encoder polynomial. Do not expose a byte-wide external
+codec stream and do not instantiate a general multiplier for constant powers.
 
 ```systemverilog
 for (int s = 0; s < 30; s++)
-    syndrome_next[s] = gf_mul_const(syndrome_q[s], alpha_power[s]) ^ in_data;
+    syndrome_next[s] = gf_mul_const(syndrome_q[s], alpha_power[s]) ^ symbol_q;
 ```
 
 - [ ] **Step 4: Implement the four-lane correction cluster**
 
 Schedule key-equation, Chien search, and error evaluation over four shared
-general GF multipliers/inverters. Store polynomials in statically addressed
-narrow state arrays. Complete a 46-byte decode in at most 600 cycles and hold
-the output stream under backpressure.
+general GF multipliers/inverters. Store bulk received/output symbols as three
+statically addressed 128-bit words; only GF polynomial state remains narrow.
+Complete a 46-byte decode in at most 600 cycles and hold the 128-bit output
+stream under backpressure.
 
 - [ ] **Step 5: Compose RS with the fast RM engine and run gates**
 
-Stream each RS byte through one RM encode/decode operation; buffer only the
-bytes needed to respect ready/valid. Run:
+For encoding, select each RS symbol from the current packed 128-bit word and
+write the RM result directly as three 128-bit vector words; 46 symbols therefore
+produce exactly 138 words, followed by a zero 139th ring word. For decoding,
+read each three-word RM group from vector BRAM, pack the 46 corrected RS symbols
+into three 128-bit words, and feed those words to `hqc_rs_fast`. Run:
 
 ```powershell
 & .\project_v1\scripts\run_modelsim_codec_fast.ps1
