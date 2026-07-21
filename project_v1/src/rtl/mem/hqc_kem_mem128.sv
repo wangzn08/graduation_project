@@ -19,8 +19,8 @@ module hqc_kem_mem128 (
     input  logic mul_prepare,
     output logic mul_ready,
     input  logic [3:0] mul_re,
-    input  logic [31:0] mul_addr_flat,
-    output logic [511:0] mul_rdata_flat,
+    input  wire [7:0] mul_addr [0:3],
+    output wire [127:0] mul_rdata [0:3],
     output logic [3:0] mul_rvalid,
     output logic owner_conflict,
     output logic [6:0] slot_loaded,
@@ -35,10 +35,13 @@ module hqc_kem_mem128 (
     logic slot_rvalid [0:6];
     logic [2:0] seq_slot_q, result_slot_q;
     logic seq_request, result_request, mul_request;
-    logic copy_active, copy_valid;
-    logic [7:0] copy_addr, copy_addr_q;
+    logic seq_accept, result_accept, mul_accept;
+    logic seq_rsp_valid, result_rsp_valid;
+    logic [3:0] mul_rsp_valid;
+    logic copy_active, copy_capture_valid, copy_write_valid;
+    logic [7:0] copy_addr, copy_capture_addr, copy_write_addr;
     logic [2:0] copy_slot, mul_slot_q;
-    logic [127:0] copy_data_q;
+    logic [127:0] copy_write_data;
     logic [127:0] image_rdata [0:2];
     logic image_rvalid [0:2];
     logic seq_allowed, result_allowed, mul_allowed;
@@ -49,6 +52,9 @@ module hqc_kem_mem128 (
     assign seq_request = seq_we || seq_re;
     assign result_request = result_re;
     assign mul_request = |mul_re;
+    assign seq_accept = seq_allowed && seq_re && !copy_active;
+    assign result_accept = result_allowed && result_re;
+    assign mul_accept = mul_allowed && mul_ready && (|mul_re);
     assign owner_conflict = (seq_request && !seq_allowed) ||
                             (result_request && !result_allowed) ||
                             (mul_request && !mul_allowed) ||
@@ -71,13 +77,13 @@ module hqc_kem_mem128 (
                 if (copy_active && (copy_slot == vec_slot_e'(s))) begin
                     slot_re = 1'b1;
                     slot_raddr = copy_addr;
-                end else if (mul_allowed && mul_re[0] && (mul_slot_q == vec_slot_e'(s))) begin
+                end else if (mul_accept && mul_re[0] && (mul_slot == vec_slot_e'(s))) begin
                     slot_re = 1'b1;
-                    slot_raddr = mul_addr_flat[7:0];
-                end else if (result_allowed && result_re && (result_slot == vec_slot_e'(s))) begin
+                    slot_raddr = mul_addr[0];
+                end else if (result_accept && (result_slot == vec_slot_e'(s))) begin
                     slot_re = 1'b1;
                     slot_raddr = result_addr;
-                end else if (seq_allowed && seq_re && (seq_slot == vec_slot_e'(s))) begin
+                end else if (seq_accept && (seq_slot == vec_slot_e'(s))) begin
                     slot_re = 1'b1;
                     slot_raddr = seq_addr;
                 end
@@ -93,8 +99,8 @@ module hqc_kem_mem128 (
     generate
         for (i = 0; i < 3; i++) begin : g_mul_image
             hqc_vec128_bram u_image (
-                .clk, .rst, .we(copy_valid), .waddr(copy_addr_q), .wdata(copy_data_q),
-                .re(mul_allowed && mul_re[i+1]), .raddr(mul_addr_flat[(i+1)*8 +: 8]),
+                .clk, .rst, .we(copy_write_valid), .waddr(copy_write_addr), .wdata(copy_write_data),
+                .re(mul_accept && mul_re[i+1]), .raddr(mul_addr[i+1]),
                 .rdata(image_rdata[i]), .rvalid(image_rvalid[i])
             );
         end
@@ -106,18 +112,26 @@ module hqc_kem_mem128 (
             seq_slot_q <= SLOT0;
             result_slot_q <= SLOT0;
             mul_slot_q <= SLOT0;
+            seq_rsp_valid <= 1'b0;
+            result_rsp_valid <= 1'b0;
+            mul_rsp_valid <= '0;
             copy_active <= 1'b0;
-            copy_valid <= 1'b0;
+            copy_capture_valid <= 1'b0;
+            copy_write_valid <= 1'b0;
             copy_addr <= '0;
-            copy_addr_q <= '0;
+            copy_capture_addr <= '0;
+            copy_write_addr <= '0;
             copy_slot <= SLOT0;
-            copy_data_q <= '0;
+            copy_write_data <= '0;
             mul_ready <= 1'b0;
         end else begin
-            copy_valid <= 1'b0;
+            seq_rsp_valid <= seq_accept;
+            result_rsp_valid <= result_accept;
+            mul_rsp_valid <= mul_accept ? mul_re : '0;
             if (seq_allowed && seq_we && (seq_addr < WORDS)) slot_loaded[seq_slot] <= 1'b1;
-            if (seq_allowed && seq_re) seq_slot_q <= seq_slot;
-            if (result_allowed && result_re) result_slot_q <= result_slot;
+            if (seq_accept) seq_slot_q <= seq_slot;
+            if (result_accept) result_slot_q <= result_slot;
+            if (mul_accept) mul_slot_q <= mul_slot;
 
             if (seq_allowed && mul_prepare && !copy_active) begin
                 copy_active <= 1'b1;
@@ -125,35 +139,49 @@ module hqc_kem_mem128 (
                 copy_slot <= mul_slot;
                 mul_slot_q <= mul_slot;
                 mul_ready <= 1'b0;
+                copy_capture_valid <= 1'b0;
+                copy_write_valid <= 1'b0;
             end
+
+            // The slot RAM has a registered read.  Capture its response, then
+            // drive the three images on the following edge.  `mul_ready` is
+            // raised only on the edge that writes image address 138.
+            copy_capture_valid <= copy_active;
             if (copy_active) begin
-                if (copy_addr != 0) begin
-                    copy_valid <= 1'b1;
-                    copy_addr_q <= copy_addr - 1'b1;
-                    copy_data_q <= slot_rdata[copy_slot];
-                end
+                copy_capture_addr <= copy_addr;
                 if (copy_addr == WORDS-1) begin
                     copy_active <= 1'b0;
-                    mul_ready <= 1'b1;
                 end else begin
                     copy_addr <= copy_addr + 1'b1;
                 end
+            end
+
+            copy_write_valid <= copy_capture_valid;
+            if (copy_capture_valid) begin
+                copy_write_addr <= copy_capture_addr;
+                copy_write_data <= slot_rdata[copy_slot];
+            end
+            if (copy_write_valid && (copy_write_addr == WORDS-1)) begin
+                copy_write_valid <= 1'b0;
+                mul_ready <= 1'b1;
             end
         end
     end
 
     always_comb begin
         seq_rdata = slot_rdata[seq_slot_q];
-        seq_rvalid = slot_rvalid[seq_slot_q];
+        seq_rvalid = seq_rsp_valid;
         result_rdata = slot_rdata[result_slot_q];
-        result_rvalid = slot_rvalid[result_slot_q];
-        mul_rdata_flat[127:0] = slot_rdata[mul_slot_q];
-        mul_rvalid[0] = slot_rvalid[mul_slot_q] && mul_allowed && mul_re[0];
-        for (int j = 0; j < 3; j++) begin
-            mul_rdata_flat[(j+1)*128 +: 128] = image_rdata[j];
-            mul_rvalid[j+1] = image_rvalid[j];
-        end
+        result_rvalid = result_rsp_valid;
+        mul_rvalid = mul_rsp_valid;
     end
+
+    assign mul_rdata[0] = slot_rdata[mul_slot_q];
+    generate
+        for (i = 0; i < 3; i++) begin : g_mul_read_data
+            assign mul_rdata[i+1] = image_rdata[i];
+        end
+    endgenerate
 
 `ifndef SYNTHESIS
     always_ff @(posedge clk) begin
@@ -161,6 +189,7 @@ module hqc_kem_mem128 (
             assert (!(seq_request && !seq_allowed)) else $error("hqc_kem_mem128 sequencer owner conflict");
             assert (!(result_request && !result_allowed)) else $error("hqc_kem_mem128 result owner conflict");
             assert (!(mul_request && !mul_allowed)) else $error("hqc_kem_mem128 multiplier owner conflict");
+            assert (!(mul_prepare && !seq_allowed)) else $error("hqc_kem_mem128 prepare owner conflict");
         end
     end
 `endif

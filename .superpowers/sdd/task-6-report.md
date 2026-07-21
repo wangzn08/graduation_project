@@ -74,3 +74,53 @@ The synthesis report is `project_v1/reports/task6_mem128_synth.log`; its generat
 ## Commit Contents
 
 Only Task 6 source/test/runner files and this report are staged for commit. User-owned untracked paths and the prohibited files were not edited or staged.
+
+## Review Remediation (Task 6 Follow-up)
+
+The review identified four correctness defects in the original Task 6 slice. The multiplier interface now has unpacked four-element ports:
+
+```systemverilog
+input  wire [7:0]   mul_addr  [0:3],
+output wire [127:0] mul_rdata [0:3],
+```
+
+There is no remaining flattened 512-bit address/data multiplier interface.
+
+### Regression RED
+
+The testbench was changed first to use the unpacked interface and to add regressions for image word 138, copy-pipeline draining, request-scoped response valids, and prepare-owner conflict reporting. Before changing production RTL, this exact command failed as intended:
+
+```powershell
+& .\project_v1\scripts\run_modelsim_kem_mem128.ps1
+```
+
+Result: `FAIL` (exit 1). ModelSim elaboration reported:
+
+```text
+Port 'mul_addr' not found in module 'hqc_kem_mem128'
+Port 'mul_rdata' not found in module 'hqc_kem_mem128'
+```
+
+### Regression GREEN
+
+After changing the RTL ports and separating logical response valids from physical RAM read traffic, the same command was re-run:
+
+```powershell
+& .\project_v1\scripts\run_modelsim_kem_mem128.ps1
+```
+
+Result: `PASS` (exit 0), printing `KEM MEM128 TEST: PASSED` with `Errors: 0`.
+
+The expanded test verifies all of the following:
+
+- multiplier image port 3 reads copied address 138 and receives the five-bit masked final word;
+- `mul_ready` remains low through the 139 address issues and is raised only when the final image write drains;
+- `seq_rvalid`, `result_rvalid`, and each `mul_rvalid` describe the accepted request, remain asserted after request deassertion, and clear on the next response cycle;
+- copy traffic cannot assert sequencer or result response validity;
+- `mul_prepare` outside `OWN_LOAD`/`OWN_SEQ`/`OWN_HASH` sets `owner_conflict`, and the RTL now asserts `!(mul_prepare && !seq_allowed)`.
+
+ModelSim SE 2020.4 has an optimizer backend crash for this unpacked-port connection (`vgenexpr.c(3948)`). The Task 6 runner therefore compiles with `-svinputport=compat` and runs with `-novopt -suppress 12110`; the functional simulation completes normally. This is a simulator-version workaround, not synthesizable RTL behavior.
+
+### Follow-up Vivado Evidence
+
+The isolated `hqc_kem_mem128` synthesis was re-run after the review fixes with the existing batch command recorded above. Result: `PASS` (exit 0). Vivado's final RAM mapping reports ten `139 x 128` block RAMs: seven slots and three images. Each maps to two `RAMB36E1` primitives, for `RAMB36E1 = 20`; the resource gate reports `DSP48_COUNT=0` and `BRAM_PRIMITIVE_COUNT=20`. No vector slot maps to LUTRAM.

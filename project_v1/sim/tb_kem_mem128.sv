@@ -1,20 +1,15 @@
 `timescale 1ns/1ps
 
 module tb_kem_mem128;
+    import hqc_kem_pkg::*;
     localparam int WORDS = 139;
-    localparam logic [2:0] SLOT0 = 3'd0;
-    localparam logic [2:0] SLOT6 = 3'd6;
-    localparam logic [2:0] OWN_IDLE = 3'd0;
-    localparam logic [2:0] OWN_SEQ  = 3'd2;
-    localparam logic [2:0] OWN_MUL  = 3'd3;
-    localparam logic [2:0] OWN_READ = 3'd5;
 
     logic clk = 1'b0;
     logic rst = 1'b1;
     always #5 clk = ~clk;
 
-    logic [2:0] owner = OWN_IDLE;
-    logic [2:0] seq_slot = SLOT0;
+    mem_owner_e owner = OWN_IDLE;
+    vec_slot_e seq_slot = SLOT0;
     logic [7:0] seq_addr = '0;
     logic seq_we = 1'b0;
     logic seq_re = 1'b0;
@@ -22,18 +17,18 @@ module tb_kem_mem128;
     logic [127:0] seq_rdata;
     logic seq_rvalid;
 
-    logic [2:0] result_slot = SLOT6;
+    vec_slot_e result_slot = SLOT6;
     logic [7:0] result_addr = '0;
     logic result_re = 1'b0;
     logic [127:0] result_rdata;
     logic result_rvalid;
 
-    logic [2:0] mul_slot = SLOT0;
+    vec_slot_e mul_slot = SLOT0;
     logic mul_prepare = 1'b0;
     logic mul_ready;
     logic [3:0] mul_re = '0;
-    logic [31:0] mul_addr_flat = '0;
-    logic [511:0] mul_rdata_flat;
+    logic [7:0] mul_addr [0:3];
+    wire [127:0] mul_rdata [0:3];
     logic [3:0] mul_rvalid;
     logic owner_conflict;
     logic [6:0] slot_loaded;
@@ -72,8 +67,8 @@ module tb_kem_mem128;
         .clk, .rst, .owner,
         .seq_slot, .seq_addr, .seq_we, .seq_re, .seq_wdata, .seq_rdata, .seq_rvalid,
         .result_slot, .result_addr, .result_re, .result_rdata, .result_rvalid,
-        .mul_slot, .mul_prepare, .mul_ready, .mul_re, .mul_addr_flat,
-        .mul_rdata_flat, .mul_rvalid, .owner_conflict, .slot_loaded,
+        .mul_slot, .mul_prepare, .mul_ready, .mul_re, .mul_addr,
+        .mul_rdata, .mul_rvalid, .owner_conflict, .slot_loaded,
         .key_stream_valid, .key_stream_ready, .ct_stream_valid, .ct_stream_ready
     );
 
@@ -138,10 +133,17 @@ module tb_kem_mem128;
                    32'h12340000 | slot, 32'h56780000 | addr};
     endfunction
 
+    function automatic logic [127:0] stored_pattern(input int slot, input int addr);
+        if (addr == WORDS-1)
+            stored_pattern = {123'b0, pattern(slot, addr)[4:0]};
+        else
+            stored_pattern = pattern(slot, addr);
+    endfunction
+
     task automatic seq_write(input int slot, input int addr, input logic [127:0] data);
         begin
             owner = OWN_SEQ;
-            seq_slot = slot[2:0];
+            seq_slot = vec_slot_e'(slot);
             seq_addr = addr[7:0];
             seq_wdata = data;
             seq_we = 1'b1;
@@ -153,7 +155,7 @@ module tb_kem_mem128;
     task automatic seq_read_check(input int slot, input int addr, input logic [127:0] expected);
         begin
             owner = OWN_SEQ;
-            seq_slot = slot[2:0];
+            seq_slot = vec_slot_e'(slot);
             seq_addr = addr[7:0];
             seq_re = 1'b1;
             @(posedge clk);
@@ -193,7 +195,7 @@ module tb_kem_mem128;
             new_value = 128'hffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff;
             seq_write(1, 7, old_value);
             owner = OWN_SEQ;
-            seq_slot = 3'd1;
+            seq_slot = SLOT1;
             seq_addr = 8'd7;
             seq_wdata = new_value;
             seq_we = 1'b1;
@@ -235,24 +237,91 @@ module tb_kem_mem128;
         int i;
         begin
             owner = OWN_SEQ;
-            mul_slot = 3'd2;
+            mul_slot = SLOT2;
             mul_prepare = 1'b1;
             @(posedge clk);
             #1 mul_prepare = 1'b0;
             repeat (WORDS) @(posedge clk);
             #1;
-            if (!mul_ready) $fatal(1, "multiplier read images did not become ready after 139 cycles");
+            if (mul_ready) $fatal(1, "mul_ready asserted before the final image word drained");
+            while (!mul_ready) @(posedge clk);
 
             owner = OWN_MUL;
-            for (i = 0; i < 4; i++) mul_addr_flat[i*8 +: 8] = 20+i;
+            mul_addr[0] = 8'd20;
+            mul_addr[1] = 8'd21;
+            mul_addr[2] = 8'd22;
+            mul_addr[3] = WORDS-1;
             mul_re = 4'b1111;
             @(posedge clk);
             #1;
             if (mul_rvalid !== 4'b1111) $fatal(1, "multiplier reads were not all valid after one cycle");
             for (i = 0; i < 4; i++)
-                if (mul_rdata_flat[i*128 +: 128] !== pattern(2, 20+i))
+                if (mul_rdata[i] !== stored_pattern(2, mul_addr[i]))
                     $fatal(1, "multiplier view %0d mismatch", i);
             mul_re = '0;
+            #1;
+            if (mul_rvalid !== 4'b1111) $fatal(1, "mul valid was gated by current mul_re instead of the accepted request");
+            @(posedge clk);
+            #1;
+            if (mul_rvalid !== '0) $fatal(1, "mul valid persisted beyond one response cycle");
+        end
+    endtask
+
+    task automatic check_request_scoped_valids;
+        begin
+            owner = OWN_SEQ;
+            seq_slot = SLOT0;
+            seq_addr = 8'd3;
+            seq_re = 1'b1;
+            @(posedge clk);
+            #1 seq_re = 1'b0;
+            #1;
+            if (!seq_rvalid || seq_rdata !== pattern(0, 3)) $fatal(1, "seq response did not follow its accepted request");
+            @(posedge clk);
+            #1;
+            if (seq_rvalid) $fatal(1, "seq valid was not request-scoped");
+
+            owner = OWN_READ;
+            result_slot = SLOT6;
+            result_addr = 8'd4;
+            result_re = 1'b1;
+            @(posedge clk);
+            #1 result_re = 1'b0;
+            #1;
+            if (!result_rvalid || result_rdata !== pattern(6, 4)) $fatal(1, "result response did not follow its accepted request");
+            @(posedge clk);
+            #1;
+            if (result_rvalid) $fatal(1, "result valid was not request-scoped");
+        end
+    endtask
+
+    task automatic check_copy_traffic_valids;
+        int i;
+        begin
+            owner = OWN_SEQ;
+            mul_slot = SLOT1;
+            mul_prepare = 1'b1;
+            @(posedge clk);
+            #1 mul_prepare = 1'b0;
+            for (i = 0; i < 8; i++) begin
+                @(posedge clk);
+                #1;
+                if (seq_rvalid || result_rvalid) $fatal(1, "copy traffic spuriously asserted sequencer/result valid");
+            end
+            while (!mul_ready) @(posedge clk);
+        end
+    endtask
+
+    task automatic check_prepare_owner_conflict;
+        begin
+            $assertoff(0, dut);
+            owner = OWN_MUL;
+            mul_prepare = 1'b1;
+            #1;
+            if (!owner_conflict) $fatal(1, "mul_prepare outside the sequencer owner was not reported as a conflict");
+            @(posedge clk);
+            #1 mul_prepare = 1'b0;
+            $asserton(0, dut);
         end
     endtask
 
@@ -292,7 +361,7 @@ module tb_kem_mem128;
 
     task automatic check_ciphertext_priority;
         begin
-            owner = 3'd1; // OWN_LOAD
+            owner = OWN_LOAD;
             key_stream_valid = 1'b1;
             ct_stream_valid = 1'b1;
             #1;
@@ -329,7 +398,10 @@ module tb_kem_mem128;
         check_all_slots();
         check_read_first();
         check_owner_exclusion();
+        check_request_scoped_valids();
         check_multiplier_views();
+        check_copy_traffic_valids();
+        check_prepare_owner_conflict();
         check_ciphertext_priority();
         fork
             drive_key_object();
