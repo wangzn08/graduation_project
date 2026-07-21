@@ -165,9 +165,15 @@ Run:
 ```
 
 Expected: audit `STATUS=PASS`, official 100-case KAT files match byte-for-byte,
-ten normal KEM cases and ten FO-reject cases pass, and there is no diff in
-existing expected outputs. Store source hashes and results in
-`project_v1/reports/official_model_audit.txt`.
+all five module-vector modes and ten normal plus ten FO-reject KEM-vector
+generations complete from the pinned oracle. Run the existing production RTL
+regression as a migration RED baseline. If it differs because the old RTL uses
+the superseded rounded XOF consumption or SUPPORT1 byte ordering, record the
+first mismatch and keep the pinned official vectors unchanged; this known RED
+does not block committing Task 1. Tasks 4 and 5 must make the new Sponge and
+Sampler pass their official module vectors, and Task 12 must make all ten KEM
+and FO-reject cases pass before switching the production top. Store source
+hashes and results in `project_v1/reports/official_model_audit.txt`.
 
 - [ ] **Step 6: Commit the pinned oracle**
 
