@@ -420,6 +420,7 @@ module hqc_sponge_fast import hqc_kem_pkg::*; (
     input  logic clk, rst_n, start,
     input  hdom_e domain,
     input  logic [15:0] msg_len_bytes,
+    input  logic [15:0] sq_len_bytes,
     input  logic [63:0] msg_data,
     input  logic [7:0] msg_keep,
     input  logic msg_valid, msg_last,
@@ -430,6 +431,10 @@ module hqc_sponge_fast import hqc_kem_pkg::*; (
     output logic busy, done
 );
 ```
+
+`sq_len_bytes` is required because SHAKE256 has no domain-implied fixed output
+length. SHA3-256 and SHA3-512 callers pass 32 and 64 respectively; SHAKE256
+callers pass the exact requested XOF byte count.
 
 - [ ] **Step 1: Write boundary and backpressure tests**
 

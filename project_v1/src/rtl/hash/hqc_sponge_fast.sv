@@ -1,0 +1,317 @@
+// Streaming SHA3-256/SHA3-512/SHAKE256 sponge. Any HQC-specific domain byte
+// is part of the caller's message; domain selects the FIPS-202 rate and suffix.
+module hqc_sponge_fast import hqc_kem_pkg::*; (
+    input  logic        clk,
+    input  logic        rst_n,
+    input  logic        start,
+    input  hdom_e       domain,
+    input  logic [15:0] msg_len_bytes,
+    input  logic [15:0] sq_len_bytes,
+    input  logic [63:0] msg_data,
+    input  logic [7:0]  msg_keep,
+    input  logic        msg_valid,
+    input  logic        msg_last,
+    output logic        msg_ready,
+    output logic [63:0] sq_data,
+    output logic        sq_valid,
+    input  logic        sq_ready,
+    output logic        busy,
+    output logic        done
+);
+    typedef enum logic [3:0] {
+        SP_IDLE,
+        SP_CLEAR,
+        SP_ABSORB,
+        SP_PAD_SUFFIX,
+        SP_PAD_FINAL,
+        SP_PERMUTE,
+        SP_SQUEEZE
+    } sponge_state_e;
+
+    typedef enum logic [1:0] {
+        PERM_TO_ABSORB,
+        PERM_TO_PAD,
+        PERM_TO_SQUEEZE
+    } perm_target_e;
+
+    sponge_state_e sponge_state_q;
+    perm_target_e perm_target_q;
+    (* use_dsp = "no" *) logic [63:0] state_lane_q [0:24];
+    logic [1599:0] state_flat;
+    logic [1599:0] round_state;
+    logic [4:0] round_q;
+    logic [4:0] rate_lanes_q;
+    logic [7:0] suffix_q;
+    logic [4:0] clear_lane_q;
+    logic [4:0] absorb_lane_q;
+    logic [4:0] pad_lane_q;
+    logic [2:0] pad_byte_q;
+    logic [4:0] squeeze_lane_q;
+    logic [7:0] block_bytes_q;
+    logic [15:0] msg_remaining_q;
+    logic [15:0] sq_remaining_q;
+
+    logic lane_we;
+    logic lane_clear;
+    logic [4:0] lane_waddr;
+    logic [63:0] lane_xor_data;
+    logic [63:0] msg_byte_mask;
+    logic [3:0] accepted_bytes;
+    logic [8:0] block_bytes_after;
+
+    wire msg_fire = msg_valid && msg_ready;
+    wire sq_fire = sq_valid && sq_ready;
+
+    function automatic logic [4:0] rate_lanes(input hdom_e selected_domain);
+        if (selected_domain == H_I || selected_domain == H_G)
+            rate_lanes = 5'd9;
+        else
+            rate_lanes = 5'd17;
+    endfunction
+
+    function automatic logic [7:0] fips_suffix(input hdom_e selected_domain);
+        if (selected_domain == X_SHAKE)
+            fips_suffix = 8'h1f;
+        else
+            fips_suffix = 8'h06;
+    endfunction
+
+    function automatic logic [3:0] transfer_bytes(input logic [15:0] remaining);
+        if (remaining >= 8)
+            transfer_bytes = 4'd8;
+        else
+            transfer_bytes = remaining[3:0];
+    endfunction
+
+    function automatic logic [63:0] byte_at(
+        input logic [7:0] value,
+        input logic [2:0] byte_pos
+    );
+        case (byte_pos)
+            3'd0: byte_at = {56'd0, value};
+            3'd1: byte_at = {48'd0, value, 8'd0};
+            3'd2: byte_at = {40'd0, value, 16'd0};
+            3'd3: byte_at = {32'd0, value, 24'd0};
+            3'd4: byte_at = {24'd0, value, 32'd0};
+            3'd5: byte_at = {16'd0, value, 40'd0};
+            3'd6: byte_at = {8'd0, value, 48'd0};
+            default: byte_at = {value, 56'd0};
+        endcase
+    endfunction
+
+    generate
+        for (genvar lane = 0; lane < 25; lane++) begin : g_state_lanes
+            assign state_flat[64*lane +: 64] = state_lane_q[lane];
+            always_ff @(posedge clk) begin
+                if (sponge_state_q == SP_PERMUTE)
+                    state_lane_q[lane] <= round_state[64*lane +: 64];
+                else if (lane_we && lane_waddr == lane) begin
+                    if (lane_clear)
+                        state_lane_q[lane] <= '0;
+                    else
+                        state_lane_q[lane] <= state_lane_q[lane] ^ lane_xor_data;
+                end
+            end
+        end
+    endgenerate
+
+    hqc_keccak_round u_round (
+        .state_in(state_flat),
+        .round_index(round_q),
+        .state_out(round_state)
+    );
+
+    always_comb begin
+        accepted_bytes = transfer_bytes(msg_remaining_q);
+        block_bytes_after = block_bytes_q + accepted_bytes;
+        msg_byte_mask = '0;
+        for (int byte_i = 0; byte_i < 8; byte_i++)
+            if (msg_keep[byte_i])
+                msg_byte_mask[8*byte_i +: 8] = 8'hff;
+
+        lane_we = 1'b0;
+        lane_clear = 1'b0;
+        lane_waddr = '0;
+        lane_xor_data = '0;
+        unique case (sponge_state_q)
+            SP_CLEAR: begin
+                lane_we = 1'b1;
+                lane_clear = 1'b1;
+                lane_waddr = clear_lane_q;
+            end
+            SP_ABSORB: if (msg_fire) begin
+                lane_we = 1'b1;
+                lane_waddr = absorb_lane_q;
+                lane_xor_data = msg_data & msg_byte_mask;
+            end
+            SP_PAD_SUFFIX: begin
+                lane_we = 1'b1;
+                lane_waddr = pad_lane_q;
+                lane_xor_data = byte_at(suffix_q, pad_byte_q);
+                if (pad_lane_q == rate_lanes_q-1'b1)
+                    lane_xor_data = lane_xor_data ^ 64'h8000_0000_0000_0000;
+            end
+            SP_PAD_FINAL: begin
+                lane_we = 1'b1;
+                lane_waddr = rate_lanes_q-1'b1;
+                lane_xor_data = 64'h8000_0000_0000_0000;
+            end
+            default: ;
+        endcase
+    end
+
+    assign msg_ready = (sponge_state_q == SP_ABSORB) &&
+                       (msg_remaining_q != 0);
+    assign sq_valid = (sponge_state_q == SP_SQUEEZE) &&
+                      (sq_remaining_q != 0);
+    assign sq_data = state_lane_q[squeeze_lane_q];
+    assign busy = (sponge_state_q != SP_IDLE);
+
+    always_ff @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
+            sponge_state_q <= SP_IDLE;
+            perm_target_q <= PERM_TO_ABSORB;
+            round_q <= '0;
+            rate_lanes_q <= 5'd17;
+            suffix_q <= 8'h06;
+            clear_lane_q <= '0;
+            absorb_lane_q <= '0;
+            pad_lane_q <= '0;
+            pad_byte_q <= '0;
+            squeeze_lane_q <= '0;
+            block_bytes_q <= '0;
+            msg_remaining_q <= '0;
+            sq_remaining_q <= '0;
+            done <= 1'b0;
+        end else begin
+            done <= 1'b0;
+            unique case (sponge_state_q)
+                SP_IDLE: if (start) begin
+                    rate_lanes_q <= rate_lanes(domain);
+                    suffix_q <= fips_suffix(domain);
+                    clear_lane_q <= '0;
+                    absorb_lane_q <= '0;
+                    block_bytes_q <= '0;
+                    msg_remaining_q <= msg_len_bytes;
+                    sq_remaining_q <= sq_len_bytes;
+                    sponge_state_q <= SP_CLEAR;
+                end
+
+                SP_CLEAR: begin
+                    if (clear_lane_q == 5'd24) begin
+                        pad_lane_q <= '0;
+                        pad_byte_q <= '0;
+                        if (msg_remaining_q == 0)
+                            sponge_state_q <= SP_PAD_SUFFIX;
+                        else
+                            sponge_state_q <= SP_ABSORB;
+                    end else begin
+                        clear_lane_q <= clear_lane_q + 1'b1;
+                    end
+                end
+
+                SP_ABSORB: if (msg_fire) begin
+                    if ((msg_remaining_q <= 8) != msg_last) begin
+                        sponge_state_q <= SP_IDLE;
+                    end else if (msg_remaining_q <= 8) begin
+                        msg_remaining_q <= '0;
+                        if (block_bytes_after == ({4'd0, rate_lanes_q} << 3)) begin
+                            absorb_lane_q <= '0;
+                            block_bytes_q <= '0;
+                            pad_lane_q <= '0;
+                            pad_byte_q <= '0;
+                            round_q <= '0;
+                            perm_target_q <= PERM_TO_PAD;
+                            sponge_state_q <= SP_PERMUTE;
+                        end else begin
+                            pad_lane_q <= block_bytes_after[8:3];
+                            pad_byte_q <= block_bytes_after[2:0];
+                            sponge_state_q <= SP_PAD_SUFFIX;
+                        end
+                    end else begin
+                        msg_remaining_q <= msg_remaining_q - 8;
+                        if (block_bytes_after == ({4'd0, rate_lanes_q} << 3)) begin
+                            absorb_lane_q <= '0;
+                            block_bytes_q <= '0;
+                            round_q <= '0;
+                            perm_target_q <= PERM_TO_ABSORB;
+                            sponge_state_q <= SP_PERMUTE;
+                        end else begin
+                            absorb_lane_q <= absorb_lane_q + 1'b1;
+                            block_bytes_q <= block_bytes_after[7:0];
+                        end
+                    end
+                end
+
+                SP_PAD_SUFFIX: begin
+                    if (pad_lane_q == rate_lanes_q-1'b1) begin
+                        round_q <= '0;
+                        perm_target_q <= PERM_TO_SQUEEZE;
+                        sponge_state_q <= SP_PERMUTE;
+                    end else begin
+                        sponge_state_q <= SP_PAD_FINAL;
+                    end
+                end
+
+                SP_PAD_FINAL: begin
+                    round_q <= '0;
+                    perm_target_q <= PERM_TO_SQUEEZE;
+                    sponge_state_q <= SP_PERMUTE;
+                end
+
+                SP_PERMUTE: begin
+                    if (round_q == 5'd23) begin
+                        round_q <= '0;
+                        unique case (perm_target_q)
+                            PERM_TO_ABSORB: sponge_state_q <= SP_ABSORB;
+                            PERM_TO_PAD: sponge_state_q <= SP_PAD_SUFFIX;
+                            default: begin
+                                squeeze_lane_q <= '0;
+                                if (sq_remaining_q == 0) begin
+                                    sponge_state_q <= SP_IDLE;
+                                    done <= 1'b1;
+                                end else begin
+                                    sponge_state_q <= SP_SQUEEZE;
+                                end
+                            end
+                        endcase
+                    end else begin
+                        round_q <= round_q + 1'b1;
+                    end
+                end
+
+                SP_SQUEEZE: if (sq_fire) begin
+                    if (sq_remaining_q <= 8) begin
+                        sq_remaining_q <= '0;
+                        sponge_state_q <= SP_IDLE;
+                        done <= 1'b1;
+                    end else begin
+                        sq_remaining_q <= sq_remaining_q - 8;
+                        if (squeeze_lane_q == rate_lanes_q-1'b1) begin
+                            squeeze_lane_q <= '0;
+                            round_q <= '0;
+                            perm_target_q <= PERM_TO_SQUEEZE;
+                            sponge_state_q <= SP_PERMUTE;
+                        end else begin
+                            squeeze_lane_q <= squeeze_lane_q + 1'b1;
+                        end
+                    end
+                end
+
+                default: sponge_state_q <= SP_IDLE;
+            endcase
+        end
+    end
+
+`ifndef SYNTHESIS
+    always_ff @(posedge clk) begin
+        if (rst_n && msg_fire) begin
+            if ((msg_remaining_q <= 8) != msg_last)
+                $error("Sponge msg_last disagrees with msg_len_bytes");
+            if (msg_keep != ((msg_remaining_q >= 8) ? 8'hff :
+                ((9'h001 << msg_remaining_q[3:0]) - 1'b1)))
+                $error("Sponge msg_keep disagrees with msg_len_bytes");
+        end
+    end
+`endif
+endmodule
