@@ -62,9 +62,10 @@ checks that result word 138 bits 127:5 are zero.
 
 The in-bench oracle is a bit-by-bit schoolbook cyclic multiply. It does not
 share source-word addressing, lookahead, boundary compaction, or funnel shifts
-with the RTL. After simulation, the runner compiles the pinned official
-`golden/hqc_c_ref/src/ref/gf2x.c` and replays every dumped operand/result pair
-through `vect_mul`. That independent check reported:
+with the RTL. After simulation, the runner compiles the vendored official C
+snapshot at `golden/hqc_c_ref/src/ref/gf2x.c` and replays every dumped
+operand/result pair through `vect_mul`. Its revision pin audit belongs to Task
+1 and is not asserted by Task 7. The independent replay reported:
 
 ```text
 OFFICIAL C SPARSE MUL CHECK: PASSED (116 cases)
@@ -84,13 +85,17 @@ The final isolated Vivado 2022.2 command was:
 ```
 
 Result: PASS, exit 0. The generated out-of-context harness contains one logical
-`139 x 128` dense operand realized as four physical read images and one logical
-`139 x 128` simple-dual-port result. Vivado's RAM report lists five inferred
-`139 x 128` memories. Each maps to two `RAMB36E1` primitives:
+`75 x 15` sparse-index store realized as four independently addressed,
+synchronous, loadable distributed-RAM read images, one logical `139 x 128`
+dense operand realized as four physical read images, and one logical `139 x
+128` simple-dual-port result. Vivado's RAM report lists 40 `RAM64M` macros (160
+LUTM sites) for the four index images and five inferred `139 x 128` memories.
+Each dense/result memory maps to two `RAMB36E1` primitives:
 
 ```text
 RAMB36E1_COUNT=10
 RAMB18E1_COUNT=0
+INDEX_RAM64M_MACRO_COUNT=40
 DSP48_COUNT=0
 ```
 
@@ -100,7 +105,7 @@ Vivado completed synthesis, placement, physical optimization, and routing for
 `xc7a200tfbg484-3` with a 6.667 ns clock. Final timing was:
 
 ```text
-ROUTED_WNS_NS=0.206
+ROUTED_WNS_NS=0.241
 CLOCK_PERIOD_NS=6.667
 ```
 
@@ -130,9 +135,73 @@ ModelSim and official-C suite before final routing.
 ## Concern
 
 Phase A area is above the architecture target. Post-synthesis hierarchy reports
-8,657 LUTs for `u_dut` and 9,951 LUTs for the complete isolated harness,
+8,615 LUTs for `u_dut` and 9,956 LUTs for the complete isolated harness,
 versus the multiplier's 3,500-LUT target. Task 7's binding brief makes LUT a
 report-only Phase A metric and defers its hard gate to Phase B, so this does not
 fail the present task, but it is a significant optimization obligation for
 Phase B. Function, cycle count, BRAM structure, DSP count, and routed timing all
 meet their Task 7 gates.
+
+## Review Follow-Up Evidence
+
+The review regression was added before changing the random generators. It
+compares each random dense operand against all earlier random operands and
+checks every active sparse-index set pairwise for uniqueness. Running the
+covering command against the re-seeding implementation produced the expected
+RED:
+
+```powershell
+& .\project_v1\scripts\run_modelsim_sparse_mul_b128_l4.ps1
+```
+
+```text
+generated sparse index set is not unique at weight 66/75
+random dense operand N duplicates operand 0
+SPARSE MUL B128 L4 TEST: FAILED (173 failures)
+Errors: 174
+```
+
+The bench now seeds `$urandom` exactly once, advances the generator without a
+seed argument, rejects duplicate random sparse indices while retaining the
+directed indices 0, 1, 127, 128, and 17668, and requires exactly 100 distinct
+random dense operands. The wait condition is now `cycles < MAX_CYCLES`, so a
+completion observed at cycle 2800 is accepted and cycle 2801 is not. The final
+covering run was:
+
+```powershell
+& .\project_v1\scripts\run_modelsim_sparse_mul_b128_l4.ps1
+```
+
+```text
+vlog: Errors: 0, Warnings: 0
+vsim: Errors: 0, Warnings: 1 (expected -novopt deprecation)
+SPARSE MUL B128 L4 TEST: PASSED (116 cases)
+weight 1: 148 cycles; weight 66: 2500 cycles; weight 75: 2794 cycles
+OFFICIAL C SPARSE MUL CHECK: PASSED (116 cases)
+exit 0
+```
+
+The synthesis harness replaced its constant lane values with four physical
+`75 x 15` stores. Host writes load all four replicas, and each synchronous read
+uses that lane's DUT-driven `idx_addr`. The script gates the expected 40
+`RAM64M` macros so the address-to-store path cannot disappear unnoticed. The
+final covering run was:
+
+```powershell
+& .\project_v1\scripts\synth_sparse_mul_b128_l4.ps1
+```
+
+```text
+HARNESS_LUT_COUNT=9956
+DUT_LUT_COUNT=8615
+RAMB36E1_COUNT=10
+RAMB18E1_COUNT=0
+INDEX_RAM64M_MACRO_COUNT=40
+DSP48_COUNT=0
+ROUTED_WNS_NS=0.241
+CLOCK_PERIOD_NS=6.667
+exit 0; 0 critical warnings; 0 errors
+```
+
+The generated synthesis harness and ModelSim case/checker files were removed
+after verification. The unrelated Task 1 paths were neither edited nor staged.

@@ -32,10 +32,13 @@ module tb_sparse_mul_b128_l4;
     logic [B-1:0] src_mem [0:WORDS-1];
     logic [B-1:0] acc_mem [0:WORDS-1];
     logic [B-1:0] expected [0:WORDS-1];
+    logic [B-1:0] random_dense_history [0:99][0:WORDS-1];
 
     int failures = 0;
     int tests_run = 0;
     int random_seed = 32'h1281_04a7;
+    int random_junk;
+    int random_dense_count = 0;
     integer case_file;
 
     always #3 clk = ~clk;
@@ -100,6 +103,9 @@ module tb_sparse_mul_b128_l4;
 
     task automatic set_pattern(input int pattern);
         int w;
+        int prior;
+        int duplicate_prior;
+        bit same_operand;
         begin
             case (pattern)
                 0: ;
@@ -114,12 +120,29 @@ module tb_sparse_mul_b128_l4;
                 end
                 default: begin
                     for (w = 0; w < WORDS; w++) begin
-                        src_mem[w][31:0] = $urandom(random_seed);
-                        src_mem[w][63:32] = $urandom(random_seed);
-                        src_mem[w][95:64] = $urandom(random_seed);
-                        src_mem[w][127:96] = $urandom(random_seed);
+                        src_mem[w][31:0] = $urandom;
+                        src_mem[w][63:32] = $urandom;
+                        src_mem[w][95:64] = $urandom;
+                        src_mem[w][127:96] = $urandom;
                     end
                     src_mem[WORDS-1][127:5] = '0;
+                    duplicate_prior = -1;
+                    for (prior = 0; prior < random_dense_count; prior++) begin
+                        same_operand = 1'b1;
+                        for (w = 0; w < WORDS; w++) begin
+                            if (src_mem[w] !== random_dense_history[prior][w])
+                                same_operand = 1'b0;
+                        end
+                        if (same_operand && duplicate_prior < 0) duplicate_prior = prior;
+                    end
+                    if (duplicate_prior >= 0) begin
+                        $error("random dense operand %0d duplicates operand %0d",
+                               random_dense_count, duplicate_prior);
+                        failures++;
+                    end
+                    for (w = 0; w < WORDS; w++)
+                        random_dense_history[random_dense_count][w] = src_mem[w];
+                    random_dense_count++;
                 end
             endcase
         end
@@ -127,7 +150,10 @@ module tb_sparse_mul_b128_l4;
 
     task automatic set_indices(input int test_weight, input int boundary_sel);
         int k;
+        int j;
         int candidate;
+        bit candidate_unique;
+        bit unique_set;
         begin
             for (k = 0; k < MAX_W; k++) begin
                 candidate = (k * 239 + 17) % N;
@@ -148,9 +174,25 @@ module tb_sparse_mul_b128_l4;
                 idx_mem[3] = 128;
                 idx_mem[4] = N-1;
                 for (k = 5; k < test_weight; k++) begin
-                    candidate = $urandom(random_seed) % N;
+                    do begin
+                        candidate = $urandom % N;
+                        candidate_unique = 1'b1;
+                        for (j = 0; j < k; j++) begin
+                            if (candidate == idx_mem[j]) candidate_unique = 1'b0;
+                        end
+                    end while (!candidate_unique);
                     idx_mem[k] = candidate[LOGN-1:0];
                 end
+            end
+            unique_set = 1'b1;
+            for (k = 0; k < test_weight; k++) begin
+                for (j = 0; j < k; j++) begin
+                    if (idx_mem[k] == idx_mem[j]) unique_set = 1'b0;
+                end
+            end
+            if (!unique_set) begin
+                $error("generated sparse index set is not unique at weight %0d", test_weight);
+                failures++;
             end
         end
     endtask
@@ -199,7 +241,7 @@ module tb_sparse_mul_b128_l4;
             weight = '0;
 
             cycles = 0;
-            while (!done && cycles <= MAX_CYCLES) begin
+            while (!done && cycles < MAX_CYCLES) begin
                 @(posedge clk);
                 cycles++;
             end
@@ -243,6 +285,7 @@ module tb_sparse_mul_b128_l4;
     initial begin
         int i;
         weight = '0;
+        random_junk = $urandom(random_seed);
         case_file = $fopen("sparse_mul_b128_l4_cases.txt", "w");
         if (case_file == 0) $fatal(1, "cannot create C-check case file");
         repeat (4) @(posedge clk);
@@ -270,6 +313,11 @@ module tb_sparse_mul_b128_l4;
                 1: run_case(66, 4, 0, $sformatf("random-%03d", i));
                 2: run_case(75, 4, 0, $sformatf("random-%03d", i));
             endcase
+        end
+
+        if (random_dense_count != 100) begin
+            $error("expected 100 random dense operands, generated %0d", random_dense_count);
+            failures++;
         end
 
         if (failures == 0) begin

@@ -9,7 +9,9 @@ puts $fp {
 module hqc_sparse_mul_b128_l4_synth_top (
     input logic clk, rst_n, start,
     input logic [6:0] weight,
-    input logic [14:0] idx_value [0:3],
+    input logic idx_we,
+    input logic [6:0] idx_waddr,
+    input logic [14:0] idx_wdata,
     input logic src_we,
     input logic [7:0] src_waddr,
     input logic [127:0] src_wdata,
@@ -36,20 +38,25 @@ module hqc_sparse_mul_b128_l4_synth_top (
     wire [127:0] result_port_rdata;
     logic result_port_rvalid;
 
-    integer i;
-    always_ff @(posedge clk) begin
-        if (!rst_n) begin
-            for (i = 0; i < 4; i++) begin
-                idx_rdata[i] <= '0;
-                idx_rvalid[i] <= 1'b0;
-            end
-        end else begin
-            for (i = 0; i < 4; i++) begin
-                idx_rvalid[i] <= idx_re[i];
-                if (idx_re[i]) idx_rdata[i] <= idx_value[i];
+    genvar idx_lane;
+    generate
+        for (idx_lane = 0; idx_lane < 4; idx_lane++) begin : g_sparse_index_view
+            (* ram_style = "distributed" *) logic [14:0] idx_store [0:74];
+
+            always_ff @(posedge clk) begin
+                if (idx_we && idx_waddr < 75)
+                    idx_store[idx_waddr] <= idx_wdata;
+                if (!rst_n) begin
+                    idx_rdata[idx_lane] <= '0;
+                    idx_rvalid[idx_lane] <= 1'b0;
+                end else begin
+                    idx_rvalid[idx_lane] <= idx_re[idx_lane];
+                    if (idx_re[idx_lane])
+                        idx_rdata[idx_lane] <= idx_store[idx_addr[idx_lane]];
+                end
             end
         end
-    end
+    endgenerate
 
     genvar g;
     generate
@@ -103,14 +110,19 @@ set luts [get_cells -quiet -hierarchical -filter {REF_NAME =~ LUT*}]
 set dut_luts [get_cells -quiet -hierarchical -filter {NAME =~ u_dut/* && REF_NAME =~ LUT*}]
 set ramb18 [get_cells -quiet -hierarchical -filter {REF_NAME == RAMB18E1}]
 set ramb36 [get_cells -quiet -hierarchical -filter {REF_NAME == RAMB36E1}]
+set ram64m [get_cells -quiet -hierarchical -filter {REF_NAME == RAM64M}]
 set dsp_count [llength $dsp]
 set lut_count [llength $luts]
 set dut_lut_count [llength $dut_luts]
 set ramb18_count [llength $ramb18]
 set ramb36_count [llength $ramb36]
+set ram64m_count [llength $ram64m]
 if {$dsp_count != 0} { error "Sparse multiplier uses DSP resources" }
 if {$ramb36_count != 10 || $ramb18_count != 0} {
     error "Expected four dense read images plus one result, each as two RAMB36E1"
+}
+if {$ram64m_count != 40} {
+    error "Expected four loadable 75x15 sparse-index read images in distributed RAM"
 }
 
 opt_design
@@ -127,12 +139,16 @@ if {$wns < 0.0} { error "Sparse multiplier misses 6.667 ns timing: WNS=$wns" }
 
 set fp [open [file join $reports task7_sparse_mul_gate.txt] w]
 puts $fp "LOGICAL_DENSE_OPERAND=139x128 (4 physical read views)"
+puts $fp "LOGICAL_SPARSE_INDEX=75x15 (4 physical read views, loadable)"
 puts $fp "LOGICAL_RESULT_RAM=139x128 (independent read/write addresses)"
 puts $fp "RAMB36E1_COUNT=$ramb36_count"
 puts $fp "RAMB18E1_COUNT=$ramb18_count"
+puts $fp "INDEX_RAM64M_MACRO_COUNT=$ram64m_count"
 puts $fp "LUT_COUNT=$lut_count"
+puts $fp "HARNESS_LUT_COUNT=$lut_count"
 puts $fp "DUT_LUT_COUNT=$dut_lut_count"
 puts $fp "DSP48_COUNT=$dsp_count"
 puts $fp "ROUTED_WNS_NS=$wns"
 puts $fp "CLOCK_PERIOD_NS=6.667"
 close $fp
+file delete -force $harness
