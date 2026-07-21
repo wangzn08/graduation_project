@@ -135,7 +135,8 @@ ModelSim and official-C suite before final routing.
 ## Concern
 
 Phase A area is above the architecture target. Post-synthesis hierarchy reports
-8,615 LUTs for `u_dut` and 9,956 LUTs for the complete isolated harness,
+7,913 Total LUTs for `u_dut` and 9,282 Total LUTs for the complete isolated
+harness,
 versus the multiplier's 3,500-LUT target. Task 7's binding brief makes LUT a
 report-only Phase A metric and defers its hard gate to Phase B, so this does not
 fail the present task, but it is a significant optimization obligation for
@@ -192,8 +193,10 @@ final covering run was:
 ```
 
 ```text
-HARNESS_LUT_COUNT=9956
-DUT_LUT_COUNT=8615
+VIVADO_HIER_TOTAL_LUTS_HARNESS=9282
+VIVADO_HIER_TOTAL_LUTS_DUT=7913
+RAW_LUT_PRIMITIVE_COUNT_HARNESS=9956
+RAW_LUT_PRIMITIVE_COUNT_DUT=8615
 RAMB36E1_COUNT=10
 RAMB18E1_COUNT=0
 INDEX_RAM64M_MACRO_COUNT=40
@@ -205,3 +208,47 @@ exit 0; 0 critical warnings; 0 errors
 
 The generated synthesis harness and ModelSim case/checker files were removed
 after verification. The unrelated Task 1 paths were neither edited nor staged.
+
+## LUT Reporting Correction
+
+The earlier `HARNESS_LUT_COUNT` and `DUT_LUT_COUNT` fields came from raw
+`get_cells` queries whose `REF_NAME` begins with `LUT`. Those values count LUT
+primitive cells and are not Vivado's hierarchical `Total LUTs`; using them as
+the area headline was incorrect. The synthesis script now parses the `Total
+LUTs` column from its generated `report_utilization -hierarchical` table and
+publishes the raw cell counts only under explicitly diagnostic names.
+
+The corrected covering run was:
+
+```powershell
+& .\project_v1\scripts\synth_sparse_mul_b128_l4.ps1
+```
+
+Result: PASS, exit 0. An independent extraction from
+`task7_sparse_mul_utilization.rpt` was compared with the regenerated gate file:
+
+```text
+REPORT_TOP_TOTAL_LUTS=9282
+GATE_TOP_TOTAL_LUTS=9282
+REPORT_DUT_TOTAL_LUTS=7913
+GATE_DUT_TOTAL_LUTS=7913
+GATE_REPORT_LUT_MATCH=PASS
+```
+
+The complete corrected gate evidence is:
+
+```text
+VIVADO_HIER_TOTAL_LUTS_HARNESS=9282
+VIVADO_HIER_TOTAL_LUTS_DUT=7913
+RAW_LUT_PRIMITIVE_COUNT_HARNESS=9956
+RAW_LUT_PRIMITIVE_COUNT_DUT=8615
+RAMB36E1_COUNT=10
+RAMB18E1_COUNT=0
+INDEX_RAM64M_MACRO_COUNT=40
+DSP48_COUNT=0
+ROUTED_WNS_NS=0.241
+CLOCK_PERIOD_NS=6.667
+```
+
+No RTL, testbench behavior, or unrelated Task 1 path changed in this reporting
+correction.

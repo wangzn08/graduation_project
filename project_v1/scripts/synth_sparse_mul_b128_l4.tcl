@@ -102,8 +102,26 @@ synth_design -top hqc_sparse_mul_b128_l4_synth_top \
 create_clock -name clk -period 6.667 [get_ports clk]
 set_property HD.CLK_SRC BUFGCTRL_X0Y0 [get_ports clk]
 
-report_utilization -hierarchical -file [file join $reports task7_sparse_mul_utilization.rpt]
+set utilization_path [file join $reports task7_sparse_mul_utilization.rpt]
+report_utilization -hierarchical -file $utilization_path
 report_ram_utilization -file [file join $reports task7_sparse_mul_ram.rpt]
+
+set fp [open $utilization_path r]
+set utilization_text [read $fp]
+close $fp
+set harness_total_luts ""
+set dut_total_luts ""
+foreach line [split $utilization_text "\n"] {
+    if {[regexp {^\|\s*hqc_sparse_mul_b128_l4_synth_top\s*\|\s*\(top\)\s*\|\s*([0-9]+)\s*\|} $line -> total_luts]} {
+        set harness_total_luts $total_luts
+    }
+    if {[regexp {^\|\s*u_dut\s*\|\s*hqc_sparse_mul_b128_l4\s*\|\s*([0-9]+)\s*\|} $line -> total_luts]} {
+        set dut_total_luts $total_luts
+    }
+}
+if {$harness_total_luts eq "" || $dut_total_luts eq ""} {
+    error "Could not parse hierarchical Total LUTs from report_utilization output"
+}
 
 set dsp [get_cells -quiet -hierarchical -filter {REF_NAME =~ DSP48*}]
 set luts [get_cells -quiet -hierarchical -filter {REF_NAME =~ LUT*}]
@@ -144,9 +162,10 @@ puts $fp "LOGICAL_RESULT_RAM=139x128 (independent read/write addresses)"
 puts $fp "RAMB36E1_COUNT=$ramb36_count"
 puts $fp "RAMB18E1_COUNT=$ramb18_count"
 puts $fp "INDEX_RAM64M_MACRO_COUNT=$ram64m_count"
-puts $fp "LUT_COUNT=$lut_count"
-puts $fp "HARNESS_LUT_COUNT=$lut_count"
-puts $fp "DUT_LUT_COUNT=$dut_lut_count"
+puts $fp "VIVADO_HIER_TOTAL_LUTS_HARNESS=$harness_total_luts"
+puts $fp "VIVADO_HIER_TOTAL_LUTS_DUT=$dut_total_luts"
+puts $fp "RAW_LUT_PRIMITIVE_COUNT_HARNESS=$lut_count"
+puts $fp "RAW_LUT_PRIMITIVE_COUNT_DUT=$dut_lut_count"
 puts $fp "DSP48_COUNT=$dsp_count"
 puts $fp "ROUTED_WNS_NS=$wns"
 puts $fp "CLOCK_PERIOD_NS=6.667"
