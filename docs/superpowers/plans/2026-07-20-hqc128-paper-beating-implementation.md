@@ -637,7 +637,9 @@ Map seven logical `139 x 128` slots to 14 BRAM tile equivalents. Present the
 active multiplier operand as one logical polynomial with four independent
 128-bit read ports. Realize the additional FPGA read ports with three physical
 read images, broadcasting each internally generated 128-bit word in one cycle
-or performing an exact 139-cycle copy for a preloaded vector. These images are
+or performing a 139-word copy for a preloaded vector. The synchronous source
+read and image-write drain add two fixed pipeline cycles, making accepted
+`mul_prepare` to `mul_ready` exactly 141 cycles. These images are
 not separate vector slots and must never be exposed as a 512-bit word.
 
 - [ ] **Step 5: Implement semantic pack/unpack and assertions**
@@ -1040,7 +1042,8 @@ or produces the first C vector.
 Schedule public-key hash, `G`, SUPPORT2 samples `r1/r2/e`, RS/RM encoding,
 `r2*h`, `r1*s`, vector XORs, and final `H_J`/key selection in official order.
 Broadcast each active dense operand into the multiplier's physical 128-bit read
-views during production or perform the exact 139-cycle copy before multiply.
+views during production or perform the exact 141-cycle synchronous copy before
+multiply (139 transfer cycles plus two pipeline cycles).
 
 - [ ] **Step 4: Add safe overlap**
 

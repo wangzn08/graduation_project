@@ -42,7 +42,7 @@ Result: `PASS` (exit 0). ModelSim completed with `Errors: 0, Warnings: 0` and pr
 KEM MEM128 TEST: PASSED
 ```
 
-The bench covers all 973 logical slot/address locations, synchronous one-cycle read validity, read-first behavior, ownership exclusion, `l=4` independent 128-bit reads after a 139-cycle image prepare, the five-bit final vector word, and randomized-backpressure round trips for 2,209-byte key and 4,433-byte ciphertext objects. The ciphertext stream wins simultaneous arbitration. Packers reject early or missing `last` by holding `object_loaded` low and asserting `object_abort`.
+The bench covers all 973 logical slot/address locations, synchronous one-cycle read validity, read-first behavior, ownership exclusion, `l=4` independent 128-bit reads after an exact 141-cycle image prepare, the five-bit final vector word, and randomized-backpressure round trips for 2,209-byte key and 4,433-byte ciphertext objects. The image prepare consists of 139 data-word transfers plus two fixed synchronous-BRAM pipeline cycles. The ciphertext stream wins simultaneous arbitration. Packers reject early or missing `last` by holding `object_loaded` low and asserting `object_abort`.
 
 ## Vivado BRAM Check
 
@@ -114,7 +114,7 @@ Result: `PASS` (exit 0), printing `KEM MEM128 TEST: PASSED` with `Errors: 0`.
 The expanded test verifies all of the following:
 
 - multiplier image port 3 reads copied address 138 and receives the five-bit masked final word;
-- `mul_ready` remains low through the 139 address issues and is raised only when the final image write drains;
+- `mul_ready` is raised exactly 141 cycles after an accepted `mul_prepare`, only when the final image write drains;
 - `seq_rvalid`, `result_rvalid`, and each `mul_rvalid` describe the accepted request, remain asserted after request deassertion, and clear on the next response cycle;
 - copy traffic cannot assert sequencer or result response validity;
 - `mul_prepare` outside `OWN_LOAD`/`OWN_SEQ`/`OWN_HASH` sets `owner_conflict`, and the RTL now asserts `!(mul_prepare && !seq_allowed)`.

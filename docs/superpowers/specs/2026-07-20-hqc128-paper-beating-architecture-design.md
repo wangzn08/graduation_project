@@ -123,7 +123,10 @@ Following the paper, the sparse multiplier is parameterized by the number `l`
 of sparse indices processed in parallel. Phase A fixes `l=4`. It therefore
 requires four independent 128-bit read ports on one logical active dense
 polynomial. Because FPGA block RAM cannot provide four arbitrary read ports, a
-write-broadcast or a 139-cycle pre-copy may create four physical read images.
+write-broadcast or a pre-copy may create four physical read images. A pre-copy
+transfers 139 words and has two fixed synchronous-BRAM pipeline cycles, so
+`mul_prepare` acceptance to `mul_ready` is exactly 141 cycles. Internally
+generated operands should be broadcast during production to avoid this copy.
 These are read-port realizations of the same `139 x 128` operand, not four
 algorithm-visible vectors and not a 512-bit memory word.
 
@@ -206,7 +209,8 @@ For maximum weight 75, a multiplication uses
 must keep the accepted-command-to-done total at or below 2,800 cycles. A dense
 vector produced internally is broadcast to the physical read-port images as
 each 128-bit word is written. A preloaded or previously retained vector is
-copied before the multiply, with an exact 139-cycle copy schedule included in
+copied before the multiply, with 139 transfer cycles plus two fixed synchronous
+BRAM pipeline cycles included in
 the 2,800-cycle limit.
 
 Cyclic reduction at `x^N - 1`, non-word-aligned wrap, and the final 123 unused

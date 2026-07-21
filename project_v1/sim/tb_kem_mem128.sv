@@ -235,16 +235,20 @@ module tb_kem_mem128;
 
     task automatic check_multiplier_views;
         int i;
+        int copy_cycles;
         begin
             owner = OWN_SEQ;
             mul_slot = SLOT2;
             mul_prepare = 1'b1;
             @(posedge clk);
             #1 mul_prepare = 1'b0;
-            repeat (WORDS) @(posedge clk);
-            #1;
-            if (mul_ready) $fatal(1, "mul_ready asserted before the final image word drained");
-            while (!mul_ready) @(posedge clk);
+            copy_cycles = 0;
+            while (!mul_ready) begin
+                @(posedge clk);
+                #1 copy_cycles = copy_cycles + 1;
+            end
+            if (copy_cycles != WORDS + 2)
+                $fatal(1, "multiplier image copy took %0d cycles, expected %0d", copy_cycles, WORDS + 2);
 
             owner = OWN_MUL;
             mul_addr[0] = 8'd20;
