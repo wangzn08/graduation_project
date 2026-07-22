@@ -60,6 +60,8 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Fast decapsulation simulation failed' }
     $simText = Get-Content -Raw $simLog
     if ($simText -notmatch 'HQC FAST DECAPS: 10/10 VALID \+ 10/10 REJECT PASSED' -or
+        ([regex]::Matches($simText, 'FO MUTATION CASE \d+ .*: VERIFIED')).Count -ne 10 -or
+        $simText -notmatch 'FO MUTATION COVERAGE: u_body,v_body,u_tail_valid_bit0,u_tail_unused_bit5,u_tail_unused_bit7,v_last_byte,u_before_uv_boundary,v_after_uv_boundary,salt0_after_vs_boundary,salt15_last_byte' -or
         $simText -notmatch '# Errors: 0,') {
         throw 'Fast decapsulation simulation did not complete cleanly'
     }

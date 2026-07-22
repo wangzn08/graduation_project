@@ -28,6 +28,7 @@ $summaryLines = @(
     "CASES=$Cases",
     "P=$PVal"
 )
+$mutationNames = @()
 
 Push-Location $SimDir
 try {
@@ -52,8 +53,18 @@ try {
         if ($normalPasses -ne 3 -or $rejectPasses -ne 1) {
             throw "$caseName failed: normal=$normalPasses reject=$rejectPasses (see $caseLog)"
         }
-        $summaryLines += ("{0}=PASS normal={1} reject={2}" -f $caseName,$normalPasses,$rejectPasses)
-        Write-Host "PASS $caseName (normal=$normalPasses, FO-reject=$rejectPasses)"
+        $metadata = @{}
+        foreach ($line in Get-Content -LiteralPath (Join-Path $VectorRoot "$caseName\reject_mutation.txt")) {
+            $parts = $line -split '=', 2
+            if ($parts.Count -eq 2) { $metadata[$parts[0]] = $parts[1] }
+        }
+        if (-not $metadata.NAME -or -not $metadata.BYTE_OFFSET -or -not $metadata.MASK) {
+            throw "$caseName has incomplete FO-reject mutation metadata"
+        }
+        $mutationNames += $metadata.NAME
+        $summaryLines += ("{0}=PASS normal={1} reject={2} mutation={3} byte={4} mask={5}" -f
+            $caseName,$normalPasses,$rejectPasses,$metadata.NAME,$metadata.BYTE_OFFSET,$metadata.MASK)
+        Write-Host "PASS $caseName (normal=$normalPasses, FO-reject=$rejectPasses, mutation=$($metadata.NAME))"
     }
 }
 finally {
@@ -61,6 +72,7 @@ finally {
 }
 
 $summaryLines += "FO_REJECT_CASES=$Cases"
+$summaryLines += "FO_REJECT_MUTATIONS=$($mutationNames -join ',')"
 $summaryLines += "STATUS=PASS"
 Set-Content -Path $Summary -Value $summaryLines -Encoding ascii
 Write-Host "PASS $Cases project-local C KEM vector sets; summary: $Summary"

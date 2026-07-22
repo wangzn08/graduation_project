@@ -5,6 +5,12 @@
 索引。算法结果只以本仓库当前官方 C 实现生成的向量为准；`project_v2` 不在
 生产 filelist 中。
 
+> `project_v1.xpr` 是受版本管理的工程壳，不是生产 source set 的真值来源。不要在
+> 未刷新时直接双击打开它。批处理综合必须使用 `scripts/run_vivado.ps1`；需要 GUI
+> 时先执行 `scripts/run_vivado.ps1 -SetupOnly -Top hqc_kem_top`，再打开 `.xpr`。
+> setup 会重建 source set，随后 provenance guard 会核对 setup 脚本 SHA、顶层和
+> 16 个 fast RTL 文件。Vivado 造成的 `.xpr` 改动属于生成状态，不提交到 Git。
+
 ## 当前架构
 
 - `hqc_kem_top` 是端口兼容 wrapper，内部只实例化一个 `hqc_kem_fast_core`。
@@ -88,6 +94,12 @@
 `RUN_REJECT=1`、`USE_SERIALIZED_CT=1` 和刚生成的 `KGS0` 后才接受结果，避免把
 `clean_rtl/tb/vectors` 的默认向量日志误作正式回归。
 
+10 组 FO-reject 不是重复翻转同一个 U bit。生成器固定覆盖 U body、V body、U 尾部
+有效 bit、U 尾部未使用 bit 5/7、V 末字节、U/V 两侧边界、V/salt 边界的 salt[0]
+以及 salt[15]。每组的 byte offset 和 mask 写入 `reject_mutation.txt`；专项 testbench
+还会逐字证明合法/拒绝密文仅存在该指定差异。拒绝密钥始终由官方
+`crypto_kem_dec` 计算。
+
 当前 10 组完整回归的最大周期数：
 
 | 流程 | 最大周期 |
@@ -100,8 +112,14 @@
 ## Vivado 综合
 
 ```powershell
+# 仅刷新生成工程供 GUI 打开，并验证 fast source provenance；不要直接打开旧 .xpr
+.\scripts\run_vivado.ps1 -SetupOnly -Top hqc_kem_top
+
 # 150 MHz、P=2、生产 hqc_kem_top，仅综合和报告
 .\scripts\run_vivado.ps1 -SynthOnly -Top hqc_kem_top
+
+# 单独复核最近一次 setup 生成的 source manifest
+.\scripts\check_vivado_source_provenance.ps1 -ExpectedTop hqc_kem_top
 ```
 
 2026-07-22 的 post-synth 结果：

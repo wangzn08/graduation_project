@@ -1,5 +1,5 @@
 // Generate one coherent HQC-128 keygen/encaps/decaps vector set plus a
-// ciphertext-bit-flip FO-reject vector. The C reference is the sole oracle.
+// deterministic FO-reject mutation. The C reference is the sole oracle.
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -11,6 +11,44 @@
 #include "parsing.h"
 
 static const char *out_dir;
+
+typedef struct {
+    const char *name;
+    int byte_offset;
+    uint8_t mask;
+} reject_mutation_t;
+
+static reject_mutation_t reject_mutation(int case_id) {
+    static const reject_mutation_t mutations[10] = {
+        {"u_body",                 0,                                      0x01},
+        {"v_body",                 VEC_N_SIZE_BYTES + VEC_N1N2_SIZE_BYTES / 2, 0x04},
+        {"u_tail_valid_bit0",      VEC_N_SIZE_BYTES - 1,                    0x01},
+        {"u_tail_unused_bit5",      VEC_N_SIZE_BYTES - 1,                    0x20},
+        {"u_tail_unused_bit7",      VEC_N_SIZE_BYTES - 1,                    0x80},
+        {"v_last_byte",             VEC_N_SIZE_BYTES + VEC_N1N2_SIZE_BYTES - 1, 0x01},
+        {"u_before_uv_boundary",    VEC_N_SIZE_BYTES - 2,                    0x40},
+        {"v_after_uv_boundary",     VEC_N_SIZE_BYTES,                        0x08},
+        {"salt0_after_vs_boundary", VEC_N_SIZE_BYTES + VEC_N1N2_SIZE_BYTES, 0x10},
+        {"salt15_last_byte",        CIPHERTEXT_BYTES - 1,                    0x80}
+    };
+    if (case_id < 0) {
+        fprintf(stderr, "CASE_ID must be non-negative\n");
+        exit(2);
+    }
+    return mutations[case_id % 10];
+}
+
+static void dump_reject_mutation(int case_id, reject_mutation_t mutation) {
+    char path[1024];
+    snprintf(path, sizeof path, "%s/reject_mutation.txt", out_dir);
+    FILE *file = fopen(path, "w");
+    if (file == NULL) { perror(path); exit(2); }
+    fprintf(file, "CASE=%d\n", case_id);
+    fprintf(file, "NAME=%s\n", mutation.name);
+    fprintf(file, "BYTE_OFFSET=%d\n", mutation.byte_offset);
+    fprintf(file, "MASK=0x%02x\n", mutation.mask);
+    fclose(file);
+}
 
 static uint8_t pattern(int case_id, int index, uint8_t tag) {
     uint32_t x = (uint32_t)(case_id + 1) * 0x9e3779b9u;
@@ -131,21 +169,24 @@ int main(int argc, char **argv) {
     dump_bytes("dct", serialized, CIPHERTEXT_BYTES);
     dump_bytes("dK", dec_key, SHARED_SECRET_BYTES);
 
-    ciphertext_kem_t rejected = ciphertext;
-    rejected.c_pke.u[0] ^= UINT64_C(1);
-    memset(serialized, 0, sizeof serialized);
-    hqc_c_kem_to_string(serialized, &rejected);
+    reject_mutation_t mutation = reject_mutation(case_id);
+    serialized[mutation.byte_offset] ^= mutation.mask;
+    ciphertext_kem_t rejected = {0};
+    hqc_c_kem_from_string(&rejected.c_pke, rejected.salt, serialized);
     uint8_t reject_key[SHARED_SECRET_BYTES] = {0};
     crypto_kem_dec(reject_key, serialized, dk_kem);
     dump_words("rdu", rejected.c_pke.u, VEC_N_SIZE_64);
     dump_words("rdv", rejected.c_pke.v, VEC_N1N2_SIZE_64);
     dump_bytes("rdct", serialized, CIPHERTEXT_BYTES);
     dump_bytes("rdK", reject_key, SHARED_SECRET_BYTES);
+    dump_reject_mutation(case_id, mutation);
 
     if (memcmp(dec_key, reject_key, SHARED_SECRET_BYTES) == 0) {
         fprintf(stderr, "case %d reject key unexpectedly equals valid key\n", case_id);
         return 4;
     }
+    printf("FO_REJECT_MUTATION case=%d name=%s byte=%d mask=0x%02x\n",
+           case_id, mutation.name, mutation.byte_offset, mutation.mask);
     printf("MULTIKEM CASE %d GENERATED validK=%02x%02x rejectK=%02x%02x\n",
            case_id, dec_key[0], dec_key[1], reject_key[0], reject_key[1]);
     return 0;

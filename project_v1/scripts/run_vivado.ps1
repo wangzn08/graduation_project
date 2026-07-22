@@ -1,5 +1,6 @@
 param(
     [switch]$SynthOnly,
+    [switch]$SetupOnly,
     [string]$Top = 'hqc_kem_top'
 )
 
@@ -21,4 +22,7 @@ function Invoke-Vivado([string]$Source, [string]$LogName) {
 }
 
 Invoke-Vivado -Source "scripts\setup_project.tcl" -LogName "setup_project"
-Invoke-Vivado -Source "scripts\run_vivado.tcl" -LogName "run_vivado"
+& (Join-Path $PSScriptRoot 'check_vivado_source_provenance.ps1') -ExpectedTop $Top
+if (-not $SetupOnly) {
+    Invoke-Vivado -Source "scripts\run_vivado.tcl" -LogName "run_vivado"
+}

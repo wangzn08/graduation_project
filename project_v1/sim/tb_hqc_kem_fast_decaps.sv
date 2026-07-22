@@ -2,6 +2,9 @@
 
 module tb_hqc_kem_fast_decaps import hqc_kem_pkg::*; ();
     localparam int KEY_WORDS = 277;
+    localparam int U_BYTES = 2209;
+    localparam int V_BYTES = 2208;
+    localparam int CT_BYTES = U_BYTES + V_BYTES + 16;
     localparam int CT_WORDS = 555;
     localparam int MAX_CYCLES = 19200;
 
@@ -68,6 +71,49 @@ module tb_hqc_kem_fast_decaps import hqc_kem_pkg::*; ();
             case_dir = $sformatf("../multikem_vectors/case_%0d", case_id);
     endfunction
 
+    function automatic int reject_mutation_byte(input int case_id);
+        case (case_id)
+            0: reject_mutation_byte = 0;
+            1: reject_mutation_byte = U_BYTES + V_BYTES/2;
+            2, 3, 4: reject_mutation_byte = U_BYTES - 1;
+            5: reject_mutation_byte = U_BYTES + V_BYTES - 1;
+            6: reject_mutation_byte = U_BYTES - 2;
+            7: reject_mutation_byte = U_BYTES;
+            8: reject_mutation_byte = U_BYTES + V_BYTES;
+            9: reject_mutation_byte = CT_BYTES - 1;
+            default: reject_mutation_byte = -1;
+        endcase
+    endfunction
+
+    function automatic logic [7:0] reject_mutation_mask(input int case_id);
+        case (case_id)
+            0, 2, 5: reject_mutation_mask = 8'h01;
+            1: reject_mutation_mask = 8'h04;
+            3: reject_mutation_mask = 8'h20;
+            4, 9: reject_mutation_mask = 8'h80;
+            6: reject_mutation_mask = 8'h40;
+            7: reject_mutation_mask = 8'h08;
+            8: reject_mutation_mask = 8'h10;
+            default: reject_mutation_mask = 8'h00;
+        endcase
+    endfunction
+
+    function automatic string reject_mutation_name(input int case_id);
+        case (case_id)
+            0: reject_mutation_name = "u_body";
+            1: reject_mutation_name = "v_body";
+            2: reject_mutation_name = "u_tail_valid_bit0";
+            3: reject_mutation_name = "u_tail_unused_bit5";
+            4: reject_mutation_name = "u_tail_unused_bit7";
+            5: reject_mutation_name = "v_last_byte";
+            6: reject_mutation_name = "u_before_uv_boundary";
+            7: reject_mutation_name = "v_after_uv_boundary";
+            8: reject_mutation_name = "salt0_after_vs_boundary";
+            9: reject_mutation_name = "salt15_last_byte";
+            default: reject_mutation_name = "invalid";
+        endcase
+    endfunction
+
     task automatic require_file(input string path);
         int fd;
         begin
@@ -113,6 +159,33 @@ module tb_hqc_kem_fast_decaps import hqc_kem_pkg::*; ();
             end
             for (int lane = 0; lane < 2; lane++)
                 sigma_in[64*lane +: 64] = sigma_words[lane];
+        end
+    endtask
+
+    task automatic check_reject_mutation(input int case_id);
+        int byte_offset;
+        int target_word;
+        int target_lane;
+        logic [63:0] expected_diff;
+        logic [63:0] actual_diff;
+        begin
+            byte_offset = reject_mutation_byte(case_id);
+            target_word = byte_offset / 8;
+            target_lane = byte_offset % 8;
+            if (byte_offset < 0 || reject_mutation_mask(case_id) == 0)
+                $fatal(1, "No FO-reject mutation definition for case=%0d", case_id);
+            for (int word = 0; word < CT_WORDS; word++) begin
+                expected_diff = '0;
+                if (word == target_word)
+                    expected_diff[8*target_lane +: 8] = reject_mutation_mask(case_id);
+                actual_diff = valid_ct_words[word] ^ reject_ct_words[word];
+                if (actual_diff !== expected_diff)
+                    $fatal(1, "FO mutation mismatch case=%0d word=%0d got=%016h expected=%016h",
+                        case_id, word, actual_diff, expected_diff);
+            end
+            $display("FO MUTATION CASE %0d name=%s byte=%0d mask=0x%02h: VERIFIED",
+                case_id, reject_mutation_name(case_id), byte_offset,
+                reject_mutation_mask(case_id));
         end
     endtask
 
@@ -345,6 +418,7 @@ module tb_hqc_kem_fast_decaps import hqc_kem_pkg::*; ();
         int cycles;
         begin
             load_case(case_id);
+            if (rejected) check_reject_mutation(case_id);
             mode = DECAPS;
             active_reject = rejected;
             hj_beats = 0;
@@ -410,6 +484,7 @@ module tb_hqc_kem_fast_decaps import hqc_kem_pkg::*; ();
         end
         $display("HQC FAST DECAPS: 10/10 VALID + 10/10 REJECT PASSED max_valid=%0d max_reject=%0d",
             max_valid_cycles, max_reject_cycles);
+        $display("FO MUTATION COVERAGE: u_body,v_body,u_tail_valid_bit0,u_tail_unused_bit5,u_tail_unused_bit7,v_last_byte,u_before_uv_boundary,v_after_uv_boundary,salt0_after_vs_boundary,salt15_last_byte");
         $finish;
     end
 endmodule
