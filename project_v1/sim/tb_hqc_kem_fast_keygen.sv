@@ -56,8 +56,8 @@ module tb_hqc_kem_fast_keygen import hqc_kem_pkg::*; ();
     );
 
     always @(posedge clk)
-        if (rst_n && ct_ready)
-            $fatal(1, "ct_ready asserted before DECAPS ciphertext path is implemented");
+        if (rst_n && busy && ct_ready)
+            $fatal(1, "ct_ready asserted while KEM engine is busy");
 
     function automatic string case_dir(input int case_id);
         if (case_id < 10)

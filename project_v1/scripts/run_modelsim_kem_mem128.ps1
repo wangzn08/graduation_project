@@ -20,5 +20,12 @@ try {
     & 'E:\modelsim\win64\vsim.exe' -c -novopt -suppress 12110 -quiet -L work work.tb_kem_mem128 `
         -do 'run -all; quit -f' -l (Join-Path $report 'kem_mem128_simulation.log')
     if ($LASTEXITCODE -ne 0) { throw 'KEM mem128 simulation failed' }
+    $text = Get-Content (Join-Path $report 'kem_mem128_simulation.log') -Raw
+    if (-not $text.Contains('KEM MEM128 TEST: PASSED')) {
+        throw 'KEM mem128 pass signature was not emitted'
+    }
+    if ($text -notmatch '(?m)^# Errors: 0,') {
+        throw 'KEM mem128 simulation reported errors'
+    }
 }
 finally { Pop-Location }

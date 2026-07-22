@@ -75,8 +75,8 @@ module tb_hqc_kem_fast_encaps import hqc_kem_pkg::*; ();
     );
 
     always @(posedge clk)
-        if (rst_n && ct_ready)
-            $fatal(1, "ct_ready asserted before DECAPS ciphertext path is implemented");
+        if (rst_n && busy && ct_ready)
+            $fatal(1, "ct_ready asserted while KEM engine is busy");
 
     function automatic string case_dir(input int case_id);
         if (case_id < 10)
@@ -188,33 +188,26 @@ module tb_hqc_kem_fast_encaps import hqc_kem_pkg::*; ();
     endtask
 
     task automatic exercise_ct_backpressure_key_progress;
-        int accepted_beats;
         begin
-            accepted_beats = 0;
+            @(negedge clk);
             ct_valid = 1'b1;
             ct_data = 64'hc1c2_c3c4_c5c6_c7c8;
             ct_last = 1'b1;
-            for (int word = 0; word < 5; word++) begin
-                @(negedge clk);
-                key_data = s_words[word];
-                key_valid = 1'b1;
-                key_last = (word == 4);
-                #1;
-                if (ct_ready)
-                    $fatal(1, "Unsupported ciphertext was accepted during key load");
-                if (key_ready) accepted_beats++;
-                @(posedge clk); #1;
-            end
+            key_data = s_words[0];
+            key_valid = 1'b1;
+            key_last = 1'b0;
+            #1;
+            if (!ct_ready || key_ready)
+                $fatal(1, "ciphertext did not receive idle arbitration priority");
+            @(posedge clk); #1;
             @(negedge clk);
             key_valid = 1'b0;
             key_last = 1'b0;
             ct_valid = 1'b0;
             ct_last = 1'b0;
-            if (accepted_beats != 5)
-                $fatal(1, "ct_valid backpressured key stream: accepted=%0d expected=5",
-                    accepted_beats);
-            if (dut.u_seq.key_count_q != 0 || dut.u_seq.key_loaded_q)
-                $fatal(1, "Directed early-last cleanup did not invalidate partial key");
+            if (dut.u_seq.key_count_q != 0 || dut.u_seq.key_loaded_q ||
+                dut.u_seq.ct_count_q != 0 || dut.u_seq.ct_loaded_q)
+                $fatal(1, "Ciphertext-priority early-last cleanup left a partial frame");
         end
     endtask
 

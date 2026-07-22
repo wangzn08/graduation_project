@@ -168,6 +168,8 @@ module tb_hqc_kem;
         $readmemh($sformatf("%s/kgseedek.mem",vec_dir),eke);
         $readmemh($sformatf("%s/kgseeddk.mem",vec_dir),dke);
         $readmemh($sformatf("%s/kgs.mem",vec_dir),se);
+        $display("SIM CONFIG: VEC_DIR=%s RUN_REJECT=%0d USE_SERIALIZED_CT=%0d KGS0=%016h",
+                 vec_dir, run_reject, use_serialized_ct, se[0]);
         $readmemh($sformatf("%s/ekseed.mem",vec_dir),esw);
         $readmemh($sformatf("%s/eks.mem",vec_dir),esm);
         $readmemh($sformatf("%s/ekm.mem",vec_dir),emw);
@@ -212,7 +214,7 @@ module tb_hqc_kem;
         // ================= sub-test 1 : KEYGEN =================
         mode=KEYGEN; @(posedge clk);
         start=1; @(posedge clk); start=0;
-        cyc=0; while(!done) begin @(posedge clk); cyc=cyc+1; if(cyc>1687000) begin $display("MISMATCH keygen timeout"); $fatal(1); end end
+        cyc=0; while(!done) begin @(posedge clk); cyc=cyc+1; if(cyc>=5850) begin $display("MISMATCH keygen timeout"); $fatal(1); end end
         kgcyc=cyc;
         errors=0;
         for(i=0;i<4;i++) if(seed_ek[64*i+:64]!==eke[i]) begin $display("MISMATCH seed_ek %0d got %016h exp %016h",i,seed_ek[64*i+:64],eke[i]); errors++; end
@@ -235,7 +237,7 @@ module tb_hqc_kem;
         end
         for(i=0;i<NWORDS;i++) send_key_word(esm[i], i==NWORDS-1);
         start_with_key_collision(ENCAPS);
-        cyc=0; while(!done) begin @(posedge clk); cyc=cyc+1; if(cyc>2782400) begin $display("MISMATCH encaps timeout state=%0d",dut.state); $fatal(1); end end
+        cyc=0; while(!done) begin @(posedge clk); cyc=cyc+1; if(cyc>=12300) begin $display("MISMATCH encaps timeout state=%0d",dut.u_fast_core.u_seq.state_q); $fatal(1); end end
         encyc=cyc;
         errors=0;
         for(i=0;i<NWORDS;i++) begin read_vec(2'd1,i[9:0],rdw); if(rdw!==ue[i]) begin if(errors<4)$display("MISMATCH u %0d got %016h exp %016h",i,rdw,ue[i]); errors++; end end
@@ -274,7 +276,7 @@ module tb_hqc_kem;
         load_ciphertext(1'b0, 1'b1);
 
         start_with_ct_collision(DECAPS);
-        cyc=0; while(!done) begin @(posedge clk); cyc=cyc+1; if(cyc>4722200) begin $display("MISMATCH decaps timeout state=%0d",dut.state); $fatal(1); end end
+        cyc=0; while(!done) begin @(posedge clk); cyc=cyc+1; if(cyc>=19200) begin $display("MISMATCH decaps timeout state=%0d",dut.u_fast_core.u_seq.state_q); $fatal(1); end end
         dccyc=cyc;
         errors=0;
         for(i=0;i<4;i++) if(k_out[64*i+:64]!==dKe[i]) begin $display("MISMATCH dK %0d got %016h exp %016h",i,k_out[64*i+:64],dKe[i]); errors++; end
@@ -293,7 +295,7 @@ module tb_hqc_kem;
             load_ciphertext(1'b1, 1'b1);
 
             start_with_ct_collision(DECAPS);
-            cyc=0; while(!done) begin @(posedge clk); cyc=cyc+1; if(cyc>4722200) begin $display("MISMATCH FO reject timeout state=%0d",dut.state); $fatal(1); end end
+            cyc=0; while(!done) begin @(posedge clk); cyc=cyc+1; if(cyc>=19200) begin $display("MISMATCH FO reject timeout state=%0d",dut.u_fast_core.u_seq.state_q); $fatal(1); end end
             rejcyc=cyc;
             errors=0;
             key_differs=0;

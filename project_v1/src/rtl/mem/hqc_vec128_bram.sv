@@ -1,5 +1,7 @@
 // One logical dense polynomial: exactly 139 x 128-bit words.
-module hqc_vec128_bram (
+module hqc_vec128_bram #(
+    parameter bit MASK_LAST = 1'b1
+) (
     input  logic         clk,
     input  logic         rst,
     input  logic         we,
@@ -19,7 +21,7 @@ module hqc_vec128_bram (
             rvalid <= 1'b0;
         end else begin
             if (we && (waddr < WORDS)) begin
-                if (waddr == WORDS-1)
+                if (MASK_LAST && waddr == WORDS-1)
                     mem[waddr] <= {123'b0, wdata[4:0]};
                 else
                     mem[waddr] <= wdata;

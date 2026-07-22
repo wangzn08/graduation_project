@@ -23,6 +23,12 @@ module tb_kem_mem128;
     logic [127:0] result_rdata;
     logic result_rvalid;
 
+    vec_slot_e compare_slot = SLOT0;
+    logic [7:0] compare_addr = '0;
+    logic compare_re = 1'b0;
+    logic [127:0] compare_rdata;
+    logic compare_rvalid;
+
     vec_slot_e mul_slot = SLOT0;
     logic mul_prepare = 1'b0;
     logic mul_ready;
@@ -67,6 +73,7 @@ module tb_kem_mem128;
         .clk, .rst, .owner,
         .seq_slot, .seq_addr, .seq_we, .seq_re, .seq_wdata, .seq_rdata, .seq_rvalid,
         .result_slot, .result_addr, .result_re, .result_rdata, .result_rvalid,
+        .compare_slot, .compare_addr, .compare_re, .compare_rdata, .compare_rvalid,
         .mul_slot, .mul_prepare, .mul_ready, .mul_re, .mul_addr,
         .mul_rdata, .mul_rvalid, .owner_conflict, .slot_loaded,
         .key_stream_valid, .key_stream_ready, .ct_stream_valid, .ct_stream_ready
@@ -149,6 +156,48 @@ module tb_kem_mem128;
             seq_we = 1'b1;
             @(posedge clk);
             #1 seq_we = 1'b0;
+        end
+    endtask
+
+    task automatic check_parallel_compare_port;
+        begin
+            owner = OWN_SEQ;
+            seq_slot = SLOT0;
+            seq_addr = 8'd5;
+            seq_re = 1'b1;
+            compare_slot = SLOT2;
+            compare_addr = 8'd6;
+            compare_re = 1'b1;
+            @(posedge clk);
+            #1;
+            if (!seq_rvalid || seq_rdata !== pattern(0, 5))
+                $fatal(1, "parallel sequencer read mismatch");
+            if (!compare_rvalid || compare_rdata !== pattern(2, 6))
+                $fatal(1, "parallel compare read mismatch");
+            if (owner_conflict) $fatal(1, "different-slot parallel reads reported a conflict");
+            seq_re = 1'b0;
+            compare_re = 1'b0;
+            @(posedge clk);
+            #1;
+            if (seq_rvalid || compare_rvalid)
+                $fatal(1, "parallel read valid persisted without a request");
+
+            $assertoff(0, dut);
+            seq_slot = SLOT2;
+            seq_addr = 8'd7;
+            seq_re = 1'b1;
+            compare_slot = SLOT2;
+            compare_addr = 8'd8;
+            compare_re = 1'b1;
+            #1;
+            if (!owner_conflict) $fatal(1, "same-slot sequencer/compare collision was not rejected");
+            @(posedge clk);
+            #1;
+            if (!seq_rvalid || compare_rvalid)
+                $fatal(1, "same-slot collision did not preserve sequencer ownership");
+            seq_re = 1'b0;
+            compare_re = 1'b0;
+            $asserton(0, dut);
         end
     endtask
 
@@ -403,6 +452,7 @@ module tb_kem_mem128;
         check_read_first();
         check_owner_exclusion();
         check_request_scoped_valids();
+        check_parallel_compare_port();
         check_multiplier_views();
         check_copy_traffic_valids();
         check_prepare_owner_conflict();
