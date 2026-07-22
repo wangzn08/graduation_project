@@ -23,7 +23,12 @@ try {
         (Join-Path $root 'src\rtl\sampler\hqc_sampler_fast.sv'),
         (Join-Path $root 'src\rtl\mem\hqc_vec128_bram.sv'),
         (Join-Path $root 'src\rtl\mem\hqc_kem_mem128.sv'),
-        (Join-Path $root 'src\rtl\core\hqc_sparse_mul_b128_l4.sv')
+        (Join-Path $root 'src\rtl\core\hqc_sparse_mul_b128_l4.sv'),
+        (Join-Path $root 'src\rtl\core\gf256_mul.sv'),
+        (Join-Path $root 'src\rtl\core\gf256_inv.sv'),
+        (Join-Path $root 'src\rtl\codec\hqc_rs_fast.sv'),
+        (Join-Path $root 'src\rtl\codec\hqc_rm_fast.sv'),
+        (Join-Path $root 'src\rtl\codec\hqc_codec_fast.sv')
     )
     foreach ($candidate in @(
         (Join-Path $root 'src\rtl\top\hqc_hash_msg_stream.sv'),

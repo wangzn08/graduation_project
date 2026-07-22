@@ -87,6 +87,14 @@ int main(int argc, char **argv) {
     hash_g(k_theta, hash_ek, message, salt);
     memcpy(theta, k_theta + SHARED_SECRET_BYTES, SEED_BYTES);
 
+    uint8_t theta_stream[3 * 4 * PARAM_OMEGA_R];
+    shake256_xof_ctx theta_xof_ctx = {0};
+    xof_init(&theta_xof_ctx, theta, SEED_BYTES);
+    xof_get_bytes(&theta_xof_ctx, theta_stream, sizeof theta_stream);
+    dump_bytes("ekhashh", hash_ek, sizeof hash_ek);
+    dump_bytes("ekhashg", k_theta, sizeof k_theta);
+    dump_bytes("ektheta_xof", theta_stream, sizeof theta_stream);
+
     ciphertext_kem_t ciphertext = {0};
     hqc_pke_encrypt(&ciphertext.c_pke, ek, (uint64_t *)message, theta);
     memcpy(ciphertext.salt, salt, SALT_BYTES);

@@ -43,33 +43,27 @@ module hqc_kem_fast_core import hqc_kem_pkg::*; #(
     output logic         busy,
     output logic         done
 );
-    logic keygen_start;
-    assign keygen_start = start && (mode == KEYGEN);
-    assign key_ready = 1'b0;
-    assign ct_ready = 1'b0;
-    assign k_out = '0;
-
     // P is retained only for exact hqc_kem_top parameter compatibility.  The
     // candidate datapath is fixed to the reviewed B=128, l=4 multiplier.
-    hqc_kem_seq_fast #(.N(N), .LOGN(LOGN), .OMEGA(OMEGA)) u_seq (
-        .clk, .rst_n, .start(keygen_start), .seed, .seed_ek, .seed_dk,
-        .rd_addr, .rd_data, .rd_valid, .busy, .done
+    hqc_kem_seq_fast #(
+        .N(N), .LOGN(LOGN), .OMEGA(OMEGA),
+        .OMEGA_R(OMEGA_R), .OMEGA_E(OMEGA_E)
+    ) u_seq (
+        .clk, .rst_n, .start, .mode, .seed, .seed_ek_in, .m_in, .salt_in,
+        .key_data, .key_valid, .key_ready, .key_last,
+        .ct_valid, .ct_ready, .seed_ek, .seed_dk,
+        .rd_vec, .rd_addr, .rd_data, .rd_valid, .k_out, .busy, .done
     );
 
 `ifndef SYNTHESIS
     always_ff @(posedge clk) begin
         if (rst_n && start && !busy)
-            assert (mode == KEYGEN)
-                else $error("hqc_kem_fast_core implements KEYGEN only");
-        if (rst_n && rd_valid)
-            assert (rd_vec == 2'd0)
-                else $error("Fast keygen candidate exposes only the s vector");
+            assert (mode != DECAPS)
+                else $error("hqc_kem_fast_core does not implement DECAPS yet");
     end
 `endif
 
     wire unused_inputs = ^{VARIANT[0], NWORDS[0], MAX_W[0], W[0], N1[0], K[0],
                            N2[0], MULT[0], DELTA[0], OMEGA_R[0], OMEGA_E[0], P[0],
-                           seed_ek_in, m_in, salt_in, seed_dk_in, sigma_in,
-                           key_data, key_valid, key_last, ct_data, ct_valid, ct_last,
-                           rd_vec};
+                           seed_dk_in, sigma_in, ct_data, ct_last};
 endmodule

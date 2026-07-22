@@ -55,6 +55,10 @@ module tb_hqc_kem_fast_keygen import hqc_kem_pkg::*; ();
         .rd_vec, .rd_addr, .rd_data, .rd_valid, .k_out, .busy, .done
     );
 
+    always @(posedge clk)
+        if (rst_n && ct_ready)
+            $fatal(1, "ct_ready asserted before DECAPS ciphertext path is implemented");
+
     function automatic string case_dir(input int case_id);
         if (case_id < 10)
             case_dir = $sformatf("../multikem_vectors/case_0%0d", case_id);
