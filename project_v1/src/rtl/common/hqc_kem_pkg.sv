@@ -59,6 +59,17 @@ package hqc_kem_pkg;
     //   S_SUPPORT2 = i + (rand*(N-i))>>32        (encaps r2,e,r1)
     typedef enum logic [0:0] { S_SUPPORT1, S_SUPPORT2 } samp_e;
 
+    typedef struct packed {
+        uop_e op;
+        vec_slot_e dst;
+        vec_slot_e src0;
+        vec_slot_e src1;
+        hdom_e hash_domain;
+        samp_e sampler_type;
+        logic [15:0] length;
+        logic [6:0] weight;
+    } fast_desc_t;
+
     // ---- microinstruction layout (one fixed 32-bit word) ----------------------
     // [ 4: 0] opcode (uop_e)
     // [ 9: 5] a  : destination bank id  (or idx bank for OP_MUL)
