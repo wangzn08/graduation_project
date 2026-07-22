@@ -7,6 +7,8 @@ module hqc_sponge_fast import hqc_kem_pkg::*; (
     input  hdom_e       domain,
     input  logic [15:0] msg_len_bytes,
     input  logic [15:0] sq_len_bytes,
+    input  logic        sq_continuous,
+    input  logic        sq_stop,
     input  logic [63:0] msg_data,
     input  logic [7:0]  msg_keep,
     input  logic        msg_valid,
@@ -50,6 +52,7 @@ module hqc_sponge_fast import hqc_kem_pkg::*; (
     logic [7:0] block_bytes_q;
     logic [15:0] msg_remaining_q;
     logic [15:0] sq_remaining_q;
+    logic sq_continuous_q;
 
     logic lane_we;
     logic lane_clear;
@@ -162,8 +165,8 @@ module hqc_sponge_fast import hqc_kem_pkg::*; (
 
     assign msg_ready = (sponge_state_q == SP_ABSORB) &&
                        (msg_remaining_q != 0);
-    assign sq_valid = (sponge_state_q == SP_SQUEEZE) &&
-                      (sq_remaining_q != 0);
+    assign sq_valid = (sponge_state_q == SP_SQUEEZE) && !sq_stop &&
+                      (sq_continuous_q || (sq_remaining_q != 0));
     assign sq_data = state_lane_q[squeeze_lane_q];
     assign busy = (sponge_state_q != SP_IDLE);
 
@@ -182,10 +185,18 @@ module hqc_sponge_fast import hqc_kem_pkg::*; (
             block_bytes_q <= '0;
             msg_remaining_q <= '0;
             sq_remaining_q <= '0;
+            sq_continuous_q <= 1'b0;
             done <= 1'b0;
         end else begin
             done <= 1'b0;
-            unique case (sponge_state_q)
+            if (sq_stop && sq_continuous_q &&
+                ((sponge_state_q == SP_SQUEEZE) ||
+                 ((sponge_state_q == SP_PERMUTE) &&
+                  (perm_target_q == PERM_TO_SQUEEZE)))) begin
+                sq_continuous_q <= 1'b0;
+                sponge_state_q <= SP_IDLE;
+                done <= 1'b1;
+            end else unique case (sponge_state_q)
                 SP_IDLE: if (start) begin
                     rate_lanes_q <= rate_lanes(domain);
                     suffix_q <= fips_suffix(domain);
@@ -194,6 +205,7 @@ module hqc_sponge_fast import hqc_kem_pkg::*; (
                     block_bytes_q <= '0;
                     msg_remaining_q <= msg_len_bytes;
                     sq_remaining_q <= sq_len_bytes;
+                    sq_continuous_q <= sq_continuous;
                     sponge_state_q <= SP_CLEAR;
                 end
 
@@ -267,7 +279,7 @@ module hqc_sponge_fast import hqc_kem_pkg::*; (
                             PERM_TO_PAD: sponge_state_q <= SP_PAD_SUFFIX;
                             default: begin
                                 squeeze_lane_q <= '0;
-                                if (sq_remaining_q == 0) begin
+                                if (!sq_continuous_q && sq_remaining_q == 0) begin
                                     sponge_state_q <= SP_IDLE;
                                     done <= 1'b1;
                                 end else begin
@@ -281,12 +293,13 @@ module hqc_sponge_fast import hqc_kem_pkg::*; (
                 end
 
                 SP_SQUEEZE: if (sq_fire) begin
-                    if (sq_remaining_q <= 8) begin
+                    if (!sq_continuous_q && sq_remaining_q <= 8) begin
                         sq_remaining_q <= '0;
                         sponge_state_q <= SP_IDLE;
                         done <= 1'b1;
                     end else begin
-                        sq_remaining_q <= sq_remaining_q - 8;
+                        if (!sq_continuous_q)
+                            sq_remaining_q <= sq_remaining_q - 8;
                         if (squeeze_lane_q == rate_lanes_q-1'b1) begin
                             squeeze_lane_q <= '0;
                             round_q <= '0;
@@ -312,6 +325,12 @@ module hqc_sponge_fast import hqc_kem_pkg::*; (
                 ((9'h001 << msg_remaining_q[3:0]) - 1'b1)))
                 $error("Sponge msg_keep disagrees with msg_len_bytes");
         end
+        if (rst_n && sq_stop)
+            assert (sq_continuous_q &&
+                    ((sponge_state_q == SP_SQUEEZE) ||
+                     ((sponge_state_q == SP_PERMUTE) &&
+                      (perm_target_q == PERM_TO_SQUEEZE))))
+                else $error("Sponge stop outside continuous squeeze");
     end
 `endif
 endmodule

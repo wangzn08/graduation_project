@@ -40,6 +40,7 @@ module tb_hqc_kem_fast_keygen import hqc_kem_pkg::*; ();
     logic [63:0] s_words [0:NWORDS64-1];
     int max_cycles = 0;
     int non_aligned_y_cases = 0;
+    bit scoreboard_gates_tested = 1'b0;
 
     always #5 clk = ~clk;
 
@@ -74,6 +75,82 @@ module tb_hqc_kem_fast_keygen import hqc_kem_pkg::*; ();
             default: expected_x_bytes = 198;
         endcase
     endfunction
+
+    task automatic check_align_offsets;
+        logic [63:0] previous_word;
+        logic [63:0] current_word;
+        logic [63:0] expected;
+        logic [63:0] got;
+        begin
+            previous_word = 64'h0706_0504_0302_0100;
+            current_word = 64'h0f0e_0d0c_0b0a_0908;
+            for (int offset = 0; offset < 8; offset++) begin
+                if (offset == 0) begin
+                    expected = current_word;
+                end else begin
+                    expected = '0;
+                    for (int byte_i = 0; byte_i < 8; byte_i++) begin
+                        if (byte_i + offset < 8)
+                            expected[8*byte_i +: 8] =
+                                previous_word[8*(byte_i+offset) +: 8];
+                        else
+                            expected[8*byte_i +: 8] =
+                                current_word[8*(byte_i-(8-offset)) +: 8];
+                    end
+                end
+                got = dut.u_seq.align_random_word(previous_word, current_word,
+                                                  offset[2:0]);
+                if (got !== expected)
+                    $fatal(1, "align_random_word offset=%0d got=%016h expected=%016h",
+                        offset, got, expected);
+            end
+        end
+    endtask
+
+    task automatic exercise_scoreboard_gates;
+        begin
+            wait (dut.u_seq.state_q == dut.u_seq.ST_MUL_ISSUE);
+
+            force dut.u_seq.slot_valid_q[SLOT0] = 1'b0;
+            @(posedge clk); #1;
+            if (dut.u_seq.state_q != dut.u_seq.ST_MUL_ISSUE || dut.u_seq.mul_start_q)
+                $fatal(1, "Multiplier issued without valid h");
+            force dut.u_seq.slot_valid_q[SLOT0] = 1'b1;
+            release dut.u_seq.slot_valid_q[SLOT0];
+            force dut.u_seq.slot_owner_q[SLOT0] = OWN_SEQ;
+            @(posedge clk); #1;
+            if (dut.u_seq.state_q != dut.u_seq.ST_MUL_ISSUE || dut.u_seq.mul_start_q)
+                $fatal(1, "Multiplier issued with occupied h owner");
+            force dut.u_seq.slot_owner_q[SLOT0] = OWN_IDLE;
+            release dut.u_seq.slot_owner_q[SLOT0];
+            force dut.u_seq.mem_mul_ready = 1'b0;
+            @(posedge clk); #1;
+            if (dut.u_seq.state_q != dut.u_seq.ST_MUL_ISSUE || dut.u_seq.mul_start_q)
+                $fatal(1, "Multiplier issued before memory image ready");
+            release dut.u_seq.mem_mul_ready;
+
+            wait (dut.u_seq.state_q == dut.u_seq.ST_XOR_ISSUE);
+            force dut.u_seq.product_valid_q = 1'b0;
+            @(posedge clk); #1;
+            if (dut.u_seq.state_q != dut.u_seq.ST_XOR_ISSUE || dut.u_seq.xor_result_re)
+                $fatal(1, "XOR issued without committed product");
+            force dut.u_seq.product_valid_q = 1'b1;
+            release dut.u_seq.product_valid_q;
+            force dut.u_seq.slot_valid_q[SLOT1] = 1'b0;
+            @(posedge clk); #1;
+            if (dut.u_seq.state_q != dut.u_seq.ST_XOR_ISSUE || dut.u_seq.xor_result_re)
+                $fatal(1, "XOR issued without valid x");
+            force dut.u_seq.slot_valid_q[SLOT1] = 1'b1;
+            release dut.u_seq.slot_valid_q[SLOT1];
+            force dut.u_seq.slot_owner_q[SLOT2] = OWN_MUL;
+            @(posedge clk); #1;
+            if (dut.u_seq.state_q != dut.u_seq.ST_XOR_ISSUE || dut.u_seq.xor_result_re)
+                $fatal(1, "XOR issued with occupied destination");
+            force dut.u_seq.slot_owner_q[SLOT2] = OWN_IDLE;
+            release dut.u_seq.slot_owner_q[SLOT2];
+            scoreboard_gates_tested = 1'b1;
+        end
+    endtask
 
     task automatic require_file(input string path);
         int fd;
@@ -128,7 +205,12 @@ module tb_hqc_kem_fast_keygen import hqc_kem_pkg::*; ();
         end
     endtask
 
-    task automatic run_case(input int case_id);
+    task automatic run_case(
+        input int case_id,
+        input bit inject_busy_start,
+        input bit count_official,
+        output int measured_cycles
+    );
         int cycles;
         int errors;
         logic [127:0] got;
@@ -153,7 +235,7 @@ module tb_hqc_kem_fast_keygen import hqc_kem_pkg::*; ();
                 cycles++;
                 if (!done && !busy)
                     $fatal(1, "busy dropped before done case=%0d cycle=%0d", case_id, cycles);
-                if (cycles == 20) begin
+                if (inject_busy_start && cycles == 20) begin
                     @(negedge clk);
                     start = 1'b1;
                     @(posedge clk);
@@ -174,7 +256,8 @@ module tb_hqc_kem_fast_keygen import hqc_kem_pkg::*; ();
                 $fatal(1, "busy remained high with done case=%0d", case_id);
             if (cycles >= MAX_CYCLES)
                 $fatal(1, "KEYGEN cycle gate failed case=%0d cycles=%0d", case_id, cycles);
-            if (cycles > max_cycles)
+            measured_cycles = cycles;
+            if (count_official && cycles > max_cycles)
                 max_cycles = cycles;
 
             // A non-word-aligned y sample proves that x must use the replay bridge.
@@ -186,7 +269,8 @@ module tb_hqc_kem_fast_keygen import hqc_kem_pkg::*; ();
                     case_id, dut.u_seq.x_rand_bytes_used_q, expected_x_bytes(case_id));
             if (dut.u_seq.y_rand_bytes_used_q[2:0] == 0)
                 $fatal(1, "Expected non-word-aligned y sample case=%0d", case_id);
-            non_aligned_y_cases++;
+            if (count_official)
+                non_aligned_y_cases++;
             if (!dut.u_seq.y_tail_replayed_q)
                 $fatal(1, "Non-aligned y tail was not replayed case=%0d bytes=%0d",
                     case_id, dut.u_seq.y_rand_bytes_used_q);
@@ -225,22 +309,44 @@ module tb_hqc_kem_fast_keygen import hqc_kem_pkg::*; ();
             #1;
             if (done)
                 $fatal(1, "done was not a one-cycle pulse case=%0d", case_id);
-            $display("KEYGEN FAST CASE %0d: PASSED cycles=%0d y_bytes=%0d",
-                case_id, cycles, dut.u_seq.y_rand_bytes_used_q);
+            if (count_official)
+                $display("KEYGEN FAST CASE %0d: PASSED cycles=%0d y_bytes=%0d",
+                    case_id, cycles, dut.u_seq.y_rand_bytes_used_q);
+            else
+                $display("KEYGEN FAST AUX CASE %0d: PASSED cycles=%0d",
+                    case_id, cycles);
         end
     endtask
 
     initial begin
+        int directed_cycles;
+        int baseline_cycles;
+        int official_cycles;
         repeat (4) @(posedge clk);
         rst_n = 1'b1;
         repeat (2) @(posedge clk);
 
-        for (int case_id = 0; case_id < 10; case_id++)
-            run_case(case_id);
+        check_align_offsets();
+
+        fork
+            exercise_scoreboard_gates();
+            run_case(0, 1'b0, 1'b0, directed_cycles);
+        join
+        if (!scoreboard_gates_tested)
+            $fatal(1, "Dependency scoreboard gates were not exercised");
+
+        run_case(0, 1'b0, 1'b0, baseline_cycles);
+
+        for (int case_id = 0; case_id < 10; case_id++) begin
+            run_case(case_id, 1'b1, 1'b1, official_cycles);
+            if (case_id == 0 && official_cycles != baseline_cycles)
+                $fatal(1, "Busy-time start changed case0 latency got=%0d baseline=%0d",
+                    official_cycles, baseline_cycles);
+        end
 
         if (non_aligned_y_cases != 10)
             $fatal(1, "Replay coverage missing: got=%0d expected=10", non_aligned_y_cases);
-        $display("HQC FAST KEYGEN: 10/10 PASSED max_cycles=%0d non_aligned_y=%0d",
+        $display("HQC FAST KEYGEN: 10/10 PASSED max_cycles=%0d non_aligned_y=%0d align_offsets=8 scoreboard_gates=PASS busy_start=PASS",
             max_cycles, non_aligned_y_cases);
         $finish;
     end

@@ -10,6 +10,8 @@ module tb_sponge_fast import hqc_kem_pkg::*; ();
     hdom_e domain = H_H;
     logic [15:0] msg_len_bytes = '0;
     logic [15:0] sq_len_bytes = '0;
+    logic sq_continuous = 1'b0;
+    logic sq_stop = 1'b0;
     logic [63:0] msg_data = '0;
     logic [7:0] msg_keep = '0;
     logic msg_valid = 1'b0;
@@ -33,6 +35,8 @@ module tb_sponge_fast import hqc_kem_pkg::*; ();
         .domain,
         .msg_len_bytes,
         .sq_len_bytes,
+        .sq_continuous,
+        .sq_stop,
         .msg_data,
         .msg_keep,
         .msg_valid,
@@ -44,6 +48,8 @@ module tb_sponge_fast import hqc_kem_pkg::*; ();
         .busy,
         .done
     );
+
+    logic [63:0] continuous_reference [0:52];
 
     function automatic logic [7:0] keep_for_bytes(input int byte_count);
         if (byte_count >= 8)
@@ -117,6 +123,8 @@ module tb_sponge_fast import hqc_kem_pkg::*; ();
             domain = case_domain;
             msg_len_bytes = msg_bytes[15:0];
             sq_len_bytes = out_bytes[15:0];
+            sq_continuous = 1'b0;
+            sq_stop = 1'b0;
             start = 1'b1;
             @(negedge clk);
             start = 1'b0;
@@ -182,6 +190,81 @@ module tb_sponge_fast import hqc_kem_pkg::*; ();
         end
     endtask
 
+    task automatic run_continuous_stop;
+        int received_words;
+        int timeout;
+        logic [63:0] sample;
+        begin
+            // Build a control reference with the already verified finite mode.
+            @(negedge clk);
+            domain = X_SHAKE;
+            msg_len_bytes = 16'd0;
+            sq_len_bytes = 16'd424;
+            sq_continuous = 1'b0;
+            sq_stop = 1'b0;
+            msg_valid = 1'b0;
+            sq_ready = 1'b1;
+            start = 1'b1;
+            @(negedge clk);
+            start = 1'b0;
+            received_words = 0;
+            timeout = 0;
+            while (!done && timeout < 20000) begin
+                @(negedge clk);
+                if (sq_valid && sq_ready) begin
+                    continuous_reference[received_words] = sq_data;
+                    received_words++;
+                end
+                timeout++;
+            end
+            if (!done || received_words != 53)
+                $fatal(1, "Finite continuous-mode reference failed words=%0d", received_words);
+            @(posedge clk);
+
+            // Continuous mode must cross the former 416-byte bound, remain
+            // busy, and terminate only on the explicit synchronous stop.
+            @(negedge clk);
+            sq_len_bytes = 16'd0;
+            sq_continuous = 1'b1;
+            sq_stop = 1'b0;
+            sq_ready = 1'b1;
+            start = 1'b1;
+            @(negedge clk);
+            start = 1'b0;
+            received_words = 0;
+            timeout = 0;
+            while (received_words < 53 && timeout < 20000) begin
+                @(negedge clk);
+                if (sq_valid && sq_ready) begin
+                    sample = sq_data;
+                    if (sample !== continuous_reference[received_words])
+                        $fatal(1, "Continuous squeeze mismatch word=%0d", received_words);
+                    received_words++;
+                end
+                if (done)
+                    $fatal(1, "Continuous squeeze ended before stop word=%0d", received_words);
+                timeout++;
+            end
+            if (received_words != 53 || !busy)
+                $fatal(1, "Continuous squeeze failed to cross 416 bytes");
+
+            @(negedge clk);
+            sq_ready = 1'b0;
+            sq_stop = 1'b1;
+            @(posedge clk);
+            #1;
+            if (!done || busy)
+                $fatal(1, "Continuous squeeze stop did not complete cleanly");
+            @(negedge clk);
+            sq_stop = 1'b0;
+            sq_continuous = 1'b0;
+            @(posedge clk);
+            #1;
+            if (done)
+                $fatal(1, "Continuous squeeze done was not one cycle");
+        end
+    endtask
+
     initial begin
         int manifest_fd;
         int scanned;
@@ -198,6 +281,8 @@ module tb_sponge_fast import hqc_kem_pkg::*; ();
         repeat (4) @(posedge clk);
         rst_n = 1'b1;
         repeat (2) @(posedge clk);
+
+        run_continuous_stop();
 
         manifest_fd = $fopen("../module_vectors/sponge/manifest.txt", "r");
         if (manifest_fd == 0)
@@ -228,7 +313,7 @@ module tb_sponge_fast import hqc_kem_pkg::*; ();
         end
         $fclose(manifest_fd);
 
-        $display("SPONGE FAST: 200/200 PASSED");
+        $display("SPONGE FAST: 200/200 PASSED + CONTINUOUS STOP");
         $finish;
     end
 endmodule

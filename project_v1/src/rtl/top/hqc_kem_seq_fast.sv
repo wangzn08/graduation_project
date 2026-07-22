@@ -16,7 +16,6 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
     output logic         done
 );
     localparam int WORDS = VEC128_WORDS;
-    localparam int XOF_SAMPLE_BYTES = 416;
 
     typedef enum logic [4:0] {
         ST_IDLE,
@@ -24,15 +23,16 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
         ST_Y_SAMPLE,
         ST_Y_COPY,
         ST_X_SAMPLE,
-        ST_X_DRAIN,
+        ST_X_STOP,
         ST_H_RUN,
         ST_PREP_CLEAR,
         ST_PREP_WAIT,
         ST_SCAT_IDX_REQ,
         ST_SCAT_IDX_WAIT,
-        ST_SCAT_MEM_REQ,
         ST_SCAT_MEM_WAIT,
+        ST_MUL_ISSUE,
         ST_MUL_RUN,
+        ST_XOR_ISSUE,
         ST_XOR_READ,
         ST_XOR_WRITE,
         ST_DONE
@@ -119,18 +119,23 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
     logic [15:0] sp_sq_len;
     logic [63:0] sp_sq_data;
     logic sp_sq_valid, sp_sq_ready, sp_busy, sp_done;
+    logic sp_sq_continuous, sp_sq_stop;
 
     always_comb begin
         case (pc_q)
             3'd0: sp_sq_len = 16'd64;
-            3'd1: sp_sq_len = XOF_SAMPLE_BYTES;
+            3'd1: sp_sq_len = 16'd0;
             default: sp_sq_len = 16'd2209;
         endcase
     end
 
+    assign sp_sq_continuous = (pc_q == 3'd1);
+    assign sp_sq_stop = (state_q == ST_X_STOP) && sp_busy;
+
     hqc_sponge_fast u_sponge (
         .clk, .rst_n, .start(sp_start_q), .domain(active_desc.hash_domain),
         .msg_len_bytes(active_desc.length), .sq_len_bytes(sp_sq_len),
+        .sq_continuous(sp_sq_continuous), .sq_stop(sp_sq_stop),
         .msg_data, .msg_keep, .msg_valid, .msg_last, .msg_ready,
         .sq_data(sp_sq_data), .sq_valid(sp_sq_valid), .sq_ready(sp_sq_ready),
         .busy(sp_busy), .done(sp_done)
@@ -160,7 +165,6 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
     logic [15:0] y_rand_bytes_used_q;
     logic [15:0] x_rand_bytes_used_q;
     logic y_tail_replayed_q;
-    logic sample_xof_done_q;
 
     function automatic logic [63:0] align_random_word(
         input logic [63:0] previous_word,
@@ -184,7 +188,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
         samp_rand_valid = 1'b0;
         sp_sq_ready = 1'b0;
         case (state_q)
-            ST_HI_RUN, ST_H_RUN, ST_X_DRAIN: sp_sq_ready = 1'b1;
+            ST_HI_RUN, ST_H_RUN: sp_sq_ready = 1'b1;
             ST_Y_SAMPLE: begin
                 samp_rand_data = sp_sq_data;
                 samp_rand_valid = sp_sq_valid;
@@ -296,7 +300,6 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
     assign mul_acc_rvalid = result_ram_rvalid;
 
     logic [8:0] hi_lane_q;
-    logic [63:0] hi_low_q;
     logic [7:0] clear_addr_q;
     logic [6:0] scatter_index_q;
     logic [LOGN-1:0] scatter_value_q;
@@ -419,6 +422,21 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
     logic sponge_outstanding_q, sampler_outstanding_q, mul_outstanding_q;
     mem_owner_e slot_owner_q [0:6];
     logic [6:0] slot_valid_q;
+    logic product_valid_q;
+
+    wire mul_issue_ready = (state_q == ST_MUL_ISSUE) &&
+                           slot_valid_q[SLOT0] && slot_valid_q[SLOT1] &&
+                           (slot_owner_q[SLOT0] == OWN_IDLE) &&
+                           (slot_owner_q[SLOT1] == OWN_IDLE) &&
+                           (slot_owner_q[SLOT3] == OWN_IDLE) &&
+                           mem_mul_ready && !product_valid_q &&
+                           !mul_outstanding_q && !mul_busy;
+    wire xor_issue_ready = (state_q == ST_XOR_ISSUE) &&
+                           product_valid_q && slot_valid_q[SLOT3] &&
+                           slot_valid_q[SLOT1] &&
+                           (slot_owner_q[SLOT1] == OWN_IDLE) &&
+                           (slot_owner_q[SLOT3] == OWN_IDLE) &&
+                           (slot_owner_q[SLOT2] == OWN_IDLE);
 
     always_ff @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
@@ -435,11 +453,9 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
             y_rand_bytes_used_q <= '0;
             x_rand_bytes_used_q <= '0;
             y_tail_replayed_q <= 1'b0;
-            sample_xof_done_q <= 1'b0;
             copy_req_q <= '0;
             copy_rsp_q <= '0;
             hi_lane_q <= '0;
-            hi_low_q <= '0;
             hash_lane_q <= '0;
             hash_low_q <= '0;
             clear_addr_q <= '0;
@@ -451,6 +467,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
             sampler_outstanding_q <= 1'b0;
             mul_outstanding_q <= 1'b0;
             slot_valid_q <= '0;
+            product_valid_q <= 1'b0;
             for (int slot = 0; slot < 7; slot++)
                 slot_owner_q[slot] <= OWN_IDLE;
         end else begin
@@ -467,11 +484,6 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
             else if (samp_done) sampler_outstanding_q <= 1'b0;
             if (mul_start_q) mul_outstanding_q <= 1'b1;
             else if (mul_done) mul_outstanding_q <= 1'b0;
-            if (sp_done && !sp_start_q &&
-                           (state_q == ST_Y_SAMPLE || state_q == ST_Y_COPY ||
-                            state_q == ST_X_SAMPLE || state_q == ST_X_DRAIN))
-                sample_xof_done_q <= 1'b1;
-
             if (state_q == ST_Y_SAMPLE && sp_sq_valid && sp_sq_ready)
                 previous_raw_q <= sp_sq_data;
             if (state_q == ST_X_SAMPLE && sp_sq_valid && sp_sq_ready) begin
@@ -485,23 +497,22 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                     pc_q <= 3'd0;
                     hi_lane_q <= '0;
                     y_tail_replayed_q <= 1'b0;
-                    sample_xof_done_q <= 1'b0;
                     slot_valid_q <= '0;
+                    product_valid_q <= 1'b0;
+                    for (int slot = 0; slot < 7; slot++)
+                        slot_owner_q[slot] <= OWN_IDLE;
                     msg_start_q <= 1'b1;
                     sp_start_q <= 1'b1;
                     state_q <= ST_HI_RUN;
                 end
 
                 ST_HI_RUN: if (sp_sq_valid && sp_sq_ready) begin
-                    if (!hi_lane_q[0])
-                        hi_low_q <= sp_sq_data;
                     if (hi_lane_q < 4)
                         seed_dk[64*hi_lane_q +: 64] <= sp_sq_data;
                     else
                         seed_ek[64*(hi_lane_q-4) +: 64] <= sp_sq_data;
                     if (hi_lane_q == 7) begin
                         pc_q <= 3'd1;
-                        sample_xof_done_q <= 1'b0;
                         msg_start_q <= 1'b1;
                         sp_start_q <= 1'b1;
                         samp_start_q <= 1'b1;
@@ -535,10 +546,10 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
 
                 ST_X_SAMPLE: if (samp_done) begin
                     x_rand_bytes_used_q <= samp_rand_bytes_used;
-                    state_q <= ST_X_DRAIN;
+                    state_q <= ST_X_STOP;
                 end
 
-                ST_X_DRAIN: if (sp_done || sample_xof_done_q || !sp_busy) begin
+                ST_X_STOP: if (sp_done) begin
                     pc_q <= 3'd3;
                     hash_lane_q <= '0;
                     msg_start_q <= 1'b1;
@@ -564,6 +575,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                 ST_PREP_CLEAR: begin
                     if (clear_addr_q == WORDS-1) begin
                         if (mem_mul_ready) begin
+                            slot_owner_q[SLOT0] <= OWN_IDLE;
                             scatter_index_q <= '0;
                             state_q <= ST_SCAT_IDX_REQ;
                         end else begin
@@ -575,6 +587,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                 end
 
                 ST_PREP_WAIT: if (mem_mul_ready) begin
+                    slot_owner_q[SLOT0] <= OWN_IDLE;
                     scatter_index_q <= '0;
                     state_q <= ST_SCAT_IDX_REQ;
                 end
@@ -586,26 +599,38 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                     state_q <= ST_SCAT_MEM_WAIT;
                 end
 
-                ST_SCAT_MEM_REQ: state_q <= ST_SCAT_MEM_WAIT;
-
                 ST_SCAT_MEM_WAIT: if (mem_seq_rvalid) begin
                     if (scatter_index_q == OMEGA-1) begin
                         slot_valid_q[SLOT1] <= 1'b1;
                         slot_owner_q[SLOT1] <= OWN_IDLE;
-                        slot_owner_q[SLOT0] <= OWN_MUL;
                         pc_q <= 3'd4;
-                        mul_start_q <= 1'b1;
-                        state_q <= ST_MUL_RUN;
+                        state_q <= ST_MUL_ISSUE;
                     end else begin
                         scatter_index_q <= scatter_index_q + 1'b1;
                         state_q <= ST_SCAT_IDX_REQ;
                     end
                 end
 
+                ST_MUL_ISSUE: if (mul_issue_ready) begin
+                    slot_owner_q[SLOT0] <= OWN_MUL;
+                    slot_owner_q[SLOT3] <= OWN_MUL;
+                    mul_start_q <= 1'b1;
+                    state_q <= ST_MUL_RUN;
+                end
+
                 ST_MUL_RUN: if (mul_done) begin
                     slot_owner_q[SLOT0] <= OWN_IDLE;
+                    slot_owner_q[SLOT3] <= OWN_IDLE;
+                    slot_valid_q[SLOT3] <= 1'b1;
+                    product_valid_q <= 1'b1;
                     pc_q <= 3'd5;
                     xor_addr_q <= '0;
+                    state_q <= ST_XOR_ISSUE;
+                end
+
+                ST_XOR_ISSUE: if (xor_issue_ready) begin
+                    slot_owner_q[SLOT1] <= OWN_SEQ;
+                    slot_owner_q[SLOT3] <= OWN_SEQ;
                     slot_owner_q[SLOT2] <= OWN_SEQ;
                     state_q <= ST_XOR_READ;
                 end
@@ -615,6 +640,8 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                 ST_XOR_WRITE: if (mem_seq_rvalid && result_ram_rvalid) begin
                     if (xor_addr_q == WORDS-1) begin
                         slot_valid_q[SLOT2] <= 1'b1;
+                        slot_owner_q[SLOT1] <= OWN_IDLE;
+                        slot_owner_q[SLOT3] <= OWN_IDLE;
                         slot_owner_q[SLOT2] <= OWN_IDLE;
                         pc_q <= 3'd6;
                         state_q <= ST_DONE;
@@ -644,20 +671,40 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                 else $error("Sponge completion without an outstanding command");
             if (samp_done) assert (sampler_outstanding_q)
                 else $error("Sampler completion without an outstanding command");
-            if (mul_done) assert (mul_outstanding_q)
+            if (samp_done)
+                assert (state_q == ST_Y_SAMPLE || state_q == ST_X_SAMPLE)
+                    else $error("Sampler completion in an illegal state");
+            if (mul_done) assert (mul_outstanding_q &&
+                                  state_q == ST_MUL_RUN &&
+                                  slot_owner_q[SLOT0] == OWN_MUL &&
+                                  slot_owner_q[SLOT3] == OWN_MUL)
                 else $error("Multiplier completion without an outstanding command");
-            if (start && busy) assert (state_q != ST_IDLE)
-                else $error("Busy-time start was accepted");
+            if (mul_start_q)
+                assert (state_q == ST_MUL_RUN &&
+                        slot_owner_q[SLOT0] == OWN_MUL &&
+                        slot_owner_q[SLOT3] == OWN_MUL &&
+                        slot_valid_q[SLOT0] && slot_valid_q[SLOT1] &&
+                        mem_mul_ready && !product_valid_q)
+                    else $error("Multiplier launched without legal dependencies");
+            if (state_q == ST_MUL_ISSUE && !mul_issue_ready)
+                assert (!mul_start_q)
+                    else $error("Multiplier launch bypassed issue predicate");
+            if (state_q == ST_MUL_RUN && !mul_start_q && !mul_done)
+                assert (mul_outstanding_q)
+                    else $error("Multiplier run lost its outstanding command");
             if (state_q == ST_X_SAMPLE && samp_start_q && y_byte_offset_q != 0)
                 assert (previous_raw_q !== 64'bx)
                     else $error("x started without the y replay carry");
-            if ((state_q == ST_Y_SAMPLE || state_q == ST_X_SAMPLE) &&
-                sample_xof_done_q && samp_rand_ready && !sp_sq_valid)
-                $error("416-byte Phase-A sampling window exhausted");
-            if (state_q == ST_MUL_RUN)
-                assert (slot_valid_q[SLOT0] && slot_valid_q[SLOT1]);
+            if (state_q == ST_XOR_ISSUE && !xor_issue_ready)
+                assert (!xor_result_re && !mem_seq_re)
+                    else $error("XOR read bypassed issue predicate");
             if (state_q == ST_XOR_READ || state_q == ST_XOR_WRITE)
-                assert (slot_valid_q[SLOT1]);
+                assert (product_valid_q && slot_valid_q[SLOT3] &&
+                        slot_valid_q[SLOT1] &&
+                        slot_owner_q[SLOT1] == OWN_SEQ &&
+                        slot_owner_q[SLOT3] == OWN_SEQ &&
+                        slot_owner_q[SLOT2] == OWN_SEQ)
+                    else $error("XOR ran without legal dependencies or ownership");
         end
     end
 `endif

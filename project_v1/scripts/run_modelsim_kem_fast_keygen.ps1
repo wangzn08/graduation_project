@@ -4,6 +4,9 @@ $sim = Join-Path $root 'sim\kem_fast_keygen_work'
 $report = Join-Path $root 'reports\modelsim'
 $tb = Join-Path $root 'sim\tb_hqc_kem_fast_keygen.sv'
 
+& (Join-Path $PSScriptRoot 'generate_multikem_vectors.ps1') -Cases 10
+if ($LASTEXITCODE -ne 0) { throw 'Official C keygen vector generation failed' }
+
 New-Item -ItemType Directory -Force -Path $sim,$report | Out-Null
 $env:LM_LICENSE_FILE = 'E:\modelsim\LICENSE.TXT'
 $env:MGLS_LICENSE_FILE = 'E:\modelsim\LICENSE.TXT'
