@@ -42,6 +42,27 @@ Both runners then failed at 45 ns for that exact reason. The minimal RTL fix
 sets `ct_ready` to zero until Task 12 implements ciphertext consumption. Both
 benches subsequently passed in full.
 
+### Independent P2 follow-up RED
+
+The independent Task 11 review found that `key_ready` still depended on
+`!ct_valid`. Because `ct_ready` is intentionally zero until Task 12, a caller
+holding a ciphertext request could deadlock the independent key input. The
+encaps bench first added a directed test that held `ct_valid=1` for five key
+attempt cycles while requiring `ct_ready=0`. The first four beats represented
+normal key data and the fifth used an early `key_last` to cleanly invalidate
+the partial key after the test.
+
+With the reviewed RTL unchanged, the runner compiled, regenerated all ten
+official cases, and failed at 110 ns with the expected message:
+
+```text
+ct_valid backpressured key stream: accepted=0 expected=5
+```
+
+The production fix removed only `ct_valid` from the `key_ready` expression.
+The same test then accepted all five key beats one per cycle while never
+accepting ciphertext, and the complete encaps and keygen regressions passed.
+
 ## Official Operation Order
 
 The implemented path follows the official C encapsulation order and the task
@@ -71,7 +92,11 @@ beat accepts the start and backpressures the key. Busy-time starts are ignored
 without changing latency or results.
 
 `ct_ready` is held at zero in both idle and busy states. Task 11 therefore does
-not claim to consume `ct_data` or `ct_last` before DECAPS exists.
+not claim to consume `ct_data` or `ct_last` before DECAPS exists. `key_ready`
+depends only on the key channel's idle/start collision conditions; sustained
+`ct_valid` cannot backpressure key loading. A directed five-cycle test checks
+both properties concurrently and verifies that its early-last cleanup leaves
+no partially loaded key valid.
 
 ## Hash Boundaries
 
@@ -166,7 +191,16 @@ Errors: 0
 
 The same run proves hash tails, exact SUPPORT2 bytes, raw handshake totals,
 `r2` reuse, 2208-byte codec/v truncation, key framing, key-stream stalls,
-start collision backpressure, one-cycle `done`, and `ct_ready=0`.
+start collision backpressure, one-cycle `done`, `ct_ready=0`, and key progress
+under sustained `ct_valid`.
+
+An additional case 0 run injects one real failing predicate at each ENCAPS
+issue boundary. It forces invalid `r2` in `EC_MUL_ISSUE`, invalid product in
+`EC_U_XOR_ISSUE`, an occupied e owner in `EC_PE_XOR_ISSUE`, and an occupied
+codec/v owner in `EC_V_XOR_ISSUE`. Each injection holds the issue state for one
+cycle with no multiplier launch or RAM read. After release, the full official
+case still passes bit-for-bit in 11255 cycles. This auxiliary measurement is
+not included in the official ten-case maximum.
 
 ## Regression Coverage
 
@@ -196,21 +230,21 @@ and zero critical warnings.
 
 | Resource | Count |
 | --- | ---: |
-| Slice LUTs | 31,424 |
-| Slice registers | 13,178 |
+| Slice LUTs | 31,394 |
+| Slice registers | 13,174 |
 | RAMB36 | 26 |
 | RAMB18 | 18 |
 | BRAM tiles | 35.0 |
 | DSP48 | 0 |
 
-Hierarchy leaders are codec 10,839 LUT / 6,450 FF, multiplier 8,917 LUT /
-1,880 FF, sponge 6,232 LUT / 1,708 FF, sampler 2,389 LUT / 326 FF / 14 RAMB18,
-and KEM memory 2,233 LUT / 164 FF / 20 RAMB36. The four retained `r2` index
+Hierarchy leaders are codec 10,838 LUT / 6,449 FF, multiplier 8,921 LUT /
+1,880 FF, sponge 6,295 LUT / 1,708 FF, sampler 2,300 LUT / 325 FF / 14 RAMB18,
+and KEM memory 2,230 LUT / 164 FF / 20 RAMB36. The four retained `r2` index
 banks account for four additional RAMB18.
 
-At the 6.667 ns constraint, post-synthesis timing reports WNS -1.296 ns and
-TNS -715.574 ns over 903 failing endpoints. The worst 7.544 ns data path runs
-from sequencer state to a KEM BRAM write-enable; routing is 6.019 ns of that
+At the 6.667 ns constraint, post-synthesis timing reports WNS -0.974 ns and
+TNS -429.153 ns over 889 failing endpoints. The worst 7.222 ns data path runs
+from `xor_addr_q` to a KEM BRAM write-enable; routing is 5.503 ns of that
 delay. This is a synthesizable, DSP-free Task 11 candidate and a functional
 cycle-gate pass, but it is not a 150 MHz timing-closed implementation.
 
@@ -227,7 +261,8 @@ Evidence files are under `project_v1/reports`, including the ModelSim logs,
 - There are no ENCAPS references to `r1*s`, H_J, or implicit rejection.
 - Assertions cover hash_h's two-byte tail, hash_g length/domain, all 900
   SUPPORT2 bytes, 38/76/113 raw handshakes, two-product `r2` reuse, the 138-word
-  v boundary, key framing/stalls/collisions, real issue gates, and `ct_ready=0`.
+  v boundary, key framing/stalls/collisions, key progress under sustained
+  `ct_valid`, real issue gates, and `ct_ready=0`.
 - `project_v2`, `hqc_kem_top`, and all old 64-bit/P-lane RTL are unchanged.
 - Vivado's tracked `project_v1.xpr` churn was restored after synthesis.
 - `tmp/` remains untracked and unstaged.

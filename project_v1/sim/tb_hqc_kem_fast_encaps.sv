@@ -59,6 +59,7 @@ module tb_hqc_kem_fast_encaps import hqc_kem_pkg::*; ();
     int codec_write_count;
     logic [14:0] r2_first [0:299];
     int max_cycles = 0;
+    bit issue_gates_tested = 1'b0;
 
     always #5 clk = ~clk;
 
@@ -183,6 +184,78 @@ module tb_hqc_kem_fast_encaps import hqc_kem_pkg::*; ();
                 key_valid = 1'b0;
                 key_last = 1'b0;
             end
+        end
+    endtask
+
+    task automatic exercise_ct_backpressure_key_progress;
+        int accepted_beats;
+        begin
+            accepted_beats = 0;
+            ct_valid = 1'b1;
+            ct_data = 64'hc1c2_c3c4_c5c6_c7c8;
+            ct_last = 1'b1;
+            for (int word = 0; word < 5; word++) begin
+                @(negedge clk);
+                key_data = s_words[word];
+                key_valid = 1'b1;
+                key_last = (word == 4);
+                #1;
+                if (ct_ready)
+                    $fatal(1, "Unsupported ciphertext was accepted during key load");
+                if (key_ready) accepted_beats++;
+                @(posedge clk); #1;
+            end
+            @(negedge clk);
+            key_valid = 1'b0;
+            key_last = 1'b0;
+            ct_valid = 1'b0;
+            ct_last = 1'b0;
+            if (accepted_beats != 5)
+                $fatal(1, "ct_valid backpressured key stream: accepted=%0d expected=5",
+                    accepted_beats);
+            if (dut.u_seq.key_count_q != 0 || dut.u_seq.key_loaded_q)
+                $fatal(1, "Directed early-last cleanup did not invalidate partial key");
+        end
+    endtask
+
+    task automatic exercise_encaps_issue_gates;
+        begin
+            wait (dut.u_seq.state_q == dut.u_seq.EC_MUL_ISSUE);
+            force dut.u_seq.r2_valid_q = 1'b0;
+            @(posedge clk); #1;
+            if (dut.u_seq.state_q != dut.u_seq.EC_MUL_ISSUE ||
+                dut.u_seq.mul_start_q || (|dut.u_seq.mem_mul_re))
+                $fatal(1, "ENCAPS multiplier issued without valid r2");
+            force dut.u_seq.r2_valid_q = 1'b1;
+            release dut.u_seq.r2_valid_q;
+
+            wait (dut.u_seq.state_q == dut.u_seq.EC_U_XOR_ISSUE);
+            force dut.u_seq.product_valid_q = 1'b0;
+            @(posedge clk); #1;
+            if (dut.u_seq.state_q != dut.u_seq.EC_U_XOR_ISSUE ||
+                dut.u_seq.xor_result_re || dut.u_seq.mem_seq_re)
+                $fatal(1, "ENCAPS u XOR issued without committed product");
+            force dut.u_seq.product_valid_q = 1'b1;
+            release dut.u_seq.product_valid_q;
+
+            wait (dut.u_seq.state_q == dut.u_seq.EC_PE_XOR_ISSUE);
+            force dut.u_seq.slot_owner_q[SLOT5] = OWN_MUL;
+            @(posedge clk); #1;
+            if (dut.u_seq.state_q != dut.u_seq.EC_PE_XOR_ISSUE ||
+                dut.u_seq.xor_result_re || dut.u_seq.mem_seq_re)
+                $fatal(1, "ENCAPS product/e XOR issued with occupied e owner");
+            force dut.u_seq.slot_owner_q[SLOT5] = OWN_IDLE;
+            release dut.u_seq.slot_owner_q[SLOT5];
+
+            wait (dut.u_seq.state_q == dut.u_seq.EC_V_XOR_ISSUE);
+            force dut.u_seq.slot_owner_q[SLOT6] = OWN_MUL;
+            @(posedge clk); #1;
+            if (dut.u_seq.state_q != dut.u_seq.EC_V_XOR_ISSUE ||
+                dut.u_seq.xor_result_re || dut.u_seq.mem_seq_re)
+                $fatal(1, "ENCAPS v XOR issued with occupied codec/v owner");
+            force dut.u_seq.slot_owner_q[SLOT6] = OWN_IDLE;
+            release dut.u_seq.slot_owner_q[SLOT6];
+            issue_gates_tested = 1'b1;
         end
     endtask
 
@@ -456,10 +529,21 @@ module tb_hqc_kem_fast_encaps import hqc_kem_pkg::*; ();
         rst_n = 1'b1;
         repeat (2) @(posedge clk);
 
+        load_case(0);
+        exercise_ct_backpressure_key_progress();
+
+        fork
+            exercise_encaps_issue_gates();
+            run_case(0, 1'b0, measured_cycles);
+        join
+        if (!issue_gates_tested)
+            $fatal(1, "ENCAPS issue predicate gates were not exercised");
+        max_cycles = 0;
+
         for (int case_id = 0; case_id < 10; case_id++)
             run_case(case_id, case_id == 0, measured_cycles);
 
-        $display("HQC FAST ENCAPS: 10/10 PASSED max_cycles=%0d hash_tail=PASS support_continuity=PASS r2_reuse=PASS codec_2208=PASS framing=PASS",
+        $display("HQC FAST ENCAPS: 10/10 PASSED max_cycles=%0d hash_tail=PASS support_continuity=PASS r2_reuse=PASS codec_2208=PASS framing=PASS ct_isolation=PASS issue_gates=PASS",
             max_cycles);
         $finish;
     end

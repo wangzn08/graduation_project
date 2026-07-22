@@ -169,7 +169,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
 
     assign start_accept = (state_q == ST_IDLE) && start &&
                           ((mode == KEYGEN) || (mode == ENCAPS && key_loaded_q));
-    assign key_ready = (state_q == ST_IDLE) && !start_accept && !ct_valid;
+    assign key_ready = (state_q == ST_IDLE) && !start_accept;
     assign ct_ready = 1'b0;
     assign key_fire = key_valid && key_ready;
 
