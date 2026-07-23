@@ -54,26 +54,22 @@ module hqc_sparse_mul_b128_l8 #(
     logic prefetch_valid_q;
     logic [LOGN-1:0] prefetch_idx_q [0:BANKS-1];
 
-    logic req_valid_q [0:BANKS-1];
-    logic req_tail_read_q [0:BANKS-1];
-    logic [7:0] req_source_word_q [0:BANKS-1];
-    logic [8:0] req_logical_word_q [0:BANKS-1];
-    logic [7:0] req_stream_count_q [0:BANKS-1];
-    logic [6:0] req_fine_q [0:BANKS-1];
-    logic [B-1:0] req_low_logical_q [0:BANKS-1];
-    logic [4:0] req_tail5_q [0:BANKS-1];
-    logic [4:0] req_previous_top5_q [0:BANKS-1];
+    typedef struct packed {
+        logic read;
+        logic tail_read;
+        logic synth;
+        logic [2:0] hops;
+        logic [7:0] source_word;
+        logic [8:0] logical_word;
+        logic [7:0] stream_count;
+        logic [6:0] fine;
+        logic [B-1:0] low_logical;
+        logic [4:0] tail5;
+        logic [4:0] previous_top5;
+    } token_payload_t;
 
-    logic token_valid_q [0:BANKS-1];
-    logic token_synth_q [0:BANKS-1];
-    logic [2:0] token_hops_q [0:BANKS-1];
-    logic [7:0] token_source_word_q [0:BANKS-1];
-    logic [8:0] token_logical_word_q [0:BANKS-1];
-    logic [7:0] token_stream_count_q [0:BANKS-1];
-    logic [6:0] token_fine_q [0:BANKS-1];
-    logic [B-1:0] token_low_logical_q [0:BANKS-1];
-    logic [4:0] token_tail5_q [0:BANKS-1];
-    logic [4:0] token_previous_top5_q [0:BANKS-1];
+    logic payload_valid_q [0:BANKS-1];
+    token_payload_t payload_q [0:BANKS-1];
 
     logic selected_valid [0:BANKS-1];
     logic selected_read [0:BANKS-1];
@@ -235,49 +231,51 @@ module hqc_sparse_mul_b128_l8 #(
             // Convert each original-word response into a transient logical
             // word. The doubled stream is never written to memory.
             for (int bank = 0; bank < BANKS; bank++) begin
-                if (src_rvalid[bank] && req_valid_q[bank] &&
-                    !req_tail_read_q[bank]) begin
+                if (src_rvalid[bank] && payload_valid_q[bank] &&
+                    payload_q[bank].read &&
+                    !payload_q[bank].tail_read) begin
                     response_logical_valid[bank] = 1'b1;
-                    if (req_logical_word_q[bank] < 138)
+                    if (payload_q[bank].logical_word < 138)
                         response_logical_data[bank] = src_rdata[bank];
-                    else if (req_logical_word_q[bank] == 138)
+                    else if (payload_q[bank].logical_word == 138)
                         response_logical_data[bank] = {
                             src_rdata[bank][122:0],
-                            req_tail5_q[bank]
+                            payload_q[bank].tail5
                         };
-                    else if (req_logical_word_q[bank] < 276)
+                    else if (payload_q[bank].logical_word < 276)
                         response_logical_data[bank] = {
                             src_rdata[bank][122:0],
-                            req_previous_top5_q[bank]
+                            payload_q[bank].previous_top5
                         };
                     else
                         response_logical_data[bank] = {
                             118'b0,
                             src_rdata[bank][4:0],
-                            req_previous_top5_q[bank]
+                            payload_q[bank].previous_top5
                         };
                 end
 
                 if (response_logical_valid[bank] &&
-                    (req_stream_count_q[bank] != 0)) begin
+                    (payload_q[bank].stream_count != 0)) begin
                     contribution_valid[bank] = 1'b1;
                     contribution_addr[bank] =
-                        req_stream_count_q[bank] - 1'b1;
+                        payload_q[bank].stream_count - 1'b1;
                     contribution_data[bank] = funnel_shift(
-                        req_low_logical_q[bank],
+                        payload_q[bank].low_logical,
                         response_logical_data[bank],
-                        req_fine_q[bank]
+                        payload_q[bank].fine
                     );
-                end else if (token_valid_q[bank] &&
-                             token_synth_q[bank]) begin
+                end else if (payload_valid_q[bank] &&
+                             !payload_q[bank].read &&
+                             payload_q[bank].synth) begin
                     contribution_valid[bank] =
-                        token_stream_count_q[bank] != 0;
+                        payload_q[bank].stream_count != 0;
                     contribution_addr[bank] =
-                        token_stream_count_q[bank] - 1'b1;
+                        payload_q[bank].stream_count - 1'b1;
                     contribution_data[bank] = funnel_shift(
-                        token_low_logical_q[bank],
+                        payload_q[bank].low_logical,
                         '0,
-                        token_fine_q[bank]
+                        payload_q[bank].fine
                     );
                 end
 
@@ -292,8 +290,9 @@ module hqc_sparse_mul_b128_l8 #(
             for (int bank = 0; bank < BANKS; bank++) begin
                 int target_bank;
                 target_bank = (bank + 1) & (BANKS-1);
-                if (src_rvalid[bank] && req_valid_q[bank]) begin
-                    if (req_tail_read_q[bank]) begin
+                if (src_rvalid[bank] && payload_valid_q[bank] &&
+                    payload_q[bank].read) begin
+                    if (payload_q[bank].tail_read) begin
                         if (selected_valid[target_bank])
                             request_collision = 1'b1;
                         else begin
@@ -302,53 +301,53 @@ module hqc_sparse_mul_b128_l8 #(
                             selected_hops[target_bank] = 3'd5;
                             selected_source_word[target_bank] = '0;
                             selected_logical_word[target_bank] =
-                                req_logical_word_q[bank];
+                                payload_q[bank].logical_word;
                             selected_stream_count[target_bank] =
-                                req_stream_count_q[bank];
+                                payload_q[bank].stream_count;
                             selected_fine[target_bank] =
-                                req_fine_q[bank];
+                                payload_q[bank].fine;
                             selected_low_logical[target_bank] =
-                                req_low_logical_q[bank];
+                                payload_q[bank].low_logical;
                             selected_tail5[target_bank] =
                                 src_rdata[bank][4:0];
                             selected_previous_top5[target_bank] =
-                                req_previous_top5_q[bank];
+                                payload_q[bank].previous_top5;
                         end
-                    end else if (req_stream_count_q[bank] < WORDS) begin
+                    end else if (payload_q[bank].stream_count < WORDS) begin
                         if (selected_valid[target_bank])
                             request_collision = 1'b1;
                         else begin
                             selected_valid[target_bank] = 1'b1;
                             selected_stream_count[target_bank] =
-                                req_stream_count_q[bank] + 1'b1;
+                                payload_q[bank].stream_count + 1'b1;
                             selected_fine[target_bank] =
-                                req_fine_q[bank];
+                                payload_q[bank].fine;
                             selected_low_logical[target_bank] =
                                 response_logical_data[bank];
                             selected_tail5[target_bank] =
-                                req_tail5_q[bank];
+                                payload_q[bank].tail5;
                             selected_previous_top5[target_bank] =
                                 src_rdata[bank][127:123];
 
-                            if (req_logical_word_q[bank] < 137) begin
+                            if (payload_q[bank].logical_word < 137) begin
                                 selected_read[target_bank] = 1'b1;
                                 selected_source_word[target_bank] =
-                                    req_source_word_q[bank] + 1'b1;
+                                    payload_q[bank].source_word + 1'b1;
                                 selected_logical_word[target_bank] =
-                                    req_logical_word_q[bank] + 1'b1;
+                                    payload_q[bank].logical_word + 1'b1;
                             end else if
-                                (req_logical_word_q[bank] == 137) begin
+                                (payload_q[bank].logical_word == 137) begin
                                 selected_read[target_bank] = 1'b1;
                                 selected_tail_read[target_bank] = 1'b1;
                                 selected_source_word[target_bank] = 8'd138;
                                 selected_logical_word[target_bank] = 9'd138;
                             end else if
-                                (req_logical_word_q[bank] < 276) begin
+                                (payload_q[bank].logical_word < 276) begin
                                 selected_read[target_bank] = 1'b1;
                                 selected_source_word[target_bank] =
-                                    req_source_word_q[bank] + 1'b1;
+                                    payload_q[bank].source_word + 1'b1;
                                 selected_logical_word[target_bank] =
-                                    req_logical_word_q[bank] + 1'b1;
+                                    payload_q[bank].logical_word + 1'b1;
                             end else begin
                                 selected_read[target_bank] = 1'b0;
                                 selected_synth[target_bank] = 1'b1;
@@ -363,30 +362,31 @@ module hqc_sparse_mul_b128_l8 #(
             for (int bank = 0; bank < BANKS; bank++) begin
                 int target_bank;
                 target_bank = (bank + 1) & (BANKS-1);
-                if (token_valid_q[bank] && !token_synth_q[bank]) begin
+                if (payload_valid_q[bank] && !payload_q[bank].read &&
+                    !payload_q[bank].synth) begin
                     if (selected_valid[target_bank]) begin
                         request_collision = 1'b1;
                     end else begin
                         selected_valid[target_bank] = 1'b1;
                         selected_synth[target_bank] = 1'b0;
                         selected_source_word[target_bank] =
-                            token_source_word_q[bank];
+                            payload_q[bank].source_word;
                         selected_logical_word[target_bank] =
-                            token_logical_word_q[bank];
+                            payload_q[bank].logical_word;
                         selected_stream_count[target_bank] =
-                            token_stream_count_q[bank];
+                            payload_q[bank].stream_count;
                         selected_fine[target_bank] =
-                            token_fine_q[bank];
+                            payload_q[bank].fine;
                         selected_low_logical[target_bank] =
-                            token_low_logical_q[bank];
+                            payload_q[bank].low_logical;
                         selected_tail5[target_bank] =
-                            token_tail5_q[bank];
+                            payload_q[bank].tail5;
                         selected_previous_top5[target_bank] =
-                            token_previous_top5_q[bank];
-                        if (token_hops_q[bank] > 1) begin
+                            payload_q[bank].previous_top5;
+                        if (payload_q[bank].hops > 1) begin
                             selected_read[target_bank] = 1'b0;
                             selected_hops[target_bank] =
-                                token_hops_q[bank] - 1'b1;
+                                payload_q[bank].hops - 1'b1;
                         end else begin
                             selected_read[target_bank] = 1'b1;
                             selected_hops[target_bank] = '0;
@@ -550,25 +550,8 @@ module hqc_sparse_mul_b128_l8 #(
                 lane_fine_q[lane] <= '0;
                 lane_delay_q[lane] <= '0;
                 prefetch_idx_q[lane] <= '0;
-                req_valid_q[lane] <= 1'b0;
-                req_tail_read_q[lane] <= 1'b0;
-                req_source_word_q[lane] <= '0;
-                req_logical_word_q[lane] <= '0;
-                req_stream_count_q[lane] <= '0;
-                req_fine_q[lane] <= '0;
-                req_low_logical_q[lane] <= '0;
-                req_tail5_q[lane] <= '0;
-                req_previous_top5_q[lane] <= '0;
-                token_valid_q[lane] <= 1'b0;
-                token_synth_q[lane] <= 1'b0;
-                token_hops_q[lane] <= '0;
-                token_source_word_q[lane] <= '0;
-                token_logical_word_q[lane] <= '0;
-                token_stream_count_q[lane] <= '0;
-                token_fine_q[lane] <= '0;
-                token_low_logical_q[lane] <= '0;
-                token_tail5_q[lane] <= '0;
-                token_previous_top5_q[lane] <= '0;
+                payload_valid_q[lane] <= 1'b0;
+                payload_q[lane] <= '0;
             end
         end else begin
             result_we <= 1'b0;
@@ -579,44 +562,25 @@ module hqc_sparse_mul_b128_l8 #(
             end
 
             for (int bank = 0; bank < BANKS; bank++) begin
-                req_valid_q[bank] <= selected_valid[bank] &&
-                                     selected_read[bank] &&
-                                     (state == ST_RUN);
-                token_valid_q[bank] <= selected_valid[bank] &&
-                                       !selected_read[bank] &&
-                                       (state == ST_RUN);
-                if (selected_valid[bank] && selected_read[bank] &&
-                    state == ST_RUN) begin
-                    req_tail_read_q[bank] <=
+                payload_valid_q[bank] <= selected_valid[bank] &&
+                                         (state == ST_RUN);
+                if (selected_valid[bank] && state == ST_RUN) begin
+                    payload_q[bank].read <= selected_read[bank];
+                    payload_q[bank].tail_read <=
                         selected_tail_read[bank];
-                    req_source_word_q[bank] <=
+                    payload_q[bank].synth <= selected_synth[bank];
+                    payload_q[bank].hops <= selected_hops[bank];
+                    payload_q[bank].source_word <=
                         selected_source_word[bank];
-                    req_logical_word_q[bank] <=
+                    payload_q[bank].logical_word <=
                         selected_logical_word[bank];
-                    req_stream_count_q[bank] <=
+                    payload_q[bank].stream_count <=
                         selected_stream_count[bank];
-                    req_fine_q[bank] <= selected_fine[bank];
-                    req_low_logical_q[bank] <=
+                    payload_q[bank].fine <= selected_fine[bank];
+                    payload_q[bank].low_logical <=
                         selected_low_logical[bank];
-                    req_tail5_q[bank] <= selected_tail5[bank];
-                    req_previous_top5_q[bank] <=
-                        selected_previous_top5[bank];
-                end
-                if (selected_valid[bank] && !selected_read[bank] &&
-                    state == ST_RUN) begin
-                    token_synth_q[bank] <= selected_synth[bank];
-                    token_hops_q[bank] <= selected_hops[bank];
-                    token_source_word_q[bank] <=
-                        selected_source_word[bank];
-                    token_logical_word_q[bank] <=
-                        selected_logical_word[bank];
-                    token_stream_count_q[bank] <=
-                        selected_stream_count[bank];
-                    token_fine_q[bank] <= selected_fine[bank];
-                    token_low_logical_q[bank] <=
-                        selected_low_logical[bank];
-                    token_tail5_q[bank] <= selected_tail5[bank];
-                    token_previous_top5_q[bank] <=
+                    payload_q[bank].tail5 <= selected_tail5[bank];
+                    payload_q[bank].previous_top5 <=
                         selected_previous_top5[bank];
                 end
             end
@@ -731,10 +695,10 @@ module hqc_sparse_mul_b128_l8 #(
             assert (!request_collision)
                 else $fatal(1, "L8 cross-bank schedule generated a collision");
             for (int bank = 0; bank < BANKS; bank++) begin
-                assert (!src_rvalid[bank] || req_valid_q[bank])
+                assert (!src_rvalid[bank] ||
+                        (payload_valid_q[bank] &&
+                         payload_q[bank].read))
                     else $fatal(1, "operand response without request metadata");
-                assert (!(req_valid_q[bank] && token_valid_q[bank]))
-                    else $fatal(1, "read and hop token share one bank");
                 if (selected_valid[bank] && selected_read[bank]) begin
                     assert (selected_source_word[bank] < WORDS)
                         else $fatal(1, "original source word is out of range");
