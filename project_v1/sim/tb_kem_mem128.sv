@@ -328,24 +328,23 @@ module tb_kem_mem128;
                 @(posedge clk);
                 #1 prepare_cycles = prepare_cycles + 1;
             end
-            if (prepare_cycles > 285)
-                $fatal(1, "banked multiplier preparation took %0d cycles",
+            if (prepare_cycles > 2)
+                $fatal(1, "direct multiplier selection took %0d cycles",
                        prepare_cycles);
 
             owner = OWN_MUL;
-            for (int ext_addr = 0; ext_addr < 278; ext_addr++) begin
-                bank = ext_addr & 7;
+            for (int word_addr = 0; word_addr < WORDS; word_addr++) begin
+                bank = word_addr & 7;
                 mul_bank_re = '0;
-                mul_bank_row[bank] = ext_addr >> 3;
+                mul_bank_row[bank] = word_addr >> 3;
                 mul_bank_re[bank] = 1'b1;
                 @(posedge clk);
                 #1 mul_bank_re = '0;
                 if (!mul_bank_rvalid[bank])
                     $fatal(1, "multiplier bank %0d response missing", bank);
-                if (mul_bank_rdata[bank] !==
-                    extended_pattern_word(ext_addr))
-                    $fatal(1, "multiplier extended word %0d mismatch",
-                           ext_addr);
+                if (mul_bank_rdata[bank] !== pattern(2, word_addr))
+                    $fatal(1, "multiplier canonical word %0d mismatch",
+                           word_addr);
             end
             @(posedge clk);
             #1;

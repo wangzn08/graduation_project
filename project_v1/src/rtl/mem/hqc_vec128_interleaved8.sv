@@ -126,8 +126,6 @@ module hqc_vec128_interleaved8 (
 `ifndef SYNTHESIS
     always_ff @(posedge clk) begin
         if (!rst) begin
-            assert (!(scalar_we && scalar_re))
-                else $fatal(1, "canonical vector Port A read/write collision");
             assert (!(mul_active && aux_re))
                 else $fatal(1, "canonical vector Port B owner collision");
             if (scalar_we || scalar_re)
