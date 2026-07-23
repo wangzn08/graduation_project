@@ -188,11 +188,11 @@ module hqc_sparse_mul_b128_l8 #(
         input logic [B-1:0] high_word,
         input logic [6:0] shift
     );
-        if (shift == 0)
-            funnel_shift = low_word;
-        else
-            funnel_shift = (low_word >> shift) ^
-                           (high_word << (B-shift));
+        logic [2*B-1:0] joined_words;
+        begin
+            joined_words = {high_word, low_word};
+            funnel_shift = joined_words >> shift;
+        end
     endfunction
 
     always_comb begin

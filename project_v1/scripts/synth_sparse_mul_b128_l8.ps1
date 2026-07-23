@@ -1,5 +1,5 @@
 param(
-    [ValidateRange(1,100000)][int]$DutLutLimit = 24031
+    [ValidateRange(1,100000)][int]$DutLutLimit = 19930
 )
 
 $ErrorActionPreference = 'Stop'
