@@ -6,6 +6,8 @@ New-Item -ItemType Directory -Force -Path $sim,$report | Out-Null
 $env:LM_LICENSE_FILE = 'E:\modelsim\LICENSE.TXT'
 $env:MGLS_LICENSE_FILE = 'E:\modelsim\LICENSE.TXT'
 
+& (Join-Path $PSScriptRoot 'check_l8_shared_storage.ps1')
+
 Push-Location $sim
 try {
     if (-not (Test-Path work)) { & 'E:\modelsim\win64\vlib.exe' work }
