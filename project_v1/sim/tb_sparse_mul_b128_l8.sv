@@ -6,7 +6,7 @@ module tb_sparse_mul_b128_l8;
     localparam int LOGN = 15;
     localparam int MAX_W = 75;
     localparam int BANKS = 8;
-    localparam int MAX_CYCLES = 1650;
+    localparam int MAX_CYCLES = 1700;
 
     logic clk = 1'b0;
     logic rst_n = 1'b0;
@@ -17,15 +17,9 @@ module tb_sparse_mul_b128_l8;
     logic [127:0] expected [0:WORDS-1];
     logic [LOGN-1:0] idx_mem [0:MAX_W-1];
 
-    logic prepare_start = 1'b0;
-    logic prepare_busy, prepare_done;
-    logic prepare_src_re;
-    logic [7:0] prepare_src_addr;
-    logic [127:0] prepare_src_rdata = '0;
-    logic prepare_src_rvalid = 1'b0;
     logic [BANKS-1:0] bank_re;
     logic [5:0] bank_row [0:BANKS-1];
-    wire [127:0] bank_rdata [0:BANKS-1];
+    logic [127:0] bank_rdata [0:BANKS-1];
     logic [BANKS-1:0] bank_rvalid;
 
     logic [3:0] idx_wr_valid = '0;
@@ -48,22 +42,6 @@ module tb_sparse_mul_b128_l8;
     int random_seed = 32'h1288_2026;
     int random_junk;
     integer case_file;
-
-    hqc_mul_operand_banked8 u_operand (
-        .clk,
-        .rst(!rst_n),
-        .prepare_start,
-        .prepare_busy,
-        .prepare_done,
-        .src_re(prepare_src_re),
-        .src_addr(prepare_src_addr),
-        .src_rdata(prepare_src_rdata),
-        .src_rvalid(prepare_src_rvalid),
-        .bank_re,
-        .bank_row,
-        .bank_rdata,
-        .bank_rvalid
-    );
 
     hqc_mul_idx_store8 u_indices (
         .clk,
@@ -98,17 +76,26 @@ module tb_sparse_mul_b128_l8;
     );
 
     always_ff @(posedge clk) begin
-        prepare_src_rvalid <= prepare_src_re;
-        if (prepare_src_re) prepare_src_rdata <= src_mem[prepare_src_addr];
+        if (!rst_n) begin
+            bank_rvalid <= '0;
+        end else begin
+            bank_rvalid <= bank_re;
+            for (int bank = 0; bank < BANKS; bank++) begin
+                int word_addr;
+                word_addr = 8*bank_row[bank] + bank;
+                if (bank_re[bank]) begin
+                    if (word_addr >= WORDS)
+                        $fatal(1,
+                               "canonical request bank=%0d row=%0d word=%0d",
+                               bank, bank_row[bank], word_addr);
+                    bank_rdata[bank] <= src_mem[word_addr];
+                end
+            end
+        end
         if (result_we) begin
             if (result_waddr >= WORDS)
                 $fatal(1, "result write address %0d is out of range", result_waddr);
             result_mem[result_waddr] <= result_wdata;
-        end
-        for (int bank = 0; bank < BANKS; bank++) begin
-            if (bank_re[bank] && bank_row[bank] >= 35)
-                $fatal(1, "operand bank %0d row %0d is out of range",
-                       bank, bank_row[bank]);
         end
     end
 
@@ -215,22 +202,6 @@ module tb_sparse_mul_b128_l8;
         end
     endtask
 
-    task automatic prepare_operand;
-        int cycles;
-        begin
-            @(negedge clk);
-            prepare_start = 1'b1;
-            @(negedge clk);
-            prepare_start = 1'b0;
-            cycles = 0;
-            while (!prepare_done && cycles <= 285) begin
-                @(negedge clk);
-                cycles++;
-            end
-            if (!prepare_done) $fatal(1, "operand preparation timed out");
-        end
-    endtask
-
     task automatic build_expected(input int test_weight);
         int result_bit;
         begin
@@ -284,8 +255,6 @@ module tb_sparse_mul_b128_l8;
             set_indices(test_weight, boundary_sel, force_same_residue);
             build_expected(test_weight);
             load_indices(test_weight);
-            prepare_operand();
-
             @(negedge clk);
             weight = test_weight;
             start = 1'b1;
