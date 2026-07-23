@@ -5,7 +5,7 @@ module tb_hqc_kem_fast_encaps import hqc_kem_pkg::*; ();
     localparam int U_WORDS64 = 277;
     localparam int V_WORDS64 = 276;
     localparam int KEY_WORDS64 = 277;
-    localparam int MAX_CYCLES = 12300;
+    localparam int MAX_CYCLES = 10900;
 
     logic clk = 1'b0;
     logic rst_n = 1'b0;

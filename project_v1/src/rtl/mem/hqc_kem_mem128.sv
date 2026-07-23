@@ -42,6 +42,7 @@ module hqc_kem_mem128 (
     logic seq_request, result_request, compare_request, mul_request;
     logic seq_accept, result_accept, compare_accept, mul_accept;
     logic seq_cmd_we_q, seq_cmd_re_q, compare_cmd_re_q;
+    logic [6:0] seq_cmd_slot_we_q;
     logic [2:0] seq_cmd_slot_q, compare_cmd_slot_q;
     logic [7:0] seq_cmd_addr_q, compare_cmd_addr_q;
     logic [127:0] seq_cmd_wdata_q;
@@ -84,7 +85,7 @@ module hqc_kem_mem128 (
             logic [7:0] slot_waddr, slot_raddr;
             logic [127:0] slot_wdata;
             always_comb begin
-                slot_we = seq_cmd_we_q && (seq_cmd_slot_q == vec_slot_e'(s));
+                slot_we = seq_cmd_slot_we_q[s];
                 slot_waddr = seq_cmd_addr_q;
                 slot_wdata = seq_cmd_wdata_q;
                 slot_re = 1'b0;
@@ -148,6 +149,7 @@ module hqc_kem_mem128 (
             seq_cmd_we_q <= 1'b0;
             seq_cmd_re_q <= 1'b0;
             compare_cmd_re_q <= 1'b0;
+            seq_cmd_slot_we_q <= '0;
             seq_cmd_slot_q <= SLOT0;
             compare_cmd_slot_q <= SLOT0;
             seq_cmd_addr_q <= '0;
@@ -161,6 +163,10 @@ module hqc_kem_mem128 (
             seq_cmd_we_q <= seq_allowed && seq_we;
             seq_cmd_re_q <= seq_accept;
             compare_cmd_re_q <= compare_accept;
+            for (int slot = 0; slot < 7; slot++) begin
+                seq_cmd_slot_we_q[slot] <= seq_allowed && seq_we &&
+                                           (seq_slot == vec_slot_e'(slot));
+            end
             if (seq_allowed && (seq_we || seq_re)) begin
                 seq_cmd_slot_q <= seq_slot;
                 seq_cmd_addr_q <= seq_addr;

@@ -6,7 +6,7 @@ module tb_hqc_kem_fast_decaps import hqc_kem_pkg::*; ();
     localparam int V_BYTES = 2208;
     localparam int CT_BYTES = U_BYTES + V_BYTES + 16;
     localparam int CT_WORDS = 555;
-    localparam int MAX_CYCLES = 19200;
+    localparam int MAX_CYCLES = 18100;
 
     logic clk = 1'b0;
     logic rst_n = 1'b0;

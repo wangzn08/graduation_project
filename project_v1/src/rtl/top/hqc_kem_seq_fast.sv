@@ -483,6 +483,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
     logic [31:0] support_raw_hi_q;
     logic [31:0] support_aligned_hi_q;
     logic support_replay_word_q;
+    logic support_sample_done_q;
     logic [1:0] support_id_q;
 
     function automatic logic [63:0] align_random_word(
@@ -526,12 +527,12 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                 samp_rand_valid = sp_sq_valid;
                 sp_sq_ready = samp_rand_ready;
             end
-            EC_E_SAMPLE: begin
+            EC_E_CLEAR, EC_E_SAMPLE: begin
                 samp_rand_data = {sp_sq_data[31:0], support_raw_hi_q};
                 samp_rand_valid = sp_sq_valid;
                 sp_sq_ready = samp_rand_ready;
             end
-            EC_R1_SAMPLE: begin
+            EC_R1_CLEAR, EC_R1_SAMPLE: begin
                 if (support_replay_word_q) begin
                     samp_rand_data = {support_raw_hi_q, support_aligned_hi_q};
                     samp_rand_valid = 1'b1;
@@ -1136,6 +1137,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
             support_raw_hi_q <= '0;
             support_aligned_hi_q <= '0;
             support_replay_word_q <= 1'b0;
+            support_sample_done_q <= 1'b0;
             support_id_q <= '0;
             copy_req_q <= '0;
             copy_rsp_q <= '0;
@@ -1314,11 +1316,13 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
             end
             if (state_q == EC_R2_SAMPLE && sp_sq_valid && sp_sq_ready)
                 previous_raw_q <= sp_sq_data;
-            if (state_q == EC_E_SAMPLE && sp_sq_valid && sp_sq_ready) begin
+            if ((state_q == EC_E_CLEAR || state_q == EC_E_SAMPLE) &&
+                sp_sq_valid && sp_sq_ready) begin
                 support_aligned_hi_q <= sp_sq_data[31:0];
                 support_raw_hi_q <= sp_sq_data[63:32];
             end
-            if (state_q == EC_R1_SAMPLE && support_replay_word_q &&
+            if ((state_q == EC_R1_CLEAR || state_q == EC_R1_SAMPLE) &&
+                support_replay_word_q &&
                 samp_rand_valid && samp_rand_ready)
                 support_replay_word_q <= 1'b0;
 
@@ -1569,6 +1573,9 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                             if (codec_done_q) begin
                                 clear_addr_q <= '0;
                                 slot_owner_q[SLOT5] <= OWN_SEQ;
+                                support_id_q <= 1;
+                                support_sample_done_q <= 1'b0;
+                                samp_start_q <= 1'b1;
                                 state_q <= EC_E_CLEAR;
                             end else state_q <= EC_CODEC_WAIT;
                         end else copy_rsp_q <= copy_rsp_q + 3'd4;
@@ -1578,18 +1585,25 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                 EC_CODEC_WAIT: if (codec_done_q) begin
                     clear_addr_q <= '0;
                     slot_owner_q[SLOT5] <= OWN_SEQ;
+                    support_id_q <= 1;
+                    support_sample_done_q <= 1'b0;
+                    samp_start_q <= 1'b1;
                     state_q <= EC_E_CLEAR;
                 end
 
                 EC_E_CLEAR: begin
+                    if (samp_done) support_sample_done_q <= 1'b1;
                     if (clear_addr_q == WORDS-1) begin
-                        support_id_q <= 1;
-                        samp_start_q <= 1'b1;
-                        state_q <= EC_E_SAMPLE;
+                        if (support_sample_done_q || samp_done) begin
+                            support_replay_word_q <= 1'b1;
+                            scatter_index_q <= '0;
+                            state_q <= EC_E_SCAT_REQ;
+                        end else state_q <= EC_E_SAMPLE;
                     end else clear_addr_q <= clear_addr_q + 1'b1;
                 end
 
                 EC_E_SAMPLE: if (samp_done) begin
+                    support_sample_done_q <= 1'b1;
                     support_replay_word_q <= 1'b1;
                     scatter_index_q <= '0;
                     state_q <= EC_E_SCAT_REQ;
@@ -1605,6 +1619,9 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                         slot_owner_q[SLOT5] <= OWN_IDLE;
                         clear_addr_q <= '0;
                         slot_owner_q[SLOT1] <= OWN_SEQ;
+                        support_id_q <= 2;
+                        support_sample_done_q <= 1'b0;
+                        samp_start_q <= 1'b1;
                         state_q <= EC_R1_CLEAR;
                     end else begin
                         scatter_index_q <= scatter_index_q + 1'b1;
@@ -1613,14 +1630,18 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                 end
 
                 EC_R1_CLEAR: begin
+                    if (samp_done) support_sample_done_q <= 1'b1;
                     if (clear_addr_q == WORDS-1) begin
-                        support_id_q <= 2;
-                        samp_start_q <= 1'b1;
-                        state_q <= EC_R1_SAMPLE;
+                        if (support_sample_done_q || samp_done)
+                            state_q <= EC_R1_STOP;
+                        else state_q <= EC_R1_SAMPLE;
                     end else clear_addr_q <= clear_addr_q + 1'b1;
                 end
 
-                EC_R1_SAMPLE: if (samp_done) state_q <= EC_R1_STOP;
+                EC_R1_SAMPLE: if (samp_done) begin
+                    support_sample_done_q <= 1'b1;
+                    state_q <= EC_R1_STOP;
+                end
                 EC_R1_STOP: if (sp_done) begin
                     scatter_index_q <= '0;
                     state_q <= EC_R1_SCAT_REQ;
@@ -1885,7 +1906,8 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
             if (sampler_type == S_SUPPORT2 && samp_done)
                 assert (samp_rand_bytes_used == 16'd300)
                     else $error("SUPPORT2 did not consume exactly 300 bytes");
-            if (state_q == EC_R1_SAMPLE && support_replay_word_q &&
+            if ((state_q == EC_R1_CLEAR || state_q == EC_R1_SAMPLE) &&
+                support_replay_word_q &&
                 samp_rand_valid && samp_rand_ready)
                 assert (!sp_sq_ready &&
                         samp_rand_data == {support_raw_hi_q, support_aligned_hi_q})
