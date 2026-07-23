@@ -3,9 +3,9 @@
 ## Goal
 
 Replace the current four-read-view `hqc_sparse_mul_b128_l4` path with an
-HQC-128-specific, eight-lane sparse multiplier that uses one banked operand
-representation, no full operand replication per read port, and no arbitrary
-wide data crossbar.
+HQC-128-specific, eight-lane sparse multiplier that stores every dense
+polynomial exactly once in a canonical low-bit-interleaved memory, uses no
+derived `A || A` cache, and has no arbitrary wide data crossbar.
 
 The first optimization target is KEM latency. Additional BRAM is accepted in
 this iteration; LUT and BRAM compaction follows only after the cycle reduction
@@ -37,64 +37,81 @@ Address banking followed by an arbitrary bank-to-lane selector creates a wide
 dynamic network. It is easy to describe in RTL but recreates the LUT and
 routing problem this work is intended to remove.
 
-### Conflict stalls
+### Materialized `A || A`
 
-Serving colliding banks over extra cycles makes execution dependent on secret
-sparse indices and removes the deterministic latency property.
+Creating 278 extended words makes the access stream convenient, but it is
+still a physical transformed copy of the operand. It violates the shared
+storage objective and adds a prepare pass before every multiplication.
 
 ## Operand Layout
 
-The active operand cache stores the continuous bit string `A || A`, not two
-word-padded copies:
+The seven lifecycle slots are stored directly in eight physical banks. A
+logical polynomial word address is decoded with its low three bits:
 
 ```text
-extended_bit[k] = A[k mod 17669], 0 <= k < 35338
+bank = word_address[2:0]
+row  = word_address >> 3
 ```
 
-It is packed into 277 128-bit words plus one zero sentinel word. A shifted
-128-bit contribution for sparse index `s` and output word `q` is the window
-starting at:
+Each slot reserves 18 rows in every bank, so the physical row is:
 
 ```text
-bit_start = ((s == 0) ? 0 : 17669 - s) + 128*q
+physical_row = slot * 18 + row
 ```
 
-The sentinel supplies the unused high part of the final masked output word.
-This representation turns every lane's source accesses into a monotonically
-increasing word stream and removes the 139-word bank-phase discontinuity.
+Banks 0 through 2 contain 18 valid words per slot. Banks 3 through 7 contain
+17 valid words and one unused row per slot. The complete seven-slot store is
+therefore eight `126 x 128-bit` arrays. Every logical word exists once.
 
-The 278 words are interleaved across eight physical banks:
+Each physical bank is true-dual-port:
 
-```text
-bank = extended_word_address[2:0]
-row  = extended_word_address >> 3
-```
+- Port A serves the sequencer scalar read/write request.
+- Port B serves the compare/result scalar request or the multiplier's fixed
+  request for that bank.
 
-Each word exists in exactly one bank.
+The multiplier owner excludes scalar traffic while the eight Port B reads are
+active. Scalar responses use one registered 8-to-1 result selector per scalar
+port; there is no eight-lane bank-to-lane data crossbar.
 
 ## Conflict-Free Schedule
 
-For lane `l`, let `b_l` be the bank containing its first extended word. Its
-injection delay is:
+For sparse index `s`, the first source bit is:
 
 ```text
-delay_l = (b_l - l) mod 8
+start_bit = (s == 0) ? 0 : 17669 - s
+base_word = start_bit >> 7
+fine_shift = start_bit[6:0]
 ```
 
-After injection, the lane reads monotonically increasing extended addresses.
-At global stream cycle `t`, lane `l` therefore accesses bank:
+For lane `l`, the token injection delay remains:
 
 ```text
-bank_l(t) = (t + l) mod 8
+delay_l = (base_word[2:0] - l) mod 8
 ```
 
-The eight active lanes occupy all eight banks exactly once per cycle. Inactive
-lanes in the final group issue the same schedule with zero contributions so
-cycle count does not depend on index values.
+The token then advances only to the fixed neighboring bank while the source
+word address increments. Addresses 0 through 138 are read modulo 139. The
+physical wrap is from word 138 in bank 2 to word 0 in bank 0. To preserve the
+lane phase without a crossbar, the token traverses banks 3, 4, 5, 6, and 7 for
+five cycles without issuing a memory request, then resumes in bank 0.
 
-The implementation binds one read engine to each bank. Descriptors advance
-through fixed neighboring control paths; operand data never passes through an
-arbitrary lane selector.
+Logical `A || A` words are generated transiently in the token pipeline:
+
+```text
+E[0..137] = A[0..137]
+E[138]    = {A[0][122:0], A[138][4:0]}
+E[139+j]  = {A[j+1][122:0], A[j][127:123]}   for 0 <= j < 137
+E[276]    = {118'b0, A[138][4:0], A[137][127:123]}
+E[277]    = 0
+```
+
+Only the current and previous source words are held in token registers.
+`E[k]` is never written to RAM. The existing 256-to-128 funnel operation
+combines consecutive transient `E` words using `fine_shift`.
+
+The implementation binds one read engine to each bank. Token metadata and its
+two-word local pipeline state move through fixed neighboring registers;
+operand data never passes through an arbitrary bank-to-lane selector.
 
 ## Partial Accumulation
 
@@ -123,13 +140,21 @@ It must not consume eight RAMB18 primitives.
 
 ## Interfaces
 
-### `hqc_mul_operand_banked8`
+### `hqc_vec128_interleaved8`
 
-- Sequential 139-word source-load interface.
-- `prepare_start`, `prepare_busy`, and `prepare_done`.
-- Eight fixed bank read ports: one row address and one 128-bit response per
-  bank.
-- Writes the continuous `A || A` layout and zero sentinel.
+- Seven canonical 139-word lifecycle slots.
+- One scalar sequencer read/write port.
+- One scalar compare/result read port.
+- Eight fixed multiplier reads, one per physical bank.
+- Low-bit address decode and per-slot final-word masking.
+
+### `hqc_kem_mem128`
+
+- Preserves the current external memory-owner and stream interfaces.
+- Latches `mul_slot` on `mul_prepare` and asserts `mul_ready` without copying
+  vector data.
+- Contains no `hqc_mul_operand_banked8`, prepare scanner, or transformed
+  operand memory.
 
 ### `hqc_sparse_mul_b128_l8`
 
@@ -148,10 +173,10 @@ For weight 75:
 
 - Ten eight-index groups.
 - At most 150 cycles per group including injection and pipeline drain.
-- At most 285 prepare cycles for the continuous doubled operand.
+- At most two cycles from `mul_prepare` to `mul_ready`; no operand scan.
 - At most 145 merge cycles.
-- Accepted multiplier start to done: less than 1,650 cycles.
-- Prepare plus multiply: less than 1,935 cycles.
+- Accepted multiplier start to done: less than 1,700 cycles.
+- Prepare plus multiply: less than 1,702 cycles.
 
 The previous production baseline is 141 prepare cycles plus 2,705 multiplier
 cycles.
@@ -168,8 +193,11 @@ cycles.
 - Compare every valid output bit against the independent bit-level oracle and
   the official C `gf2x` implementation.
 - Assert exactly one request per operand bank per stream cycle.
+- Assert every multiplier request addresses the selected canonical slot and
+  an original word in the range 0 through 138.
+- Assert no transformed operand array has depth greater than 139 words.
 - Assert no result padding bit `[127:5]` is set.
-- Assert weight-75 latency is below 1,650 cycles.
+- Assert weight-75 latency is below 1,700 cycles.
 
 ### KEM regression
 
@@ -180,10 +208,11 @@ cycles.
 ### Vivado
 
 - `DSP48E1 = 0`.
-- Operand cache is eight physical address banks with no duplicated complete
-  logical operand.
+- Canonical vector storage is exactly eight physical address banks shared by
+  all seven lifecycle slots.
+- No `hqc_mul_operand_banked8` instance or 278-word operand array exists.
 - No inferred wide dynamic data selector between operand banks and engines.
-- All operand and partial-result arrays map to block RAM.
+- All canonical vector banks and partial-result arrays map to block RAM.
 - Report post-route LUT, FF, BRAM, WNS, and KEM latency at 150 MHz.
 
 ## Acceptance
@@ -191,10 +220,10 @@ cycles.
 The iteration is accepted only when:
 
 - all module and KEM comparisons pass bit-for-bit;
-- weight-75 multiplier cycles are below 1,650;
+- weight-75 multiplier cycles are below 1,700;
 - production KeyGen, Encaps, and Decaps cycle counts all decrease;
 - DSP count is zero;
-- the structural report proves one banked operand copy and eight local
-  partial-result banks;
+- the structural report proves eight canonical vector banks, no derived
+  operand cache, and eight local partial-result banks;
 - routed timing and resource results are recorded, even if the first L=8
   version needs a later timing pipeline pass.
