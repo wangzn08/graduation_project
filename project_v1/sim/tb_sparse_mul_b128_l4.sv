@@ -7,7 +7,7 @@ module tb_sparse_mul_b128_l4;
     localparam int LOGN = 15;
     localparam int MAX_W = 75;
     localparam int LANES = 4;
-    localparam int MAX_CYCLES = 2900;
+    localparam int MAX_CYCLES = 2820;
 
     logic clk = 1'b0;
     logic rst_n = 1'b0;
@@ -224,6 +224,7 @@ module tb_sparse_mul_b128_l4;
         input string label
     );
         int cycles;
+        int expected_cycles;
         int w;
         int b;
         int k;
@@ -249,6 +250,13 @@ module tb_sparse_mul_b128_l4;
                 $error("%s exceeded %0d cycles", label, MAX_CYCLES);
                 failures++;
             end else begin
+                expected_cycles = (((test_weight + LANES - 1) /
+                                    LANES) * 148) + 1;
+                if (cycles != expected_cycles) begin
+                    $error("%s cycle count got %0d expected %0d",
+                           label, cycles, expected_cycles);
+                    failures++;
+                end
                 for (w = 0; w < WORDS; w++) begin
                     for (b = 0; b < ((w == WORDS-1) ? 5 : B); b++) begin
                         if (acc_mem[w][b] !== expected[w][b]) begin

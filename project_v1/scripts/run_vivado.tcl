@@ -111,32 +111,62 @@ if {[get_property PROGRESS [get_runs impl_1]] ne "100%"} {
 }
 
 open_run impl_1
-report_utilization -file [file join $reports post_route_utilization.rpt]
-report_timing_summary -delay_type max -max_paths 20 -report_unconstrained -file [file join $reports post_route_timing.rpt]
-check_timing -verbose -file [file join $reports post_route_check_timing.rpt]
-report_drc -file [file join $reports post_route_drc.rpt]
 report_utilization -file [file join $reports post_route_physopt_utilization.rpt]
-report_timing_summary -delay_type max -max_paths 20 -report_unconstrained -file [file join $reports post_route_physopt_timing.rpt]
+report_timing_summary -delay_type min_max -max_paths 20 -report_unconstrained -file [file join $reports post_route_physopt_timing.rpt]
 check_timing -verbose -file [file join $reports post_route_physopt_check_timing.rpt]
 report_drc -file [file join $reports post_route_physopt_drc.rpt]
-append_report_identity [file join $reports post_route_utilization.rpt] $report_id $selected_top route $achieved_hz
-append_report_identity [file join $reports post_route_timing.rpt] $report_id $selected_top route $achieved_hz
 append_report_identity [file join $reports post_route_physopt_utilization.rpt] $report_id $selected_top route_physopt $achieved_hz
 append_report_identity [file join $reports post_route_physopt_timing.rpt] $report_id $selected_top route_physopt $achieved_hz
 write_resource_gate $reports $report_id $selected_top route_physopt
 write_report_identity $reports $report_id $selected_top route_physopt
 
-set failing [get_timing_paths -quiet -delay_type max -slack_lesser_than 0.0 -max_paths 1]
-set worst [get_timing_paths -quiet -delay_type max -max_paths 1]
+set failing_setup [get_timing_paths -quiet -delay_type max -slack_lesser_than 0.0 -max_paths 1]
+set failing_hold [get_timing_paths -quiet -delay_type min -slack_lesser_than 0.0 -max_paths 1]
+set worst_setup [get_timing_paths -quiet -delay_type max -max_paths 1]
+set worst_hold [get_timing_paths -quiet -delay_type min -max_paths 1]
 set fp [open [file join $reports timing_gate.txt] w]
-if {[llength $worst] > 0} {
-    puts $fp "WNS=[get_property SLACK [lindex $worst 0]]"
+if {[llength $worst_setup] > 0} {
+    puts $fp "WNS=[get_property SLACK [lindex $worst_setup 0]]"
     puts $fp "CLOCK_PERIOD_NS=[get_property PERIOD [get_clocks clk]]"
 } else {
     puts $fp "WNS=NO_CONSTRAINED_PATH"
 }
-puts $fp "FAILING_SETUP_PATHS=[llength $failing]"
+if {[llength $worst_hold] > 0} {
+    puts $fp "WHS=[get_property SLACK [lindex $worst_hold 0]]"
+} else {
+    puts $fp "WHS=NO_CONSTRAINED_PATH"
+}
+puts $fp "FAILING_SETUP_PATHS=[llength $failing_setup]"
+puts $fp "FAILING_HOLD_PATHS=[llength $failing_hold]"
 close $fp
-if {[llength $worst] == 0} { error "No constrained timing paths found" }
-if {[llength $failing] != 0} { error "Post-route setup timing failed" }
+if {[llength $worst_setup] == 0 || [llength $worst_hold] == 0} {
+    error "No constrained setup or hold timing paths found"
+}
+if {[llength $failing_setup] != 0} { error "Post-route setup timing failed" }
+if {[llength $failing_hold] != 0} { error "Post-route hold timing failed" }
+
+set allowed_drc_rules {CFGBVS-1 CHECK-3 REQP-1839 REQP-1840 RTSTAT-10}
+set blocking_drc {}
+set unexpected_drc_warnings {}
+foreach violation [get_drc_violations -quiet] {
+    set severity [get_property SEVERITY $violation]
+    set rule [lindex [split [get_property NAME $violation] #] 0]
+    if {$severity eq "Error" || $severity eq "Critical Warning"} {
+        lappend blocking_drc [get_property NAME $violation]
+    } elseif {$severity eq "Warning" &&
+              [lsearch -exact $allowed_drc_rules $rule] < 0} {
+        lappend unexpected_drc_warnings [get_property NAME $violation]
+    }
+}
+set drc_fp [open [file join $reports drc_gate.txt] w]
+puts $drc_fp "ALLOWED_WARNING_RULES=[join $allowed_drc_rules ,]"
+puts $drc_fp "BLOCKING_DRC_COUNT=[llength $blocking_drc]"
+puts $drc_fp "UNEXPECTED_DRC_WARNING_COUNT=[llength $unexpected_drc_warnings]"
+puts $drc_fp "BLOCKING_DRC=[join $blocking_drc ,]"
+puts $drc_fp "UNEXPECTED_DRC_WARNINGS=[join $unexpected_drc_warnings ,]"
+close $drc_fp
+if {[llength $blocking_drc] != 0} { error "Blocking DRC violations found" }
+if {[llength $unexpected_drc_warnings] != 0} {
+    error "Unexpected DRC warnings found"
+}
 close_project

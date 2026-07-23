@@ -156,5 +156,6 @@ I/O 时序签核。
 - `reports/post_route_physopt_timing.rpt`：最终 150 MHz 布线后时序。
 - `reports/post_route_physopt_utilization.rpt`：最终布线后资源。
 - `reports/timing_gate.txt`：WNS、时钟周期和失败端点门禁。
+- `reports/drc_gate.txt`：阻断级 DRC 和允许的已知 warning 规则。
 - `reports/resource_gate.txt`：DSP/BRAM primitive 门禁和层次清单。
 - `reports/source_provenance_manifest.txt`：本次综合的精确生产 source manifest。

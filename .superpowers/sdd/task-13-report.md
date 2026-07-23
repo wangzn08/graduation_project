@@ -104,7 +104,7 @@ slot-BRAM enables at a bounded cycle cost.
 
 ## Final Verification
 
-Fresh report identity: `1784776571_27728`, top `hqc_kem_top`, completed stage
+Fresh report identity: `1784778279_32700`, top `hqc_kem_top`, completed stage
 `route_physopt`, period 6.667 ns.
 
 | Metric | Task12 baseline | Iteration 2 | Final |
@@ -117,12 +117,15 @@ Fresh report identity: `1784776571_27728`, top `hqc_kem_top`, completed stage
 | RAMB36E1 / RAMB18E1 | 26 / 18 | 26 / 18 | 26 / 18 |
 | DSP48 | 0 | 0 | 0 |
 | Post-route WNS / TNS (ns) | -1.928 / -2695.407 | -0.318 / -35.420 | +0.001 / 0.000 |
+| Post-route WHS / THS (ns) | not gated | not gated | +0.055 / 0.000 |
 | Post-route failing endpoints | 4226 | 337 | 0 |
 
 The final ten-case official-C regression passes keygen, encapsulation, valid
 decapsulation, and all ten FO-reject mutation categories. Maxima are
 5821/11377/18669/18669 cycles, below the 5850/12300/19200 gates. All 26
-RAMB36E1 and 18 RAMB18E1 primitives remain block RAM. Synthesis, routing, DRC,
-source provenance, DSP, BRAM, and timing gates pass. The +0.001 ns WNS margin is
-real but narrow, so every later area change must rerun the full implementation
-gate.
+RAMB36E1 and 18 RAMB18E1 primitives remain block RAM. Synthesis, routing,
+source provenance, DSP, BRAM, setup, and hold gates pass. The DRC gate reports
+zero Error/Critical violations and zero warnings outside the explicit
+`CFGBVS-1/CHECK-3/REQP-1839/REQP-1840/RTSTAT-10` allowlist. The +0.001 ns WNS
+margin is real but narrow, so every later area change must rerun the full
+implementation gate.
