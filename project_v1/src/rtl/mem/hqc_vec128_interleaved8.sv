@@ -80,23 +80,63 @@ module hqc_vec128_interleaved8 (
 
     generate
         for (genvar bank = 0; bank < BANKS; bank++) begin : g_bank
-            (* ram_style = "block" *)
-            logic [127:0] mem [0:PHYS_ROWS-1];
             logic [127:0] scalar_rdata_q;
             logic [127:0] port_b_rdata_q;
 
             assign scalar_bank_rdata[bank] = scalar_rdata_q;
             assign port_b_rdata[bank] = port_b_rdata_q;
-            assign mul_rdata[bank] = port_b_rdata_q;
+            assign mul_rdata[bank] = port_b_rdata[bank];
 
-            always_ff @(posedge clk) begin
-                if (scalar_we && (scalar_bank == bank[2:0]))
-                    mem[scalar_phys_row] <= scalar_masked_wdata;
-                if (scalar_re && (scalar_bank == bank[2:0]))
-                    scalar_rdata_q <= mem[scalar_phys_row];
-                if (port_b_re[bank])
-                    port_b_rdata_q <= mem[port_b_row[bank]];
+`ifdef HQC_VIVADO
+            xpm_memory_tdpram #(
+                .ADDR_WIDTH_A(7), .ADDR_WIDTH_B(7), .AUTO_SLEEP_TIME(0),
+                .BYTE_WRITE_WIDTH_A(128), .BYTE_WRITE_WIDTH_B(128),
+                .CLOCKING_MODE("common_clock"), .ECC_MODE("no_ecc"),
+                .MEMORY_INIT_FILE("none"), .MEMORY_INIT_PARAM("0"),
+                .MEMORY_OPTIMIZATION("true"), .MEMORY_PRIMITIVE("block"),
+                .MEMORY_SIZE(PHYS_ROWS*128),
+                .MESSAGE_CONTROL(0),
+                .READ_DATA_WIDTH_A(128), .READ_DATA_WIDTH_B(128),
+                .READ_LATENCY_A(1), .READ_LATENCY_B(1),
+                .READ_RESET_VALUE_A("0"), .READ_RESET_VALUE_B("0"),
+                .RST_MODE_A("SYNC"), .RST_MODE_B("SYNC"),
+                .SIM_ASSERT_CHK(0), .USE_EMBEDDED_CONSTRAINT(0),
+                .USE_MEM_INIT(0), .WAKEUP_TIME("disable_sleep"),
+                .WRITE_DATA_WIDTH_A(128), .WRITE_DATA_WIDTH_B(128),
+                .WRITE_MODE_A("read_first"), .WRITE_MODE_B("read_first")
+            ) u_mem (
+                .clka(clk),
+                .ena((scalar_we || scalar_re) &&
+                     (scalar_bank == bank[2:0])),
+                .wea(scalar_we && (scalar_bank == bank[2:0])),
+                .addra(scalar_phys_row), .dina(scalar_masked_wdata),
+                .injectsbiterra(1'b0), .injectdbiterra(1'b0),
+                .regcea(1'b1), .rsta(1'b0), .douta(scalar_rdata_q),
+                .sbiterra(), .dbiterra(),
+                .clkb(clk), .enb(port_b_re[bank]), .web(1'b0),
+                .addrb(port_b_row[bank]), .dinb('0),
+                .injectsbiterrb(1'b0), .injectdbiterrb(1'b0),
+                .regceb(1'b1), .rstb(1'b0), .doutb(port_b_rdata_q),
+                .sbiterrb(), .dbiterrb(), .sleep(1'b0)
+            );
+`else
+            for (genvar slice = 0; slice < 4; slice++) begin : g_slice
+                (* ram_style = "block" *)
+                logic [31:0] mem [0:PHYS_ROWS-1];
+
+                always_ff @(posedge clk) begin
+                    if (scalar_we && (scalar_bank == bank[2:0]))
+                        mem[scalar_phys_row] <=
+                            scalar_masked_wdata[slice*32 +: 32];
+                    if (scalar_re && (scalar_bank == bank[2:0]))
+                        scalar_rdata_q[slice*32 +: 32] <=
+                            mem[scalar_phys_row];
+                    if (port_b_re[bank])
+                        port_b_rdata_q[slice*32 +: 32] <=
+                            mem[port_b_row[bank]];
+                end
             end
+`endif
         end
     endgenerate
 
