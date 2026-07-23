@@ -15,9 +15,11 @@
 
 - `hqc_kem_top` 是端口兼容 wrapper，内部只实例化一个 `hqc_kem_fast_core`。
 - keygen、encaps、decaps 分时复用一套 Sponge、sampler、稀疏乘法器和 codec。
-- 稠密向量按 `139 x 128-bit` 存入 simple-dual-port BRAM，不存在环宽平面总线。
-- 乘法操作数只准备一份连续 `A || A`，按 `ext_addr mod 8` 分布到八个固定 BRAM bank；
-  不再复制多端口镜像，也不使用任意 bank 到 lane 的 128-bit 动态交叉 MUX。
+- 七个生命周期 slot 只保存在一份八 bank 规范化向量 BRAM 中；原始 128-bit 字按
+  `bank=word_addr[2:0]`、`row=slot*18+(word_addr>>3)` 低地址交叉编址。
+- 不物化 `A || A`，也不建立乘法专用缓存。跨越 `N=17669` 边界的逻辑扩展字只在
+  L=8 token 寄存器中瞬时拼接，不复制多端口镜像，也没有任意 bank 到 lane 的
+  128-bit 动态交叉 MUX。
 - L=8 token 只向相邻固定 bank 流水转发；每个 bank 独占一份局部部分和 BRAM，
   最终以固定八路 XOR 归并到结果 RAM。
 - decaps 把收到的 `u`、`v` 分别保存在只读生命周期的 SLOT2/SLOT3；乘法仅使用
@@ -57,9 +59,9 @@
 | `src/rtl/hash/hqc_sponge_fast.sv` | 共享 SHA3-256/SHA3-512/SHAKE256 流式 Sponge |
 | `src/rtl/sampler/hqc_sampler_fast.sv` | SUPPORT1/SUPPORT2 采样、连续随机流和索引 RAM |
 | `src/rtl/mem/hqc_vec128_bram.sv` | `139 x 128-bit` 同步 simple-dual-port BRAM 模板 |
-| `src/rtl/mem/hqc_mul_operand_banked8.sv` | 单份连续 `A || A` 的八 bank 固定端口乘法缓存 |
+| `src/rtl/mem/hqc_vec128_interleaved8.sv` | 七 slot 共用的八 bank 低地址交叉规范化向量 BRAM |
 | `src/rtl/mem/hqc_mul_idx_store8.sv` | 八个 residue bank 的稀疏索引组存储 |
-| `src/rtl/mem/hqc_kem_mem128.sv` | 七个生命周期 slot、单份乘法缓存和读口 owner 仲裁 |
+| `src/rtl/mem/hqc_kem_mem128.sv` | 流接口适配、slot 生命周期和规范化 BRAM 读口 owner 仲裁 |
 | `src/rtl/core/hqc_sparse_mul_b128_l8.sv` | 八 token 邻接转发、八局部 BRAM 部分和的稀疏乘法器 |
 | `src/rtl/core/gf256_mul.sv` | Reed-Solomon 使用的 GF(256) 乘法 |
 | `src/rtl/core/gf256_inv.sv` | Reed-Solomon 使用的 GF(256) 求逆 |
@@ -90,8 +92,8 @@
 .\scripts\run_modelsim_keccak_fast.ps1
 .\scripts\run_modelsim_sponge_fast.ps1
 .\scripts\run_modelsim_sampler_fast.ps1
+.\scripts\run_modelsim_vec128_interleaved8.ps1
 .\scripts\run_modelsim_kem_mem128.ps1
-.\scripts\run_modelsim_mul_operand_banked8.ps1
 .\scripts\run_modelsim_mul_idx_store8.ps1
 .\scripts\run_modelsim_sparse_mul_b128_l8.ps1
 .\scripts\run_modelsim_rm_fast.ps1
@@ -112,16 +114,18 @@
 
 | 流程 | 最大周期 |
 | --- | ---: |
-| keygen | 4,925 |
-| encaps | 8,876 |
-| decaps valid | 15,129 |
-| decaps FO reject | 15,129 |
+| keygen | 4,835 |
+| encaps | 8,714 |
+| decaps valid | 15,021 |
+| decaps FO reject | 15,021 |
 
 稀疏乘法器现为 L=8、128-bit 稠密字宽。八个索引按 residue bank 成组读取，token
-通过固定邻接路径访问单份 `A || A` bank；局部 read-modify-write 只访问本 bank，
-不存在源操作数多端口复制或 8x8 的 128-bit 动态交换网络。模块级 120 组回归中，
-weight-66 最大 1,484 周期，weight-75 最大 1,633 周期；此前 L=4 分别为 2,421 和
-2,705 周期。操作数准备由约 141 周期增加到不超过 285 周期，但完整 KEM 周期仍下降。
+通过固定邻接路径访问八个规范化 bank；局部 read-modify-write 只访问本 bank，
+不存在源操作数副本、物化 `A || A` 或 8x8 的 128-bit 动态交换网络。物理尾字
+word 138 跳回 word 0 时，token 固定经过 bank 3..7 五个无读气泡，再从 bank 0
+继续，保持相邻 bank 路由。模块级 120 组回归中，weight-66 最大 1,538 周期，
+weight-75 最大 1,693 周期。乘法启动直接选择生命周期 slot，不再执行约 282 周期的
+操作数缓存构造扫描，因此完整 KEM 周期仍低于旧缓存版本。
 
 封装和解封装重加密阶段现在会在逐字清零 `e`/`r1` 向量 BRAM 的同时运行
 SUPPORT2 采样器。散射只有在清零和采样都完成后才开始，因此输出顺序和随机流消费
@@ -147,7 +151,24 @@ one-hot write enable，切断了状态解码到 BRAM `ENARDEN` 的长组合路�
 .\scripts\check_vivado_source_provenance.ps1 -ExpectedTop hqc_kem_top
 ```
 
-2026-07-23 的最终 post-route physical optimization 结果：
+2026-07-23 低地址交叉共享 BRAM 改造后的正式顶层 post-synth 结果：
+
+| 资源 | 结果 |
+| --- | ---: |
+| Slice LUT | 47,151 |
+| Slice Registers | 21,175 |
+| RAMB36E1 | 54 |
+| RAMB18E1 | 14 |
+| DSP48E1 | 0 |
+| LUT as distributed RAM | 8 |
+
+其中 `u_mem` 为 2,121 LUT，`u_vectors` 为 1,775 LUT + 32 RAMB36E1；完整 RAM
+报告中不再存在规范化向量的 `RAM64X1D`。当前主要面积转移到
+`u_mul=17,533 LUT`、`u_codec=10,876 LUT`、sequencer 本体 6,687 LUT 和
+`u_sponge=6,231 LUT`。150 MHz post-synth WNS 为 -1.884 ns，需重新实现后判断
+最终布线时序。
+
+共享 BRAM 改造前的最后一次 post-route physical optimization 结果：
 
 | 资源/时序 | 结果 |
 | --- | ---: |
@@ -163,10 +184,9 @@ one-hot write enable，切断了状态解码到 BRAM `ENARDEN` 的长组合路�
 | 150 MHz post-route WHS | +0.075 ns |
 | Hold failing endpoints | 0 |
 
-150 MHz 内部时序经 route physical optimization 闭合，WNS 为 1 ps；裕量很小，
-后续任何 RTL 或实现策略变更都必须重新运行完整门禁。L=8 以额外局部部分和 BRAM
-换取吞吐，最终为 52 个 RAMB36E1、14 个 RAMB18E1，且 DSP48E1 为 0。工程仍没有
-LOC、IOSTANDARD 或 I/O delay，因此该结果不构成板级 I/O 时序签核。
+上述 post-route 数据早于本次共享 BRAM 改造，只作为历史基线，不能当作当前 RTL
+的时序签核。工程仍没有 LOC、IOSTANDARD 或 I/O delay，因此后续重新实现得到的
+结果也只覆盖内部时序，不构成板级 I/O 时序签核。
 
 ## 报告位置
 
@@ -179,7 +199,7 @@ LOC、IOSTANDARD 或 I/O delay，因此该结果不构成板级 I/O 时序签核
 - `reports/post_synth_timing.rpt`：150 MHz post-synth 时序。
 - `reports/post_route_physopt_timing.rpt`：最终 150 MHz 布线后时序。
 - `reports/post_route_physopt_utilization.rpt`：最终布线后资源。
-- `reports/l8_sparse_mul_gate.txt`：L=8 OOC 单份操作数、bank 数和 primitive 门禁。
+- `reports/l8_sparse_mul_gate.txt`：L=8 OOC 单份规范化存储、bank 数和 primitive 门禁。
 - `reports/l8_sparse_mul_ram.rpt`：L=8 OOC RAM 推断与映射明细。
 - `reports/timing_gate.txt`：WNS、时钟周期和失败端点门禁。
 - `reports/drc_gate.txt`：阻断级 DRC 和允许的已知 warning 规则。
