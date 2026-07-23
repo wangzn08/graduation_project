@@ -4,6 +4,8 @@ open_project [file join $root project_v1.xpr]
 
 set old_sources [get_files -quiet -of_objects [get_filesets sources_1]]
 if {[llength $old_sources] > 0} { remove_files -quiet $old_sources }
+set old_utils [get_files -quiet -of_objects [get_filesets utils_1]]
+if {[llength $old_utils] > 0} { remove_files -quiet $old_utils }
 
 set ordered [list \
     [file join $root src rtl common hqc_kem_pkg.sv] \

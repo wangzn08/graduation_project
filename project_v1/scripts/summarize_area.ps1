@@ -36,15 +36,15 @@ if (-not $total.Success) { throw 'Unable to parse total Slice LUTs' }
 
 @(
     Read-Row 'hqc_kem_top'
-    Read-Row '(hqc_kem_top)'
+    Read-Row 'u_fast_core'
+    Read-Row 'u_seq'
     Read-Row 'u_sponge'
     Read-Row 'u_sampler'
     Read-Row 'u_mem'
     Read-Row 'u_mul'
-    Read-Row 'u_cd'
-    Read-Row 'u_ce'
+    Read-Row 'u_codec'
 ) | Format-Table -AutoSize
 
 "TOTAL_SLICE_LUTS=$($total.Groups[1].Value)"
-"ARCH2_BASELINE_SLICE_LUTS=44308"
-"ARCH2_LUT_DELTA=$([int]$total.Groups[1].Value - 44308)"
+"PREVIOUS_SYNTH_BASELINE_SLICE_LUTS=34344"
+"SYNTH_BASELINE_LUT_DELTA=$([int]$total.Groups[1].Value - 34344)"

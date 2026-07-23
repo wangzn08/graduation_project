@@ -46,46 +46,65 @@ set synth_only 0
 if {[info exists ::env(HQC_SYNTH_ONLY)] && $::env(HQC_SYNTH_ONLY) eq "1"} {
     set synth_only 1
 }
+set recover_only 0
+if {[info exists ::env(HQC_RECOVER_ONLY)] && $::env(HQC_RECOVER_ONLY) eq "1"} {
+    set recover_only 1
+}
 
 open_project [file join $root project_v1.xpr]
 set selected_top [get_property top [get_filesets sources_1]]
 set report_id "[clock seconds]_[lindex [pid] 0]"
-foreach pattern {post_synth_*.rpt post_route_*.rpt implementation_strategy.txt resource_gate.txt timing_gate.txt paper_beating_report_identity.txt paper_beating_gate.txt} {
+if {$recover_only} {
+    foreach run_name {synth_1 impl_1} {
+        set recovery_run [get_runs $run_name]
+        if {[get_property PROGRESS $recovery_run] ne "100%" ||
+            [get_property NEEDS_REFRESH $recovery_run]} {
+            error "$run_name is incomplete or stale; run a full implementation before -RecoverOnly"
+        }
+    }
+}
+set stale_patterns {post_route_*.rpt post_route_recovered.dcp implementation_strategy.txt resource_gate.txt timing_gate.txt paper_beating_report_identity.txt paper_beating_gate.txt}
+if {!$recover_only} {
+    set stale_patterns [concat {post_synth_*.rpt} $stale_patterns]
+}
+foreach pattern $stale_patterns {
     foreach stale [glob -nocomplain -directory $reports $pattern] { file delete -force $stale }
 }
 set_property verilog_define {HQC_VIVADO} [get_filesets sources_1]
-set_property AUTO_INCREMENTAL_CHECKPOINT 0 [get_runs synth_1]
-set_property INCREMENTAL_CHECKPOINT "" [get_runs synth_1]
-reset_run synth_1
-launch_runs synth_1 -jobs 4
-wait_on_run synth_1
-if {[get_property PROGRESS [get_runs synth_1]] ne "100%"} {
-    error "synth_1 did not complete"
-}
+if {!$recover_only} {
+    set_property AUTO_INCREMENTAL_CHECKPOINT 0 [get_runs synth_1]
+    set_property INCREMENTAL_CHECKPOINT "" [get_runs synth_1]
+    reset_run synth_1
+    launch_runs synth_1 -jobs 4
+    wait_on_run synth_1
+    if {[get_property PROGRESS [get_runs synth_1]] ne "100%"} {
+        error "synth_1 did not complete"
+    }
 
-open_run synth_1
-report_utilization -file [file join $reports post_synth_utilization.rpt]
-report_utilization -hierarchical -hierarchical_depth 6 -file [file join $reports post_synth_hierarchy.rpt]
-report_timing_summary -delay_type max -max_paths 20 -report_unconstrained -file [file join $reports post_synth_timing.rpt]
-check_timing -verbose -file [file join $reports post_synth_check_timing.rpt]
-report_drc -file [file join $reports post_synth_drc.rpt]
-if {[llength [info commands report_ram_utilization]] > 0} {
-    report_ram_utilization -file [file join $reports post_synth_ram.rpt]
-}
-set achieved_hz [expr {1.0e9 / [get_property PERIOD [get_clocks clk]]}]
-append_report_identity [file join $reports post_synth_utilization.rpt] $report_id $selected_top synth $achieved_hz
-append_report_identity [file join $reports post_synth_timing.rpt] $report_id $selected_top synth $achieved_hz
-write_resource_gate $reports $report_id $selected_top synth
+    open_run synth_1
+    report_utilization -file [file join $reports post_synth_utilization.rpt]
+    report_utilization -hierarchical -hierarchical_depth 6 -file [file join $reports post_synth_hierarchy.rpt]
+    report_timing_summary -delay_type max -max_paths 20 -report_unconstrained -file [file join $reports post_synth_timing.rpt]
+    check_timing -verbose -file [file join $reports post_synth_check_timing.rpt]
+    report_drc -file [file join $reports post_synth_drc.rpt]
+    if {[llength [info commands report_ram_utilization]] > 0} {
+        report_ram_utilization -file [file join $reports post_synth_ram.rpt]
+    }
+    set achieved_hz [expr {1.0e9 / [get_property PERIOD [get_clocks clk]]}]
+    append_report_identity [file join $reports post_synth_utilization.rpt] $report_id $selected_top synth $achieved_hz
+    append_report_identity [file join $reports post_synth_timing.rpt] $report_id $selected_top synth $achieved_hz
+    write_resource_gate $reports $report_id $selected_top synth
 
-if {$synth_only} {
-    write_report_identity $reports $report_id $selected_top synth
-    puts "HQC_SYNTH_ONLY=1: stopping after post-synthesis reports"
+    if {$synth_only} {
+        write_report_identity $reports $report_id $selected_top synth
+        puts "HQC_SYNTH_ONLY=1: stopping after post-synthesis reports"
+        close_design
+        close_project
+        exit 0
+    }
     close_design
-    close_project
-    exit 0
 }
 
-close_design
 set impl_run [get_runs impl_1]
 set expected_strategy Performance_ExplorePostRoutePhysOpt
 if {[get_property STRATEGY $impl_run] ne $expected_strategy} {
@@ -103,14 +122,27 @@ puts $strategy_fp "POST_ROUTE_PHYS_OPT_DIRECTIVE=[get_property STEPS.POST_ROUTE_
 puts $strategy_fp "HQC_REPORT_ID=$report_id"
 puts $strategy_fp "HQC_TOP=$selected_top"
 close $strategy_fp
-reset_run impl_1
-launch_runs impl_1 -to_step {phys_opt_design (Post-Route)} -jobs 4
-wait_on_run impl_1
-if {[get_property PROGRESS [get_runs impl_1]] ne "100%"} {
-    error "impl_1 did not complete"
+if {!$recover_only} {
+    reset_run impl_1
+    launch_runs impl_1 -to_step {phys_opt_design (Post-Route)} -jobs 4
+    wait_on_run impl_1
+    if {[get_property PROGRESS [get_runs impl_1]] ne "100%"} {
+        error "impl_1 did not complete"
+    }
 }
 
 open_run impl_1
+set achieved_hz [expr {1.0e9 / [get_property PERIOD [get_clocks clk]]}]
+set recovery_setup [get_timing_paths -quiet -delay_type max -max_paths 1]
+if {[llength $recovery_setup] > 0 &&
+    [get_property SLACK [lindex $recovery_setup 0]] < 0.0} {
+    puts "Post-route WNS is negative; applying AggressiveExplore recovery"
+    phys_opt_design -directive AggressiveExplore
+    write_checkpoint -force [file join $reports post_route_recovered.dcp]
+    set strategy_fp [open [file join $reports implementation_strategy.txt] a]
+    puts $strategy_fp "POST_ROUTE_RECOVERY_DIRECTIVE=AggressiveExplore"
+    close $strategy_fp
+}
 report_utilization -file [file join $reports post_route_physopt_utilization.rpt]
 report_timing_summary -delay_type min_max -max_paths 20 -report_unconstrained -file [file join $reports post_route_physopt_timing.rpt]
 check_timing -verbose -file [file join $reports post_route_physopt_check_timing.rpt]

@@ -1,6 +1,7 @@
 param(
     [switch]$SynthOnly,
     [switch]$SetupOnly,
+    [switch]$RecoverOnly,
     [string]$Top = 'hqc_kem_top'
 )
 
@@ -8,9 +9,16 @@ $ErrorActionPreference = "Stop"
 $Root = Resolve-Path (Join-Path $PSScriptRoot "..")
 $Vivado = "E:\vivado\Vivado\2022.2\bin\vivado.bat"
 $env:PROCESSOR_ARCHITECTURE = "AMD64"
+$env:HQC_RECOVER_ONLY = if ($RecoverOnly) { '1' } else { '0' }
 $env:HQC_SYNTH_ONLY = if ($SynthOnly) { '1' } else { '0' }
 $env:HQC_TOP = $Top
 $env:HQC_SETUP_SHA256 = (Get-FileHash -LiteralPath (Join-Path $PSScriptRoot 'setup_project.tcl') -Algorithm SHA256).Hash
+
+if (($RecoverOnly -and $SynthOnly) -or
+    ($RecoverOnly -and $SetupOnly) -or
+    ($SynthOnly -and $SetupOnly)) {
+    throw '-SynthOnly, -SetupOnly, and -RecoverOnly are mutually exclusive'
+}
 
 function Invoke-Vivado([string]$Source, [string]$LogName) {
     Push-Location $Root
