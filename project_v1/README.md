@@ -105,14 +105,19 @@
 | 流程 | 最大周期 |
 | --- | ---: |
 | keygen | 5,724 |
-| encaps | 11,160 |
-| decaps valid | 18,356 |
-| decaps FO reject | 18,356 |
+| encaps | 10,882 |
+| decaps valid | 18,078 |
+| decaps FO reject | 18,078 |
 
 稀疏乘法器保持 4 路索引并行和 128-bit 稠密字宽。当前组流式计算期间预取下一组
 索引，并利用 accumulator 流水排空的三个周期读取下一组的 low/high 源字，因此不再
 为每组重复支付完整启动开销。weight-66 从 2,517 降为 2,421 周期，weight-75 从
 2,813 降为 2,705 周期；没有增加源 BRAM 读端口或宽动态选择器。
+
+封装和解封装重加密阶段现在会在逐字清零 `e`/`r1` 向量 BRAM 的同时运行
+SUPPORT2 采样器。散射只有在清零和采样都完成后才开始，因此输出顺序和随机流消费
+不变，每个流程减少 278 周期。向量内存将 slot 写请求预先解码并寄存为 7-bit
+one-hot write enable，切断了状态解码到 BRAM `ENARDEN` 的长组合路径。
 
 ## Vivado 综合
 
@@ -126,6 +131,9 @@
 # 完整综合、布局布线和 post-route physical optimization
 .\scripts\run_vivado.ps1 -Top hqc_kem_top
 
+# 仅对最近一次 impl_1 checkpoint 做条件式 post-route 时序恢复和门禁
+.\scripts\run_vivado.ps1 -RecoverOnly -Top hqc_kem_top
+
 # 单独复核最近一次 setup 生成的 source manifest
 .\scripts\check_vivado_source_provenance.ps1 -ExpectedTop hqc_kem_top
 ```
@@ -134,19 +142,19 @@
 
 | 资源/时序 | 结果 |
 | --- | ---: |
-| Slice LUT | 33,949 |
-| Slice Registers | 16,444 |
+| Slice LUT | 34,055 |
+| Slice Registers | 16,458 |
 | RAMB36E1 | 26 |
 | RAMB18E1 | 18 |
 | BRAM tile | 35.0 |
 | DSP48E1 | 0 |
-| 150 MHz post-route WNS | +0.024 ns |
+| 150 MHz post-route WNS | +0.027 ns |
 | 150 MHz post-route TNS | 0.000 ns |
 | Setup failing endpoints | 0 |
-| 150 MHz post-route WHS | +0.067 ns |
+| 150 MHz post-route WHS | +0.072 ns |
 | Hold failing endpoints | 0 |
 
-150 MHz 内部时序已经闭合，WNS 为 24 ps；后续任何 RTL 或实现策略变更仍必须重新
+150 MHz 内部时序已经闭合，WNS 为 27 ps；后续任何 RTL 或实现策略变更仍必须重新
 运行完整门禁。所有大型向量和索引存储仍为 26 个 RAMB36E1 与 18 个 RAMB18E1，
 且 DSP48E1 为 0。工程仍没有 LOC、IOSTANDARD 或 I/O delay，因此该结果不构成板级
 I/O 时序签核。
