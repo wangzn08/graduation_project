@@ -169,14 +169,17 @@ module tb_kem_mem128;
             compare_addr = 8'd6;
             compare_re = 1'b1;
             @(posedge clk);
+            #1 seq_re = 1'b0;
+            compare_re = 1'b0;
+            if (seq_rvalid || compare_rvalid)
+                $fatal(1, "parallel reads bypassed the registered command boundary");
+            @(posedge clk);
             #1;
             if (!seq_rvalid || seq_rdata !== pattern(0, 5))
                 $fatal(1, "parallel sequencer read mismatch");
             if (!compare_rvalid || compare_rdata !== pattern(2, 6))
                 $fatal(1, "parallel compare read mismatch");
             if (owner_conflict) $fatal(1, "different-slot parallel reads reported a conflict");
-            seq_re = 1'b0;
-            compare_re = 1'b0;
             @(posedge clk);
             #1;
             if (seq_rvalid || compare_rvalid)
@@ -192,11 +195,12 @@ module tb_kem_mem128;
             #1;
             if (!owner_conflict) $fatal(1, "same-slot sequencer/compare collision was not rejected");
             @(posedge clk);
+            #1 seq_re = 1'b0;
+            compare_re = 1'b0;
+            @(posedge clk);
             #1;
             if (!seq_rvalid || compare_rvalid)
                 $fatal(1, "same-slot collision did not preserve sequencer ownership");
-            seq_re = 1'b0;
-            compare_re = 1'b0;
             $asserton(0, dut);
         end
     endtask
@@ -208,10 +212,12 @@ module tb_kem_mem128;
             seq_addr = addr[7:0];
             seq_re = 1'b1;
             @(posedge clk);
+            #1 seq_re = 1'b0;
+            if (seq_rvalid) $fatal(1, "seq read at slot %0d address %0d bypassed the command register", slot, addr);
+            @(posedge clk);
             #1;
-            if (!seq_rvalid) $fatal(1, "seq read at slot %0d address %0d was not valid after one cycle", slot, addr);
+            if (!seq_rvalid) $fatal(1, "seq read at slot %0d address %0d was not valid after two cycles", slot, addr);
             if (seq_rdata !== expected) $fatal(1, "seq read mismatch slot %0d address %0d", slot, addr);
-            seq_re = 1'b0;
             @(posedge clk);
             #1;
             if (seq_rvalid) $fatal(1, "seq valid persisted without a request");
@@ -250,10 +256,12 @@ module tb_kem_mem128;
             seq_we = 1'b1;
             seq_re = 1'b1;
             @(posedge clk);
+            #1 seq_we = 1'b0;
+            seq_re = 1'b0;
+            if (seq_rvalid) $fatal(1, "same-address read/write bypassed the command register");
+            @(posedge clk);
             #1;
             if (!seq_rvalid || seq_rdata !== old_value) $fatal(1, "same-address read/write was not read-first");
-            seq_we = 1'b0;
-            seq_re = 1'b0;
             seq_read_check(1, 7, new_value);
         end
     endtask
@@ -328,6 +336,8 @@ module tb_kem_mem128;
             seq_re = 1'b1;
             @(posedge clk);
             #1 seq_re = 1'b0;
+            if (seq_rvalid) $fatal(1, "seq response bypassed the registered request");
+            @(posedge clk);
             #1;
             if (!seq_rvalid || seq_rdata !== pattern(0, 3)) $fatal(1, "seq response did not follow its accepted request");
             @(posedge clk);
@@ -340,11 +350,31 @@ module tb_kem_mem128;
             result_re = 1'b1;
             @(posedge clk);
             #1 result_re = 1'b0;
-            #1;
             if (!result_rvalid || result_rdata !== pattern(6, 4)) $fatal(1, "result response did not follow its accepted request");
             @(posedge clk);
             #1;
             if (result_rvalid) $fatal(1, "result valid was not request-scoped");
+        end
+    endtask
+
+    task automatic check_registered_command_boundary;
+        begin
+            owner = OWN_HASH;
+            seq_slot = SLOT0;
+            seq_addr = 8'd9;
+            seq_re = 1'b1;
+            @(posedge clk);
+            #1 seq_re = 1'b0;
+            if (seq_rvalid)
+                $fatal(1, "seq response bypassed the registered memory command boundary");
+            @(posedge clk);
+            #1;
+            if (!seq_rvalid || seq_rdata !== pattern(0, 9))
+                $fatal(1, "registered seq response was not returned after two cycles");
+            @(posedge clk);
+            #1;
+            if (seq_rvalid)
+                $fatal(1, "registered seq response valid persisted without a request");
         end
     endtask
 
@@ -449,6 +479,7 @@ module tb_kem_mem128;
         repeat (2) @(posedge clk);
         rst = 1'b0;
         check_all_slots();
+        check_registered_command_boundary();
         check_read_first();
         check_owner_exclusion();
         check_request_scoped_valids();

@@ -41,6 +41,10 @@ module hqc_kem_mem128 (
     logic [2:0] seq_slot_q, result_slot_q, compare_slot_q;
     logic seq_request, result_request, compare_request, mul_request;
     logic seq_accept, result_accept, compare_accept, mul_accept;
+    logic seq_cmd_we_q, seq_cmd_re_q, compare_cmd_re_q;
+    logic [2:0] seq_cmd_slot_q, compare_cmd_slot_q;
+    logic [7:0] seq_cmd_addr_q, compare_cmd_addr_q;
+    logic [127:0] seq_cmd_wdata_q;
     logic seq_rsp_valid, result_rsp_valid, compare_rsp_valid;
     logic [3:0] mul_rsp_valid;
     logic copy_active, copy_capture_valid, copy_write_valid;
@@ -80,9 +84,9 @@ module hqc_kem_mem128 (
             logic [7:0] slot_waddr, slot_raddr;
             logic [127:0] slot_wdata;
             always_comb begin
-                slot_we = seq_allowed && seq_we && (seq_slot == vec_slot_e'(s));
-                slot_waddr = seq_addr;
-                slot_wdata = seq_wdata;
+                slot_we = seq_cmd_we_q && (seq_cmd_slot_q == vec_slot_e'(s));
+                slot_waddr = seq_cmd_addr_q;
+                slot_wdata = seq_cmd_wdata_q;
                 slot_re = 1'b0;
                 slot_raddr = '0;
                 if (copy_active && (copy_slot == vec_slot_e'(s))) begin
@@ -94,12 +98,12 @@ module hqc_kem_mem128 (
                 end else if (result_accept && (result_slot == vec_slot_e'(s))) begin
                     slot_re = 1'b1;
                     slot_raddr = result_addr;
-                end else if (compare_accept && (compare_slot == vec_slot_e'(s))) begin
+                end else if (compare_cmd_re_q && (compare_cmd_slot_q == vec_slot_e'(s))) begin
                     slot_re = 1'b1;
-                    slot_raddr = compare_addr;
-                end else if (seq_accept && (seq_slot == vec_slot_e'(s))) begin
+                    slot_raddr = compare_cmd_addr_q;
+                end else if (seq_cmd_re_q && (seq_cmd_slot_q == vec_slot_e'(s))) begin
                     slot_re = 1'b1;
-                    slot_raddr = seq_addr;
+                    slot_raddr = seq_cmd_addr_q;
                 end
             end
             hqc_vec128_bram #(.MASK_LAST(s != 2)) u_vec (
@@ -141,15 +145,35 @@ module hqc_kem_mem128 (
             copy_write_data <= '0;
             mul_addr0_q <= '0;
             mul_ready <= 1'b0;
+            seq_cmd_we_q <= 1'b0;
+            seq_cmd_re_q <= 1'b0;
+            compare_cmd_re_q <= 1'b0;
+            seq_cmd_slot_q <= SLOT0;
+            compare_cmd_slot_q <= SLOT0;
+            seq_cmd_addr_q <= '0;
+            compare_cmd_addr_q <= '0;
+            seq_cmd_wdata_q <= '0;
         end else begin
-            seq_rsp_valid <= seq_accept;
+            seq_rsp_valid <= seq_cmd_re_q;
             result_rsp_valid <= result_accept;
-            compare_rsp_valid <= compare_accept;
+            compare_rsp_valid <= compare_cmd_re_q;
             mul_rsp_valid <= mul_accept ? mul_re : '0;
-            if (seq_allowed && seq_we && (seq_addr < WORDS)) slot_loaded[seq_slot] <= 1'b1;
-            if (seq_accept) seq_slot_q <= seq_slot;
+            seq_cmd_we_q <= seq_allowed && seq_we;
+            seq_cmd_re_q <= seq_accept;
+            compare_cmd_re_q <= compare_accept;
+            if (seq_allowed && (seq_we || seq_re)) begin
+                seq_cmd_slot_q <= seq_slot;
+                seq_cmd_addr_q <= seq_addr;
+                seq_cmd_wdata_q <= seq_wdata;
+            end
+            if (compare_accept) begin
+                compare_cmd_slot_q <= compare_slot;
+                compare_cmd_addr_q <= compare_addr;
+            end
+            if (seq_cmd_we_q && (seq_cmd_addr_q < WORDS)) slot_loaded[seq_cmd_slot_q] <= 1'b1;
+            if (seq_cmd_re_q) seq_slot_q <= seq_cmd_slot_q;
             if (result_accept) result_slot_q <= result_slot;
-            if (compare_accept) compare_slot_q <= compare_slot;
+            if (compare_cmd_re_q) compare_slot_q <= compare_cmd_slot_q;
             if (mul_accept) mul_slot_q <= mul_slot;
             if (mul_accept && mul_re[0]) mul_addr0_q <= mul_addr[0];
 

@@ -22,6 +22,10 @@ module tb_sampler_fast import hqc_kem_pkg::*; ();
     logic [31:0] expected_idx [0:74];
     int max_support1_cycles = 0;
     int max_support2_cycles = 0;
+    logic scan_monitor_valid = 1'b0;
+    logic [3:0] previous_state;
+    logic [6:0] previous_scan_base;
+    logic previous_first_fix_scan;
 
     always #5 clk = ~clk;
 
@@ -43,6 +47,24 @@ module tb_sampler_fast import hqc_kem_pkg::*; ();
         .busy,
         .done
     );
+
+    always @(negedge clk) begin
+        if (!rst_n) begin
+            scan_monitor_valid = 1'b0;
+        end else begin
+            if (scan_monitor_valid && previous_state == 4'd4 &&
+                dut.scan_base_q != previous_scan_base + 7'd14)
+                $fatal(1, "SUPPORT1 scan decision fed back into scan_base update");
+            if (scan_monitor_valid && previous_state == 4'd9 &&
+                dut.scan_base_q != previous_scan_base +
+                    (previous_first_fix_scan ? 7'd13 : 7'd14))
+                $fatal(1, "SUPPORT2 scan decision fed back into scan_base update");
+            scan_monitor_valid = 1'b1;
+            previous_state = dut.state_q;
+            previous_scan_base = dut.scan_base_q;
+            previous_first_fix_scan = dut.first_fix_scan_q;
+        end
+    end
 
     function automatic string case_prefix(input int case_id);
         if (case_id < 10)

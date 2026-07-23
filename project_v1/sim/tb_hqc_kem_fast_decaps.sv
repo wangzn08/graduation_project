@@ -51,6 +51,7 @@ module tb_hqc_kem_fast_decaps import hqc_kem_pkg::*; ();
     logic [63:0] reject_v_words [0:275];
     int hj_beats;
     bit decaps_active;
+    bit fo_select_stage_seen;
     bit issue_gates_tested;
     int max_valid_cycles = 0;
     int max_reject_cycles = 0;
@@ -280,6 +281,15 @@ module tb_hqc_kem_fast_decaps import hqc_kem_pkg::*; ();
         if (rst_n && decaps_active && dut.u_seq.mem_seq_we &&
             (dut.u_seq.mem_seq_slot == SLOT2 || dut.u_seq.mem_seq_slot == SLOT3))
             $fatal(1, "received ciphertext bank was modified during DECAPS");
+        if (rst_n && decaps_active &&
+            dut.u_seq.state_q == dut.u_seq.EC_V_XOR_WRITE &&
+            dut.u_seq.xor_addr_q == 8'd137 &&
+            dut.u_seq.mem_seq_rvalid && dut.u_seq.result_ram_rvalid) begin
+            #1;
+            if (done)
+                $fatal(1, "final FO compare and k_dec selection were not separated by a register stage");
+            fo_select_stage_seen = 1'b1;
+        end
         if (rst_n && dut.u_seq.state_q == dut.u_seq.DC_HJ_RUN &&
             dut.u_seq.msg_valid && dut.u_seq.msg_ready) begin
             if (dut.u_seq.msg_data !== expected_hj_beat(hj_beats, active_reject))
@@ -436,6 +446,7 @@ module tb_hqc_kem_fast_decaps import hqc_kem_pkg::*; ();
             end
             stream_ct(rejected, CT_WORDS, CT_WORDS-1, 1'b1, 1'b1);
             check_received_banks(rejected);
+            fo_select_stage_seen = 1'b0;
             decaps_active = 1'b1;
             start_decaps_with_stream_collision();
 
@@ -455,6 +466,8 @@ module tb_hqc_kem_fast_decaps import hqc_kem_pkg::*; ();
             if (dut.u_seq.fo_mismatch_q !== rejected)
                 $fatal(1, "FO mismatch accumulator got=%0d expected=%0d",
                     dut.u_seq.fo_mismatch_q, rejected);
+            if (!fo_select_stage_seen)
+                $fatal(1, "final FO decision register stage was not exercised");
             if (rejected) begin
                 if (cycles > max_reject_cycles) max_reject_cycles = cycles;
             end else if (cycles > max_valid_cycles) max_valid_cycles = cycles;

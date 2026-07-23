@@ -92,7 +92,9 @@ module hqc_sampler_fast import hqc_kem_pkg::*; #(
     logic [6:0] fix_i_q;
     logic [14:0] fix_target_q;
     logic first_fix_scan_q;
-    logic decision_duplicate_q;
+    logic scan_decision_valid_q;
+    logic scan_duplicate_q;
+    logic scan_stop_q;
     logic [6:0] scan_base_q;
     localparam int SCAN_LANES = 14;
     logic [LOGN-1:0] scan_rdata [0:SCAN_LANES-1];
@@ -196,7 +198,8 @@ module hqc_sampler_fast import hqc_kem_pkg::*; #(
         sample_we = 1'b0;
         sample_waddr = '0;
         sample_wdata = '0;
-        if (state_q == SA_S1_COMMIT && !decision_duplicate_q) begin
+        if (state_q == SA_S1_SCAN && scan_decision_valid_q &&
+            scan_stop_q && !scan_duplicate_q) begin
             sample_we = 1'b1;
             sample_waddr = accepted_count_q;
             sample_wdata = reduced_candidate_q;
@@ -204,7 +207,8 @@ module hqc_sampler_fast import hqc_kem_pkg::*; #(
             sample_we = 1'b1;
             sample_waddr = accepted_count_q;
             sample_wdata = accepted_count_q + mul_final_sum[47:32];
-        end else if (state_q == SA_S2_COMMIT && decision_duplicate_q) begin
+        end else if (state_q == SA_S2_FIX_SCAN && scan_decision_valid_q &&
+                     scan_stop_q && scan_duplicate_q) begin
             sample_we = 1'b1;
             sample_waddr = fix_i_q;
             sample_wdata = fix_i_q;
@@ -295,7 +299,9 @@ module hqc_sampler_fast import hqc_kem_pkg::*; #(
             mul_step_q <= '0;
             fix_i_q <= '0;
             first_fix_scan_q <= 1'b0;
-            decision_duplicate_q <= 1'b0;
+            scan_decision_valid_q <= 1'b0;
+            scan_duplicate_q <= 1'b0;
+            scan_stop_q <= 1'b0;
             scan_base_q <= '0;
         end else begin
             if (rand_fire) begin
@@ -356,30 +362,31 @@ module hqc_sampler_fast import hqc_kem_pkg::*; #(
 
                 SA_S1_SCAN_PRIME: begin
                     scan_base_q <= '0;
+                    scan_decision_valid_q <= 1'b0;
                     state_q <= SA_S1_SCAN;
                 end
 
                 SA_S1_SCAN: begin
-                    if (compare_duplicate ||
-                        scan_base_q + SCAN_LANES >= accepted_count_q) begin
-                        decision_duplicate_q <= compare_duplicate;
-                        state_q <= SA_S1_COMMIT;
-                    end else begin
-                        scan_base_q <= scan_base_q + SCAN_LANES;
-                    end
-                end
-
-                SA_S1_COMMIT: begin
-                    if (decision_duplicate_q) begin
-                        state_q <= SA_S1_GET;
-                    end else begin
-                        if (accepted_count_q == weight_q-1'b1)
+                    scan_decision_valid_q <= 1'b1;
+                    scan_duplicate_q <= compare_duplicate;
+                    scan_stop_q <= compare_duplicate ||
+                                   (scan_base_q + SCAN_LANES >= accepted_count_q);
+                    scan_base_q <= scan_base_q + SCAN_LANES;
+                    if (scan_decision_valid_q && scan_stop_q) begin
+                        scan_decision_valid_q <= 1'b0;
+                        if (scan_duplicate_q) begin
+                            state_q <= SA_S1_GET;
+                        end else if (accepted_count_q == weight_q-1'b1) begin
                             state_q <= SA_FLUSH;
-                        else begin
+                        end else begin
                             accepted_count_q <= accepted_count_q + 1'b1;
                             state_q <= SA_S1_GET;
                         end
                     end
+                end
+
+                SA_S1_COMMIT: begin
+                    state_q <= SA_S1_GET;
                 end
 
                 SA_S2_GET: begin
@@ -433,29 +440,34 @@ module hqc_sampler_fast import hqc_kem_pkg::*; #(
                 SA_S2_FIX_PRIME: begin
                     scan_base_q <= fix_i_q + 1'b1;
                     first_fix_scan_q <= 1'b1;
+                    scan_decision_valid_q <= 1'b0;
                     state_q <= SA_S2_FIX_SCAN;
                 end
 
                 SA_S2_FIX_SCAN: begin
-                    if (compare_duplicate ||
-                        (first_fix_scan_q && scan_base_q + SCAN_LANES - 1 >= weight_q) ||
-                        (!first_fix_scan_q && scan_base_q + SCAN_LANES >= weight_q)) begin
-                        decision_duplicate_q <= compare_duplicate;
-                        state_q <= SA_S2_COMMIT;
-                    end else begin
-                        scan_base_q <= scan_base_q +
-                                       (first_fix_scan_q ? (SCAN_LANES-1) : SCAN_LANES);
-                        first_fix_scan_q <= 1'b0;
-                    end
-                end
-
-                SA_S2_COMMIT: begin
+                    scan_decision_valid_q <= 1'b1;
+                    scan_duplicate_q <= compare_duplicate;
+                    scan_stop_q <= compare_duplicate ||
+                                   (first_fix_scan_q &&
+                                    scan_base_q + SCAN_LANES - 1 >= weight_q) ||
+                                   (!first_fix_scan_q &&
+                                    scan_base_q + SCAN_LANES >= weight_q);
+                    scan_base_q <= scan_base_q +
+                                   (first_fix_scan_q ? (SCAN_LANES-1) : SCAN_LANES);
+                    first_fix_scan_q <= 1'b0;
+                    if (scan_decision_valid_q && scan_stop_q) begin
+                        scan_decision_valid_q <= 1'b0;
                         if (fix_i_q == 0) begin
                             state_q <= SA_FLUSH;
                         end else begin
                             fix_i_q <= fix_i_q - 1'b1;
                             state_q <= SA_S2_FIX_PRIME;
                         end
+                    end
+                end
+
+                SA_S2_COMMIT: begin
+                    state_q <= SA_S2_FIX_PRIME;
                 end
 
                 SA_FLUSH: state_q <= SA_DONE;

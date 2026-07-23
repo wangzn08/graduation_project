@@ -50,7 +50,7 @@ if {[info exists ::env(HQC_SYNTH_ONLY)] && $::env(HQC_SYNTH_ONLY) eq "1"} {
 open_project [file join $root project_v1.xpr]
 set selected_top [get_property top [get_filesets sources_1]]
 set report_id "[clock seconds]_[lindex [pid] 0]"
-foreach pattern {post_synth_*.rpt post_route_*.rpt resource_gate.txt timing_gate.txt paper_beating_report_identity.txt paper_beating_gate.txt} {
+foreach pattern {post_synth_*.rpt post_route_*.rpt implementation_strategy.txt resource_gate.txt timing_gate.txt paper_beating_report_identity.txt paper_beating_gate.txt} {
     foreach stale [glob -nocomplain -directory $reports $pattern] { file delete -force $stale }
 }
 set_property verilog_define {HQC_VIVADO} [get_filesets sources_1]
@@ -86,8 +86,25 @@ if {$synth_only} {
 }
 
 close_design
+set impl_run [get_runs impl_1]
+set expected_strategy Performance_ExplorePostRoutePhysOpt
+if {[get_property STRATEGY $impl_run] ne $expected_strategy} {
+    error "impl_1 strategy is not $expected_strategy"
+}
+if {![get_property STEPS.POST_ROUTE_PHYS_OPT_DESIGN.IS_ENABLED $impl_run]} {
+    error "post-route physical optimization is not enabled"
+}
+set strategy_fp [open [file join $reports implementation_strategy.txt] w]
+puts $strategy_fp "STRATEGY=[get_property STRATEGY $impl_run]"
+puts $strategy_fp "ROUTE_DIRECTIVE=[get_property STEPS.ROUTE_DESIGN.ARGS.DIRECTIVE $impl_run]"
+puts $strategy_fp "ROUTE_MORE_OPTIONS=[get_property {STEPS.ROUTE_DESIGN.ARGS.MORE OPTIONS} $impl_run]"
+puts $strategy_fp "POST_ROUTE_PHYS_OPT_ENABLED=[get_property STEPS.POST_ROUTE_PHYS_OPT_DESIGN.IS_ENABLED $impl_run]"
+puts $strategy_fp "POST_ROUTE_PHYS_OPT_DIRECTIVE=[get_property STEPS.POST_ROUTE_PHYS_OPT_DESIGN.ARGS.DIRECTIVE $impl_run]"
+puts $strategy_fp "HQC_REPORT_ID=$report_id"
+puts $strategy_fp "HQC_TOP=$selected_top"
+close $strategy_fp
 reset_run impl_1
-launch_runs impl_1 -to_step route_design -jobs 4
+launch_runs impl_1 -to_step {phys_opt_design (Post-Route)} -jobs 4
 wait_on_run impl_1
 if {[get_property PROGRESS [get_runs impl_1]] ne "100%"} {
     error "impl_1 did not complete"
@@ -98,10 +115,16 @@ report_utilization -file [file join $reports post_route_utilization.rpt]
 report_timing_summary -delay_type max -max_paths 20 -report_unconstrained -file [file join $reports post_route_timing.rpt]
 check_timing -verbose -file [file join $reports post_route_check_timing.rpt]
 report_drc -file [file join $reports post_route_drc.rpt]
+report_utilization -file [file join $reports post_route_physopt_utilization.rpt]
+report_timing_summary -delay_type max -max_paths 20 -report_unconstrained -file [file join $reports post_route_physopt_timing.rpt]
+check_timing -verbose -file [file join $reports post_route_physopt_check_timing.rpt]
+report_drc -file [file join $reports post_route_physopt_drc.rpt]
 append_report_identity [file join $reports post_route_utilization.rpt] $report_id $selected_top route $achieved_hz
 append_report_identity [file join $reports post_route_timing.rpt] $report_id $selected_top route $achieved_hz
-write_resource_gate $reports $report_id $selected_top route
-write_report_identity $reports $report_id $selected_top route
+append_report_identity [file join $reports post_route_physopt_utilization.rpt] $report_id $selected_top route_physopt $achieved_hz
+append_report_identity [file join $reports post_route_physopt_timing.rpt] $report_id $selected_top route_physopt $achieved_hz
+write_resource_gate $reports $report_id $selected_top route_physopt
+write_report_identity $reports $report_id $selected_top route_physopt
 
 set failing [get_timing_paths -quiet -delay_type max -slack_lesser_than 0.0 -max_paths 1]
 set worst [get_timing_paths -quiet -delay_type max -max_paths 1]

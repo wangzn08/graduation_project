@@ -237,7 +237,15 @@ module tb_hqc_kem;
         end
         for(i=0;i<NWORDS;i++) send_key_word(esm[i], i==NWORDS-1);
         start_with_key_collision(ENCAPS);
-        cyc=0; while(!done) begin @(posedge clk); cyc=cyc+1; if(cyc>=12300) begin $display("MISMATCH encaps timeout state=%0d",dut.u_fast_core.u_seq.state_q); $fatal(1); end end
+        cyc=0; while(!done) begin @(posedge clk); cyc=cyc+1; if(cyc>=12300) begin
+            $display("MISMATCH encaps timeout state=%0d beat=%0d issue=%0d cur=%0b next=%0b pend=%0b memv=%0b msgv=%0b msgr=%0b",
+                     dut.u_fast_core.u_seq.state_q, dut.u_fast_core.u_seq.enc_msg_beat_q,
+                     dut.u_fast_core.u_seq.hh_issue_count_q, dut.u_fast_core.u_seq.hh_buf_valid_q,
+                     dut.u_fast_core.u_seq.hh_next_valid_q, dut.u_fast_core.u_seq.hh_read_pending_q,
+                     dut.u_fast_core.u_seq.mem_seq_rvalid, dut.u_fast_core.u_seq.msg_valid,
+                     dut.u_fast_core.u_seq.msg_ready);
+            $fatal(1);
+        end end
         encyc=cyc;
         errors=0;
         for(i=0;i<NWORDS;i++) begin read_vec(2'd1,i[9:0],rdw); if(rdw!==ue[i]) begin if(errors<4)$display("MISMATCH u %0d got %016h exp %016h",i,rdw,ue[i]); errors++; end end

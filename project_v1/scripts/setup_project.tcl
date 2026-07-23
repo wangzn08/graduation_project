@@ -66,5 +66,14 @@ set_property INCREMENTAL_CHECKPOINT "" [get_runs synth_1]
 set_property -name {STEPS.SYNTH_DESIGN.ARGS.MORE OPTIONS} \
     -value {-mode out_of_context} -objects [get_runs synth_1]
 set_property STEPS.SYNTH_DESIGN.ARGS.FLATTEN_HIERARCHY rebuilt [get_runs synth_1]
+
+# The 150 MHz closure is routing dominated. Pin the implementation
+# recipe so batch runs do not depend on the GUI's current strategy selection.
+set impl_run [get_runs impl_1]
+set_property STRATEGY Performance_ExplorePostRoutePhysOpt $impl_run
+set_property AUTO_INCREMENTAL_CHECKPOINT 0 $impl_run
+set_property INCREMENTAL_CHECKPOINT "" $impl_run
+set_property STEPS.POST_ROUTE_PHYS_OPT_DESIGN.IS_ENABLED true $impl_run
+set_property STEPS.POST_ROUTE_PHYS_OPT_DESIGN.ARGS.DIRECTIVE Explore $impl_run
 update_compile_order -fileset sources_1
 close_project
