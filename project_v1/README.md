@@ -104,10 +104,10 @@
 
 | 流程 | 最大周期 |
 | --- | ---: |
-| keygen | 5,737 |
-| encaps | 11,255 |
-| decaps valid | 18,705 |
-| decaps FO reject | 18,705 |
+| keygen | 5,821 |
+| encaps | 11,377 |
+| decaps valid | 18,669 |
+| decaps FO reject | 18,669 |
 
 ## Vivado 综合
 
@@ -118,28 +118,31 @@
 # 150 MHz、P=2、生产 hqc_kem_top，仅综合和报告
 .\scripts\run_vivado.ps1 -SynthOnly -Top hqc_kem_top
 
+# 完整综合、布局布线和 post-route physical optimization
+.\scripts\run_vivado.ps1 -Top hqc_kem_top
+
 # 单独复核最近一次 setup 生成的 source manifest
 .\scripts\check_vivado_source_provenance.ps1 -ExpectedTop hqc_kem_top
 ```
 
-2026-07-22 的 post-synth 结果：
+2026-07-23 的最终 post-route physical optimization 结果：
 
 | 资源/时序 | 结果 |
 | --- | ---: |
-| Slice LUT | 33,552 |
-| Slice Registers | 14,878 |
-| LUTRAM | 8 |
+| Slice LUT | 34,060 |
+| Slice Registers | 16,401 |
 | RAMB36E1 | 26 |
 | RAMB18E1 | 18 |
 | BRAM tile | 35.0 |
 | DSP48E1 | 0 |
-| 150 MHz post-synth WNS | -1.369 ns |
-| 150 MHz post-synth TNS | -445.581 ns |
+| 150 MHz post-route WNS | +0.001 ns |
+| 150 MHz post-route TNS | 0.000 ns |
+| Setup failing endpoints | 0 |
 
-150 MHz 尚未闭合，本结果不能宣称通过时序。当前 13 个大 `139 x 128-bit` RAM
-全部推断为 RAMB36；8 个 LUTRAM 属于 codec 小存储。综合为 0 error、0 critical
-warning。post-synth DRC 仍有未提供板级电压约束和异步复位寄存器驱动 BRAM 地址的
-warning；工程也没有 LOC、IOSTANDARD 或 I/O delay，因此不构成板级签核。
+150 MHz 内部时序已经闭合，但 WNS 仅有 1 ps，后续任何 RTL 或实现策略变更都必须
+重新运行完整门禁。所有大型向量和索引存储仍为 26 个 RAMB36E1 与 18 个 RAMB18E1，
+且 DSP48E1 为 0。工程仍没有 LOC、IOSTANDARD 或 I/O delay，因此该结果不构成板级
+I/O 时序签核。
 
 ## 报告位置
 
@@ -150,5 +153,8 @@ warning；工程也没有 LOC、IOSTANDARD 或 I/O delay，因此不构成板级
 - `reports/post_synth_hierarchy.rpt`：层次资源。
 - `reports/post_synth_ram.rpt`：RAM 类型、端口和 primitive 映射。
 - `reports/post_synth_timing.rpt`：150 MHz post-synth 时序。
+- `reports/post_route_physopt_timing.rpt`：最终 150 MHz 布线后时序。
+- `reports/post_route_physopt_utilization.rpt`：最终布线后资源。
+- `reports/timing_gate.txt`：WNS、时钟周期和失败端点门禁。
 - `reports/resource_gate.txt`：DSP/BRAM primitive 门禁和层次清单。
 - `reports/source_provenance_manifest.txt`：本次综合的精确生产 source manifest。
