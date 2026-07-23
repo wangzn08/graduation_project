@@ -551,27 +551,25 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
         endcase
     end
 
-    logic y_idx_we [0:3];
+    logic [3:0] y_idx_we;
     logic [6:0] y_idx_waddr [0:3];
     logic [LOGN-1:0] y_idx_wdata [0:3];
-    logic mul_idx_re [0:3];
-    logic [6:0] mul_idx_addr [0:3];
-    wire [LOGN-1:0] y_idx_rdata [0:3];
-    logic y_idx_rvalid [0:3];
+    logic mul_idx_re;
+    logic [3:0] mul_idx_group;
+    wire [LOGN-1:0] y_idx_rdata [0:7];
+    logic [7:0] y_idx_rvalid;
 
-    generate
-        for (genvar yi = 0; yi < 4; yi++) begin : g_y_idx
-            hqc_sampler_idx_ram #(.DATA_W(LOGN)) u_y_idx (
-                .clk, .we(y_idx_we[yi]), .waddr(y_idx_waddr[yi]),
-                .wdata(y_idx_wdata[yi]), .re(mul_idx_re[yi]),
-                .raddr(mul_idx_addr[yi]), .rdata(y_idx_rdata[yi])
-            );
-            always_ff @(posedge clk or negedge rst_n) begin
-                if (!rst_n) y_idx_rvalid[yi] <= 1'b0;
-                else y_idx_rvalid[yi] <= mul_idx_re[yi];
-            end
-        end
-    endgenerate
+    hqc_mul_idx_store8 #(.DATA_W(LOGN)) u_y_idx (
+        .clk,
+        .rst(!rst_n),
+        .wr_valid(y_idx_we),
+        .wr_addr(y_idx_waddr),
+        .wr_data(y_idx_wdata),
+        .rd_en(mul_idx_re),
+        .rd_group(mul_idx_group),
+        .rd_data(y_idx_rdata),
+        .rd_valid(y_idx_rvalid)
+    );
 
     logic [6:0] copy_req_q, copy_rsp_q;
     logic copy_state;
@@ -631,9 +629,9 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
     logic [7:0] mem_compare_addr;
     logic mem_compare_re, mem_compare_rvalid;
     logic [127:0] mem_compare_rdata;
-    logic [3:0] mem_mul_re, mem_mul_rvalid;
-    logic [7:0] mem_mul_addr [0:3];
-    wire [127:0] mem_mul_rdata [0:3];
+    logic [7:0] mem_mul_re, mem_mul_rvalid;
+    logic [5:0] mem_mul_row [0:7];
+    wire [127:0] mem_mul_rdata [0:7];
     logic mem_owner_conflict;
     logic [6:0] mem_slot_loaded;
 
@@ -654,36 +652,32 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
         .compare_re(mem_compare_re), .compare_rdata(mem_compare_rdata),
         .compare_rvalid(mem_compare_rvalid),
         .mul_slot(mem_mul_slot), .mul_prepare(mem_mul_prepare), .mul_ready(mem_mul_ready),
-        .mul_re(mem_mul_re), .mul_addr(mem_mul_addr), .mul_rdata(mem_mul_rdata),
-        .mul_rvalid(mem_mul_rvalid), .owner_conflict(mem_owner_conflict),
+        .mul_bank_re(mem_mul_re), .mul_bank_row(mem_mul_row),
+        .mul_bank_rdata(mem_mul_rdata), .mul_bank_rvalid(mem_mul_rvalid),
+        .owner_conflict(mem_owner_conflict),
         .slot_loaded(mem_slot_loaded), .key_stream_valid(key_valid), .key_stream_ready(),
         .ct_stream_valid(ct_valid), .ct_stream_ready()
     );
 
     logic mul_start_q, mul_busy, mul_done;
-    logic mul_src_re [0:3];
-    logic [7:0] mul_src_addr [0:3];
-    logic mul_src_rvalid [0:3];
-    logic mul_acc_re, mul_acc_we;
-    logic [7:0] mul_acc_raddr, mul_acc_waddr;
-    logic [127:0] mul_acc_wdata, mul_acc_rdata;
-    logic mul_acc_rvalid;
+    logic mul_result_we;
+    logic [7:0] mul_result_waddr;
+    logic [127:0] mul_result_wdata;
     logic enc_mul_phase_q;
 
-    hqc_sparse_mul_b128_l4 #(
+    hqc_sparse_mul_b128_l8 #(
         .N(N), .B(128), .WORDS(WORDS), .LOGN(LOGN),
-        .MAX_W(75), .INDEX_LANES(4)
+        .MAX_W(75), .BANKS(8)
     ) u_mul (
         .clk, .rst_n, .start(mul_start_q),
         .weight(sampler_weight),
-        .idx_re(mul_idx_re), .idx_addr(mul_idx_addr),
+        .idx_re(mul_idx_re), .idx_group(mul_idx_group),
         .idx_rdata(y_idx_rdata), .idx_rvalid(y_idx_rvalid),
-        .src_re(mul_src_re), .src_addr(mul_src_addr),
-        .src_rdata(mem_mul_rdata), .src_rvalid(mul_src_rvalid),
-        .acc_re(mul_acc_re), .acc_we(mul_acc_we),
-        .acc_raddr(mul_acc_raddr), .acc_waddr(mul_acc_waddr),
-        .acc_wdata(mul_acc_wdata), .acc_rdata(mul_acc_rdata),
-        .acc_rvalid(mul_acc_rvalid), .busy(mul_busy), .done(mul_done)
+        .src_re(mem_mul_re), .src_row(mem_mul_row),
+        .src_rdata(mem_mul_rdata), .src_rvalid(mem_mul_rvalid),
+        .result_we(mul_result_we), .result_waddr(mul_result_waddr),
+        .result_wdata(mul_result_wdata),
+        .busy(mul_busy), .done(mul_done)
     );
 
     logic xor_result_re, xor_result_re_q, product_seq_we;
@@ -694,15 +688,13 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
 
     hqc_vec128_bram u_mul_result (
         .clk, .rst(!rst_n),
-        .we(mul_acc_we || product_seq_we),
-        .waddr(mul_acc_we ? mul_acc_waddr : product_seq_waddr),
-        .wdata(mul_acc_we ? mul_acc_wdata : product_seq_wdata),
-        .re(mul_acc_re || xor_result_re_q),
-        .raddr(mul_acc_re ? mul_acc_raddr : xor_result_addr_q),
+        .we(mul_result_we || product_seq_we),
+        .waddr(mul_result_we ? mul_result_waddr : product_seq_waddr),
+        .wdata(mul_result_we ? mul_result_wdata : product_seq_wdata),
+        .re(xor_result_re_q),
+        .raddr(xor_result_addr_q),
         .rdata(result_ram_rdata), .rvalid(result_ram_rvalid)
     );
-    assign mul_acc_rdata = result_ram_rdata;
-    assign mul_acc_rvalid = result_ram_rvalid;
 
     always_ff @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
@@ -951,11 +943,6 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
     end
 
     always_comb begin
-        for (int lane = 0; lane < 4; lane++) begin
-            mem_mul_re[lane] = mul_src_re[lane];
-            mem_mul_addr[lane] = mul_src_addr[lane];
-            mul_src_rvalid[lane] = mem_mul_rvalid[lane];
-        end
         xor_result_re = 1'b0;
         xor_result_addr = xor_addr_q;
         if (state_q == ST_XOR_READ || state_q == EC_U_XOR_READ ||

@@ -32,10 +32,10 @@ module tb_kem_mem128;
     vec_slot_e mul_slot = SLOT0;
     logic mul_prepare = 1'b0;
     logic mul_ready;
-    logic [3:0] mul_re = '0;
-    logic [7:0] mul_addr [0:3];
-    wire [127:0] mul_rdata [0:3];
-    logic [3:0] mul_rvalid;
+    logic [7:0] mul_bank_re = '0;
+    logic [5:0] mul_bank_row [0:7];
+    wire [127:0] mul_bank_rdata [0:7];
+    logic [7:0] mul_bank_rvalid;
     logic owner_conflict;
     logic [6:0] slot_loaded;
     logic key_stream_valid = 1'b0;
@@ -74,8 +74,8 @@ module tb_kem_mem128;
         .seq_slot, .seq_addr, .seq_we, .seq_re, .seq_wdata, .seq_rdata, .seq_rvalid,
         .result_slot, .result_addr, .result_re, .result_rdata, .result_rvalid,
         .compare_slot, .compare_addr, .compare_re, .compare_rdata, .compare_rvalid,
-        .mul_slot, .mul_prepare, .mul_ready, .mul_re, .mul_addr,
-        .mul_rdata, .mul_rvalid, .owner_conflict, .slot_loaded,
+        .mul_slot, .mul_prepare, .mul_ready, .mul_bank_re, .mul_bank_row,
+        .mul_bank_rdata, .mul_bank_rvalid, .owner_conflict, .slot_loaded,
         .key_stream_valid, .key_stream_ready, .ct_stream_valid, .ct_stream_ready
     );
 
@@ -290,41 +290,67 @@ module tb_kem_mem128;
         end
     endtask
 
+    function automatic logic extended_pattern_bit(input int ext_bit);
+        int ring_bit;
+        begin
+            if (ext_bit >= 2*17669) begin
+                extended_pattern_bit = 1'b0;
+            end else begin
+                ring_bit = ext_bit;
+                if (ring_bit >= 17669) ring_bit = ring_bit - 17669;
+                extended_pattern_bit =
+                    stored_pattern(2, ring_bit >> 7)[ring_bit & 127];
+            end
+        end
+    endfunction
+
+    function automatic logic [127:0] extended_pattern_word(input int ext_addr);
+        logic [127:0] value;
+        begin
+            for (int bit_idx = 0; bit_idx < 128; bit_idx++)
+                value[bit_idx] =
+                    extended_pattern_bit(ext_addr*128 + bit_idx);
+            extended_pattern_word = value;
+        end
+    endfunction
+
     task automatic check_multiplier_views;
-        int i;
-        int copy_cycles;
+        int prepare_cycles;
+        int bank;
         begin
             owner = OWN_SEQ;
             mul_slot = SLOT2;
             mul_prepare = 1'b1;
             @(posedge clk);
             #1 mul_prepare = 1'b0;
-            copy_cycles = 0;
+            prepare_cycles = 0;
             while (!mul_ready) begin
                 @(posedge clk);
-                #1 copy_cycles = copy_cycles + 1;
+                #1 prepare_cycles = prepare_cycles + 1;
             end
-            if (copy_cycles != WORDS + 2)
-                $fatal(1, "multiplier image copy took %0d cycles, expected %0d", copy_cycles, WORDS + 2);
+            if (prepare_cycles > 285)
+                $fatal(1, "banked multiplier preparation took %0d cycles",
+                       prepare_cycles);
 
             owner = OWN_MUL;
-            mul_addr[0] = 8'd20;
-            mul_addr[1] = 8'd21;
-            mul_addr[2] = 8'd22;
-            mul_addr[3] = WORDS-1;
-            mul_re = 4'b1111;
+            for (int ext_addr = 0; ext_addr < 278; ext_addr++) begin
+                bank = ext_addr & 7;
+                mul_bank_re = '0;
+                mul_bank_row[bank] = ext_addr >> 3;
+                mul_bank_re[bank] = 1'b1;
+                @(posedge clk);
+                #1 mul_bank_re = '0;
+                if (!mul_bank_rvalid[bank])
+                    $fatal(1, "multiplier bank %0d response missing", bank);
+                if (mul_bank_rdata[bank] !==
+                    extended_pattern_word(ext_addr))
+                    $fatal(1, "multiplier extended word %0d mismatch",
+                           ext_addr);
+            end
             @(posedge clk);
             #1;
-            if (mul_rvalid !== 4'b1111) $fatal(1, "multiplier reads were not all valid after one cycle");
-            for (i = 0; i < 4; i++)
-                if (mul_rdata[i] !== stored_pattern(2, mul_addr[i]))
-                    $fatal(1, "multiplier view %0d mismatch", i);
-            mul_re = '0;
-            #1;
-            if (mul_rvalid !== 4'b1111) $fatal(1, "mul valid was gated by current mul_re instead of the accepted request");
-            @(posedge clk);
-            #1;
-            if (mul_rvalid !== '0) $fatal(1, "mul valid persisted beyond one response cycle");
+            if (mul_bank_rvalid !== '0)
+                $fatal(1, "multiplier bank valid persisted");
         end
     endtask
 
@@ -476,6 +502,7 @@ module tb_kem_mem128;
     endtask
 
     initial begin
+        for (int bank = 0; bank < 8; bank++) mul_bank_row[bank] = '0;
         repeat (2) @(posedge clk);
         rst = 1'b0;
         check_all_slots();
