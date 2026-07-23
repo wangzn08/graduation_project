@@ -127,6 +127,11 @@ word 138 跳回 word 0 时，token 固定经过 bank 3..7 五个无读气泡，�
 weight-75 最大 1,693 周期。乘法启动直接选择生命周期 slot，不再执行约 282 周期的
 操作数缓存构造扫描，因此完整 KEM 周期仍低于旧缓存版本。
 
+乘法数据通路使用一套 256-to-128 funnel 表达式，不再综合成两套动态移位器和末级
+XOR；每个 bank 的读请求与无读 hop 也共用一份 token payload，删除了重复的
+`low_logical` 宽寄存器。首组写入并不保证每个 `(bank,row)` 只出现一次，因此
+`valid_rows_q` 仍是正确性所需状态，不能按“首组直接初始化全部行”的假设删除。
+
 封装和解封装重加密阶段现在会在逐字清零 `e`/`r1` 向量 BRAM 的同时运行
 SUPPORT2 采样器。散射只有在清零和采样都完成后才开始，因此输出顺序和随机流消费
 不变，每个流程减少 278 周期。向量内存将 slot 写请求预先解码并寄存为 7-bit
@@ -151,22 +156,33 @@ one-hot write enable，切断了状态解码到 BRAM `ENARDEN` 的长组合路�
 .\scripts\check_vivado_source_provenance.ps1 -ExpectedTop hqc_kem_top
 ```
 
-2026-07-23 低地址交叉共享 BRAM 改造后的正式顶层 post-synth 结果：
+2026-07-23 funnel 与 token payload 优化后的正式顶层 post-synth 结果：
 
 | 资源 | 结果 |
 | --- | ---: |
-| Slice LUT | 47,151 |
-| Slice Registers | 21,175 |
+| Slice LUT | 42,735 |
+| Slice Registers | 19,908 |
 | RAMB36E1 | 54 |
 | RAMB18E1 | 14 |
 | DSP48E1 | 0 |
 | LUT as distributed RAM | 8 |
 
-其中 `u_mem` 为 2,121 LUT，`u_vectors` 为 1,775 LUT + 32 RAMB36E1；完整 RAM
-报告中不再存在规范化向量的 `RAM64X1D`。当前主要面积转移到
-`u_mul=17,533 LUT`、`u_codec=10,876 LUT`、sequencer 本体 6,687 LUT 和
-`u_sponge=6,231 LUT`。150 MHz post-synth WNS 为 -1.884 ns，需重新实现后判断
-最终布线时序。
+相对上一份正式 post-synth，Slice LUT 减少 4,416，Slice Registers 减少 1,267。
+其中 `u_mul` 从 17,533 降到 13,812 LUT，减少 3,721；当前其余主要层次为
+`u_codec=10,753 LUT`、`u_sponge=6,443 LUT`、sequencer 本体 5,735 LUT、
+`u_sampler=2,448 LUT` 和 `u_mem=2,263 LUT`。规范化向量仍使用 32 RAMB36E1，
+乘法 partial bank 仍使用 16 RAMB36E1，完整网表为 61 BRAM tile、0 DSP。
+
+本轮还实测并撤销了三种 partial bank 前递替换方案：
+
+- 7-series `xpm_memory_sdpram` 不支持跨端口 write-first；改用 TDP 会令 OOC
+  RAMB36E1 从 50 增到 66。
+- 全局冲突气泡功能正确，但 weight-75 最坏周期增到 3,189。
+- 同地址贡献合并保持 50 RAMB36E1，最坏周期为 1,703，但 OOC `u_dut` 原始 LUT
+  从 19,625 增到 20,593。
+
+因此生产 RTL 保留显式同地址前递。150 MHz post-synth WNS 为 -2.258 ns；
+本轮未重新布局布线，最终频率必须以新的 post-route 报告为准。
 
 共享 BRAM 改造前的最后一次 post-route physical optimization 结果：
 
