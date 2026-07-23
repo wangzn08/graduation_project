@@ -274,22 +274,38 @@ module hqc_sparse_mul_b128_l8 #(
             logic stage_base_valid_q;
             logic stage_forward_q;
             logic [B-1:0] stage_forward_data_q;
-            logic [B-1:0] memory_rdata_q;
-            logic [B-1:0] merge_rdata_q;
+            logic [B-1:0] bank_raw_rdata_q;
             logic merge_rvalid_q;
+            logic merge_row_valid_q;
+            wire bank_read_en;
+            wire [7:0] bank_read_addr;
             wire [B-1:0] stage_base_data;
             wire [B-1:0] stage_write_data;
 
             assign stage_base_data = stage_forward_q ?
                                      stage_forward_data_q :
-                                     memory_rdata_q;
+                                     bank_raw_rdata_q;
             assign stage_write_data = stage_contribution_q ^
                                       (stage_base_valid_q ?
                                        stage_base_data : '0);
+            assign bank_read_en = contribution_valid[bank] || merge_re;
+            assign bank_read_addr = contribution_valid[bank] ?
+                                    contribution_addr[bank] :
+                                    merge_issue_addr_q;
             assign partial_write_event[bank] = stage_valid_q;
-            assign merge_rdata[bank] = merge_rdata_q;
+            assign merge_rdata[bank] = merge_row_valid_q ?
+                                       bank_raw_rdata_q : '0;
             assign merge_rvalid[bank] = merge_rvalid_q;
             assign src_row[bank] = selected_ext_addr[bank][8:3];
+
+            // Keep the storage process free of resets and extra read ports so
+            // Vivado recognizes a synchronous simple-dual-port block RAM.
+            always_ff @(posedge clk) begin
+                if (stage_valid_q)
+                    mem[stage_addr_q] <= stage_write_data;
+                if (bank_read_en)
+                    bank_raw_rdata_q <= mem[bank_read_addr];
+            end
 
             always_ff @(posedge clk or negedge rst_n) begin
                 if (!rst_n) begin
@@ -300,29 +316,22 @@ module hqc_sparse_mul_b128_l8 #(
                     stage_base_valid_q <= 1'b0;
                     stage_forward_q <= 1'b0;
                     stage_forward_data_q <= '0;
-                    memory_rdata_q <= '0;
-                    merge_rdata_q <= '0;
                     merge_rvalid_q <= 1'b0;
+                    merge_row_valid_q <= 1'b0;
                 end else begin
-                    merge_rvalid_q <= merge_re;
-                    if (merge_re) begin
-                        if (valid_rows_q[merge_issue_addr_q])
-                            merge_rdata_q <= mem[merge_issue_addr_q];
-                        else
-                            merge_rdata_q <= '0;
-                    end
-
                     if (start)
                         valid_rows_q <= '0;
 
-                    if (stage_valid_q) begin
-                        mem[stage_addr_q] <= stage_write_data;
+                    if (stage_valid_q)
                         valid_rows_q[stage_addr_q] <= 1'b1;
-                    end
+
+                    merge_rvalid_q <= merge_re;
+                    if (merge_re)
+                        merge_row_valid_q <=
+                            valid_rows_q[merge_issue_addr_q];
 
                     stage_valid_q <= contribution_valid[bank];
                     if (contribution_valid[bank]) begin
-                        memory_rdata_q <= mem[contribution_addr[bank]];
                         stage_addr_q <= contribution_addr[bank];
                         stage_contribution_q <= contribution_data[bank];
                         stage_base_valid_q <=

@@ -1,7 +1,7 @@
 # HQC-128 Fast RTL / Vivado 工程
 
 本目录是面向 `xc7a200tfbg484-3` 的 Vivado 2022.2 工程。生产顶层为
-`hqc_kem_top`，固定使用 HQC-128、`P=2`、128-bit 稠密多项式字和四路稀疏
+`hqc_kem_top`，固定使用 HQC-128、`P=2`、128-bit 稠密多项式字和八路稀疏
 索引。算法结果只以本仓库当前官方 C 实现生成的向量为准；`project_v2` 不在
 生产 filelist 中。
 
@@ -9,13 +9,17 @@
 > 未刷新时直接双击打开它。批处理综合必须使用 `scripts/run_vivado.ps1`；需要 GUI
 > 时先执行 `scripts/run_vivado.ps1 -SetupOnly -Top hqc_kem_top`，再打开 `.xpr`。
 > setup 会重建 source set，随后 provenance guard 会核对 setup 脚本 SHA、顶层和
-> 16 个 fast RTL 文件。Vivado 造成的 `.xpr` 改动属于生成状态，不提交到 Git。
+> 18 个 fast RTL 文件。Vivado 造成的 `.xpr` 改动属于生成状态，不提交到 Git。
 
 ## 当前架构
 
 - `hqc_kem_top` 是端口兼容 wrapper，内部只实例化一个 `hqc_kem_fast_core`。
 - keygen、encaps、decaps 分时复用一套 Sponge、sampler、稀疏乘法器和 codec。
 - 稠密向量按 `139 x 128-bit` 存入 simple-dual-port BRAM，不存在环宽平面总线。
+- 乘法操作数只准备一份连续 `A || A`，按 `ext_addr mod 8` 分布到八个固定 BRAM bank；
+  不再复制多端口镜像，也不使用任意 bank 到 lane 的 128-bit 动态交叉 MUX。
+- L=8 token 只向相邻固定 bank 流水转发；每个 bank 独占一份局部部分和 BRAM，
+  最终以固定八路 XOR 归并到结果 RAM。
 - decaps 把收到的 `u`、`v` 分别保存在只读生命周期的 SLOT2/SLOT3；乘法仅使用
   `u` 尾字的低 5 bit，H_J 和 FO compare 使用收到的完整尾字节。
 - H_J 按 561 个 64-bit beat 从寄存器和 BRAM 流式生成，不构造 4,482-byte 总线。
@@ -53,8 +57,10 @@
 | `src/rtl/hash/hqc_sponge_fast.sv` | 共享 SHA3-256/SHA3-512/SHAKE256 流式 Sponge |
 | `src/rtl/sampler/hqc_sampler_fast.sv` | SUPPORT1/SUPPORT2 采样、连续随机流和索引 RAM |
 | `src/rtl/mem/hqc_vec128_bram.sv` | `139 x 128-bit` 同步 simple-dual-port BRAM 模板 |
-| `src/rtl/mem/hqc_kem_mem128.sv` | 七个生命周期 slot、三份乘法读镜像和读口仲裁 |
-| `src/rtl/core/hqc_sparse_mul_b128_l4.sv` | 128-bit 字、四索引并行的环上稀疏乘法器 |
+| `src/rtl/mem/hqc_mul_operand_banked8.sv` | 单份连续 `A || A` 的八 bank 固定端口乘法缓存 |
+| `src/rtl/mem/hqc_mul_idx_store8.sv` | 八个 residue bank 的稀疏索引组存储 |
+| `src/rtl/mem/hqc_kem_mem128.sv` | 七个生命周期 slot、单份乘法缓存和读口 owner 仲裁 |
+| `src/rtl/core/hqc_sparse_mul_b128_l8.sv` | 八 token 邻接转发、八局部 BRAM 部分和的稀疏乘法器 |
 | `src/rtl/core/gf256_mul.sv` | Reed-Solomon 使用的 GF(256) 乘法 |
 | `src/rtl/core/gf256_inv.sv` | Reed-Solomon 使用的 GF(256) 求逆 |
 | `src/rtl/codec/hqc_rs_fast.sv` | 当前 HQC-128 常数的 Reed-Solomon 编解码 |
@@ -85,7 +91,9 @@
 .\scripts\run_modelsim_sponge_fast.ps1
 .\scripts\run_modelsim_sampler_fast.ps1
 .\scripts\run_modelsim_kem_mem128.ps1
-.\scripts\run_modelsim_sparse_mul_b128_l4.ps1
+.\scripts\run_modelsim_mul_operand_banked8.ps1
+.\scripts\run_modelsim_mul_idx_store8.ps1
+.\scripts\run_modelsim_sparse_mul_b128_l8.ps1
 .\scripts\run_modelsim_rm_fast.ps1
 .\scripts\run_modelsim_codec_fast.ps1
 ```
@@ -104,15 +112,16 @@
 
 | 流程 | 最大周期 |
 | --- | ---: |
-| keygen | 5,724 |
-| encaps | 10,882 |
-| decaps valid | 18,078 |
-| decaps FO reject | 18,078 |
+| keygen | 4,925 |
+| encaps | 8,876 |
+| decaps valid | 15,129 |
+| decaps FO reject | 15,129 |
 
-稀疏乘法器保持 4 路索引并行和 128-bit 稠密字宽。当前组流式计算期间预取下一组
-索引，并利用 accumulator 流水排空的三个周期读取下一组的 low/high 源字，因此不再
-为每组重复支付完整启动开销。weight-66 从 2,517 降为 2,421 周期，weight-75 从
-2,813 降为 2,705 周期；没有增加源 BRAM 读端口或宽动态选择器。
+稀疏乘法器现为 L=8、128-bit 稠密字宽。八个索引按 residue bank 成组读取，token
+通过固定邻接路径访问单份 `A || A` bank；局部 read-modify-write 只访问本 bank，
+不存在源操作数多端口复制或 8x8 的 128-bit 动态交换网络。模块级 120 组回归中，
+weight-66 最大 1,484 周期，weight-75 最大 1,633 周期；此前 L=4 分别为 2,421 和
+2,705 周期。操作数准备由约 141 周期增加到不超过 285 周期，但完整 KEM 周期仍下降。
 
 封装和解封装重加密阶段现在会在逐字清零 `e`/`r1` 向量 BRAM 的同时运行
 SUPPORT2 采样器。散射只有在清零和采样都完成后才开始，因此输出顺序和随机流消费
@@ -142,22 +151,22 @@ one-hot write enable，切断了状态解码到 BRAM `ENARDEN` 的长组合路�
 
 | 资源/时序 | 结果 |
 | --- | ---: |
-| Slice LUT | 34,055 |
-| Slice Registers | 16,458 |
-| RAMB36E1 | 26 |
-| RAMB18E1 | 18 |
-| BRAM tile | 35.0 |
+| Slice LUT | 39,680 |
+| Slice Registers | 19,855 |
+| RAMB36E1 | 52 |
+| RAMB18E1 | 14 |
+| BRAM tile | 59.0 |
 | DSP48E1 | 0 |
-| 150 MHz post-route WNS | +0.027 ns |
+| 150 MHz post-route WNS | +0.001 ns |
 | 150 MHz post-route TNS | 0.000 ns |
 | Setup failing endpoints | 0 |
-| 150 MHz post-route WHS | +0.072 ns |
+| 150 MHz post-route WHS | +0.075 ns |
 | Hold failing endpoints | 0 |
 
-150 MHz 内部时序已经闭合，WNS 为 27 ps；后续任何 RTL 或实现策略变更仍必须重新
-运行完整门禁。所有大型向量和索引存储仍为 26 个 RAMB36E1 与 18 个 RAMB18E1，
-且 DSP48E1 为 0。工程仍没有 LOC、IOSTANDARD 或 I/O delay，因此该结果不构成板级
-I/O 时序签核。
+150 MHz 内部时序经 route physical optimization 闭合，WNS 为 1 ps；裕量很小，
+后续任何 RTL 或实现策略变更都必须重新运行完整门禁。L=8 以额外局部部分和 BRAM
+换取吞吐，最终为 52 个 RAMB36E1、14 个 RAMB18E1，且 DSP48E1 为 0。工程仍没有
+LOC、IOSTANDARD 或 I/O delay，因此该结果不构成板级 I/O 时序签核。
 
 ## 报告位置
 
@@ -170,6 +179,8 @@ I/O 时序签核。
 - `reports/post_synth_timing.rpt`：150 MHz post-synth 时序。
 - `reports/post_route_physopt_timing.rpt`：最终 150 MHz 布线后时序。
 - `reports/post_route_physopt_utilization.rpt`：最终布线后资源。
+- `reports/l8_sparse_mul_gate.txt`：L=8 OOC 单份操作数、bank 数和 primitive 门禁。
+- `reports/l8_sparse_mul_ram.rpt`：L=8 OOC RAM 推断与映射明细。
 - `reports/timing_gate.txt`：WNS、时钟周期和失败端点门禁。
 - `reports/drc_gate.txt`：阻断级 DRC 和允许的已知 warning 规则。
 - `reports/resource_gate.txt`：DSP/BRAM primitive 门禁和层次清单。

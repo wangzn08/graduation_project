@@ -1,0 +1,24 @@
+$ErrorActionPreference = 'Stop'
+$root = Resolve-Path (Join-Path $PSScriptRoot '..')
+$vivado = 'E:\vivado\Vivado\2022.2\bin\vivado.bat'
+$core = Join-Path $root 'src\rtl\core\hqc_sparse_mul_b128_l8.sv'
+$memory = Join-Path $root 'src\rtl\mem\hqc_mul_operand_banked8.sv'
+
+$forbidden = Select-String -Path $core,$memory `
+    -Pattern 'g_mul_image|hqc_sparse_mul_b128_l4|logic\s+\[127:0\]\s+.*\[0:3\]\[0:138\]'
+if ($forbidden) {
+    throw 'Legacy operand replication or L4 structure found in L8 sources'
+}
+
+$env:PROCESSOR_ARCHITECTURE = 'AMD64'
+Push-Location $root
+try {
+    & $vivado -mode batch -source scripts\synth_sparse_mul_b128_l8.tcl `
+        -log reports\l8_sparse_mul_synth.log `
+        -journal reports\l8_sparse_mul_synth.jou
+    if ($LASTEXITCODE -ne 0) { throw 'L8 sparse multiplier synthesis failed' }
+    Get-Content reports\l8_sparse_mul_gate.txt
+}
+finally {
+    Pop-Location
+}

@@ -13,8 +13,10 @@ set ordered [list \
     [file join $root src rtl hash hqc_sponge_fast.sv] \
     [file join $root src rtl sampler hqc_sampler_fast.sv] \
     [file join $root src rtl mem hqc_vec128_bram.sv] \
+    [file join $root src rtl mem hqc_mul_operand_banked8.sv] \
+    [file join $root src rtl mem hqc_mul_idx_store8.sv] \
     [file join $root src rtl mem hqc_kem_mem128.sv] \
-    [file join $root src rtl core hqc_sparse_mul_b128_l4.sv] \
+    [file join $root src rtl core hqc_sparse_mul_b128_l8.sv] \
     [file join $root src rtl core gf256_mul.sv] \
     [file join $root src rtl core gf256_inv.sv] \
     [file join $root src rtl codec hqc_rs_fast.sv] \
