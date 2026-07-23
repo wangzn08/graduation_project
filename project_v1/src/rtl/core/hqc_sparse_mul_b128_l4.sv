@@ -55,6 +55,8 @@ module hqc_sparse_mul_b128_l4 #(
     logic lane_active_q [INDEX_LANES];
     logic [B-1:0] wrap_word_q [INDEX_LANES];
     logic [B-1:0] low_word_q [INDEX_LANES];
+    logic [LOGN-1:0] next_group_pos_q [INDEX_LANES];
+    logic next_group_active_q [INDEX_LANES];
     logic [LOGN-1:0] request_pos_q [INDEX_LANES];
     logic [7:0] stream_src_addr_q [INDEX_LANES];
 
@@ -179,6 +181,16 @@ module hqc_sparse_mul_b128_l4 #(
                 end
             end
         end
+        if (state == S_STREAM && word_q == 0 &&
+            group_q + 1'b1 < group_count_q) begin
+            for (lane = 0; lane < INDEX_LANES; lane++) begin
+                index_number = (group_q + 1'b1) * INDEX_LANES + lane;
+                if (index_number < weight_q) begin
+                    idx_re[lane] = 1'b1;
+                    idx_addr[lane] = index_number[6:0];
+                end
+            end
+        end
 
         if (state == S_WRAP_REQ || state == S_LOW_REQ ||
             state == S_HIGH_REQ || state == S_STREAM) begin
@@ -194,6 +206,18 @@ module hqc_sparse_mul_b128_l4 #(
                         end
                         default: src_addr[lane] = stream_src_addr_q[lane];
                     endcase
+                end
+            end
+        end
+        if ((state == S_DRAIN_SHIFT || state == S_DRAIN) &&
+            group_q + 1'b1 < group_count_q) begin
+            for (lane = 0; lane < INDEX_LANES; lane++) begin
+                if (next_group_active_q[lane]) begin
+                    src_re[lane] = 1'b1;
+                    low_addr = next_group_pos_q[lane][LOGN-1:7];
+                    src_addr[lane] = (state == S_DRAIN_SHIFT) ? low_addr :
+                                     ((low_addr == WORDS-1) ? 8'd0 :
+                                      low_addr + 1'b1);
                 end
             end
         end
@@ -233,6 +257,8 @@ module hqc_sparse_mul_b128_l4 #(
                 lane_active_q[q] <= 1'b0;
                 wrap_word_q[q] <= '0;
                 low_word_q[q] <= '0;
+                next_group_pos_q[q] <= '0;
+                next_group_active_q[q] <= 1'b0;
                 request_pos_q[q] <= '0;
                 stream_src_addr_q[q] <= '0;
                 shift_low_q[q] <= '0;
@@ -304,6 +330,20 @@ module hqc_sparse_mul_b128_l4 #(
                 end
 
                 S_STREAM: begin
+                    if (word_q == 1 && group_q + 1'b1 < group_count_q) begin
+                        for (q = 0; q < INDEX_LANES; q++) begin
+                            active_index = (group_q + 1'b1) * INDEX_LANES + q;
+                            next_group_active_q[q] <= (active_index < weight_q);
+                            if (active_index < weight_q) begin
+                                if (idx_rdata[q] == 0)
+                                    next_group_pos_q[q] <= '0;
+                                else
+                                    next_group_pos_q[q] <= LOGN'(N) - idx_rdata[q];
+                            end else begin
+                                next_group_pos_q[q] <= '0;
+                            end
+                        end
+                    end
                     for (q = 0; q < INDEX_LANES; q++) begin
                         shift_low_q[q] <= low_word_q[q];
                         shift_high_q[q] <= current_high[q];
@@ -372,6 +412,14 @@ module hqc_sparse_mul_b128_l4 #(
                         write_valid_q <= 1'b0;
                     end
                     lane_stage_valid_q <= 1'b0;
+                    if (group_q + 1'b1 < group_count_q) begin
+                        for (q = 0; q < INDEX_LANES; q++) begin
+                            lane_active_q[q] <= next_group_active_q[q];
+                            bit_pos_q[q] <= next_group_pos_q[q];
+                            if (next_group_active_q[q])
+                                low_word_q[q] <= src_rdata[q];
+                        end
+                    end
                     state <= S_DRAIN_WRITE;
                 end
 
@@ -381,7 +429,14 @@ module hqc_sparse_mul_b128_l4 #(
                         state <= S_DONE;
                     end else begin
                         group_q <= group_q + 1'b1;
-                        state <= S_IDX_REQ;
+                        word_q <= '0;
+                        shift_input_valid_q <= 1'b0;
+                        lane_stage_valid_q <= 1'b0;
+                        for (q = 0; q < INDEX_LANES; q++) begin
+                            request_pos_q[q] <= next_pos[q];
+                            stream_src_addr_q[q] <= next_high_addr[q];
+                        end
+                        state <= S_STREAM;
                     end
                 end
 
@@ -400,6 +455,17 @@ module hqc_sparse_mul_b128_l4 #(
         if (rst_n && state == S_STREAM && word_q != 0) begin
             for (q = 0; q < INDEX_LANES; q++)
                 assert (!lane_active_q[q] || src_rvalid[q]);
+        end
+        if (rst_n && state == S_STREAM && word_q == 1 &&
+            group_q + 1'b1 < group_count_q) begin
+            for (q = 0; q < INDEX_LANES; q++)
+                assert (((group_q + 1'b1) * INDEX_LANES + q >= weight_q) ||
+                        idx_rvalid[q]);
+        end
+        if (rst_n && (state == S_DRAIN || state == S_DRAIN_WRITE) &&
+            group_q + 1'b1 < group_count_q) begin
+            for (q = 0; q < INDEX_LANES; q++)
+                assert (!next_group_active_q[q] || src_rvalid[q]);
         end
         if (rst_n && state == S_STREAM && group_q != 0 && write_valid_q)
             assert (acc_rvalid);

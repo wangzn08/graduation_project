@@ -104,10 +104,15 @@
 
 | 流程 | 最大周期 |
 | --- | ---: |
-| keygen | 5,821 |
-| encaps | 11,377 |
-| decaps valid | 18,669 |
-| decaps FO reject | 18,669 |
+| keygen | 5,724 |
+| encaps | 11,160 |
+| decaps valid | 18,356 |
+| decaps FO reject | 18,356 |
+
+稀疏乘法器保持 4 路索引并行和 128-bit 稠密字宽。当前组流式计算期间预取下一组
+索引，并利用 accumulator 流水排空的三个周期读取下一组的 low/high 源字，因此不再
+为每组重复支付完整启动开销。weight-66 从 2,517 降为 2,421 周期，weight-75 从
+2,813 降为 2,705 周期；没有增加源 BRAM 读端口或宽动态选择器。
 
 ## Vivado 综合
 
@@ -129,18 +134,20 @@
 
 | 资源/时序 | 结果 |
 | --- | ---: |
-| Slice LUT | 34,060 |
-| Slice Registers | 16,401 |
+| Slice LUT | 33,949 |
+| Slice Registers | 16,444 |
 | RAMB36E1 | 26 |
 | RAMB18E1 | 18 |
 | BRAM tile | 35.0 |
 | DSP48E1 | 0 |
-| 150 MHz post-route WNS | +0.001 ns |
+| 150 MHz post-route WNS | +0.024 ns |
 | 150 MHz post-route TNS | 0.000 ns |
 | Setup failing endpoints | 0 |
+| 150 MHz post-route WHS | +0.067 ns |
+| Hold failing endpoints | 0 |
 
-150 MHz 内部时序已经闭合，但 WNS 仅有 1 ps，后续任何 RTL 或实现策略变更都必须
-重新运行完整门禁。所有大型向量和索引存储仍为 26 个 RAMB36E1 与 18 个 RAMB18E1，
+150 MHz 内部时序已经闭合，WNS 为 24 ps；后续任何 RTL 或实现策略变更仍必须重新
+运行完整门禁。所有大型向量和索引存储仍为 26 个 RAMB36E1 与 18 个 RAMB18E1，
 且 DSP48E1 为 0。工程仍没有 LOC、IOSTANDARD 或 I/O delay，因此该结果不构成板级
 I/O 时序签核。
 

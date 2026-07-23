@@ -85,7 +85,11 @@ function Write-StageReports(
     [string]$Tns,
     [double]$AchievedHz
 ) {
-    $prefix = if ($Stage -eq 'route') { 'post_route' } else { 'post_synth' }
+    $prefix = switch ($Stage) {
+        'route' { 'post_route' }
+        'route_physopt' { 'post_route_physopt' }
+        default { 'post_synth' }
+    }
     Write-Text (Join-Path $Root "$prefix`_utilization.rpt") @(
         "| Slice LUTs | $Lut |"
         "HQC_REPORT_ID=$RunId"
@@ -206,6 +210,8 @@ try {
     $pass = New-Fixture -Name 'pass'
     Assert-GatePasses -Phase A -ReportRoot $pass -SourceRoot $GoodProject -Label 'exact passing limits'
     Assert-GatePasses -Phase B -ReportRoot $pass -SourceRoot $GoodProject -Label 'exact passing limits'
+    $physoptPass = New-Fixture -Name 'physopt_pass' -Stage route_physopt
+    Assert-GatePasses -Phase A -ReportRoot $physoptPass -SourceRoot $GoodProject -Label 'post-route phys-opt reports'
 
     $nativeTiming = New-Fixture -Name 'native_timing' -Stage synth
     Write-Text (Join-Path $nativeTiming 'post_synth_timing.rpt') @(
@@ -230,6 +236,10 @@ try {
     $staleRoute = New-Fixture -Name 'stale_route_fresh_synth' -Top hqc_kem_top -Stage synth -RunId fresh_synth
     Write-StageReports -Root $staleRoute -Stage route -Top hqc_kem_top -RunId stale_route -Lut 19999 -Wns '0.000' -Tns '0.000' -AchievedHz 150000000
     Assert-GateFails -Phase A -ReportRoot $staleRoute -SourceRoot $GoodProject -Label 'stale route plus fresh synth' -ExpectedGate 'REPORT_COHERENCE' -ExpectedPass @('REPORT_IDENTITY')
+
+    $stalePhysopt = New-Fixture -Name 'stale_physopt_fresh_route' -Top hqc_kem_top -Stage route -RunId fresh_route
+    Write-StageReports -Root $stalePhysopt -Stage route_physopt -Top hqc_kem_top -RunId stale_physopt -Lut 19999 -Wns '0.000' -Tns '0.000' -AchievedHz 150000000
+    Assert-GateFails -Phase A -ReportRoot $stalePhysopt -SourceRoot $GoodProject -Label 'stale physopt plus fresh route' -ExpectedGate 'REPORT_COHERENCE' -ExpectedPass @('REPORT_IDENTITY')
 
     foreach ($kind in @('direct', 'include', 'verilog', 'unknown', 'project_v2')) {
         $project = Join-Path $TempRoot "filelist_$kind"

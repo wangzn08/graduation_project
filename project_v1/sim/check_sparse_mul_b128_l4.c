@@ -62,8 +62,8 @@ int main(int argc, char **argv) {
     }
 
     fclose(fp);
-    if (cases != 116) {
-        fprintf(stderr, "official C checker saw %u cases, expected 116\n", cases);
+    if (cases != 118) {
+        fprintf(stderr, "official C checker saw %u cases, expected 118\n", cases);
         return 8;
     }
     printf("OFFICIAL C SPARSE MUL CHECK: PASSED (%u cases)\n", cases);

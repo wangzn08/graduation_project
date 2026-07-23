@@ -250,8 +250,9 @@ module tb_sparse_mul_b128_l4;
                 $error("%s exceeded %0d cycles", label, MAX_CYCLES);
                 failures++;
             end else begin
-                expected_cycles = (((test_weight + LANES - 1) /
-                                    LANES) * 148) + 1;
+                expected_cycles = 149 +
+                                  ((((test_weight + LANES - 1) / LANES) - 1) *
+                                   142);
                 if (cycles != expected_cycles) begin
                     $error("%s cycle count got %0d expected %0d",
                            label, cycles, expected_cycles);
@@ -304,6 +305,8 @@ module tb_sparse_mul_b128_l4;
         for (i = 0; i < 5; i++) run_case(1, 1, i, $sformatf("single-bit-boundary-%0d", i));
         run_case(1, 2, 4, "all-one-weight-1");
         run_case(1, 3, 2, "alternating-weight-1");
+        run_case(5, 2, 0, "partial-last-group-weight-5");
+        run_case(9, 3, 0, "partial-last-group-weight-9");
 
         run_case(66, 0, 0, "zero-weight-66");
         run_case(66, 1, 0, "single-bit-weight-66");

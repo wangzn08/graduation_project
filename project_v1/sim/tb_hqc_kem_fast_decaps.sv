@@ -426,6 +426,11 @@ module tb_hqc_kem_fast_decaps import hqc_kem_pkg::*; ();
     task automatic run_case(input int case_id, input bit rejected,
                             input bit framing_tests);
         int cycles;
+        int hash_cycles;
+        int support_cycles;
+        int mul_cycles;
+        int codec_cycles;
+        int vector_cycles;
         begin
             load_case(case_id);
             if (rejected) check_reject_mutation(case_id);
@@ -451,9 +456,43 @@ module tb_hqc_kem_fast_decaps import hqc_kem_pkg::*; ();
             start_decaps_with_stream_collision();
 
             cycles = 0;
+            hash_cycles = 0;
+            support_cycles = 0;
+            mul_cycles = 0;
+            codec_cycles = 0;
+            vector_cycles = 0;
             while (!done && cycles < MAX_CYCLES) begin
                 @(posedge clk); #1;
                 cycles++;
+                case (dut.u_seq.state_q)
+                    dut.u_seq.DC_HH_RUN,
+                    dut.u_seq.DC_HJ_RUN,
+                    dut.u_seq.DC_G_START,
+                    dut.u_seq.EC_G_RUN,
+                    dut.u_seq.EC_H_RUN:
+                        hash_cycles++;
+                    dut.u_seq.DC_Y_PREP,
+                    dut.u_seq.DC_Y_SAMPLE,
+                    dut.u_seq.DC_Y_COPY,
+                    dut.u_seq.DC_Y_STOP,
+                    dut.u_seq.EC_R2_SAMPLE,
+                    dut.u_seq.EC_R2_COPY,
+                    dut.u_seq.EC_E_SAMPLE,
+                    dut.u_seq.EC_R1_SAMPLE,
+                    dut.u_seq.EC_R1_STOP:
+                        support_cycles++;
+                    dut.u_seq.DC_MUL_ISSUE,
+                    dut.u_seq.DC_MUL_RUN,
+                    dut.u_seq.EC_MUL_ISSUE,
+                    dut.u_seq.EC_MUL_RUN:
+                        mul_cycles++;
+                    dut.u_seq.DC_CODEC_START,
+                    dut.u_seq.DC_CODEC_FEED,
+                    dut.u_seq.EC_CODEC_WAIT:
+                        codec_cycles++;
+                    default:
+                        vector_cycles++;
+                endcase
                 if (!done && !busy)
                     $fatal(1, "busy dropped before DECAPS done case=%0d reject=%0d", case_id, rejected);
             end
@@ -474,8 +513,9 @@ module tb_hqc_kem_fast_decaps import hqc_kem_pkg::*; ();
             @(posedge clk); #1;
             decaps_active = 1'b0;
             if (done) $fatal(1, "DECAPS done was not one cycle");
-            $display("DECAPS FAST CASE %0d %s: PASSED cycles=%0d",
-                case_id, rejected ? "REJECT" : "VALID", cycles);
+            $display("DECAPS FAST CASE %0d %s: PASSED cycles=%0d hash=%0d support=%0d mul=%0d codec=%0d vector=%0d",
+                case_id, rejected ? "REJECT" : "VALID", cycles, hash_cycles,
+                support_cycles, mul_cycles, codec_cycles, vector_cycles);
         end
     endtask
 

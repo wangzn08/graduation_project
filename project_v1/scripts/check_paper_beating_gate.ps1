@@ -218,11 +218,17 @@ try {
     Add-Gate -Name 'PROVENANCE' -Passed ($provenance.Count -eq 0) -Detail $(if ($provenance.Count) { $provenance -join ' | ' } else { 'project_v1 sources only' })
 
     $identity = Read-ReportIdentity (Join-Path $ReportRoot 'paper_beating_report_identity.txt')
-    $identityPass = $identity.Top -eq 'hqc_kem_top' -and $identity.Stage -in @('synth', 'route')
+    $validStages = @('synth', 'route', 'route_physopt')
+    $identityPass = $identity.Top -eq 'hqc_kem_top' -and
+                    $identity.Stage -in $validStages
     Add-Gate -Name 'REPORT_IDENTITY' -Passed $identityPass -Detail "top=$($identity.Top), stage=$($identity.Stage), id=$($identity.Id)"
-    if ($identity.Stage -notin @('synth', 'route')) { throw "Unsupported completed stage: $($identity.Stage)" }
+    if ($identity.Stage -notin $validStages) { throw "Unsupported completed stage: $($identity.Stage)" }
 
-    $prefix = if ($identity.Stage -eq 'route') { 'post_route' } else { 'post_synth' }
+    $prefix = switch ($identity.Stage) {
+        'route' { 'post_route' }
+        'route_physopt' { 'post_route_physopt' }
+        default { 'post_synth' }
+    }
     $utilPath = Join-Path $ReportRoot "$prefix`_utilization.rpt"
     $timingPath = Join-Path $ReportRoot "$prefix`_timing.rpt"
     $resourcePath = Join-Path $ReportRoot 'resource_gate.txt'
@@ -233,8 +239,17 @@ try {
     $sim = Read-RequiredText $simPath
 
     $coherence = [System.Collections.Generic.List[string]]::new()
-    if ($identity.Stage -eq 'synth' -and ((Test-Path (Join-Path $ReportRoot 'post_route_utilization.rpt')) -or (Test-Path (Join-Path $ReportRoot 'post_route_timing.rpt')))) {
+    if ($identity.Stage -eq 'synth' -and
+        ((Test-Path (Join-Path $ReportRoot 'post_route_utilization.rpt')) -or
+         (Test-Path (Join-Path $ReportRoot 'post_route_timing.rpt')) -or
+         (Test-Path (Join-Path $ReportRoot 'post_route_physopt_utilization.rpt')) -or
+         (Test-Path (Join-Path $ReportRoot 'post_route_physopt_timing.rpt')))) {
         $coherence.Add('stale route reports present after synth-only identity')
+    }
+    if ($identity.Stage -eq 'route' -and
+        ((Test-Path (Join-Path $ReportRoot 'post_route_physopt_utilization.rpt')) -or
+         (Test-Path (Join-Path $ReportRoot 'post_route_physopt_timing.rpt')))) {
+        $coherence.Add('stale phys-opt reports present after route identity')
     }
     foreach ($component in @(
         @{ Label = 'utilization'; Text = $util },
