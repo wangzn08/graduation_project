@@ -122,6 +122,8 @@ set dsp_count [llength [get_cells -quiet -hierarchical \
     -filter {REF_NAME =~ DSP48*}]]
 set lut_count [llength [get_cells -quiet -hierarchical \
     -filter {REF_NAME =~ LUT*}]]
+set dut_lut_count [llength [get_cells -quiet -hierarchical \
+    -filter {NAME =~ u_dut/* && REF_NAME =~ LUT*}]]
 set ff_count [llength [get_cells -quiet -hierarchical \
     -filter {REF_NAME =~ FD*}]]
 set ramb18_count [llength [get_cells -quiet -hierarchical \
@@ -137,6 +139,12 @@ if {$ramb36_count != 50} {
 }
 if {$lutram_count != 0} {
     error "L8 shared vector storage regressed to RAM64X1D"
+}
+if {![info exists ::env(HQC_L8_DUT_LUT_LIMIT)]} {
+    error "HQC_L8_DUT_LUT_LIMIT must be set by the PowerShell wrapper"
+}
+if {$dut_lut_count >= $::env(HQC_L8_DUT_LUT_LIMIT)} {
+    error "L8 u_dut LUT primitive gate failed: count=$dut_lut_count limit=$::env(HQC_L8_DUT_LUT_LIMIT)"
 }
 
 set old_l4 [get_cells -quiet -hierarchical -filter {REF_NAME =~ *l4*}]
@@ -154,6 +162,7 @@ puts $fp "MATERIALIZED_A_CONCAT_A=0"
 puts $fp "CANONICAL_VECTOR_BANKS=8"
 puts $fp "PARTIAL_RESULT_BANKS=8"
 puts $fp "LUT_PRIMITIVES=$lut_count"
+puts $fp "DUT_LUT_PRIMITIVES=$dut_lut_count"
 puts $fp "FF_PRIMITIVES=$ff_count"
 puts $fp "RAMB36E1_COUNT=$ramb36_count"
 puts $fp "RAMB18E1_COUNT=$ramb18_count"

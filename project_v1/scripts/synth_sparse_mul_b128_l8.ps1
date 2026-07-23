@@ -1,3 +1,7 @@
+param(
+    [ValidateRange(1,100000)][int]$DutLutLimit = 24031
+)
+
 $ErrorActionPreference = 'Stop'
 $root = Resolve-Path (Join-Path $PSScriptRoot '..')
 $vivado = 'E:\vivado\Vivado\2022.2\bin\vivado.bat'
@@ -11,6 +15,7 @@ if ($forbidden) {
 }
 
 $env:PROCESSOR_ARCHITECTURE = 'AMD64'
+$env:HQC_L8_DUT_LUT_LIMIT = $DutLutLimit
 Push-Location $root
 try {
     & $vivado -mode batch -source scripts\synth_sparse_mul_b128_l8.tcl `

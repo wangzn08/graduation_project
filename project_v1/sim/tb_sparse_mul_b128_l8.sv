@@ -43,6 +43,60 @@ module tb_sparse_mul_b128_l8;
     int random_junk;
     integer case_file;
 
+    function automatic logic [127:0] reference_funnel(
+        input logic [127:0] low_word,
+        input logic [127:0] high_word,
+        input logic [6:0] shift
+    );
+        if (shift == 0)
+            reference_funnel = low_word;
+        else
+            reference_funnel = (low_word >> shift) ^
+                               (high_word << (128-shift));
+    endfunction
+
+    function automatic logic [127:0] concatenated_funnel(
+        input logic [127:0] low_word,
+        input logic [127:0] high_word,
+        input logic [6:0] shift
+    );
+        logic [255:0] joined_words;
+        begin
+            joined_words = {high_word, low_word};
+            concatenated_funnel = joined_words >> shift;
+        end
+    endfunction
+
+    task automatic check_funnel_equivalence;
+        logic [127:0] low_word;
+        logic [127:0] high_word;
+        begin
+            for (int sample = 0; sample < 100; sample++) begin
+                low_word = {
+                    32'h9e37_79b9 ^ sample,
+                    32'h7f4a_7c15 + sample*32'h0001_0201,
+                    32'hd1b5_4a32 ^ (sample*32'h0101_0001),
+                    32'h94d0_49bb + sample*32'h0010_0011
+                };
+                high_word = {
+                    32'h3c6e_f372 + sample*32'h0000_1001,
+                    32'ha54f_f53a ^ (sample*32'h0010_0101),
+                    32'h510e_527f + sample*32'h0100_0001,
+                    32'h1f83_d9ab ^ sample
+                };
+                for (int shift = 0; shift < 128; shift++) begin
+                    if (reference_funnel(low_word, high_word, shift[6:0]) !==
+                        concatenated_funnel(low_word, high_word,
+                                            shift[6:0]))
+                        $fatal(1,
+                               "funnel mismatch sample=%0d shift=%0d low=%032h high=%032h",
+                               sample, shift, low_word, high_word);
+                end
+            end
+            $display("FUNNEL EQUIVALENCE: PASSED");
+        end
+    endtask
+
     hqc_mul_idx_store8 u_indices (
         .clk,
         .rst(!rst_n),
@@ -294,6 +348,7 @@ module tb_sparse_mul_b128_l8;
             idx_wr_data[lane] = '0;
         end
         random_junk = $urandom(random_seed);
+        check_funnel_equivalence();
         case_file = $fopen("sparse_mul_b128_l8_cases.txt", "w");
         if (case_file == 0) $fatal(1, "cannot create C-check case file");
         repeat (4) @(posedge clk);
