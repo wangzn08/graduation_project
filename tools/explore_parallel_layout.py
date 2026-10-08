@@ -100,7 +100,7 @@ def main():
                   'identical source words may broadcast',
                   'bank shuffle and funnel area still require synthesis',
                   'RMW pipeline bypass must be verified separately',
-                  'clear=18, drain=139, fill=8, descriptor=2 cycles/index-group',
+                  'clear=18, cache_prefetch=2, drain=139+1, fill=8, descriptor=2 cycles/index-group',
                   'no overlap of descriptor setup with useful reads assumed'],
               'layouts': {}}
     hist = collections.Counter()
@@ -115,8 +115,8 @@ def main():
         'exhaustive_indices': N, 'source_beats_histogram': dict(sorted(hist.items())),
         'worst_index': worst[1], 'worst_beats': worst[0],
         'max_uncached_words_per_block': maximum_words,
-        'modeled_w66_cycles_at_exhaustive_worst_read_demand': 18 + 66 * (worst[0] + 2) + 8 + 139,
-        'modeled_w75_cycles_at_exhaustive_worst_read_demand': 18 + 75 * (worst[0] + 2) + 8 + 139}
+        'modeled_w66_cycles_at_exhaustive_worst_read_demand': 18 + 2 + 66 * (worst[0] + 2) + 8 + 140,
+        'modeled_w75_cycles_at_exhaustive_worst_read_demand': 18 + 2 + 75 * (worst[0] + 2) + 8 + 140}
     for par_idx, par_word in [(2, 4), (8, 1)]:
         hist = collections.Counter()
         worst = (0, [])
@@ -137,7 +137,7 @@ def main():
             'worst_group': worst[1], 'worst_beats': worst[0],
             'note': 'Aligned-output gather schedule, NOT the existing phase-window RTL.',
             'modeled_w75_cycles_at_sampled_worst_read_demand':
-                18 + ((75 + par_idx - 1) // par_idx) * (worst[0] + 2) + 8 + 139}
+                18 + 2 + ((75 + par_idx - 1) // par_idx) * (worst[0] + 2) + 8 + 140}
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(report, indent=2) + '\n', encoding='ascii')
     print(json.dumps(report, indent=2))

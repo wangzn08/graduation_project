@@ -1,9 +1,17 @@
-param([ValidateSet('window','window_range_fo')][string]$Variant = 'window')
+param(
+    [ValidateSet('window','window_range_fo','window_range_fo_shared','window_range_fo_fresh_control')][string]$Variant = 'window',
+    [ValidateRange(4,100)][double]$PeriodNs = 6.667,
+    [ValidatePattern('^[a-z0-9_]*$')][string]$RunTag = ''
+)
 $ErrorActionPreference = 'Stop'
 $root = Resolve-Path (Join-Path $PSScriptRoot '..')
 $env:PROCESSOR_ARCHITECTURE = 'AMD64'
 $env:HQC_ROUTE_VARIANT = $Variant
+$env:HQC_ROUTE_PERIOD = $PeriodNs.ToString([Globalization.CultureInfo]::InvariantCulture)
+$env:HQC_ROUTE_TAG = $RunTag
 $reports = Join-Path $root "reports/l8_window/kem_$Variant"
+if ($RunTag) { $reports = Join-Path $reports "route_$RunTag" }
+New-Item -ItemType Directory -Force $reports | Out-Null
 Push-Location $root
 try {
     & 'E:/vivado/Vivado/2022.2/bin/vivado.bat' -mode batch `

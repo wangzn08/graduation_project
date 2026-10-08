@@ -10,6 +10,7 @@ parser.add_argument('--candidate', type=Path, required=True)
 parser.add_argument('--reference-profile', type=Path, required=True)
 parser.add_argument('--candidate-profile', type=Path, required=True)
 parser.add_argument('--output', type=Path, required=True)
+parser.add_argument('--route-tag', default='')
 args = parser.parse_args()
 
 
@@ -62,6 +63,29 @@ result = {'gate': 'PASS', 'scope': 'paired post-synth OOC area; no routed freque
           'cycle_maxima': {str(job): max(v for k, v in cycles1.items()
                                        if k[1] == job and k[2] == 'total')
                            for job in range(4)}}
+if args.route_tag:
+    routed = {}
+    for name, directory in [('reference', args.reference), ('candidate', args.candidate)]:
+        directory = directory / f'route_{args.route_tag}'
+        gate = dict(line.split('=', 1) for line in
+                    (directory / 'route_gate.txt').read_text(encoding='ascii').splitlines())
+        assert gate['TIMING_GATE'] == 'PASS' and int(gate['DSP_COUNT']) == 0
+        assert float(gate['WNS_NS']) >= 0 and float(gate['WHS_NS']) >= 0
+        timing = (directory / 'timing_route.rpt').read_text(encoding='ascii').splitlines()
+        header = next(i for i, line in enumerate(timing) if 'WNS(ns)' in line)
+        values = timing[header + 2].split()
+        assert float(values[1]) == 0 and float(values[5]) == 0, 'TNS/THS gate failed'
+        status = (directory / 'route_status.rpt').read_text(encoding='ascii').splitlines()
+        errors = next(line for line in status if '# of nets with routing errors' in line)
+        assert int(errors.split(':')[-2].strip()) == 0
+        routed[name] = {'area': area(directory / 'hierarchy_route.rpt')['hqc_kem_top'],
+                        'period_ns': float(gate['PERIOD_NS']),
+                        'wns_ns': float(gate['WNS_NS']), 'whs_ns': float(gate['WHS_NS']),
+                        'tns_ns': float(values[1]), 'ths_ns': float(values[5])}
+    assert routed['reference']['period_ns'] == routed['candidate']['period_ns']
+    assert routed['candidate']['area']['lut'] < routed['reference']['area']['lut']
+    result['routed_comparison'] = routed
+    result['routed_comparison_scope'] = 'OOC reference-clock internal timing only; not board IO signoff'
 args.output.parent.mkdir(parents=True, exist_ok=True)
 args.output.write_text(json.dumps(result, indent=2) + '\n', encoding='ascii')
 print(json.dumps(result, indent=2))

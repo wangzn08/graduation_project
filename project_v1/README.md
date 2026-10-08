@@ -13,6 +13,48 @@
 
 ## 当前架构
 
+### S0-S2 架构探索与共享移位实验
+
+新增 `HQC_SHARED_FUNNEL`，把真实 BRAM 响应和合成尾字的两套移位网络
+改为先选择输入、共用一套 128-bit funnel。外部接口、算法和周期不变，
+没有增加操作数副本或全向量 MUX；默认生产配置仍不启用实验开关。
+
+同一份 RTL、窗口 + FastRange + FO 配置、仅切换共享移位开关，重新综合：
+
+| 项目 | 关闭共享移位 | 启用共享移位 |
+| --- | ---: | ---: |
+| 整机 Total LUT（含 LUTRAM） | 40,843 | 36,845 |
+| 乘法器 Total LUT | 13,643 | 10,471 |
+| FF | 17,234 | 17,135 |
+| BRAM tile / DSP | 47 / 0 | 47 / 0 |
+| 100 seed 的 KeyGen / Encaps / Decaps 最大周期 | 4777 / 8367 / 14608 | 4777 / 8367 / 14608 |
+
+1,020 组乘法 RTL/官方 C 比较、100 组完整 KEM 与 FO reject 均通过。
+配对 100 seed 的每项引擎、访存、等待和状态计数完全一致。整机 LUT
+下降 9.79%；尚未达到两万 LUT，不将此次改动称为新的完整乘法架构。
+
+相同 100 MHz 约束的 OOC 布局布线后，对照／新方案分别为
+38,948／35,357 Total LUT；新乘法器为 9,445 LUT。两版均满足内部
+setup/hold，新方案 WNS=+0.729 ns、WHS=+0.053 ns、TNS=THS=0。
+周期未降低，不据此宣称性能提升或最高频率。仍有 44 项 DRC Warning，
+包括异步 BRAM 控制检查；无板级 LOC/IOSTANDARD/IO delay 签核。
+
+S1 模型遍历全部 17,669 个单索引位置，并检查随机/对抗性 bank 冲突。
+直接对齐的 2-index × 4-word 方案因访存冲突被淘汰；1-index × 8-word
+方案仍需实测证明收益，不能凭理想 1024-bit/拍吞吐替换当前实现。
+独立粗/细流水与循环 bank 交换微核心已验证，但尚未接入整机。
+
+```powershell
+./scripts/run_modelsim_multikem.ps1 -Cases 100 -Window -RangePipeline -FoPipeline -SharedFunnel -Profile
+./scripts/run_modelsim_sparse_mul_b128_l8.ps1 -Window -SharedFunnel -RandomCases 1000
+./scripts/synth_l8_window_kem.ps1 -Window -RangePipeline -FoPipeline -SharedFunnel
+```
+
+新仿真库放在 `project_v1/sim`，不再写入 `clean_rtl/sim`。
+详见 `../docs/research/2026-10-08/s0-s2-execution.md`；配对门禁结果在
+`reports/architecture_s2/shared_funnel_gate.json`，综合报告在
+`reports/l8_window/kem_window_range_fo_shared/`。
+
 ### 2026-10-08 窗口归并实验
 
 已增加可切换的 L=8 有界窗口实现。默认仍为原完整部分和版本；只有显式
