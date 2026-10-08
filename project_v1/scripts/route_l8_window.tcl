@@ -1,6 +1,6 @@
 set root [file normalize [file join [file dirname [info script]] ..]]
 set variant $::env(HQC_ROUTE_VARIANT)
-if {$variant ni {window window_range_fo window_range_fo_shared window_range_fo_fresh_control window_range_fo_shared_rsconst window_range_fo_shared_fresh_rs_control}} { error "Unsupported route variant" }
+if {$variant ni {window window_range_fo window_range_fo_shared window_range_fo_fresh_control window_range_fo_shared_rsconst window_range_fo_shared_fresh_rs_control window_range_fo_shared_rsconst_vector window_range_fo_shared_rsconst_fresh_vector_control}} { error "Unsupported route variant" }
 set reports [file join $root reports l8_window kem_$variant]
 open_checkpoint [file join $reports post_synth.dcp]
 set period 6.667

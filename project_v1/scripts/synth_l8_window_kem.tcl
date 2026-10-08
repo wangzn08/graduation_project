@@ -13,6 +13,9 @@ if {$shared_funnel} { append variant _shared }
 set rs_const 0
 if {[info exists ::env(HQC_RS_CONST)]} { set rs_const $::env(HQC_RS_CONST) }
 if {$rs_const} { append variant _rsconst }
+set vector_pipeline 0
+if {[info exists ::env(HQC_VECTOR_PIPELINE)]} { set vector_pipeline $::env(HQC_VECTOR_PIPELINE) }
+if {$vector_pipeline} { append variant _vector }
 if {[info exists ::env(HQC_SYNTH_TAG)] && $::env(HQC_SYNTH_TAG) ne ""} {
     append variant _$::env(HQC_SYNTH_TAG)
 }
@@ -40,6 +43,7 @@ if {$range_pipeline} { lappend defines HQC_RANGE_PIPELINE }
 if {$fo_pipeline} { lappend defines HQC_FO_PIPELINE }
 if {$shared_funnel} { lappend defines HQC_SHARED_FUNNEL }
 if {$rs_const} { lappend defines HQC_RS_CONST }
+if {$vector_pipeline} { lappend defines HQC_VECTOR_PIPELINE }
 set_property verilog_define $defines [current_fileset]
 synth_design -top hqc_kem_top -generic P=2 -part xc7a200tfbg484-3 \
     -mode out_of_context -flatten_hierarchy rebuilt -max_dsp 0
@@ -61,6 +65,7 @@ puts $fp "RANGE_PIPELINE=$range_pipeline"
 puts $fp "FO_PIPELINE=$fo_pipeline"
 puts $fp "SHARED_FUNNEL=$shared_funnel"
 puts $fp "RS_CONST=$rs_const"
+puts $fp "VECTOR_PIPELINE=$vector_pipeline"
 puts $fp "DSP_COUNT=[llength $dsps]\nLATCH_COUNT=[llength $latches]"
 puts $fp "STATE=POST_SYNTH_ONLY_NOT_ROUTED"
 close $fp

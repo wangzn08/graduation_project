@@ -7,6 +7,7 @@ param(
     [switch]$Profile,
     [switch]$SharedFunnel,
     [switch]$RsConst,
+    [switch]$VectorPipeline,
     [ValidatePattern('^[a-z0-9_]*$')][string]$RunTag = ''
 )
 
@@ -44,6 +45,11 @@ if ($RsConst) {
     $LogDir = Join-Path $LogDir 'rs_const'
     $Summary = Join-Path $LogDir 'multikem_summary.txt'
 }
+if ($VectorPipeline) {
+    $Library += '_vector'
+    $LogDir = Join-Path $LogDir 'vector_pipeline'
+    $Summary = Join-Path $LogDir 'multikem_summary.txt'
+}
 if ($Profile) {
     $Library += '_profile'
     $LogDir = Join-Path $LogDir 'profile'
@@ -74,6 +80,7 @@ $summaryLines = @(
     "FO_PIPELINE=$([int][bool]$FoPipeline)"
     "SHARED_FUNNEL=$([int][bool]$SharedFunnel)"
     "RS_CONST=$([int][bool]$RsConst)"
+    "VECTOR_PIPELINE=$([int][bool]$VectorPipeline)"
 )
 $mutationNames = @()
 
@@ -95,6 +102,7 @@ try {
     if ($Profile) { $variantDefines += '+define+HQC_PROFILE' }
     if ($SharedFunnel) { $variantDefines += '+define+HQC_SHARED_FUNNEL' }
     if ($RsConst) { $variantDefines += '+define+HQC_RS_CONST' }
+    if ($VectorPipeline) { $variantDefines += '+define+HQC_VECTOR_PIPELINE' }
     if ($Window) { $variantDefines += '+define+HQC_L8_WINDOW' }
     if ($FoPipeline) { $variantDefines += '+define+HQC_FO_PIPELINE' }
     $variantSources = @()

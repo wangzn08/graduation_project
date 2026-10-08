@@ -11,6 +11,10 @@ parser.add_argument('--reference-profile', type=Path, required=True)
 parser.add_argument('--candidate-profile', type=Path, required=True)
 parser.add_argument('--output', type=Path, required=True)
 parser.add_argument('--route-tag', default='')
+parser.add_argument('--vector-pipeline', action='store_true',
+                    help='Require exact 274-cycle savings for encaps/decaps and unchanged engines')
+parser.add_argument('--max-lut-growth', type=int, default=0,
+                    help='Explicit performance-first area allowance; default requires a decrease')
 args = parser.parse_args()
 
 
@@ -45,19 +49,37 @@ assert (args.reference / 'rtl_sha256.txt').read_text(encoding='ascii') == \
        (args.candidate / 'rtl_sha256.txt').read_text(encoding='ascii'), 'RTL source manifests differ'
 cases0, cycles0 = profile(args.reference_profile)
 cases1, cycles1 = profile(args.candidate_profile)
-assert cases0 == cases1 and cycles0 == cycles1, 'paired cycle/engine/state counters changed'
+assert cases0 == cases1 and cycles0.keys() == cycles1.keys(), 'paired profile coverage differs'
+if args.vector_pipeline:
+    for key, old in cycles0.items():
+        if key[2] == 'total':
+            assert old - cycles1[key] == (0 if key[1] == 0 else 274), (key, old, cycles1[key])
+        elif key[1] == 0 or (key[2] == 'engine' and key[3] != 'none_busy'):
+            assert old == cycles1[key], ('unchanged engine/keygen counter', key)
+else:
+    assert cycles0 == cycles1, 'paired cycle/engine/state counters changed'
 modules = {}
 for group, instance in {'multiplier': 'u_mul', 'codec': 'u_codec', 'sponge': 'u_sponge',
                         'sampler': 'u_sampler', 'memory': 'u_mem', 'sequencer_own': '(u_seq)'}.items():
     modules[group] = {'before': reference[instance], 'after': candidate[instance],
                       'lut_delta': candidate[instance]['lut'] - reference[instance]['lut']}
 before, after = reference['hqc_kem_top'], candidate['hqc_kem_top']
-assert after['lut'] < before['lut'], 'whole LUT did not decrease'
+assert args.max_lut_growth >= 0
+if args.max_lut_growth:
+    assert args.vector_pipeline, 'area tradeoff is only supported for the measured performance experiment'
+    assert after['lut'] <= before['lut'] + args.max_lut_growth, 'whole LUT growth exceeds allowance'
+else:
+    assert after['lut'] < before['lut'], 'whole LUT did not decrease'
 assert after['dsp'] == 0, 'DSP gate failed'
 assert (after['ramb36'], after['ramb18']) == (before['ramb36'], before['ramb18'])
 result = {'gate': 'PASS', 'scope': 'paired post-synth OOC area; no routed frequency claim',
           'identical_rtl_source_manifests': True,
-          'paired_cases': cases1, 'core_cycle_and_profile_counters_identical': True,
+          'paired_cases': cases1, 'core_cycle_and_profile_counters_identical': cycles0 == cycles1,
+          'vector_pipeline_cycle_gate': args.vector_pipeline,
+          'performance_first_lut_growth_allowance': args.max_lut_growth,
+          'cycle_savings_per_job': {str(job): sorted(set(
+              v - cycles1[k] for k, v in cycles0.items()
+              if k[1] == job and k[2] == 'total')) for job in range(4)},
           'before': before, 'after': after, 'lut_delta': after['lut'] - before['lut'],
           'modules': modules, 'final_20000_lut_target_met': after['lut'] < 20000,
           'cycle_maxima': {str(job): max(v for k, v in cycles1.items()
@@ -83,7 +105,10 @@ if args.route_tag:
                         'wns_ns': float(gate['WNS_NS']), 'whs_ns': float(gate['WHS_NS']),
                         'tns_ns': float(values[1]), 'ths_ns': float(values[5])}
     assert routed['reference']['period_ns'] == routed['candidate']['period_ns']
-    assert routed['candidate']['area']['lut'] < routed['reference']['area']['lut']
+    if args.max_lut_growth:
+        assert routed['candidate']['area']['lut'] <= routed['reference']['area']['lut'] + args.max_lut_growth
+    else:
+        assert routed['candidate']['area']['lut'] < routed['reference']['area']['lut']
     result['routed_comparison'] = routed
     result['routed_comparison_scope'] = 'OOC reference-clock internal timing only; not board IO signoff'
 args.output.parent.mkdir(parents=True, exist_ok=True)

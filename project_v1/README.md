@@ -13,6 +13,31 @@
 
 ## 当前架构
 
+### S3 128-bit 向量合并流水实验
+
+`HQC_VECTOR_PIPELINE`（脚本 `-VectorPipeline`）使用现有交叉编址 BRAM
+的 B 端口连续读取、A 端口写回，流水化封装最终 v 合并与解封装初始
+`u*y XOR v`。不增加多项式副本、BRAM 或宽向量选择器；解封装重加密的
+v/FO 比较仍沿用原调度，避免三读端口需求。实验默认关闭，根目录生产版未覆盖。
+
+100 组官方 C KEM/FO 配对回归通过，最大周期从 **4777/8367/14608**
+变为 **4777/8093/14334**；封装、解封装和拒绝路径逐组均减少 274 周期。
+同源码新综合的开关关闭/开启分别为 **35,949/36,261 Total LUT**、
+17,087/17,125 FF，均为 47 BRAM tile、0 DSP、0 latch。
+这是增加 312 LUT（0.87%）的性能实验，不计为面积优化。
+此前 36,234 LUT 属于上一迭代，不能代替本次新对照。详见
+`../docs/research/2026-10-08/vector-pipeline-experiment.md`。
+
+相同 100 MHz 布线后，新对照/流水方案为 **34,545/34,825 LUT**，
+均为 47 BRAM tile、0 DSP，流水方案 WNS=+0.645 ns、WHS=+0.049 ns、
+TNS=THS=0。内部最大延迟为 47.77/80.93/143.34 us，封装/解封装各节省
+2.74 us；仍有 44 项既有 DRC Warning，不构成板级 I/O 签核。
+
+```powershell
+./scripts/run_modelsim_multikem.ps1 -Cases 100 -Window -RangePipeline -FoPipeline -SharedFunnel -RsConst -VectorPipeline -Profile -RunTag gate100
+./scripts/synth_l8_window_kem.ps1 -Window -RangePipeline -FoPipeline -SharedFunnel -RsConst -VectorPipeline
+```
+
 ### S0-S2 架构探索与共享移位实验
 
 后续增加 `HQC_RS_CONST`（脚本 `-RsConst`）：RS 编码、综合症和最终检查

@@ -34,6 +34,11 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
     output logic         done
 );
     localparam int WORDS = VEC128_WORDS;
+`ifdef HQC_VECTOR_PIPELINE
+    localparam bit VECTOR_PIPELINE = 1'b1;
+`else
+    localparam bit VECTOR_PIPELINE = 1'b0;
+`endif
 
     typedef enum logic [5:0] {
         ST_IDLE,
@@ -763,18 +768,28 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
     logic [127:0] scatter_mask;
     logic [63:0] hash_low_q;
     logic [7:0] xor_addr_q, xor_issue_addr_q;
+    wire vector_aux_pass = VECTOR_PIPELINE &&
+        (state_q == DC_EM_READ || state_q == DC_EM_WRITE ||
+         ((state_q == EC_V_XOR_READ || state_q == EC_V_XOR_WRITE) &&
+          op_mode_q == ENCAPS));
+    wire vector_read_valid = vector_aux_pass ? mem_compare_rvalid : mem_seq_rvalid;
+    wire [127:0] vector_read_data = vector_aux_pass ? mem_compare_rdata : mem_seq_rdata;
 
     always_ff @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
             xor_issue_addr_q <= '0;
         end else if (state_q == ST_XOR_ISSUE ||
                      state_q == EC_U_XOR_ISSUE ||
-                     state_q == EC_PE_XOR_ISSUE) begin
+                     state_q == EC_PE_XOR_ISSUE ||
+                     (VECTOR_PIPELINE && (state_q == EC_V_XOR_ISSUE ||
+                                          state_q == DC_EM_ISSUE))) begin
             xor_issue_addr_q <= '0;
         end else if ((state_q == ST_XOR_READ || state_q == ST_XOR_WRITE ||
                       state_q == EC_U_XOR_READ || state_q == EC_U_XOR_WRITE ||
                       state_q == EC_PE_XOR_READ || state_q == EC_PE_XOR_WRITE) &&
                      mem_seq_re) begin
+            xor_issue_addr_q <= xor_issue_addr_q + 1'b1;
+        end else if (vector_aux_pass && mem_compare_re) begin
             xor_issue_addr_q <= xor_issue_addr_q + 1'b1;
         end
     end
@@ -948,24 +963,24 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
             mem_seq_slot = SLOT5;
             mem_seq_addr = xor_issue_addr_q;
             mem_seq_re = 1'b1;
-        end else if (state_q == EC_V_XOR_READ) begin
+        end else if (state_q == EC_V_XOR_READ && !vector_aux_pass) begin
             mem_seq_slot = SLOT6;
             mem_seq_addr = xor_addr_q;
             mem_seq_re = 1'b1;
-        end else if (state_q == EC_V_XOR_WRITE && mem_seq_rvalid && result_ram_rvalid) begin
+        end else if (state_q == EC_V_XOR_WRITE && vector_read_valid && result_ram_rvalid) begin
             mem_seq_slot = SLOT6;
             mem_seq_addr = xor_addr_q;
             mem_seq_we = 1'b1;
-            mem_seq_wdata = mem_seq_rdata ^ result_ram_rdata;
-        end else if (state_q == DC_EM_READ) begin
+            mem_seq_wdata = vector_read_data ^ result_ram_rdata;
+        end else if (state_q == DC_EM_READ && !vector_aux_pass) begin
             mem_seq_slot = SLOT3;
             mem_seq_addr = xor_addr_q;
             mem_seq_re = 1'b1;
-        end else if (state_q == DC_EM_WRITE && mem_seq_rvalid && result_ram_rvalid) begin
+        end else if (state_q == DC_EM_WRITE && vector_read_valid && result_ram_rvalid) begin
             mem_seq_slot = SLOT6;
             mem_seq_addr = xor_addr_q;
             mem_seq_we = 1'b1;
-            mem_seq_wdata = mem_seq_rdata ^ result_ram_rdata;
+            mem_seq_wdata = vector_read_data ^ result_ram_rdata;
         end else if (state_q == DC_CODEC_FEED && !dec_codec_input_pending_q &&
                      !dec_codec_read_pending_q && dec_codec_read_addr_q < 8'd138) begin
             mem_seq_slot = SLOT6;
@@ -978,6 +993,13 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
         mem_compare_slot = SLOT2;
         mem_compare_addr = xor_addr_q;
         mem_compare_re = 1'b0;
+        // Port B reads ahead while port A commits older XOR results.
+        // The two-cycle read latency keeps in-place v writes behind reads.
+        if (vector_aux_pass && xor_issue_addr_q < 8'd138) begin
+            mem_compare_slot = (op_mode_q == ENCAPS) ? SLOT6 : SLOT3;
+            mem_compare_addr = xor_issue_addr_q;
+            mem_compare_re = 1'b1;
+        end
         if (op_mode_q == DECAPS && dec_reenc_q) begin
             if (state_q == EC_U_XOR_READ ||
                 (state_q == EC_U_XOR_WRITE && xor_issue_addr_q < WORDS)) begin
@@ -1001,7 +1023,10 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
               state_q == EC_PE_XOR_WRITE) && xor_issue_addr_q < WORDS)) begin
             xor_result_re = 1'b1;
             xor_result_addr = xor_issue_addr_q;
-        end else if (state_q == EC_V_XOR_READ || state_q == DC_EM_READ) begin
+        end else if (vector_aux_pass && xor_issue_addr_q < 8'd138) begin
+            xor_result_re = 1'b1;
+            xor_result_addr = xor_issue_addr_q;
+        end else if ((state_q == EC_V_XOR_READ || state_q == DC_EM_READ) && !vector_aux_pass) begin
             xor_result_re = 1'b1;
             xor_result_addr = xor_addr_q;
         end
@@ -1773,7 +1798,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                     state_q <= EC_V_XOR_READ;
                 end
                 EC_V_XOR_READ: state_q <= EC_V_XOR_WRITE;
-                EC_V_XOR_WRITE: if (mem_seq_rvalid && result_ram_rvalid) begin
+                EC_V_XOR_WRITE: if (vector_read_valid && result_ram_rvalid) begin
                     if (op_mode_q == DECAPS && dec_reenc_q) begin
                         if (!mem_compare_rvalid) $error("Missing original-v compare response");
                         if (!FO_PIPELINE) fo_mismatch_q <= fo_mismatch_q |
@@ -1791,7 +1816,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                         end
                     end else begin
                         xor_addr_q <= xor_addr_q + 1'b1;
-                        state_q <= EC_V_XOR_READ;
+                        if (!vector_aux_pass) state_q <= EC_V_XOR_READ;
                     end
                 end
 
@@ -1853,7 +1878,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                     state_q <= DC_EM_READ;
                 end
                 DC_EM_READ: state_q <= DC_EM_WRITE;
-                DC_EM_WRITE: if (mem_seq_rvalid && result_ram_rvalid) begin
+                DC_EM_WRITE: if (vector_read_valid && result_ram_rvalid) begin
                     if (xor_addr_q == 8'd137) begin
                         slot_owner_q[SLOT3] <= OWN_IDLE;
                         slot_owner_q[SLOT6] <= OWN_SEQ;
@@ -1868,7 +1893,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                         state_q <= DC_CODEC_START;
                     end else begin
                         xor_addr_q <= xor_addr_q + 1'b1;
-                        state_q <= DC_EM_READ;
+                        if (!vector_aux_pass) state_q <= DC_EM_READ;
                     end
                 end
                 DC_CODEC_START: state_q <= DC_CODEC_FEED;
@@ -1910,6 +1935,14 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
     always_ff @(posedge clk) begin
         if (rst_n) begin
             assert (!mem_owner_conflict) else $error("Fast KEM memory owner collision");
+            if (vector_aux_pass) begin
+                assert (mem_compare_rvalid == result_ram_rvalid)
+                    else $error("Vector XOR read responses lost alignment");
+                assert (!(mem_compare_re && mem_seq_we &&
+                          mem_compare_slot == mem_seq_slot &&
+                          mem_compare_addr == mem_seq_addr))
+                    else $error("Vector XOR in-place read/write collision");
+            end
             assert (!(sp_start_q && sponge_outstanding_q && !sp_done))
                 else $error("Fast KEM sponge double issue");
             assert (!(samp_start_q && sampler_outstanding_q && !samp_done))
