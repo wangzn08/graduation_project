@@ -115,8 +115,8 @@ def main():
         'exhaustive_indices': N, 'source_beats_histogram': dict(sorted(hist.items())),
         'worst_index': worst[1], 'worst_beats': worst[0],
         'max_uncached_words_per_block': maximum_words,
-        'estimated_w66_upper_cycles': 18 + 66 * (worst[0] + 2) + 8 + 139,
-        'estimated_w75_upper_cycles': 18 + 75 * (worst[0] + 2) + 8 + 139}
+        'modeled_w66_cycles_at_exhaustive_worst_read_demand': 18 + 66 * (worst[0] + 2) + 8 + 139,
+        'modeled_w75_cycles_at_exhaustive_worst_read_demand': 18 + 75 * (worst[0] + 2) + 8 + 139}
     for par_idx, par_word in [(2, 4), (8, 1)]:
         hist = collections.Counter()
         worst = (0, [])
@@ -136,7 +136,7 @@ def main():
             'source_beats_histogram': dict(sorted(hist.items())),
             'worst_group': worst[1], 'worst_beats': worst[0],
             'note': 'Aligned-output gather schedule, NOT the existing phase-window RTL.',
-            'estimated_w75_upper_cycles':
+            'modeled_w75_cycles_at_sampled_worst_read_demand':
                 18 + ((75 + par_idx - 1) // par_idx) * (worst[0] + 2) + 8 + 139}
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(report, indent=2) + '\n', encoding='ascii')
