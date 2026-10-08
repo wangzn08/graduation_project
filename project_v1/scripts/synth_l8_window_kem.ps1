@@ -1,6 +1,7 @@
 param(
     [switch]$Window, [switch]$RangePipeline, [switch]$FoPipeline,
     [switch]$SharedFunnel,
+    [switch]$RsConst,
     [ValidatePattern('^[a-z0-9_]*$')][string]$RunTag = ''
 )
 $ErrorActionPreference = 'Stop'
@@ -9,6 +10,7 @@ $variant = if ($Window) { 'window' } else { 'baseline' }
 if ($RangePipeline) { $variant = if ($Window) { 'window_range' } else { 'range' } }
 if ($FoPipeline) { $variant += '_fo' }
 if ($SharedFunnel) { $variant += '_shared' }
+if ($RsConst) { $variant += '_rsconst' }
 if ($RunTag) { $variant += "_$RunTag" }
 $reports = Join-Path $root "reports/l8_window/kem_$variant"
 New-Item -ItemType Directory -Force -Path $reports | Out-Null
@@ -17,6 +19,7 @@ $env:HQC_L8_WINDOW = if ($Window) { '1' } else { '0' }
 $env:HQC_RANGE_PIPELINE = if ($RangePipeline) { '1' } else { '0' }
 $env:HQC_FO_PIPELINE = if ($FoPipeline) { '1' } else { '0' }
 $env:HQC_SHARED_FUNNEL = if ($SharedFunnel) { '1' } else { '0' }
+$env:HQC_RS_CONST = if ($RsConst) { '1' } else { '0' }
 $env:HQC_SYNTH_TAG = $RunTag
 $sourceRoot = Join-Path $root 'src/rtl'
 $manifest = Get-ChildItem -LiteralPath $sourceRoot -Recurse -Filter '*.sv' |

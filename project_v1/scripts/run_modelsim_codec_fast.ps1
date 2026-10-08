@@ -1,7 +1,9 @@
+param([switch]$RsConst)
 $ErrorActionPreference = 'Stop'
 $root = Resolve-Path (Join-Path $PSScriptRoot '..')
 $sim = Join-Path $root 'sim\codec_fast_work'
 $report = Join-Path $root 'reports\modelsim'
+if ($RsConst) { $sim = Join-Path $root 'sim/codec_fast_rsconst_work' }
 
 New-Item -ItemType Directory -Force -Path $sim,$report | Out-Null
 $env:LM_LICENSE_FILE = 'E:\modelsim\LICENSE.TXT'
@@ -21,10 +23,13 @@ try {
     if (Test-Path work) { & 'E:\modelsim\win64\vdel.exe' -lib work -all }
     & 'E:\modelsim\win64\vlib.exe' work
     & 'E:\modelsim\win64\vmap.exe' work work
-    & 'E:\modelsim\win64\vlog.exe' -sv -svinputport=compat -work work @sources
+    $defines = @()
+    if ($RsConst) { $defines += '+define+HQC_RS_CONST' }
+    & 'E:\modelsim\win64\vlog.exe' -sv -svinputport=compat -work work @defines @sources
     if ($LASTEXITCODE -ne 0) { throw 'Fast codec testbench compile failed' }
 
     $simLog = Join-Path $report 'codec_fast_simulation.log'
+    if ($RsConst) { $simLog = Join-Path $report 'codec_fast_rsconst_simulation.log' }
     & 'E:\modelsim\win64\vsim.exe' -c -quiet -L work work.tb_codec_fast `
         -do 'run -all; quit -f' -l $simLog
     if ($LASTEXITCODE -ne 0) { throw 'Fast codec simulation failed' }

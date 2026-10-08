@@ -1,4 +1,10 @@
-module hqc_rs_fast (
+module hqc_rs_fast #(
+`ifdef HQC_RS_CONST
+    parameter bit CONST_NETWORK = 1
+`else
+    parameter bit CONST_NETWORK = 0
+`endif
+) (
     input  logic         clk,
     input  logic         rst_n,
     input  logic         start,
@@ -124,11 +130,42 @@ module hqc_rs_fast (
     logic bm_degree_increase;
     logic [15:0] bm_x_degree;
 
+    // Multiplication by a field constant is an 8x8 binary linear map. Build
+    // each output XOR mask at elaboration, so no variable coefficient network
+    // survives in the constant encoder/syndrome datapaths.
+    function automatic logic [7:0] coefficient_mask(
+        input logic [7:0] coefficient, input integer output_bit
+    );
+        logic [7:0] column;
+        begin
+            column = coefficient;
+            for (int input_bit = 0; input_bit < 8; input_bit++) begin
+                coefficient_mask[input_bit] = column[output_bit];
+                column = {column[6:0], 1'b0} ^ (8'h1d & {8{column[7]}});
+            end
+        end
+    endfunction
+    wire [7:0] encode_operand = message_q[15-enc_i_q] ^ parity_q[29];
+
     genvar lane;
     generate
         for (lane = 0; lane < 30; lane++) begin : g_const_mul
-            gf256_mul u_mul (
-                .a(const_a[lane]), .b(const_b[lane]), .p(const_p[lane]));
+            if (CONST_NETWORK) begin : g_linear
+                wire [7:0] encode_product, syndrome_product;
+                wire [7:0] syndrome_operand = state_q == RS_CHECK ?
+                    check_syndrome_q[lane] : syndrome_q[lane];
+                for (genvar output_bit = 0; output_bit < 8; output_bit++) begin : g_bit
+                    localparam logic [7:0] ENCODE_MASK = coefficient_mask(RS_POLY[lane], output_bit);
+                    localparam logic [7:0] SYNDROME_MASK = coefficient_mask(ALPHA_POW[lane], output_bit);
+                    assign encode_product[output_bit] = ^(encode_operand & ENCODE_MASK);
+                    assign syndrome_product[output_bit] = ^(syndrome_operand & SYNDROME_MASK);
+                end
+                assign const_p[lane] = state_q == RS_ENCODE ? encode_product :
+                    ((state_q == RS_SYNDROME || state_q == RS_CHECK) ? syndrome_product : 8'b0);
+            end else begin : g_variable
+                gf256_mul u_mul (
+                    .a(const_a[lane]), .b(const_b[lane]), .p(const_p[lane]));
+            end
         end
         for (lane = 0; lane < 15; lane++) begin : g_general_mul
             gf256_mul u_mul (.a(gen_a[lane]), .b(gen_b[lane]), .p(gen_p[lane]));
