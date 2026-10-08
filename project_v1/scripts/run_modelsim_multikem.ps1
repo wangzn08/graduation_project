@@ -2,7 +2,8 @@ param(
     [ValidateRange(1,1000)][int]$Cases = 10,
     [ValidateSet(2)][int]$PVal = 2,
     [switch]$Window,
-    [switch]$RangePipeline
+    [switch]$RangePipeline,
+    [switch]$FoPipeline
 )
 
 $ErrorActionPreference = "Stop"
@@ -25,6 +26,11 @@ if ($RangePipeline) {
     $LogDir = Join-Path $ProjectRoot "reports/modelsim/$variant"
     $Summary = Join-Path $LogDir 'multikem_summary.txt'
 }
+if ($FoPipeline) {
+    $Library += '_fo'
+    $LogDir = Join-Path $LogDir 'fo_pipeline'
+    $Summary = Join-Path $LogDir 'multikem_summary.txt'
+}
 $ModelSimBin = "E:\modelsim\win64"
 $LicenseFile = "E:\modelsim\LICENSE.TXT"
 
@@ -42,6 +48,7 @@ $summaryLines = @(
     "P=$PVal"
     "WINDOW_MODE=$([int][bool]$Window)"
     "RANGE_PIPELINE=$([int][bool]$RangePipeline)"
+    "FO_PIPELINE=$([int][bool]$FoPipeline)"
 )
 $mutationNames = @()
 
@@ -61,6 +68,7 @@ try {
     if ($LASTEXITCODE -ne 0) { throw "vmap failed" }
     $variantDefines = @()
     if ($Window) { $variantDefines += '+define+HQC_L8_WINDOW' }
+    if ($FoPipeline) { $variantDefines += '+define+HQC_FO_PIPELINE' }
     $variantSources = @()
     if ($RangePipeline) {
         $variantDefines += '+define+HQC_RANGE_PIPELINE'

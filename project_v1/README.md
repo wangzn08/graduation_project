@@ -54,6 +54,44 @@
 LUTRAM、FF、BRAM、DSP 和配对 seed 周期，避免只计逻辑 LUT 而漏掉窗口 RAM。
 OOC 物理实现采用 `BUFGCTRL_X0Y0` 作为参考时钟根，不代表板级管脚约束。
 
+### FastRange 和 FO 分段比较实验
+
+`HQC_RANGE_PIPELINE` 启用当前 C 公式逐位等价的三拍候选计算；
+`HQC_FO_PIPELINE` 把 128-bit FO 比较分成八段 16-bit 寄存比较，最后一字
+在原 `EC_FO_FINALIZE` 状态中收齐，不增加完成周期。两者仍是实验开关，
+生产默认未改变，官方 C 算法和外部端口也未改变。
+
+窗口 + FastRange + FO 组合的 post-synth 为 40,843 Total LUT、17,234 FF、
+47 BRAM tile、DSP=0。相同前 10 seed 的周期为 4763/8367/14604；100 seed
+最大周期为 4777/8367/14608。100 组完整 KEM 和 100 组 FO reject 均通过。
+FastRange 单独通过 10,000 个 C 算术向量，sampler 通过 300 seed 的索引和
+随机流消耗对比。面积尚未达到两万 LUT 目标。
+
+独立 sampler 从 1945 降到 1509 LUT，但窗口 + FastRange 整机为 41985 LUT，
+高于窗口单独的 41571；因此不把该阶段的模块收益当成整机收益。组合的面积
+变化也包含跨层优化，未经独立综合验证的模块变化不能归因于其算法改写。
+
+```powershell
+./scripts/run_modelsim_fast_range_const.ps1
+./scripts/run_modelsim_sampler_fast.ps1 -RangePipeline
+./scripts/run_modelsim_multikem.ps1 -Window -RangePipeline -FoPipeline -Cases 100
+./scripts/synth_l8_window_kem.ps1 -Window -RangePipeline -FoPipeline
+./scripts/compare_l8_window.ps1 -Variant window_range_fo
+./scripts/route_l8_window.ps1 -Variant window_range_fo
+```
+
+组合综合/物理报告在 `reports/l8_window/kem_window_range_fo/`，回归在
+`reports/modelsim/l8_window_range/fo_pipeline/`。必须查看 `route_gate.txt`
+和 `timing_route.rpt` 判断内部时序；脚本完成不代表时序门禁通过。
+窗口单独的首次 post-route WNS=-0.873 ns，未通过 150 MHz；板级管脚、
+I/O delay 及 BRAM 异步控制警告仍需单独审计。
+
+组合版 post-route 为 40,512 Total LUT、17,236 FF、47 BRAM tile、DSP=0；
+WNS=-0.806 ns、TNS=-936.407 ns、WHS=+0.071 ns。全部 52,472 个可布线网络
+完成布线，但 150 MHz 门禁为 FAIL。最差路径是乘法器 `age_q` 到向量 BRAM
+地址，约 85% 数据路径延迟来自布线；不能写成已达到论文工作频率。
+详细实验记录在 `../docs/research/2026-10-08/fo-pipeline-experiment.md`。
+
 ### 默认实现
 
 - `hqc_kem_top` 是端口兼容 wrapper，内部只实例化一个 `hqc_kem_fast_core`。

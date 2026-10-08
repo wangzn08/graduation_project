@@ -237,6 +237,14 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
     logic [127:0] dec_sigma_q, dec_m_q;
     logic [255:0] k_bar_q, k_dec_q;
     logic dec_reenc_q, fo_mismatch_q;
+`ifdef HQC_FO_PIPELINE
+    localparam bit FO_PIPELINE = 1;
+`else
+    localparam bit FO_PIPELINE = 0;
+`endif
+    wire fo_compare_fire;
+    wire fo_pending_q;
+    wire [7:0] fo_bad_q;
     logic [9:0] enc_msg_beat_q;
     logic [127:0] hh_buf_q, hh_next_buf_q;
     logic hh_buf_valid_q, hh_next_valid_q, hh_read_pending_q;
@@ -700,6 +708,34 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
     logic [127:0] result_ram_rdata;
     logic result_ram_rvalid;
 
+    assign fo_compare_fire = (state_q == EC_U_XOR_WRITE || state_q == EC_V_XOR_WRITE) &&
+                             op_mode_q == DECAPS && dec_reenc_q &&
+                             mem_seq_rvalid && result_ram_rvalid && mem_compare_rvalid;
+    generate
+        if (FO_PIPELINE) begin : g_fo_pipeline
+            logic pending_q;
+            logic [7:0] bad_q;
+            assign fo_pending_q = pending_q;
+            assign fo_bad_q = bad_q;
+            always_ff @(posedge clk or negedge rst_n) begin
+                if (!rst_n) pending_q <= 1'b0;
+                else pending_q <= fo_compare_fire;
+            end
+            for (genvar chunk = 0; chunk < 8; chunk++) begin : g_chunk
+                // Register independent 16-bit comparisons instead of a
+                // BRAM-to-sticky-flag 128-bit carry/reduction chain.
+                always_ff @(posedge clk)
+                    if (fo_compare_fire)
+                        bad_q[chunk] <= |(mem_seq_rdata[16*chunk +: 16] ^
+                                         result_ram_rdata[16*chunk +: 16] ^
+                                         mem_compare_rdata[16*chunk +: 16]);
+            end
+        end else begin : g_fo_direct
+            assign fo_pending_q = 1'b0;
+            assign fo_bad_q = '0;
+        end
+    endgenerate
+
     hqc_vec128_bram u_mul_result (
         .clk, .rst(!rst_n),
         .we(mul_result_we || product_seq_we),
@@ -1089,6 +1125,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
             samp_start_q <= 1'b0;
             mul_start_q <= 1'b0;
             codec_start_q <= 1'b0;
+
             codec_input_pending_q <= 1'b0;
             codec_done_q <= 1'b0;
             codec_addr_q <= '0;
@@ -1169,6 +1206,9 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
             samp_start_q <= 1'b0;
             mul_start_q <= 1'b0;
             codec_start_q <= 1'b0;
+
+            if (FO_PIPELINE && fo_pending_q)
+                fo_mismatch_q <= fo_mismatch_q | (|fo_bad_q);
 
             if (s_ram_re || u_ram_re || mem_result_re) begin
                 rd_vec_q <= rd_vec;
@@ -1691,7 +1731,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                 EC_U_XOR_WRITE: if (mem_seq_rvalid && result_ram_rvalid) begin
                     if (op_mode_q == DECAPS && dec_reenc_q) begin
                         if (!mem_compare_rvalid) $error("Missing original-u compare response");
-                        fo_mismatch_q <= fo_mismatch_q |
+                        if (!FO_PIPELINE) fo_mismatch_q <= fo_mismatch_q |
                                          ((mem_seq_rdata ^ result_ram_rdata) != mem_compare_rdata);
                     end
                     if (xor_addr_q == WORDS-1) begin
@@ -1736,14 +1776,14 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                 EC_V_XOR_WRITE: if (mem_seq_rvalid && result_ram_rvalid) begin
                     if (op_mode_q == DECAPS && dec_reenc_q) begin
                         if (!mem_compare_rvalid) $error("Missing original-v compare response");
-                        fo_mismatch_q <= fo_mismatch_q |
+                        if (!FO_PIPELINE) fo_mismatch_q <= fo_mismatch_q |
                                          ((mem_seq_rdata ^ result_ram_rdata) != mem_compare_rdata);
                     end
                     if (xor_addr_q == 8'd137) begin
                         slot_owner_q[SLOT6] <= OWN_IDLE;
                         slot_owner_q[SLOT3] <= OWN_IDLE;
                         if (op_mode_q == DECAPS && dec_reenc_q) begin
-                            fo_mismatch_q <= fo_mismatch_q |
+                            if (!FO_PIPELINE) fo_mismatch_q <= fo_mismatch_q |
                                 ((mem_seq_rdata ^ result_ram_rdata) != mem_compare_rdata);
                             state_q <= EC_FO_FINALIZE;
                         end else begin
@@ -1756,7 +1796,8 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                 end
 
                 EC_FO_FINALIZE: begin
-                    k_dec_q <= fo_mismatch_q ? k_bar_q : k_theta_q[255:0];
+                    k_dec_q <= (fo_mismatch_q || (fo_pending_q && (|fo_bad_q))) ?
+                               k_bar_q : k_theta_q[255:0];
                     state_q <= ST_DONE;
                 end
 

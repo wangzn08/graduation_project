@@ -1,3 +1,4 @@
+param([ValidateSet('window','window_range','window_range_fo')][string]$Variant = 'window')
 $ErrorActionPreference = 'Stop'
 $root = Resolve-Path (Join-Path $PSScriptRoot '..')
 $reports = Join-Path $root 'reports/l8_window'
@@ -40,28 +41,52 @@ function Read-Cycles([string]$Dir, [int]$Cases) {
     return $maxima
 }
 $baselinePath = Join-Path $reports 'kem_baseline/hierarchy.rpt'
-$windowPath = Join-Path $reports 'kem_window/hierarchy.rpt'
+$windowPath = Join-Path $reports "kem_$Variant/hierarchy.rpt"
 $baseline = Read-AreaRow $baselinePath 'hqc_kem_top'
 $window = Read-AreaRow $windowPath 'hqc_kem_top'
 $baselineMul = Read-AreaRow $baselinePath 'u_mul'
 $windowMul = Read-AreaRow $windowPath 'u_mul'
-$windowSummary = Get-Content -LiteralPath (Join-Path $root 'reports/modelsim/l8_window/multikem_summary.txt')
+$simRelative = switch ($Variant) {
+    'window' { 'reports/modelsim/l8_window' }
+    'window_range' { 'reports/modelsim/l8_window_range' }
+    'window_range_fo' { 'reports/modelsim/l8_window_range/fo_pipeline' }
+}
+$simReports = Join-Path $root $simRelative
+$windowSummary = Get-Content -LiteralPath (Join-Path $simReports 'multikem_summary.txt')
 if ($windowSummary -notcontains 'STATUS=PASS') { throw 'Window regression has no final PASS' }
 $caseLine = @($windowSummary | Where-Object { $_ -match '^CASES=' })
 $windowCases = [int]($caseLine[0].Split('=')[1])
+$moduleRows = [ordered]@{
+    multiplier='u_mul'; codec='u_codec'; sponge='u_sponge'
+    sampler='u_sampler'; memory='u_mem'; sequencer='(u_seq)'
+}
+$moduleComparison = [ordered]@{}
+foreach ($name in $moduleRows.Keys) {
+    $before = Read-AreaRow $baselinePath $moduleRows[$name]
+    $after = Read-AreaRow $windowPath $moduleRows[$name]
+    $moduleComparison[$name] = [ordered]@{
+        Baseline=$before; Candidate=$after
+        LUTDelta=($after.LUT - $before.LUT)
+        FFDelta=($after.FF - $before.FF)
+        BRAMTileDelta=($after.BRAMTiles - $before.BRAMTiles)
+    }
+}
 $result = [ordered]@{
     Scope='Matched post-synthesis OOC flow; no place-and-route or board timing claim'
+    Variant=$Variant
     Baseline=$baseline; Window=$window
     BaselineMultiplier=$baselineMul; WindowMultiplier=$windowMul
+    ModuleComparison=$moduleComparison
     BaselineCycles10=Read-Cycles (Join-Path $root 'reports/modelsim') 10
-    WindowCyclesPaired10=Read-Cycles (Join-Path $root 'reports/modelsim/l8_window') 10
+    WindowCyclesPaired10=Read-Cycles $simReports 10
     WindowCases=$windowCases
-    WindowCyclesAll=Read-Cycles (Join-Path $root 'reports/modelsim/l8_window') $windowCases
+    WindowCyclesAll=Read-Cycles $simReports $windowCases
     LUTStrictlyDecreased=($window.LUT -lt $baseline.LUT)
     BRAMTilesSaved=($baseline.BRAMTiles - $window.BRAMTiles)
     DSPZero=($window.DSP -eq 0)
     DefaultProductionWindowEnabled=$false
 }
 $json = $result | ConvertTo-Json -Depth 6
-$json | Set-Content -LiteralPath (Join-Path $reports 'comparison.json') -Encoding ascii
+$comparisonName = if ($Variant -eq 'window') { 'comparison.json' } else { "comparison_$Variant.json" }
+$json | Set-Content -LiteralPath (Join-Path $reports $comparisonName) -Encoding ascii
 Write-Output $json
