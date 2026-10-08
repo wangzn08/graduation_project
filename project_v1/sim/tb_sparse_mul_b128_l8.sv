@@ -367,6 +367,24 @@ module tb_sparse_mul_b128_l8 #(
         end
     endtask
 
+    task automatic abort_and_reset(input int delay_cycles);
+        begin
+            clear_case();
+            set_pattern(4);
+            set_indices(75, 0, 0);
+            load_indices(75);
+            @(negedge clk); weight = 75; start = 1;
+            @(negedge clk); start = 0;
+            repeat (delay_cycles) @(negedge clk);
+            rst_n = 0;
+            repeat (3) @(negedge clk);
+            rst_n = 1; weight = 0;
+            repeat (3) @(negedge clk);
+            if (busy || done) $fatal(1, "reset did not return multiplier to idle");
+            $display("ABORT/RESET PASS delay=%0d", delay_cycles);
+        end
+    endtask
+
     initial begin
         for (int bank = 0; bank < BANKS; bank++)
             maximum_live_slots[bank] = 0;
@@ -382,7 +400,10 @@ module tb_sparse_mul_b128_l8 #(
         rst_n = 1'b1;
         repeat (2) @(posedge clk);
 
+        abort_and_reset(1);
         run_case(1, 0, 0, 0, "zero-shift-zero");
+        abort_and_reset(12);
+        abort_and_reset(90);
         for (int i = 0; i < 5; i++)
             run_case(1, 1, i, 0, $sformatf("single-boundary-%0d", i));
         run_case(1, 2, 4, 0, "all-one-weight-1");
