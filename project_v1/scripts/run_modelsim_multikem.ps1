@@ -3,13 +3,15 @@ param(
     [ValidateSet(2)][int]$PVal = 2,
     [switch]$Window,
     [switch]$RangePipeline,
-    [switch]$FoPipeline
+    [switch]$FoPipeline,
+    [switch]$Profile,
+    [switch]$SharedFunnel,
+    [ValidatePattern('^[a-z0-9_]*$')][string]$RunTag = ''
 )
 
 $ErrorActionPreference = "Stop"
 $ProjectRoot = Resolve-Path (Join-Path $PSScriptRoot "..")
-$CleanRoot = Resolve-Path (Join-Path $ProjectRoot "..\clean_rtl")
-$SimDir = Join-Path $CleanRoot "sim"
+$SimDir = Join-Path $ProjectRoot "sim"
 $Filelist = Join-Path $ProjectRoot "sim\modelsim_filelist_kem_project.f"
 $VectorRoot = Join-Path $ProjectRoot "sim\multikem_vectors"
 $LogDir = Join-Path $ProjectRoot "reports\modelsim"
@@ -31,6 +33,21 @@ if ($FoPipeline) {
     $LogDir = Join-Path $LogDir 'fo_pipeline'
     $Summary = Join-Path $LogDir 'multikem_summary.txt'
 }
+if ($SharedFunnel) {
+    $Library += '_shared'
+    $LogDir = Join-Path $LogDir 'shared_funnel'
+    $Summary = Join-Path $LogDir 'multikem_summary.txt'
+}
+if ($Profile) {
+    $Library += '_profile'
+    $LogDir = Join-Path $LogDir 'profile'
+    $Summary = Join-Path $LogDir 'multikem_summary.txt'
+}
+if ($RunTag) {
+    $Library += "_$RunTag"
+    $LogDir = Join-Path $LogDir "run_$RunTag"
+    $Summary = Join-Path $LogDir 'multikem_summary.txt'
+}
 $ModelSimBin = "E:\modelsim\win64"
 $LicenseFile = "E:\modelsim\LICENSE.TXT"
 
@@ -49,6 +66,7 @@ $summaryLines = @(
     "WINDOW_MODE=$([int][bool]$Window)"
     "RANGE_PIPELINE=$([int][bool]$RangePipeline)"
     "FO_PIPELINE=$([int][bool]$FoPipeline)"
+    "SHARED_FUNNEL=$([int][bool]$SharedFunnel)"
 )
 $mutationNames = @()
 
@@ -67,6 +85,8 @@ try {
     & vmap $Library $Library
     if ($LASTEXITCODE -ne 0) { throw "vmap failed" }
     $variantDefines = @()
+    if ($Profile) { $variantDefines += '+define+HQC_PROFILE' }
+    if ($SharedFunnel) { $variantDefines += '+define+HQC_SHARED_FUNNEL' }
     if ($Window) { $variantDefines += '+define+HQC_L8_WINDOW' }
     if ($FoPipeline) { $variantDefines += '+define+HQC_FO_PIPELINE' }
     $variantSources = @()
@@ -81,13 +101,18 @@ try {
         $caseName = "case_{0:D2}" -f $case
         $caseDir = (Join-Path $VectorRoot $caseName).Replace('\','/')
         $caseLog = Join-Path $LogDir ("multikem_{0}.log" -f $caseName)
-        & vsim -c -quiet -L $Library "$Library.tb_hqc_kem" "+VEC_DIR=$caseDir" "+RUN_REJECT" "+USE_SERIALIZED_CT" -do "run -all; quit -f" -l $caseLog
+        $profileArgs = @()
+        if ($Profile) {
+            $profileArgs += "+PROFILE_CSV=$($LogDir.Replace('\','/'))/profile_$caseName.csv"
+        }
+        & vsim -c -quiet -L $Library "$Library.tb_hqc_kem" "+VEC_DIR=$caseDir" "+RUN_REJECT" "+USE_SERIALIZED_CT" @profileArgs -do "run -all; quit -f" -l $caseLog
         if ($LASTEXITCODE -ne 0) { throw "vsim failed for $caseName" }
 
         $logText = Get-Content $caseLog -Raw
         $normalPasses = ([regex]::Matches($logText, "SIM RESULT: ALL TESTS PASSED")).Count
         $rejectPasses = ([regex]::Matches($logText, "SIM RESULT: FO REJECT PASSED")).Count
-        if ($normalPasses -ne 3 -or $rejectPasses -ne 1) {
+        if ($normalPasses -ne 3 -or $rejectPasses -ne 1 -or
+            $logText -notmatch '# Errors: 0,') {
             throw "$caseName failed: normal=$normalPasses reject=$rejectPasses (see $caseLog)"
         }
         $metadata = @{}

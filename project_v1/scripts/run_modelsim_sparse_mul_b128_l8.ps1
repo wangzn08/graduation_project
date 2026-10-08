@@ -1,10 +1,12 @@
 param(
     [switch]$Window,
+    [switch]$SharedFunnel,
     [ValidateRange(1,10000)][int]$RandomCases = 100
 )
 $ErrorActionPreference = 'Stop'
 $root = Resolve-Path (Join-Path $PSScriptRoot '..')
 $variant = if ($Window) { 'sparse_mul_b128_l8_window' } else { 'sparse_mul_b128_l8' }
+if ($SharedFunnel) { $variant += '_shared' }
 $windowValue = if ($Window) { 1 } else { 0 }
 $sim = Join-Path $root "sim\${variant}_work"
 $report = Join-Path $root 'reports\modelsim'
@@ -16,7 +18,9 @@ Push-Location $sim
 try {
     if (-not (Test-Path work)) { & 'E:\modelsim\win64\vlib.exe' work }
     & 'E:\modelsim\win64\vmap.exe' work work
-    & 'E:\modelsim\win64\vlog.exe' -sv -svinputport=compat -work work `
+    $defines = @()
+    if ($SharedFunnel) { $defines += '+define+HQC_SHARED_FUNNEL' }
+    & 'E:\modelsim\win64\vlog.exe' -sv -svinputport=compat -work work @defines `
         (Join-Path $root 'src\rtl\mem\hqc_mul_idx_store8.sv') `
         (Join-Path $root 'src\rtl\core\hqc_sparse_mul_b128_l8.sv') `
         (Join-Path $root 'sim\tb_sparse_mul_b128_l8.sv')

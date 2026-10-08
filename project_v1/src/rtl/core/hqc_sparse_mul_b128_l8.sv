@@ -6,7 +6,12 @@ module hqc_sparse_mul_b128_l8 #(
     parameter int LOGN = 15,
     parameter int MAX_W = 75,
     parameter int BANKS = 8,
-    parameter bit WINDOW_MODE = 0
+    parameter bit WINDOW_MODE = 0,
+`ifdef HQC_SHARED_FUNNEL
+    parameter bit SHARED_FUNNEL = 1
+`else
+    parameter bit SHARED_FUNNEL = 0
+`endif
 ) (
     input  logic clk,
     input  logic rst_n,
@@ -280,7 +285,7 @@ module hqc_sparse_mul_b128_l8 #(
                     contribution_valid[bank] = 1'b1;
                     contribution_addr[bank] =
                         payload_q[bank].stream_count - 1'b1;
-                    contribution_data[bank] = funnel_shift(
+                    if (!SHARED_FUNNEL) contribution_data[bank] = funnel_shift(
                         payload_q[bank].low_logical,
                         response_logical_data[bank],
                         payload_q[bank].fine
@@ -292,12 +297,21 @@ module hqc_sparse_mul_b128_l8 #(
                         payload_q[bank].stream_count != 0;
                     contribution_addr[bank] =
                         payload_q[bank].stream_count - 1'b1;
-                    contribution_data[bank] = funnel_shift(
+                    if (!SHARED_FUNNEL) contribution_data[bank] = funnel_shift(
                         payload_q[bank].low_logical,
                         '0,
                         payload_q[bank].fine
                     );
                 end
+
+                // Share the funnel across real and synthetic responses. Moving
+                // the narrow branch decision before the shifter avoids two
+                // independent seven-level 128-bit selection networks per bank.
+                if (SHARED_FUNNEL && contribution_valid[bank])
+                    contribution_data[bank] = funnel_shift(
+                        payload_q[bank].low_logical,
+                        response_logical_valid[bank] ? response_logical_data[bank] : '0,
+                        payload_q[bank].fine);
 
                 if (contribution_addr[bank] == WORDS-1)
                     contribution_data[bank] =
