@@ -32,6 +32,83 @@ module tb_hqc_kem;
     logic        rd_valid;
     logic [63:0] rdw;            // scratch: one streamed output word
 
+`ifdef HQC_PROFILE
+    // Count independent engines, not mutually exclusive sequencer buckets.
+    // Sampling is pre-NBA; start_accept to done is the measured core interval.
+    `define SEQ dut.u_fast_core.u_seq
+    integer profile_fd, profile_job = 0, profile_mode;
+    integer profile_cycles, profile_sp, profile_samp, profile_mul, profile_codec;
+    integer profile_overlap, profile_idle, profile_msg, profile_random;
+    integer profile_seq_rd, profile_seq_wr, profile_mul_rd, profile_result;
+    integer profile_sq_stall, profile_rand_stall;
+    integer profile_states [0:63];
+    integer profile_mask;
+    bit profile_active = 0;
+    string profile_path;
+    initial begin
+        if (!$value$plusargs("PROFILE_CSV=%s", profile_path))
+            $fatal(1, "HQC_PROFILE requires PROFILE_CSV");
+        profile_fd = $fopen(profile_path, "w");
+        if (!profile_fd) $fatal(1, "cannot open profile CSV");
+        $fwrite(profile_fd, "job,mode,kind,id,cycles\n");
+    end
+    always @(posedge clk) begin
+        if (!rst_n) profile_active = 0;
+        else if (`SEQ.start_accept) begin
+            profile_active = 1;
+            profile_mode = mode;
+            profile_cycles = 0; profile_sp = 0; profile_samp = 0;
+            profile_mul = 0; profile_codec = 0; profile_overlap = 0;
+            profile_idle = 0; profile_msg = 0; profile_random = 0;
+            profile_seq_rd = 0; profile_seq_wr = 0; profile_mul_rd = 0;
+            profile_result = 0; profile_sq_stall = 0; profile_rand_stall = 0;
+            for (int i = 0; i < 64; i++) profile_states[i] = 0;
+        end else if (profile_active) begin
+            profile_cycles++;
+            profile_states[`SEQ.state_q]++;
+            profile_mask = int'(`SEQ.sp_busy) + int'(`SEQ.samp_busy) +
+                           int'(`SEQ.mul_busy) + int'(`SEQ.codec_busy);
+            profile_sp += int'(`SEQ.sp_busy);
+            profile_samp += int'(`SEQ.samp_busy);
+            profile_mul += int'(`SEQ.mul_busy);
+            profile_codec += int'(`SEQ.codec_busy);
+            profile_overlap += int'(profile_mask > 1);
+            profile_idle += int'(profile_mask == 0);
+            profile_msg += int'(`SEQ.msg_valid && `SEQ.msg_ready);
+            profile_random += int'(`SEQ.samp_rand_valid && `SEQ.samp_rand_ready);
+            profile_sq_stall += int'(`SEQ.sp_sq_valid && !`SEQ.sp_sq_ready);
+            profile_rand_stall += int'(`SEQ.samp_rand_ready && !`SEQ.samp_rand_valid);
+            profile_seq_rd += int'(`SEQ.mem_seq_re);
+            profile_seq_wr += int'(`SEQ.mem_seq_we);
+            profile_mul_rd += int'(|`SEQ.mem_mul_re);
+            profile_result += int'(`SEQ.mul_result_we);
+            if (done) begin
+                $fwrite(profile_fd, "%0d,%0d,total,core,%0d\n", profile_job, profile_mode, profile_cycles);
+                $fwrite(profile_fd, "%0d,%0d,engine,sponge,%0d\n", profile_job, profile_mode, profile_sp);
+                $fwrite(profile_fd, "%0d,%0d,engine,sampler,%0d\n", profile_job, profile_mode, profile_samp);
+                $fwrite(profile_fd, "%0d,%0d,engine,multiplier,%0d\n", profile_job, profile_mode, profile_mul);
+                $fwrite(profile_fd, "%0d,%0d,engine,codec,%0d\n", profile_job, profile_mode, profile_codec);
+                $fwrite(profile_fd, "%0d,%0d,engine,overlap,%0d\n", profile_job, profile_mode, profile_overlap);
+                $fwrite(profile_fd, "%0d,%0d,engine,none_busy,%0d\n", profile_job, profile_mode, profile_idle);
+                $fwrite(profile_fd, "%0d,%0d,transfer,message,%0d\n", profile_job, profile_mode, profile_msg);
+                $fwrite(profile_fd, "%0d,%0d,transfer,random,%0d\n", profile_job, profile_mode, profile_random);
+                $fwrite(profile_fd, "%0d,%0d,transfer,seq_read,%0d\n", profile_job, profile_mode, profile_seq_rd);
+                $fwrite(profile_fd, "%0d,%0d,transfer,seq_write,%0d\n", profile_job, profile_mode, profile_seq_wr);
+                $fwrite(profile_fd, "%0d,%0d,transfer,mul_read,%0d\n", profile_job, profile_mode, profile_mul_rd);
+                $fwrite(profile_fd, "%0d,%0d,transfer,result_write,%0d\n", profile_job, profile_mode, profile_result);
+                $fwrite(profile_fd, "%0d,%0d,stall,squeeze_backpressure,%0d\n", profile_job, profile_mode, profile_sq_stall);
+                $fwrite(profile_fd, "%0d,%0d,stall,random_starved,%0d\n", profile_job, profile_mode, profile_rand_stall);
+                for (int i = 0; i < 64; i++)
+                    $fwrite(profile_fd, "%0d,%0d,state,%0d,%0d\n", profile_job, profile_mode, i, profile_states[i]);
+                $fflush(profile_fd);
+                profile_job++;
+                profile_active = 0;
+            end
+        end
+    end
+    `undef SEQ
+`endif
+
     // read one output word: pick vector (0=s,1=u,2=v), drive addr, sample the
     // registered bank read one cycle later. Only valid while the engine is idle.
     task automatic read_vec(input [1:0] vec, input [9:0] addr, output [63:0] data);

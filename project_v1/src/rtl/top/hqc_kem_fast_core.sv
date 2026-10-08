@@ -44,7 +44,8 @@ module hqc_kem_fast_core import hqc_kem_pkg::*; #(
     output logic         done
 );
     // P is retained only for exact hqc_kem_top parameter compatibility.  The
-    // candidate datapath is fixed to the reviewed B=128, l=4 multiplier.
+    // The current datapath is B=128 with eight sparse-index lanes; P does not
+    // select its physical parallelism.
     hqc_kem_seq_fast #(
         .N(N), .LOGN(LOGN), .OMEGA(OMEGA),
         .OMEGA_R(OMEGA_R), .OMEGA_E(OMEGA_E)
