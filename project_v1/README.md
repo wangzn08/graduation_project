@@ -15,6 +15,23 @@
 
 ### S0-S2 架构探索与共享移位实验
 
+后续增加 `HQC_RS_CONST`（脚本 `-RsConst`）：RS 编码、综合症和最终检查
+使用显式常系数 GF(256) XOR 网络，15 路通用乘法器、常数和状态机保持不变。
+与同源码重新综合的共享移位对照相比，整机综合 LUT 从 36,845 降到
+36,234；相同 100 MHz 布线后从 35,357 降到 **34,772**，BRAM 仍为
+47 tile、DSP=0。新方案 WNS=+0.630 ns、WHS=+0.063 ns、TNS=THS=0。
+65536 种有限域组合、200 组编解码、100 组 KEM/FO 测试通过，周期仍为
+4777/8367/14608，没有性能加速。当前布线层次报告中的乘法器为 10,543 LUT，
+不能沿用上一网表的 9,445 数字。详见 `../docs/research/2026-10-08/rs-const-experiment.md`。
+
+```powershell
+./scripts/run_modelsim_multikem.ps1 -Cases 100 -Window -RangePipeline -FoPipeline -SharedFunnel -RsConst -Profile
+./scripts/synth_l8_window_kem.ps1 -Window -RangePipeline -FoPipeline -SharedFunnel -RsConst
+```
+
+独立的局部数据环实验因整机 LUT 增加而撤回；保留计算中途复位测试和
+`../docs/research/2026-10-08/local-payload-rejected.md`，没有叠加失败的 RTL。
+
 新增 `HQC_SHARED_FUNNEL`，把真实 BRAM 响应和合成尾字的两套移位网络
 改为先选择输入、共用一套 128-bit funnel。外部接口、算法和周期不变，
 没有增加操作数副本或全向量 MUX；默认生产配置仍不启用实验开关。

@@ -1,5 +1,5 @@
 param(
-    [ValidateSet('window','window_range_fo','window_range_fo_shared','window_range_fo_fresh_control')][string]$Variant = 'window',
+    [ValidateSet('window','window_range_fo','window_range_fo_shared','window_range_fo_fresh_control','window_range_fo_shared_rsconst','window_range_fo_shared_fresh_rs_control')][string]$Variant = 'window',
     [ValidateRange(4,100)][double]$PeriodNs = 6.667,
     [ValidatePattern('^[a-z0-9_]*$')][string]$RunTag = ''
 )
