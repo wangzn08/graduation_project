@@ -5,7 +5,8 @@ module hqc_sparse_mul_b128_l8 #(
     parameter int WORDS = 139,
     parameter int LOGN = 15,
     parameter int MAX_W = 75,
-    parameter int BANKS = 8
+    parameter int BANKS = 8,
+    parameter bit WINDOW_MODE = 0
 ) (
     input  logic clk,
     input  logic rst_n,
@@ -105,6 +106,25 @@ module hqc_sparse_mul_b128_l8 #(
     wire [B-1:0] merge_rdata [0:BANKS-1];
     logic [BANKS-1:0] merge_rvalid;
     logic [B-1:0] merged_data;
+    localparam int RETIRE_DELAY = 20;
+    logic [7:0] window_cycle_q;
+    wire window_retire = state == ST_RUN &&
+                         window_cycle_q >= RETIRE_DELAY &&
+                         window_cycle_q < WORDS + RETIRE_DELAY;
+    wire [7:0] window_retire_addr = window_cycle_q - RETIRE_DELAY;
+    wire window_group_done = window_cycle_q >= WORDS + RETIRE_DELAY + 2;
+    wire window_output_valid;
+    wire [7:0] window_output_addr;
+    wire [B-1:0] window_output_data;
+
+    always_ff @(posedge clk or negedge rst_n) begin
+        if (!rst_n)
+            window_cycle_q <= '0;
+        else if (state != ST_RUN || window_group_done)
+            window_cycle_q <= '0;
+        else
+            window_cycle_q <= window_cycle_q + 1'b1;
+    end
 
     function automatic logic [LOGN-1:0] circular_start(
         input logic [LOGN-1:0] index
@@ -286,6 +306,74 @@ module hqc_sparse_mul_b128_l8 #(
                     contribution_valid[bank];
             end
 
+            if (WINDOW_MODE) begin
+                // At age t, exactly lane (bank-t) mod 8 can inject here.
+                // Wide payloads only come from the fixed predecessor; the
+                // dynamic selector below carries index metadata, never data.
+                for (int bank = 0; bank < BANKS; bank++) begin
+                    int previous_bank;
+                    int injecting_lane;
+                    previous_bank = (bank + BANKS-1) & (BANKS-1);
+                    injecting_lane = (bank - int'(age_q[2:0])) & (BANKS-1);
+                    if (payload_valid_q[previous_bank] &&
+                        ((payload_q[previous_bank].read && src_rvalid[previous_bank]) ||
+                         (!payload_q[previous_bank].read && !payload_q[previous_bank].synth))) begin
+                        if (!payload_q[previous_bank].read ||
+                            payload_q[previous_bank].tail_read ||
+                            payload_q[previous_bank].stream_count < WORDS) begin
+                            selected_valid[bank] = 1'b1;
+                            selected_source_word[bank] = payload_q[previous_bank].source_word;
+                            selected_logical_word[bank] = payload_q[previous_bank].logical_word;
+                            selected_stream_count[bank] = payload_q[previous_bank].stream_count;
+                            selected_fine[bank] = payload_q[previous_bank].fine;
+                            selected_low_logical[bank] = payload_q[previous_bank].low_logical;
+                            selected_tail5[bank] = payload_q[previous_bank].tail5;
+                            selected_previous_top5[bank] = payload_q[previous_bank].previous_top5;
+                            if (!payload_q[previous_bank].read) begin
+                                selected_read[bank] = payload_q[previous_bank].hops <= 1;
+                                selected_hops[bank] = payload_q[previous_bank].hops > 1 ?
+                                    payload_q[previous_bank].hops - 1'b1 : '0;
+                            end else if (payload_q[previous_bank].tail_read) begin
+                                selected_hops[bank] = 3'd5;
+                                selected_source_word[bank] = '0;
+                                selected_tail5[bank] = src_rdata[previous_bank][4:0];
+                            end else begin
+                                selected_stream_count[bank] = payload_q[previous_bank].stream_count + 1'b1;
+                                selected_low_logical[bank] = response_logical_data[previous_bank];
+                                selected_previous_top5[bank] = src_rdata[previous_bank][127:123];
+                                selected_logical_word[bank] = payload_q[previous_bank].logical_word + 1'b1;
+                                if (payload_q[previous_bank].logical_word == 137) begin
+                                    selected_read[bank] = 1'b1;
+                                    selected_tail_read[bank] = 1'b1;
+                                    selected_source_word[bank] = 8'd138;
+                                end else if (payload_q[previous_bank].logical_word < 276) begin
+                                    selected_read[bank] = 1'b1;
+                                    selected_source_word[bank] = payload_q[previous_bank].source_word + 1'b1;
+                                end else begin
+                                    selected_synth[bank] = 1'b1;
+                                end
+                            end
+                        end
+                    end
+                    if (lane_active_q[injecting_lane] &&
+                        !lane_injected_q[injecting_lane] &&
+                        lane_delay_q[injecting_lane] == age_q[2:0] &&
+                        lane_base_q[injecting_lane][2:0] == bank[2:0]) begin
+                        if (selected_valid[bank]) begin
+                            request_collision = 1'b1;
+                        end else begin
+                            selected_valid[bank] = 1'b1;
+                            selected_read[bank] = 1'b1;
+                            selected_tail_read[bank] = lane_base_q[injecting_lane] == 138;
+                            selected_source_word[bank] = lane_base_q[injecting_lane][7:0];
+                            selected_logical_word[bank] = lane_base_q[injecting_lane];
+                            selected_stream_count[bank] = '0;
+                            selected_fine[bank] = lane_fine_q[injecting_lane];
+                            inject_fire[injecting_lane] = 1'b1;
+                        end
+                    end
+                end
+            end else begin
             // A memory response advances only to the fixed neighboring bank.
             for (int bank = 0; bank < BANKS; bank++) begin
                 int target_bank;
@@ -423,6 +511,7 @@ module hqc_sparse_mul_b128_l8 #(
                 end
             end
 
+            end
             for (int bank = 0; bank < BANKS; bank++)
                 src_re[bank] =
                     selected_valid[bank] && selected_read[bank];
@@ -441,6 +530,10 @@ module hqc_sparse_mul_b128_l8 #(
     end
 
     generate
+      if (!WINDOW_MODE) begin : g_full_partial
+        assign window_output_valid = 1'b0;
+        assign window_output_addr = '0;
+        assign window_output_data = '0;
         for (genvar bank = 0; bank < BANKS; bank++) begin : g_partial_bank
             (* ram_style = "block" *)
             logic [B-1:0] mem [0:WORDS-1];
@@ -523,6 +616,111 @@ module hqc_sparse_mul_b128_l8 #(
                 end
             end
         end
+      end else begin : g_window
+        wire [B-1:0] retiring_data [0:BANKS-1];
+        logic [B-1:0] retiring_xor;
+        (* ram_style = "block" *) logic [B-1:0] result_mem [0:WORDS-1];
+        logic [B-1:0] result_raw_q;
+        logic result_stage_valid_q;
+        logic result_stage_first_q;
+        logic [7:0] result_stage_addr_q;
+        logic [B-1:0] result_stage_data_q;
+        logic merge_valid_q;
+        wire [B-1:0] result_write_data = result_stage_data_q ^
+                               (result_stage_first_q ? '0 : result_raw_q);
+        assign window_output_valid = result_stage_valid_q &&
+                                      group_q + 1'b1 == group_count_q;
+        assign window_output_addr = result_stage_addr_q;
+        assign window_output_data = result_write_data;
+
+        always_comb begin
+            retiring_xor = '0;
+            for (int bank = 0; bank < BANKS; bank++)
+                retiring_xor = retiring_xor ^ retiring_data[bank];
+        end
+
+        // One global partial result. Consecutive retirements use distinct
+        // addresses, so the synchronous RMW does not need a forwarding mux.
+        always_ff @(posedge clk) begin
+            if (result_stage_valid_q)
+                result_mem[result_stage_addr_q] <= result_write_data;
+            if (window_retire || merge_re)
+                result_raw_q <= result_mem[window_retire ?
+                    window_retire_addr : merge_issue_addr_q];
+        end
+        always_ff @(posedge clk or negedge rst_n) begin
+            if (!rst_n) begin
+                result_stage_valid_q <= 1'b0;
+                result_stage_first_q <= 1'b0;
+                result_stage_addr_q <= '0;
+                result_stage_data_q <= '0;
+                merge_valid_q <= 1'b0;
+            end else begin
+                result_stage_valid_q <= window_retire;
+                merge_valid_q <= merge_re;
+                if (window_retire) begin
+                    result_stage_first_q <= group_q == 0;
+                    result_stage_addr_q <= window_retire_addr;
+                    result_stage_data_q <= retiring_xor;
+                end
+            end
+        end
+
+        for (genvar bank = 0; bank < BANKS; bank++) begin : g_bank
+            // Two asynchronous reads (RMW and retirement), one write.
+            // This is intentionally small distributed RAM, not a BRAM
+            // incorrectly pretending to provide three independent ports.
+            (* ram_style = "distributed" *) logic [B-1:0] mem [0:31];
+            logic [31:0] valid_q;
+            wire [4:0] write_slot = contribution_addr[bank][4:0];
+            wire [4:0] retire_slot = window_retire_addr[4:0];
+            assign retiring_data[bank] = valid_q[retire_slot] ?
+                                         mem[retire_slot] : '0;
+            assign partial_write_event[bank] = contribution_valid[bank];
+            assign src_row[bank] = selected_source_word[bank][7:3];
+            assign merge_rdata[bank] = bank == 0 ? result_raw_q : '0;
+            assign merge_rvalid[bank] = merge_valid_q;
+
+            always_ff @(posedge clk) begin
+                if (contribution_valid[bank])
+                    mem[write_slot] <= contribution_data[bank] ^
+                        (valid_q[write_slot] ? mem[write_slot] : '0);
+            end
+            always_ff @(posedge clk or negedge rst_n) begin
+                if (!rst_n)
+                    valid_q <= '0;
+                else if (start || (state == ST_RUN && window_group_done))
+                    valid_q <= '0;
+                else begin
+                    if (window_retire)
+                        valid_q[retire_slot] <= 1'b0;
+                    if (contribution_valid[bank])
+                        valid_q[write_slot] <= 1'b1;
+                end
+            end
+`ifndef SYNTHESIS
+            logic [7:0] debug_addr [0:31];
+            always_ff @(posedge clk) begin
+                if (rst_n && contribution_valid[bank]) begin
+                    assert (!valid_q[write_slot] ||
+                            debug_addr[write_slot] == contribution_addr[bank])
+                        else $fatal(1, "window overwrites live word bank=%0d", bank);
+                    assert (window_cycle_q < RETIRE_DELAY ||
+                            contribution_addr[bank] > window_retire_addr)
+                        else $fatal(1, "late contribution bank=%0d word=%0d cycle=%0d",
+                                    bank, contribution_addr[bank], window_cycle_q);
+                    debug_addr[write_slot] <= contribution_addr[bank];
+                end
+                if (rst_n && window_retire && valid_q[retire_slot])
+                    assert (debug_addr[retire_slot] == window_retire_addr)
+                        else $fatal(1, "window retirement tag mismatch bank=%0d", bank);
+                if (rst_n && state == ST_RUN && window_group_done)
+                    assert (valid_q == 0)
+                        else $fatal(1, "window did not drain bank=%0d", bank);
+            end
+`endif
+        end
+      end
     endgenerate
 
     always_ff @(posedge clk or negedge rst_n) begin
@@ -555,6 +753,11 @@ module hqc_sparse_mul_b128_l8 #(
             end
         end else begin
             result_we <= 1'b0;
+            if (WINDOW_MODE && window_output_valid) begin
+                result_we <= 1'b1;
+                result_waddr <= window_output_addr;
+                result_wdata <= window_output_data;
+            end
             merge_response_valid <= merge_re;
             if (merge_re) begin
                 merge_response_addr_q <= merge_issue_addr_q;
@@ -639,6 +842,7 @@ module hqc_sparse_mul_b128_l8 #(
                     end
 
                     if (expected_contributions_q != 0 &&
+                        (!WINDOW_MODE || window_group_done) &&
                         partial_write_count_q + partial_write_increment ==
                         expected_contributions_q) begin
                         if (group_q + 1'b1 < group_count_q) begin
@@ -665,7 +869,7 @@ module hqc_sparse_mul_b128_l8 #(
                         end else begin
                             merge_issue_addr_q <= '0;
                             merge_response_valid <= 1'b0;
-                            state <= ST_MERGE;
+                            state <= WINDOW_MODE ? ST_MERGE_DRAIN : ST_MERGE;
                         end
                     end
                 end

@@ -1,12 +1,15 @@
 set script_dir [file dirname [file normalize [info script]]]
 set root [file normalize [file join $script_dir ..]]
 set reports [file join $root reports]
+set window_mode 0
+if {[info exists ::env(HQC_L8_WINDOW)]} { set window_mode $::env(HQC_L8_WINDOW) }
+if {$window_mode} { set reports [file join $reports l8_window] }
 file mkdir $reports
 
 set harness [file join $reports l8_sparse_mul_synth_top.sv]
 set fp [open $harness w]
 puts $fp {
-module hqc_sparse_mul_b128_l8_synth_top (
+module hqc_sparse_mul_b128_l8_synth_top #(parameter bit WINDOW_MODE = 0) (
     input logic clk,
     input logic rst_n,
     input logic load_idx,
@@ -80,7 +83,7 @@ module hqc_sparse_mul_b128_l8_synth_top (
         .rd_data(idx_rdata), .rd_valid(idx_rvalid)
     );
 
-    hqc_sparse_mul_b128_l8 u_dut (
+    hqc_sparse_mul_b128_l8 #(.WINDOW_MODE(WINDOW_MODE)) u_dut (
         .clk, .rst_n, .start, .weight,
         .idx_re, .idx_group, .idx_rdata, .idx_rvalid,
         .src_re(operand_re), .src_row(operand_row),
@@ -108,6 +111,7 @@ read_verilog -sv $harness
 set_property verilog_define {HQC_VIVADO} [current_fileset]
 
 synth_design -top hqc_sparse_mul_b128_l8_synth_top \
+    -generic WINDOW_MODE=$window_mode \
     -part xc7a200tfbg484-3 -mode out_of_context \
     -flatten_hierarchy rebuilt -max_dsp 0
 create_clock -name clk -period 6.667 [get_ports clk]
@@ -134,10 +138,11 @@ set lutram_count [llength [get_cells -quiet -hierarchical \
     -filter {REF_NAME == RAM64X1D}]]
 
 if {$dsp_count != 0} { error "L8 multiplier uses DSP resources" }
-if {$ramb36_count != 50} {
-    error "L8 shared memory BRAM mapping changed: expected 50 RAMB36E1"
+set expected_ramb36 [expr {$window_mode ? 36 : 50}]
+if {$ramb36_count != $expected_ramb36} {
+    error "L8 shared memory BRAM mapping changed: expected $expected_ramb36 RAMB36E1, got $ramb36_count"
 }
-if {$lutram_count != 0} {
+if {!$window_mode && $lutram_count != 0} {
     error "L8 shared vector storage regressed to RAM64X1D"
 }
 if {![info exists ::env(HQC_L8_DUT_LUT_LIMIT)]} {
@@ -161,6 +166,7 @@ puts $fp "LOGICAL_OPERAND_COPIES=1"
 puts $fp "MATERIALIZED_A_CONCAT_A=0"
 puts $fp "CANONICAL_VECTOR_BANKS=8"
 puts $fp "PARTIAL_RESULT_BANKS=8"
+puts $fp "WINDOW_MODE=$window_mode"
 puts $fp "LUT_PRIMITIVES=$lut_count"
 puts $fp "DUT_LUT_PRIMITIVES=$dut_lut_count"
 puts $fp "FF_PRIMITIVES=$ff_count"

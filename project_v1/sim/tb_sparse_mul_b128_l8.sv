@@ -1,12 +1,15 @@
 `timescale 1ns/1ps
 
-module tb_sparse_mul_b128_l8;
+module tb_sparse_mul_b128_l8 #(
+    parameter bit WINDOW_MODE = 0,
+    parameter int RANDOM_CASES = 100
+);
     localparam int N = 17669;
     localparam int WORDS = 139;
     localparam int LOGN = 15;
     localparam int MAX_W = 75;
     localparam int BANKS = 8;
-    localparam int MAX_CYCLES = 1700;
+    localparam int MAX_CYCLES = WINDOW_MODE ? 1800 : 1700;
 
     logic clk = 1'b0;
     logic rst_n = 1'b0;
@@ -42,6 +45,28 @@ module tb_sparse_mul_b128_l8;
     int random_seed = 32'h1288_2026;
     int random_junk;
     integer case_file;
+    int maximum_phase_offset = 0;
+    int maximum_live_slots [0:BANKS-1];
+
+    generate
+        if (WINDOW_MODE) begin : g_window_metrics
+            for (genvar bank = 0; bank < BANKS; bank++) begin : g_bank
+                always @(posedge clk) begin
+                    if (rst_n) begin
+                        if (u_dut.contribution_valid[bank] &&
+                            int'(u_dut.window_cycle_q) -
+                            int'(u_dut.contribution_addr[bank]) > maximum_phase_offset)
+                            maximum_phase_offset = int'(u_dut.window_cycle_q) -
+                                                   int'(u_dut.contribution_addr[bank]);
+                        if ($countones(u_dut.g_window.g_bank[bank].valid_q) >
+                            maximum_live_slots[bank])
+                            maximum_live_slots[bank] =
+                                $countones(u_dut.g_window.g_bank[bank].valid_q);
+                    end
+                end
+            end
+        end
+    endgenerate
 
     function automatic logic [127:0] reference_funnel(
         input logic [127:0] low_word,
@@ -109,7 +134,7 @@ module tb_sparse_mul_b128_l8;
         .rd_valid(idx_group_valid)
     );
 
-    hqc_sparse_mul_b128_l8 u_dut (
+    hqc_sparse_mul_b128_l8 #(.WINDOW_MODE(WINDOW_MODE)) u_dut (
         .clk,
         .rst_n,
         .start,
@@ -343,6 +368,8 @@ module tb_sparse_mul_b128_l8;
     endtask
 
     initial begin
+        for (int bank = 0; bank < BANKS; bank++)
+            maximum_live_slots[bank] = 0;
         for (int lane = 0; lane < 4; lane++) begin
             idx_wr_addr[lane] = '0;
             idx_wr_data[lane] = '0;
@@ -373,7 +400,7 @@ module tb_sparse_mul_b128_l8;
         run_case(66, 4, 0, 1, "same-bank-residue-weight-66");
         run_case(75, 4, 0, 1, "same-bank-residue-weight-75");
 
-        for (int i = 0; i < 100; i++) begin
+        for (int i = 0; i < RANDOM_CASES; i++) begin
             case (i % 3)
                 0: run_case(1, 4, i % 5, 0, $sformatf("random-%03d", i));
                 1: run_case(66, 4, 0, 0, $sformatf("random-%03d", i));
@@ -382,7 +409,13 @@ module tb_sparse_mul_b128_l8;
         end
 
         $fclose(case_file);
-        if (failures == 0 && tests_run == 120) begin
+        if (failures == 0 && tests_run == RANDOM_CASES + 20) begin
+            if (WINDOW_MODE) begin
+                $display("WINDOW MAX PHASE OFFSET: %0d", maximum_phase_offset);
+                for (int bank = 0; bank < BANKS; bank++)
+                    $display("WINDOW MAX LIVE bank=%0d slots=%0d", bank,
+                             maximum_live_slots[bank]);
+            end
             $display("SPARSE MUL B128 L8 TEST: PASSED (%0d cases)", tests_run);
             $finish;
         end

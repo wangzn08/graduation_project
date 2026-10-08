@@ -7,7 +7,9 @@
 #include "gf2x.h"
 #include "parameters.h"
 
+#ifndef EXPECTED_CASES
 #define EXPECTED_CASES 120
+#endif
 #define MAX_WEIGHT 75
 
 static int read_u64(FILE *fp, uint64_t *value) {
@@ -53,7 +55,11 @@ int main(int argc, char **argv) {
         cases++;
     }
     fclose(fp);
-    if (cases != EXPECTED_CASES) return 8;
+    if (cases != EXPECTED_CASES) {
+        fprintf(stderr, "case count mismatch: got %u expected %u\n",
+                cases, (unsigned)EXPECTED_CASES);
+        return 8;
+    }
     printf("OFFICIAL C SPARSE MUL L8 CHECK: PASSED (%u cases)\n", cases);
     return 0;
 }

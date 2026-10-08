@@ -667,7 +667,12 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
 
     hqc_sparse_mul_b128_l8 #(
         .N(N), .B(128), .WORDS(WORDS), .LOGN(LOGN),
-        .MAX_W(75), .BANKS(8)
+        .MAX_W(75), .BANKS(8),
+`ifdef HQC_L8_WINDOW
+        .WINDOW_MODE(1)
+`else
+        .WINDOW_MODE(0)
+`endif
     ) u_mul (
         .clk, .rst_n, .start(mul_start_q),
         .weight(sampler_weight),

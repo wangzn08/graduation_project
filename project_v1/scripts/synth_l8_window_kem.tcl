@@ -1,0 +1,40 @@
+set root [file normalize [file join [file dirname [info script]] ..]]
+set window_mode $::env(HQC_L8_WINDOW)
+set variant [expr {$window_mode ? "window" : "baseline"}]
+set reports [file join $root reports l8_window kem_$variant]
+file mkdir $reports
+set filelist [open [file join $root sim modelsim_filelist_kem_project.f] r]
+set source_lines [split [read $filelist] \n]
+close $filelist
+set filelist_base [file join $root .. clean_rtl sim]
+foreach line $source_lines {
+    set line [string trim $line]
+    if {$line eq "" || [string match "*tb_hqc_kem_area.sv" $line]} { continue }
+    set path [file normalize [file join $filelist_base $line]]
+    if {![string match "$root/src/rtl/*" $path]} {
+        error "RTL outside project_v1 in synthesis filelist: $path"
+    }
+    read_verilog -sv $path
+}
+set defines {HQC_VIVADO}
+if {$window_mode} { lappend defines HQC_L8_WINDOW }
+set_property verilog_define $defines [current_fileset]
+synth_design -top hqc_kem_top -generic P=2 -part xc7a200tfbg484-3 \
+    -mode out_of_context -flatten_hierarchy rebuilt -max_dsp 0
+create_clock -name clk -period 6.667 [get_ports clk]
+report_utilization -file [file join $reports utilization.rpt]
+report_utilization -hierarchical -file [file join $reports hierarchy.rpt]
+report_ram_utilization -file [file join $reports ram.rpt]
+report_timing_summary -delay_type min_max -max_paths 10 -file [file join $reports timing.rpt]
+report_drc -file [file join $reports drc.rpt]
+set dsps [get_cells -quiet -hierarchical -filter {REF_NAME =~ DSP48*}]
+set latches [get_cells -quiet -hierarchical -filter {REF_NAME =~ LD*}]
+if {[llength $dsps] || [llength $latches]} {
+    error "DSP/latch gate failed: DSP=[llength $dsps] latch=[llength $latches]"
+}
+write_checkpoint -force [file join $reports post_synth.dcp]
+set fp [open [file join $reports configuration.txt] w]
+puts $fp "TOP=hqc_kem_top\nP=2\nWINDOW_MODE=$window_mode\nPERIOD_NS=6.667"
+puts $fp "DSP_COUNT=[llength $dsps]\nLATCH_COUNT=[llength $latches]"
+puts $fp "STATE=POST_SYNTH_ONLY_NOT_ROUTED"
+close $fp

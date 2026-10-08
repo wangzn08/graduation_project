@@ -1,6 +1,12 @@
+param(
+    [switch]$Window,
+    [ValidateRange(1,10000)][int]$RandomCases = 100
+)
 $ErrorActionPreference = 'Stop'
 $root = Resolve-Path (Join-Path $PSScriptRoot '..')
-$sim = Join-Path $root 'sim\sparse_mul_b128_l8_work'
+$variant = if ($Window) { 'sparse_mul_b128_l8_window' } else { 'sparse_mul_b128_l8' }
+$windowValue = if ($Window) { 1 } else { 0 }
+$sim = Join-Path $root "sim\${variant}_work"
 $report = Join-Path $root 'reports\modelsim'
 New-Item -ItemType Directory -Force -Path $sim,$report | Out-Null
 $env:LM_LICENSE_FILE = 'E:\modelsim\LICENSE.TXT'
@@ -16,9 +22,10 @@ try {
         (Join-Path $root 'sim\tb_sparse_mul_b128_l8.sv')
     if ($LASTEXITCODE -ne 0) { throw 'L8 sparse multiplier testbench compile failed' }
 
-    $simLog = Join-Path $report 'sparse_mul_b128_l8_simulation.log'
+    $simLog = Join-Path $report "${variant}_simulation.log"
     & 'E:\modelsim\win64\vsim.exe' -c -novopt -suppress 12110 -quiet `
         -L work work.tb_sparse_mul_b128_l8 `
+        "-gWINDOW_MODE=$windowValue" "-gRANDOM_CASES=$RandomCases" `
         -do 'run -all; quit -f' -l $simLog
     if ($LASTEXITCODE -ne 0) { throw 'L8 sparse multiplier simulation failed' }
     $simText = Get-Content -Raw $simLog
@@ -31,6 +38,7 @@ try {
     $checkerExe = Join-Path $sim 'check_sparse_mul_b128_l8.exe'
     $cRef = Join-Path $root 'golden\hqc_c_ref\src'
     & 'C:\msys64\mingw64\bin\gcc.exe' -O2 `
+        "-DEXPECTED_CASES=$($RandomCases + 20)" `
         "-I$(Join-Path $cRef 'ref')" `
         "-I$(Join-Path $cRef 'ref\hqc-1')" `
         "-I$(Join-Path $cRef 'common\hqc-1')" `

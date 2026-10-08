@@ -1,0 +1,22 @@
+param([switch]$Window)
+$ErrorActionPreference = 'Stop'
+$root = Resolve-Path (Join-Path $PSScriptRoot '..')
+$variant = if ($Window) { 'window' } else { 'baseline' }
+$reports = Join-Path $root "reports/l8_window/kem_$variant"
+New-Item -ItemType Directory -Force -Path $reports | Out-Null
+$env:PROCESSOR_ARCHITECTURE = 'AMD64'
+$env:HQC_L8_WINDOW = if ($Window) { '1' } else { '0' }
+$sourceRoot = Join-Path $root 'src/rtl'
+$manifest = Get-ChildItem -LiteralPath $sourceRoot -Recurse -Filter '*.sv' |
+    Sort-Object FullName | ForEach-Object {
+        $hash = Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256
+        '{0} {1}' -f $hash.Hash,$_.FullName
+    }
+$manifest | Set-Content -LiteralPath (Join-Path $reports 'rtl_sha256.txt') -Encoding ascii
+Push-Location $root
+try {
+    & 'E:/vivado/Vivado/2022.2/bin/vivado.bat' -mode batch `
+        -source scripts/synth_l8_window_kem.tcl `
+        -log "$reports/synthesis.log" -journal "$reports/synthesis.jou"
+    if ($LASTEXITCODE -ne 0) { throw "KEM $variant synthesis failed" }
+} finally { Pop-Location }

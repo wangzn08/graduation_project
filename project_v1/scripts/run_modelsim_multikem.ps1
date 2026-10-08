@@ -1,6 +1,7 @@
 param(
     [ValidateRange(1,1000)][int]$Cases = 10,
-    [ValidateSet(2)][int]$PVal = 2
+    [ValidateSet(2)][int]$PVal = 2,
+    [switch]$Window
 )
 
 $ErrorActionPreference = "Stop"
@@ -12,6 +13,11 @@ $VectorRoot = Join-Path $ProjectRoot "sim\multikem_vectors"
 $LogDir = Join-Path $ProjectRoot "reports\modelsim"
 $Summary = Join-Path $LogDir "multikem_summary.txt"
 $Library = "work_multikem"
+if ($Window) {
+    $Library = 'work_multikem_window'
+    $LogDir = Join-Path $LogDir 'l8_window'
+    $Summary = Join-Path $LogDir 'multikem_summary.txt'
+}
 $ModelSimBin = "E:\modelsim\win64"
 $LicenseFile = "E:\modelsim\LICENSE.TXT"
 
@@ -27,17 +33,27 @@ $summaryLines = @(
     "HQC PROJECT-LOCAL MULTI-KEM REGRESSION",
     "CASES=$Cases",
     "P=$PVal"
+    "WINDOW_MODE=$([int][bool]$Window)"
 )
 $mutationNames = @()
 
 Push-Location $SimDir
 try {
-    Remove-Item -Recurse -Force -ErrorAction SilentlyContinue $Library
+    $libraryPath = [IO.Path]::GetFullPath((Join-Path $SimDir $Library))
+    $simPath = [IO.Path]::GetFullPath([string]$SimDir).TrimEnd('\') + '\'
+    if (-not $libraryPath.StartsWith($simPath, [StringComparison]::OrdinalIgnoreCase)) {
+        throw "Library path outside simulation directory: $libraryPath"
+    }
+    if (Test-Path -LiteralPath $libraryPath) {
+        Remove-Item -LiteralPath $libraryPath -Recurse -Force
+    }
     & vlib $Library
     if ($LASTEXITCODE -ne 0) { throw "vlib failed" }
     & vmap $Library $Library
     if ($LASTEXITCODE -ne 0) { throw "vmap failed" }
-    & vlog -sv -work $Library "+define+PVAL=$PVal" "+define+VARIANT=1" "+define+WB=64" -f $Filelist -l (Join-Path $LogDir "multikem_compile.log")
+    $variantDefines = @()
+    if ($Window) { $variantDefines += '+define+HQC_L8_WINDOW' }
+    & vlog -sv -work $Library "+define+PVAL=$PVal" "+define+VARIANT=1" "+define+WB=64" @variantDefines -f $Filelist -l (Join-Path $LogDir "multikem_compile.log")
     if ($LASTEXITCODE -ne 0) { throw "vlog failed" }
 
     for ($case = 0; $case -lt $Cases; $case++) {

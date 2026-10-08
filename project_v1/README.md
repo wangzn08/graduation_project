@@ -13,6 +13,49 @@
 
 ## 当前架构
 
+### 2026-10-08 窗口归并实验
+
+已增加可切换的 L=8 有界窗口实现。默认仍为原完整部分和版本；只有显式
+定义 `HQC_L8_WINDOW` 时整机使用新实现。`WINDOW_MODE=1` 的乘法器使用
+八个 32-word 小窗口、一个全局部分和 BRAM，以及固定邻居/唯一相位注入。
+最后一组归并直接输出，省去末尾完整扫描。窗口存在真实的双读 LUTRAM
+端口成本；不能把逻辑容量缩减比例当成 LUT 缩减比例。
+
+同一非工程 OOC 综合流程的新跑基线与实验结果为：
+
+| 项目 | 基线 | 窗口实验 |
+| --- | ---: | ---: |
+| 整机 Total LUT（含 LUTRAM） | 42,389 | 41,571 |
+| 整机 FF | 19,906 | 17,106 |
+| 整机 BRAM tile | 61 | 47 |
+| DSP | 0 | 0 |
+| 乘法器 Total LUT / LUTRAM | 13,649 / 0 | 13,657 / 2,048 |
+| 乘法器 BRAM36 | 16 | 2 |
+| 单次乘法 w=66 / w=75 周期 | 1,538 / 1,693 | 1,462 / 1,624 |
+| 相同 10 seed 的 KeyGen/Encaps/Decaps 最大周期 | 4,835 / 8,714 / 15,021 | 4,763 / 8,580 / 14,817 |
+| 150 MHz post-synth WNS | -2.356 ns | -0.549 ns |
+
+乘法器 1,020 组 RTL/官方 C 比较通过，整机 100 组三流程和 100 组 FO reject
+通过；100 seed 的实验最大周期为 4,777 / 8,580 / 14,821。两版综合均无 DSP
+和 latch。上述不是完整板级时序签核；布局布线结果单独保存，不以综合 WNS
+推算可保证的最高频率。默认版本没有因实验而自动切换。
+
+```powershell
+./scripts/run_modelsim_sparse_mul_b128_l8.ps1 -Window -RandomCases 1000
+./scripts/run_modelsim_multikem.ps1 -Window -Cases 100
+./scripts/synth_l8_window_kem.ps1
+./scripts/synth_l8_window_kem.ps1 -Window
+./scripts/compare_l8_window.ps1
+./scripts/route_l8_window.ps1
+```
+
+实验报告在 `reports/l8_window/`，整机回归在
+`reports/modelsim/l8_window/`。比较脚本同时统计 Total LUT、Logic LUT、
+LUTRAM、FF、BRAM、DSP 和配对 seed 周期，避免只计逻辑 LUT 而漏掉窗口 RAM。
+OOC 物理实现采用 `BUFGCTRL_X0Y0` 作为参考时钟根，不代表板级管脚约束。
+
+### 默认实现
+
 - `hqc_kem_top` 是端口兼容 wrapper，内部只实例化一个 `hqc_kem_fast_core`。
 - keygen、encaps、decaps 分时复用一套 Sponge、sampler、稀疏乘法器和 codec。
 - 七个生命周期 slot 只保存在一份八 bank 规范化向量 BRAM 中；原始 128-bit 字按
