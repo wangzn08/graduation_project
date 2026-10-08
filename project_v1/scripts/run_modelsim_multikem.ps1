@@ -1,7 +1,8 @@
 param(
     [ValidateRange(1,1000)][int]$Cases = 10,
     [ValidateSet(2)][int]$PVal = 2,
-    [switch]$Window
+    [switch]$Window,
+    [switch]$RangePipeline
 )
 
 $ErrorActionPreference = "Stop"
@@ -16,6 +17,12 @@ $Library = "work_multikem"
 if ($Window) {
     $Library = 'work_multikem_window'
     $LogDir = Join-Path $LogDir 'l8_window'
+    $Summary = Join-Path $LogDir 'multikem_summary.txt'
+}
+if ($RangePipeline) {
+    $variant = if ($Window) { 'l8_window_range' } else { 'range_pipeline' }
+    $Library = "work_multikem_$variant"
+    $LogDir = Join-Path $ProjectRoot "reports/modelsim/$variant"
     $Summary = Join-Path $LogDir 'multikem_summary.txt'
 }
 $ModelSimBin = "E:\modelsim\win64"
@@ -34,6 +41,7 @@ $summaryLines = @(
     "CASES=$Cases",
     "P=$PVal"
     "WINDOW_MODE=$([int][bool]$Window)"
+    "RANGE_PIPELINE=$([int][bool]$RangePipeline)"
 )
 $mutationNames = @()
 
@@ -53,7 +61,12 @@ try {
     if ($LASTEXITCODE -ne 0) { throw "vmap failed" }
     $variantDefines = @()
     if ($Window) { $variantDefines += '+define+HQC_L8_WINDOW' }
-    & vlog -sv -work $Library "+define+PVAL=$PVal" "+define+VARIANT=1" "+define+WB=64" @variantDefines -f $Filelist -l (Join-Path $LogDir "multikem_compile.log")
+    $variantSources = @()
+    if ($RangePipeline) {
+        $variantDefines += '+define+HQC_RANGE_PIPELINE'
+        $variantSources += Join-Path $ProjectRoot 'src/rtl/sampler/hqc_fast_range_const.sv'
+    }
+    & vlog -sv -work $Library "+define+PVAL=$PVal" "+define+VARIANT=1" "+define+WB=64" @variantDefines @variantSources -f $Filelist -l (Join-Path $LogDir "multikem_compile.log")
     if ($LASTEXITCODE -ne 0) { throw "vlog failed" }
 
     for ($case = 0; $case -lt $Cases; $case++) {

@@ -1,12 +1,18 @@
 set root [file normalize [file join [file dirname [info script]] ..]]
 set window_mode $::env(HQC_L8_WINDOW)
 set variant [expr {$window_mode ? "window" : "baseline"}]
+set range_pipeline 0
+if {[info exists ::env(HQC_RANGE_PIPELINE)]} { set range_pipeline $::env(HQC_RANGE_PIPELINE) }
+if {$range_pipeline} { set variant [expr {$window_mode ? "window_range" : "range"}] }
 set reports [file join $root reports l8_window kem_$variant]
 file mkdir $reports
 set filelist [open [file join $root sim modelsim_filelist_kem_project.f] r]
 set source_lines [split [read $filelist] \n]
 close $filelist
 set filelist_base [file join $root .. clean_rtl sim]
+if {$range_pipeline} {
+    read_verilog -sv [file join $root src rtl sampler hqc_fast_range_const.sv]
+}
 foreach line $source_lines {
     set line [string trim $line]
     if {$line eq "" || [string match "*tb_hqc_kem_area.sv" $line]} { continue }
@@ -18,6 +24,7 @@ foreach line $source_lines {
 }
 set defines {HQC_VIVADO}
 if {$window_mode} { lappend defines HQC_L8_WINDOW }
+if {$range_pipeline} { lappend defines HQC_RANGE_PIPELINE }
 set_property verilog_define $defines [current_fileset]
 synth_design -top hqc_kem_top -generic P=2 -part xc7a200tfbg484-3 \
     -mode out_of_context -flatten_hierarchy rebuilt -max_dsp 0
@@ -35,6 +42,7 @@ if {[llength $dsps] || [llength $latches]} {
 write_checkpoint -force [file join $reports post_synth.dcp]
 set fp [open [file join $reports configuration.txt] w]
 puts $fp "TOP=hqc_kem_top\nP=2\nWINDOW_MODE=$window_mode\nPERIOD_NS=6.667"
+puts $fp "RANGE_PIPELINE=$range_pipeline"
 puts $fp "DSP_COUNT=[llength $dsps]\nLATCH_COUNT=[llength $latches]"
 puts $fp "STATE=POST_SYNTH_ONLY_NOT_ROUTED"
 close $fp

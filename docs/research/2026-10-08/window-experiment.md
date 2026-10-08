@@ -69,3 +69,14 @@
 
 下一步按计划处理 sampler 的 14 份支持集读副本与 C 等价查重，并探索共享子移位。
 窗口归并已经证明能省 BRAM，但单独不能完成两万 LUT 目标。
+
+## 首轮布线结果
+
+窗口版 OOC 布局布线完成：41,302 Total LUT、17,111 FF、47 BRAM tile、
+DSP=0。150 MHz 约束下 WNS=-0.873 ns、TNS=-1035.491 ns、WHS=+0.067 ns，
+因此没有通过 150 MHz 时序门禁。全部 52,904 个可布线网络完成布线，路由错误为 0。
+
+最差路径为向量 BRAM 到 `fo_mismatch_q`，包含长 XOR/比较归约链；后续单独
+实验分段寄存 FO 比较，不增加完成周期。DRC 仍有配置电压缺失、BRAM 异步控制
+等 44 条 warning，不能将本次结果表述为板级签核。原始报告在
+`project_v1/reports/l8_window/kem_window/*_route.rpt`。

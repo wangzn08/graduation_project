@@ -467,7 +467,16 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                           S_SUPPORT2 : S_SUPPORT1;
     assign sampler_weight = (sampler_type == S_SUPPORT2) ? OMEGA_R[6:0] : OMEGA[6:0];
 
-    hqc_sampler_fast #(.N(N), .LOGN(LOGN), .MAX_W(75)) u_sampler (
+`ifdef HQC_RANGE_PIPELINE
+    (* keep_hierarchy = "yes" *)
+`endif
+    hqc_sampler_fast #(.N(N), .LOGN(LOGN), .MAX_W(75),
+`ifdef HQC_RANGE_PIPELINE
+        .RANGE_PIPELINE(1)
+`else
+        .RANGE_PIPELINE(0)
+`endif
+    ) u_sampler (
         .clk, .rst_n, .start(samp_start_q), .stype(sampler_type),
         .weight(sampler_weight), .rand_data(samp_rand_data),
         .rand_valid(samp_rand_valid), .rand_last(1'b0), .rand_ready(samp_rand_ready),

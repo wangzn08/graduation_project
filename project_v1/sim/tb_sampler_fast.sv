@@ -1,6 +1,8 @@
 `timescale 1ns/1ps
 
-module tb_sampler_fast import hqc_kem_pkg::*; ();
+module tb_sampler_fast import hqc_kem_pkg::*; #(
+    parameter bit RANGE_PIPELINE = 0
+) ();
     logic clk = 1'b0;
     logic rst_n = 1'b0;
     logic start = 1'b0;
@@ -29,7 +31,7 @@ module tb_sampler_fast import hqc_kem_pkg::*; ();
 
     always #5 clk = ~clk;
 
-    hqc_sampler_fast dut (
+    hqc_sampler_fast #(.RANGE_PIPELINE(RANGE_PIPELINE)) dut (
         .clk,
         .rst_n,
         .start,

@@ -21,7 +21,8 @@ endmodule
 module hqc_sampler_fast import hqc_kem_pkg::*; #(
     parameter int N = 17669,
     parameter int LOGN = 15,
-    parameter int MAX_W = 75
+    parameter int MAX_W = 75,
+    parameter bit RANGE_PIPELINE = 0
 ) (
     input  logic                 clk,
     input  logic                 rst_n,
@@ -88,6 +89,22 @@ module hqc_sampler_fast import hqc_kem_pkg::*; #(
     logic [47:0] mul_sum;
     logic [47:0] mul_final_sum;
     logic [31:0] selected_u32;
+    wire range_valid;
+    wire [14:0] range_candidate;
+    generate
+        if (RANGE_PIPELINE) begin : g_range_pipeline
+            hqc_fast_range_const u_range (
+                .clk, .rst_n,
+                .in_valid(state_q == SA_S2_GET && (rand_word_valid_q || rand_fire)),
+                .random_word(rand_word_valid_q ? selected_u32 : rand_data[31:0]),
+                .index(accepted_count_q),
+                .out_valid(range_valid), .candidate(range_candidate)
+            );
+        end else begin : g_range_serial
+            assign range_valid = 1'b0;
+            assign range_candidate = '0;
+        end
+    endgenerate
 
     logic [6:0] fix_i_q;
     logic [14:0] fix_target_q;
@@ -203,10 +220,12 @@ module hqc_sampler_fast import hqc_kem_pkg::*; #(
             sample_we = 1'b1;
             sample_waddr = accepted_count_q;
             sample_wdata = reduced_candidate_q;
-        end else if (state_q == SA_S2_MUL && mul_step_q == 4'd3) begin
+        end else if (state_q == SA_S2_MUL &&
+                     (RANGE_PIPELINE ? range_valid : mul_step_q == 4'd3)) begin
             sample_we = 1'b1;
             sample_waddr = accepted_count_q;
-            sample_wdata = accepted_count_q + mul_final_sum[47:32];
+            sample_wdata = RANGE_PIPELINE ? range_candidate :
+                           accepted_count_q + mul_final_sum[47:32];
         end else if (state_q == SA_S2_FIX_SCAN && scan_decision_valid_q &&
                      scan_stop_q && scan_duplicate_q) begin
             sample_we = 1'b1;
@@ -420,7 +439,7 @@ module hqc_sampler_fast import hqc_kem_pkg::*; #(
                     mul_acc_q <= mul_sum;
                     mul_mcand_q <= mul_mcand_q << 4;
                     mul_factor_q <= mul_factor_q >> 4;
-                    if (mul_step_q == 4'd3) begin
+                    if (RANGE_PIPELINE ? range_valid : mul_step_q == 4'd3) begin
                         if (accepted_count_q == weight_q-1'b1) begin
                             if (weight_q <= 1) begin
                                 state_q <= SA_FLUSH;

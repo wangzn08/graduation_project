@@ -1,11 +1,13 @@
-param([switch]$Window)
+param([switch]$Window, [switch]$RangePipeline)
 $ErrorActionPreference = 'Stop'
 $root = Resolve-Path (Join-Path $PSScriptRoot '..')
 $variant = if ($Window) { 'window' } else { 'baseline' }
+if ($RangePipeline) { $variant = if ($Window) { 'window_range' } else { 'range' } }
 $reports = Join-Path $root "reports/l8_window/kem_$variant"
 New-Item -ItemType Directory -Force -Path $reports | Out-Null
 $env:PROCESSOR_ARCHITECTURE = 'AMD64'
 $env:HQC_L8_WINDOW = if ($Window) { '1' } else { '0' }
+$env:HQC_RANGE_PIPELINE = if ($RangePipeline) { '1' } else { '0' }
 $sourceRoot = Join-Path $root 'src/rtl'
 $manifest = Get-ChildItem -LiteralPath $sourceRoot -Recurse -Filter '*.sv' |
     Sort-Object FullName | ForEach-Object {
