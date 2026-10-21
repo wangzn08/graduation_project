@@ -114,4 +114,27 @@ its original scheduling when explicitly enabled.
 Exactly 138 decoder reads move from A to B for each decapsulation; total vector
 reads, message/random beats, multiplier work and codec busy work are unchanged.
 Simulation source hashes are now recorded and checked against synthesis hashes.
-Post-synth LUT 35,117, FF 15,944, 43 BRAM tiles, DSP/latch zero. Routing pending.
+Post-synth LUT 35,117, FF 15,944, 43 BRAM tiles, DSP/latch zero. Post-route LUT
+33,652, FF 15,930; WNS +0.271 ns, WHS +0.072 ns, TNS/THS zero at 100 MHz OOC.
+All 100 C/FO cases also pass actual Vivado XPM RAM simulation, with every
+profile counter identical to behavioral simulation. E3 is a validated performance
+baseline, still above the campaign area target.
+
+## E4: Bounded Retirement Window
+
+Reduce the partial-sum window from 32 to 16 words per bank and retire at age 16
+instead of 20. The late-contribution and live-word overwrite assertions remain
+enabled. A 1,020-case directed/random multiplier regression, checked by official
+C gf2x, passed; observed maximum phase offset is 15 and maximum live occupancy
+is 12 slots per bank. These observations supplement, not replace, the assertions.
+
+100-case C/FO regression passed: maximum cycles 3,196 / 6,169 / 10,688 / 10,688.
+Relative to E3, multiplier busy work falls exactly 36 / 80 / 116 / 116 cycles,
+matching four cycles saved per nine/ten support groups. Core savings are
+36 / 40 / 76 / 76 because the first re-encryption multiply is already hidden.
+All data-transfer counts and codec work are unchanged.
+
+Post-synth LUT 32,858, FF 15,823, 43 BRAM tiles, DSP/latch zero. LUTRAM remains
+2,152 at this stage despite the smaller logical depth; do not claim a 50 percent
+physical LUTRAM reduction. The observed whole-design saving is 2,259 logic LUT,
+including mapping changes outside the window. Routing is pending.

@@ -12,6 +12,7 @@ def main():
     for name in ('reference', 'candidate', 'reference-profile', 'candidate-profile', 'output'):
         parser.add_argument('--' + name, type=Path, required=True)
     parser.add_argument('--route', action='store_true')
+    parser.add_argument('--short-window', action='store_true')
     args = parser.parse_args()
     before = profiles(args.reference_profile)
     after = profiles(args.candidate_profile)
@@ -25,6 +26,8 @@ def main():
             new_aux = after.get(aux_key, 0)
             assert new_aux in (old_aux, 138 if key[1] in (2, 3) else 0)
             assert after[key] + new_aux == old + old_aux, ('read migration mismatch', key)
+        elif args.short_window and key[2:] == ('engine', 'multiplier'):
+            assert old - after[key] == (36, 80, 116, 116)[key[1]], ('unexpected group saving', key)
         elif key[2] == 'transfer' or (key[2] == 'engine' and key[3] in ('codec', 'multiplier')):
             assert after[key] == old, ('algorithm work changed', key, old, after[key])
     cycles = {str(job): {

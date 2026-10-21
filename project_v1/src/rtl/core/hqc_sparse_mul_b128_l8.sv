@@ -117,7 +117,9 @@ module hqc_sparse_mul_b128_l8 #(
     wire [B-1:0] merge_rdata [0:BANKS-1];
     logic [BANKS-1:0] merge_rvalid;
     logic [B-1:0] merged_data;
-    localparam int RETIRE_DELAY = 20;
+    localparam int RETIRE_DELAY = 16;
+    localparam int WINDOW_SLOTS = 16;
+    localparam int WINDOW_ADDR_W = $clog2(WINDOW_SLOTS);
     logic [7:0] window_cycle_q;
     wire window_retire = RETIRE_WINDOW && state == ST_RUN &&
                          window_cycle_q >= RETIRE_DELAY &&
@@ -715,10 +717,10 @@ module hqc_sparse_mul_b128_l8 #(
             // Two asynchronous reads (RMW and retirement), one write.
             // This is intentionally small distributed RAM, not a BRAM
             // incorrectly pretending to provide three independent ports.
-            (* ram_style = "distributed" *) logic [B-1:0] mem [0:31];
-            logic [31:0] valid_q;
-            wire [4:0] write_slot = contribution_addr[bank][4:0];
-            wire [4:0] retire_slot = window_retire_addr[4:0];
+            (* ram_style = "distributed" *) logic [B-1:0] mem [0:WINDOW_SLOTS-1];
+            logic [WINDOW_SLOTS-1:0] valid_q;
+            wire [WINDOW_ADDR_W-1:0] write_slot = contribution_addr[bank][WINDOW_ADDR_W-1:0];
+            wire [WINDOW_ADDR_W-1:0] retire_slot = window_retire_addr[WINDOW_ADDR_W-1:0];
             assign retiring_data[bank] = valid_q[retire_slot] ?
                                          mem[retire_slot] : '0;
             assign partial_write_event[bank] = contribution_valid[bank];
@@ -744,7 +746,7 @@ module hqc_sparse_mul_b128_l8 #(
                 end
             end
 `ifndef SYNTHESIS
-            logic [7:0] debug_addr [0:31];
+            logic [7:0] debug_addr [0:WINDOW_SLOTS-1];
             always_ff @(posedge clk) begin
                 if (rst_n && contribution_valid[bank]) begin
                     assert (!valid_q[write_slot] ||
