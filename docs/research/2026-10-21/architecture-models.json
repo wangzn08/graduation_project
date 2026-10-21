@@ -1,0 +1,284 @@
+{
+  "scope": "research models, not synthesized candidate claims",
+  "frozen_baseline_commit": "8351f23",
+  "routed_total_lut": 34825,
+  "modules": {
+    "u_mul": {
+      "lut": 10540,
+      "percent": 30.27
+    },
+    "u_codec": {
+      "lut": 10423,
+      "percent": 29.93
+    },
+    "u_sponge": {
+      "lut": 6328,
+      "percent": 18.17
+    },
+    "u_sampler": {
+      "lut": 1431,
+      "percent": 4.11
+    },
+    "u_mem": {
+      "lut": 1921,
+      "percent": 5.52
+    },
+    "(u_seq)": {
+      "lut": 2531,
+      "percent": 7.27
+    }
+  },
+  "baseline_profiles": {
+    "profile_files": 100,
+    "summary_pass": true,
+    "cycle_maxima": {
+      "0": 4777,
+      "1": 8093,
+      "2": 14334,
+      "3": 14334
+    }
+  },
+  "uncommitted_overlap_profiles": {
+    "profile_files": 100,
+    "summary_pass": true,
+    "cycle_maxima": {
+      "0": 4777,
+      "1": 8093,
+      "2": 12871,
+      "3": 12871
+    }
+  },
+  "overlap_route_final_report_exists": false,
+  "case0_top_states": {
+    "0": [
+      [
+        "ST_MUL_RUN",
+        1463
+      ],
+      [
+        "ST_Y_SAMPLE",
+        996
+      ],
+      [
+        "ST_X_SAMPLE",
+        940
+      ],
+      [
+        "ST_H_RUN",
+        718
+      ],
+      [
+        "ST_XOR_WRITE",
+        140
+      ],
+      [
+        "ST_PREP_CLEAR",
+        139
+      ],
+      [
+        "ST_SCAT_MEM_WAIT",
+        132
+      ],
+      [
+        "ST_SCAT_IDX_REQ",
+        66
+      ],
+      [
+        "ST_SCAT_IDX_WAIT",
+        66
+      ],
+      [
+        "ST_HI_RUN",
+        65
+      ],
+      [
+        "ST_Y_COPY",
+        18
+      ],
+      [
+        "ST_X_STOP",
+        2
+      ]
+    ],
+    "1": [
+      [
+        "EC_MUL_RUN",
+        3250
+      ],
+      [
+        "EC_HH_RUN",
+        777
+      ],
+      [
+        "EC_R2_SAMPLE",
+        777
+      ],
+      [
+        "EC_H_RUN",
+        718
+      ],
+      [
+        "EC_E_SAMPLE",
+        585
+      ],
+      [
+        "EC_R1_SAMPLE",
+        585
+      ],
+      [
+        "EC_E_SCAT_MEM",
+        150
+      ],
+      [
+        "EC_R1_SCAT_MEM",
+        150
+      ],
+      [
+        "EC_U_XOR_WRITE",
+        140
+      ],
+      [
+        "EC_PE_XOR_WRITE",
+        140
+      ],
+      [
+        "EC_E_CLEAR",
+        139
+      ],
+      [
+        "EC_R1_CLEAR",
+        139
+      ]
+    ],
+    "2": [
+      [
+        "EC_MUL_RUN",
+        3250
+      ],
+      [
+        "DC_CODEC_FEED",
+        1828
+      ],
+      [
+        "DC_HJ_RUN",
+        1497
+      ],
+      [
+        "DC_MUL_RUN",
+        1463
+      ],
+      [
+        "DC_Y_SAMPLE",
+        995
+      ],
+      [
+        "EC_R2_SAMPLE",
+        777
+      ],
+      [
+        "DC_HH_RUN",
+        777
+      ],
+      [
+        "EC_H_RUN",
+        718
+      ],
+      [
+        "EC_E_SAMPLE",
+        585
+      ],
+      [
+        "EC_R1_SAMPLE",
+        585
+      ],
+      [
+        "EC_V_XOR_WRITE",
+        276
+      ],
+      [
+        "EC_E_SCAT_MEM",
+        150
+      ]
+    ]
+  },
+  "vector_memory": {
+    "payload_bits": 124544,
+    "ramb36_count": 32,
+    "payload_capacity_utilization_percent": 10.56,
+    "two_phase_64bit_width_ramb36_count_ideal": 16,
+    "caveat": "ideal width count; requires 2x internal clock and proven port schedule"
+  },
+  "work_model_bounds": {
+    "66": {
+      "word_contributions": 9174,
+      "ideal_8_contributions_cycles": 1147,
+      "observed_multiplier_cycles": 1462,
+      "maximum_removable_cycles_under_this_work_model": 315
+    },
+    "75": {
+      "word_contributions": 10425,
+      "ideal_8_contributions_cycles": 1304,
+      "observed_multiplier_cycles": 1624,
+      "maximum_removable_cycles_under_this_work_model": 320
+    }
+  },
+  "counterexamples": {
+    "naive_aligned_8_index_source_words": [
+      100,
+      92,
+      84,
+      76,
+      68,
+      60,
+      52,
+      44
+    ],
+    "source_banks": [
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4
+    ],
+    "hash1024_overflow8_distinct_indices": [
+      0,
+      1024,
+      2048,
+      3072,
+      4096,
+      5120,
+      6144,
+      7168,
+      8192,
+      9216,
+      10240,
+      11264,
+      12288,
+      13312,
+      14336,
+      15360,
+      16384,
+      17408
+    ],
+    "required_overflow_entries": 17
+  },
+  "support2_suffix_bitmap": {
+    "exhaustive_small_domain_cases": 7592,
+    "random_u32_stream_cases": 10000,
+    "adversarial_cases": 4,
+    "result": "PASS",
+    "scope": "Python translation of C duplicate-fix loop only; no SHAKE/RTL test"
+  },
+  "two_phase_funnel": {
+    "cases": 16384,
+    "result": "PASS",
+    "scope": "bit algebra only; clocks, BRAM, FIFO and implementation unverified"
+  },
+  "evidence_sha256": {
+    "project_v1\\reports\\l8_window\\kem_window_range_fo_shared_rsconst_vector\\route_100mhz\\hierarchy_route.rpt": "96d41af96b5aacc41d9b9f2a1dd9d9efb6a36e4431bdbf57135a9d05d22ee407",
+    "project_v1\\golden\\hqc_c_ref\\src\\ref\\vector.c": "5172b536042fc892fc8b3f788eae9956061d21b0efba57de051b74a690ffe186"
+  }
+}
