@@ -58,7 +58,8 @@ encaps, decaps, and FO rejection; keygen is unchanged. Maximum cycles are
 counts are identical to the reference for every seed.
 
 Post-synth LUT is 34,771 (reference 35,416); FF 15,928; 41 RAMB36 + 4 RAMB18;
-DSP/latch zero. Physical acceptance is still in progress. No new vector copy,
+DSP/latch zero. Post-route LUT is 33,301, FF 15,916, with the same 43 BRAM
+tiles. 100 MHz OOC WNS +0.205 ns, WHS +0.079 ns, TNS/THS zero. No new vector copy,
 funnel, or polynomial-wide combinational selector is introduced.
 
 The memory test now exercises all eight B-port banks concurrently with A-port
@@ -70,5 +71,5 @@ data, and passes both behavioral and actual Vivado XPM simulation:
 ./project_v1/scripts/run_modelsim_kem_mem128.ps1 -VendorRam
 ```
 
-Machine-readable stage gate: `task-dag-e1-gate.json`. The campaign target remains
-unmet; a stage checkpoint does not promote an unrouted design as accepted.
+Machine-readable stage gate: `task-dag-e1-gate.json`. E1 is physically accepted;
+the campaign target remains unmet. RTL checkpoint: `4872750`.
