@@ -1,6 +1,7 @@
 `timescale 1ns/1ps
 
-module tb_rs_fast;
+module tb_rs_fast #(parameter int GF_LANES = 2);
+    localparam int DECODE_LIMIT = 600 + 208*((15+GF_LANES-1)/GF_LANES-1);
     logic clk = 1'b0;
     logic rst_n = 1'b0;
     logic start = 1'b0;
@@ -27,7 +28,7 @@ module tb_rs_fast;
 
     always #5 clk = ~clk;
 
-    hqc_rs_fast dut (
+    hqc_rs_fast #(.GF_LANES(GF_LANES)) dut (
         .clk, .rst_n, .start, .decode,
         .in_word, .in_keep, .in_valid, .in_last, .in_ready,
         .out_word, .out_keep, .out_valid, .out_last, .out_ready,
@@ -155,12 +156,12 @@ module tb_rs_fast;
             send_input(rs_received[1], 16'hffff, 1'b0);
             send_input(rs_received[2], 16'h3fff, 1'b1);
             cycles = 0;
-            while (!out_valid && cycles < 600) begin
+            while (!out_valid && cycles < DECODE_LIMIT) begin
                 @(negedge clk);
                 cycles++;
             end
-            if (cycles >= 600)
-                $fatal(1, "RS decode exceeds 600 cycles case=%0d", case_id);
+            if (cycles >= DECODE_LIMIT)
+                $fatal(1, "Folded RS decode exceeds %0d cycles case=%0d", DECODE_LIMIT, case_id);
             if (cycles > max_decode_cycles)
                 max_decode_cycles = cycles;
             if (uncorrectable !== expected_uncorrectable) begin

@@ -14,14 +14,19 @@ def main():
     parser.add_argument('--route', action='store_true')
     parser.add_argument('--short-window', action='store_true')
     parser.add_argument('--same-cycles', action='store_true')
+    parser.add_argument('--folded-rs', action='store_true')
     args = parser.parse_args()
-    assert not (args.short_window and args.same_cycles)
+    assert sum((args.short_window, args.same_cycles, args.folded_rs)) <= 1
     before = profiles(args.reference_profile)
     after = profiles(args.candidate_profile)
     assert {k[0] for k in before} == {k[0] for k in after}
     for key, old in before.items():
         if key[2] == 'total':
-            assert after[key] <= old, ('cycle regression', key, old, after[key])
+            if args.folded_rs:
+                assert after[key] - old == (1456 if key[1] in (2, 3) else 0)
+                assert after[key] <= (4000, 7000, 11500, 11500)[key[1]]
+            else:
+                assert after[key] <= old, ('cycle regression', key, old, after[key])
             if args.same_cycles:
                 assert after[key] == old, ('cycle changed in storage-only stage', key)
         elif key[2] == 'transfer' and key[3] == 'seq_read':
@@ -32,6 +37,8 @@ def main():
             assert after[key] + new_aux == old + old_aux, ('read migration mismatch', key)
         elif args.short_window and key[2:] == ('engine', 'multiplier'):
             assert old - after[key] == (36, 80, 116, 116)[key[1]], ('unexpected group saving', key)
+        elif args.folded_rs and key[2:] == ('engine', 'codec'):
+            assert after[key] - old == (1456 if key[1] in (2, 3) else 0)
         elif key[2] == 'transfer' or (key[2] == 'engine' and key[3] in ('codec', 'multiplier')):
             assert after[key] == old, ('algorithm work changed', key, old, after[key])
     cycles = {str(job): {
@@ -40,7 +47,7 @@ def main():
         'paired_savings_min': min(v-after[k] for k, v in before.items() if k[1] == job and k[2] == 'total'),
         'paired_savings_max': max(v-after[k] for k, v in before.items() if k[1] == job and k[2] == 'total')}
         for job in range(4)}
-    if not args.same_cycles:
+    if not args.same_cycles and not args.folded_rs:
         assert any(row['paired_savings_min'] > 0 for row in cycles.values())
     base_manifest, candidate_manifest = manifest(args.reference), manifest(args.candidate)
     if (args.candidate_profile / 'rtl_sha256.txt').exists():
@@ -73,10 +80,11 @@ def main():
             cycles[str(job)]['after_max'] <= limit
             for job, limit in enumerate((4000, 7000, 11500, 11500)))
     result['storage_only_area_gate'] = ('PASS' if area_improved else 'FAIL') if args.same_cycles else 'NOT_APPLICABLE'
+    result['folded_rs_area_gate'] = ('PASS' if area_improved else 'FAIL') if args.folded_rs else 'NOT_APPLICABLE'
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(result, indent=2) + '\n', encoding='ascii')
     print(json.dumps(result, indent=2))
-    if args.same_cycles and not area_improved:
+    if (args.same_cycles or args.folded_rs) and not area_improved:
         raise SystemExit('Storage-only area acceptance failed; result archived, do not promote')
 
 

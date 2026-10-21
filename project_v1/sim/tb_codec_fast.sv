@@ -165,8 +165,8 @@ module tb_codec_fast;
             pulse_start(1'b1);
             for (int word = 0; word < 138; word++)
                 send_input(codec_received[word], 16'hffff, word == 137);
-            while (!out_valid && (cycle_count - start_cycle) < 3000) @(negedge clk);
-            if ((cycle_count - start_cycle) >= 3000)
+            while (!out_valid && (cycle_count - start_cycle) < 4500) @(negedge clk);
+            if ((cycle_count - start_cycle) >= 4500)
                 $fatal(1, "codec decode timeout case=%0d", case_id);
             if (uncorrectable !== expected_uncorrectable)
                 $fatal(1,

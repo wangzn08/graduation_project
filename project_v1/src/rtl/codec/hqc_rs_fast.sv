@@ -1,4 +1,5 @@
 module hqc_rs_fast #(
+    parameter int GF_LANES = 2,
 `ifdef HQC_RS_CONST
     parameter bit CONST_NETWORK = 1
 `else
@@ -27,6 +28,8 @@ module hqc_rs_fast #(
     localparam int K = 16;
     localparam int T = 15;
     localparam int NSYND = 30;
+    localparam int GF_GROUPS = (T + GF_LANES-1) / GF_LANES;
+    localparam int GF_GROUP_W = GF_GROUPS > 1 ? $clog2(GF_GROUPS) : 1;
 
     localparam logic [7:0] RS_POLY [0:29] = '{
         8'd89,  8'd69,  8'd153, 8'd116, 8'd176, 8'd117, 8'd111, 8'd75,
@@ -61,6 +64,9 @@ module hqc_rs_fast #(
     } rs_state_e;
 
     (* fsm_encoding = "one_hot" *) rs_state_e state_q, state_d;
+    logic [GF_GROUP_W-1:0] gf_group_q;
+    logic gf_vector;
+    wire gf_last = gf_group_q == 0;
     logic decode_q;
     logic [1:0] input_word_q;
     logic [1:0] output_word_q;
@@ -120,6 +126,9 @@ module hqc_rs_fast #(
     logic [7:0] gen_a [0:14];
     logic [7:0] gen_b [0:14];
     logic [7:0] gen_p [0:14];
+    logic [7:0] folded_a [0:GF_LANES-1];
+    logic [7:0] folded_b [0:GF_LANES-1];
+    wire [7:0] folded_p [0:GF_LANES-1];
     logic [7:0] inv_a, inv_p;
     logic [7:0] bm_disc_value;
     logic [7:0] chien_value;
@@ -166,11 +175,39 @@ module hqc_rs_fast #(
                     .a(const_a[lane]), .b(const_b[lane]), .p(const_p[lane]));
             end
         end
-        for (lane = 0; lane < 15; lane++) begin : g_general_mul
-            gf256_mul u_mul (.a(gen_a[lane]), .b(gen_b[lane]), .p(gen_p[lane]));
+        for (lane = 0; lane < GF_LANES; lane++) begin : g_general_mul
+            gf256_mul u_mul (.a(folded_a[lane]), .b(folded_b[lane]), .p(folded_p[lane]));
+        end
+        for (lane = 0; lane < T; lane++) begin : g_general_results
+            assign gen_p[lane] = folded_p[lane % GF_LANES];
         end
     endgenerate
     gf256_inv u_inv (.a(inv_a), .inv(inv_p));
+
+    always_comb begin
+        gf_vector = state_q == RS_BM_UPDATE || state_q == RS_BM_DISC ||
+                    state_q == RS_CHIEN_EVAL || state_q == RS_CHIEN_REDUCE ||
+                    state_q == RS_Z_STEP || state_q == RS_NUM_STEP ||
+                    state_q == RS_DEN_FACTOR || state_q == RS_DEN_ACC;
+        for (int unit_id = 0; unit_id < GF_LANES; unit_id++) begin
+            folded_a[unit_id] = '0;
+            folded_b[unit_id] = '0;
+        end
+        for (int coefficient = 0; coefficient < T; coefficient++) begin
+            if ((gf_vector && coefficient/GF_LANES == gf_group_q) ||
+                (!gf_vector && coefficient < GF_LANES)) begin
+                folded_a[coefficient % GF_LANES] = gen_a[coefficient];
+                folded_b[coefficient % GF_LANES] = gen_b[coefficient];
+            end
+        end
+    end
+
+    // Descending groups preserve old predecessor values in BM updates.
+    always_ff @(posedge clk or negedge rst_n) begin
+        if (!rst_n) gf_group_q <= GF_GROUP_W'(GF_GROUPS-1);
+        else if (!gf_vector || gf_last) gf_group_q <= GF_GROUP_W'(GF_GROUPS-1);
+        else gf_group_q <= gf_group_q - 1'b1;
+    end
 
     always_comb begin
         for (int i = 0; i < 30; i++) begin
@@ -339,6 +376,7 @@ module hqc_rs_fast #(
             RS_DONE: state_d = RS_IDLE;
             default: state_d = RS_IDLE;
         endcase
+        if (gf_vector && !gf_last) state_d = state_q;
     end
 
     always_ff @(posedge clk or negedge rst_n) begin
@@ -428,12 +466,14 @@ module hqc_rs_fast #(
             ratio_q <= gen_p[0];
         end else if (state_q == RS_BM_UPDATE) begin
             for (int i = 1; i < 16; i++) begin
+                if ((i-1)/GF_LANES == gf_group_q) begin
                 if (i <= (mu_q + 1)) sigma_q[i] <= sigma_q[i] ^ gen_p[i-1];
                 if (mu_q != 29)
                     x_sigma_q[i] <= bm_degree_increase ?
                                             sigma_q[i-1] : x_sigma_q[i-1];
+                end
             end
-            if (bm_degree_increase) begin
+            if (gf_last && bm_degree_increase) begin
                 degree_q <= bm_x_degree[5:0];
                 if (mu_q != 29) begin
                     pp_q <= mu_q;
@@ -441,7 +481,7 @@ module hqc_rs_fast #(
                     degree_p_q <= degree_q;
                 end
             end
-            if (mu_q != 29) mu_q <= mu_q + 1'b1;
+            if (gf_last && mu_q != 29) mu_q <= mu_q + 1'b1;
         end else if (state_q == RS_BM_DISC_LOAD) begin
             // Head advances once per BM iteration; history is fixed-neighbor
             // movement rather than fifteen independently addressed reads.
@@ -450,7 +490,8 @@ module hqc_rs_fast #(
             for (int i = 1; i < 15; i++)
                 bm_syndrome_q[i] <= bm_syndrome_q[i-1];
         end else if (state_q == RS_BM_DISC) begin
-            for (int i = 0; i < 15; i++) reduce_product_q[i] <= gen_p[i];
+            for (int i = 0; i < 15; i++)
+                if (i/GF_LANES == gf_group_q) reduce_product_q[i] <= gen_p[i];
         end else if (state_q == RS_BM_DISC_STORE) begin
             discrepancy_q <= bm_disc_value;
         end
@@ -467,10 +508,12 @@ module hqc_rs_fast #(
             chien_pos_q <= '0;
             root_count_q <= '0;
         end else if (state_q == RS_CHIEN_EVAL) begin
-            for (int i = 0; i < 15; i++) reduce_product_q[i] <= gen_p[i];
+            for (int i = 0; i < 15; i++)
+                if (i/GF_LANES == gf_group_q) reduce_product_q[i] <= gen_p[i];
         end else if (state_q == RS_CHIEN_REDUCE) begin
             root_now_q <= root_now;
-            for (int i = 0; i < 15; i++) chien_advance_q[i] <= gen_p[i];
+            for (int i = 0; i < 15; i++)
+                if (i/GF_LANES == gf_group_q) chien_advance_q[i] <= gen_p[i];
         end else if (state_q == RS_CHIEN_STORE) begin
             if (root_now_q && root_count_q < 15) begin
                 root_x_q[root_count_q] <= xneg_q;
@@ -507,7 +550,8 @@ module hqc_rs_fast #(
             for (int i = 1; i < 15; i++)
                 bm_syndrome_q[i] <= bm_syndrome_q[i-1];
         end else if (state_q == RS_Z_STEP) begin
-            for (int i = 0; i < 14; i++) reduce_product_q[i] <= gen_p[i];
+            for (int i = 0; i < 14; i++)
+                if (i/GF_LANES == gf_group_q) reduce_product_q[i] <= gen_p[i];
         end else if (state_q == RS_Z_STORE) begin
             if (z_target_q <= degree_q) z_q[z_target_q] <= z_value;
             else z_q[z_target_q] <= 8'd0;
@@ -521,8 +565,8 @@ module hqc_rs_fast #(
             num_z_q <= z_q[num_i_q];
         end else if (state_q == RS_NUM_STEP) begin
             for (int i = 0; i < 15; i++)
-                numerator_q[i] <= gen_p[i] ^ num_z_q;
-            if (num_i_q != 0) num_i_q <= num_i_q - 1'b1;
+                if (i/GF_LANES == gf_group_q) numerator_q[i] <= gen_p[i] ^ num_z_q;
+            if (gf_last && num_i_q != 0) num_i_q <= num_i_q - 1'b1;
         end
 
         if (state_q == RS_DEN_INIT) begin
@@ -534,10 +578,12 @@ module hqc_rs_fast #(
                 beta_q[i] <= beta_q[(i + 1) % 15];
             end
         end else if (state_q == RS_DEN_FACTOR) begin
-            for (int i = 0; i < 15; i++) factor_q[i] <= 8'd1 ^ gen_p[i];
+            for (int i = 0; i < 15; i++)
+                if (i/GF_LANES == gf_group_q) factor_q[i] <= 8'd1 ^ gen_p[i];
         end else if (state_q == RS_DEN_ACC) begin
-            for (int i = 0; i < 15; i++) denominator_q[i] <= gen_p[i];
-            if (den_k_q != 14) den_k_q <= den_k_q + 1'b1;
+            for (int i = 0; i < 15; i++)
+                if (i/GF_LANES == gf_group_q) denominator_q[i] <= gen_p[i];
+            if (gf_last && den_k_q != 14) den_k_q <= den_k_q + 1'b1;
         end
 
         if (state_q == RS_MAG_INIT) begin

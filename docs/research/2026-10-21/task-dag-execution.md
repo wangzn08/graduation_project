@@ -215,19 +215,57 @@ before HJ is launched alongside decoding. Completion/ownership are joined before
 forming the decoder input. No additional sponge context or vector copy is added.
 The old optional hash/multiply trial retains its original path when enabled.
 
-C100 passes with maximum 3,124 / 6,073 / 9,819 / 9,819 cycles. Decapsulation
-savings are exactly 749 cycles, with transfers and multiplier/codec work unchanged.
+C100 passes with maximum 3,124 / 6,073 / 9,815 / 9,815 cycles. Decapsulation
+savings are exactly 753 cycles, with transfers and multiplier/codec work unchanged.
 The legacy optional overlap configuration also passes three-seed regression.
 Synth LUT rises to 33,207, FF 15,828, BRAM 43 tiles, DSP/latch zero. This is a
-performance checkpoint, not an area acceptance. Routing is pending. The extra
+performance checkpoint, not an area acceptance. Post-route LUT 32,151, FF 15,814,
+WNS +0.212 ns, WHS +0.082 ns, zero TNS/THS at 100 MHz OOC. The extra
 time margin is reserved for the following folded RS datapath.
 
-## E9 Folded RS Design (Pending)
+## E9: Two-Lane Folded RS
 
 Use two general GF(256) multipliers instead of fifteen. Eight vector arithmetic
 states process descending coefficient groups, preserving old-value dependencies
 in BM's simultaneous polynomial update. There are 208 such state visits per
 decode; eight groups add exactly `208 * 7 = 1,456` cycles. Encoding and the
 30 fixed-coefficient syndrome/encoder maps retain their current behavior.
-Expected whole decapsulation maximum is 9,819 + 1,456 = 11,275, below the original
+Expected whole decapsulation maximum is 9,815 + 1,456 = 11,271, below the original
 11,500-cycle campaign limit. Values and all error checks remain C-derived.
+
+Implemented. Both constant/variable network RS tests pass 200 cases. The same
+parameterized RTL with 15 lanes retains the original 577 cycles, while two lanes
+take 2,033. Codec 200 cases pass, with maximum decode 3,102 cycles.
+Actual LUT6/XPM whole-KEM C100 passes: 3,124 / 6,073 / 11,271 / 11,271 cycles.
+All transfer counts and multiplier work are unchanged, codec work increases by
+exactly 1,456 cycles per decapsulation. Synth LUT 32,538, FF 15,829, 43 BRAM
+tiles, DSP/latch zero; RS hierarchy 4,748 LUT. Physical checks are pending.
+
+## E10 Coefficient-Collocated RS Workspace (Design)
+
+The remaining RS coefficient arrays are small individually but collectively
+expensive register files. Prototype two simple-dual-port BRAM banks, indexed by
+the low coefficient bit. Each row is 128 bits, with byte fields SIG, XSIG, Z,
+ROOT, BETA, NUM, DEN, FACTOR, MAG and POS. Logical coefficients 0..14 correspond
+to locator coefficients 1..15; SIG0 and XSIG0 are separate constants. A reads one
+row per bank each cycle; B commits older results with byte write enables. No RAM
+array reset or read-port replication is allowed. Clear rows through B at start.
+
+Two pipelined GF multipliers process descending coefficient pairs. BM retains
+the current pair until the next lower pair arrives, so its predecessor-dependent
+XSIG updates use old values. Other vector phases read both operands from the
+same coefficient row. BM/Z dot products accumulate into a scalar rather than
+keeping fifteen product registers. Retain the small syndrome-history shift
+register to avoid an extra RAM read port.
+
+Chien search will maintain scaled terms `SIG_i * alpha^(-i*position)` using
+constant linear maps and an XOR reduction. This is algebraically identical for
+all locator polynomials, including uncorrectable words, and avoids variable GF
+multiplication at every Chien position. Root metadata is written to workspace
+bytes. The denominator product will broadcast one beta at a time and skip its
+matching root index; dummy roots retain zero beta. This preserves the exact
+product over found roots even when the locator fails to split.
+
+Keep streaming encoder, syndrome formation/check and external codec interfaces.
+Test the prototype independently against all existing C codec cases before
+integration. Area/cycle/resource targets remain the original campaign limits.

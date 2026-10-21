@@ -1,9 +1,11 @@
-param([switch]$RsConst)
+param([switch]$RsConst, [ValidateSet(2,4,8,15)][int]$GfLanes = 2)
 $ErrorActionPreference = 'Stop'
 $root = Resolve-Path (Join-Path $PSScriptRoot '..')
 $sim = Join-Path $root 'sim\rs_fast_work'
 if ($RsConst) { $sim = Join-Path $root 'sim\rs_fast_const_work' }
 $logName = if ($RsConst) { 'rs_fast_const_simulation.log' } else { 'rs_fast_simulation.log' }
+$sim = "${sim}_lanes$GfLanes"
+$logName = $logName.Replace('_simulation.log', "_lanes${GfLanes}_simulation.log")
 $report = Join-Path $root 'reports\modelsim'
 $gfMul = Join-Path $root 'src\rtl\core\gf256_mul.sv'
 $gfInv = Join-Path $root 'src\rtl\core\gf256_inv.sv'
@@ -28,7 +30,7 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Fast RS testbench compile failed' }
 
     $simLog = Join-Path $report $logName
-    & 'E:\modelsim\win64\vsim.exe' -c -quiet -L work work.tb_rs_fast `
+    & 'E:\modelsim\win64\vsim.exe' -c -quiet -L work work.tb_rs_fast "-gGF_LANES=$GfLanes" `
         -do 'run -all; quit -f' -l $simLog
     if ($LASTEXITCODE -ne 0) { throw 'Fast RS simulation failed' }
     $simText = Get-Content -Raw $simLog
