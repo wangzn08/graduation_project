@@ -81,11 +81,15 @@ Y followed by X without interruption or random-stream reassignment. Once Y is
 copied, the multiplier reads H concurrently with X sampling, clear, and scatter.
 Completion is latched until the X vector is ready. No H/Y storage is duplicated.
 
-Smoke regression passed. Full 100-case regression and routed checks are pending.
+Full 100-case C/FO regression passed: maximum keygen 3,232 cycles; other modes
+unchanged from E1. Paired keygen savings are 1,160 to 1,172 cycles.
 Post-synth LUT 35,509, FF 15,935, 43 BRAM tiles. This is a speed experiment, not
-an area reduction claim; the area campaign remains outstanding.
+an area reduction claim; the area campaign remains outstanding. Post-route LUT
+34,039, FF 15,939, WNS +0.205 ns, WHS +0.074 ns, TNS/THS zero at 100 MHz OOC.
+Compared with E1, the routed netlist costs 738 additional LUT. This tradeoff is
+retained as a performance checkpoint, not an area acceptance result.
 
-## E3 Port Assignment (Pending Implementation)
+## E3: HJ/Codec Overlap
 
 During initial decapsulation decoding:
 
@@ -100,3 +104,14 @@ register remain the only buffering between RAM and each consumer. Hash and codec
 need independent completion flags, and G can start only after both complete.
 HJ completion must not discard an outstanding codec read. Ciphertext boundary
 packing and malformed unused U bits must remain byte-exact for FO rejection.
+
+Implemented with a separate effective hash state and completion flag. The main
+FSM remains in codec feed while the sponge consumes HJ; decoder reads switch to
+the existing auxiliary B port. The old optional HJ/multiply experiment retains
+its original scheduling when explicitly enabled.
+
+100-case C/FO regression passed: maximum cycles 3,232 / 6,209 / 10,764 / 10,764.
+Exactly 138 decoder reads move from A to B for each decapsulation; total vector
+reads, message/random beats, multiplier work and codec busy work are unchanged.
+Simulation source hashes are now recorded and checked against synthesis hashes.
+Post-synth LUT 35,117, FF 15,944, 43 BRAM tiles, DSP/latch zero. Routing pending.

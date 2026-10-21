@@ -11,6 +11,7 @@ param(
     [switch]$Bitmap,
     [switch]$BramAccum,
     [switch]$HashMulOverlap,
+    [switch]$VendorRam,
     [ValidatePattern('^[a-z0-9_]*$')][string]$RunTag = ''
 )
 
@@ -73,6 +74,11 @@ if ($Profile) {
     $LogDir = Join-Path $LogDir 'profile'
     $Summary = Join-Path $LogDir 'multikem_summary.txt'
 }
+if ($VendorRam) {
+    $Library += '_vendor'
+    $LogDir = Join-Path $LogDir 'vendor_ram'
+    $Summary = Join-Path $LogDir 'multikem_summary.txt'
+}
 if ($RunTag) {
     $Library += "_$RunTag"
     $LogDir = Join-Path $LogDir "run_$RunTag"
@@ -88,6 +94,12 @@ $env:LM_LICENSE_FILE = $LicenseFile
 $env:MGLS_LICENSE_FILE = $LicenseFile
 $env:PATH = "$ModelSimBin;$env:PATH"
 New-Item -ItemType Directory -Force $LogDir | Out-Null
+$sourceRoot = Join-Path $ProjectRoot 'src/rtl'
+Get-ChildItem -LiteralPath $sourceRoot -Recurse -Filter '*.sv' |
+    Sort-Object FullName | ForEach-Object {
+        $hash = Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256
+        '{0} {1}' -f $hash.Hash,$_.FullName
+    } | Set-Content -LiteralPath (Join-Path $LogDir 'rtl_sha256.txt') -Encoding ascii
 
 $summaryLines = @(
     "HQC PROJECT-LOCAL MULTI-KEM REGRESSION",
@@ -120,6 +132,13 @@ try {
     & vmap $Library $Library
     if ($LASTEXITCODE -ne 0) { throw "vmap failed" }
     $variantDefines = @()
+    if ($VendorRam) {
+        $variantDefines += '+define+HQC_VIVADO'
+        & vlog -sv -work $Library `
+            'E:/vivado/Vivado/2022.2/data/ip/xpm/xpm_cdc/hdl/xpm_cdc.sv' `
+            'E:/vivado/Vivado/2022.2/data/ip/xpm/xpm_memory/hdl/xpm_memory.sv'
+        if ($LASTEXITCODE -ne 0) { throw 'XPM model compile failed' }
+    }
     if ($Profile) { $variantDefines += '+define+HQC_PROFILE' }
     if ($SharedFunnel) { $variantDefines += '+define+HQC_SHARED_FUNNEL' }
     if ($RsConst) { $variantDefines += '+define+HQC_RS_CONST' }

@@ -116,6 +116,9 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
     } state_e;
 
     state_e state_q;
+    state_e hash_state;
+    logic dc_hj_codec_q, dc_hj_done_q;
+    assign hash_state = dc_hj_codec_q ? DC_HJ_RUN : state_q;
     mode_e op_mode_q;
     logic [2:0] pc_q;
     fast_desc_t active_desc;
@@ -178,7 +181,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
             active_desc.hash_domain = X_SHAKE;
             active_desc.sampler_type = S_SUPPORT2;
             active_desc.weight = OMEGA_R[6:0];
-            case (state_q)
+            case (hash_state)
                 EC_HH_RUN: begin
                     active_desc.hash_domain = H_H;
                     active_desc.length = 16'd2242;
@@ -283,7 +286,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
         enc_msg_keep = 8'hff;
         enc_msg_valid = 1'b0;
         enc_msg_last = 1'b0;
-        case (state_q)
+        case (hash_state)
             EC_HH_RUN: begin
                 if (enc_msg_beat_q < 4) begin
                     enc_msg_data = enc_seed_ek_q[64*enc_msg_beat_q +: 64];
@@ -395,13 +398,13 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
     always_comb begin
         hh_word_pop = 1'b0;
         if (enc_src_fire) begin
-            if ((state_q == EC_HH_RUN || state_q == DC_HH_RUN) &&
+            if ((hash_state == EC_HH_RUN || hash_state == DC_HH_RUN) &&
                 enc_msg_beat_q >= 4 && enc_msg_beat_q < 280 && enc_msg_beat_q[0])
                 hh_word_pop = 1'b1;
-            else if (state_q == DC_HJ_RUN && enc_msg_beat_q >= 6 &&
+            else if (hash_state == DC_HJ_RUN && enc_msg_beat_q >= 6 &&
                      enc_msg_beat_q < 282 && enc_msg_beat_q[0])
                 hh_word_pop = 1'b1;
-            else if (state_q == DC_HJ_RUN && enc_msg_beat_q >= 283 &&
+            else if (hash_state == DC_HJ_RUN && enc_msg_beat_q >= 283 &&
                      enc_msg_beat_q < 558 && !((enc_msg_beat_q-283) & 1))
                 hh_word_pop = 1'b1;
         end
@@ -441,7 +444,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                 default: sp_sq_len = 16'd2209;
             endcase
         end else begin
-            case (state_q)
+            case (hash_state)
                 EC_HH_RUN: sp_sq_len = 16'd32;
                 EC_G_RUN: sp_sq_len = 16'd64;
                 EC_H_RUN: sp_sq_len = 16'd2209;
@@ -580,6 +583,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
             end
             default: ;
         endcase
+        if (dc_hj_codec_q) sp_sq_ready = 1'b1;
     end
 
     logic [3:0] y_idx_we;
@@ -660,6 +664,9 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
     logic [7:0] mem_compare_addr;
     logic mem_compare_re, mem_compare_rvalid;
     logic [127:0] mem_compare_rdata;
+    wire codec_mem_re = dc_hj_codec_q ? mem_compare_re : mem_seq_re;
+    wire codec_mem_rvalid = dc_hj_codec_q ? mem_compare_rvalid : mem_seq_rvalid;
+    wire [127:0] codec_mem_rdata = dc_hj_codec_q ? mem_compare_rdata : mem_seq_rdata;
     logic [7:0] mem_mul_re, mem_mul_rvalid;
     logic [5:0] mem_mul_row [0:7];
     wire [127:0] mem_mul_rdata [0:7];
@@ -840,6 +847,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
         if ((enc_early_mul_q || kg_early_mul_q) && !product_valid_q &&
             state_q != EC_MUL_RUN && state_q != ST_MUL_RUN)
             mem_owner = OWN_SEQ_MUL;
+        if (dc_hj_codec_q) mem_owner = OWN_HASH;
 
         mem_seq_slot = SLOT0;
         mem_seq_addr = '0;
@@ -914,16 +922,16 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
             mem_seq_slot = SLOT1;
             mem_seq_addr = xor_issue_addr_q;
             mem_seq_re = 1'b1;
-        end else if ((state_q == EC_HH_RUN || state_q == DC_HH_RUN ||
-                      state_q == DC_HJ_RUN) &&
-                     hh_issue_count_q < ((state_q == DC_HJ_RUN) ? 9'd276 : 9'd138) &&
+        end else if ((hash_state == EC_HH_RUN || hash_state == DC_HH_RUN ||
+                      hash_state == DC_HJ_RUN) &&
+                     hh_issue_count_q < ((hash_state == DC_HJ_RUN) ? 9'd276 : 9'd138) &&
                      (!hh_read_pending_q || mem_seq_rvalid) &&
                      hh_occupancy_after < 2) begin
-            if (state_q == DC_HJ_RUN && hh_issue_count_q >= 9'd138) begin
+            if (hash_state == DC_HJ_RUN && hh_issue_count_q >= 9'd138) begin
                 mem_seq_slot = SLOT3;
                 mem_seq_addr = hh_issue_count_q - 9'd138;
             end else begin
-                mem_seq_slot = (state_q == DC_HJ_RUN) ? SLOT2 : SLOT4;
+                mem_seq_slot = (hash_state == DC_HJ_RUN) ? SLOT2 : SLOT4;
                 mem_seq_addr = hh_issue_count_q[7:0];
             end
             mem_seq_re = 1'b1;
@@ -995,7 +1003,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
             mem_seq_addr = xor_addr_q;
             mem_seq_we = 1'b1;
             mem_seq_wdata = vector_read_data ^ result_ram_rdata;
-        end else if (state_q == DC_CODEC_FEED && !dec_codec_input_pending_q &&
+        end else if (state_q == DC_CODEC_FEED && !dc_hj_codec_q && !dec_codec_input_pending_q &&
                      !dec_codec_read_pending_q && dec_codec_read_addr_q < 8'd138) begin
             mem_seq_slot = SLOT6;
             mem_seq_addr = dec_codec_read_addr_q;
@@ -1007,6 +1015,13 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
         mem_compare_slot = SLOT2;
         mem_compare_addr = xor_addr_q;
         mem_compare_re = 1'b0;
+        if (dc_hj_codec_q && state_q == DC_CODEC_FEED &&
+            !dec_codec_input_pending_q && !dec_codec_read_pending_q &&
+            dec_codec_read_addr_q < 8'd138) begin
+            mem_compare_slot = SLOT6;
+            mem_compare_addr = dec_codec_read_addr_q;
+            mem_compare_re = 1'b1;
+        end
         // Port B reads ahead while port A commits older XOR results.
         // The two-cycle read latency keeps in-place v writes behind reads.
         if (vector_aux_pass && xor_issue_addr_q < 8'd138) begin
@@ -1234,6 +1249,8 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
             product_valid_q <= 1'b0;
             enc_early_mul_q <= 1'b0;
             kg_early_mul_q <= 1'b0;
+            dc_hj_codec_q <= 1'b0;
+            dc_hj_done_q <= 1'b0;
             r2_valid_q <= 1'b0;
             rd_vec_q <= '0;
             rd_half_q <= 1'b0;
@@ -1323,7 +1340,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
 
             if (op_mode_q != KEYGEN && enc_src_fire)
                 enc_msg_beat_q <= enc_msg_beat_q + 1'b1;
-            if (state_q == EC_HH_RUN || state_q == DC_HH_RUN || state_q == DC_HJ_RUN) begin
+            if (hash_state == EC_HH_RUN || hash_state == DC_HH_RUN || hash_state == DC_HJ_RUN) begin
                 if (mem_seq_re) hh_issue_count_q <= hh_issue_count_q + 1'b1;
                 hh_read_pending_q <= mem_seq_re ||
                                      (hh_read_pending_q && !mem_seq_rvalid);
@@ -1360,16 +1377,16 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                     end
                     default: ;
                 endcase
-                if (state_q == DC_HJ_RUN && hh_word_pop &&
+                if (hash_state == DC_HJ_RUN && hh_word_pop &&
                     enc_msg_beat_q >= 283 && enc_msg_beat_q < 558)
                     hj_v_prev_q <= hh_buf_q[127:120];
             end
 
-            if (state_q == DC_CODEC_FEED && mem_seq_re)
+            if (state_q == DC_CODEC_FEED && codec_mem_re)
                 dec_codec_read_pending_q <= 1'b1;
-            if (state_q == DC_CODEC_FEED && mem_seq_rvalid &&
+            if (state_q == DC_CODEC_FEED && codec_mem_rvalid &&
                 dec_codec_read_pending_q) begin
-                dec_codec_word_q <= mem_seq_rdata;
+                dec_codec_word_q <= codec_mem_rdata;
                 dec_codec_word_addr_q <= dec_codec_read_addr_q;
                 dec_codec_read_addr_q <= dec_codec_read_addr_q + 1'b1;
                 dec_codec_read_pending_q <= 1'b0;
@@ -1428,6 +1445,12 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                 product_valid_q <= 1'b1;
             end
 
+            if (dc_hj_codec_q && sp_sq_valid && sp_sq_ready) begin
+                k_bar_q[64*hash_lane_q +: 64] <= sp_sq_data;
+                if (hash_lane_q == 3) dc_hj_done_q <= 1'b1;
+                else hash_lane_q <= hash_lane_q + 1'b1;
+            end
+
             case (state_q)
                 ST_IDLE: if (start_accept) begin
                     op_mode_q <= mode;
@@ -1435,6 +1458,8 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                     product_valid_q <= 1'b0;
                     enc_early_mul_q <= 1'b0;
                     kg_early_mul_q <= 1'b0;
+                    dc_hj_codec_q <= 1'b0;
+                    dc_hj_done_q <= 1'b0;
                     r2_valid_q <= 1'b0;
                     enc_mul_phase_q <= 1'b0;
                     enc_hash_cycles_q <= '0;
@@ -1950,6 +1975,18 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                         dec_codec_input_pending_q <= 1'b0;
                         codec_done_q <= 1'b0;
                         codec_start_q <= 1'b1;
+                        if (!HASH_MUL_OVERLAP) begin
+                            dc_hj_codec_q <= 1'b1;
+                            dc_hj_done_q <= 1'b0;
+                            enc_msg_beat_q <= '0;
+                            hash_lane_q <= '0;
+                            hh_buf_valid_q <= 1'b0;
+                            hh_next_valid_q <= 1'b0;
+                            hh_read_pending_q <= 1'b0;
+                            hh_issue_count_q <= '0;
+                            hj_v_prev_q <= '0;
+                            sp_start_q <= 1'b1;
+                        end
                         state_q <= DC_CODEC_START;
                     end else begin
                         xor_addr_q <= xor_addr_q + 1'b1;
@@ -1958,6 +1995,12 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                 end
                 DC_CODEC_START: state_q <= DC_CODEC_FEED;
                 DC_CODEC_FEED: if (codec_done) begin
+                    if (dc_hj_codec_q) begin
+                        if (dc_hj_done_q ||
+                            (sp_sq_valid && sp_sq_ready && hash_lane_q == 3))
+                            state_q <= DC_G_START;
+                        else state_q <= DC_HJ_RUN;
+                    end else begin
                     enc_msg_beat_q <= '0;
                     hash_lane_q <= '0;
                     hh_buf_valid_q <= 1'b0;
@@ -1970,6 +2013,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                     end else begin
                         sp_start_q <= 1'b1;
                         state_q <= DC_HJ_RUN;
+                    end
                     end
                 end
                 DC_HJ_RUN: begin
@@ -1993,6 +2037,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                     end
                 end
                 DC_G_START: begin
+                    dc_hj_codec_q <= 1'b0;
                     enc_m_q <= dec_m_q;
                     enc_salt_q <= ct_salt_q;
                     dec_reenc_q <= 1'b1;
@@ -2013,6 +2058,20 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
 `ifndef SYNTHESIS
     always_ff @(posedge clk) begin
         if (rst_n) begin
+            if (dc_hj_codec_q) begin
+                assert (!mul_busy && !mul_start_q && !mem_seq_we)
+                    else $error("HJ/codec overlap used an occupied or writing memory port");
+                if (mem_seq_re)
+                    assert (mem_seq_slot == SLOT2 || mem_seq_slot == SLOT3)
+                        else $error("HJ A port read outside immutable ciphertext");
+                if (mem_compare_re)
+                    assert (mem_compare_slot == SLOT6 && state_q == DC_CODEC_FEED)
+                        else $error("Codec B port read outside decoded input");
+                if (state_q == DC_G_START)
+                    assert (dc_hj_done_q && !codec_busy && !sp_busy &&
+                            !dec_codec_read_pending_q)
+                        else $error("HJ/codec join advanced before both consumers completed");
+            end
             assert (!mem_owner_conflict) else $error("Fast KEM memory owner collision");
             if (mem_owner == OWN_HASH_MUL)
                 assert (!mem_seq_we && !mem_compare_re && !mem_result_re && !mem_mul_prepare)
@@ -2077,8 +2136,8 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                 assert (msg_keep == 8'h03 && msg_last &&
                         msg_data[15:0] == {8'h01, key_tail_byte_q})
                     else $error("hash_h final s/domain packing is not contiguous");
-            if ((state_q == EC_HH_RUN || state_q == DC_HH_RUN ||
-                 state_q == DC_HJ_RUN) && mem_seq_rvalid)
+            if ((hash_state == EC_HH_RUN || hash_state == DC_HH_RUN ||
+                 hash_state == DC_HJ_RUN) && mem_seq_rvalid)
                 assert (!(hh_buf_valid_q && hh_next_valid_q && !hh_word_pop))
                     else $error("Hash prefetch FIFO overflowed on a memory response");
             if (codec_out_valid && codec_out_ready && codec_out_keep == 16'hffff &&
@@ -2087,7 +2146,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                     else $error("Codec full-word output crossed the 2208-byte v boundary");
             if (enc_mul_phase_q && state_q == EC_MUL_ISSUE)
                 assert (r2_valid_q) else $error("r2 was not retained for r2*s");
-            if (state_q == DC_HJ_RUN && msg_valid && msg_ready) begin
+            if (hash_state == DC_HJ_RUN && msg_valid && msg_ready) begin
                 if (enc_pipe_beat_q == 282)
                     assert (msg_data == ct_uv_boundary_q && msg_keep == 8'hff && !msg_last)
                         else $error("H_J u/v boundary packing mismatch");

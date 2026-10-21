@@ -19,6 +19,12 @@ def main():
     for key, old in before.items():
         if key[2] == 'total':
             assert after[key] <= old, ('cycle regression', key, old, after[key])
+        elif key[2] == 'transfer' and key[3] == 'seq_read':
+            aux_key = (*key[:3], 'codec_aux_read')
+            old_aux = before.get(aux_key, 0)
+            new_aux = after.get(aux_key, 0)
+            assert new_aux in (old_aux, 138 if key[1] in (2, 3) else 0)
+            assert after[key] + new_aux == old + old_aux, ('read migration mismatch', key)
         elif key[2] == 'transfer' or (key[2] == 'engine' and key[3] in ('codec', 'multiplier')):
             assert after[key] == old, ('algorithm work changed', key, old, after[key])
     cycles = {str(job): {
@@ -29,6 +35,8 @@ def main():
         for job in range(4)}
     assert any(row['paired_savings_min'] > 0 for row in cycles.values())
     base_manifest, candidate_manifest = manifest(args.reference), manifest(args.candidate)
+    if (args.candidate_profile / 'rtl_sha256.txt').exists():
+        assert manifest(args.candidate_profile) == candidate_manifest, 'simulation/synthesis source mismatch'
     assert base_manifest.keys() == candidate_manifest.keys()
     changed = sorted(k for k in base_manifest if base_manifest[k] != candidate_manifest[k])
     config0 = values(args.reference / 'configuration.txt')
