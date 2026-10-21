@@ -1,4 +1,4 @@
-param([switch]$RangePipeline)
+param([switch]$RangePipeline, [switch]$Bitmap)
 $ErrorActionPreference = 'Stop'
 $root = Resolve-Path (Join-Path $PSScriptRoot '..')
 $sim = Join-Path $root 'sim\sampler_fast_work'
@@ -9,6 +9,10 @@ $tb = Join-Path $root 'sim\tb_sampler_fast.sv'
 $variant = if ($RangePipeline) { 'sampler_range' } else { 'sampler_fast' }
 $rangeValue = if ($RangePipeline) { 1 } else { 0 }
 if ($RangePipeline) { $sim = Join-Path $root 'sim/sampler_range_work' }
+if ($Bitmap) {
+    $variant += '_bitmap'
+    $sim = Join-Path $root "sim/${variant}_work"
+}
 
 New-Item -ItemType Directory -Force -Path $sim,$report | Out-Null
 $env:LM_LICENSE_FILE = 'E:\modelsim\LICENSE.TXT'
@@ -22,7 +26,9 @@ try {
     $sources += Join-Path $root 'src/rtl/sampler/hqc_fast_range_const.sv'
     if (Test-Path $sampler) { $sources += $sampler }
     $sources += $tb
-    & 'E:\modelsim\win64\vlog.exe' -sv -svinputport=compat -work work @sources
+    $defines = @()
+    if ($Bitmap) { $defines += '+define+HQC_SAMPLER_BITMAP' }
+    & 'E:\modelsim\win64\vlog.exe' -sv -svinputport=compat -work work @defines @sources
     if ($LASTEXITCODE -ne 0) { throw 'Fast Sampler testbench compile failed' }
 
     $simLog = Join-Path $report "${variant}_simulation.log"

@@ -16,6 +16,12 @@ if {$rs_const} { append variant _rsconst }
 set vector_pipeline 0
 if {[info exists ::env(HQC_VECTOR_PIPELINE)]} { set vector_pipeline $::env(HQC_VECTOR_PIPELINE) }
 if {$vector_pipeline} { append variant _vector }
+set sampler_bitmap 0
+if {[info exists ::env(HQC_SAMPLER_BITMAP)]} { set sampler_bitmap $::env(HQC_SAMPLER_BITMAP) }
+if {$sampler_bitmap} { append variant _bitmap }
+set hash_mul_overlap 0
+if {[info exists ::env(HQC_HASH_MUL_OVERLAP)]} { set hash_mul_overlap $::env(HQC_HASH_MUL_OVERLAP) }
+if {$hash_mul_overlap} { append variant _overlap }
 if {[info exists ::env(HQC_SYNTH_TAG)] && $::env(HQC_SYNTH_TAG) ne ""} {
     append variant _$::env(HQC_SYNTH_TAG)
 }
@@ -44,6 +50,8 @@ if {$fo_pipeline} { lappend defines HQC_FO_PIPELINE }
 if {$shared_funnel} { lappend defines HQC_SHARED_FUNNEL }
 if {$rs_const} { lappend defines HQC_RS_CONST }
 if {$vector_pipeline} { lappend defines HQC_VECTOR_PIPELINE }
+if {$sampler_bitmap} { lappend defines HQC_SAMPLER_BITMAP }
+if {$hash_mul_overlap} { lappend defines HQC_HASH_MUL_OVERLAP }
 set_property verilog_define $defines [current_fileset]
 synth_design -top hqc_kem_top -generic P=2 -part xc7a200tfbg484-3 \
     -mode out_of_context -flatten_hierarchy rebuilt -max_dsp 0
@@ -66,6 +74,8 @@ puts $fp "FO_PIPELINE=$fo_pipeline"
 puts $fp "SHARED_FUNNEL=$shared_funnel"
 puts $fp "RS_CONST=$rs_const"
 puts $fp "VECTOR_PIPELINE=$vector_pipeline"
+puts $fp "SAMPLER_BITMAP=$sampler_bitmap"
+puts $fp "HASH_MUL_OVERLAP=$hash_mul_overlap"
 puts $fp "DSP_COUNT=[llength $dsps]\nLATCH_COUNT=[llength $latches]"
 puts $fp "STATE=POST_SYNTH_ONLY_NOT_ROUTED"
 close $fp

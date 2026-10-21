@@ -13,6 +13,24 @@
 
 ## 当前架构
 
+### E1 精确位图查重实验
+
+`HQC_SAMPLER_BITMAP`（脚本 `-Bitmap`）用精确 membership bitmap 替代
+14 路索引扫描副本，同时保留四路同步索引读接口。支持集顺序、拒绝规则和
+SHAKE 字节消耗保持不变；没有接入下一阶段的 clear/scatter 融合。
+实验默认关闭，仅在当前隔离 worktree 中启用，未覆盖根目录生产版本。
+
+100 组 C 黄金向量的配对 KEM/FO 回归通过。最大周期 keygen/encaps/decaps
+从 **4777/8093/14334** 降为 **4401/7835/13887**。相同源码、相同 100 MHz
+布线条件下，LUT 从 **34,827 降为 34,418**，BRAM 从 **47 降为 43 tile**，
+FF 从 17,111 增为 17,502，DSP=0。WNS=+0.254 ns、WHS=+0.050 ns，
+TNS=THS=0；仍有 44 项 DRC Warning，尚非板级签核。
+
+采样器自身综合 LUT 从 1512 增至 1639，主要收益是减少 BRAM 副本和周期，
+不是大幅压低 LUT；整机仍未达到两万 LUT 目标。
+验证、限制和复现命令见
+`../docs/research/2026-10-21/sampler-bitmap-e1.md`。
+
 ### S3 128-bit 向量合并流水实验
 
 `HQC_VECTOR_PIPELINE`（脚本 `-VectorPipeline`）使用现有交叉编址 BRAM

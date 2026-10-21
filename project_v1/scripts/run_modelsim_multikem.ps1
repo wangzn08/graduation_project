@@ -8,6 +8,8 @@ param(
     [switch]$SharedFunnel,
     [switch]$RsConst,
     [switch]$VectorPipeline,
+    [switch]$Bitmap,
+    [switch]$HashMulOverlap,
     [ValidatePattern('^[a-z0-9_]*$')][string]$RunTag = ''
 )
 
@@ -50,6 +52,16 @@ if ($VectorPipeline) {
     $LogDir = Join-Path $LogDir 'vector_pipeline'
     $Summary = Join-Path $LogDir 'multikem_summary.txt'
 }
+if ($Bitmap) {
+    $Library += '_bitmap'
+    $LogDir = Join-Path $LogDir 'bitmap'
+    $Summary = Join-Path $LogDir 'multikem_summary.txt'
+}
+if ($HashMulOverlap) {
+    $Library += '_overlap'
+    $LogDir = Join-Path $LogDir 'hash_mul_overlap'
+    $Summary = Join-Path $LogDir 'multikem_summary.txt'
+}
 if ($Profile) {
     $Library += '_profile'
     $LogDir = Join-Path $LogDir 'profile'
@@ -81,6 +93,8 @@ $summaryLines = @(
     "SHARED_FUNNEL=$([int][bool]$SharedFunnel)"
     "RS_CONST=$([int][bool]$RsConst)"
     "VECTOR_PIPELINE=$([int][bool]$VectorPipeline)"
+    "SAMPLER_BITMAP=$([int][bool]$Bitmap)"
+    "HASH_MUL_OVERLAP=$([int][bool]$HashMulOverlap)"
 )
 $mutationNames = @()
 
@@ -103,6 +117,8 @@ try {
     if ($SharedFunnel) { $variantDefines += '+define+HQC_SHARED_FUNNEL' }
     if ($RsConst) { $variantDefines += '+define+HQC_RS_CONST' }
     if ($VectorPipeline) { $variantDefines += '+define+HQC_VECTOR_PIPELINE' }
+    if ($Bitmap) { $variantDefines += '+define+HQC_SAMPLER_BITMAP' }
+    if ($HashMulOverlap) { $variantDefines += '+define+HQC_HASH_MUL_OVERLAP' }
     if ($Window) { $variantDefines += '+define+HQC_L8_WINDOW' }
     if ($FoPipeline) { $variantDefines += '+define+HQC_FO_PIPELINE' }
     $variantSources = @()

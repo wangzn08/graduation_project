@@ -22,7 +22,12 @@ module hqc_sampler_fast import hqc_kem_pkg::*; #(
     parameter int N = 17669,
     parameter int LOGN = 15,
     parameter int MAX_W = 75,
-    parameter bit RANGE_PIPELINE = 0
+    parameter bit RANGE_PIPELINE = 0,
+`ifdef HQC_SAMPLER_BITMAP
+    parameter bit BITMAP = 1
+`else
+    parameter bit BITMAP = 0
+`endif
 ) (
     input  logic                 clk,
     input  logic                 rst_n,
@@ -57,7 +62,10 @@ module hqc_sampler_fast import hqc_kem_pkg::*; #(
         SA_S2_FIX_SCAN,
         SA_S2_COMMIT,
         SA_FLUSH,
-        SA_DONE
+        SA_DONE,
+        SA_BM_INDEX_WAIT,
+        SA_BM_QUERY,
+        SA_BM_COMMIT
     } sampler_state_e;
 
     sampler_state_e state_q;
@@ -113,7 +121,7 @@ module hqc_sampler_fast import hqc_kem_pkg::*; #(
     logic scan_duplicate_q;
     logic scan_stop_q;
     logic [6:0] scan_base_q;
-    localparam int SCAN_LANES = 14;
+    localparam int SCAN_LANES = BITMAP ? 4 : 14;
     logic [LOGN-1:0] scan_rdata [0:SCAN_LANES-1];
     logic scan_re;
     logic [6:0] scan_raddr [0:SCAN_LANES-1];
@@ -125,6 +133,57 @@ module hqc_sampler_fast import hqc_kem_pkg::*; #(
     logic mem_we_q;
     logic [6:0] mem_waddr_q;
     logic [LOGN-1:0] mem_wdata_q;
+    localparam int BITMAP_WORDS = (N + 63)/64;
+    logic bitmap_support1_q;
+    logic [LOGN-1:0] bitmap_target_q;
+    logic [127:0] bitmap_low_q;
+    logic [BITMAP_WORDS-1:0] bitmap_valid_q;
+    logic bitmap_word_valid_q;
+    wire [63:0] bitmap_rdata;
+    wire bitmap_low = bitmap_target_q < 128;
+    wire bitmap_hit = bitmap_low ? bitmap_low_q[bitmap_target_q[6:0]] :
+        (bitmap_word_valid_q && bitmap_rdata[bitmap_target_q[5:0]]);
+    wire bitmap_accept = state_q == SA_BM_COMMIT &&
+                          (!bitmap_support1_q || !bitmap_hit);
+    wire [LOGN-1:0] bitmap_chosen = (!bitmap_support1_q && bitmap_hit) ?
+                                   LOGN'(fix_i_q) : bitmap_target_q;
+    wire bitmap_high_write = bitmap_accept && bitmap_chosen >= 128;
+
+    generate
+        if (BITMAP) begin : g_bitmap
+            (* ram_style = "block" *) logic [63:0] words [0:BITMAP_WORDS-1];
+            logic [63:0] rdata_q;
+            assign bitmap_rdata = rdata_q;
+            // Only valid tags reset between supports; payload RAM has no reset.
+            always_ff @(posedge clk) begin
+                if (state_q == SA_BM_QUERY && !bitmap_low)
+                    rdata_q <= words[bitmap_target_q[LOGN-1:6]];
+                if (bitmap_high_write)
+                    words[bitmap_chosen[LOGN-1:6]] <=
+                        (bitmap_word_valid_q ? rdata_q : 64'd0) |
+                        (64'd1 << bitmap_chosen[5:0]);
+            end
+            always_ff @(posedge clk) begin
+                if (!rst_n || (state_q == SA_IDLE && start)) begin
+                    bitmap_valid_q <= '0;
+                    bitmap_low_q <= '0;
+                    bitmap_word_valid_q <= 1'b0;
+                end else begin
+                    if (state_q == SA_BM_QUERY)
+                        bitmap_word_valid_q <= bitmap_valid_q[bitmap_target_q[LOGN-1:6]];
+                    if (bitmap_accept && bitmap_chosen < 128)
+                        bitmap_low_q[bitmap_chosen[6:0]] <= 1'b1;
+                    if (bitmap_high_write)
+                        bitmap_valid_q[bitmap_chosen[LOGN-1:6]] <= 1'b1;
+                end
+            end
+        end else begin : g_no_bitmap
+            assign bitmap_rdata = '0;
+            assign bitmap_valid_q = '0;
+            assign bitmap_low_q = '0;
+            assign bitmap_word_valid_q = 1'b0;
+        end
+    endgenerate
 
     function automatic logic [14:0] reduce_radix4_two(
         input logic [14:0] remainder,
@@ -215,7 +274,11 @@ module hqc_sampler_fast import hqc_kem_pkg::*; #(
         sample_we = 1'b0;
         sample_waddr = '0;
         sample_wdata = '0;
-        if (state_q == SA_S1_SCAN && scan_decision_valid_q &&
+        if (BITMAP && bitmap_accept) begin
+            sample_we = 1'b1;
+            sample_waddr = bitmap_support1_q ? accepted_count_q : fix_i_q;
+            sample_wdata = bitmap_chosen;
+        end else if (state_q == SA_S1_SCAN && scan_decision_valid_q &&
             scan_stop_q && !scan_duplicate_q) begin
             sample_we = 1'b1;
             sample_waddr = accepted_count_q;
@@ -240,17 +303,20 @@ module hqc_sampler_fast import hqc_kem_pkg::*; #(
             scan_re = 1'b1;
             for (int lane = 0; lane < 4; lane++)
                 scan_raddr[lane] = idx_raddr_flat[lane*7 +: 7];
-        end else if (state_q == SA_S2_FIX_PRIME) begin
+        end else if (BITMAP && state_q == SA_S2_FIX_PRIME) begin
+            scan_re = 1'b1;
+            scan_raddr[0] = fix_i_q;
+        end else if (!BITMAP && state_q == SA_S2_FIX_PRIME) begin
             scan_re = 1'b1;
             scan_raddr[0] = fix_i_q;
             for (int lane = 1; lane < SCAN_LANES; lane++)
                 scan_raddr[lane] = fix_i_q + lane;
-        end else if (state_q == SA_S1_SCAN_PRIME || state_q == SA_S1_SCAN) begin
+        end else if (!BITMAP && (state_q == SA_S1_SCAN_PRIME || state_q == SA_S1_SCAN)) begin
             scan_re = 1'b1;
             for (int lane = 0; lane < SCAN_LANES; lane++)
                 scan_raddr[lane] = (state_q == SA_S1_SCAN_PRIME) ?
                     lane : scan_base_q + SCAN_LANES + lane;
-        end else if (state_q == SA_S2_FIX_SCAN) begin
+        end else if (!BITMAP && state_q == SA_S2_FIX_SCAN) begin
             scan_re = 1'b1;
             for (int lane = 0; lane < SCAN_LANES; lane++)
                 scan_raddr[lane] = scan_base_q +
@@ -322,6 +388,8 @@ module hqc_sampler_fast import hqc_kem_pkg::*; #(
             scan_duplicate_q <= 1'b0;
             scan_stop_q <= 1'b0;
             scan_base_q <= '0;
+            bitmap_support1_q <= 1'b0;
+            bitmap_target_q <= '0;
         end else begin
             if (rand_fire) begin
                 rand_word_q <= rand_data;
@@ -332,6 +400,7 @@ module hqc_sampler_fast import hqc_kem_pkg::*; #(
 
             unique case (state_q)
                 SA_IDLE: if (start) begin
+                    bitmap_support1_q <= (stype == S_SUPPORT1);
                     weight_q <= weight;
                     accepted_count_q <= '0;
                     rand_word_valid_q <= 1'b0;
@@ -373,7 +442,10 @@ module hqc_sampler_fast import hqc_kem_pkg::*; #(
                     if (reduce_group_q == 3'd5) begin
                         reduced_candidate_q <= reduce_next;
                         scan_base_q <= '0;
-                        state_q <= SA_S1_SCAN_PRIME;
+                        if (BITMAP) begin
+                            bitmap_target_q <= reduce_next;
+                            state_q <= SA_BM_QUERY;
+                        end else state_q <= SA_S1_SCAN_PRIME;
                     end else begin
                         reduce_group_q <= reduce_group_q + 1'b1;
                     end
@@ -441,7 +513,11 @@ module hqc_sampler_fast import hqc_kem_pkg::*; #(
                     mul_factor_q <= mul_factor_q >> 4;
                     if (RANGE_PIPELINE ? range_valid : mul_step_q == 4'd3) begin
                         if (accepted_count_q == weight_q-1'b1) begin
-                            if (weight_q <= 1) begin
+                            if (BITMAP) begin
+                                fix_i_q <= weight_q - 1'b1;
+                                // Drain the registered index write before reading it.
+                                state_q <= SA_S2_COMMIT;
+                            end else if (weight_q <= 1) begin
                                 state_q <= SA_FLUSH;
                             end else begin
                                 fix_i_q <= weight_q - 2;
@@ -460,7 +536,7 @@ module hqc_sampler_fast import hqc_kem_pkg::*; #(
                     scan_base_q <= fix_i_q + 1'b1;
                     first_fix_scan_q <= 1'b1;
                     scan_decision_valid_q <= 1'b0;
-                    state_q <= SA_S2_FIX_SCAN;
+                    state_q <= BITMAP ? SA_BM_INDEX_WAIT : SA_S2_FIX_SCAN;
                 end
 
                 SA_S2_FIX_SCAN: begin
@@ -487,6 +563,26 @@ module hqc_sampler_fast import hqc_kem_pkg::*; #(
 
                 SA_S2_COMMIT: begin
                     state_q <= SA_S2_FIX_PRIME;
+                end
+
+                SA_BM_INDEX_WAIT: begin
+                    bitmap_target_q <= scan_rdata[0];
+                    state_q <= SA_BM_QUERY;
+                end
+                SA_BM_QUERY: state_q <= SA_BM_COMMIT;
+                SA_BM_COMMIT: begin
+                    if (bitmap_support1_q) begin
+                        if (bitmap_hit) state_q <= SA_S1_GET;
+                        else if (accepted_count_q == weight_q-1'b1) state_q <= SA_FLUSH;
+                        else begin
+                            accepted_count_q <= accepted_count_q + 1'b1;
+                            state_q <= SA_S1_GET;
+                        end
+                    end else if (fix_i_q == 0) state_q <= SA_FLUSH;
+                    else begin
+                        fix_i_q <= fix_i_q - 1'b1;
+                        state_q <= SA_S2_FIX_PRIME;
+                    end
                 end
 
                 SA_FLUSH: state_q <= SA_DONE;
