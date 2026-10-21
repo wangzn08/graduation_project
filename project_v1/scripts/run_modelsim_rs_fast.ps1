@@ -1,6 +1,9 @@
+param([switch]$RsConst)
 $ErrorActionPreference = 'Stop'
 $root = Resolve-Path (Join-Path $PSScriptRoot '..')
 $sim = Join-Path $root 'sim\rs_fast_work'
+if ($RsConst) { $sim = Join-Path $root 'sim\rs_fast_const_work' }
+$logName = if ($RsConst) { 'rs_fast_const_simulation.log' } else { 'rs_fast_simulation.log' }
 $report = Join-Path $root 'reports\modelsim'
 $gfMul = Join-Path $root 'src\rtl\core\gf256_mul.sv'
 $gfInv = Join-Path $root 'src\rtl\core\gf256_inv.sv'
@@ -19,10 +22,12 @@ try {
     $sources = @($gfMul,$gfInv)
     if (Test-Path $dut) { $sources += $dut }
     $sources += $tb
-    & 'E:\modelsim\win64\vlog.exe' -sv -svinputport=compat -work work @sources
+    $defines = @()
+    if ($RsConst) { $defines += '+define+HQC_RS_CONST' }
+    & 'E:\modelsim\win64\vlog.exe' -sv -svinputport=compat -work work @defines @sources
     if ($LASTEXITCODE -ne 0) { throw 'Fast RS testbench compile failed' }
 
-    $simLog = Join-Path $report 'rs_fast_simulation.log'
+    $simLog = Join-Path $report $logName
     & 'E:\modelsim\win64\vsim.exe' -c -quiet -L work work.tb_rs_fast `
         -do 'run -all; quit -f' -l $simLog
     if ($LASTEXITCODE -ne 0) { throw 'Fast RS simulation failed' }

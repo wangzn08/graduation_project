@@ -159,8 +159,31 @@ This is a failed LUT acceptance, not a successful area iteration.
 Refinement E5r2 removes those extra output writes and instead exposes bounded,
 read-only 128-bit output views of the existing arrays. Commutative GF products
 are oriented to share phase-array and root-array input selections. Independent
-constant-network RS testing passes; whole-design results are pending.
+constant-network RS testing and 100-case C/FO regression pass. Synth LUT 32,869
+is still above E4's 32,858, despite lower FF. Both RS implementations have been
+removed from the active RTL; no failed storage overlay remains on the datapath.
+Initial E5 post-route also fails area acceptance: 31,905 LUT versus E4's 31,710;
+100 MHz timing passes only with WNS +0.053 ns. Reports preserve the source hashes
+of the measured experiments even though those sources are no longer active.
 
 An optional BRAM-accumulator configuration is also being measured against the
 absolute campaign cycle and 57-tile limits. It is a separate configuration, not
 evidence of a same-cycle or same-BRAM improvement.
+
+## E6: Fused Keccak Mapping and Capacity-Lane Specialization
+
+The original theta value `a ^ d` fans out to three chi expressions. A chi output
+is nevertheless a function of only six signals: three original state bits and
+three column-delta bits. Instantiate one LUT6 with truth table
+`6666966996696666` per chi bit, implementing `(a0^d0) ^ (~(a1^d1) & (a2^d2))`.
+Rho/pi remain fixed wires; iota remains the existing round-constant XOR.
+The generic round remains available as the reference parameter setting.
+
+The sponge clears all lanes together in its existing clear state and returns
+after one cycle rather than 25. Only lanes 0..16 can absorb message/padding;
+capacity lanes 17..24 have no absorb feedback/data selector.
+
+Actual Xilinx LUT6 model equivalence passes 2,640 round comparisons covering
+all 24 constants, zero/all-one/single-bit states and 100 random states. All 64
+truth-table rows pass independently. Sponge 200-case FIPS-mode and continuous
+stop regression passes. Vendor-primitive whole KEM C100 and synthesis are pending.
