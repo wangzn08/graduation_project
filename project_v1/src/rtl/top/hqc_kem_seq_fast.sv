@@ -844,6 +844,8 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
             mem_owner = OWN_MUL;
         if (HASH_MUL_OVERLAP && state_q == DC_HJ_RUN && !product_valid_q)
             mem_owner = OWN_HASH_MUL;
+        if (!HASH_MUL_OVERLAP && state_q == DC_HH_RUN && !product_valid_q)
+            mem_owner = OWN_HASH_MUL;
         if ((enc_early_mul_q || kg_early_mul_q) && !product_valid_q &&
             state_q != EC_MUL_RUN && state_q != ST_MUL_RUN)
             mem_owner = OWN_SEQ_MUL;
@@ -1444,6 +1446,10 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                 slot_valid_q[SLOT3] <= 1'b1;
                 product_valid_q <= 1'b1;
             end
+            if (!HASH_MUL_OVERLAP && state_q == DC_HH_RUN && mul_done) begin
+                slot_owner_q[SLOT2] <= OWN_IDLE;
+                product_valid_q <= 1'b1;
+            end
 
             if (dc_hj_codec_q && sp_sq_valid && sp_sq_ready) begin
                 k_bar_q[64*hash_lane_q +: 64] <= sp_sq_data;
@@ -1511,7 +1517,11 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                         fo_mismatch_q <= 1'b0;
                         hash_lane_q <= '0;
                         sp_start_q <= 1'b1;
-                        state_q <= DC_HH_RUN;
+                        if (HASH_MUL_OVERLAP) state_q <= DC_HH_RUN;
+                        else begin
+                            samp_start_q <= 1'b1;
+                            state_q <= DC_Y_PREP;
+                        end
                     end
                 end
 
@@ -1898,6 +1908,17 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                 DC_HH_RUN: if (sp_sq_valid && sp_sq_ready) begin
                     hash_ek_q[64*hash_lane_q +: 64] <= sp_sq_data;
                     if (hash_lane_q == 3) begin
+                        if (!HASH_MUL_OVERLAP) begin
+                            slot_owner_q[SLOT4] <= OWN_IDLE;
+                            xor_addr_q <= '0;
+                            if (product_valid_q || mul_done) begin
+                                slot_owner_q[SLOT2] <= OWN_IDLE;
+                                state_q <= DC_EM_ISSUE;
+                            end else begin
+                                slot_owner_q[SLOT2] <= OWN_MUL;
+                                state_q <= DC_MUL_RUN;
+                            end
+                        end else begin
                         enc_msg_beat_q <= '0;
                         hash_lane_q <= '0;
                         copy_req_q <= '0;
@@ -1907,6 +1928,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                         sp_start_q <= 1'b1;
                         samp_start_q <= 1'b1;
                         state_q <= DC_Y_PREP;
+                        end
                     end else hash_lane_q <= hash_lane_q + 1'b1;
                 end
 
@@ -1948,7 +1970,19 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                         hj_v_prev_q <= '0;
                         sp_start_q <= 1'b1;
                         state_q <= DC_HJ_RUN;
-                    end else state_q <= DC_MUL_RUN;
+                    end else begin
+                        // Hash H(public key) is independent of Y*received_U.
+                        slot_owner_q[SLOT2] <= OWN_HASH_MUL;
+                        slot_owner_q[SLOT4] <= OWN_HASH;
+                        enc_msg_beat_q <= '0;
+                        hash_lane_q <= '0;
+                        hh_buf_valid_q <= 1'b0;
+                        hh_next_valid_q <= 1'b0;
+                        hh_read_pending_q <= 1'b0;
+                        hh_issue_count_q <= '0;
+                        sp_start_q <= 1'b1;
+                        state_q <= DC_HH_RUN;
+                    end
                 end
                 DC_MUL_RUN: if (mul_done) begin
                     slot_owner_q[SLOT2] <= OWN_IDLE;

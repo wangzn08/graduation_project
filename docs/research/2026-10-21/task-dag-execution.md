@@ -215,6 +215,19 @@ before HJ is launched alongside decoding. Completion/ownership are joined before
 forming the decoder input. No additional sponge context or vector copy is added.
 The old optional hash/multiply trial retains its original path when enabled.
 
-Three-seed smoke passes; observed decapsulation savings are 749 cycles. Full
-C100 and synthesis are in progress. This time margin is intended for a subsequent
-folded RS datapath, not a change to the algorithm or external interface.
+C100 passes with maximum 3,124 / 6,073 / 9,819 / 9,819 cycles. Decapsulation
+savings are exactly 749 cycles, with transfers and multiplier/codec work unchanged.
+The legacy optional overlap configuration also passes three-seed regression.
+Synth LUT rises to 33,207, FF 15,828, BRAM 43 tiles, DSP/latch zero. This is a
+performance checkpoint, not an area acceptance. Routing is pending. The extra
+time margin is reserved for the following folded RS datapath.
+
+## E9 Folded RS Design (Pending)
+
+Use two general GF(256) multipliers instead of fifteen. Eight vector arithmetic
+states process descending coefficient groups, preserving old-value dependencies
+in BM's simultaneous polynomial update. There are 208 such state visits per
+decode; eight groups add exactly `208 * 7 = 1,456` cycles. Encoding and the
+30 fixed-coefficient syndrome/encoder maps retain their current behavior.
+Expected whole decapsulation maximum is 9,819 + 1,456 = 11,275, below the original
+11,500-cycle campaign limit. Values and all error checks remain C-derived.
