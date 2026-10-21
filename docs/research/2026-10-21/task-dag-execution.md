@@ -73,3 +73,30 @@ data, and passes both behavioral and actual Vivado XPM simulation:
 
 Machine-readable stage gate: `task-dag-e1-gate.json`. E1 is physically accepted;
 the campaign target remains unmet. RTL checkpoint: `4872750`.
+
+## E2: Keygen Dependency Reordering
+
+The independent seed_ek XOF runs before the seed_dk XOF. The latter still emits
+Y followed by X without interruption or random-stream reassignment. Once Y is
+copied, the multiplier reads H concurrently with X sampling, clear, and scatter.
+Completion is latched until the X vector is ready. No H/Y storage is duplicated.
+
+Smoke regression passed. Full 100-case regression and routed checks are pending.
+Post-synth LUT 35,509, FF 15,935, 43 BRAM tiles. This is a speed experiment, not
+an area reduction claim; the area campaign remains outstanding.
+
+## E3 Port Assignment (Pending Implementation)
+
+During initial decapsulation decoding:
+
+| Port | Client | Slot | Operation |
+| --- | --- | --- | --- |
+| A | HJ stream prefetch | Original U / original V | Read only |
+| B | Decoder input prefetch | Decoded-input codeword | Read only |
+
+The multiplier has already completed before this interval. HJ does not depend
+on the decoded message. The existing two-entry hash FIFO and decoder input
+register remain the only buffering between RAM and each consumer. Hash and codec
+need independent completion flags, and G can start only after both complete.
+HJ completion must not discard an outstanding codec read. Ciphertext boundary
+packing and malformed unused U bits must remain byte-exact for FO rejection.
