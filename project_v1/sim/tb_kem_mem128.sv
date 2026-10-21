@@ -353,6 +353,52 @@ module tb_kem_mem128;
         end
     endtask
 
+    task automatic check_scalar_multiply_overlap;
+        begin
+            owner = OWN_SEQ;
+            mul_slot = SLOT0;
+            mul_prepare = 1'b1;
+            @(posedge clk);
+            #1 mul_prepare = 1'b0;
+            if (!mul_ready) $fatal(1, "overlap operand not prepared");
+
+            owner = OWN_SEQ_MUL;
+            for (int row = 0; row < 17; row++) begin
+                seq_slot = SLOT5;
+                seq_addr = row;
+                seq_wdata = pattern(5, row) ^ 128'h1234;
+                seq_we = 1'b1;
+                seq_re = 1'b1;
+                mul_bank_re = 8'hff;
+                for (int bank = 0; bank < 8; bank++) mul_bank_row[bank] = row;
+                #1;
+                if (owner_conflict) $fatal(1, "legal A/B overlap rejected");
+                @(posedge clk);
+                #1;
+                for (int bank = 0; bank < 8; bank++) begin
+                    if (!mul_bank_rvalid[bank] ||
+                        mul_bank_rdata[bank] !== pattern(0, row*8+bank))
+                        $fatal(1, "overlap B read mismatch bank=%0d row=%0d", bank, row);
+                end
+                seq_we = 1'b0;
+                seq_re = 1'b0;
+                mul_bank_re = '0;
+                @(posedge clk);
+                #1;
+                if (!seq_rvalid || seq_rdata !== pattern(5, row))
+                    $fatal(1, "overlap A read-first mismatch row=%0d", row);
+                @(posedge clk);
+                #1;
+                if (seq_rvalid || |mul_bank_rvalid)
+                    $fatal(1, "overlap response valid persisted");
+            end
+            owner = OWN_SEQ;
+            for (int row = 0; row < 17; row++)
+                seq_read_check(5, row, pattern(5, row) ^ 128'h1234);
+            $display("KEM MEM128 SCALAR/MULTIPLY OVERLAP: PASSED");
+        end
+    endtask
+
     task automatic check_request_scoped_valids;
         begin
             owner = OWN_SEQ;
@@ -513,6 +559,7 @@ module tb_kem_mem128;
         check_multiplier_views();
         check_copy_traffic_valids();
         check_prepare_owner_conflict();
+        check_scalar_multiply_overlap();
         check_ciphertext_priority();
         fork
             drive_key_object();

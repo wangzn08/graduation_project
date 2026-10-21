@@ -1,0 +1,74 @@
+# Task-DAG implementation campaign
+
+## Acceptance Target
+
+Whole accelerator, HQC-128, unchanged C oracle and top-level interface:
+
+- Post-route LUT <= 28,000; DSP = 0; BRAM <= 57 tiles.
+- Maximum of 100 paired seeds: keygen <= 4,000 cycles, encaps <= 7,000,
+  decaps and malformed-ciphertext decaps <= 11,500.
+- 100 MHz OOC setup/hold pass, zero total negative setup/hold slack.
+- All complete C output comparisons and FO rejection tests pass.
+- OOC results exclude board I/O constraints and input/output transfer latency.
+
+This is a campaign target, not a claim that the current implementation meets it.
+
+## Frozen Reference
+
+Commit `5c4df5a`, fast compact datapath, window/range/FO/shared-funnel/
+RS-const/vector-pipeline/bitmap enabled, BRAM accumulator disabled:
+
+- Routed LUT 33,884; FF 15,929; BRAM 43 tiles; DSP 0.
+- Maximum cycles: 4,401 / 7,835 / 13,887 / 13,887.
+- Reports: `project_v1/reports/l8_window/kem_window_range_fo_shared_rsconst_vector_bitmap_compact_rf_fast`.
+
+## Milestones
+
+1. Start `H*r2` while sampling and expanding E/R1. A services independent
+   scalar clear/scatter; B services multiplier reads of immutable H. Retain the
+   existing product RAM until the vector consumer is ready.
+2. Expand H before Y in keygen, preserving the Y-then-X random stream exactly.
+   Run `H*Y` concurrently with X sampling and expansion.
+3. Decouple decapsulation hash scheduling from the main compute FSM. Schedule
+   HH/HJ against multiplication and decoding using explicit port arbitration.
+4. Fuse intermediate vector operations only where memory bandwidth and consumer
+   backpressure are explicitly supported. Do not wire burst producer outputs
+   directly to a slower codec without storage or a ready protocol.
+5. Rebalance local arithmetic area after the global critical path is measured.
+
+Each milestone needs independent C regression, source hashes, synthesis, and
+physical evaluation before promotion. A faster simulation is not an area result.
+
+## E1: Encapsulation First-Multiply Overlap
+
+Implementation adds `OWN_SEQ_MUL`, using the existing eighth owner code. This
+is a permission combination, not a new memory port. Sequencer accesses are
+restricted to slots other than the active multiplier operand; auxiliary B-port
+reads and operand preparation are forbidden. Both live and pending scalar
+writes are checked by assertions.
+
+The first multiply is issued once at E clear, after R2 has been copied into its
+existing index store. Its completion is latched independently of the main FSM.
+The R1 scatter completion joins with the saved product, without reissuing it.
+The second multiply continues through the original issue path.
+
+100-seed C/FO regression passed. Paired savings are exactly 1,626 cycles for
+encaps, decaps, and FO rejection; keygen is unchanged. Maximum cycles are
+4,401 / 6,209 / 12,261 / 12,261. The multiplier/codec busy work and transfer
+counts are identical to the reference for every seed.
+
+Post-synth LUT is 34,771 (reference 35,416); FF 15,928; 41 RAMB36 + 4 RAMB18;
+DSP/latch zero. Physical acceptance is still in progress. No new vector copy,
+funnel, or polynomial-wide combinational selector is introduced.
+
+The memory test now exercises all eight B-port banks concurrently with A-port
+read-first updates of a distinct slot, checks response latency/valids and written
+data, and passes both behavioral and actual Vivado XPM simulation:
+
+```powershell
+./project_v1/scripts/run_modelsim_kem_mem128.ps1
+./project_v1/scripts/run_modelsim_kem_mem128.ps1 -VendorRam
+```
+
+Machine-readable stage gate: `task-dag-e1-gate.json`. The campaign target remains
+unmet; a stage checkpoint does not promote an unrouted design as accepted.

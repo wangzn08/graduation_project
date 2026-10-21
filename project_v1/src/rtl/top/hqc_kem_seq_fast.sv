@@ -41,6 +41,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
 `endif
     logic hj_early_done_q;
     logic product_valid_q;
+    logic enc_early_mul_q;
 `ifdef HQC_VECTOR_PIPELINE
     localparam bit VECTOR_PIPELINE = 1'b1;
 `else
@@ -835,6 +836,8 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
             mem_owner = OWN_MUL;
         if (HASH_MUL_OVERLAP && state_q == DC_HJ_RUN && !product_valid_q)
             mem_owner = OWN_HASH_MUL;
+        if (enc_early_mul_q && !product_valid_q && state_q != EC_MUL_RUN)
+            mem_owner = OWN_SEQ_MUL;
 
         mem_seq_slot = SLOT0;
         mem_seq_addr = '0;
@@ -1227,6 +1230,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
             mul_outstanding_q <= 1'b0;
             slot_valid_q <= '0;
             product_valid_q <= 1'b0;
+            enc_early_mul_q <= 1'b0;
             r2_valid_q <= 1'b0;
             rd_vec_q <= '0;
             rd_half_q <= 1'b0;
@@ -1414,11 +1418,19 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                     enc_vector_cycles_q <= enc_vector_cycles_q + 1'b1;
             end
 
+            if (enc_early_mul_q && mul_done) begin
+                slot_owner_q[SLOT0] <= OWN_IDLE;
+                slot_owner_q[SLOT3] <= OWN_IDLE;
+                slot_valid_q[SLOT3] <= 1'b1;
+                product_valid_q <= 1'b1;
+            end
+
             case (state_q)
                 ST_IDLE: if (start_accept) begin
                     op_mode_q <= mode;
                     pc_q <= '0;
                     product_valid_q <= 1'b0;
+                    enc_early_mul_q <= 1'b0;
                     r2_valid_q <= 1'b0;
                     enc_mul_phase_q <= 1'b0;
                     enc_hash_cycles_q <= '0;
@@ -1668,6 +1680,14 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                 end
 
                 EC_E_CLEAR: begin
+                    // B reads immutable H while A clears/scatters E and R1.
+                    if (!enc_early_mul_q && r2_valid_q && mem_mul_ready &&
+                        !mul_busy && !mul_outstanding_q) begin
+                        enc_early_mul_q <= 1'b1;
+                        slot_owner_q[SLOT0] <= OWN_MUL;
+                        slot_owner_q[SLOT3] <= OWN_MUL;
+                        mul_start_q <= 1'b1;
+                    end
                     if (samp_done) support_sample_done_q <= 1'b1;
                     if (clear_addr_q == WORDS-1) begin
                         if (support_sample_done_q || samp_done) begin
@@ -1732,8 +1752,9 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                         slot_valid_q[SLOT1] <= 1'b1;
                         slot_owner_q[SLOT1] <= OWN_IDLE;
                         enc_mul_phase_q <= 1'b0;
-                        product_valid_q <= 1'b0;
-                        state_q <= EC_MUL_ISSUE;
+                        xor_addr_q <= '0;
+                        if (product_valid_q || mul_done) state_q <= EC_U_XOR_ISSUE;
+                        else state_q <= EC_MUL_RUN;
                     end else begin
                         scatter_index_q <= scatter_index_q + 1'b1;
                         state_q <= EC_R1_SCAT_REQ;
@@ -1775,6 +1796,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                         slot_owner_q[SLOT3] <= OWN_IDLE;
                         slot_owner_q[SLOT2] <= OWN_IDLE;
                         product_valid_q <= 1'b0;
+                        enc_early_mul_q <= 1'b0;
                         enc_mul_phase_q <= 1'b1;
                         slot_owner_q[SLOT4] <= OWN_SEQ;
                         state_q <= EC_S_PREP;
