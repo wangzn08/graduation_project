@@ -13,6 +13,26 @@
 
 ## 当前架构
 
+### 索引、RS、RM 与累加存储修复
+
+索引拷贝改为八 bank 固定单写口，保留四写/八读吞吐；RS 用固定邻接移动
+代替并行滑动选数，BM/Z 共用历史寄存器；RM 根据相关值范围收窄 metric 和
+峰值记录。这三个修改不增加 KEM 周期，已通过 100 组完整 C KEM/FO 回归。
+
+新增可选 `HQC_BRAM_ACCUM`（脚本 `-BramAccum`）：保留单份交叉编址操作数和
+八路运算，将 LUTRAM 累加窗口换成八个单写/同步读 BRAM bank，末尾扫描归并。
+使用受支持的 read-first 模式和显式 RAW 转发，真实 Vivado XPM 模型的
+120 组乘法/C 对比通过。该选项默认关闭，会增加 BRAM 和少量周期，不能当作
+免费性能提升。完整结构、失败试验与最终资源见
+`../docs/research/2026-10-21/compact-datapath-repairs.md`。
+
+相同 100 MHz 布线后，原版/不增周期修复版/BRAM 选项分别为
+**34,418 / 33,884 / 32,744 LUT**，**43 / 43 / 57 BRAM tile**，DSP 均为 0。
+不增周期版最大 keygen/encaps/decaps 周期为 **4401/7835/13887**；
+BRAM 选项为 **4470/7975/14094**。两档各 100 组 C KEM/FO 回归通过，
+WNS 分别 +0.520/+0.403 ns，TNS=THS=0。仍有 44 项 DRC Warning，
+不是板级签核；整机尚未达到两万 LUT。
+
 ### E1 精确位图查重实验
 
 `HQC_SAMPLER_BITMAP`（脚本 `-Bitmap`）用精确 membership bitmap 替代
