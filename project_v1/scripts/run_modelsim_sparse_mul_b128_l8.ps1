@@ -1,12 +1,16 @@
 param(
     [switch]$Window,
     [switch]$SharedFunnel,
+    [switch]$BramAccum,
+    [switch]$VendorRam,
     [ValidateRange(1,10000)][int]$RandomCases = 100
 )
 $ErrorActionPreference = 'Stop'
 $root = Resolve-Path (Join-Path $PSScriptRoot '..')
 $variant = if ($Window) { 'sparse_mul_b128_l8_window' } else { 'sparse_mul_b128_l8' }
 if ($SharedFunnel) { $variant += '_shared' }
+if ($BramAccum) { $variant += '_bramacc' }
+if ($VendorRam) { $variant += '_vendor' }
 $windowValue = if ($Window) { 1 } else { 0 }
 $sim = Join-Path $root "sim\${variant}_work"
 $report = Join-Path $root 'reports\modelsim'
@@ -19,6 +23,14 @@ try {
     if (-not (Test-Path work)) { & 'E:\modelsim\win64\vlib.exe' work }
     & 'E:\modelsim\win64\vmap.exe' work work
     $defines = @()
+    if ($VendorRam) {
+        if (-not $BramAccum) { throw 'VendorRam requires BramAccum' }
+        $defines += '+define+HQC_VIVADO'
+        & 'E:\modelsim\win64\vlog.exe' -sv -work work `
+            'E:/vivado/Vivado/2022.2/data/ip/xpm/xpm_cdc/hdl/xpm_cdc.sv' `
+            'E:/vivado/Vivado/2022.2/data/ip/xpm/xpm_memory/hdl/xpm_memory.sv'
+        if ($LASTEXITCODE -ne 0) { throw 'XPM model compile failed' }
+    }
     if ($SharedFunnel) { $defines += '+define+HQC_SHARED_FUNNEL' }
     & 'E:\modelsim\win64\vlog.exe' -sv -svinputport=compat -work work @defines `
         (Join-Path $root 'src\rtl\mem\hqc_mul_idx_store8.sv') `
@@ -29,7 +41,7 @@ try {
     $simLog = Join-Path $report "${variant}_simulation.log"
     & 'E:\modelsim\win64\vsim.exe' -c -novopt -suppress 12110 -quiet `
         -L work work.tb_sparse_mul_b128_l8 `
-        "-gWINDOW_MODE=$windowValue" "-gRANDOM_CASES=$RandomCases" `
+        "-gWINDOW_MODE=$windowValue" "-gBRAM_ACCUM=$([int][bool]$BramAccum)" "-gRANDOM_CASES=$RandomCases" `
         -do 'run -all; quit -f' -l $simLog
     if ($LASTEXITCODE -ne 0) { throw 'L8 sparse multiplier simulation failed' }
     $simText = Get-Content -Raw $simLog

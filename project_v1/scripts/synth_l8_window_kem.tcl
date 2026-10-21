@@ -19,6 +19,9 @@ if {$vector_pipeline} { append variant _vector }
 set sampler_bitmap 0
 if {[info exists ::env(HQC_SAMPLER_BITMAP)]} { set sampler_bitmap $::env(HQC_SAMPLER_BITMAP) }
 if {$sampler_bitmap} { append variant _bitmap }
+set bram_accum 0
+if {[info exists ::env(HQC_BRAM_ACCUM)]} { set bram_accum $::env(HQC_BRAM_ACCUM) }
+if {$bram_accum} { append variant _bramacc }
 set hash_mul_overlap 0
 if {[info exists ::env(HQC_HASH_MUL_OVERLAP)]} { set hash_mul_overlap $::env(HQC_HASH_MUL_OVERLAP) }
 if {$hash_mul_overlap} { append variant _overlap }
@@ -51,6 +54,7 @@ if {$shared_funnel} { lappend defines HQC_SHARED_FUNNEL }
 if {$rs_const} { lappend defines HQC_RS_CONST }
 if {$vector_pipeline} { lappend defines HQC_VECTOR_PIPELINE }
 if {$sampler_bitmap} { lappend defines HQC_SAMPLER_BITMAP }
+if {$bram_accum} { lappend defines HQC_BRAM_ACCUM }
 if {$hash_mul_overlap} { lappend defines HQC_HASH_MUL_OVERLAP }
 set_property verilog_define $defines [current_fileset]
 synth_design -top hqc_kem_top -generic P=2 -part xc7a200tfbg484-3 \
@@ -75,6 +79,7 @@ puts $fp "SHARED_FUNNEL=$shared_funnel"
 puts $fp "RS_CONST=$rs_const"
 puts $fp "VECTOR_PIPELINE=$vector_pipeline"
 puts $fp "SAMPLER_BITMAP=$sampler_bitmap"
+puts $fp "BRAM_ACCUM=$bram_accum"
 puts $fp "HASH_MUL_OVERLAP=$hash_mul_overlap"
 puts $fp "DSP_COUNT=[llength $dsps]\nLATCH_COUNT=[llength $latches]"
 puts $fp "STATE=POST_SYNTH_ONLY_NOT_ROUTED"

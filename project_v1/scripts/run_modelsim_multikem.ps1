@@ -9,6 +9,7 @@ param(
     [switch]$RsConst,
     [switch]$VectorPipeline,
     [switch]$Bitmap,
+    [switch]$BramAccum,
     [switch]$HashMulOverlap,
     [ValidatePattern('^[a-z0-9_]*$')][string]$RunTag = ''
 )
@@ -62,6 +63,11 @@ if ($HashMulOverlap) {
     $LogDir = Join-Path $LogDir 'hash_mul_overlap'
     $Summary = Join-Path $LogDir 'multikem_summary.txt'
 }
+if ($BramAccum) {
+    $Library += '_bramacc'
+    $LogDir = Join-Path $LogDir 'bram_accum'
+    $Summary = Join-Path $LogDir 'multikem_summary.txt'
+}
 if ($Profile) {
     $Library += '_profile'
     $LogDir = Join-Path $LogDir 'profile'
@@ -94,6 +100,7 @@ $summaryLines = @(
     "RS_CONST=$([int][bool]$RsConst)"
     "VECTOR_PIPELINE=$([int][bool]$VectorPipeline)"
     "SAMPLER_BITMAP=$([int][bool]$Bitmap)"
+    "BRAM_ACCUM=$([int][bool]$BramAccum)"
     "HASH_MUL_OVERLAP=$([int][bool]$HashMulOverlap)"
 )
 $mutationNames = @()
@@ -118,6 +125,7 @@ try {
     if ($RsConst) { $variantDefines += '+define+HQC_RS_CONST' }
     if ($VectorPipeline) { $variantDefines += '+define+HQC_VECTOR_PIPELINE' }
     if ($Bitmap) { $variantDefines += '+define+HQC_SAMPLER_BITMAP' }
+    if ($BramAccum) { $variantDefines += '+define+HQC_BRAM_ACCUM' }
     if ($HashMulOverlap) { $variantDefines += '+define+HQC_HASH_MUL_OVERLAP' }
     if ($Window) { $variantDefines += '+define+HQC_L8_WINDOW' }
     if ($FoPipeline) { $variantDefines += '+define+HQC_FO_PIPELINE' }

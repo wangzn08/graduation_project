@@ -2,6 +2,7 @@
 
 module tb_sparse_mul_b128_l8 #(
     parameter bit WINDOW_MODE = 0,
+    parameter bit BRAM_ACCUM = 0,
     parameter int RANDOM_CASES = 100
 );
     localparam int N = 17669;
@@ -49,7 +50,7 @@ module tb_sparse_mul_b128_l8 #(
     int maximum_live_slots [0:BANKS-1];
 
     generate
-        if (WINDOW_MODE) begin : g_window_metrics
+        if (WINDOW_MODE && !BRAM_ACCUM) begin : g_window_metrics
             for (genvar bank = 0; bank < BANKS; bank++) begin : g_bank
                 always @(posedge clk) begin
                     if (rst_n) begin
@@ -134,7 +135,7 @@ module tb_sparse_mul_b128_l8 #(
         .rd_valid(idx_group_valid)
     );
 
-    hqc_sparse_mul_b128_l8 #(.WINDOW_MODE(WINDOW_MODE)) u_dut (
+    hqc_sparse_mul_b128_l8 #(.WINDOW_MODE(WINDOW_MODE), .BRAM_ACCUM(BRAM_ACCUM)) u_dut (
         .clk,
         .rst_n,
         .start,
@@ -431,7 +432,7 @@ module tb_sparse_mul_b128_l8 #(
 
         $fclose(case_file);
         if (failures == 0 && tests_run == RANDOM_CASES + 20) begin
-            if (WINDOW_MODE) begin
+            if (WINDOW_MODE && !BRAM_ACCUM) begin
                 $display("WINDOW MAX PHASE OFFSET: %0d", maximum_phase_offset);
                 for (int bank = 0; bank < BANKS; bank++)
                     $display("WINDOW MAX LIVE bank=%0d slots=%0d", bank,

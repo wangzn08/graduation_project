@@ -7,6 +7,11 @@ module hqc_sparse_mul_b128_l8 #(
     parameter int MAX_W = 75,
     parameter int BANKS = 8,
     parameter bit WINDOW_MODE = 0,
+`ifdef HQC_BRAM_ACCUM
+    parameter bit BRAM_ACCUM = 1,
+`else
+    parameter bit BRAM_ACCUM = 0,
+`endif
 `ifdef HQC_SHARED_FUNNEL
     parameter bit SHARED_FUNNEL = 1
 `else
@@ -32,6 +37,7 @@ module hqc_sparse_mul_b128_l8 #(
     output logic done
 );
     localparam logic [B-1:0] LAST_MASK = {{(B-5){1'b0}}, 5'b11111};
+    localparam bit RETIRE_WINDOW = WINDOW_MODE && !BRAM_ACCUM;
 
     typedef enum logic [3:0] {
         ST_IDLE,
@@ -113,7 +119,7 @@ module hqc_sparse_mul_b128_l8 #(
     logic [B-1:0] merged_data;
     localparam int RETIRE_DELAY = 20;
     logic [7:0] window_cycle_q;
-    wire window_retire = state == ST_RUN &&
+    wire window_retire = RETIRE_WINDOW && state == ST_RUN &&
                          window_cycle_q >= RETIRE_DELAY &&
                          window_cycle_q < WORDS + RETIRE_DELAY;
     wire [7:0] window_retire_addr = window_cycle_q - RETIRE_DELAY;
@@ -544,7 +550,7 @@ module hqc_sparse_mul_b128_l8 #(
     end
 
     generate
-      if (!WINDOW_MODE) begin : g_full_partial
+      if (!RETIRE_WINDOW) begin : g_full_partial
         assign window_output_valid = 1'b0;
         assign window_output_addr = '0;
         assign window_output_data = '0;
@@ -582,13 +588,38 @@ module hqc_sparse_mul_b128_l8 #(
             assign merge_rvalid[bank] = merge_rvalid_q;
             assign src_row[bank] = selected_source_word[bank][7:3];
 
-            // Keep the storage process free of resets and extra read ports so
-            // Vivado recognizes a synchronous simple-dual-port block RAM.
-            always_ff @(posedge clk) begin
-                if (stage_valid_q)
-                    mem[stage_addr_q] <= stage_write_data;
-                if (bank_read_en)
-                    bank_raw_rdata_q <= mem[bank_read_addr];
+            if (BRAM_ACCUM) begin : g_bram_mem
+`ifdef HQC_VIVADO
+                // Use read-first BRAM and explicit RAW forwarding. Series-7
+                // SDP block RAM does not support mixed-port write-first mode.
+                xpm_memory_sdpram #(
+                    .ADDR_WIDTH_A(8), .ADDR_WIDTH_B(8),
+                    .BYTE_WRITE_WIDTH_A(B), .CLOCKING_MODE("common_clock"),
+                    .ECC_MODE("no_ecc"), .MEMORY_INIT_FILE("none"),
+                    .MEMORY_INIT_PARAM("0"), .MEMORY_PRIMITIVE("block"),
+                    .MEMORY_SIZE(256*B), .READ_DATA_WIDTH_B(B),
+                    .READ_LATENCY_B(1), .WRITE_DATA_WIDTH_A(B),
+                    .WRITE_MODE_B("read_first"), .USE_MEM_INIT(0),
+                    .SIM_ASSERT_CHK(1)
+                ) u_mem (
+                    .clka(clk), .clkb(clk), .ena(stage_valid_q),
+                    .wea(stage_valid_q), .addra(stage_addr_q), .dina(stage_write_data),
+                    .enb(bank_read_en), .addrb(bank_read_addr), .doutb(bank_raw_rdata_q),
+                    .rstb(1'b0), .regceb(1'b1), .sleep(1'b0),
+                    .injectsbiterra(1'b0), .injectdbiterra(1'b0),
+                    .sbiterrb(), .dbiterrb()
+                );
+`else
+                always_ff @(posedge clk) begin
+                    if (stage_valid_q) mem[stage_addr_q] <= stage_write_data;
+                    if (bank_read_en) bank_raw_rdata_q <= mem[bank_read_addr];
+                end
+`endif
+            end else begin : g_read_first
+                always_ff @(posedge clk) begin
+                    if (stage_valid_q) mem[stage_addr_q] <= stage_write_data;
+                    if (bank_read_en) bank_raw_rdata_q <= mem[bank_read_addr];
+                end
             end
 
             always_ff @(posedge clk or negedge rst_n) begin
@@ -767,7 +798,7 @@ module hqc_sparse_mul_b128_l8 #(
             end
         end else begin
             result_we <= 1'b0;
-            if (WINDOW_MODE && window_output_valid) begin
+            if (RETIRE_WINDOW && window_output_valid) begin
                 result_we <= 1'b1;
                 result_waddr <= window_output_addr;
                 result_wdata <= window_output_data;
@@ -856,7 +887,7 @@ module hqc_sparse_mul_b128_l8 #(
                     end
 
                     if (expected_contributions_q != 0 &&
-                        (!WINDOW_MODE || window_group_done) &&
+                        (!RETIRE_WINDOW || window_group_done) &&
                         partial_write_count_q + partial_write_increment ==
                         expected_contributions_q) begin
                         if (group_q + 1'b1 < group_count_q) begin
@@ -883,7 +914,7 @@ module hqc_sparse_mul_b128_l8 #(
                         end else begin
                             merge_issue_addr_q <= '0;
                             merge_response_valid <= 1'b0;
-                            state <= WINDOW_MODE ? ST_MERGE_DRAIN : ST_MERGE;
+                            state <= RETIRE_WINDOW ? ST_MERGE_DRAIN : ST_MERGE;
                         end
                     end
                 end

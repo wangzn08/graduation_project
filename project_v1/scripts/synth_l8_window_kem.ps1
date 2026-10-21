@@ -4,6 +4,7 @@ param(
     [switch]$RsConst,
     [switch]$VectorPipeline,
     [switch]$Bitmap,
+    [switch]$BramAccum,
     [switch]$HashMulOverlap,
     [ValidatePattern('^[a-z0-9_]*$')][string]$RunTag = ''
 )
@@ -16,6 +17,7 @@ if ($SharedFunnel) { $variant += '_shared' }
 if ($RsConst) { $variant += '_rsconst' }
 if ($VectorPipeline) { $variant += '_vector' }
 if ($Bitmap) { $variant += '_bitmap' }
+if ($BramAccum) { $variant += '_bramacc' }
 if ($HashMulOverlap) { $variant += '_overlap' }
 if ($RunTag) { $variant += "_$RunTag" }
 $reports = Join-Path $root "reports/l8_window/kem_$variant"
@@ -28,6 +30,7 @@ $env:HQC_SHARED_FUNNEL = if ($SharedFunnel) { '1' } else { '0' }
 $env:HQC_RS_CONST = if ($RsConst) { '1' } else { '0' }
 $env:HQC_VECTOR_PIPELINE = if ($VectorPipeline) { '1' } else { '0' }
 $env:HQC_SAMPLER_BITMAP = if ($Bitmap) { '1' } else { '0' }
+$env:HQC_BRAM_ACCUM = if ($BramAccum) { '1' } else { '0' }
 $env:HQC_HASH_MUL_OVERLAP = if ($HashMulOverlap) { '1' } else { '0' }
 $env:HQC_SYNTH_TAG = $RunTag
 $sourceRoot = Join-Path $root 'src/rtl'

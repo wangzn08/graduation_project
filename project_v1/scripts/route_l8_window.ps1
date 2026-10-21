@@ -1,5 +1,5 @@
 param(
-    [ValidateSet('window','window_range_fo','window_range_fo_shared','window_range_fo_fresh_control','window_range_fo_shared_rsconst','window_range_fo_shared_fresh_rs_control','window_range_fo_shared_rsconst_vector','window_range_fo_shared_rsconst_fresh_vector_control','window_range_fo_shared_rsconst_vector_overlap','window_range_fo_shared_rsconst_vector_fresh_overlap_control','window_range_fo_shared_rsconst_vector_bitmap','window_range_fo_shared_rsconst_vector_fresh_bitmap_control')][string]$Variant = 'window',
+    [ValidatePattern('^window(?:_[a-z0-9]+)*$')][string]$Variant = 'window',
     [ValidateRange(4,100)][double]$PeriodNs = 6.667,
     [ValidatePattern('^[a-z0-9_]*$')][string]$RunTag = ''
 )
