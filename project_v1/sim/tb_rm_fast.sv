@@ -237,6 +237,47 @@ module tb_rm_fast;
         end
     endtask
 
+    function automatic logic [7:0] direct_walsh(
+        input logic [127:0] a, b, c
+    );
+        int score, magnitude, best_magnitude, count;
+        logic [7:0] best_symbol;
+        best_magnitude = -1;
+        best_symbol = '0;
+        for (int bin = 0; bin < 128; bin++) begin
+            score = bin == 0 ? -192 : 0;
+            for (int position = 0; position < 128; position++) begin
+                count = int'(a[position]) + int'(b[position]) + int'(c[position]);
+                if (^(7'(bin) & 7'(position))) score -= count;
+                else score += count;
+            end
+            magnitude = score < 0 ? -score : score;
+            if (magnitude > best_magnitude) begin
+                best_magnitude = magnitude;
+                best_symbol = {(score > 0), 7'(bin)};
+            end
+        end
+        return best_symbol;
+    endfunction
+
+    task automatic random_walsh_checks;
+        int seed = 32'h6312_0128;
+        logic [7:0] expected_symbol;
+        for (int test_id = 0; test_id < 512; test_id++) begin
+            @(negedge clk);
+            for (int copy = 0; copy < 3; copy++) begin
+                for (int word = 0; word < 4; word++)
+                    rm_word_in[copy][32*word +: 32] = $random(seed);
+                if (test_id == 0) rm_word_in[copy] = '0;
+                if (test_id == 1) rm_word_in[copy] = '1;
+            end
+            expected_symbol = direct_walsh(rm_word_in[0], rm_word_in[1], rm_word_in[2]);
+            pulse_start(1'b1);
+            wait_decode(expected_symbol, "direct Walsh random input");
+        end
+        $display("RM DIRECT WALSH: 512/512 PASSED");
+    endtask
+
     initial begin
         $readmemh("../module_vectors/codec/rm_all_symbols_expected.mem",
                   encode_expected);
@@ -255,9 +296,10 @@ module tb_rm_fast;
         run_tie_decode(8'h01, 8'h02, 8'h01);
         run_tie_decode(8'h81, 8'h02, 8'h81);
         check_protocol();
+        random_walsh_checks();
 
         $display("RM FAST MAX DECODE CYCLES: %0d", max_decode_cycles);
-        $display("RM FAST: 630/630 PASSED");
+        $display("RM FAST: 1142/1142 PASSED");
         $finish;
     end
 endmodule

@@ -28,25 +28,25 @@ module hqc_rm_fast (
 
     logic signed [9:0] metric_q [0:127];
     logic signed [9:0] metric_next [0:127];
-    logic signed [9:0] metric_adjusted [0:31];
-    logic [9:0] metric_abs [0:31];
+    logic signed [8:0] metric_adjusted [0:31];
+    logic [7:0] metric_abs [0:31];
 
     // Winner format: absolute metric, positive sign, transform position.
     logic [1:0] peak_batch_q;
-    logic [17:0] candidate_next [0:31];
-    logic [17:0] candidate_q [0:31];
-    logic [17:0] cmp_l1 [0:15];
-    logic [17:0] cmp_l2 [0:7];
-    logic [17:0] batch8_q [0:7];
-    logic [17:0] cmp_l3 [0:3];
-    logic [17:0] batch4_q [0:3];
-    logic [17:0] cmp_l4 [0:1];
-    logic [17:0] batch_winner;
+    logic [15:0] candidate_next [0:31];
+    logic [15:0] candidate_q [0:31];
+    logic [15:0] cmp_l1 [0:15];
+    logic [15:0] cmp_l2 [0:7];
+    logic [15:0] batch8_q [0:7];
+    logic [15:0] cmp_l3 [0:3];
+    logic [15:0] batch4_q [0:3];
+    logic [15:0] cmp_l4 [0:1];
+    logic [15:0] batch_winner;
     logic [1:0] candidate_tag_q;
     logic [1:0] batch8_tag_q;
     logic [1:0] batch_tag_q;
-    logic [17:0] batch_best_q [0:3];
-    logic [17:0] pair_best_q [0:1];
+    logic [15:0] batch_best_q [0:3];
+    logic [15:0] pair_best_q [0:1];
     logic [7:0] final_symbol;
 
     function automatic logic [127:0] encode_symbol(input logic [7:0] m);
@@ -73,27 +73,29 @@ module hqc_rm_fast (
         end
     endfunction
 
-    function automatic logic [17:0] select_winner(
-        input logic [17:0] left,
-        input logic [17:0] right
+    function automatic logic [15:0] select_winner(
+        input logic [15:0] left,
+        input logic [15:0] right
     );
         begin
             // Strict comparison preserves the lower transform index on ties.
-            select_winner = (right[17:8] > left[17:8]) ? right : left;
+            select_winner = (right[15:8] > left[15:8]) ? right : left;
         end
     endfunction
 
     always_comb begin
         for (int i = 0; i < 64; i++) begin
-            metric_next[i] = metric_q[2*i] + metric_q[2*i+1];
-            metric_next[i+64] = metric_q[2*i] - metric_q[2*i+1];
+            // Only the DC metric can exceed signed nine-bit range (up to 384).
+            if (i == 0) metric_next[i] = metric_q[2*i] + metric_q[2*i+1];
+            else metric_next[i] = $signed(9'(metric_q[2*i] + metric_q[2*i+1]));
+            metric_next[i+64] = $signed(9'(metric_q[2*i] - metric_q[2*i+1]));
         end
 
         for (int i = 0; i < 32; i++) begin
             metric_adjusted[i] = metric_q[{peak_batch_q, 5'(i)}];
             if (peak_batch_q == 0 && i == 0)
                 metric_adjusted[i] = metric_q[0] - 10'sd192;
-            metric_abs[i] = metric_adjusted[i][9] ?
+            metric_abs[i] = metric_adjusted[i][8] ?
                             -metric_adjusted[i] : metric_adjusted[i];
             candidate_next[i] = {
                 metric_abs[i],
@@ -112,7 +114,7 @@ module hqc_rm_fast (
         for (int i = 0; i < 2; i++)
             cmp_l4[i] = select_winner(batch4_q[2*i], batch4_q[2*i+1]);
         batch_winner = select_winner(cmp_l4[0], cmp_l4[1]);
-        final_symbol = (pair_best_q[1][17:8] > pair_best_q[0][17:8]) ?
+        final_symbol = (pair_best_q[1][15:8] > pair_best_q[0][15:8]) ?
                        pair_best_q[1][7:0] : pair_best_q[0][7:0];
     end
 
@@ -232,4 +234,24 @@ module hqc_rm_fast (
             pair_best_q[1] <= select_winner(batch_best_q[2], batch_best_q[3]);
         end
     end
+
+`ifndef SYNTHESIS
+    always @(posedge clk) begin
+        if (rst_n && state_q == RM_PEAK) begin
+            for (int i = 0; i < 32; i++)
+                assert (metric_adjusted[i] >= -9'sd192 && metric_adjusted[i] <= 9'sd192)
+                    else $fatal(1, "RM correlation width bound violated");
+        end
+        if (rst_n && state_q == RM_FHT) begin
+            for (int i = 1; i < 64; i++)
+                assert (($signed(metric_q[2*i]) + $signed(metric_q[2*i+1])) >= -10'sd192 &&
+                        ($signed(metric_q[2*i]) + $signed(metric_q[2*i+1])) <= 10'sd192)
+                    else $fatal(1, "RM non-DC sum bound violated");
+            for (int i = 0; i < 64; i++)
+                assert (($signed(metric_q[2*i]) - $signed(metric_q[2*i+1])) >= -10'sd192 &&
+                        ($signed(metric_q[2*i]) - $signed(metric_q[2*i+1])) <= 10'sd192)
+                    else $fatal(1, "RM difference bound violated");
+        end
+    end
+`endif
 endmodule

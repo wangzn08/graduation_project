@@ -24,7 +24,7 @@ try {
         -do 'run -all; quit -f' -l $simLog
     if ($LASTEXITCODE -ne 0) { throw 'Fast RM simulation failed' }
     $simText = Get-Content -Raw $simLog
-    if ($simText -notmatch 'RM FAST: 630/630 PASSED' -or
+    if ($simText -notmatch 'RM FAST: 1142/1142 PASSED' -or
         $simText -notmatch 'RM FAST PROTOCOL: PASSED' -or
         $simText -notmatch '# Errors: 0,') {
         throw 'Fast RM simulation did not complete cleanly'
