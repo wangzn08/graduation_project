@@ -96,7 +96,6 @@ module hqc_rs_fast #(
     logic [7:0] reduce_product_q [0:14];
     logic [7:0] chien_advance_q [0:14];
     logic [7:0] bm_syndrome_q [0:14];
-    logic [7:0] z_syndrome_q [0:13];
     logic [7:0] den_beta_q [0:14];
     logic [127:0] output_q [0:2];
 
@@ -232,7 +231,7 @@ module hqc_rs_fast #(
                 for (int i = 0; i < 14; i++) begin
                     if ((i + 1) < z_i_q) begin
                         gen_a[i] = sigma_q[i+1];
-                        gen_b[i] = z_syndrome_q[i];
+                        gen_b[i] = bm_syndrome_q[i];
                     end
                 end
             end
@@ -409,11 +408,12 @@ module hqc_rs_fast #(
             symbol_i_q <= 45;
         end else if (state_q == RS_SYNDROME) begin
             for (int i = 0; i < 30; i++)
-                syndrome_q[i] <= const_p[i] ^ codeword_q[symbol_i_q];
+                syndrome_q[i] <= const_p[i] ^ codeword_q[45];
             if (symbol_i_q != 0) symbol_i_q <= symbol_i_q - 1'b1;
         end
 
         if (state_q == RS_BM_INIT) begin
+            for (int i = 0; i < 15; i++) bm_syndrome_q[i] <= '0;
             for (int i = 0; i < 16; i++) begin
                 sigma_q[i] <= (i == 0) ? 8'd1 : 8'd0;
                 x_sigma_q[i] <= (i == 1) ? 8'd1 : 8'd0;
@@ -443,13 +443,12 @@ module hqc_rs_fast #(
             end
             if (mu_q != 29) mu_q <= mu_q + 1'b1;
         end else if (state_q == RS_BM_DISC_LOAD) begin
-            bm_syndrome_base_q <= syndrome_q[mu_q];
-            for (int i = 0; i < 15; i++) begin
-                if ((i + 1) <= mu_q)
-                    bm_syndrome_q[i] <= syndrome_q[mu_q-i-1];
-                else
-                    bm_syndrome_q[i] <= 8'd0;
-            end
+            // Head advances once per BM iteration; history is fixed-neighbor
+            // movement rather than fifteen independently addressed reads.
+            bm_syndrome_base_q <= syndrome_q[1];
+            bm_syndrome_q[0] <= syndrome_q[0];
+            for (int i = 1; i < 15; i++)
+                bm_syndrome_q[i] <= bm_syndrome_q[i-1];
         end else if (state_q == RS_BM_DISC) begin
             for (int i = 0; i < 15; i++) reduce_product_q[i] <= gen_p[i];
         end else if (state_q == RS_BM_DISC_STORE) begin
@@ -500,15 +499,13 @@ module hqc_rs_fast #(
             for (int i = 2; i < 16; i++)
                 z_q[i] <= (i <= degree_q) ? sigma_q[i] : 8'd0;
             z_i_q <= 2;
+            for (int i = 0; i < 15; i++) bm_syndrome_q[i] <= '0;
         end else if (state_q == RS_Z_LOAD) begin
-            z_base_q <= sigma_q[z_i_q] ^ syndrome_q[z_i_q-1];
+            z_base_q <= sigma_q[z_i_q] ^ syndrome_q[1];
             z_target_q <= z_i_q;
-            for (int i = 0; i < 14; i++) begin
-                if ((i + 1) < z_i_q)
-                    z_syndrome_q[i] <= syndrome_q[z_i_q-i-2];
-                else
-                    z_syndrome_q[i] <= 8'd0;
-            end
+            bm_syndrome_q[0] <= syndrome_q[0];
+            for (int i = 1; i < 15; i++)
+                bm_syndrome_q[i] <= bm_syndrome_q[i-1];
         end else if (state_q == RS_Z_STEP) begin
             for (int i = 0; i < 14; i++) reduce_product_q[i] <= gen_p[i];
         end else if (state_q == RS_Z_STORE) begin
@@ -532,8 +529,10 @@ module hqc_rs_fast #(
             for (int i = 0; i < 15; i++) denominator_q[i] <= 8'd1;
             den_k_q <= 1;
         end else if (state_q == RS_DEN_FACTOR_LOAD) begin
-            for (int i = 0; i < 15; i++)
-                den_beta_q[i] <= beta_q[(i + den_k_q) % 15];
+            for (int i = 0; i < 15; i++) begin
+                den_beta_q[i] <= beta_q[(i + 1) % 15];
+                beta_q[i] <= beta_q[(i + 1) % 15];
+            end
         end else if (state_q == RS_DEN_FACTOR) begin
             for (int i = 0; i < 15; i++) factor_q[i] <= 8'd1 ^ gen_p[i];
         end else if (state_q == RS_DEN_ACC) begin
@@ -570,7 +569,7 @@ module hqc_rs_fast #(
             symbol_i_q <= 45;
         end else if (state_q == RS_CHECK) begin
             for (int i = 0; i < 30; i++) begin
-                check_syndrome_q[i] <= const_p[i] ^ codeword_q[symbol_i_q];
+                check_syndrome_q[i] <= const_p[i] ^ codeword_q[45];
             end
             if (symbol_i_q != 0)
                 symbol_i_q <= symbol_i_q - 1'b1;
@@ -588,6 +587,21 @@ module hqc_rs_fast #(
 
         if (state_q == RS_OUTPUT && out_valid && out_ready) begin
             if (!out_last) output_word_q <= output_word_q + 1'b1;
+        end
+
+        // 29 BM advances plus this final advance restore the original order
+        // for Z. Z then consumes the same stream with its own history reset.
+        if (state_q == RS_BM_DISC_LOAD || state_q == RS_CHIEN_INIT ||
+            state_q == RS_Z_LOAD) begin
+            for (int i = 0; i < 29; i++) syndrome_q[i] <= syndrome_q[i+1];
+            syndrome_q[29] <= syndrome_q[0];
+        end
+
+        // Each syndrome pass reads 46 symbols. A fixed reverse rotation returns
+        // the codeword to its initial orientation before correction/output.
+        if (state_q == RS_SYNDROME || state_q == RS_CHECK) begin
+            codeword_q[0] <= codeword_q[45];
+            for (int i = 1; i < 46; i++) codeword_q[i] <= codeword_q[i-1];
         end
     end
 endmodule
