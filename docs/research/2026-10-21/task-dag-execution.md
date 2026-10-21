@@ -239,7 +239,9 @@ take 2,033. Codec 200 cases pass, with maximum decode 3,102 cycles.
 Actual LUT6/XPM whole-KEM C100 passes: 3,124 / 6,073 / 11,271 / 11,271 cycles.
 All transfer counts and multiplier work are unchanged, codec work increases by
 exactly 1,456 cycles per decapsulation. Synth LUT 32,538, FF 15,829, 43 BRAM
-tiles, DSP/latch zero; RS hierarchy 4,748 LUT. Physical checks are pending.
+tiles, DSP/latch zero; RS hierarchy 4,748 LUT. Post-route LUT 31,380, FF 15,815;
+WNS +0.211 ns, WHS +0.061 ns, zero TNS/THS at 100 MHz OOC. E9 meets functional,
+cycle and timing gates but still exceeds the 28,000-LUT campaign target.
 
 ## E10 Coefficient-Collocated RS Workspace (Design)
 
@@ -269,3 +271,9 @@ product over found roots even when the locator fails to split.
 Keep streaming encoder, syndrome formation/check and external codec interfaces.
 Test the prototype independently against all existing C codec cases before
 integration. Area/cycle/resource targets remain the original campaign limits.
+
+Prototype implemented and passes all 200 RS C cases in both behavioral and
+actual XPM RAM simulation, including uncorrectable outputs and backpressure.
+Maximum decode is 1,779 cycles, faster than E9's 2,033. Standalone synth reports
+2,853 LUT, 1,257 FF, four RAMB36, DSP/latch zero. This standalone figure is not
+yet a whole-design or post-route claim. Integration remains pending.
