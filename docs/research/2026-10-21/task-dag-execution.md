@@ -195,4 +195,26 @@ Post-synth LUT 32,162, FF 15,799, 43 BRAM tiles. The Sponge hierarchy reports
 5,304 LUT, versus E4's 6,305, but name inventory shows top-level control/data
 selectors moved into rebuilt hierarchy. This is not exclusive cone attribution;
 the reliable current result is the 696-LUT whole-design synth saving. Routing
-is pending. The 28,000 routed-LUT campaign goal remains unmet.
+completed with 30,984 LUT, 15,785 FF, 43 BRAM tiles, DSP zero. WNS +0.415 ns,
+WHS +0.073 ns, TNS/THS zero at 100 MHz OOC. The 28,000 routed-LUT campaign goal
+remains unmet. E6 is the accepted source baseline (`2fa989a`).
+
+## E7: Rejected Token Data/Validity Separation
+
+An experiment removed invalid-cycle data gating and split the wide token carry
+out of the resettable metadata. Multiplier C1020, three alternate configurations,
+and whole KEM C100 passed, with all cycles unchanged. However, synth LUT rose to
+34,143 versus E6's 32,162. The modified multiplier has been restored to E6; this
+experiment is not part of the active design. Physical reporting is for audit only.
+
+## E8: Public-Key Hash / Initial Decapsulation Multiply
+
+Default decapsulation now samples Y first, then starts `received_U*Y` on RAM B
+while hashing the immutable public key through A. The complete digest is ready
+before HJ is launched alongside decoding. Completion/ownership are joined before
+forming the decoder input. No additional sponge context or vector copy is added.
+The old optional hash/multiply trial retains its original path when enabled.
+
+Three-seed smoke passes; observed decapsulation savings are 749 cycles. Full
+C100 and synthesis are in progress. This time margin is intended for a subsequent
+folded RS datapath, not a change to the algorithm or external interface.
