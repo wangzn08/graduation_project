@@ -1,6 +1,9 @@
+param([switch]$VendorLogic)
 $ErrorActionPreference = 'Stop'
 $root = Resolve-Path (Join-Path $PSScriptRoot '..')
 $sim = Join-Path $root 'sim\sponge_fast_work'
+if ($VendorLogic) { $sim = Join-Path $root 'sim\sponge_fast_vendor_work' }
+$logName = if ($VendorLogic) { 'sponge_fast_vendor_simulation.log' } else { 'sponge_fast_simulation.log' }
 $report = Join-Path $root 'reports\modelsim'
 $pkg = Join-Path $root 'src\rtl\common\hqc_kem_pkg.sv'
 $round = Join-Path $root 'src\rtl\hash\hqc_keccak_round.sv'
@@ -19,10 +22,16 @@ try {
     $sources = @($pkg, $round)
     if (Test-Path $sponge) { $sources += $sponge }
     $sources += $tb
-    & 'E:\modelsim\win64\vlog.exe' -sv -svinputport=compat -work work @sources
+    $defines = @()
+    if ($VendorLogic) {
+        $defines += '+define+HQC_VIVADO'
+        & 'E:\modelsim\win64\vlog.exe' -work work 'E:/vivado/Vivado/2022.2/data/verilog/src/unisims/LUT6.v'
+        if ($LASTEXITCODE -ne 0) { throw 'LUT6 model compile failed' }
+    }
+    & 'E:\modelsim\win64\vlog.exe' -sv -svinputport=compat -work work @defines @sources
     if ($LASTEXITCODE -ne 0) { throw 'Fast Sponge testbench compile failed' }
 
-    $simLog = Join-Path $report 'sponge_fast_simulation.log'
+    $simLog = Join-Path $report $logName
     & 'E:\modelsim\win64\vsim.exe' -c -novopt -suppress 12110 -quiet -L work `
         work.tb_sponge_fast -do 'run -all; quit -f' -l $simLog
     if ($LASTEXITCODE -ne 0) { throw 'Fast Sponge simulation failed' }

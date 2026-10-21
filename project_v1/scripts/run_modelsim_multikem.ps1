@@ -138,6 +138,8 @@ try {
             'E:/vivado/Vivado/2022.2/data/ip/xpm/xpm_cdc/hdl/xpm_cdc.sv' `
             'E:/vivado/Vivado/2022.2/data/ip/xpm/xpm_memory/hdl/xpm_memory.sv'
         if ($LASTEXITCODE -ne 0) { throw 'XPM model compile failed' }
+        & vlog -work $Library 'E:/vivado/Vivado/2022.2/data/verilog/src/unisims/LUT6.v'
+        if ($LASTEXITCODE -ne 0) { throw 'LUT6 model compile failed' }
     }
     if ($Profile) { $variantDefines += '+define+HQC_PROFILE' }
     if ($SharedFunnel) { $variantDefines += '+define+HQC_SHARED_FUNNEL' }

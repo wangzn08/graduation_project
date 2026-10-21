@@ -44,7 +44,6 @@ module hqc_sponge_fast import hqc_kem_pkg::*; (
     logic [4:0] round_q;
     logic [4:0] rate_lanes_q;
     logic [7:0] suffix_q;
-    logic [4:0] clear_lane_q;
     logic [4:0] absorb_lane_q;
     logic [4:0] pad_lane_q;
     logic [2:0] pad_byte_q;
@@ -55,7 +54,6 @@ module hqc_sponge_fast import hqc_kem_pkg::*; (
     logic sq_continuous_q;
 
     logic lane_we;
-    logic lane_clear;
     logic [4:0] lane_waddr;
     logic [63:0] lane_xor_data;
     logic [63:0] msg_byte_mask;
@@ -106,14 +104,12 @@ module hqc_sponge_fast import hqc_kem_pkg::*; (
         for (genvar lane = 0; lane < 25; lane++) begin : g_state_lanes
             assign state_flat[64*lane +: 64] = state_lane_q[lane];
             always_ff @(posedge clk) begin
-                if (sponge_state_q == SP_PERMUTE)
+                if (sponge_state_q == SP_CLEAR)
+                    state_lane_q[lane] <= '0;
+                else if (sponge_state_q == SP_PERMUTE)
                     state_lane_q[lane] <= round_state[64*lane +: 64];
-                else if (lane_we && lane_waddr == lane) begin
-                    if (lane_clear)
-                        state_lane_q[lane] <= '0;
-                    else
-                        state_lane_q[lane] <= state_lane_q[lane] ^ lane_xor_data;
-                end
+                else if (lane < 17 && lane_we && lane_waddr == lane)
+                    state_lane_q[lane] <= state_lane_q[lane] ^ lane_xor_data;
             end
         end
     endgenerate
@@ -133,15 +129,9 @@ module hqc_sponge_fast import hqc_kem_pkg::*; (
                 msg_byte_mask[8*byte_i +: 8] = 8'hff;
 
         lane_we = 1'b0;
-        lane_clear = 1'b0;
         lane_waddr = '0;
         lane_xor_data = '0;
         unique case (sponge_state_q)
-            SP_CLEAR: begin
-                lane_we = 1'b1;
-                lane_clear = 1'b1;
-                lane_waddr = clear_lane_q;
-            end
             SP_ABSORB: if (msg_fire) begin
                 lane_we = 1'b1;
                 lane_waddr = absorb_lane_q;
@@ -177,7 +167,6 @@ module hqc_sponge_fast import hqc_kem_pkg::*; (
             round_q <= '0;
             rate_lanes_q <= 5'd17;
             suffix_q <= 8'h06;
-            clear_lane_q <= '0;
             absorb_lane_q <= '0;
             pad_lane_q <= '0;
             pad_byte_q <= '0;
@@ -200,7 +189,6 @@ module hqc_sponge_fast import hqc_kem_pkg::*; (
                 SP_IDLE: if (start) begin
                     rate_lanes_q <= rate_lanes(domain);
                     suffix_q <= fips_suffix(domain);
-                    clear_lane_q <= '0;
                     absorb_lane_q <= '0;
                     block_bytes_q <= '0;
                     msg_remaining_q <= msg_len_bytes;
@@ -210,16 +198,12 @@ module hqc_sponge_fast import hqc_kem_pkg::*; (
                 end
 
                 SP_CLEAR: begin
-                    if (clear_lane_q == 5'd24) begin
                         pad_lane_q <= '0;
                         pad_byte_q <= '0;
                         if (msg_remaining_q == 0)
                             sponge_state_q <= SP_PAD_SUFFIX;
                         else
                             sponge_state_q <= SP_ABSORB;
-                    end else begin
-                        clear_lane_q <= clear_lane_q + 1'b1;
-                    end
                 end
 
                 SP_ABSORB: if (msg_fire) begin

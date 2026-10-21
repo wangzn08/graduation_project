@@ -186,4 +186,13 @@ capacity lanes 17..24 have no absorb feedback/data selector.
 Actual Xilinx LUT6 model equivalence passes 2,640 round comparisons covering
 all 24 constants, zero/all-one/single-bit states and 100 random states. All 64
 truth-table rows pass independently. Sponge 200-case FIPS-mode and continuous
-stop regression passes. Vendor-primitive whole KEM C100 and synthesis are pending.
+stop regression passes in both generic and actual LUT6 configurations.
+Vendor-primitive whole KEM C100 passes, with maxima 3,124 / 6,073 / 10,568 /
+10,568. The cycle savings over E4 are exactly 72 / 96 / 120 / 120. All transfer
+counts, multiplier work and codec work are unchanged.
+
+Post-synth LUT 32,162, FF 15,799, 43 BRAM tiles. The Sponge hierarchy reports
+5,304 LUT, versus E4's 6,305, but name inventory shows top-level control/data
+selectors moved into rebuilt hierarchy. This is not exclusive cone attribution;
+the reliable current result is the 696-LUT whole-design synth saving. Routing
+is pending. The 28,000 routed-LUT campaign goal remains unmet.

@@ -1,6 +1,12 @@
 // One fully combinational Keccak-f[1600] round. Lane i occupies
 // state[64*i +: 64], matching the little-endian uint64_t layout in FIPS-202.
-module hqc_keccak_round (
+module hqc_keccak_round #(
+`ifdef HQC_VIVADO
+    parameter bit FUSED_CHI = 1
+`else
+    parameter bit FUSED_CHI = 0
+`endif
+) (
     input  logic [1599:0] state_in,
     input  logic [4:0]    round_index,
     output logic [1599:0] state_out
@@ -10,6 +16,8 @@ module hqc_keccak_round (
     logic [63:0] d [0:4];
     logic [63:0] theta [0:24];
     logic [63:0] b [0:24];
+    wire [63:0] b_state [0:24];
+    wire [63:0] b_delta [0:24];
     logic [63:0] chi [0:24];
 
     function automatic int rho_offset(input int lane);
@@ -84,11 +92,15 @@ module hqc_keccak_round (
                 localparam int ROT = rho_offset(SOURCE);
                 if (ROT == 0) begin : g_no_rotate
                     assign b[DEST] = theta[SOURCE];
+                    assign b_state[DEST] = a[SOURCE];
+                    assign b_delta[DEST] = d[x];
                 end else begin : g_rotate
                     assign b[DEST] = {
                         theta[SOURCE][63-ROT:0],
                         theta[SOURCE][63:64-ROT]
                     };
+                    assign b_state[DEST] = {a[SOURCE][63-ROT:0], a[SOURCE][63:64-ROT]};
+                    assign b_delta[DEST] = {d[x][63-ROT:0], d[x][63:64-ROT]};
                 end
             end
         end
@@ -96,8 +108,21 @@ module hqc_keccak_round (
         for (genvar y = 0; y < 5; y++) begin : g_chi_rows
             for (genvar x = 0; x < 5; x++) begin : g_chi_lanes
                 localparam int LANE = x + 5*y;
-                assign chi[LANE] = b[LANE] ^
-                    ((~b[((x+1)%5) + 5*y]) & b[((x+2)%5) + 5*y]);
+                if (FUSED_CHI) begin : g_fused
+                    // (a0^d0) ^ (~(a1^d1) & (a2^d2)) fits one LUT6.
+                    // Explicit mapping avoids retaining three shared theta XORs.
+                    for (genvar z = 0; z < 64; z++) begin : g_bit
+                        (* dont_touch = "yes" *) LUT6 #(.INIT(64'h6666966996696666)) u_chi (
+                            .I0(b_state[LANE][z]), .I1(b_delta[LANE][z]),
+                            .I2(b_state[((x+1)%5)+5*y][z]), .I3(b_delta[((x+1)%5)+5*y][z]),
+                            .I4(b_state[((x+2)%5)+5*y][z]), .I5(b_delta[((x+2)%5)+5*y][z]),
+                            .O(chi[LANE][z])
+                        );
+                    end
+                end else begin : g_reference
+                    assign chi[LANE] = b[LANE] ^
+                        ((~b[((x+1)%5) + 5*y]) & b[((x+2)%5) + 5*y]);
+                end
                 if (LANE == 0) begin : g_iota
                     assign state_out[64*LANE +: 64] =
                         chi[LANE] ^ round_constant(round_index);
