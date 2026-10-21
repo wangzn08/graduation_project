@@ -34,6 +34,13 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
     output logic         done
 );
     localparam int WORDS = VEC128_WORDS;
+`ifdef HQC_HASH_MUL_OVERLAP
+    localparam bit HASH_MUL_OVERLAP = 1'b1;
+`else
+    localparam bit HASH_MUL_OVERLAP = 1'b0;
+`endif
+    logic hj_early_done_q;
+    logic product_valid_q;
 `ifdef HQC_VECTOR_PIPELINE
     localparam bit VECTOR_PIPELINE = 1'b1;
 `else
@@ -826,6 +833,8 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
         else if (state_q == ST_MUL_RUN || state_q == EC_MUL_RUN ||
                  state_q == DC_MUL_RUN)
             mem_owner = OWN_MUL;
+        if (HASH_MUL_OVERLAP && state_q == DC_HJ_RUN && !product_valid_q)
+            mem_owner = OWN_HASH_MUL;
 
         mem_seq_slot = SLOT0;
         mem_seq_addr = '0;
@@ -1085,7 +1094,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
     logic sponge_outstanding_q, sampler_outstanding_q, mul_outstanding_q;
     mem_owner_e slot_owner_q [0:6];
     logic [6:0] slot_valid_q;
-    logic product_valid_q, r2_valid_q;
+    logic r2_valid_q;
     vec_slot_e enc_mul_source;
 
     assign enc_mul_source = enc_mul_phase_q ? SLOT4 : SLOT0;
@@ -1176,6 +1185,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
             dec_sigma_q <= '0;
             dec_m_q <= '0;
             k_bar_q <= '0;
+            hj_early_done_q <= 1'b0;
             k_dec_q <= '0;
             dec_reenc_q <= 1'b0;
             fo_mismatch_q <= 1'b0;
@@ -1864,10 +1874,26 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                 DC_MUL_ISSUE: if (dc_mul_issue_ready) begin
                     slot_owner_q[SLOT2] <= OWN_MUL;
                     mul_start_q <= 1'b1;
-                    state_q <= DC_MUL_RUN;
+                    if (HASH_MUL_OVERLAP) begin
+                        // H_J uses only immutable ciphertext, sigma and hash_ek.
+                        // A reads feed H_J while B serves the sparse multiplier.
+                        slot_owner_q[SLOT2] <= OWN_HASH_MUL;
+                        slot_owner_q[SLOT3] <= OWN_HASH;
+                        hj_early_done_q <= 1'b0;
+                        enc_msg_beat_q <= '0;
+                        hash_lane_q <= '0;
+                        hh_buf_valid_q <= 1'b0;
+                        hh_next_valid_q <= 1'b0;
+                        hh_read_pending_q <= 1'b0;
+                        hh_issue_count_q <= '0;
+                        hj_v_prev_q <= '0;
+                        sp_start_q <= 1'b1;
+                        state_q <= DC_HJ_RUN;
+                    end else state_q <= DC_MUL_RUN;
                 end
                 DC_MUL_RUN: if (mul_done) begin
                     slot_owner_q[SLOT2] <= OWN_IDLE;
+                    if (HASH_MUL_OVERLAP) slot_owner_q[SLOT3] <= OWN_IDLE;
                     product_valid_q <= 1'b1;
                     xor_addr_q <= '0;
                     state_q <= DC_EM_ISSUE;
@@ -1905,13 +1931,32 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                     hh_read_pending_q <= 1'b0;
                     hh_issue_count_q <= '0;
                     hj_v_prev_q <= '0;
-                    sp_start_q <= 1'b1;
-                    state_q <= DC_HJ_RUN;
+                    if (HASH_MUL_OVERLAP) begin
+                        state_q <= DC_G_START;
+                    end else begin
+                        sp_start_q <= 1'b1;
+                        state_q <= DC_HJ_RUN;
+                    end
                 end
-                DC_HJ_RUN: if (sp_sq_valid && sp_sq_ready) begin
-                    k_bar_q[64*hash_lane_q +: 64] <= sp_sq_data;
-                    if (hash_lane_q == 3) state_q <= DC_G_START;
-                    else hash_lane_q <= hash_lane_q + 1'b1;
+                DC_HJ_RUN: begin
+                    if (HASH_MUL_OVERLAP && mul_done) begin
+                        product_valid_q <= 1'b1;
+                        slot_owner_q[SLOT2] <= OWN_HASH;
+                    end
+                    if (sp_sq_valid && sp_sq_ready) begin
+                        k_bar_q[64*hash_lane_q +: 64] <= sp_sq_data;
+                        if (hash_lane_q == 3) begin
+                            if (HASH_MUL_OVERLAP) begin
+                                hj_early_done_q <= 1'b1;
+                                xor_addr_q <= '0;
+                                if (product_valid_q || mul_done) begin
+                                    slot_owner_q[SLOT2] <= OWN_IDLE;
+                                    slot_owner_q[SLOT3] <= OWN_IDLE;
+                                    state_q <= DC_EM_ISSUE;
+                                end else state_q <= DC_MUL_RUN;
+                            end else state_q <= DC_G_START;
+                        end else hash_lane_q <= hash_lane_q + 1'b1;
+                    end
                 end
                 DC_G_START: begin
                     enc_m_q <= dec_m_q;
@@ -1935,6 +1980,12 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
     always_ff @(posedge clk) begin
         if (rst_n) begin
             assert (!mem_owner_conflict) else $error("Fast KEM memory owner collision");
+            if (mem_owner == OWN_HASH_MUL)
+                assert (!mem_seq_we && !mem_compare_re && !mem_result_re && !mem_mul_prepare)
+                    else $error("Hash/multiply overlap issued a non-read-only command");
+            if (HASH_MUL_OVERLAP && state_q == DC_G_START)
+                assert (hj_early_done_q && !mul_busy && !sp_busy)
+                    else $error("Decaps passed the early hash/multiply join before completion");
             if (vector_aux_pass) begin
                 assert (mem_compare_rvalid == result_ram_rvalid)
                     else $error("Vector XOR read responses lost alignment");

@@ -13,6 +13,8 @@ parser.add_argument('--output', type=Path, required=True)
 parser.add_argument('--route-tag', default='')
 parser.add_argument('--vector-pipeline', action='store_true',
                     help='Require exact 274-cycle savings for encaps/decaps and unchanged engines')
+parser.add_argument('--hash-mul-overlap', action='store_true',
+                    help='Require exact 1463-cycle decaps savings and 1462 new overlap cycles')
 parser.add_argument('--max-lut-growth', type=int, default=0,
                     help='Explicit performance-first area allowance; default requires a decrease')
 args = parser.parse_args()
@@ -50,7 +52,20 @@ assert (args.reference / 'rtl_sha256.txt').read_text(encoding='ascii') == \
 cases0, cycles0 = profile(args.reference_profile)
 cases1, cycles1 = profile(args.candidate_profile)
 assert cases0 == cases1 and cycles0.keys() == cycles1.keys(), 'paired profile coverage differs'
-if args.vector_pipeline:
+assert not (args.vector_pipeline and args.hash_mul_overlap), 'select a single paired experiment'
+if args.hash_mul_overlap:
+    for key, old in cycles0.items():
+        new = cycles1[key]
+        if key[1] < 2:
+            assert old == new, ('keygen/encaps changed', key)
+        elif key[2] == 'total':
+            assert old - new == 1463, ('decaps savings', key, old, new)
+        elif key[2] == 'engine':
+            expected = 1462 if key[3] == 'overlap' else -1 if key[3] == 'none_busy' else 0
+            assert new - old == expected, ('engine work/overlap changed', key, old, new)
+        elif key[2] == 'transfer':
+            assert old == new, ('data transfers changed', key, old, new)
+elif args.vector_pipeline:
     for key, old in cycles0.items():
         if key[2] == 'total':
             assert old - cycles1[key] == (0 if key[1] == 0 else 274), (key, old, cycles1[key])
@@ -66,7 +81,7 @@ for group, instance in {'multiplier': 'u_mul', 'codec': 'u_codec', 'sponge': 'u_
 before, after = reference['hqc_kem_top'], candidate['hqc_kem_top']
 assert args.max_lut_growth >= 0
 if args.max_lut_growth:
-    assert args.vector_pipeline, 'area tradeoff is only supported for the measured performance experiment'
+    assert args.vector_pipeline or args.hash_mul_overlap, 'area tradeoff requires a measured performance experiment'
     assert after['lut'] <= before['lut'] + args.max_lut_growth, 'whole LUT growth exceeds allowance'
 else:
     assert after['lut'] < before['lut'], 'whole LUT did not decrease'
@@ -76,6 +91,7 @@ result = {'gate': 'PASS', 'scope': 'paired post-synth OOC area; no routed freque
           'identical_rtl_source_manifests': True,
           'paired_cases': cases1, 'core_cycle_and_profile_counters_identical': cycles0 == cycles1,
           'vector_pipeline_cycle_gate': args.vector_pipeline,
+          'hash_mul_overlap_cycle_gate': args.hash_mul_overlap,
           'performance_first_lut_growth_allowance': args.max_lut_growth,
           'cycle_savings_per_job': {str(job): sorted(set(
               v - cycles1[k] for k, v in cycles0.items()

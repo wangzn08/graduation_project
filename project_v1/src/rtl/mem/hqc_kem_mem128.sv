@@ -63,10 +63,11 @@ module hqc_kem_mem128 (
     logic [7:0] store_mul_re;
 
     assign seq_allowed = (owner == OWN_LOAD) || (owner == OWN_SEQ) ||
-                         (owner == OWN_HASH);
+                         (owner == OWN_HASH) ||
+                         ((owner == OWN_HASH_MUL) && !seq_we);
     assign result_allowed = (owner == OWN_READ);
     assign compare_allowed = (owner == OWN_SEQ) || (owner == OWN_HASH);
-    assign mul_allowed = (owner == OWN_MUL);
+    assign mul_allowed = (owner == OWN_MUL) || (owner == OWN_HASH_MUL);
 
     assign seq_request = seq_we || seq_re;
     assign result_request = result_re;
@@ -88,7 +89,7 @@ module hqc_kem_mem128 (
                             (compare_request && (!compare_allowed ||
                              (seq_re && (seq_slot == compare_slot)))) ||
                             (mul_request && !mul_allowed) ||
-                            (mul_prepare && !seq_allowed);
+                            (mul_prepare && (!seq_allowed || owner == OWN_HASH_MUL));
 
     assign ct_stream_ready = (owner == OWN_LOAD);
     assign key_stream_ready = (owner == OWN_LOAD) && !ct_stream_valid;
@@ -149,7 +150,7 @@ module hqc_kem_mem128 (
             if (seq_cmd_we_q && (seq_cmd_addr_q < WORDS))
                 slot_loaded[seq_cmd_slot_q] <= 1'b1;
 
-            if (seq_allowed && mul_prepare) begin
+            if (seq_allowed && mul_prepare && owner != OWN_HASH_MUL) begin
                 mul_slot_q <= mul_slot;
                 mul_ready <= slot_loaded[mul_slot];
             end

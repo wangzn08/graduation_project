@@ -32,6 +32,18 @@ module tb_hqc_kem;
     logic        rd_valid;
     logic [63:0] rdw;            // scratch: one streamed output word
 
+`ifdef HQC_HASH_MUL_OVERLAP
+    always @(posedge clk) begin
+        if (rst_n && dut.u_fast_core.u_seq.state_q == dut.u_fast_core.u_seq.DC_HJ_RUN &&
+            dut.u_fast_core.u_seq.sp_sq_valid && dut.u_fast_core.u_seq.sp_sq_ready &&
+            dut.u_fast_core.u_seq.hash_lane_q == 3) begin
+            $display("SIM COVERAGE: HASH_MUL_JOIN %s",
+                (dut.u_fast_core.u_seq.product_valid_q || dut.u_fast_core.u_seq.mul_done) ?
+                "MUL_FIRST" : "HASH_FIRST");
+        end
+    end
+`endif
+
 `ifdef HQC_PROFILE
     // Count independent engines, not mutually exclusive sequencer buckets.
     // Sampling is pre-NBA; start_accept to done is the measured core interval.
