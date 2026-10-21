@@ -137,4 +137,30 @@ All data-transfer counts and codec work are unchanged.
 Post-synth LUT 32,858, FF 15,823, 43 BRAM tiles, DSP/latch zero. LUTRAM remains
 2,152 at this stage despite the smaller logical depth; do not claim a 50 percent
 physical LUTRAM reduction. The observed whole-design saving is 2,259 logic LUT,
-including mapping changes outside the window. Routing is pending.
+including mapping changes outside the window. Post-route LUT 31,710, FF 15,809;
+WNS +0.593 ns, WHS +0.057 ns, zero TNS/THS at 100 MHz OOC. Routed LUTRAM is
+1,466, higher than E3's 1,200 because of packing differences, despite the lower
+total LUT. E4 is physically accepted, but remains 3,710 LUT above the target.
+
+## E5: RS Lifetime Overlay Experiment
+
+Overlay encoder parity / initial syndromes / verification syndromes, and overlay
+BM shifted polynomial / Chien powers / Z. Reuse reduction products as denominator
+factors, remove the duplicate rotated beta register, advance Chien powers in the
+existing reduction phase, and overwrite numerators with final magnitudes only
+after each numerator is consumed.
+
+Initial experiment also reused the corrected-codeword registers for output
+packing and rotation. Both RS configurations and codec pass 200-case tests;
+100-case whole KEM/FO regression preserves every cycle and transfer count.
+However, synth LUT rises from 32,858 to 32,998 while FF falls to 14,407.
+This is a failed LUT acceptance, not a successful area iteration.
+
+Refinement E5r2 removes those extra output writes and instead exposes bounded,
+read-only 128-bit output views of the existing arrays. Commutative GF products
+are oriented to share phase-array and root-array input selections. Independent
+constant-network RS testing passes; whole-design results are pending.
+
+An optional BRAM-accumulator configuration is also being measured against the
+absolute campaign cycle and 57-tile limits. It is a separate configuration, not
+evidence of a same-cycle or same-BRAM improvement.
