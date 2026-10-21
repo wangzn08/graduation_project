@@ -45,6 +45,17 @@ module tb_mul_idx_store8;
         end
     endtask
 
+    task automatic read_empty(input int group);
+        @(negedge clk);
+        rd_group = group;
+        rd_en = 1'b1;
+        @(negedge clk);
+        rd_en = 1'b0;
+        if (rd_valid !== '1) $fatal(1, "empty read valid missing");
+        for (int bank = 0; bank < BANKS; bank++)
+            if (rd_data[bank] !== '0) $fatal(1, "stale index after reset");
+    endtask
+
     task automatic read_group_check(input int group);
         begin
             @(negedge clk);
@@ -80,6 +91,35 @@ module tb_mul_idx_store8;
             write_four(base);
         for (int group = 0; group < 10; group++)
             read_group_check(group);
+
+        for (int group = 10; group < 16; group++) read_empty(group);
+
+        // A simultaneous same-row read/write retains the old read-first data.
+        @(negedge clk);
+        rd_group = 0;
+        rd_en = 1'b1;
+        wr_valid = '1;
+        for (int lane = 0; lane < 4; lane++) begin
+            wr_addr[lane] = lane;
+            wr_data[lane] = ~value_for(lane);
+        end
+        @(negedge clk);
+        wr_valid = '0;
+        for (int bank = 0; bank < BANKS; bank++)
+            if (rd_data[bank] !== value_for(bank))
+                $fatal(1, "index read-first behavior changed");
+        @(negedge clk);
+        rd_en = 1'b0;
+        for (int bank = 0; bank < BANKS; bank++)
+            if (rd_data[bank] !== ((bank < 4) ? ~value_for(bank) : value_for(bank)))
+                $fatal(1, "index overwrite missing");
+
+        rst = 1'b1;
+        @(negedge clk);
+        rst = 1'b0;
+        for (int group = 0; group < 16; group++) read_empty(group);
+        for (int base = 0; base < 75; base += 4) write_four(base);
+        for (int group = 0; group < 10; group++) read_group_check(group);
 
         $display("MUL INDEX STORE8 TEST: PASSED");
         $finish;

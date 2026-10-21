@@ -45,12 +45,10 @@ module hqc_sparse_mul_b128_l8_synth_top #(parameter bit WINDOW_MODE = 0) (
     logic [7:0] result_waddr;
     logic [127:0] result_wdata;
 
-    assign idx_wr_valid = {3'b000, load_idx};
-    assign idx_wr_addr[0] = idx_addr;
-    assign idx_wr_data[0] = idx_data;
-    for (genvar lane = 1; lane < 4; lane++) begin : g_unused_write
-        assign idx_wr_addr[lane] = '0;
-        assign idx_wr_data[lane] = '0;
+    for (genvar lane = 0; lane < 4; lane++) begin : g_index_write
+        assign idx_wr_valid[lane] = load_idx && idx_addr[1:0] == 2'(lane);
+        assign idx_wr_addr[lane] = idx_addr;
+        assign idx_wr_data[lane] = idx_data;
     end
 
     hqc_vec128_interleaved8 u_vectors (
