@@ -276,4 +276,20 @@ Prototype implemented and passes all 200 RS C cases in both behavioral and
 actual XPM RAM simulation, including uncorrectable outputs and backpressure.
 Maximum decode is 1,779 cycles, faster than E9's 2,033. Standalone synth reports
 2,853 LUT, 1,257 FF, four RAMB36, DSP/latch zero. This standalone figure is not
-yet a whole-design or post-route claim. Integration remains pending.
+yet a whole-design or post-route claim.
+
+Integration is now validated against E9. Actual Xilinx LUT6/XPM whole-KEM C100
+passes, including FO rejection, with maximum cycles 3,124 / 6,073 / 11,025 /
+11,025. Decoder work and total decapsulation latency both decrease by exactly
+246 cycles. Transfer counts and multiplier work are unchanged. The standalone
+RAM test also passes four mid-operation reset/restart cases.
+
+Whole-design synth reports 31,222 LUT, 13,616 FF, 45 RAMB36 and four RAMB18
+(47 tiles), DSP/latch zero. The rebuilt RS hierarchy reports 3,325 LUT and
+1,252 FF with four RAMB36 and no LUTRAM; hierarchy counts are not exclusive
+logic-cone attribution. Post-route reports 29,991 LUT, 13,602 FF, WNS +0.726 ns,
+WHS +0.066 ns, zero TNS/THS at 100 MHz OOC. Compared with E9 this saves 1,389
+routed LUT and 2,213 FF, using four additional BRAM tiles. The archived
+`task-dag-e10-gate.json` records the passing functional, mapping and timing
+checks. The campaign remains active: routed area is still 1,991 LUT above
+28,000. This does not constitute board-level timing signoff.

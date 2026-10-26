@@ -19,6 +19,8 @@ $expectedRelativeSources = @(
     'src\rtl\core\gf256_mul.sv',
     'src\rtl\core\gf256_inv.sv',
     'src\rtl\codec\hqc_rs_fast.sv',
+    'src\rtl\mem\hqc_rs_coeff_rf.sv',
+    'src\rtl\codec\hqc_rs_bram.sv',
     'src\rtl\codec\hqc_rm_fast.sv',
     'src\rtl\codec\hqc_codec_fast.sv',
     'src\rtl\top\hqc_hash_msg_stream.sv',

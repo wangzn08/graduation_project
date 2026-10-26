@@ -20,6 +20,8 @@ set ordered [list \
     [file join $root src rtl core gf256_mul.sv] \
     [file join $root src rtl core gf256_inv.sv] \
     [file join $root src rtl codec hqc_rs_fast.sv] \
+    [file join $root src rtl mem hqc_rs_coeff_rf.sv] \
+    [file join $root src rtl codec hqc_rs_bram.sv] \
     [file join $root src rtl codec hqc_rm_fast.sv] \
     [file join $root src rtl codec hqc_codec_fast.sv] \
     [file join $root src rtl top hqc_hash_msg_stream.sv] \

@@ -2,10 +2,13 @@ set script_dir [file dirname [file normalize [info script]]]
 set root [file normalize [file join $script_dir ..]]
 set reports [file join $root reports]
 file mkdir $reports
+set_property verilog_define {HQC_VIVADO} [current_fileset]
 
 read_verilog -sv [file join $root src rtl core gf256_mul.sv]
 read_verilog -sv [file join $root src rtl core gf256_inv.sv]
 read_verilog -sv [file join $root src rtl codec hqc_rs_fast.sv]
+read_verilog -sv [file join $root src rtl mem hqc_rs_coeff_rf.sv]
+read_verilog -sv [file join $root src rtl codec hqc_rs_bram.sv]
 read_verilog -sv [file join $root src rtl codec hqc_rm_fast.sv]
 read_verilog -sv [file join $root src rtl codec hqc_codec_fast.sv]
 synth_design -top hqc_codec_fast \

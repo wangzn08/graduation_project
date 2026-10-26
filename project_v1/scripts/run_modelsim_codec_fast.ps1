@@ -13,6 +13,8 @@ $sources = @(
     (Join-Path $root 'src\rtl\core\gf256_mul.sv'),
     (Join-Path $root 'src\rtl\core\gf256_inv.sv'),
     (Join-Path $root 'src\rtl\codec\hqc_rs_fast.sv'),
+    (Join-Path $root 'src\rtl\mem\hqc_rs_coeff_rf.sv'),
+    (Join-Path $root 'src\rtl\codec\hqc_rs_bram.sv'),
     (Join-Path $root 'src\rtl\codec\hqc_rm_fast.sv'),
     (Join-Path $root 'src\rtl\codec\hqc_codec_fast.sv'),
     (Join-Path $root 'sim\tb_codec_fast.sv')

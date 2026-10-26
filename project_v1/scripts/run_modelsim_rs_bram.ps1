@@ -33,4 +33,7 @@ try {
     if ($log -notmatch 'RS BRAM: 200/200 PASSED' -or $log -notmatch '# Errors: 0,') {
         throw 'BRAM RS regression failed'
     }
+    if (([regex]::Matches($log, 'RS BRAM ABORT RESET PASSED')).Count -ne 4) {
+        throw 'BRAM RS abort/reset coverage incomplete'
+    }
 } finally { Pop-Location }

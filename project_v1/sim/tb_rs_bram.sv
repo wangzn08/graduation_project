@@ -180,6 +180,28 @@ module tb_rs_bram;
         end
     endtask
 
+    task automatic abort_and_restart(input int delay_cycles);
+        begin
+            load_case(15);
+            pulse_start(1'b1);
+            send_input(rs_received[0], 16'hffff, 1'b0);
+            send_input(rs_received[1], 16'hffff, 1'b0);
+            send_input(rs_received[2], 16'h3fff, 1'b1);
+            repeat (delay_cycles) @(negedge clk);
+            if (!busy) $fatal(1, "RS abort did not interrupt an active operation");
+            rst_n = 1'b0;
+            start = 1'b0;
+            in_valid = 1'b0;
+            out_ready = 1'b0;
+            repeat (3) @(negedge clk);
+            if (busy || done || out_valid) $fatal(1, "RS reset did not clear control validity");
+            rst_n = 1'b1;
+            repeat (2) @(negedge clk);
+            run_decode(15);
+            $display("RS BRAM ABORT RESET PASSED delay=%0d", delay_cycles);
+        end
+    endtask
+
     initial begin
         repeat (4) @(posedge clk);
         rst_n = 1'b1;
@@ -189,6 +211,10 @@ module tb_rs_bram;
             run_encode(case_id);
         for (int case_id = 0; case_id < 100; case_id++)
             run_decode(case_id);
+        abort_and_restart(50);
+        abort_and_restart(200);
+        abort_and_restart(1000);
+        abort_and_restart(1600);
 
         $display("RS BRAM MAX DECODE CYCLES: %0d", max_decode_cycles);
         $display("RS BRAM: 200/200 PASSED");

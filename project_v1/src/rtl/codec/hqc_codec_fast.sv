@@ -70,7 +70,7 @@ module hqc_codec_fast (
     logic rm_busy;
     logic rm_done;
 
-    hqc_rs_fast u_rs (
+    hqc_rs_bram u_rs (
         .clk,
         .rst_n,
         .start(rs_start),

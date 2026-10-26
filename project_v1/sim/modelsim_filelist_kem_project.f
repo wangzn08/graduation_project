@@ -10,6 +10,8 @@
 ../../project_v1/src/rtl/core/gf256_mul.sv
 ../../project_v1/src/rtl/core/gf256_inv.sv
 ../../project_v1/src/rtl/codec/hqc_rs_fast.sv
+../../project_v1/src/rtl/mem/hqc_rs_coeff_rf.sv
+../../project_v1/src/rtl/codec/hqc_rs_bram.sv
 ../../project_v1/src/rtl/codec/hqc_rm_fast.sv
 ../../project_v1/src/rtl/codec/hqc_codec_fast.sv
 ../../project_v1/src/rtl/top/hqc_hash_msg_stream.sv
