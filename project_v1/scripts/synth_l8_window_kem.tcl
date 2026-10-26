@@ -25,6 +25,11 @@ if {$bram_accum} { append variant _bramacc }
 set hash_mul_overlap 0
 if {[info exists ::env(HQC_HASH_MUL_OVERLAP)]} { set hash_mul_overlap $::env(HQC_HASH_MUL_OVERLAP) }
 if {$hash_mul_overlap} { append variant _overlap }
+set hierarchy_mode rebuilt
+if {[info exists ::env(HQC_PRESERVE_HIERARCHY)] && $::env(HQC_PRESERVE_HIERARCHY)} {
+    set hierarchy_mode none
+    append variant _preserve
+}
 if {[info exists ::env(HQC_SYNTH_TAG)] && $::env(HQC_SYNTH_TAG) ne ""} {
     append variant _$::env(HQC_SYNTH_TAG)
 }
@@ -58,7 +63,7 @@ if {$bram_accum} { lappend defines HQC_BRAM_ACCUM }
 if {$hash_mul_overlap} { lappend defines HQC_HASH_MUL_OVERLAP }
 set_property verilog_define $defines [current_fileset]
 synth_design -top hqc_kem_top -generic P=2 -part xc7a200tfbg484-3 \
-    -mode out_of_context -flatten_hierarchy rebuilt -max_dsp 0
+    -mode out_of_context -flatten_hierarchy $hierarchy_mode -max_dsp 0
 create_clock -name clk -period 6.667 [get_ports clk]
 report_utilization -file [file join $reports utilization.rpt]
 report_utilization -hierarchical -file [file join $reports hierarchy.rpt]
@@ -81,6 +86,7 @@ puts $fp "VECTOR_PIPELINE=$vector_pipeline"
 puts $fp "SAMPLER_BITMAP=$sampler_bitmap"
 puts $fp "BRAM_ACCUM=$bram_accum"
 puts $fp "HASH_MUL_OVERLAP=$hash_mul_overlap"
+if {$hierarchy_mode ne "rebuilt"} { puts $fp "FLATTEN_HIERARCHY=$hierarchy_mode" }
 puts $fp "DSP_COUNT=[llength $dsps]\nLATCH_COUNT=[llength $latches]"
 puts $fp "STATE=POST_SYNTH_ONLY_NOT_ROUTED"
 close $fp

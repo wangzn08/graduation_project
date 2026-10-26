@@ -293,3 +293,11 @@ routed LUT and 2,213 FF, using four additional BRAM tiles. The archived
 `task-dag-e10-gate.json` records the passing functional, mapping and timing
 checks. The campaign remains active: routed area is still 1,991 LUT above
 28,000. This does not constitute board-level timing signoff.
+
+### E10 Hierarchy Mapping Trial (Rejected)
+
+On 2026-10-26 the interrupted hierarchy-only experiment was rerun with identical
+E10 RTL hashes and `flatten_hierarchy=none`. Synth area rose from 31,222 to
+31,459 LUT; FF 13,611, BRAM 47 tiles, DSP/latch zero. The paired source/work
+gate passes but the area gate fails. No route was run and the production policy
+remains `rebuilt`. The opt-in switch and failed JSON are retained for reproducibility.

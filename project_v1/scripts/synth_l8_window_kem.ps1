@@ -6,6 +6,7 @@ param(
     [switch]$Bitmap,
     [switch]$BramAccum,
     [switch]$HashMulOverlap,
+    [switch]$PreserveHierarchy,
     [ValidatePattern('^[a-z0-9_]*$')][string]$RunTag = ''
 )
 $ErrorActionPreference = 'Stop'
@@ -19,6 +20,7 @@ if ($VectorPipeline) { $variant += '_vector' }
 if ($Bitmap) { $variant += '_bitmap' }
 if ($BramAccum) { $variant += '_bramacc' }
 if ($HashMulOverlap) { $variant += '_overlap' }
+if ($PreserveHierarchy) { $variant += '_preserve' }
 if ($RunTag) { $variant += "_$RunTag" }
 $reports = Join-Path $root "reports/l8_window/kem_$variant"
 New-Item -ItemType Directory -Force -Path $reports | Out-Null
@@ -32,6 +34,7 @@ $env:HQC_VECTOR_PIPELINE = if ($VectorPipeline) { '1' } else { '0' }
 $env:HQC_SAMPLER_BITMAP = if ($Bitmap) { '1' } else { '0' }
 $env:HQC_BRAM_ACCUM = if ($BramAccum) { '1' } else { '0' }
 $env:HQC_HASH_MUL_OVERLAP = if ($HashMulOverlap) { '1' } else { '0' }
+$env:HQC_PRESERVE_HIERARCHY = if ($PreserveHierarchy) { '1' } else { '0' }
 $env:HQC_SYNTH_TAG = $RunTag
 $sourceRoot = Join-Path $root 'src/rtl'
 $manifest = Get-ChildItem -LiteralPath $sourceRoot -Recurse -Filter '*.sv' |
