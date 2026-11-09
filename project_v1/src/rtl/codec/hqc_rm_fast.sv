@@ -1,5 +1,6 @@
 module hqc_rm_fast #(
-    parameter int PEAK_LANES = 16
+    parameter int PEAK_LANES = 16,
+    parameter bit FOLD_FHT = 1
 ) (
     input  logic         clk,
     input  logic         rst_n,
@@ -29,10 +30,12 @@ module hqc_rm_fast #(
     localparam int LANE_W = $clog2(PEAK_LANES);
     rm_state_e state_q;
     logic [2:0] pass_q;
+    logic subtract_q;
     logic [127:0] encoded_q;
 
     logic signed [9:0] metric_q [0:127];
     logic signed [9:0] metric_next [0:127];
+    logic signed [9:0] butterfly_sum_q [0:63];
     logic signed [8:0] metric_adjusted [0:PEAK_LANES-1];
     logic [7:0] metric_abs [0:PEAK_LANES-1];
 
@@ -92,9 +95,18 @@ module hqc_rm_fast #(
     always_comb begin
         for (int i = 0; i < 64; i++) begin
             // Only the DC metric can exceed signed nine-bit range (up to 384).
-            if (i == 0) metric_next[i] = metric_q[2*i] + metric_q[2*i+1];
-            else metric_next[i] = $signed(9'(metric_q[2*i] + metric_q[2*i+1]));
-            metric_next[i+64] = $signed(9'(metric_q[2*i] - metric_q[2*i+1]));
+            if (FOLD_FHT) begin
+                logic [10:0] with_carry;
+                // Bit zero injects subtract_q into the same carry chain.
+                with_carry = {metric_q[2*i], 1'b1} +
+                    {(metric_q[2*i+1] ^ {10{subtract_q}}), subtract_q};
+                metric_next[i] = with_carry[10:1];
+                metric_next[i+64] = $signed(9'(metric_next[i]));
+            end else begin
+                if (i == 0) metric_next[i] = metric_q[2*i] + metric_q[2*i+1];
+                else metric_next[i] = $signed(9'(metric_q[2*i] + metric_q[2*i+1]));
+                metric_next[i+64] = $signed(9'(metric_q[2*i] - metric_q[2*i+1]));
+            end
         end
 
         for (int i = 0; i < PEAK_LANES; i++) begin
@@ -141,6 +153,7 @@ module hqc_rm_fast #(
         if (!rst_n) begin
             state_q <= RM_IDLE;
             pass_q <= '0;
+            subtract_q <= 1'b0;
             encoded_q <= '0;
             symbol_out <= '0;
         end else begin
@@ -148,6 +161,7 @@ module hqc_rm_fast #(
                 RM_IDLE: if (start) begin
                     if (decode) begin
                         pass_q <= '0;
+                        subtract_q <= 1'b0;
                         state_q <= RM_FHT;
                     end else begin
                         encoded_q <= encode_symbol(symbol_in);
@@ -156,10 +170,11 @@ module hqc_rm_fast #(
                 end
 
                 RM_FHT: begin
-                    if (pass_q == 3'd6) begin
-                        state_q <= RM_PEAK;
-                    end else
-                        pass_q <= pass_q + 1'b1;
+                    if (FOLD_FHT) subtract_q <= !subtract_q;
+                    if (!FOLD_FHT || subtract_q) begin
+                        if (pass_q == 3'd6) state_q <= RM_PEAK;
+                        else pass_q <= pass_q + 1'b1;
+                    end
                 end
 
                 RM_PEAK: begin
@@ -205,10 +220,18 @@ module hqc_rm_fast #(
                                10'(rm_word_in[1][i]) +
                                10'(rm_word_in[2][i]);
         end else if (state_q == RM_FHT) begin
-            for (int i = 0; i < 128; i++)
-                metric_q[i] <= metric_next[i];
-            if (pass_q == 3'd6)
-                peak_batch_q <= '0;
+            // Both phases use the original pair; commit the transform together.
+            if (FOLD_FHT && !subtract_q) begin
+                for (int i = 0; i < 64; i++)
+                    butterfly_sum_q[i] <= (i == 0) ? metric_next[i] :
+                                          $signed(9'(metric_next[i]));
+            end else begin
+                for (int i = 0; i < 64; i++) begin
+                    metric_q[i] <= FOLD_FHT ? butterfly_sum_q[i] : metric_next[i];
+                    metric_q[i+64] <= metric_next[i+64];
+                end
+                if (pass_q == 3'd6) peak_batch_q <= '0;
+            end
         end
 
         if (state_q == RM_PEAK) begin

@@ -334,3 +334,26 @@ it once after the XOR reduction. The algebra is equivalent and all 1,020
 standalone multiplier cases match C. Nevertheless whole-design synthesis
 rose from 30,350 to 32,106 LUT. The trial was rejected at the synthesis
 area gate, no route was run, and the original RTL was restored.
+The rejected variant also passed vendor C100 with identical cycle counts
+(`task-dag-e13-gate.json`).
+
+## E14: Two-Phase RM Butterfly and Direct Third-Word Start
+
+Time-share each FHT butterfly's arithmetic over sum and difference cycles.
+Keep the original operand pair until both results are ready. Start RM when
+the third 128-bit word handshakes, so the codec stores only the first two.
+This removes one cycle per symbol from the seven-cycle butterfly overhead.
+
+The first add/sub expression inferred excess logic and increased synthesis
+to 30,677 LUT despite passing C100. Injecting subtract through the low bit
+of one addition yields a single carry chain and 29,962 synth LUT. The revised
+version passes 1,142 RM cases and the protocol test. Its 200-case codec
+regression passes at 378 / 3,316 maximum encode/decode cycles.
+
+Vendor C100 on the single-chain source passes at 3,124 / 6,073 / 11,485 /
+11,485 maximum cycles, with exactly 276 extra cycles per decapsulation
+and unchanged multiplier work and transfers. The 100 MHz OOC route uses
+28,670 LUT (-297), 13,801 FF, 47 BRAM tiles, zero DSP, WNS/WHS
++0.344/+0.078 ns and zero TNS/THS. See `task-dag-e14-gate.json` and the
+rejected inference report `task-dag-e14-inference-gate.json`. The remaining
+area gap is 670 LUT; the decapsulation cycle margin is 15.

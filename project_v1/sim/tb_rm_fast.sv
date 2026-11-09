@@ -1,7 +1,7 @@
 `timescale 1ns/1ps
 
-module tb_rm_fast #(parameter int PEAK_LANES = 16);
-    localparam int DECODE_CYCLES = 12 + 128 / PEAK_LANES;
+module tb_rm_fast #(parameter int PEAK_LANES = 16, parameter bit FOLD_FHT = 1);
+    localparam int DECODE_CYCLES = 12 + 128 / PEAK_LANES + (FOLD_FHT ? 7 : 0);
     logic clk = 1'b0;
     logic rst_n = 1'b0;
     logic start = 1'b0;
@@ -20,7 +20,7 @@ module tb_rm_fast #(parameter int PEAK_LANES = 16);
 
     always #5 clk = ~clk;
 
-    hqc_rm_fast #(.PEAK_LANES(PEAK_LANES)) dut (
+    hqc_rm_fast #(.PEAK_LANES(PEAK_LANES), .FOLD_FHT(FOLD_FHT)) dut (
         .clk,
         .rst_n,
         .start,
@@ -60,7 +60,7 @@ module tb_rm_fast #(parameter int PEAK_LANES = 16);
             symbol_in = symbol[7:0];
             pulse_start(1'b0);
             cycles = 0;
-            while (!done && cycles < 20) begin
+            while (!done && cycles <= DECODE_CYCLES) begin
                 @(posedge clk);
                 #1;
                 cycles++;
@@ -93,7 +93,7 @@ module tb_rm_fast #(parameter int PEAK_LANES = 16);
 
             pulse_start(1'b1);
             cycles = 0;
-            while (!done && cycles < 20) begin
+            while (!done && cycles <= DECODE_CYCLES) begin
                 @(posedge clk);
                 #1;
                 cycles++;
@@ -118,7 +118,7 @@ module tb_rm_fast #(parameter int PEAK_LANES = 16);
         int cycles;
         begin
             cycles = 0;
-            while (!done && cycles < 24) begin
+            while (!done && cycles <= DECODE_CYCLES) begin
                 @(posedge clk);
                 #1;
                 cycles++;

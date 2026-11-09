@@ -29,7 +29,6 @@ module hqc_codec_fast (
         CODEC_ENC_OUT2,
         CODEC_ENC_TAIL,
         CODEC_DEC_INPUT,
-        CODEC_DEC_RM_START,
         CODEC_DEC_RM_WAIT,
         CODEC_DEC_RS_START,
         CODEC_DEC_RS_SEND,
@@ -42,7 +41,7 @@ module hqc_codec_fast (
     logic [1:0] rm_word_q;
     logic [5:0] symbol_q;
     logic [127:0] rs_buffer_q [0:2];
-    logic [127:0] rm_input_q [0:2];
+    logic [127:0] rm_input_q [0:1];
     logic uncorrectable_q;
 
     logic rs_start;
@@ -115,7 +114,9 @@ module hqc_codec_fast (
         rm_start = 1'b0;
         rm_decode = 1'b0;
         rm_symbol_in = 8'd0;
-        for (int word = 0; word < 3; word++) rm_word_in[word] = rm_input_q[word];
+        rm_word_in[0] = rm_input_q[0];
+        rm_word_in[1] = rm_input_q[1];
+        rm_word_in[2] = in_word;
 
         in_ready = 1'b0;
         out_word = 128'd0;
@@ -156,9 +157,9 @@ module hqc_codec_fast (
                 out_valid = 1'b1;
                 out_last = 1'b1;
             end
-            CODEC_DEC_INPUT: in_ready = 1'b1;
-            CODEC_DEC_RM_START: begin
-                rm_start = 1'b1;
+            CODEC_DEC_INPUT: begin
+                in_ready = 1'b1;
+                rm_start = in_valid && rm_word_q == 2;
                 rm_decode = 1'b1;
             end
             CODEC_DEC_RS_START: begin
@@ -202,8 +203,7 @@ module hqc_codec_fast (
                 state_d = (symbol_q == 45) ? CODEC_ENC_TAIL : CODEC_ENC_RM_START;
             CODEC_ENC_TAIL: if (out_valid && out_ready) state_d = CODEC_DONE;
             CODEC_DEC_INPUT: if (in_valid && in_ready && rm_word_q == 2)
-                state_d = CODEC_DEC_RM_START;
-            CODEC_DEC_RM_START: state_d = CODEC_DEC_RM_WAIT;
+                state_d = CODEC_DEC_RM_WAIT;
             CODEC_DEC_RM_WAIT: if (rm_done)
                 state_d = (symbol_q == 45) ? CODEC_DEC_RS_START : CODEC_DEC_INPUT;
             CODEC_DEC_RS_START: state_d = CODEC_DEC_RS_SEND;
@@ -244,9 +244,11 @@ module hqc_codec_fast (
             symbol_q <= symbol_q + 1'b1;
 
         if (state_q == CODEC_DEC_INPUT && in_valid && in_ready) begin
-            rm_input_q[rm_word_q] <= in_word;
             if (rm_word_q == 2) rm_word_q <= '0;
-            else rm_word_q <= rm_word_q + 1'b1;
+            else begin
+                rm_input_q[rm_word_q[0]] <= in_word;
+                rm_word_q <= rm_word_q + 1'b1;
+            end
         end
 
         if (state_q == CODEC_DEC_RM_WAIT && rm_done) begin

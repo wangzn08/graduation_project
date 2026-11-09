@@ -13,11 +13,12 @@
 
 ## 100 MHz 面积迭代检查点
 
-E12 的批处理实验配置使用交叉编址 L8 乘法器、双路 GF 的 BRAM RS 工作区、
-16 路 RM 峰值搜索和融合吸收的 Keccak 状态更新。100 组 C KEM/FO 回归通过，
-最大周期为 3,124 / 6,073 / 11,209（拒绝路径也是 11,209）。布线后
-28,967 LUT、13,343 FF、47 BRAM tile、0 DSP；100 MHz OOC WNS/WHS
-为 +0.528/+0.069 ns，TNS/THS 为 0。距 28,000 LUT 目标仍差 967。
+E14 的批处理实验配置使用交叉编址 L8 乘法器、双路 GF 的 BRAM RS 工作区、
+16 路 RM 峰值搜索、双拍共享蝶形和融合吸收的 Keccak 状态更新。
+100 组 C KEM/FO 回归通过，最大周期为 3,124 / 6,073 / 11,485
+（拒绝路径也是 11,485）。布线后 28,670 LUT、13,801 FF、47 BRAM tile、
+0 DSP；100 MHz OOC WNS/WHS 为 +0.344/+0.078 ns，TNS/THS 为 0。
+距 28,000 LUT 目标仍差 670。
 该结果来自带实验开关的批处理流程，不是默认 GUI run 的资源或板级时序承诺。
 复现实验和历次结果见
 [`task-dag-execution.md`](../docs/research/2026-10-21/task-dag-execution.md)。
