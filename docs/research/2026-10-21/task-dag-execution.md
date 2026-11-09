@@ -313,3 +313,24 @@ Vendor-primitive C100 KEM/FO passes at 3,124 / 6,073 / 11,209 / 11,209 maximum
 cycles. The 100 MHz OOC implementation uses 29,576 LUT (415 fewer than E10),
 13,349 FF, 47 BRAM tiles and no DSP. WNS/WHS are +0.239/+0.054 ns and TNS/THS
 are zero. See `task-dag-e11-gate.json` for the paired checks.
+
+## E12: Packed Keccak State Update
+
+Pair independent theta XORs in LUT6_2 and pair adjacent capacity Chi
+outputs where the input sets overlap. Each rate bit uses one LUT6 to
+select between the computed round bit and the absorb XOR; lane clock
+enables still hold unselected state. No permutation or stream cycle changes.
+
+Vendor primitive tests pass 2,640 rounds and absorbs, and 200 sponge cases
+plus continuous stop. All 100 C KEM/FO cases pass with cycle counts
+identical to E11. The 100 MHz OOC route uses 28,967 LUT (-609), 13,343 FF,
+47 BRAM tiles and zero DSP. WNS/WHS +0.528/+0.069 ns, TNS/THS zero.
+See `task-dag-e12-gate.json`. Routed area remains 967 LUT above the target.
+
+## E13: Output-Only Multiplier Tail Mask (Rejected)
+
+Moved the last-word mask out of the eight contribution lanes and applied
+it once after the XOR reduction. The algebra is equivalent and all 1,020
+standalone multiplier cases match C. Nevertheless whole-design synthesis
+rose from 30,350 to 32,106 LUT. The trial was rejected at the synthesis
+area gate, no route was run, and the original RTL was restored.

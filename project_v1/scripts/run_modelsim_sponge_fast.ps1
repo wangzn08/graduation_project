@@ -25,7 +25,8 @@ try {
     $defines = @()
     if ($VendorLogic) {
         $defines += '+define+HQC_VIVADO'
-        & 'E:\modelsim\win64\vlog.exe' -work work 'E:/vivado/Vivado/2022.2/data/verilog/src/unisims/LUT6.v'
+        & 'E:\modelsim\win64\vlog.exe' -work work 'E:/vivado/Vivado/2022.2/data/verilog/src/unisims/LUT6.v' `
+            'E:/vivado/Vivado/2022.2/data/verilog/src/unisims/LUT6_2.v'
         if ($LASTEXITCODE -ne 0) { throw 'LUT6 model compile failed' }
     }
     & 'E:\modelsim\win64\vlog.exe' -sv -svinputport=compat -work work @defines @sources

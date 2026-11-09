@@ -1,4 +1,7 @@
-param([ValidateRange(1,1000)][int]$Cases = 10)
+param(
+    [ValidateRange(1,1000)][int]$Cases = 10,
+    [ValidatePattern('^[a-z0-9_]*$')][string]$RunTag = ''
+)
 $ErrorActionPreference = "Stop"
 $ExpectedRejectMutations = @(
     @{ Name = 'u_body';                    Byte = 0;    Mask = '0x01' },
@@ -16,6 +19,10 @@ $Project = Resolve-Path (Join-Path $PSScriptRoot "..")
 $Golden = Join-Path $Project "golden\hqc_c_ref"
 $Build = Join-Path $Project "sim\multikem_build"
 $Vectors = Join-Path $Project "sim\multikem_vectors"
+if ($RunTag) {
+    $Build = Join-Path $Build "run_$RunTag"
+    $Vectors = Join-Path $Vectors "run_$RunTag"
+}
 $Exe = Join-Path $Build "gen_multikem_vectors.exe"
 $Gcc = (Get-Command gcc -ErrorAction Stop).Source
 New-Item -ItemType Directory -Force $Build,$Vectors | Out-Null

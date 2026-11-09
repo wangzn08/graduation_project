@@ -62,6 +62,11 @@ module hqc_sponge_fast import hqc_kem_pkg::*; (
 
     wire msg_fire = msg_valid && msg_ready;
     wire sq_fire = sq_valid && sq_ready;
+`ifdef HQC_VIVADO
+    localparam bit PACKED_UPDATE = 1;
+`else
+    localparam bit PACKED_UPDATE = 0;
+`endif
 
     function automatic logic [4:0] rate_lanes(input hdom_e selected_domain);
         if (selected_domain == H_I || selected_domain == H_G)
@@ -106,7 +111,8 @@ module hqc_sponge_fast import hqc_kem_pkg::*; (
             always_ff @(posedge clk) begin
                 if (sponge_state_q == SP_CLEAR)
                     state_lane_q[lane] <= '0;
-                else if (sponge_state_q == SP_PERMUTE)
+                else if (sponge_state_q == SP_PERMUTE ||
+                         (PACKED_UPDATE && lane < 17 && lane_we && lane_waddr == lane))
                     state_lane_q[lane] <= round_state[64*lane +: 64];
                 else if (lane < 17 && lane_we && lane_waddr == lane)
                     state_lane_q[lane] <= state_lane_q[lane] ^ lane_xor_data;
@@ -114,10 +120,12 @@ module hqc_sponge_fast import hqc_kem_pkg::*; (
         end
     endgenerate
 
-    hqc_keccak_round u_round (
+    hqc_keccak_round #(.PACKED_UPDATE(PACKED_UPDATE)) u_round (
         .state_in(state_flat),
         .round_index(round_q),
-        .state_out(round_state)
+        .state_out(round_state),
+        .permute(sponge_state_q == SP_PERMUTE),
+        .absorb_data(lane_xor_data)
     );
 
     always_comb begin

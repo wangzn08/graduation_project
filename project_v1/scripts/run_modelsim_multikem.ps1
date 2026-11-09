@@ -87,7 +87,8 @@ if ($RunTag) {
 $ModelSimBin = "E:\modelsim\win64"
 $LicenseFile = "E:\modelsim\LICENSE.TXT"
 
-& (Join-Path $PSScriptRoot "generate_multikem_vectors.ps1") -Cases $Cases
+if ($RunTag) { $VectorRoot = Join-Path $VectorRoot "run_$RunTag" }
+& (Join-Path $PSScriptRoot "generate_multikem_vectors.ps1") -Cases $Cases -RunTag $RunTag
 if ($LASTEXITCODE -ne 0) { throw "multi-KEM vector generation failed" }
 
 $env:LM_LICENSE_FILE = $LicenseFile
@@ -138,7 +139,8 @@ try {
             'E:/vivado/Vivado/2022.2/data/ip/xpm/xpm_cdc/hdl/xpm_cdc.sv' `
             'E:/vivado/Vivado/2022.2/data/ip/xpm/xpm_memory/hdl/xpm_memory.sv'
         if ($LASTEXITCODE -ne 0) { throw 'XPM model compile failed' }
-        & vlog -work $Library 'E:/vivado/Vivado/2022.2/data/verilog/src/unisims/LUT6.v'
+        & vlog -work $Library 'E:/vivado/Vivado/2022.2/data/verilog/src/unisims/LUT6.v' `
+            'E:/vivado/Vivado/2022.2/data/verilog/src/unisims/LUT6_2.v'
         if ($LASTEXITCODE -ne 0) { throw 'LUT6 model compile failed' }
     }
     if ($Profile) { $variantDefines += '+define+HQC_PROFILE' }

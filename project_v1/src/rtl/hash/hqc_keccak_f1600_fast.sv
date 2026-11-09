@@ -18,7 +18,9 @@ module hqc_keccak_f1600_fast (
     hqc_keccak_round u_round (
         .state_in(state_q),
         .round_index(round_q),
-        .state_out(round_state)
+        .state_out(round_state),
+        .permute(1'b1),
+        .absorb_data(64'd0)
     );
 
     always_ff @(posedge clk) begin

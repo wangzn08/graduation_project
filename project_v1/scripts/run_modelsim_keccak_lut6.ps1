@@ -9,7 +9,8 @@ Push-Location $sim
 try {
     if (-not (Test-Path work)) { & 'E:/modelsim/win64/vlib.exe' work }
     & 'E:/modelsim/win64/vmap.exe' work work
-    & 'E:/modelsim/win64/vlog.exe' -work work 'E:/vivado/Vivado/2022.2/data/verilog/src/unisims/LUT6.v'
+    & 'E:/modelsim/win64/vlog.exe' -work work 'E:/vivado/Vivado/2022.2/data/verilog/src/unisims/LUT6.v' `
+        'E:/vivado/Vivado/2022.2/data/verilog/src/unisims/LUT6_2.v'
     if ($LASTEXITCODE -ne 0) { throw 'LUT6 compile failed' }
     & 'E:/modelsim/win64/vlog.exe' -sv -work work `
         (Join-Path $root 'src/rtl/hash/hqc_keccak_round.sv') `
