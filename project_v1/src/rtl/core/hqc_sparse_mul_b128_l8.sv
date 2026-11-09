@@ -264,29 +264,23 @@ module hqc_sparse_mul_b128_l8 #(
             // Convert each original-word response into a transient logical
             // word. The doubled stream is never written to memory.
             for (int bank = 0; bank < BANKS; bank++) begin
-                if (src_rvalid[bank] && payload_valid_q[bank] &&
-                    payload_q[bank].read &&
-                    !payload_q[bank].tail_read) begin
-                    response_logical_valid[bank] = 1'b1;
-                    if (payload_q[bank].logical_word < 138)
-                        response_logical_data[bank] = src_rdata[bank];
-                    else if (payload_q[bank].logical_word == 138)
-                        response_logical_data[bank] = {
-                            src_rdata[bank][122:0],
-                            payload_q[bank].tail5
-                        };
-                    else if (payload_q[bank].logical_word < 276)
-                        response_logical_data[bank] = {
-                            src_rdata[bank][122:0],
-                            payload_q[bank].previous_top5
-                        };
-                    else
-                        response_logical_data[bank] = {
-                            118'b0,
-                            src_rdata[bank][4:0],
-                            payload_q[bank].previous_top5
-                        };
-                end
+                logic direct_word, shifted_word, shifted_body, first_wrap, later_wrap;
+                response_logical_valid[bank] = src_rvalid[bank] &&
+                    payload_valid_q[bank] && payload_q[bank].read &&
+                    !payload_q[bank].tail_read;
+                // Decode the wrap boundaries before the wide data paths.
+                direct_word = response_logical_valid[bank] &&
+                    payload_q[bank].logical_word < 138;
+                shifted_word = response_logical_valid[bank] &&
+                    payload_q[bank].logical_word >= 138;
+                shifted_body = shifted_word && payload_q[bank].logical_word < 276;
+                first_wrap = shifted_word && payload_q[bank].logical_word == 138;
+                later_wrap = shifted_word && payload_q[bank].logical_word > 138;
+                response_logical_data[bank] = (src_rdata[bank] & {B{direct_word}}) |
+                    {(src_rdata[bank][122:5] & {118{shifted_body}}),
+                     (src_rdata[bank][4:0] & {5{shifted_word}}),
+                     ((payload_q[bank].tail5 & {5{first_wrap}}) |
+                      (payload_q[bank].previous_top5 & {5{later_wrap}}))};
 
                 if (response_logical_valid[bank] &&
                     (payload_q[bank].stream_count != 0)) begin
@@ -318,7 +312,7 @@ module hqc_sparse_mul_b128_l8 #(
                 if (SHARED_FUNNEL && contribution_valid[bank])
                     contribution_data[bank] = funnel_shift(
                         payload_q[bank].low_logical,
-                        response_logical_valid[bank] ? response_logical_data[bank] : '0,
+                        response_logical_data[bank],
                         payload_q[bank].fine);
 
                 if (contribution_addr[bank] == WORDS-1)

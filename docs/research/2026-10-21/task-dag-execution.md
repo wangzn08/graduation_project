@@ -357,3 +357,35 @@ and unchanged multiplier work and transfers. The 100 MHz OOC route uses
 +0.344/+0.078 ns and zero TNS/THS. See `task-dag-e14-gate.json` and the
 rejected inference report `task-dag-e14-inference-gate.json`. The remaining
 area gap is 670 LUT; the decapsulation cycle margin is 15.
+
+## E15/E16: Wrap Decode and Area Mapping Acceptance
+
+Decode the circular stream's direct word, shifted body, and five-bit wrap
+fragments before selecting data. The response and accumulation addresses,
+valid schedule, tail mask and BRAM storage are unchanged. The wrap-only
+trial passes 1,020 multiplier/C cases and vendor C100, but default synthesis
+increases from 29,962 to 30,846 LUT. This default mapping is rejected.
+
+Compare both sources with Vivado 2022.2's `AreaOptimized_high` directive,
+selected by `-AreaOptimized` with DSP still disabled. E16 changes mapping
+only on E14 source: identical RTL/profile manifests, 29,252 synth and 27,884
+routed LUT, WNS/WHS +0.265/+0.080 ns. The wrap RTL under the same directive
+uses 28,757 synth and 27,395 routed LUT, a further 489 routed LUT reduction.
+The separate mapping and RTL commits keep the higher-slack option available.
+
+The selected RTL matches all 64 entries of the synthesis manifest and the
+vendor simulation manifest. The C golden code, vector generator, and top
+module are unchanged from the pre-campaign baseline. C100 compares complete
+keygen seeds and s, encaps u/v/K, decaps K and the FO rejection key.
+Maxima 3,124 / 6,073 / 11,485 / 11,485 are identical to E14 per case.
+Related tests include multiplier C1020, RM 1142, codec C200, XPM RS C200
+with reset/restart, Keccak round/absorb equivalence and sponge 200. Those
+previously qualified modules are unchanged by the final wrap edit.
+
+The selected route has 13,794 FF, 45 RAMB36 plus four RAMB18 (47 tiles),
+zero DSP/latch, +0.087/+0.059 ns WNS/WHS, zero TNS/THS, and zero routing
+errors. Vector and RS workspaces remain 32 and four RAMB36 respectively.
+The 44 DRC warnings include board configuration and BRAM async-control
+checks; none are errors. OOC is internal timing, not board I/O signoff.
+The absolute LUT, cycle, resource, timing, and regression targets pass
+in `task-dag-e15-final-gate.json`; reproduction commands are in project_v1 README.

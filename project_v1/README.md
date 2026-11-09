@@ -6,22 +6,41 @@
 生产 filelist 中。
 
 > `project_v1.xpr` 是受版本管理的工程壳，不是生产 source set 的真值来源。不要在
-> 未刷新时直接双击打开它。批处理综合必须使用 `scripts/run_vivado.ps1`；需要 GUI
+> 未刷新时直接双击打开它。传统工程流程使用 `scripts/run_vivado.ps1`；需要 GUI
 > 时先执行 `scripts/run_vivado.ps1 -SetupOnly -Top hqc_kem_top`，再打开 `.xpr`。
 > setup 会重建 source set，随后 provenance guard 会核对 setup 脚本 SHA、顶层和
 > 20 个 fast RTL 文件。Vivado 造成的 `.xpr` 改动属于生成状态，不提交到 Git。
 
-## 100 MHz 面积迭代检查点
+## 100 MHz OOC 验收
 
-E14 的批处理实验配置使用交叉编址 L8 乘法器、双路 GF 的 BRAM RS 工作区、
-16 路 RM 峰值搜索、双拍共享蝶形和融合吸收的 Keccak 状态更新。
-100 组 C KEM/FO 回归通过，最大周期为 3,124 / 6,073 / 11,485
-（拒绝路径也是 11,485）。布线后 28,670 LUT、13,801 FF、47 BRAM tile、
-0 DSP；100 MHz OOC WNS/WHS 为 +0.344/+0.078 ns，TNS/THS 为 0。
-距 28,000 LUT 目标仍差 670。
-该结果来自带实验开关的批处理流程，不是默认 GUI run 的资源或板级时序承诺。
-复现实验和历次结果见
-[`task-dag-execution.md`](../docs/research/2026-10-21/task-dag-execution.md)。
+验收版使用交叉编址 L8 乘法器、双路 GF 的 BRAM RS 工作区、16 路 RM
+峰值搜索、双拍共享蝶形和融合吸收的 Keccak 状态更新。乘法器的环回响应
+使用互斥控制生成宽字，不改变访存地址或流水延迟。
+
+| 项目 | 验收实测 |
+|---|---:|
+| 布线后 LUT / FF | 27,395 / 13,794 |
+| BRAM / DSP | 47 tile / 0 |
+| Keygen / Encaps / Decaps 最大周期 | 3,124 / 6,073 / 11,485 |
+| FO reject 最大周期 | 11,485 |
+| 100 MHz OOC WNS / WHS | +0.087 / +0.059 ns |
+| TNS / THS | 0 / 0 ns |
+| C KEM / FO | 100 组通过 |
+
+从仓库根目录运行以下命令。面积档位是验收配置的一部分，不可省略。
+
+```powershell
+./project_v1/scripts/run_modelsim_multikem.ps1 -Cases 100 -Window -RangePipeline -FoPipeline -SharedFunnel -RsConst -VectorPipeline -Bitmap -Profile -VendorRam -RunTag dag_e15_wrap_decode
+./project_v1/scripts/synth_l8_window_kem.ps1 -Window -RangePipeline -FoPipeline -SharedFunnel -RsConst -VectorPipeline -Bitmap -AreaOptimized -RunTag dag_e15_wrap_decode
+./project_v1/scripts/route_l8_window.ps1 -Variant window_range_fo_shared_rsconst_vector_bitmap_areaopt_dag_e15_wrap_decode -PeriodNs 10 -RunTag 100mhz
+```
+
+报告位于 `project_v1/reports/l8_window/kem_window_range_fo_shared_rsconst_vector_bitmap_areaopt_dag_e15_wrap_decode/route_100mhz`。
+回退到 `6fb71b9` 可使用相同面积档位获得 27,884 LUT 和 +0.265 ns WNS，
+周期不变。默认 GUI run 不等同于上述批处理配置。OOC 未约束板级 I/O，
+无 bitstream；这不是板级时序签核。详见
+[`task-dag-e15-final-gate.json`](../docs/research/2026-10-21/task-dag-e15-final-gate.json)
+及 [迭代记录](../docs/research/2026-10-21/task-dag-execution.md)。
 
 ## 当前架构
 
