@@ -19,6 +19,8 @@ def main():
     parser.add_argument('--folded-rm', action='store_true')
     parser.add_argument('--folded-fht', action='store_true')
     parser.add_argument('--preserve-hierarchy', action='store_true')
+    parser.add_argument('--area-directive', action='store_true')
+    parser.add_argument('--wrap-decode', action='store_true')
     args = parser.parse_args()
     codec_delta = {name: delta for name, delta in (
         ('folded_rs', 1456), ('bram_rs', -246), ('folded_rm', 184), ('folded_fht', 276)
@@ -64,6 +66,8 @@ def main():
     added = sorted(candidate_manifest.keys() - base_manifest.keys())
     assert added == (['codec/hqc_rs_bram.sv', 'mem/hqc_rs_coeff_rf.sv'] if args.bram_rs else [])
     changed = sorted([k for k in base_manifest if base_manifest[k] != candidate_manifest[k]] + added)
+    if args.wrap_decode:
+        assert args.same_cycles and changed == ['core/hqc_sparse_mul_b128_l8.sv']
     config0 = values(args.reference / 'configuration.txt')
     config1 = values(args.candidate / 'configuration.txt')
     hierarchy0 = config0.pop('FLATTEN_HIERARCHY', 'rebuilt')
@@ -73,6 +77,17 @@ def main():
         assert base_manifest == candidate_manifest, 'Hierarchy-only trial changed RTL'
     else:
         assert hierarchy0 == hierarchy1
+    directive0 = config0.pop('SYNTH_DIRECTIVE', 'default')
+    directive1 = config1.pop('SYNTH_DIRECTIVE', 'default')
+    if args.area_directive:
+        assert args.same_cycles and not args.preserve_hierarchy
+        assert (directive0, directive1) == ('default', 'AreaOptimized_high')
+        assert base_manifest == manifest(args.reference_profile)
+        assert candidate_manifest == manifest(args.candidate_profile)
+        if not args.wrap_decode:
+            assert base_manifest == candidate_manifest and before == after
+    else:
+        assert directive0 == directive1
     assert config0 == config1, ('configuration mismatch', config0, config1)
     assert config1['DSP_COUNT'] == config1['LATCH_COUNT'] == '0'
     log = (args.candidate / 'synthesis.log').read_text(encoding='utf-8', errors='replace')
@@ -91,6 +106,9 @@ def main():
               'post_synth': area['hqc_kem_top'], 'campaign_target_met': False,
               'physical_status': 'NOT_CHECKED',
               'post_synth_area_improved': area_improved}
+    if args.area_directive:
+        result['synth_directive'] = {'before': directive0, 'after': directive1,
+                                     'mapping_only': not args.wrap_decode}
     if args.route:
         physical = routed(args.candidate)
         top = physical['top']
