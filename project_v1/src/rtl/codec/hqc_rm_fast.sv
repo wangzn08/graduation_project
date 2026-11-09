@@ -1,4 +1,6 @@
-module hqc_rm_fast (
+module hqc_rm_fast #(
+    parameter int PEAK_LANES = 16
+) (
     input  logic         clk,
     input  logic         rst_n,
     input  logic         start,
@@ -22,31 +24,35 @@ module hqc_rm_fast (
         RM_DONE
     } rm_state_e;
 
+    localparam int BATCHES = 128 / PEAK_LANES;
+    localparam int BATCH_W = $clog2(BATCHES);
+    localparam int LANE_W = $clog2(PEAK_LANES);
     rm_state_e state_q;
     logic [2:0] pass_q;
     logic [127:0] encoded_q;
 
     logic signed [9:0] metric_q [0:127];
     logic signed [9:0] metric_next [0:127];
-    logic signed [8:0] metric_adjusted [0:31];
-    logic [7:0] metric_abs [0:31];
+    logic signed [8:0] metric_adjusted [0:PEAK_LANES-1];
+    logic [7:0] metric_abs [0:PEAK_LANES-1];
 
     // Winner format: absolute metric, positive sign, transform position.
-    logic [1:0] peak_batch_q;
-    logic [15:0] candidate_next [0:31];
-    logic [15:0] candidate_q [0:31];
-    logic [15:0] cmp_l1 [0:15];
-    logic [15:0] cmp_l2 [0:7];
-    logic [15:0] batch8_q [0:7];
-    logic [15:0] cmp_l3 [0:3];
-    logic [15:0] batch4_q [0:3];
-    logic [15:0] cmp_l4 [0:1];
+    logic [BATCH_W-1:0] peak_batch_q;
+    logic [15:0] candidate_next [0:PEAK_LANES-1];
+    logic [15:0] candidate_q [0:PEAK_LANES-1];
+    logic [15:0] cmp_l1 [0:PEAK_LANES/2-1];
+    logic [15:0] cmp_l2 [0:PEAK_LANES/4-1];
+    logic [15:0] batch8_q [0:PEAK_LANES/4-1];
+    logic [15:0] cmp_l3 [0:PEAK_LANES/8-1];
+    logic [15:0] batch4_q [0:PEAK_LANES/8-1];
+    logic [15:0] cmp_l4 [0:PEAK_LANES/16-1];
     logic [15:0] batch_winner;
-    logic [1:0] candidate_tag_q;
-    logic [1:0] batch8_tag_q;
-    logic [1:0] batch_tag_q;
-    logic [15:0] batch_best_q [0:3];
-    logic [15:0] pair_best_q [0:1];
+    logic [BATCH_W-1:0] candidate_tag_q;
+    logic [BATCH_W-1:0] batch8_tag_q;
+    logic [BATCH_W-1:0] batch_tag_q;
+    logic [15:0] batch_best_q [0:BATCHES-1];
+    logic [15:0] pair_best_q [0:BATCHES/2-1];
+    logic [15:0] final_winner;
     logic [7:0] final_symbol;
 
     function automatic logic [127:0] encode_symbol(input logic [7:0] m);
@@ -91,8 +97,8 @@ module hqc_rm_fast (
             metric_next[i+64] = $signed(9'(metric_q[2*i] - metric_q[2*i+1]));
         end
 
-        for (int i = 0; i < 32; i++) begin
-            metric_adjusted[i] = metric_q[{peak_batch_q, 5'(i)}];
+        for (int i = 0; i < PEAK_LANES; i++) begin
+            metric_adjusted[i] = metric_q[{peak_batch_q, LANE_W'(i)}];
             if (peak_batch_q == 0 && i == 0)
                 metric_adjusted[i] = metric_q[0] - 10'sd192;
             metric_abs[i] = metric_adjusted[i][8] ?
@@ -101,21 +107,26 @@ module hqc_rm_fast (
                 metric_abs[i],
                 (metric_adjusted[i] > 0),
                 peak_batch_q,
-                5'(i)
+                LANE_W'(i)
             };
         end
 
-        for (int i = 0; i < 16; i++)
+        for (int i = 0; i < PEAK_LANES/2; i++)
             cmp_l1[i] = select_winner(candidate_q[2*i], candidate_q[2*i+1]);
-        for (int i = 0; i < 8; i++)
+        for (int i = 0; i < PEAK_LANES/4; i++)
             cmp_l2[i] = select_winner(cmp_l1[2*i], cmp_l1[2*i+1]);
-        for (int i = 0; i < 4; i++)
+        for (int i = 0; i < PEAK_LANES/8; i++)
             cmp_l3[i] = select_winner(batch8_q[2*i], batch8_q[2*i+1]);
-        for (int i = 0; i < 2; i++)
+        for (int i = 0; i < PEAK_LANES/16; i++)
             cmp_l4[i] = select_winner(batch4_q[2*i], batch4_q[2*i+1]);
-        batch_winner = select_winner(cmp_l4[0], cmp_l4[1]);
-        final_symbol = (pair_best_q[1][15:8] > pair_best_q[0][15:8]) ?
-                       pair_best_q[1][7:0] : pair_best_q[0][7:0];
+        if (PEAK_LANES == 32)
+            batch_winner = select_winner(cmp_l4[0], cmp_l4[1]);
+        else
+            batch_winner = cmp_l4[0];
+        final_winner = pair_best_q[0];
+        for (int i = 1; i < BATCHES/2; i++)
+            final_winner = select_winner(final_winner, pair_best_q[i]);
+        final_symbol = final_winner[7:0];
     end
 
     always_comb begin
@@ -152,7 +163,7 @@ module hqc_rm_fast (
                 end
 
                 RM_PEAK: begin
-                    if (peak_batch_q == 3) begin
+                    if (peak_batch_q == BATCHES-1) begin
                         state_q <= RM_PEAK_DRAIN1;
                     end
                 end
@@ -204,41 +215,43 @@ module hqc_rm_fast (
             candidate_tag_q <= peak_batch_q;
             batch8_tag_q <= candidate_tag_q;
             batch_tag_q <= batch8_tag_q;
-            for (int i = 0; i < 32; i++)
+            for (int i = 0; i < PEAK_LANES; i++)
                 candidate_q[i] <= candidate_next[i];
-            for (int i = 0; i < 8; i++)
+            for (int i = 0; i < PEAK_LANES/4; i++)
                 batch8_q[i] <= cmp_l2[i];
-            for (int i = 0; i < 4; i++)
+            for (int i = 0; i < PEAK_LANES/8; i++)
                 batch4_q[i] <= cmp_l3[i];
-            if (peak_batch_q == 3)
+            if (peak_batch_q >= 3)
                 batch_best_q[batch_tag_q] <= batch_winner;
-            if (peak_batch_q != 3)
+            if (peak_batch_q != BATCHES-1)
                 peak_batch_q <= peak_batch_q + 1'b1;
         end else if (state_q == RM_PEAK_DRAIN1) begin
             batch8_tag_q <= candidate_tag_q;
             batch_tag_q <= batch8_tag_q;
-            for (int i = 0; i < 8; i++)
+            for (int i = 0; i < PEAK_LANES/4; i++)
                 batch8_q[i] <= cmp_l2[i];
-            for (int i = 0; i < 4; i++)
+            for (int i = 0; i < PEAK_LANES/8; i++)
                 batch4_q[i] <= cmp_l3[i];
             batch_best_q[batch_tag_q] <= batch_winner;
         end else if (state_q == RM_PEAK_DRAIN2) begin
             batch_tag_q <= batch8_tag_q;
-            for (int i = 0; i < 4; i++)
+            for (int i = 0; i < PEAK_LANES/8; i++)
                 batch4_q[i] <= cmp_l3[i];
             batch_best_q[batch_tag_q] <= batch_winner;
         end else if (state_q == RM_PEAK_DRAIN3) begin
             batch_best_q[batch_tag_q] <= batch_winner;
         end else if (state_q == RM_PEAK_REDUCE1) begin
-            pair_best_q[0] <= select_winner(batch_best_q[0], batch_best_q[1]);
-            pair_best_q[1] <= select_winner(batch_best_q[2], batch_best_q[3]);
+            for (int i = 0; i < BATCHES/2; i++)
+                pair_best_q[i] <= select_winner(batch_best_q[2*i], batch_best_q[2*i+1]);
         end
     end
 
 `ifndef SYNTHESIS
+    initial assert (PEAK_LANES == 16 || PEAK_LANES == 32)
+        else $fatal(1, "RM PEAK_LANES must be 16 or 32");
     always @(posedge clk) begin
         if (rst_n && state_q == RM_PEAK) begin
-            for (int i = 0; i < 32; i++)
+            for (int i = 0; i < PEAK_LANES; i++)
                 assert (metric_adjusted[i] >= -9'sd192 && metric_adjusted[i] <= 9'sd192)
                     else $fatal(1, "RM correlation width bound violated");
         end

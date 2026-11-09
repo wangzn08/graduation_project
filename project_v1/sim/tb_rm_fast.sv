@@ -1,6 +1,7 @@
 `timescale 1ns/1ps
 
-module tb_rm_fast;
+module tb_rm_fast #(parameter int PEAK_LANES = 16);
+    localparam int DECODE_CYCLES = 12 + 128 / PEAK_LANES;
     logic clk = 1'b0;
     logic rst_n = 1'b0;
     logic start = 1'b0;
@@ -19,7 +20,7 @@ module tb_rm_fast;
 
     always #5 clk = ~clk;
 
-    hqc_rm_fast dut (
+    hqc_rm_fast #(.PEAK_LANES(PEAK_LANES)) dut (
         .clk,
         .rst_n,
         .start,
@@ -99,8 +100,8 @@ module tb_rm_fast;
             end
             if (!done)
                 $fatal(1, "RM decode timeout case=%0d", case_id);
-            if (cycles > 16)
-                $fatal(1, "RM decode cycles=%0d expected<=16 case=%0d", cycles, case_id);
+            if (cycles != DECODE_CYCLES)
+                $fatal(1, "RM decode cycles=%0d expected=%0d case=%0d", cycles, DECODE_CYCLES, case_id);
             if (cycles > max_decode_cycles)
                 max_decode_cycles = cycles;
             if (symbol_out !== decoded_expected[0][7:0])
@@ -124,8 +125,8 @@ module tb_rm_fast;
             end
             if (!done)
                 $fatal(1, "RM decode timeout %s", label);
-            if (cycles > 16)
-                $fatal(1, "RM decode cycles=%0d expected<=16 %s", cycles, label);
+            if (cycles > DECODE_CYCLES)
+                $fatal(1, "RM decode cycles=%0d expected=%0d %s", cycles, DECODE_CYCLES, label);
             if (cycles > max_decode_cycles)
                 max_decode_cycles = cycles;
             if (symbol_out !== expected)

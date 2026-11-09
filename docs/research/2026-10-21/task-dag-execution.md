@@ -301,3 +301,15 @@ E10 RTL hashes and `flatten_hierarchy=none`. Synth area rose from 31,222 to
 31,459 LUT; FF 13,611, BRAM 47 tiles, DSP/latch zero. The paired source/work
 gate passes but the area gate fails. No route was run and the production policy
 remains `rebuilt`. The opt-in switch and failed JSON are retained for reproducibility.
+
+## E11: Folded RM Peak Search
+
+Search the 128 FHT bins in eight 16-bin batches instead of four 32-bin
+batches. The transform and first-index tie rule are unchanged. Both lane
+configurations pass 1,142 RM cases and the protocol check. The 16-lane codec
+passes 200 cases; its 46 symbols add exactly 184 cycles to each decapsulation.
+
+Vendor-primitive C100 KEM/FO passes at 3,124 / 6,073 / 11,209 / 11,209 maximum
+cycles. The 100 MHz OOC implementation uses 29,576 LUT (415 fewer than E10),
+13,349 FF, 47 BRAM tiles and no DSP. WNS/WHS are +0.239/+0.054 ns and TNS/THS
+are zero. See `task-dag-e11-gate.json` for the paired checks.

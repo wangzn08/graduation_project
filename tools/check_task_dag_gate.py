@@ -16,15 +16,19 @@ def main():
     parser.add_argument('--same-cycles', action='store_true')
     parser.add_argument('--folded-rs', action='store_true')
     parser.add_argument('--bram-rs', action='store_true')
+    parser.add_argument('--folded-rm', action='store_true')
     parser.add_argument('--preserve-hierarchy', action='store_true')
     args = parser.parse_args()
-    assert sum((args.short_window, args.same_cycles, args.folded_rs, args.bram_rs)) <= 1
+    assert sum((args.short_window, args.same_cycles, args.folded_rs, args.bram_rs, args.folded_rm)) <= 1
     before = profiles(args.reference_profile)
     after = profiles(args.candidate_profile)
     assert {k[0] for k in before} == {k[0] for k in after}
     for key, old in before.items():
         if key[2] == 'total':
-            if args.bram_rs:
+            if args.folded_rm:
+                assert after[key] - old == (184 if key[1] in (2, 3) else 0)
+                assert after[key] <= (4000, 7000, 11500, 11500)[key[1]]
+            elif args.bram_rs:
                 assert after[key] - old == (-246 if key[1] in (2, 3) else 0)
             elif args.folded_rs:
                 assert after[key] - old == (1456 if key[1] in (2, 3) else 0)
@@ -45,6 +49,8 @@ def main():
             assert after[key] - old == (1456 if key[1] in (2, 3) else 0)
         elif args.bram_rs and key[2:] == ('engine', 'codec'):
             assert after[key] - old == (-246 if key[1] in (2, 3) else 0)
+        elif args.folded_rm and key[2:] == ('engine', 'codec'):
+            assert after[key] - old == (184 if key[1] in (2, 3) else 0)
         elif key[2] == 'transfer' or (key[2] == 'engine' and key[3] in ('codec', 'multiplier')):
             assert after[key] == old, ('algorithm work changed', key, old, after[key])
     cycles = {str(job): {
@@ -53,7 +59,7 @@ def main():
         'paired_savings_min': min(v-after[k] for k, v in before.items() if k[1] == job and k[2] == 'total'),
         'paired_savings_max': max(v-after[k] for k, v in before.items() if k[1] == job and k[2] == 'total')}
         for job in range(4)}
-    if not args.same_cycles and not args.folded_rs:
+    if not args.same_cycles and not args.folded_rs and not args.folded_rm:
         assert any(row['paired_savings_min'] > 0 for row in cycles.values())
     base_manifest, candidate_manifest = manifest(args.reference), manifest(args.candidate)
     if (args.candidate_profile / 'rtl_sha256.txt').exists():
@@ -102,10 +108,11 @@ def main():
     result['storage_only_area_gate'] = ('PASS' if area_improved else 'FAIL') if args.same_cycles else 'NOT_APPLICABLE'
     result['folded_rs_area_gate'] = ('PASS' if area_improved else 'FAIL') if args.folded_rs else 'NOT_APPLICABLE'
     result['bram_rs_area_gate'] = ('PASS' if area_improved else 'FAIL') if args.bram_rs else 'NOT_APPLICABLE'
+    result['folded_rm_area_gate'] = ('PASS' if area_improved else 'FAIL') if args.folded_rm else 'NOT_APPLICABLE'
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(result, indent=2) + '\n', encoding='ascii')
     print(json.dumps(result, indent=2))
-    if (args.same_cycles or args.folded_rs or args.bram_rs) and not area_improved:
+    if (args.same_cycles or args.folded_rs or args.bram_rs or args.folded_rm) and not area_improved:
         raise SystemExit('Storage-only area acceptance failed; result archived, do not promote')
 
 
