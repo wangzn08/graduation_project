@@ -328,6 +328,10 @@ module tb_hqc_kem;
         cyc=0; while(!done) begin @(posedge clk); cyc=cyc+1; if(cyc>=5850) begin $display("MISMATCH keygen timeout"); $fatal(1); end end
         kgcyc=cyc;
         errors=0;
+`ifdef HQC_HOST_WRITE_PIPE
+        read_vec(2'd0, 10'(NWORDS-1), rdw);
+        if (rdw !== se[NWORDS-1]) $fatal(1, "done before final s write committed");
+`endif
         for(i=0;i<4;i++) if(seed_ek[64*i+:64]!==eke[i]) begin $display("MISMATCH seed_ek %0d got %016h exp %016h",i,seed_ek[64*i+:64],eke[i]); errors++; end
         for(i=0;i<4;i++) if(seed_dk[64*i+:64]!==dke[i]) begin $display("MISMATCH seed_dk %0d got %016h exp %016h",i,seed_dk[64*i+:64],dke[i]); errors++; end
         for(i=0;i<NWORDS;i++) begin read_vec(2'd0,i[9:0],rdw); if(rdw!==se[i]) begin if(errors<8)$display("MISMATCH s %0d got %016h exp %016h",i,rdw,se[i]); errors++; end end
@@ -359,6 +363,10 @@ module tb_hqc_kem;
         end end
         encyc=cyc;
         errors=0;
+`ifdef HQC_HOST_WRITE_PIPE
+        read_vec(2'd2, 10'(N1N2W-1), rdw);
+        if (rdw !== ve[N1N2W-1]) $fatal(1, "done before final v write committed");
+`endif
         for(i=0;i<NWORDS;i++) begin read_vec(2'd1,i[9:0],rdw); if(rdw!==ue[i]) begin if(errors<4)$display("MISMATCH u %0d got %016h exp %016h",i,rdw,ue[i]); errors++; end end
         for(i=0;i<N1N2W;i++) begin read_vec(2'd2,i[9:0],rdw); if(rdw!==ve[i]) begin if(errors<8)$display("MISMATCH v %0d got %016h exp %016h",i,rdw,ve[i]); errors++; end end
         // Switch logical vectors on consecutive clocks, including S/U tail

@@ -15,6 +15,7 @@ param(
     [switch]$SdpVectors,
     [switch]$StreamFoV,
     [switch]$ResidualQueue,
+    [switch]$HostWritePipe,
     [switch]$BramAccum,
     [switch]$HashMulOverlap,
     [switch]$VendorRam,
@@ -105,6 +106,12 @@ if ($ResidualQueue) {
     $LogDir = Join-Path $ProjectRoot "reports/modelsim/sdp/$Library"
     $Summary = Join-Path $LogDir 'multikem_summary.txt'
 }
+if ($HostWritePipe) {
+    if (!$PackResults) { throw 'HostWritePipe requires PackResults' }
+    $Library += '_hwp'
+    $LogDir = Join-Path $ProjectRoot "reports/modelsim/hostpipe/$Library"
+    $Summary = Join-Path $LogDir 'multikem_summary.txt'
+}
 if ($HashMulOverlap) {
     $Library += '_overlap'
     $LogDir = Join-Path $LogDir 'hash_mul_overlap'
@@ -164,6 +171,7 @@ $summaryLines = @(
     "SDP_VECTORS=$([int][bool]$SdpVectors)"
     "STREAM_FO_V=$([int][bool]$StreamFoV)"
     "RESIDUAL_QUEUE=$([int][bool]$ResidualQueue)"
+    "HOST_WRITE_PIPE=$([int][bool]$HostWritePipe)"
 )
 $mutationNames = @()
 
@@ -202,6 +210,7 @@ try {
     if ($PackResults) { $variantDefines += '+define+HQC_PACK_RESULTS' }
     if ($StreamFoV) { $variantDefines += '+define+HQC_STREAM_FO_V' }
     if ($ResidualQueue) { $variantDefines += '+define+HQC_RESIDUAL_QUEUE' }
+    if ($HostWritePipe) { $variantDefines += '+define+HQC_HOST_WRITE_PIPE' }
     if ($BramAccum) { $variantDefines += '+define+HQC_BRAM_ACCUM' }
     if ($HashMulOverlap) { $variantDefines += '+define+HQC_HASH_MUL_OVERLAP' }
     if ($Window) { $variantDefines += '+define+HQC_L8_WINDOW' }

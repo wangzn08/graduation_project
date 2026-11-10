@@ -205,6 +205,9 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
     end
 
     logic start_accept;
+    wire host_write_pending;
+    wire host_read_idle = (state_q == ST_IDLE) ||
+                          (state_q == ST_DONE && !host_write_pending);
 `ifdef HQC_SDP_VECTORS
     localparam int VECTOR_READ_AHEAD = 2;
     wire clk_fast, rst_fast, vectors_ready;
@@ -1035,7 +1038,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
         mem_seq_wdata = '0;
         mem_result_slot = SLOT6;
         mem_result_addr = rd_addr[8:1];
-        mem_result_re = ((state_q == ST_IDLE) || (state_q == ST_DONE)) &&
+        mem_result_re = host_read_idle &&
                         (rd_vec == 2'd2) && !ct_fire && !key_fire && !start_accept;
         mem_mul_slot = (op_mode_q == DECAPS && !dec_reenc_q) ? SLOT2 :
                        enc_mul_phase_q ? SLOT4 : SLOT0;
@@ -1256,12 +1259,12 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
     assign s_ram_we = (state_q == ST_XOR_WRITE) && mem_seq_rvalid && result_ram_rvalid;
     assign s_ram_waddr = xor_addr_q;
     assign s_ram_wdata = mem_seq_rdata ^ result_ram_rdata;
-    assign s_ram_re = ((state_q == ST_IDLE) || (state_q == ST_DONE)) && (rd_vec == 2'd0);
+    assign s_ram_re = host_read_idle && (rd_vec == 2'd0);
 
     assign u_ram_we = (state_q == EC_U_XOR_WRITE) && mem_seq_rvalid && result_ram_rvalid;
     assign u_ram_waddr = xor_addr_q;
     assign u_ram_wdata = mem_seq_rdata ^ result_ram_rdata;
-    assign u_ram_re = ((state_q == ST_IDLE) || (state_q == ST_DONE)) && (rd_vec == 2'd1);
+    assign u_ram_re = host_read_idle && (rd_vec == 2'd1);
 
     if (PACK_RESULTS) begin : g_packed_output
         localparam int V_BASE = 2*WORDS;
@@ -1277,11 +1280,36 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
         wire [8:0] read_base = rd_vec[1] ? 9'(V_BASE) : (rd_vec[0] ? 9'(WORDS) : 9'd0);
         wire [127:0] host_data;
         wire host_valid;
+        wire write_valid = s_ram_we || u_ram_we || v_we;
+        wire [8:0] write_addr = write_base + 9'(write_word);
+        wire [127:0] write_data =
+            write_word == WORDS-1 ? {123'd0, write_word_data[4:0]} : write_word_data;
+        wire ram_we;
+        wire [8:0] ram_waddr;
+        wire [127:0] ram_wdata;
+`ifdef HQC_HOST_WRITE_PIPE
+        logic write_valid_q;
+        logic [8:0] write_addr_q;
+        logic [127:0] write_data_q;
+        // A full-rate packet stage; ST_DONE waits for its last commit.
+        always_ff @(posedge clk) begin
+            write_valid_q <= rst_n && write_valid;
+            write_addr_q <= write_addr;
+            write_data_q <= write_data;
+        end
+        assign host_write_pending = write_valid_q;
+        assign ram_we = write_valid_q;
+        assign ram_waddr = write_addr_q;
+        assign ram_wdata = write_data_q;
+`else
+        assign host_write_pending = 1'b0;
+        assign ram_we = write_valid;
+        assign ram_waddr = write_addr;
+        assign ram_wdata = write_data;
+`endif
 
         hqc_vec128_bram #(.MASK_LAST(0), .WORDS(3*WORDS)) u_host_result (
-            .clk, .rst(!rst_n), .we(s_ram_we || u_ram_we || v_we),
-            .waddr(write_base + 9'(write_word)),
-            .wdata(write_word == WORDS-1 ? {123'd0, write_word_data[4:0]} : write_word_data),
+            .clk, .rst(!rst_n), .we(ram_we), .waddr(ram_waddr), .wdata(ram_wdata),
             .re((s_ram_re || u_ram_re || mem_result_re) && rd_addr[8:1] < WORDS),
             .raddr(read_base + 9'(rd_addr[8:1])), .rdata(host_data), .rvalid(host_valid)
         );
@@ -1298,6 +1326,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
             end
 `endif
     end else begin : g_split_output
+    assign host_write_pending = 1'b0;
     hqc_vec128_bram u_s_result (
         .clk, .rst(!rst_n), .we(s_ram_we), .waddr(s_ram_waddr), .wdata(s_ram_wdata),
         .re(s_ram_re), .raddr(rd_addr[8:1]), .rdata(s_ram_rdata), .rvalid(s_ram_rvalid)
@@ -1328,8 +1357,8 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
     end
     end
 
-    assign busy = (rst_n && !vectors_ready) || ((state_q != ST_IDLE) && (state_q != ST_DONE));
-    assign done = (state_q == ST_DONE);
+    assign busy = (rst_n && !vectors_ready) || !host_read_idle;
+    assign done = (state_q == ST_DONE) && !host_write_pending;
     assign k_out = (op_mode_q == DECAPS) ? k_dec_q : k_theta_q[255:0];
 
     logic sponge_outstanding_q, sampler_outstanding_q, mul_outstanding_q;
@@ -2309,7 +2338,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                     state_q <= EC_G_RUN;
                 end
 
-                ST_DONE: state_q <= ST_IDLE;
+                ST_DONE: if (!host_write_pending) state_q <= ST_IDLE;
                 default: state_q <= ST_IDLE;
             endcase
         end
