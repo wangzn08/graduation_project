@@ -69,7 +69,7 @@ module tb_kem_mem128;
     int key_out_count = 0;
     int ct_out_count = 0;
 
-    hqc_kem_mem128 dut (
+    hqc_kem_mem128 #(.IMMUTABLE_V_DUAL_READ(1)) dut (
         .clk, .rst, .owner,
         .seq_slot, .seq_addr, .seq_we, .seq_re, .seq_wdata, .seq_rdata, .seq_rvalid,
         .result_slot, .result_addr, .result_re, .result_rdata, .result_rvalid,
@@ -157,6 +157,41 @@ module tb_kem_mem128;
             @(posedge clk);
             #1 seq_we = 1'b0;
         end
+    endtask
+
+    task automatic check_immutable_v_dual_read;
+        // Same row first, then different rows in the same bank.
+        for (int n = 0; n < 2; n++) begin
+            @(negedge clk);
+            owner = OWN_HASH;
+            seq_slot = SLOT3;
+            seq_addr = 8'd129;
+            seq_re = 1'b1;
+            compare_slot = SLOT3;
+            compare_addr = n == 0 ? 8'd129 : 8'd137;
+            compare_re = 1'b1;
+            #1;
+            if (owner_conflict) $fatal(1, "immutable V read pair was rejected");
+            @(posedge clk);
+            #1;
+            seq_re = 1'b0;
+            compare_re = 1'b0;
+            @(posedge clk);
+            #1;
+            if (!seq_rvalid || !compare_rvalid ||
+                seq_rdata !== pattern(3, 129) ||
+                compare_rdata !== pattern(3, n == 0 ? 129 : 137))
+                $fatal(1, "immutable V dual-read data mismatch");
+        end
+        // Check combinational rejection without committing the illegal write.
+        @(negedge clk);
+        seq_we = 1'b1;
+        compare_re = 1'b1;
+        #1;
+        if (!owner_conflict) $fatal(1, "immutable V write conflict was not rejected");
+        seq_we = 1'b0;
+        compare_re = 1'b0;
+        owner = OWN_SEQ;
     endtask
 
     task automatic check_parallel_compare_port;
@@ -556,6 +591,7 @@ module tb_kem_mem128;
         check_owner_exclusion();
         check_request_scoped_valids();
         check_parallel_compare_port();
+        check_immutable_v_dual_read();
         check_multiplier_views();
         check_copy_traffic_valids();
         check_prepare_owner_conflict();

@@ -1,5 +1,5 @@
 // Seven lifetime-managed vectors in one canonical low-bit-interleaved store.
-module hqc_kem_mem128 (
+module hqc_kem_mem128 #(parameter bit IMMUTABLE_V_DUAL_READ = 0) (
     input  logic clk,
     input  logic rst,
     input  hqc_kem_pkg::mem_owner_e owner,
@@ -77,8 +77,12 @@ module hqc_kem_mem128 (
 
     assign seq_accept = seq_allowed && seq_re;
     assign result_accept = result_allowed && result_re;
-    assign compare_accept = compare_allowed && compare_re &&
-                            !(seq_re && (seq_slot == compare_slot));
+    wire immutable_v_read = IMMUTABLE_V_DUAL_READ && owner == OWN_HASH &&
+                            !seq_we && seq_slot == SLOT3 && compare_slot == SLOT3;
+    wire compare_collision = (seq_slot == compare_slot) &&
+                             ((seq_re && !immutable_v_read) ||
+                              (IMMUTABLE_V_DUAL_READ && owner == OWN_HASH && seq_we));
+    assign compare_accept = compare_allowed && compare_re && !compare_collision;
 
     assign aux_re = result_accept || compare_cmd_re_q;
     assign aux_slot = result_accept ? result_slot : compare_cmd_slot_q;
@@ -87,8 +91,7 @@ module hqc_kem_mem128 (
 
     assign owner_conflict = (seq_request && !seq_allowed) ||
                             (result_request && !result_allowed) ||
-                            (compare_request && (!compare_allowed ||
-                             (seq_re && (seq_slot == compare_slot)))) ||
+                            (compare_request && (!compare_allowed || compare_collision)) ||
                             (mul_request && !mul_allowed) ||
                             (mul_prepare && (!seq_allowed || owner == OWN_HASH_MUL ||
                                              owner == OWN_SEQ_MUL));
@@ -185,8 +188,7 @@ module hqc_kem_mem128 (
                 else $error("hqc_kem_mem128 result owner conflict");
             assert (!(compare_request && !compare_allowed))
                 else $error("hqc_kem_mem128 compare owner conflict");
-            assert (!(compare_request && seq_re &&
-                      (seq_slot == compare_slot)))
+            assert (!(compare_request && compare_collision))
                 else $error("hqc_kem_mem128 compare/sequence same-slot collision");
             assert (!(mul_request && !mul_allowed))
                 else $error("hqc_kem_mem128 multiplier owner conflict");

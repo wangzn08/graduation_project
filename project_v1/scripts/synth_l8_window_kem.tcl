@@ -22,6 +22,9 @@ if {$sampler_bitmap} { append variant _bitmap }
 set resident_product 0
 if {[info exists ::env(HQC_RESIDENT_PRODUCT)]} { set resident_product $::env(HQC_RESIDENT_PRODUCT) }
 if {$resident_product} { append variant _resident }
+set direct_residual 0
+if {[info exists ::env(HQC_DIRECT_RESIDUAL)]} { set direct_residual $::env(HQC_DIRECT_RESIDUAL) }
+if {$direct_residual} { append variant _directres }
 set bram_accum 0
 if {[info exists ::env(HQC_BRAM_ACCUM)]} { set bram_accum $::env(HQC_BRAM_ACCUM) }
 if {$bram_accum} { append variant _bramacc }
@@ -68,6 +71,7 @@ if {$rs_const} { lappend defines HQC_RS_CONST }
 if {$vector_pipeline} { lappend defines HQC_VECTOR_PIPELINE }
 if {$sampler_bitmap} { lappend defines HQC_SAMPLER_BITMAP }
 if {$resident_product} { lappend defines HQC_RESIDENT_PRODUCT }
+if {$direct_residual} { lappend defines HQC_DIRECT_RESIDUAL }
 if {$bram_accum} { lappend defines HQC_BRAM_ACCUM }
 if {$hash_mul_overlap} { lappend defines HQC_HASH_MUL_OVERLAP }
 set_property verilog_define $defines [current_fileset]
@@ -94,6 +98,7 @@ puts $fp "RS_CONST=$rs_const"
 puts $fp "VECTOR_PIPELINE=$vector_pipeline"
 puts $fp "SAMPLER_BITMAP=$sampler_bitmap"
 if {$resident_product} { puts $fp "RESIDENT_PRODUCT=1" }
+if {$direct_residual} { puts $fp "DIRECT_RESIDUAL=1" }
 puts $fp "BRAM_ACCUM=$bram_accum"
 puts $fp "HASH_MUL_OVERLAP=$hash_mul_overlap"
 if {$hierarchy_mode ne "rebuilt"} { puts $fp "FLATTEN_HIERARCHY=$hierarchy_mode" }

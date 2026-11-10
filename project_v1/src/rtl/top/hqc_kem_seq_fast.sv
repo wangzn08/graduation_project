@@ -664,6 +664,11 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
     logic [7:0] mem_compare_addr;
     logic mem_compare_re, mem_compare_rvalid;
     logic [127:0] mem_compare_rdata;
+`ifdef HQC_DIRECT_RESIDUAL
+    localparam bit DIRECT_RESIDUAL = 1;
+`else
+    localparam bit DIRECT_RESIDUAL = 0;
+`endif
     wire codec_mem_re = dc_hj_codec_q ? mem_compare_re : mem_seq_re;
     wire codec_mem_rvalid = dc_hj_codec_q ? mem_compare_rvalid : mem_seq_rvalid;
     wire [127:0] codec_mem_rdata = dc_hj_codec_q ? mem_compare_rdata : mem_seq_rdata;
@@ -679,7 +684,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                              {2'b0, mem_seq_rvalid};
     end
 
-    hqc_kem_mem128 u_mem (
+    hqc_kem_mem128 #(.IMMUTABLE_V_DUAL_READ(DIRECT_RESIDUAL)) u_mem (
         .clk, .rst(!rst_n), .owner(mem_owner),
         .seq_slot(mem_seq_slot), .seq_addr(mem_seq_addr), .seq_we(mem_seq_we),
         .seq_re(mem_seq_re), .seq_wdata(mem_seq_wdata), .seq_rdata(mem_seq_rdata),
@@ -707,6 +712,12 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
     logic [127:0] product_seq_wdata;
     logic [127:0] result_ram_rdata;
     logic result_ram_rvalid;
+`ifdef HQC_DIRECT_RESIDUAL
+`ifndef HQC_RESIDENT_PRODUCT
+    initial $error("Direct residual requires the resident product RAM");
+`endif
+    initial if (HASH_MUL_OVERLAP) $error("Direct residual requires HJ/codec overlap");
+`endif
 `ifdef HQC_RESIDENT_PRODUCT
     localparam bit RESIDENT_PRODUCT = 1;
 `else
@@ -802,7 +813,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
     logic [63:0] hash_low_q;
     logic [7:0] xor_addr_q, xor_issue_addr_q;
     wire vector_aux_pass = VECTOR_PIPELINE &&
-        (state_q == DC_EM_READ || state_q == DC_EM_WRITE ||
+        ((!DIRECT_RESIDUAL && (state_q == DC_EM_READ || state_q == DC_EM_WRITE)) ||
          ((state_q == EC_V_XOR_READ || state_q == EC_V_XOR_WRITE) &&
           op_mode_q == ENCAPS));
     wire vector_read_valid = vector_aux_pass ? mem_compare_rvalid : mem_seq_rvalid;
@@ -1037,7 +1048,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
         if (dc_hj_codec_q && state_q == DC_CODEC_FEED &&
             !dec_codec_input_pending_q && !dec_codec_read_pending_q &&
             dec_codec_read_addr_q < 8'd138) begin
-            mem_compare_slot = SLOT6;
+            mem_compare_slot = DIRECT_RESIDUAL ? SLOT3 : SLOT6;
             mem_compare_addr = dec_codec_read_addr_q;
             mem_compare_re = 1'b1;
         end
@@ -1065,7 +1076,10 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
     always_comb begin
         xor_result_re = 1'b0;
         xor_result_addr = xor_addr_q;
-        if (state_q == ST_XOR_READ || state_q == EC_U_XOR_READ ||
+        if (DIRECT_RESIDUAL && state_q == DC_CODEC_FEED && codec_mem_re) begin
+            xor_result_re = 1'b1;
+            xor_result_addr = dec_codec_read_addr_q;
+        end else if (state_q == ST_XOR_READ || state_q == EC_U_XOR_READ ||
             state_q == EC_PE_XOR_READ ||
             ((state_q == ST_XOR_WRITE || state_q == EC_U_XOR_WRITE ||
               state_q == EC_PE_XOR_WRITE) && xor_issue_addr_q < WORDS)) begin
@@ -1172,6 +1186,8 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                              slot_valid_q[SLOT3] &&
                              slot_owner_q[SLOT3] == OWN_IDLE &&
                              slot_owner_q[SLOT6] == OWN_IDLE;
+    wire dec_residual_ready = DIRECT_RESIDUAL ? dc_em_issue_ready :
+        state_q == DC_EM_WRITE && vector_read_valid && result_ram_rvalid && xor_addr_q == 8'd137;
 
     assign product_seq_we = (state_q == EC_PE_XOR_WRITE) &&
                             mem_seq_rvalid && result_ram_rvalid;
@@ -1405,7 +1421,8 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                 dec_codec_read_pending_q <= 1'b1;
             if (state_q == DC_CODEC_FEED && codec_mem_rvalid &&
                 dec_codec_read_pending_q) begin
-                dec_codec_word_q <= codec_mem_rdata;
+                dec_codec_word_q <= DIRECT_RESIDUAL ?
+                    codec_mem_rdata ^ result_ram_rdata : codec_mem_rdata;
                 dec_codec_word_addr_q <= dec_codec_read_addr_q;
                 dec_codec_read_addr_q <= dec_codec_read_addr_q + 1'b1;
                 dec_codec_read_pending_q <= 1'b0;
@@ -2008,18 +2025,15 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                     xor_addr_q <= '0;
                     state_q <= DC_EM_ISSUE;
                 end
-                DC_EM_ISSUE: if (dc_em_issue_ready) begin
-                    slot_owner_q[SLOT3] <= OWN_SEQ;
-                    slot_owner_q[SLOT6] <= OWN_SEQ;
-                    state_q <= DC_EM_READ;
-                end
                 DC_EM_READ: state_q <= DC_EM_WRITE;
-                DC_EM_WRITE: if (vector_read_valid && result_ram_rvalid) begin
-                    if (xor_addr_q == 8'd137) begin
+                DC_EM_ISSUE, DC_EM_WRITE: begin
+                    if (dec_residual_ready) begin
                         slot_owner_q[SLOT3] <= OWN_IDLE;
-                        slot_owner_q[SLOT6] <= OWN_SEQ;
-                        slot_valid_q[SLOT6] <= 1'b1;
-                        product_valid_q <= 1'b0;
+                        if (!DIRECT_RESIDUAL) begin
+                            slot_owner_q[SLOT6] <= OWN_SEQ;
+                            slot_valid_q[SLOT6] <= 1'b1;
+                            product_valid_q <= 1'b0;
+                        end
                         dec_codec_read_addr_q <= '0;
                         dec_codec_word_addr_q <= '0;
                         dec_codec_read_pending_q <= 1'b0;
@@ -2039,13 +2053,18 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                             sp_start_q <= 1'b1;
                         end
                         state_q <= DC_CODEC_START;
-                    end else begin
+                    end else if (dc_em_issue_ready) begin
+                        slot_owner_q[SLOT3] <= OWN_SEQ;
+                        slot_owner_q[SLOT6] <= OWN_SEQ;
+                        state_q <= DC_EM_READ;
+                    end else if (state_q == DC_EM_WRITE && vector_read_valid && result_ram_rvalid) begin
                         xor_addr_q <= xor_addr_q + 1'b1;
                         if (!vector_aux_pass) state_q <= DC_EM_READ;
                     end
                 end
                 DC_CODEC_START: state_q <= DC_CODEC_FEED;
                 DC_CODEC_FEED: if (codec_done) begin
+                    if (DIRECT_RESIDUAL) product_valid_q <= 1'b0;
                     if (dc_hj_codec_q) begin
                         if (dc_hj_done_q ||
                             (sp_sq_valid && sp_sq_ready && hash_lane_q == 3))
@@ -2116,12 +2135,19 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                     assert (mem_seq_slot == SLOT2 || mem_seq_slot == SLOT3)
                         else $error("HJ A port read outside immutable ciphertext");
                 if (mem_compare_re)
-                    assert (mem_compare_slot == SLOT6 && state_q == DC_CODEC_FEED)
+                    assert (mem_compare_slot == (DIRECT_RESIDUAL ? SLOT3 : SLOT6) &&
+                            state_q == DC_CODEC_FEED)
                         else $error("Codec B port read outside decoded input");
                 if (state_q == DC_G_START)
                     assert (dc_hj_done_q && !codec_busy && !sp_busy &&
                             !dec_codec_read_pending_q)
                         else $error("HJ/codec join advanced before both consumers completed");
+            end
+            if (DIRECT_RESIDUAL && state_q == DC_CODEC_FEED) begin
+                assert (codec_mem_rvalid == result_ram_rvalid)
+                    else $fatal(1, "direct residual product/V response mismatch");
+                assert (!mem_seq_we && product_valid_q)
+                    else $fatal(1, "direct residual lost immutable operands");
             end
             assert (!mem_owner_conflict) else $error("Fast KEM memory owner collision");
             if (mem_owner == OWN_HASH_MUL)
