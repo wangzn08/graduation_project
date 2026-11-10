@@ -1,12 +1,18 @@
 `timescale 1ns/1ps
 module tb_vec128_sdp_bridge;
-    logic clk = 0, clk_fast = 0;
-    logic rst = 1, rst_fast = 1;
+    logic clk = 0;
+    logic rst = 1;
+`ifdef HQC_SDP_MMCM_TEST
+    wire clk_fast, rst_fast, ready;
+    hqc_sdp_clock u_clock (.clk, .rst_n(!rst), .clk_fast, .rst_fast, .ready);
+`else
+    logic clk_fast = 0, rst_fast = 1;
+    always #2 clk_fast = !clk_fast;
+`endif
     initial begin
         #8 clk = 1;
         forever #4 clk = !clk;
     end
-    always #2 clk_fast = !clk_fast;
 
     logic [7:0] mul_re = '0;
     logic [6:0] mul_row [0:7];
@@ -25,7 +31,11 @@ module tb_vec128_sdp_bridge;
     logic [127:0] scalar_expected [0:3], aux_expected [0:3];
     int slots = 0;
 
+`ifdef HQC_SDP_MMCM_TEST
+    hqc_vec128_sdp_bridge dut (.rst(!ready), .*);
+`else
     hqc_vec128_sdp_bridge dut (.*);
+`endif
 
     task automatic clear_expectations;
         foreach (mul_mask[i]) mul_mask[i] = '0;
@@ -82,14 +92,22 @@ module tb_vec128_sdp_bridge;
             mul_row[b] = (b == int'(scalar_bank)) ? scalar_row : 7'($urandom);
     endtask
 
-    initial begin
-        foreach (mul_row[b]) mul_row[b] = '0;
-        clear_expectations();
+    task automatic resume_clock;
         repeat (4) @(posedge clk);
         #1;
         rst = 0;
+`ifdef HQC_SDP_MMCM_TEST
+        wait (ready === 1'b1);
+`else
         rst_fast = 0;
+`endif
         @(negedge clk);
+    endtask
+
+    initial begin
+        foreach (mul_row[b]) mul_row[b] = '0;
+        clear_expectations();
+        resume_clock();
         for (int b = 0; b < 8; b++) begin
             for (int r = 0; r < 128; r++) begin
                 scalar_we = 1;
@@ -112,15 +130,13 @@ module tb_vec128_sdp_bridge;
         mul_re = '0;
         repeat (2) check_slot();
         rst = 1;
+`ifndef HQC_SDP_MMCM_TEST
         rst_fast = 1;
+`endif
         scalar_re = 0;
         aux_re = 0;
         clear_expectations();
-        repeat (4) @(posedge clk);
-        #1;
-        rst = 0;
-        rst_fast = 0;
-        @(negedge clk);
+        resume_clock();
         for (int n = 0; n < 2000; n++) begin
             drive_slot(n);
             check_slot();

@@ -162,3 +162,32 @@ latency and retag port ownership on return. In particular, the host
 currently samples `s/u/v` one cycle after setting its read address;
 placing `v` behind the bridge would break that contract. Pack host
 output storage separately before switching the shared vector store.
+
+## R9: Generate the phase from the existing clock
+
+`hqc_sdp_clock` uses the [Artix-7 MMCME2_BASE](https://docs.amd.com/r/2022.1-English/ug953-vivado-7series-libraries/MMCME2_BASE)
+with 1 GHz VCO and divide-by-four, 180-degree CLKOUT0. The core
+continues to use the incoming 125 MHz reference. The output rising
+edges are at +2 and +6 ns. Lock loss asserts reset; lock and reset
+release traverse two core edges and then two fast edges. The first
+active fast edge is phase 0. The bridge must not accept work until
+`ready` is sampled high. A future KEM wrapper must withhold input
+ready/start acceptance until that point; no new top-level port is needed.
+
+`./project_v1/scripts/run_vec128_sdp_phase.ps1 -Bridge -GeneratedClock -Route`
+passes the 4,000-slot scoreboard with the vendor MMCM, BUFG and XPM
+models, including reset and relock with live read tags. Vivado derives
+the 4 ns clock from the 8 ns primary input without a second independent
+clock constraint. The clocked bridge routes with 409 LUT, 3,289 FF,
+16 RAMB36, 0 DSP, one MMCM and two internal BUFGs. WNS/WHS are
++0.184/+0.085 ns, TNS/THS zero, no routing errors. Reports are under
+`project_v1/reports/sdp_bridge_clocked`. This still excludes the KEM
+datapath and is not a board clock or I/O signoff.
+
+When connecting the sequencer, capture scalar/compare requests in the
+bridge in place of the old command registers, and align product reads
+by delaying their narrow request, not by adding a wide data FIFO. The
+hash stream needs credits for both outstanding and buffered words. Its
+original single-in-flight fetch would expose the longer RAM latency to
+Keccak. A four-word queue can reserve capacity at issue and release it
+on consumption, without changing HJ byte order or FO work.
