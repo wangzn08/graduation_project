@@ -893,6 +893,13 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
     logic [127:0] scatter_mask;
     logic [63:0] hash_low_q;
     logic [7:0] xor_addr_q, xor_issue_addr_q;
+`ifdef HQC_STREAM_FO_V
+    wire fo_v_stream = op_mode_q == DECAPS && dec_reenc_q;
+`else
+    wire fo_v_stream = 1'b0;
+`endif
+    wire fo_v_read = fo_v_stream && xor_issue_addr_q < 8'd138 &&
+                     (state_q == EC_V_XOR_READ || state_q == EC_V_XOR_WRITE);
     wire vector_aux_pass = VECTOR_PIPELINE &&
         ((!DIRECT_RESIDUAL && (state_q == DC_EM_READ || state_q == DC_EM_WRITE)) ||
          ((state_q == EC_V_XOR_READ || state_q == EC_V_XOR_WRITE) &&
@@ -914,7 +921,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                       state_q == EC_PE_XOR_READ || state_q == EC_PE_XOR_WRITE) &&
                      mem_seq_re) begin
             xor_issue_addr_q <= xor_issue_addr_q + 1'b1;
-        end else if (vector_aux_pass && mem_compare_re) begin
+        end else if ((vector_aux_pass && mem_compare_re) || fo_v_read) begin
             xor_issue_addr_q <= xor_issue_addr_q + 1'b1;
         end
     end
@@ -1095,11 +1102,12 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
             mem_seq_slot = SLOT5;
             mem_seq_addr = xor_issue_addr_q;
             mem_seq_re = 1'b1;
-        end else if (state_q == EC_V_XOR_READ && !vector_aux_pass) begin
+        end else if (fo_v_read || (state_q == EC_V_XOR_READ && !vector_aux_pass)) begin
             mem_seq_slot = SLOT6;
-            mem_seq_addr = xor_addr_q;
+            mem_seq_addr = fo_v_stream ? xor_issue_addr_q : xor_addr_q;
             mem_seq_re = 1'b1;
-        end else if (state_q == EC_V_XOR_WRITE && vector_read_valid && result_ram_rvalid) begin
+        end else if (!fo_v_stream && state_q == EC_V_XOR_WRITE &&
+                     vector_read_valid && result_ram_rvalid) begin
             mem_seq_slot = SLOT6;
             mem_seq_addr = xor_addr_q;
             mem_seq_we = 1'b1;
@@ -1145,9 +1153,9 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                 mem_compare_slot = SLOT2;
                 mem_compare_addr = xor_issue_addr_q;
                 mem_compare_re = 1'b1;
-            end else if (state_q == EC_V_XOR_READ) begin
+            end else if (fo_v_read || state_q == EC_V_XOR_READ) begin
                 mem_compare_slot = SLOT3;
-                mem_compare_addr = xor_addr_q;
+                mem_compare_addr = fo_v_stream ? xor_issue_addr_q : xor_addr_q;
                 mem_compare_re = 1'b1;
             end
         end
@@ -1166,6 +1174,9 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
             xor_result_re = 1'b1;
             xor_result_addr = xor_issue_addr_q;
         end else if (vector_aux_pass && xor_issue_addr_q < 8'd138) begin
+            xor_result_re = 1'b1;
+            xor_result_addr = xor_issue_addr_q;
+        end else if (fo_v_read) begin
             xor_result_re = 1'b1;
             xor_result_addr = xor_issue_addr_q;
         end else if ((state_q == EC_V_XOR_READ || state_q == DC_EM_READ) && !vector_aux_pass) begin
@@ -1195,9 +1206,12 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
         localparam int V_BASE = 2*WORDS;
         // Host results share a port but keep separate contents and the
         // one-core-edge read response. Only one producer is active.
-        wire v_we = mem_seq_we && mem_seq_slot == SLOT6;
-        wire [7:0] write_word = v_we ? mem_seq_addr : xor_addr_q;
-        wire [127:0] write_word_data = v_we ? mem_seq_wdata : s_ram_wdata;
+        wire v_shared_we = mem_seq_we && mem_seq_slot == SLOT6;
+        // Re-encryption's final v has no further internal consumer.
+        wire v_we = v_shared_we || (fo_v_stream && state_q == EC_V_XOR_WRITE &&
+                                    fo_compare_fire);
+        wire [7:0] write_word = v_shared_we ? mem_seq_addr : xor_addr_q;
+        wire [127:0] write_word_data = v_shared_we ? mem_seq_wdata : s_ram_wdata;
         wire [8:0] write_base = v_we ? 9'(V_BASE) : (u_ram_we ? 9'(WORDS) : 9'd0);
         wire [8:0] read_base = rd_vec[1] ? 9'(V_BASE) : (rd_vec[0] ? 9'(WORDS) : 9'd0);
         wire [127:0] host_data;
@@ -2042,7 +2056,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                         end
                     end else begin
                         xor_addr_q <= xor_addr_q + 1'b1;
-                        if (!vector_aux_pass) state_q <= EC_V_XOR_READ;
+                        if (!vector_aux_pass && !fo_v_stream) state_q <= EC_V_XOR_READ;
                     end
                 end
 

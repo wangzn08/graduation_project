@@ -30,6 +30,8 @@ if {[info exists ::env(HQC_PACK_RESULTS)]} { set pack_results $::env(HQC_PACK_RE
 if {$pack_results} { append variant _packresults }
 set sdp_vectors [expr {[info exists ::env(HQC_SDP_VECTORS)] && $::env(HQC_SDP_VECTORS) eq "1"}]
 if {$sdp_vectors} { append variant _sdp }
+set stream_fo_v [expr {[info exists ::env(HQC_STREAM_FO_V)] && $::env(HQC_STREAM_FO_V) eq "1"}]
+if {$stream_fo_v} { append variant _fov }
 set bram_accum 0
 if {[info exists ::env(HQC_BRAM_ACCUM)]} { set bram_accum $::env(HQC_BRAM_ACCUM) }
 if {$bram_accum} { append variant _bramacc }
@@ -84,12 +86,14 @@ if {$sampler_bitmap} { lappend defines HQC_SAMPLER_BITMAP }
 if {$resident_product} { lappend defines HQC_RESIDENT_PRODUCT }
 if {$direct_residual} { lappend defines HQC_DIRECT_RESIDUAL }
 if {$pack_results} { lappend defines HQC_PACK_RESULTS }
+if {$stream_fo_v} { lappend defines HQC_STREAM_FO_V }
 if {$bram_accum} { lappend defines HQC_BRAM_ACCUM }
 if {$hash_mul_overlap} { lappend defines HQC_HASH_MUL_OVERLAP }
 set_property verilog_define $defines [current_fileset]
 synth_design -top hqc_kem_top -generic P=2 -part xc7a200tfbg484-3 \
     -mode out_of_context -flatten_hierarchy $hierarchy_mode -max_dsp 0 {*}$synth_options
-create_clock -name clk -period [expr {$sdp_vectors ? 8.0 : 6.667}] [get_ports clk]
+set synthesis_period [expr {$sdp_vectors ? 8.0 : 6.667}]
+create_clock -name clk -period $synthesis_period [get_ports clk]
 report_utilization -file [file join $reports utilization.rpt]
 report_utilization -hierarchical -file [file join $reports hierarchy.rpt]
 report_ram_utilization -file [file join $reports ram.rpt]
@@ -102,7 +106,7 @@ if {[llength $dsps] || [llength $latches]} {
 }
 write_checkpoint -force [file join $reports post_synth.dcp]
 set fp [open [file join $reports configuration.txt] w]
-puts $fp "TOP=hqc_kem_top\nP=2\nWINDOW_MODE=$window_mode\nPERIOD_NS=6.667"
+puts $fp "TOP=hqc_kem_top\nP=2\nWINDOW_MODE=$window_mode\nPERIOD_NS=$synthesis_period"
 puts $fp "RANGE_PIPELINE=$range_pipeline"
 puts $fp "FO_PIPELINE=$fo_pipeline"
 puts $fp "SHARED_FUNNEL=$shared_funnel"
@@ -113,6 +117,7 @@ if {$resident_product} { puts $fp "RESIDENT_PRODUCT=1" }
 if {$direct_residual} { puts $fp "DIRECT_RESIDUAL=1" }
 if {$pack_results} { puts $fp "PACK_RESULTS=1" }
 if {$sdp_vectors} { puts $fp "SDP_VECTORS=1" }
+if {$stream_fo_v} { puts $fp "STREAM_FO_V=1" }
 puts $fp "BRAM_ACCUM=$bram_accum"
 puts $fp "HASH_MUL_OVERLAP=$hash_mul_overlap"
 if {$hierarchy_mode ne "rebuilt"} { puts $fp "FLATTEN_HIERARCHY=$hierarchy_mode" }

@@ -409,6 +409,12 @@ module tb_hqc_kem;
         dccyc=cyc;
         errors=0;
         for(i=0;i<4;i++) if(k_out[64*i+:64]!==dKe[i]) begin $display("MISMATCH dK %0d got %016h exp %016h",i,k_out[64*i+:64],dKe[i]); errors++; end
+`ifdef HQC_STREAM_FO_V
+        for(i=0;i<N1N2W;i++) begin
+            read_vec(2'd2, i[9:0], rdw);
+            if (rdw !== dve[i]) $fatal(1, "regenerated v readback mismatch at %0d", i);
+        end
+`endif
         if(errors!=0) begin $display("MISMATCH: %0d (decaps)",errors); $fatal(1); end
         $display("SIM RESULT: ALL TESTS PASSED  (decaps cycles=%0d)",dccyc);
 
