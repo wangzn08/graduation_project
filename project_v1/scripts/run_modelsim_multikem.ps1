@@ -12,6 +12,7 @@ param(
     [switch]$ResidentProduct,
     [switch]$DirectResidual,
     [switch]$PackResults,
+    [switch]$SdpVectors,
     [switch]$BramAccum,
     [switch]$HashMulOverlap,
     [switch]$VendorRam,
@@ -79,6 +80,15 @@ if ($PackResults) {
     $LogDir = Join-Path $LogDir 'pack_results'
     $Summary = Join-Path $LogDir 'multikem_summary.txt'
 }
+if ($SdpVectors) {
+    if (!$PackResults -or !$DirectResidual -or !$VendorRam) {
+        throw 'SdpVectors requires PackResults, DirectResidual and VendorRam'
+    }
+    $Library += '_sdp'
+    # ModelSim's native Windows log writer still has a MAX_PATH limit.
+    $LogDir = Join-Path $ProjectRoot "reports/modelsim/sdp/$Library"
+    $Summary = Join-Path $LogDir 'multikem_summary.txt'
+}
 if ($HashMulOverlap) {
     $Library += '_overlap'
     $LogDir = Join-Path $LogDir 'hash_mul_overlap'
@@ -135,6 +145,7 @@ $summaryLines = @(
     "SAMPLER_BITMAP=$([int][bool]$Bitmap)"
     "BRAM_ACCUM=$([int][bool]$BramAccum)"
     "HASH_MUL_OVERLAP=$([int][bool]$HashMulOverlap)"
+    "SDP_VECTORS=$([int][bool]$SdpVectors)"
 )
 $mutationNames = @()
 
@@ -176,6 +187,18 @@ try {
     if ($Window) { $variantDefines += '+define+HQC_L8_WINDOW' }
     if ($FoPipeline) { $variantDefines += '+define+HQC_FO_PIPELINE' }
     $variantSources = @()
+    $simExtra = @()
+    if ($SdpVectors) {
+        $variantDefines += '+define+HQC_SDP_VECTORS'
+        $verilog = 'E:/vivado/Vivado/2022.2/data/verilog/src'
+        & vlog -work $Library "$verilog/unisims/BUFG.v" "$verilog/unisims/MMCME2_BASE.v" `
+            "$verilog/unisims/MMCME2_ADV.v" "$verilog/glbl.v"
+        if ($LASTEXITCODE -ne 0) { throw 'MMCM model compile failed' }
+        foreach ($name in @('hqc_bram_sdpram','hqc_sdp_clock','hqc_vec128_sdp_phase','hqc_vec128_sdp_bridge')) {
+            $variantSources += Join-Path $ProjectRoot "src/rtl/mem/$name.sv"
+        }
+        $simExtra += "$Library.glbl"
+    }
     if ($RangePipeline) {
         $variantDefines += '+define+HQC_RANGE_PIPELINE'
         $variantSources += Join-Path $ProjectRoot 'src/rtl/sampler/hqc_fast_range_const.sv'
@@ -191,7 +214,7 @@ try {
         if ($Profile) {
             $profileArgs += "+PROFILE_CSV=$($LogDir.Replace('\','/'))/profile_$caseName.csv"
         }
-        & vsim -c -quiet -L $Library "$Library.tb_hqc_kem" "+VEC_DIR=$caseDir" "+RUN_REJECT" "+USE_SERIALIZED_CT" @profileArgs -do "run -all; quit -f" -l $caseLog
+        & vsim -c -quiet -L $Library "$Library.tb_hqc_kem" @simExtra "+VEC_DIR=$caseDir" "+RUN_REJECT" "+USE_SERIALIZED_CT" @profileArgs -do "run -all; quit -f" -l $caseLog
         if ($LASTEXITCODE -ne 0) { throw "vsim failed for $caseName" }
 
         $logText = Get-Content $caseLog -Raw

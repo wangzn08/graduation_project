@@ -28,6 +28,8 @@ if {$direct_residual} { append variant _directres }
 set pack_results 0
 if {[info exists ::env(HQC_PACK_RESULTS)]} { set pack_results $::env(HQC_PACK_RESULTS) }
 if {$pack_results} { append variant _packresults }
+set sdp_vectors [expr {[info exists ::env(HQC_SDP_VECTORS)] && $::env(HQC_SDP_VECTORS) eq "1"}]
+if {$sdp_vectors} { append variant _sdp }
 set bram_accum 0
 if {[info exists ::env(HQC_BRAM_ACCUM)]} { set bram_accum $::env(HQC_BRAM_ACCUM) }
 if {$bram_accum} { append variant _bramacc }
@@ -66,6 +68,12 @@ foreach line $source_lines {
     read_verilog -sv $path
 }
 set defines {HQC_VIVADO}
+if {$sdp_vectors} {
+    lappend defines HQC_SDP_VECTORS
+    foreach name {hqc_bram_sdpram hqc_sdp_clock hqc_vec128_sdp_phase hqc_vec128_sdp_bridge} {
+        read_verilog -sv [file join $root src rtl mem $name.sv]
+    }
+}
 if {$window_mode} { lappend defines HQC_L8_WINDOW }
 if {$range_pipeline} { lappend defines HQC_RANGE_PIPELINE }
 if {$fo_pipeline} { lappend defines HQC_FO_PIPELINE }
@@ -81,7 +89,7 @@ if {$hash_mul_overlap} { lappend defines HQC_HASH_MUL_OVERLAP }
 set_property verilog_define $defines [current_fileset]
 synth_design -top hqc_kem_top -generic P=2 -part xc7a200tfbg484-3 \
     -mode out_of_context -flatten_hierarchy $hierarchy_mode -max_dsp 0 {*}$synth_options
-create_clock -name clk -period 6.667 [get_ports clk]
+create_clock -name clk -period [expr {$sdp_vectors ? 8.0 : 6.667}] [get_ports clk]
 report_utilization -file [file join $reports utilization.rpt]
 report_utilization -hierarchical -file [file join $reports hierarchy.rpt]
 report_ram_utilization -file [file join $reports ram.rpt]
@@ -104,6 +112,7 @@ puts $fp "SAMPLER_BITMAP=$sampler_bitmap"
 if {$resident_product} { puts $fp "RESIDENT_PRODUCT=1" }
 if {$direct_residual} { puts $fp "DIRECT_RESIDUAL=1" }
 if {$pack_results} { puts $fp "PACK_RESULTS=1" }
+if {$sdp_vectors} { puts $fp "SDP_VECTORS=1" }
 puts $fp "BRAM_ACCUM=$bram_accum"
 puts $fp "HASH_MUL_OVERLAP=$hash_mul_overlap"
 if {$hierarchy_mode ne "rebuilt"} { puts $fp "FLATTEN_HIERARCHY=$hierarchy_mode" }

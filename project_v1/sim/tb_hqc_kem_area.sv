@@ -16,7 +16,20 @@ module tb_hqc_kem;
 `else
     localparam int P=8;
 `endif
+`ifdef HQC_SDP_VECTORS
+    logic clk=0; always #4 clk=~clk;
+    task automatic wait_vectors_ready;
+        repeat (10000) begin
+            @(negedge clk);
+            if (dut.u_fast_core.u_seq.vectors_ready === 1'b1) return;
+        end
+        $fatal(1, "SDP clock failed to lock");
+    endtask
+`else
     logic clk=0; always #5 clk=~clk;
+    task automatic wait_vectors_ready;
+    endtask
+`endif
     logic rst_n, start, busy, done;
     mode_e mode;
     logic [255:0] seed, seed_ek, seed_dk, k_out;
@@ -282,6 +295,7 @@ module tb_hqc_kem;
         key_data=0; key_valid=0; key_last=0;
         ct_data=0; ct_valid=0; ct_last=0;
         rst_n=0; start=0; mode=KEYGEN; repeat(4)@(posedge clk); rst_n=1; @(posedge clk);
+        wait_vectors_ready();
 
         // Ciphertext wins if both semantic streams are offered together. Reset
         // after the probe so its accepted word cannot affect the KEM tests.
@@ -295,6 +309,7 @@ module tb_hqc_kem;
         @(posedge clk); @(negedge clk);
         key_valid=0; ct_valid=0;
         rst_n=0; repeat(2)@(posedge clk); @(negedge clk); rst_n=1;
+        wait_vectors_ready();
 
         // A premature key last must not mark a partial public key as usable.
         send_key_word(64'h0123456789abcdef, 1'b1);
@@ -305,6 +320,7 @@ module tb_hqc_kem;
             $fatal(1);
         end
         rst_n=0; repeat(2)@(posedge clk); @(negedge clk); rst_n=1;
+        wait_vectors_ready();
 
         // ================= sub-test 1 : KEYGEN =================
         mode=KEYGEN; @(posedge clk);

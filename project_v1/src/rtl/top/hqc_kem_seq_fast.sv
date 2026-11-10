@@ -205,6 +205,14 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
     end
 
     logic start_accept;
+`ifdef HQC_SDP_VECTORS
+    localparam int VECTOR_READ_AHEAD = 2;
+    wire clk_fast, rst_fast, vectors_ready;
+    hqc_sdp_clock u_sdp_clock (.clk, .rst_n, .clk_fast, .rst_fast, .ready(vectors_ready));
+`else
+    localparam int VECTOR_READ_AHEAD = 0;
+    wire vectors_ready = 1'b1;
+`endif
     logic key_fire;
     logic [8:0] key_count_q;
     logic [63:0] key_low_q;
@@ -218,12 +226,12 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
     logic [127:0] ct_salt_q;
     logic ct_loaded_q;
 
-    assign start_accept = (state_q == ST_IDLE) && start &&
+    assign start_accept = vectors_ready && (state_q == ST_IDLE) && start &&
                           ((mode == KEYGEN) ||
                            (mode == ENCAPS && key_loaded_q) ||
                            (mode == DECAPS && key_loaded_q && ct_loaded_q));
-    assign ct_ready = (state_q == ST_IDLE) && !start_accept;
-    assign key_ready = (state_q == ST_IDLE) && !start_accept && !ct_valid;
+    assign ct_ready = vectors_ready && (state_q == ST_IDLE) && !start_accept;
+    assign key_ready = vectors_ready && (state_q == ST_IDLE) && !start_accept && !ct_valid;
     assign key_fire = key_valid && key_ready;
     assign ct_fire = ct_valid && ct_ready;
 
@@ -268,6 +276,8 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
     logic [8:0] hh_issue_count_q;
     logic hh_word_pop;
     logic [2:0] hh_occupancy_after;
+    wire [127:0] hh_head;
+    wire hh_head_valid, hh_can_issue;
     logic [7:0] hj_v_prev_q;
     logic [63:0] enc_msg_data;
     logic [7:0] enc_msg_keep;
@@ -292,8 +302,8 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                     enc_msg_data = enc_seed_ek_q[64*enc_msg_beat_q +: 64];
                     enc_msg_valid = 1'b1;
                 end else if (enc_msg_beat_q < 280) begin
-                    enc_msg_data = enc_msg_beat_q[0] ? hh_buf_q[127:64] : hh_buf_q[63:0];
-                    enc_msg_valid = hh_buf_valid_q;
+                    enc_msg_data = enc_msg_beat_q[0] ? hh_head[127:64] : hh_head[63:0];
+                    enc_msg_valid = hh_head_valid;
                 end else if (enc_msg_beat_q == 280) begin
                     enc_msg_data = {48'd0, 8'h01, key_tail_byte_q};
                     enc_msg_keep = 8'h03;
@@ -340,8 +350,8 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                     enc_msg_data = enc_seed_ek_q[64*enc_msg_beat_q +: 64];
                     enc_msg_valid = 1'b1;
                 end else if (enc_msg_beat_q < 280) begin
-                    enc_msg_data = enc_msg_beat_q[0] ? hh_buf_q[127:64] : hh_buf_q[63:0];
-                    enc_msg_valid = hh_buf_valid_q;
+                    enc_msg_data = enc_msg_beat_q[0] ? hh_head[127:64] : hh_head[63:0];
+                    enc_msg_valid = hh_head_valid;
                 end else if (enc_msg_beat_q == 280) begin
                     enc_msg_data = {48'd0, 8'h01, key_tail_byte_q};
                     enc_msg_keep = 8'h03;
@@ -367,17 +377,17 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                     enc_msg_data = dec_sigma_q[64*(enc_msg_beat_q-4) +: 64];
                     enc_msg_valid = 1'b1;
                 end else if (enc_msg_beat_q < 282) begin
-                    enc_msg_data = enc_msg_beat_q[0] ? hh_buf_q[127:64] : hh_buf_q[63:0];
-                    enc_msg_valid = hh_buf_valid_q;
+                    enc_msg_data = enc_msg_beat_q[0] ? hh_head[127:64] : hh_head[63:0];
+                    enc_msg_valid = hh_head_valid;
                 end else if (enc_msg_beat_q == 282) begin
                     enc_msg_data = ct_uv_boundary_q;
                     enc_msg_valid = 1'b1;
                 end else if (enc_msg_beat_q < 558) begin
                     if ((enc_msg_beat_q-283) & 1)
-                        enc_msg_data = {hh_buf_q[55:0], hj_v_prev_q};
+                        enc_msg_data = {hh_head[55:0], hj_v_prev_q};
                     else
-                        enc_msg_data = hh_buf_q[119:56];
-                    enc_msg_valid = hh_buf_valid_q;
+                        enc_msg_data = hh_head[119:56];
+                    enc_msg_valid = hh_head_valid;
                 end else if (enc_msg_beat_q == 558) begin
                     enc_msg_data = ct_vs_boundary_q;
                     enc_msg_valid = 1'b1;
@@ -689,8 +699,57 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                              {2'b0, mem_seq_rvalid};
     end
 
+    if (VECTOR_READ_AHEAD != 0) begin : g_hash_credits
+        wire active = hash_state == EC_HH_RUN || hash_state == DC_HH_RUN ||
+                      hash_state == DC_HJ_RUN;
+        (* ram_style = "distributed" *) logic [127:0] queue_mem [0:3];
+        logic [1:0] rd_q, wr_q;
+        logic [2:0] used_q, reserved_q;
+        // A credit covers a word from request until both halves are consumed.
+        assign hh_can_issue = reserved_q < 4 || hh_word_pop;
+        assign hh_head = queue_mem[rd_q];
+        assign hh_head_valid = used_q != 0;
+        always_ff @(posedge clk)
+            if (rst_n && active && mem_seq_rvalid)
+                queue_mem[wr_q] <= mem_seq_rdata;
+        always_ff @(posedge clk) begin
+            if (!rst_n || !active) begin
+                rd_q <= '0;
+                wr_q <= '0;
+                used_q <= '0;
+                reserved_q <= '0;
+            end else begin
+                if (mem_seq_rvalid) wr_q <= wr_q + 1'b1;
+                if (hh_word_pop) rd_q <= rd_q + 1'b1;
+                case ({mem_seq_rvalid, hh_word_pop})
+                    2'b10: used_q <= used_q + 1'b1;
+                    2'b01: used_q <= used_q - 1'b1;
+                    default: ;
+                endcase
+                case ({mem_seq_re, hh_word_pop})
+                    2'b10: reserved_q <= reserved_q + 1'b1;
+                    2'b01: reserved_q <= reserved_q - 1'b1;
+                    default: ;
+                endcase
+`ifndef SYNTHESIS
+                assert (used_q <= reserved_q && reserved_q <= 4 &&
+                        (!mem_seq_rvalid || used_q < reserved_q))
+                    else $fatal(1, "hash read credit mismatch");
+`endif
+            end
+        end
+    end else begin : g_hash_legacy
+        assign hh_can_issue = (!hh_read_pending_q || mem_seq_rvalid) &&
+                              hh_occupancy_after < 2;
+        assign hh_head = hh_buf_q;
+        assign hh_head_valid = hh_buf_valid_q;
+    end
+
     hqc_kem_mem128 #(.IMMUTABLE_V_DUAL_READ(DIRECT_RESIDUAL)) u_mem (
-        .clk, .rst(!rst_n), .owner(mem_owner),
+        .clk, .rst(!rst_n || !vectors_ready), .owner(mem_owner),
+`ifdef HQC_SDP_VECTORS
+        .clk_fast, .rst_fast,
+`endif
         .seq_slot(mem_seq_slot), .seq_addr(mem_seq_addr), .seq_we(mem_seq_we),
         .seq_re(mem_seq_re), .seq_wdata(mem_seq_wdata), .seq_rdata(mem_seq_rdata),
         .seq_rvalid(mem_seq_rvalid), .result_slot(mem_result_slot),
@@ -714,6 +773,23 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
     logic enc_mul_phase_q;
     logic xor_result_re, xor_result_re_q, product_seq_we;
     logic [7:0] xor_result_addr, xor_result_addr_q, product_seq_waddr;
+    wire product_read_en;
+    wire [7:0] product_read_addr;
+    if (VECTOR_READ_AHEAD != 0) begin : g_product_read_delay
+        logic [1:0] re_q;
+        logic [7:0] addr0_q, addr1_q;
+        always_ff @(posedge clk) begin
+            if (!rst_n) re_q <= '0;
+            else re_q <= {re_q[0], xor_result_re_q};
+            addr0_q <= xor_result_addr_q;
+            addr1_q <= addr0_q;
+        end
+        assign product_read_en = re_q[1];
+        assign product_read_addr = addr1_q;
+    end else begin : g_product_read_direct
+        assign product_read_en = xor_result_re_q;
+        assign product_read_addr = xor_result_addr_q;
+    end
     logic [127:0] product_seq_wdata;
     logic [127:0] result_ram_rdata;
     logic result_ram_rvalid;
@@ -731,7 +807,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
 
     hqc_sparse_mul_b128_l8 #(
         .N(N), .B(128), .WORDS(WORDS), .LOGN(LOGN),
-        .MAX_W(75), .BANKS(8),
+        .MAX_W(75), .BANKS(8), .READ_AHEAD(VECTOR_READ_AHEAD),
         .RESIDENT_PRODUCT(RESIDENT_PRODUCT),
 `ifdef HQC_L8_WINDOW
         .WINDOW_MODE(1)
@@ -748,7 +824,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
         .result_we(mul_result_we), .result_waddr(mul_result_waddr),
         .result_wdata(mul_result_wdata),
 `ifdef HQC_RESIDENT_PRODUCT
-        .product_re(xor_result_re_q), .product_raddr(xor_result_addr_q),
+        .product_re(product_read_en), .product_raddr(product_read_addr),
         .product_we(product_seq_we), .product_waddr(product_seq_waddr),
         .product_wdata(product_seq_wdata),
         .product_rdata(result_ram_rdata), .product_rvalid(result_ram_rvalid),
@@ -960,8 +1036,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
         end else if ((hash_state == EC_HH_RUN || hash_state == DC_HH_RUN ||
                       hash_state == DC_HJ_RUN) &&
                      hh_issue_count_q < ((hash_state == DC_HJ_RUN) ? 9'd276 : 9'd138) &&
-                     (!hh_read_pending_q || mem_seq_rvalid) &&
-                     hh_occupancy_after < 2) begin
+                     hh_can_issue) begin
             if (hash_state == DC_HJ_RUN && hh_issue_count_q >= 9'd138) begin
                 mem_seq_slot = SLOT3;
                 mem_seq_addr = hh_issue_count_q - 9'd138;
@@ -1178,7 +1253,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
     end
     end
 
-    assign busy = (state_q != ST_IDLE) && (state_q != ST_DONE);
+    assign busy = (rst_n && !vectors_ready) || ((state_q != ST_IDLE) && (state_q != ST_DONE));
     assign done = (state_q == ST_DONE);
     assign k_out = (op_mode_q == DECAPS) ? k_dec_q : k_theta_q[255:0];
 
@@ -1452,7 +1527,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                 endcase
                 if (hash_state == DC_HJ_RUN && hh_word_pop &&
                     enc_msg_beat_q >= 283 && enc_msg_beat_q < 558)
-                    hj_v_prev_q <= hh_buf_q[127:120];
+                    hj_v_prev_q <= hh_head[127:120];
             end
 
             if (state_q == DC_CODEC_FEED && codec_mem_re)
@@ -2252,7 +2327,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                         msg_data[15:0] == {8'h01, key_tail_byte_q})
                     else $error("hash_h final s/domain packing is not contiguous");
             if ((hash_state == EC_HH_RUN || hash_state == DC_HH_RUN ||
-                 hash_state == DC_HJ_RUN) && mem_seq_rvalid)
+                 hash_state == DC_HJ_RUN) && mem_seq_rvalid && VECTOR_READ_AHEAD == 0)
                 assert (!(hh_buf_valid_q && hh_next_valid_q && !hh_word_pop))
                     else $error("Hash prefetch FIFO overflowed on a memory response");
             if (codec_out_valid && codec_out_ready && codec_out_keep == 16'hffff &&

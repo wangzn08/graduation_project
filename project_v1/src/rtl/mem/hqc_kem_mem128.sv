@@ -2,6 +2,9 @@
 module hqc_kem_mem128 #(parameter bit IMMUTABLE_V_DUAL_READ = 0) (
     input  logic clk,
     input  logic rst,
+`ifdef HQC_SDP_VECTORS
+    input  logic clk_fast, rst_fast,
+`endif
     input  hqc_kem_pkg::mem_owner_e owner,
     input  hqc_kem_pkg::vec_slot_e seq_slot,
     input  logic [7:0] seq_addr,
@@ -99,6 +102,40 @@ module hqc_kem_mem128 #(parameter bit IMMUTABLE_V_DUAL_READ = 0) (
     assign ct_stream_ready = (owner == OWN_LOAD);
     assign key_stream_ready = (owner == OWN_LOAD) && !ct_stream_valid;
 
+`ifdef HQC_SDP_VECTORS
+    function automatic logic [6:0] slot_base(input vec_slot_e slot);
+        case (slot)
+            SLOT0: slot_base = 7'd0;
+            SLOT1: slot_base = 7'd18;
+            SLOT2: slot_base = 7'd36;
+            SLOT3: slot_base = 7'd54;
+            SLOT4: slot_base = 7'd72;
+            SLOT5: slot_base = 7'd90;
+            default: slot_base = 7'd108;
+        endcase
+    endfunction
+
+    wire [6:0] mul_phys_row [0:7];
+    wire [6:0] mul_base = slot_base(mul_slot_q);
+    wire [127:0] masked_wdata =
+        (seq_addr == 8'd138 && seq_slot != SLOT2) ? {123'd0, seq_wdata[4:0]} : seq_wdata;
+    for (genvar b = 0; b < 8; b++)
+        assign mul_phys_row[b] = mul_base + {1'b0, mul_bank_row[b]};
+    // Host readback is handled by the separate packed result store.
+    hqc_vec128_sdp_bridge u_vectors (
+        .clk, .clk_fast, .rst, .rst_fast,
+        .scalar_bank(seq_addr[2:0]),
+        .scalar_row(slot_base(seq_slot) + {2'b0, seq_addr[7:3]}),
+        .scalar_we(seq_allowed && seq_we), .scalar_re(seq_accept),
+        .scalar_wdata(masked_wdata), .scalar_data(store_scalar_rdata),
+        .scalar_valid(store_scalar_rvalid),
+        .aux_bank(compare_addr[2:0]),
+        .aux_row(slot_base(compare_slot) + {2'b0, compare_addr[7:3]}),
+        .aux_re(compare_accept), .aux_data(store_aux_rdata), .aux_valid(store_aux_rvalid),
+        .mul_re(store_mul_re), .mul_row(mul_phys_row),
+        .mul_data(mul_bank_rdata), .mul_valid(mul_bank_rvalid)
+    );
+`else
     hqc_vec128_interleaved8 u_vectors (
         .clk,
         .rst,
@@ -120,6 +157,7 @@ module hqc_kem_mem128 #(parameter bit IMMUTABLE_V_DUAL_READ = 0) (
         .mul_rdata(mul_bank_rdata),
         .mul_rvalid(mul_bank_rvalid)
     );
+`endif
 
     always_ff @(posedge clk) begin
         if (rst) begin
@@ -174,6 +212,9 @@ module hqc_kem_mem128 #(parameter bit IMMUTABLE_V_DUAL_READ = 0) (
 `ifndef SYNTHESIS
     always_ff @(posedge clk) begin
         if (!rst) begin
+`ifdef HQC_SDP_VECTORS
+            assert (!result_re) else $fatal(1, "SDP requires packed host readback");
+`endif
             if (owner == OWN_SEQ_MUL) begin
                 assert (!mul_prepare && !compare_re && !result_re)
                     else $error("Concurrent scalar/multiply changed B-port ownership");
