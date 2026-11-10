@@ -14,6 +14,8 @@ def main():
     args = parser.parse_args()
     configs = [values(path / 'configuration.txt') for path in
                (args.reference, args.candidate)]
+    for config in configs:
+        config.pop('PERIOD_NS')  # The comparison uses the actual routed clocks.
     assert configs[1].pop('SDP_VECTORS') == '1' and configs[0] == configs[1]
     assert configs[1]['DSP_COUNT'] == configs[1]['LATCH_COUNT'] == '0'
     base, trial = (manifest(path) for path in (args.reference, args.candidate))
@@ -49,18 +51,29 @@ def main():
     route = args.candidate / 'route_125mhz'
     timing = values(route / 'route_gate.txt')
     assert float(timing['PERIOD_NS']) == 8
+    ref_route = args.reference / 'route_125mhz'
+    ref_timing = values(ref_route / 'route_gate.txt')
+    assert float(ref_timing['PERIOD_NS']) == 8
+    ref_top = table(ref_route / 'hierarchy_route.rpt')['hqc_kem_top']
     top = table(route / 'hierarchy_route.rpt')['hqc_kem_top']
     status = (route / 'route_status.rpt').read_text(encoding='ascii').splitlines()
     errors = next(line for line in status if '# of nets with routing errors' in line)
     assert int(errors.split(':')[-2].strip()) == 0
     clock_report = (route / 'timing_route.rpt').read_text(encoding='ascii')
     assert 'fast_raw' in clock_report, 'generated clock missing from timing report'
+    lines = clock_report.splitlines()
+    timing_header = next(i for i, line in enumerate(lines) if 'WNS(ns)' in line)
+    timing_summary = lines[timing_header + 2].split()
     bram = top['ramb36'] + top['ramb18'] / 2
     result = {
         'scope': '125 MHz whole KEM OOC; excludes host transfer and board timing',
         'paired_cases': 100, 'unchanged_transfer_counts': True, 'changed_rtl': changed,
         'cycles': cycles, 'post_route': top, 'bram_tiles': bram,
         'setup_ns': float(timing['WNS_NS']), 'hold_ns': float(timing['WHS_NS']),
+        'total_setup_slack_ns': float(timing_summary[1]),
+        'total_hold_slack_ns': float(timing_summary[5]),
+        'tdp_125mhz': dict(post_route=ref_top, setup_ns=float(ref_timing['WNS_NS']),
+                          hold_ns=float(ref_timing['WHS_NS'])),
         'targets': dict(lut=top['lut'] <= 24000, bram=bram <= 28, dsp=top['dsp'] == 0,
                         timing=timing['TIMING_GATE'] == 'PASS',
                         cycles=all(row['after_max'] <= limit for row, limit in

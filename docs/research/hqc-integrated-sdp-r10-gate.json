@@ -1,0 +1,71 @@
+{
+  "scope": "125 MHz whole KEM OOC; excludes host transfer and board timing",
+  "paired_cases": 100,
+  "unchanged_transfer_counts": true,
+  "changed_rtl": [
+    "mem/hqc_kem_mem128.sv",
+    "top/hqc_kem_seq_fast.sv"
+  ],
+  "cycles": {
+    "keygen": {
+      "before_max": 3124,
+      "after_max": 3144,
+      "delta_min": 20,
+      "delta_max": 20
+    },
+    "encaps": {
+      "before_max": 6073,
+      "after_max": 6343,
+      "delta_min": 270,
+      "delta_max": 270
+    },
+    "decaps": {
+      "before_max": 11345,
+      "after_max": 12149,
+      "delta_min": 804,
+      "delta_max": 804
+    },
+    "reject": {
+      "before_max": 11345,
+      "after_max": 12149,
+      "delta_min": 804,
+      "delta_max": 804
+    }
+  },
+  "post_route": {
+    "lut": 26314,
+    "logic_lut": 25012,
+    "lutram": 1302,
+    "srl": 0,
+    "ff": 17037,
+    "ramb36": 25,
+    "ramb18": 4,
+    "dsp": 0
+  },
+  "bram_tiles": 27.0,
+  "setup_ns": -0.855,
+  "hold_ns": 0.058,
+  "total_setup_slack_ns": -175.817,
+  "total_hold_slack_ns": 0.0,
+  "tdp_125mhz": {
+    "post_route": {
+      "lut": 27614,
+      "logic_lut": 26398,
+      "lutram": 1216,
+      "srl": 0,
+      "ff": 13741,
+      "ramb36": 41,
+      "ramb18": 4,
+      "dsp": 0
+    },
+    "setup_ns": -0.637,
+    "hold_ns": 0.053
+  },
+  "targets": {
+    "lut": false,
+    "bram": true,
+    "dsp": true,
+    "timing": false,
+    "cycles": false
+  }
+}
