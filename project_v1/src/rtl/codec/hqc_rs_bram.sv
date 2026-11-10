@@ -34,7 +34,8 @@ module hqc_rs_bram (
         DEN_INIT, DEN_BETA, DEN_BETA_WAIT, DEN_ACC_START, DEN_NEXT,
         MAG_INIT, MAG_LOAD, MAG_WAIT, MAG_STEP, MAG_STORE,
         CORR_INIT, CORR_LOAD, CORR_WAIT, CORR_STEP,
-        CHECK_INIT, CHECK_RUN, CHECK_REDUCE, DECODE_PACK, OUTPUT_WORD, FINISH
+        CHECK_INIT, CHECK_RUN, CHECK_REDUCE, DECODE_PACK, OUTPUT_WORD, FINISH,
+        DEN_PAIR, MAG_SCALE
     } state_e;
     typedef enum logic [2:0] {V_BM_UPDATE, V_BM_DOT, V_Z_COPY, V_Z_DOT,
                               V_NUM, V_DEN_FACTOR, V_DEN_ACC} vector_e;
@@ -49,6 +50,27 @@ module hqc_rs_bram (
     logic [7:0] discrepancy_q, discrepancy_p_q, ratio_q;
     logic [7:0] xneg_q, beta_pos_q, beta_scalar_q, num_z_q, num_initial_q;
     logic [7:0] magnitude_num_q, magnitude_den_q, magnitude_value_q;
+`ifdef HQC_RS_PAIR_DEN
+    localparam bit PAIR_DEN = 1;
+`else
+    localparam bit PAIR_DEN = 0;
+`endif
+    logic [3:0] pair_i_q, pair_j_q;
+    logic [7:0] beta14_q, scale_q;
+    logic [7:0] pair_scale_q [0:14], pair_den_q [0:14];
+`ifdef HQC_RS_PAIR_COMPACT
+    localparam bit PAIR_COMPACT = 1;
+`else
+    localparam bit PAIR_COMPACT = 0;
+`endif
+    (* ram_style = "distributed" *) logic [7:0] pair_beta_q [0:15];
+    wire [7:0] beta14_next;
+    wire [7:0] pair_beta_i = (!PAIR_COMPACT || pair_i_q < root_total_q) ?
+                           pair_beta_q[pair_i_q] : 8'd0;
+    wire [7:0] pair_beta_j = (!PAIR_COMPACT || pair_j_q < root_total_q) ?
+                           pair_beta_q[pair_j_q] : 8'd0;
+    wire [7:0] pair_difference = pair_beta_i ^ pair_beta_j;
+    wire [7:0] magnitude_scale;
     logic [5:0] corr_pos_q;
     logic [7:0] corr_value_q, dot_q;
     logic root_now_q;
@@ -88,6 +110,62 @@ module hqc_rs_bram (
             end
         end
     endfunction
+
+    function automatic logic [63:0] scale_mask(input int bit_id);
+        logic [7:0] power;
+        begin
+            power = 1;
+            scale_mask = '0;
+            for (int pos=0; pos<46; pos++) begin
+                scale_mask[pos] = power[bit_id];
+                for (int i=0; i<14; i++)
+                    power = {power[6:0],1'b0} ^ (8'h1d & {8{power[7]}});
+            end
+        end
+    endfunction
+
+    if (PAIR_DEN) begin : g_pair_den
+        for (genvar b=0; b<8; b++) begin : g_beta14
+            localparam logic [7:0] MASK = coefficient_mask(ALPHA_POW[13], b);
+            localparam logic [63:0] SCALE_LUT = scale_mask(b);
+            wire [5:0] pos = rf_rdata[mag_i_q[0]][8*POS +:6];
+            assign beta14_next[b] = ^(beta14_q & MASK);
+            assign magnitude_scale[b] = PAIR_COMPACT ? SCALE_LUT[pos] : pair_scale_q[mag_i_q][b];
+        end
+        always_ff @(posedge clk) begin
+            if (state_q == BM_INIT) begin
+                beta14_q <= 8'd1;
+                if (!PAIR_COMPACT) for (int i=0; i<15; i++) begin
+                    pair_beta_q[i] <= '0;
+                    pair_scale_q[i] <= '0;
+                end
+            end else if (state_q == CHIEN_STORE) begin
+                beta14_q <= beta14_next;
+                if (root_now_q && root_count_q < 15) begin
+                    pair_beta_q[root_count_q] <= beta_pos_q;
+                    pair_scale_q[root_count_q] <= beta14_q;
+                end
+            end
+
+            if (state_q == DEN_INIT) begin
+                pair_i_q <= 0;
+                pair_j_q <= 1;
+                for (int i=0; i<15; i++) pair_den_q[i] <= 8'd1;
+            end else if (state_q == DEN_PAIR) begin
+                // For each unordered pair, share beta_i ^ beta_j. A
+                // padded beta_j=0 supplies beta_i, not a missing factor.
+                pair_den_q[pair_i_q] <= gf_p[0];
+                pair_den_q[pair_j_q] <= gf_p[1];
+                if (pair_j_q < 14) pair_j_q <= pair_j_q + 1'b1;
+                else if (pair_i_q < 13) begin
+                    pair_i_q <= pair_i_q + 1'b1;
+                    pair_j_q <= pair_i_q + 4'd2;
+                end
+            end
+            if (state_q == MAG_WAIT && rf_rvalid[mag_i_q[0]])
+                scale_q <= magnitude_scale;
+        end
+    end
 
     hqc_rs_coeff_rf u_coeff (.clk, .rst_n, .re(rf_re), .raddr(rf_raddr),
         .rdata(rf_rdata), .rvalid(rf_rvalid), .we(rf_we), .waddr(rf_waddr), .wdata(rf_wdata));
@@ -138,6 +216,14 @@ module hqc_rs_bram (
         if (state_q == BM_COEF) begin
             gf_a[0] = discrepancy_q;
             gf_b[0] = inv_p;
+        end else if (PAIR_DEN && state_q == DEN_PAIR) begin
+            gf_a[0] = pair_den_q[pair_i_q];
+            gf_a[1] = pair_den_q[pair_j_q];
+            gf_b[0] = pair_difference;
+            gf_b[1] = pair_difference;
+        end else if (PAIR_DEN && state_q == MAG_SCALE) begin
+            gf_a[0] = magnitude_num_q;
+            gf_b[0] = scale_q;
         end else if (state_q == MAG_STEP) begin
             gf_a[0] = magnitude_num_q;
             gf_b[0] = inv_p;
@@ -495,7 +581,8 @@ module hqc_rs_bram (
                     num_z_q <= rf_rdata[(num_i_q-1'b1)&1][8*Z +:8];
                     vector_q <= V_NUM; issue_active_q <= 1'b1; issue_group_q <= 7; state_q <= VECTOR_RUN;
                 end
-                DEN_INIT: if (fill_group_q == 0) begin den_j_q <= '0; state_q <= DEN_BETA; end
+                DEN_INIT: if (PAIR_DEN) state_q <= DEN_PAIR;
+                          else if (fill_group_q == 0) begin den_j_q <= '0; state_q <= DEN_BETA; end
                           else fill_group_q <= fill_group_q-1'b1;
                 DEN_BETA: state_q <= DEN_BETA_WAIT;
                 DEN_BETA_WAIT: if (rf_rvalid[den_j_q[0]]) begin
@@ -507,13 +594,16 @@ module hqc_rs_bram (
                 end
                 DEN_NEXT: if (den_j_q == 14) state_q <= MAG_INIT;
                           else begin den_j_q <= den_j_q+1'b1; state_q <= DEN_BETA; end
+                DEN_PAIR: if (pair_i_q == 13 && pair_j_q == 14) state_q <= MAG_INIT;
                 MAG_INIT: begin mag_i_q <= '0; state_q <= MAG_LOAD; end
                 MAG_LOAD: state_q <= MAG_WAIT;
                 MAG_WAIT: if (rf_rvalid[mag_i_q[0]]) begin
                     magnitude_num_q <= rf_rdata[mag_i_q[0]][8*NUM +:8];
-                    magnitude_den_q <= rf_rdata[mag_i_q[0]][8*DEN +:8];
-                    state_q <= MAG_STEP;
+                    magnitude_den_q <= PAIR_DEN ? pair_den_q[mag_i_q] :
+                                                   rf_rdata[mag_i_q[0]][8*DEN +:8];
+                    state_q <= PAIR_DEN ? MAG_SCALE : MAG_STEP;
                 end
+                MAG_SCALE: begin magnitude_num_q <= gf_p[0]; state_q <= MAG_STEP; end
                 MAG_STEP: begin magnitude_value_q <= gf_p[0]; state_q <= MAG_STORE; end
                 MAG_STORE: if (mag_i_q == 14) state_q <= CORR_INIT;
                            else begin mag_i_q <= mag_i_q+1'b1; state_q <= MAG_LOAD; end

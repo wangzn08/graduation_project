@@ -1,8 +1,13 @@
 # Compare the BRAM RS prototype against C vectors, optionally using actual XPM.
-param([switch]$VendorRam)
+param([switch]$VendorRam, [switch]$PairDen, [switch]$Compact)
 $ErrorActionPreference = 'Stop'
 $root = Resolve-Path (Join-Path $PSScriptRoot '..')
 $variant = if ($VendorRam) { 'rs_bram_vendor' } else { 'rs_bram' }
+if ($PairDen) { $variant += '_pair' }
+if ($Compact) {
+    if (!$PairDen) { throw 'Compact requires PairDen' }
+    $variant += '_compact'
+}
 $sim = Join-Path $root "sim/${variant}_work"
 $report = Join-Path $root "reports/modelsim/${variant}_simulation.log"
 New-Item -ItemType Directory -Force $sim | Out-Null
@@ -13,6 +18,8 @@ try {
     if (-not (Test-Path work)) { & 'E:/modelsim/win64/vlib.exe' work }
     & 'E:/modelsim/win64/vmap.exe' work work
     $defines = @()
+    if ($PairDen) { $defines += '+define+HQC_RS_PAIR_DEN' }
+    if ($Compact) { $defines += '+define+HQC_RS_PAIR_COMPACT' }
     if ($VendorRam) {
         $defines += '+define+HQC_VIVADO'
         & 'E:/modelsim/win64/vlog.exe' -sv -work work `

@@ -187,7 +187,15 @@ module tb_rs_bram;
             send_input(rs_received[0], 16'hffff, 1'b0);
             send_input(rs_received[1], 16'hffff, 1'b0);
             send_input(rs_received[2], 16'h3fff, 1'b1);
-            repeat (delay_cycles) @(negedge clk);
+`ifdef HQC_RS_PAIR_DEN
+            if (delay_cycles == 1600) begin
+                for (int i=0; i<1600 && dut.state_q != dut.DEN_PAIR; i++) @(negedge clk);
+                if (dut.state_q != dut.DEN_PAIR) $fatal(1, "RS pair accumulation was not reached");
+                repeat (17) @(negedge clk);
+                if (dut.state_q != dut.DEN_PAIR) $fatal(1, "RS abort missed pair accumulation");
+            end else
+`endif
+                repeat (delay_cycles) @(negedge clk);
             if (!busy) $fatal(1, "RS abort did not interrupt an active operation");
             rst_n = 1'b0;
             start = 1'b0;
