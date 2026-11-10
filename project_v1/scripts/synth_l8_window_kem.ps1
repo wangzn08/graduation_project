@@ -9,6 +9,7 @@ param(
     [switch]$PackResults,
     [switch]$SdpVectors,
     [switch]$StreamFoV,
+    [switch]$ResidualQueue,
     [switch]$BramAccum,
     [switch]$HashMulOverlap,
     [switch]$PreserveHierarchy,
@@ -43,6 +44,10 @@ if ($StreamFoV) {
     }
     $variant += '_fov'
 }
+if ($ResidualQueue) {
+    if (!$SdpVectors) { throw 'ResidualQueue requires SdpVectors' }
+    $variant += '_rq'
+}
 if ($BramAccum) { $variant += '_bramacc' }
 if ($HashMulOverlap) { $variant += '_overlap' }
 if ($PreserveHierarchy) { $variant += '_preserve' }
@@ -63,6 +68,7 @@ $env:HQC_DIRECT_RESIDUAL = if ($DirectResidual) { '1' } else { '0' }
 $env:HQC_PACK_RESULTS = if ($PackResults) { '1' } else { '0' }
 $env:HQC_SDP_VECTORS = if ($SdpVectors) { '1' } else { '0' }
 $env:HQC_STREAM_FO_V = if ($StreamFoV) { '1' } else { '0' }
+$env:HQC_RESIDUAL_QUEUE = if ($ResidualQueue) { '1' } else { '0' }
 $env:HQC_BRAM_ACCUM = if ($BramAccum) { '1' } else { '0' }
 $env:HQC_HASH_MUL_OVERLAP = if ($HashMulOverlap) { '1' } else { '0' }
 $env:HQC_PRESERVE_HIERARCHY = if ($PreserveHierarchy) { '1' } else { '0' }

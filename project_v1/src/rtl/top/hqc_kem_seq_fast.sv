@@ -639,16 +639,23 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
     logic [127:0] codec_out_word;
     logic [15:0] codec_out_keep;
     logic codec_busy, codec_done;
+`ifdef HQC_RESIDUAL_QUEUE
+    localparam bit RESIDUAL_QUEUE = 1;
+`else
+    localparam bit RESIDUAL_QUEUE = 0;
+`endif
+    wire [127:0] dec_codec_payload;
+    wire dec_codec_payload_valid, dec_codec_payload_last, dec_codec_can_issue;
 
     hqc_codec_fast u_codec (
         .clk, .rst_n, .start(codec_start_q),
         .decode((state_q == DC_CODEC_START) || (state_q == DC_CODEC_FEED)),
         .in_word((state_q == DC_CODEC_START || state_q == DC_CODEC_FEED) ?
-                 dec_codec_word_q : enc_m_q), .in_keep(16'hffff),
+                 dec_codec_payload : enc_m_q), .in_keep(16'hffff),
         .in_valid((state_q == DC_CODEC_START || state_q == DC_CODEC_FEED) ?
-                  dec_codec_input_pending_q : codec_input_pending_q),
+                  dec_codec_payload_valid : codec_input_pending_q),
         .in_last((state_q == DC_CODEC_START || state_q == DC_CODEC_FEED) ?
-                 (dec_codec_word_addr_q == 8'd137) : 1'b1), .in_ready(codec_in_ready),
+                 dec_codec_payload_last : 1'b1), .in_ready(codec_in_ready),
         .out_word(codec_out_word), .out_keep(codec_out_keep),
         .out_valid(codec_out_valid), .out_last(codec_out_last),
         .out_ready(codec_out_ready), .uncorrectable(),
@@ -793,6 +800,60 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
     logic [127:0] product_seq_wdata;
     logic [127:0] result_ram_rdata;
     logic result_ram_rvalid;
+    if (RESIDUAL_QUEUE) begin : g_residual_queue
+        wire active = state_q == DC_CODEC_FEED;
+        wire push = active && codec_mem_rvalid && result_ram_rvalid;
+        wire pop = active && dec_codec_payload_valid && codec_in_ready;
+        (* ram_style = "distributed" *) logic [127:0] data_mem [0:3];
+        logic [1:0] rd_q, wr_q;
+        logic [2:0] used_q, reserved_q;
+        logic [7:0] consumed_q;
+        assign dec_codec_payload = data_mem[rd_q];
+        assign dec_codec_payload_valid = active && used_q != 0;
+        assign dec_codec_payload_last = consumed_q == 8'd137;
+        assign dec_codec_can_issue = reserved_q < 4 || pop;
+        always_ff @(posedge clk)
+            if (rst_n && push)
+                data_mem[wr_q] <= codec_mem_rdata ^ result_ram_rdata;
+        always_ff @(posedge clk) begin
+            if (!rst_n || !active) begin
+                rd_q <= '0;
+                wr_q <= '0;
+                used_q <= '0;
+                reserved_q <= '0;
+                consumed_q <= '0;
+            end else begin
+                if (push) wr_q <= wr_q + 1'b1;
+                if (pop) begin
+                    rd_q <= rd_q + 1'b1;
+                    consumed_q <= consumed_q + 1'b1;
+                end
+                case ({push, pop})
+                    2'b10: used_q <= used_q + 1'b1;
+                    2'b01: used_q <= used_q - 1'b1;
+                    default: ;
+                endcase
+                case ({codec_mem_re, pop})
+                    2'b10: reserved_q <= reserved_q + 1'b1;
+                    2'b01: reserved_q <= reserved_q - 1'b1;
+                    default: ;
+                endcase
+`ifndef SYNTHESIS
+                assert (used_q <= reserved_q && reserved_q <= 4 &&
+                        (!push || used_q < reserved_q))
+                    else $fatal(1, "residual read credit mismatch");
+                if (codec_done)
+                    assert (reserved_q == 0 && consumed_q == 8'd138)
+                        else $fatal(1, "codec finished before all residuals retired");
+`endif
+            end
+        end
+    end else begin : g_residual_legacy
+        assign dec_codec_payload = dec_codec_word_q;
+        assign dec_codec_payload_valid = dec_codec_input_pending_q;
+        assign dec_codec_payload_last = dec_codec_word_addr_q == 8'd137;
+        assign dec_codec_can_issue = !dec_codec_input_pending_q && !dec_codec_read_pending_q;
+    end
 `ifdef HQC_DIRECT_RESIDUAL
 `ifndef HQC_RESIDENT_PRODUCT
     initial $error("Direct residual requires the resident product RAM");
@@ -1121,8 +1182,8 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
             mem_seq_addr = xor_addr_q;
             mem_seq_we = 1'b1;
             mem_seq_wdata = vector_read_data ^ result_ram_rdata;
-        end else if (state_q == DC_CODEC_FEED && !dc_hj_codec_q && !dec_codec_input_pending_q &&
-                     !dec_codec_read_pending_q && dec_codec_read_addr_q < 8'd138) begin
+        end else if (state_q == DC_CODEC_FEED && !dc_hj_codec_q && dec_codec_can_issue &&
+                     dec_codec_read_addr_q < 8'd138) begin
             mem_seq_slot = SLOT6;
             mem_seq_addr = dec_codec_read_addr_q;
             mem_seq_re = 1'b1;
@@ -1134,7 +1195,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
         mem_compare_addr = xor_addr_q;
         mem_compare_re = 1'b0;
         if (dc_hj_codec_q && state_q == DC_CODEC_FEED &&
-            !dec_codec_input_pending_q && !dec_codec_read_pending_q &&
+            dec_codec_can_issue &&
             dec_codec_read_addr_q < 8'd138) begin
             mem_compare_slot = DIRECT_RESIDUAL ? SLOT3 : SLOT6;
             mem_compare_addr = dec_codec_read_addr_q;
@@ -1544,9 +1605,11 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                     hj_v_prev_q <= hh_head[127:120];
             end
 
-            if (state_q == DC_CODEC_FEED && codec_mem_re)
+            if (RESIDUAL_QUEUE && state_q == DC_CODEC_FEED && codec_mem_re)
+                dec_codec_read_addr_q <= dec_codec_read_addr_q + 1'b1;
+            if (!RESIDUAL_QUEUE && state_q == DC_CODEC_FEED && codec_mem_re)
                 dec_codec_read_pending_q <= 1'b1;
-            if (state_q == DC_CODEC_FEED && codec_mem_rvalid &&
+            if (!RESIDUAL_QUEUE && state_q == DC_CODEC_FEED && codec_mem_rvalid &&
                 dec_codec_read_pending_q) begin
                 dec_codec_word_q <= DIRECT_RESIDUAL ?
                     codec_mem_rdata ^ result_ram_rdata : codec_mem_rdata;
