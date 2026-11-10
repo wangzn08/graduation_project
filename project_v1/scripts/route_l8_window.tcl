@@ -10,6 +10,7 @@ if {[info exists ::env(HQC_ROUTE_TAG)] && $::env(HQC_ROUTE_TAG) ne ""} {
     set reports [file join $reports route_$::env(HQC_ROUTE_TAG)]
     file mkdir $reports
 }
+cd $reports
 # OOC reference clock root, not a board pin assignment or chip clock-tree signoff.
 set_property HD.CLK_SRC BUFGCTRL_X0Y0 [get_ports clk]
 opt_design

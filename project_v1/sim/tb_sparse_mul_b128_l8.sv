@@ -165,6 +165,9 @@ module tb_sparse_mul_b128_l8 #(
         .result_we,
         .result_waddr,
         .result_wdata,
+        .product_re(1'b0), .product_raddr(8'd0),
+        .product_we(1'b0), .product_waddr(8'd0), .product_wdata(128'd0),
+        .product_rdata(), .product_rvalid(),
         .busy,
         .done
     );

@@ -4,6 +4,7 @@ param(
     [switch]$RsConst,
     [switch]$VectorPipeline,
     [switch]$Bitmap,
+    [switch]$ResidentProduct,
     [switch]$BramAccum,
     [switch]$HashMulOverlap,
     [switch]$PreserveHierarchy,
@@ -19,6 +20,10 @@ if ($SharedFunnel) { $variant += '_shared' }
 if ($RsConst) { $variant += '_rsconst' }
 if ($VectorPipeline) { $variant += '_vector' }
 if ($Bitmap) { $variant += '_bitmap' }
+if ($ResidentProduct) {
+    if (!$Window -or $BramAccum) { throw 'ResidentProduct requires the window accumulator' }
+    $variant += '_resident'
+}
 if ($BramAccum) { $variant += '_bramacc' }
 if ($HashMulOverlap) { $variant += '_overlap' }
 if ($PreserveHierarchy) { $variant += '_preserve' }
@@ -34,6 +39,7 @@ $env:HQC_SHARED_FUNNEL = if ($SharedFunnel) { '1' } else { '0' }
 $env:HQC_RS_CONST = if ($RsConst) { '1' } else { '0' }
 $env:HQC_VECTOR_PIPELINE = if ($VectorPipeline) { '1' } else { '0' }
 $env:HQC_SAMPLER_BITMAP = if ($Bitmap) { '1' } else { '0' }
+$env:HQC_RESIDENT_PRODUCT = if ($ResidentProduct) { '1' } else { '0' }
 $env:HQC_BRAM_ACCUM = if ($BramAccum) { '1' } else { '0' }
 $env:HQC_HASH_MUL_OVERLAP = if ($HashMulOverlap) { '1' } else { '0' }
 $env:HQC_PRESERVE_HIERARCHY = if ($PreserveHierarchy) { '1' } else { '0' }

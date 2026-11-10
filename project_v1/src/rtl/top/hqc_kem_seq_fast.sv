@@ -702,10 +702,21 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
     logic [7:0] mul_result_waddr;
     logic [127:0] mul_result_wdata;
     logic enc_mul_phase_q;
+    logic xor_result_re, xor_result_re_q, product_seq_we;
+    logic [7:0] xor_result_addr, xor_result_addr_q, product_seq_waddr;
+    logic [127:0] product_seq_wdata;
+    logic [127:0] result_ram_rdata;
+    logic result_ram_rvalid;
+`ifdef HQC_RESIDENT_PRODUCT
+    localparam bit RESIDENT_PRODUCT = 1;
+`else
+    localparam bit RESIDENT_PRODUCT = 0;
+`endif
 
     hqc_sparse_mul_b128_l8 #(
         .N(N), .B(128), .WORDS(WORDS), .LOGN(LOGN),
         .MAX_W(75), .BANKS(8),
+        .RESIDENT_PRODUCT(RESIDENT_PRODUCT),
 `ifdef HQC_L8_WINDOW
         .WINDOW_MODE(1)
 `else
@@ -720,14 +731,18 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
         .src_rdata(mem_mul_rdata), .src_rvalid(mem_mul_rvalid),
         .result_we(mul_result_we), .result_waddr(mul_result_waddr),
         .result_wdata(mul_result_wdata),
+`ifdef HQC_RESIDENT_PRODUCT
+        .product_re(xor_result_re_q), .product_raddr(xor_result_addr_q),
+        .product_we(product_seq_we), .product_waddr(product_seq_waddr),
+        .product_wdata(product_seq_wdata),
+        .product_rdata(result_ram_rdata), .product_rvalid(result_ram_rvalid),
+`else
+        .product_re(1'b0), .product_raddr(8'd0),
+        .product_we(1'b0), .product_waddr(8'd0), .product_wdata(128'd0),
+        .product_rdata(), .product_rvalid(),
+`endif
         .busy(mul_busy), .done(mul_done)
     );
-
-    logic xor_result_re, xor_result_re_q, product_seq_we;
-    logic [7:0] xor_result_addr, xor_result_addr_q, product_seq_waddr;
-    logic [127:0] product_seq_wdata;
-    logic [127:0] result_ram_rdata;
-    logic result_ram_rvalid;
 
     assign fo_compare_fire = (state_q == EC_U_XOR_WRITE || state_q == EC_V_XOR_WRITE) &&
                              op_mode_q == DECAPS && dec_reenc_q &&
@@ -757,6 +772,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
         end
     endgenerate
 
+`ifndef HQC_RESIDENT_PRODUCT
     hqc_vec128_bram u_mul_result (
         .clk, .rst(!rst_n),
         .we(mul_result_we || product_seq_we),
@@ -766,6 +782,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
         .raddr(xor_result_addr_q),
         .rdata(result_ram_rdata), .rvalid(result_ram_rvalid)
     );
+`endif
 
     always_ff @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin

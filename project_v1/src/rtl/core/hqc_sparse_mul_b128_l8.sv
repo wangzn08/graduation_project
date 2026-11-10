@@ -8,6 +8,7 @@ module hqc_sparse_mul_b128_l8 #(
     parameter int BANKS = 8,
     parameter bit WINDOW_MODE = 0,
     parameter int READ_AHEAD = 0,
+    parameter bit RESIDENT_PRODUCT = 0,
 `ifdef HQC_BRAM_ACCUM
     parameter bit BRAM_ACCUM = 1,
 `else
@@ -34,6 +35,11 @@ module hqc_sparse_mul_b128_l8 #(
     output logic result_we,
     output logic [7:0] result_waddr,
     output logic [B-1:0] result_wdata,
+    input  logic product_re, product_we,
+    input  logic [7:0] product_raddr, product_waddr,
+    input  logic [B-1:0] product_wdata,
+    output wire product_rvalid,
+    output wire [B-1:0] product_rdata,
     output logic busy,
     output logic done
 );
@@ -598,6 +604,8 @@ module hqc_sparse_mul_b128_l8 #(
 
     generate
       if (!RETIRE_WINDOW) begin : g_full_partial
+        assign product_rvalid = 1'b0;
+        assign product_rdata = '0;
         assign window_output_valid = 1'b0;
         assign window_output_addr = '0;
         assign window_output_data = '0;
@@ -718,6 +726,11 @@ module hqc_sparse_mul_b128_l8 #(
         logic [7:0] result_stage_addr_q;
         logic [B-1:0] result_stage_data_q;
         logic merge_valid_q;
+        logic product_valid_q;
+        wire consumer_re = RESIDENT_PRODUCT && product_re;
+        wire consumer_we = RESIDENT_PRODUCT && product_we;
+        assign product_rvalid = RESIDENT_PRODUCT && product_valid_q;
+        assign product_rdata = RESIDENT_PRODUCT ? result_raw_q : '0;
         wire [B-1:0] result_write_data = result_stage_data_q ^
                                (result_stage_first_q ? '0 : result_raw_q);
         assign window_output_valid = result_stage_valid_q &&
@@ -734,11 +747,12 @@ module hqc_sparse_mul_b128_l8 #(
         // One global partial result. Consecutive retirements use distinct
         // addresses, so the synchronous RMW does not need a forwarding mux.
         always_ff @(posedge clk) begin
-            if (result_stage_valid_q)
-                result_mem[result_stage_addr_q] <= result_write_data;
-            if (window_retire || merge_re)
-                result_raw_q <= result_mem[window_retire ?
-                    window_retire_addr : merge_issue_addr_q];
+            if (result_stage_valid_q || consumer_we)
+                result_mem[consumer_we ? product_waddr : result_stage_addr_q] <=
+                    consumer_we ? product_wdata : result_write_data;
+            if (window_retire || merge_re || consumer_re)
+                result_raw_q <= result_mem[consumer_re ? product_raddr :
+                    (window_retire ? window_retire_addr : merge_issue_addr_q)];
         end
         always_ff @(posedge clk or negedge rst_n) begin
             if (!rst_n) begin
@@ -747,9 +761,11 @@ module hqc_sparse_mul_b128_l8 #(
                 result_stage_addr_q <= '0;
                 result_stage_data_q <= '0;
                 merge_valid_q <= 1'b0;
+                product_valid_q <= 1'b0;
             end else begin
                 result_stage_valid_q <= window_retire;
                 merge_valid_q <= merge_re;
+                product_valid_q <= consumer_re;
                 if (window_retire) begin
                     result_stage_first_q <= group_q == 0;
                     result_stage_addr_q <= window_retire_addr;
@@ -757,6 +773,17 @@ module hqc_sparse_mul_b128_l8 #(
                 end
             end
         end
+
+`ifndef SYNTHESIS
+        always @(posedge clk)
+            if (rst_n && (consumer_re || consumer_we)) begin
+                assert (!window_retire && !merge_re && !result_stage_valid_q)
+                    else $fatal(1, "product RAM ownership overlap");
+                assert ((!consumer_re || product_raddr < WORDS) &&
+                        (!consumer_we || product_waddr < WORDS))
+                    else $fatal(1, "product RAM consumer address out of range");
+            end
+`endif
 
         for (genvar bank = 0; bank < BANKS; bank++) begin : g_bank
             // Two asynchronous reads (RMW and retirement), one write.
@@ -1020,6 +1047,8 @@ module hqc_sparse_mul_b128_l8 #(
             $error("READ_AHEAD must be 0, 1 or 2");
         if (READ_AHEAD && !RETIRE_WINDOW)
             $error("READ_AHEAD requires the window accumulator");
+        if (RESIDENT_PRODUCT && !RETIRE_WINDOW)
+            $error("RESIDENT_PRODUCT requires the window accumulator");
         if (N != 17669 || B != 128 || WORDS != 139 || BANKS != 8)
             $error("hqc_sparse_mul_b128_l8 is specialized for HQC-128");
     end

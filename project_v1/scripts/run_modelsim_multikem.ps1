@@ -9,6 +9,7 @@ param(
     [switch]$RsConst,
     [switch]$VectorPipeline,
     [switch]$Bitmap,
+    [switch]$ResidentProduct,
     [switch]$BramAccum,
     [switch]$HashMulOverlap,
     [switch]$VendorRam,
@@ -57,6 +58,12 @@ if ($VectorPipeline) {
 if ($Bitmap) {
     $Library += '_bitmap'
     $LogDir = Join-Path $LogDir 'bitmap'
+    $Summary = Join-Path $LogDir 'multikem_summary.txt'
+}
+if ($ResidentProduct) {
+    if (!$Window -or $BramAccum) { throw 'ResidentProduct requires the window accumulator' }
+    $Library += '_resident'
+    $LogDir = Join-Path $LogDir 'resident_product'
     $Summary = Join-Path $LogDir 'multikem_summary.txt'
 }
 if ($HashMulOverlap) {
@@ -148,6 +155,7 @@ try {
     if ($RsConst) { $variantDefines += '+define+HQC_RS_CONST' }
     if ($VectorPipeline) { $variantDefines += '+define+HQC_VECTOR_PIPELINE' }
     if ($Bitmap) { $variantDefines += '+define+HQC_SAMPLER_BITMAP' }
+    if ($ResidentProduct) { $variantDefines += '+define+HQC_RESIDENT_PRODUCT' }
     if ($BramAccum) { $variantDefines += '+define+HQC_BRAM_ACCUM' }
     if ($HashMulOverlap) { $variantDefines += '+define+HQC_HASH_MUL_OVERLAP' }
     if ($Window) { $variantDefines += '+define+HQC_L8_WINDOW' }

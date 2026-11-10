@@ -27,6 +27,9 @@ module hqc_l8_sdp_timing_top #(parameter bit FAST_STAGE = 0) (
     hqc_sparse_mul_b128_l8 #(.WINDOW_MODE(1), .READ_AHEAD(FAST_STAGE ? 2 : 1)) u_mul (
         .clk, .rst_n, .start, .weight, .idx_re, .idx_group, .idx_rdata, .idx_rvalid,
         .src_re, .src_row, .src_rdata, .src_rvalid,
-        .result_we, .result_waddr, .result_wdata, .busy, .done
+        .result_we, .result_waddr, .result_wdata, .busy, .done,
+        .product_re(1'b0), .product_raddr(8'd0),
+        .product_we(1'b0), .product_waddr(8'd0), .product_wdata(128'd0),
+        .product_rdata(), .product_rvalid()
     );
 endmodule

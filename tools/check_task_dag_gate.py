@@ -21,6 +21,7 @@ def main():
     parser.add_argument('--preserve-hierarchy', action='store_true')
     parser.add_argument('--area-directive', action='store_true')
     parser.add_argument('--wrap-decode', action='store_true')
+    parser.add_argument('--resident-product', action='store_true')
     args = parser.parse_args()
     codec_delta = {name: delta for name, delta in (
         ('folded_rs', 1456), ('bram_rs', -246), ('folded_rm', 184), ('folded_fht', 276)
@@ -64,12 +65,31 @@ def main():
         assert manifest(args.candidate_profile) == candidate_manifest, 'simulation/synthesis source mismatch'
     assert not (base_manifest.keys() - candidate_manifest.keys()), 'RTL removed unexpectedly'
     added = sorted(candidate_manifest.keys() - base_manifest.keys())
-    assert added == (['codec/hqc_rs_bram.sv', 'mem/hqc_rs_coeff_rf.sv'] if args.bram_rs else [])
+    inactive_sdp = ['mem/hqc_l8_sdp_operand.sv', 'mem/hqc_vec128_sdp_phase.sv']
+    if args.resident_product:
+        assert args.same_cycles and set(added) <= set(inactive_sdp)
+        assert base_manifest == manifest(args.reference_profile)
+        assert candidate_manifest == manifest(args.candidate_profile)
+        for directory, expected in ((args.reference_profile, False), (args.candidate_profile, True)):
+            compile_log = (directory / 'multikem_compile.log').read_text(
+                encoding='utf-8', errors='replace')
+            assert ('+define+HQC_RESIDENT_PRODUCT' in compile_log) == expected
+    else:
+        assert added == (['codec/hqc_rs_bram.sv', 'mem/hqc_rs_coeff_rf.sv'] if args.bram_rs else [])
     changed = sorted([k for k in base_manifest if base_manifest[k] != candidate_manifest[k]] + added)
     if args.wrap_decode:
         assert args.same_cycles and changed == ['core/hqc_sparse_mul_b128_l8.sv']
+    if args.resident_product:
+        assert sorted(set(changed) - set(added)) == [
+            'core/hqc_sparse_mul_b128_l8.sv', 'top/hqc_kem_seq_fast.sv']
     config0 = values(args.reference / 'configuration.txt')
     config1 = values(args.candidate / 'configuration.txt')
+    resident0 = config0.pop('RESIDENT_PRODUCT', '0')
+    resident1 = config1.pop('RESIDENT_PRODUCT', '0')
+    if args.resident_product:
+        assert (resident0, resident1) == ('0', '1')
+    else:
+        assert resident0 == resident1
     hierarchy0 = config0.pop('FLATTEN_HIERARCHY', 'rebuilt')
     hierarchy1 = config1.pop('FLATTEN_HIERARCHY', 'rebuilt')
     if args.preserve_hierarchy:
@@ -96,6 +116,14 @@ def main():
     area_improved = area['hqc_kem_top']['lut'] < table(args.reference / 'hierarchy.rpt')['hqc_kem_top']['lut']
     assert area['u_mem']['ramb36'] == 32
     assert area['hqc_kem_top']['dsp'] == 0
+    if args.resident_product:
+        ref_area = table(args.reference / 'hierarchy.rpt')
+        assert ref_area['u_mul_result']['ramb36'] == 2 and 'u_mul_result' not in area
+        assert ref_area['u_mul']['ramb36'] == area['u_mul']['ramb36'] == 2
+        assert area['hqc_kem_top']['ramb36'] == ref_area['hqc_kem_top']['ramb36'] - 2
+        assert area['hqc_kem_top']['ramb18'] == ref_area['hqc_kem_top']['ramb18']
+        hierarchy_text = (args.candidate / 'hierarchy.rpt').read_text(encoding='ascii')
+        assert 'hqc_l8_sdp_operand' not in hierarchy_text and 'hqc_vec128_sdp_phase' not in hierarchy_text
     if args.bram_rs:
         assert area['u_rs']['ramb36'] == 4 and area['u_rs']['lutram'] == 0
         assert area['u_rs']['ff'] < 2000 and area['u_rs']['lut'] < 3500
@@ -115,6 +143,9 @@ def main():
         assert top['ramb36'] + top['ramb18']/2 <= 57
         result['post_route'] = physical
         area_improved = top['lut'] < routed(args.reference)['top']['lut']
+        if args.resident_product:
+            assert top['ramb36'] == area['hqc_kem_top']['ramb36']
+            assert top['ramb18'] == area['hqc_kem_top']['ramb18']
         result['physical_status'] = '100_MHZ_OOC_PASS_NOT_BOARD_SIGNOFF'
         result['campaign_target_met'] = top['lut'] <= 28000 and all(
             cycles[str(job)]['after_max'] <= limit
@@ -124,6 +155,28 @@ def main():
     result['bram_rs_area_gate'] = ('PASS' if area_improved else 'FAIL') if args.bram_rs else 'NOT_APPLICABLE'
     result['folded_rm_area_gate'] = ('PASS' if area_improved else 'FAIL') if args.folded_rm else 'NOT_APPLICABLE'
     result['folded_fht_area_gate'] = ('PASS' if area_improved else 'FAIL') if args.folded_fht else 'NOT_APPLICABLE'
+    if args.resident_product:
+        # This paired ablation uses the 100 MHz reference recipe. It cannot
+        # certify the new campaign's 125 MHz clock and tighter cycle limits.
+        result.pop('campaign_target_met')
+        result['resident_product_ablation'] = {
+            'ramb36_saved': 2, 'sdp_operand_active': False,
+            'new_campaign_target_met': False,
+        }
+        route125 = args.candidate / 'route_125mhz'
+        if (route125 / 'route_gate.txt').exists():
+            clock = values(route125 / 'route_gate.txt')
+            assert float(clock['PERIOD_NS']) == 8
+            lines = (route125 / 'timing_route.rpt').read_text(encoding='ascii').splitlines()
+            header = next(i for i, line in enumerate(lines) if 'WNS(ns)' in line)
+            timing = lines[header + 2].split()
+            assert len(timing) >= 8
+            result['post_route_125mhz'] = {
+                'timing_gate': clock['TIMING_GATE'],
+                'wns_ns': float(timing[0]), 'tns_ns': float(timing[1]),
+                'whs_ns': float(timing[4]), 'ths_ns': float(timing[5]),
+                'top': table(route125 / 'hierarchy_route.rpt')['hqc_kem_top'],
+            }
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(result, indent=2) + '\n', encoding='ascii')
     print(json.dumps(result, indent=2))
