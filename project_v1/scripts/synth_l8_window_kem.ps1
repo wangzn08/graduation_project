@@ -12,6 +12,7 @@ param(
     [switch]$ResidualQueue,
     [switch]$HostWritePipe,
     [switch]$DenseSupport,
+    [switch]$FoldDenseError,
     [switch]$BramAccum,
     [switch]$HashMulOverlap,
     [switch]$PreserveHierarchy,
@@ -58,6 +59,12 @@ if ($DenseSupport) {
     if (!$Bitmap) { throw 'DenseSupport requires Bitmap' }
     $variant += '_ds'
 }
+if ($FoldDenseError) {
+    if (!$DenseSupport -or !$HostWritePipe -or !$StreamFoV) {
+        throw 'FoldDenseError requires DenseSupport, HostWritePipe and StreamFoV'
+    }
+    $variant += '_fde'
+}
 if ($BramAccum) { $variant += '_bramacc' }
 if ($HashMulOverlap) { $variant += '_overlap' }
 if ($PreserveHierarchy) { $variant += '_preserve' }
@@ -81,6 +88,7 @@ $env:HQC_STREAM_FO_V = if ($StreamFoV) { '1' } else { '0' }
 $env:HQC_RESIDUAL_QUEUE = if ($ResidualQueue) { '1' } else { '0' }
 $env:HQC_HOST_WRITE_PIPE = if ($HostWritePipe) { '1' } else { '0' }
 $env:HQC_DENSE_SUPPORT = if ($DenseSupport) { '1' } else { '0' }
+$env:HQC_FOLD_DENSE_ERROR = if ($FoldDenseError) { '1' } else { '0' }
 $env:HQC_BRAM_ACCUM = if ($BramAccum) { '1' } else { '0' }
 $env:HQC_HASH_MUL_OVERLAP = if ($HashMulOverlap) { '1' } else { '0' }
 $env:HQC_PRESERVE_HIERARCHY = if ($PreserveHierarchy) { '1' } else { '0' }

@@ -504,13 +504,22 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
 `endif
     wire [127:0] dense_support_data;
     wire dense_support_valid;
+`ifdef HQC_FOLD_DENSE_ERROR
+    localparam bit FOLD_DENSE_ERROR = 1;
+`else
+    localparam bit FOLD_DENSE_ERROR = 0;
+`endif
+    wire [127:0] fold_encoded_word;
+    wire fold_encoded_valid;
     logic [7:0] dense_issue_q, dense_addr_q;
     wire dense_active = DENSE_SUPPORT &&
         (state_q == ST_SCAT_IDX_REQ || state_q == ST_SCAT_MEM_WAIT ||
          state_q == EC_E_SCAT_REQ || state_q == EC_E_SCAT_MEM ||
          state_q == EC_R1_SCAT_REQ || state_q == EC_R1_SCAT_MEM);
-    wire dense_re = dense_active && dense_issue_q < WORDS;
-    wire dense_last = dense_support_valid && dense_addr_q == WORDS-1;
+    wire fold_error = FOLD_DENSE_ERROR &&
+                      (state_q == EC_E_SCAT_REQ || state_q == EC_E_SCAT_MEM);
+    wire dense_re = dense_active && dense_issue_q < (fold_error ? 8'd138 : 8'(WORDS));
+    wire dense_last = dense_support_valid && dense_addr_q == (fold_error ? 8'd137 : 8'(WORDS-1));
     always_ff @(posedge clk) begin
         if (!rst_n || !dense_active) dense_issue_q <= '0;
         else if (dense_re) begin
@@ -1116,10 +1125,10 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                 mem_mul_prepare = 1'b1;
             end
         end else if (dense_support_valid) begin
-            mem_seq_slot = state_q == EC_E_SCAT_MEM ? SLOT5 : SLOT1;
+            mem_seq_slot = fold_error ? SLOT6 : (state_q == EC_E_SCAT_MEM ? SLOT5 : SLOT1);
             mem_seq_addr = dense_addr_q;
             mem_seq_we = 1'b1;
-            mem_seq_wdata = dense_support_data;
+            mem_seq_wdata = fold_error ? dense_support_data ^ fold_encoded_word : dense_support_data;
         end else if (!DENSE_SUPPORT && state_q == ST_PREP_CLEAR) begin
             mem_seq_slot = SLOT1;
             mem_seq_addr = clear_addr_q;
@@ -1314,6 +1323,12 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
         wire [8:0] read_base = rd_vec[1] ? 9'(V_BASE) : (rd_vec[0] ? 9'(WORDS) : 9'd0);
         wire [127:0] host_data;
         wire host_valid;
+        wire host_external_re = (s_ram_re || u_ram_re || mem_result_re) && rd_addr[8:1] < WORDS;
+        wire fold_re = fold_error && dense_re;
+        logic external_read_q;
+        always_ff @(posedge clk) external_read_q <= rst_n && host_external_re;
+        assign fold_encoded_word = host_data;
+        assign fold_encoded_valid = host_valid;
         wire write_valid = s_ram_we || u_ram_we || v_we;
         wire [8:0] write_addr = write_base + 9'(write_word);
         wire [127:0] write_data =
@@ -1344,12 +1359,13 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
 
         hqc_vec128_bram #(.MASK_LAST(0), .WORDS(3*WORDS)) u_host_result (
             .clk, .rst(!rst_n), .we(ram_we), .waddr(ram_waddr), .wdata(ram_wdata),
-            .re((s_ram_re || u_ram_re || mem_result_re) && rd_addr[8:1] < WORDS),
-            .raddr(read_base + 9'(rd_addr[8:1])), .rdata(host_data), .rvalid(host_valid)
+            .re(host_external_re || fold_re),
+            .raddr(fold_re ? 9'(V_BASE) + 9'(dense_issue_q) : read_base + 9'(rd_addr[8:1])),
+            .rdata(host_data), .rvalid(host_valid)
         );
 
         assign rd_data = rd_half_q ? host_data[127:64] : host_data[63:0];
-        assign rd_valid = host_valid;
+        assign rd_valid = host_valid && (!FOLD_DENSE_ERROR || external_read_q);
 `ifndef SYNTHESIS
         always @(posedge clk)
             if (rst_n) begin
@@ -1361,6 +1377,8 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
 `endif
     end else begin : g_split_output
     assign host_write_pending = 1'b0;
+    assign fold_encoded_word = '0;
+    assign fold_encoded_valid = 1'b0;
     hqc_vec128_bram u_s_result (
         .clk, .rst(!rst_n), .we(s_ram_we), .waddr(s_ram_waddr), .wdata(s_ram_wdata),
         .re(s_ram_re), .raddr(rd_addr[8:1]), .rdata(s_ram_rdata), .rvalid(s_ram_rvalid)
@@ -2108,7 +2126,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                     product_valid_q <= 1'b1;
                     xor_addr_q <= '0;
                     if (!enc_mul_phase_q) state_q <= EC_U_XOR_ISSUE;
-                    else state_q <= EC_PE_XOR_ISSUE;
+                    else state_q <= FOLD_DENSE_ERROR ? EC_V_XOR_ISSUE : EC_PE_XOR_ISSUE;
                 end
 
                 EC_U_XOR_ISSUE: if (enc_u_issue_ready) begin
@@ -2381,6 +2399,9 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
 `ifndef SYNTHESIS
     always_ff @(posedge clk) begin
         if (rst_n) begin
+            if (fold_error && dense_support_valid)
+                assert (fold_encoded_valid && !host_read_idle && dense_addr_q < 138)
+                    else $fatal(1, "encoded V and dense error response mismatch");
             if (dc_hj_codec_q) begin
                 assert (!mul_busy && !mul_start_q && !mem_seq_we)
                     else $error("HJ/codec overlap used an occupied or writing memory port");
