@@ -11,6 +11,7 @@ param(
     [switch]$Bitmap,
     [switch]$ResidentProduct,
     [switch]$DirectResidual,
+    [switch]$PackResults,
     [switch]$BramAccum,
     [switch]$HashMulOverlap,
     [switch]$VendorRam,
@@ -71,6 +72,11 @@ if ($DirectResidual) {
     if (!$ResidentProduct -or $HashMulOverlap) { throw 'DirectResidual requires ResidentProduct without HashMulOverlap' }
     $Library += '_directres'
     $LogDir = Join-Path $LogDir 'direct_residual'
+    $Summary = Join-Path $LogDir 'multikem_summary.txt'
+}
+if ($PackResults) {
+    $Library += '_packresults'
+    $LogDir = Join-Path $LogDir 'pack_results'
     $Summary = Join-Path $LogDir 'multikem_summary.txt'
 }
 if ($HashMulOverlap) {
@@ -164,6 +170,7 @@ try {
     if ($Bitmap) { $variantDefines += '+define+HQC_SAMPLER_BITMAP' }
     if ($ResidentProduct) { $variantDefines += '+define+HQC_RESIDENT_PRODUCT' }
     if ($DirectResidual) { $variantDefines += '+define+HQC_DIRECT_RESIDUAL' }
+    if ($PackResults) { $variantDefines += '+define+HQC_PACK_RESULTS' }
     if ($BramAccum) { $variantDefines += '+define+HQC_BRAM_ACCUM' }
     if ($HashMulOverlap) { $variantDefines += '+define+HQC_HASH_MUL_OVERLAP' }
     if ($Window) { $variantDefines += '+define+HQC_L8_WINDOW' }

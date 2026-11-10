@@ -23,15 +23,19 @@ def main():
     parser.add_argument('--wrap-decode', action='store_true')
     parser.add_argument('--resident-product', action='store_true')
     parser.add_argument('--direct-residual', action='store_true')
+    parser.add_argument('--pack-results', action='store_true')
     args = parser.parse_args()
     codec_delta = {name: delta for name, delta in (
         ('folded_rs', 1456), ('bram_rs', -246), ('folded_rm', 184), ('folded_fht', 276)
     ) if getattr(args, name)}
-    assert sum((args.short_window, args.same_cycles, args.direct_residual, len(codec_delta))) <= 1
+    assert sum((args.short_window, args.same_cycles, args.direct_residual,
+                args.pack_results, len(codec_delta))) <= 1
     delta = next(iter(codec_delta.values()), 0)
     before = profiles(args.reference_profile)
     after = profiles(args.candidate_profile)
     assert {k[0] for k in before} == {k[0] for k in after}
+    if args.pack_results:
+        assert before == after, 'output packing changed internal work or cycle trace'
     for key, old in before.items():
         if key[2] == 'total':
             if codec_delta:
@@ -63,7 +67,7 @@ def main():
         'paired_savings_min': min(v-after[k] for k, v in before.items() if k[1] == job and k[2] == 'total'),
         'paired_savings_max': max(v-after[k] for k, v in before.items() if k[1] == job and k[2] == 'total')}
         for job in range(4)}
-    if not args.same_cycles and delta <= 0:
+    if not (args.same_cycles or args.pack_results) and delta <= 0:
         assert any(row['paired_savings_min'] > 0 for row in cycles.values())
     base_manifest, candidate_manifest = manifest(args.reference), manifest(args.candidate)
     if (args.candidate_profile / 'rtl_sha256.txt').exists():
@@ -79,8 +83,9 @@ def main():
             compile_log = (directory / 'multikem_compile.log').read_text(
                 encoding='utf-8', errors='replace')
             assert ('+define+HQC_RESIDENT_PRODUCT' in compile_log) == expected
-    elif args.direct_residual:
-        assert not added
+    elif args.direct_residual or args.pack_results:
+        allowed_added = {'mem/hqc_vec128_sdp_bridge.sv'} if args.pack_results else set()
+        assert set(added) <= allowed_added
         assert base_manifest == manifest(args.reference_profile)
         assert candidate_manifest == manifest(args.candidate_profile)
         sim0, sim1 = (values(p / 'multikem_summary.txt') for p in
@@ -90,10 +95,11 @@ def main():
         for i in range(int(sim0['CASES'])):
             key = f'case_{i:02d}'
             assert sim0[key] == sim1[key], ('different FO mutation', key)
+        define = 'HQC_PACK_RESULTS' if args.pack_results else 'HQC_DIRECT_RESIDUAL'
         for directory, expected in ((args.reference_profile, False), (args.candidate_profile, True)):
             compile_log = (directory / 'multikem_compile.log').read_text(
                 encoding='utf-8', errors='replace')
-            assert ('+define+HQC_DIRECT_RESIDUAL' in compile_log) == expected
+            assert (f'+define+{define}' in compile_log) == expected
             assert '+define+HQC_RESIDENT_PRODUCT' in compile_log
     else:
         assert added == (['codec/hqc_rs_bram.sv', 'mem/hqc_rs_coeff_rf.sv'] if args.bram_rs else [])
@@ -105,8 +111,14 @@ def main():
             'core/hqc_sparse_mul_b128_l8.sv', 'top/hqc_kem_seq_fast.sv']
     if args.direct_residual:
         assert changed == ['mem/hqc_kem_mem128.sv', 'top/hqc_kem_seq_fast.sv']
+    if args.pack_results:
+        assert sorted(set(changed) - set(added)) == [
+            'mem/hqc_vec128_bram.sv', 'top/hqc_kem_seq_fast.sv']
     config0 = values(args.reference / 'configuration.txt')
     config1 = values(args.candidate / 'configuration.txt')
+    pack0 = config0.pop('PACK_RESULTS', '0')
+    pack1 = config1.pop('PACK_RESULTS', '0')
+    assert (pack0, pack1) == ('0', '1') if args.pack_results else pack0 == pack1
     direct0 = config0.pop('DIRECT_RESIDUAL', '0')
     direct1 = config1.pop('DIRECT_RESIDUAL', '0')
     if args.direct_residual:
@@ -157,6 +169,14 @@ def main():
     if args.direct_residual:
         ref_top = table(args.reference / 'hierarchy.rpt')['hqc_kem_top']
         assert all(area['hqc_kem_top'][k] == ref_top[k] for k in ('ramb36', 'ramb18', 'dsp'))
+    if args.pack_results:
+        ref_area = table(args.reference / 'hierarchy.rpt')
+        assert ref_area['u_s_result']['ramb36'] == ref_area['u_u_result']['ramb36'] == 2
+        assert not {'u_s_result', 'u_u_result'} & area.keys()
+        packed = next(row for name, row in area.items() if name.endswith('u_host_result'))
+        assert (packed['ramb36'], packed['ramb18']) == (2, 0)
+        assert area['hqc_kem_top']['ramb36'] == ref_area['hqc_kem_top']['ramb36'] - 2
+        assert area['hqc_kem_top']['ramb18'] == ref_area['hqc_kem_top']['ramb18']
     if args.bram_rs:
         assert area['u_rs']['ramb36'] == 4 and area['u_rs']['lutram'] == 0
         assert area['u_rs']['ff'] < 2000 and area['u_rs']['lut'] < 3500
@@ -183,6 +203,10 @@ def main():
         if args.direct_residual:
             assert all(top[k] == physical_ref['top'][k] for k in ('ramb36', 'ramb18', 'dsp'))
             result['post_route_lut_delta'] = top['lut'] - physical_ref['top']['lut']
+        if args.pack_results:
+            assert top['ramb36'] == physical_ref['top']['ramb36'] - 2
+            assert top['ramb18'] == physical_ref['top']['ramb18']
+            result['post_route_lut_delta'] = top['lut'] - physical_ref['top']['lut']
         result['physical_status'] = '100_MHZ_OOC_PASS_NOT_BOARD_SIGNOFF'
         result['campaign_target_met'] = top['lut'] <= 28000 and all(
             cycles[str(job)]['after_max'] <= limit
@@ -197,6 +221,12 @@ def main():
         result['direct_residual_ablation'] = {
             'cycles_saved_per_decapsulation': 140,
             'writes_removed_per_decapsulation': 138,
+            'new_campaign_target_met': False,
+        }
+    if args.pack_results:
+        result.pop('campaign_target_met')
+        result['packed_result_ablation'] = {
+            'ramb36_saved': 2, 'cycle_trace_unchanged': True,
             'new_campaign_target_met': False,
         }
     if args.resident_product:

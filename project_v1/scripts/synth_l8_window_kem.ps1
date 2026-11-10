@@ -6,6 +6,7 @@ param(
     [switch]$Bitmap,
     [switch]$ResidentProduct,
     [switch]$DirectResidual,
+    [switch]$PackResults,
     [switch]$BramAccum,
     [switch]$HashMulOverlap,
     [switch]$PreserveHierarchy,
@@ -29,6 +30,7 @@ if ($DirectResidual) {
     if (!$ResidentProduct -or $HashMulOverlap) { throw 'DirectResidual requires ResidentProduct without HashMulOverlap' }
     $variant += '_directres'
 }
+if ($PackResults) { $variant += '_packresults' }
 if ($BramAccum) { $variant += '_bramacc' }
 if ($HashMulOverlap) { $variant += '_overlap' }
 if ($PreserveHierarchy) { $variant += '_preserve' }
@@ -46,6 +48,7 @@ $env:HQC_VECTOR_PIPELINE = if ($VectorPipeline) { '1' } else { '0' }
 $env:HQC_SAMPLER_BITMAP = if ($Bitmap) { '1' } else { '0' }
 $env:HQC_RESIDENT_PRODUCT = if ($ResidentProduct) { '1' } else { '0' }
 $env:HQC_DIRECT_RESIDUAL = if ($DirectResidual) { '1' } else { '0' }
+$env:HQC_PACK_RESULTS = if ($PackResults) { '1' } else { '0' }
 $env:HQC_BRAM_ACCUM = if ($BramAccum) { '1' } else { '0' }
 $env:HQC_HASH_MUL_OVERLAP = if ($HashMulOverlap) { '1' } else { '0' }
 $env:HQC_PRESERVE_HIERARCHY = if ($PreserveHierarchy) { '1' } else { '0' }

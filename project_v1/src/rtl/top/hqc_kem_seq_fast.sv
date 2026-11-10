@@ -664,6 +664,11 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
     logic [7:0] mem_compare_addr;
     logic mem_compare_re, mem_compare_rvalid;
     logic [127:0] mem_compare_rdata;
+`ifdef HQC_PACK_RESULTS
+    localparam bit PACK_RESULTS = 1;
+`else
+    localparam bit PACK_RESULTS = 0;
+`endif
 `ifdef HQC_DIRECT_RESIDUAL
     localparam bit DIRECT_RESIDUAL = 1;
 `else
@@ -689,7 +694,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
         .seq_slot(mem_seq_slot), .seq_addr(mem_seq_addr), .seq_we(mem_seq_we),
         .seq_re(mem_seq_re), .seq_wdata(mem_seq_wdata), .seq_rdata(mem_seq_rdata),
         .seq_rvalid(mem_seq_rvalid), .result_slot(mem_result_slot),
-        .result_addr(mem_result_addr), .result_re(mem_result_re),
+        .result_addr(mem_result_addr), .result_re(!PACK_RESULTS && mem_result_re),
         .result_rdata(mem_result_rdata), .result_rvalid(mem_result_rvalid),
         .compare_slot(mem_compare_slot), .compare_addr(mem_compare_addr),
         .compare_re(mem_compare_re), .compare_rdata(mem_compare_rdata),
@@ -1111,6 +1116,38 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
     assign u_ram_wdata = mem_seq_rdata ^ result_ram_rdata;
     assign u_ram_re = ((state_q == ST_IDLE) || (state_q == ST_DONE)) && (rd_vec == 2'd1);
 
+    if (PACK_RESULTS) begin : g_packed_output
+        localparam int V_BASE = 2*WORDS;
+        // Host results share a port but keep separate contents and the
+        // one-core-edge read response. Only one producer is active.
+        wire v_we = mem_seq_we && mem_seq_slot == SLOT6;
+        wire [7:0] write_word = v_we ? mem_seq_addr : xor_addr_q;
+        wire [127:0] write_word_data = v_we ? mem_seq_wdata : s_ram_wdata;
+        wire [8:0] write_base = v_we ? 9'(V_BASE) : (u_ram_we ? 9'(WORDS) : 9'd0);
+        wire [8:0] read_base = rd_vec[1] ? 9'(V_BASE) : (rd_vec[0] ? 9'(WORDS) : 9'd0);
+        wire [127:0] host_data;
+        wire host_valid;
+
+        hqc_vec128_bram #(.MASK_LAST(0), .WORDS(3*WORDS)) u_host_result (
+            .clk, .rst(!rst_n), .we(s_ram_we || u_ram_we || v_we),
+            .waddr(write_base + 9'(write_word)),
+            .wdata(write_word == WORDS-1 ? {123'd0, write_word_data[4:0]} : write_word_data),
+            .re((s_ram_re || u_ram_re || mem_result_re) && rd_addr[8:1] < WORDS),
+            .raddr(read_base + 9'(rd_addr[8:1])), .rdata(host_data), .rvalid(host_valid)
+        );
+
+        assign rd_data = rd_half_q ? host_data[127:64] : host_data[63:0];
+        assign rd_valid = host_valid;
+`ifndef SYNTHESIS
+        always @(posedge clk)
+            if (rst_n) begin
+                assert ($onehot0({s_ram_we, u_ram_we, v_we}))
+                    else $fatal(1, "host output write producers overlap");
+                if (s_ram_we || u_ram_we || v_we)
+                    assert (write_word < WORDS) else $fatal(1, "host output word out of range");
+            end
+`endif
+    end else begin : g_split_output
     hqc_vec128_bram u_s_result (
         .clk, .rst(!rst_n), .we(s_ram_we), .waddr(s_ram_waddr), .wdata(s_ram_wdata),
         .re(s_ram_re), .raddr(rd_addr[8:1]), .rdata(s_ram_rdata), .rvalid(s_ram_rvalid)
@@ -1138,6 +1175,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                 rd_valid = mem_result_rvalid;
             end
         endcase
+    end
     end
 
     assign busy = (state_q != ST_IDLE) && (state_q != ST_DONE);

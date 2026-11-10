@@ -132,6 +132,7 @@ module tb_hqc_kem;
         rd_vec = vec; rd_addr = addr;
         @(posedge clk);          // addr sampled into the bank read
         @(negedge clk);          // seq_rdata (=rd_data) settled
+        if (rd_valid !== 1'b1) $fatal(1, "missing one-cycle result vector=%0d address=%0d", vec, addr);
         data = rd_data;
     endtask
 
@@ -344,6 +345,16 @@ module tb_hqc_kem;
         errors=0;
         for(i=0;i<NWORDS;i++) begin read_vec(2'd1,i[9:0],rdw); if(rdw!==ue[i]) begin if(errors<4)$display("MISMATCH u %0d got %016h exp %016h",i,rdw,ue[i]); errors++; end end
         for(i=0;i<N1N2W;i++) begin read_vec(2'd2,i[9:0],rdw); if(rdw!==ve[i]) begin if(errors<8)$display("MISMATCH v %0d got %016h exp %016h",i,rdw,ve[i]); errors++; end end
+        // Switch logical vectors on consecutive clocks, including S/U tail
+        // masks and both halves at the packed region boundaries.
+        for (i=0; i<2; i++) begin
+            read_vec(2'd0, 10'(275+i), rdw); if (rdw !== se[275+i]) errors++;
+            read_vec(2'd1, 10'(275+i), rdw); if (rdw !== ue[275+i]) errors++;
+            read_vec(2'd2, 10'(274+i), rdw); if (rdw !== ve[274+i]) errors++;
+            read_vec(2'd0, 10'(i), rdw); if (rdw !== se[i]) errors++;
+            read_vec(2'd1, 10'(i), rdw); if (rdw !== ue[i]) errors++;
+            read_vec(2'd2, 10'(i), rdw); if (rdw !== ve[i]) errors++;
+        end
         for(i=0;i<4;i++) if(k_out[64*i+:64]!==kw[i]) begin if(errors<12)$display("MISMATCH K %0d got %016h exp %016h",i,k_out[64*i+:64],kw[i]); errors++; end
         if(errors!=0) begin $display("MISMATCH: %0d (encaps)",errors); $fatal(1); end
         $display("SIM RESULT: ALL TESTS PASSED  (encaps cycles=%0d)",encyc);

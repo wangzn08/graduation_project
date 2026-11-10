@@ -1,18 +1,19 @@
-// One logical dense polynomial: exactly 139 x 128-bit words.
+// One synchronous 128-bit SDP store, normally one dense polynomial.
 module hqc_vec128_bram #(
-    parameter bit MASK_LAST = 1'b1
+    parameter bit MASK_LAST = 1'b1,
+    parameter int WORDS = 139,
+    parameter int AW = $clog2(WORDS)
 ) (
     input  logic         clk,
     input  logic         rst,
     input  logic         we,
-    input  logic [7:0]   waddr,
+    input  logic [AW-1:0] waddr,
     input  logic [127:0] wdata,
     input  logic         re,
-    input  logic [7:0]   raddr,
+    input  logic [AW-1:0] raddr,
     output logic [127:0] rdata,
     output logic         rvalid
 );
-    localparam int WORDS = 139;
     (* ram_style = "block" *) logic [127:0] mem [0:WORDS-1];
 
     always_ff @(posedge clk) begin
@@ -33,8 +34,8 @@ module hqc_vec128_bram #(
                 rvalid <= 1'b0;
             end
 `ifndef SYNTHESIS
-            assert (!(we && (waddr >= WORDS))) else $error("hqc_vec128_bram write address is outside 0:138");
-            assert (!(re && (raddr >= WORDS))) else $error("hqc_vec128_bram read address is outside 0:138");
+            assert (!(we && (waddr >= WORDS))) else $error("hqc_vec128_bram write address out of range");
+            assert (!(re && (raddr >= WORDS))) else $error("hqc_vec128_bram read address out of range");
 `endif
         end
     end
