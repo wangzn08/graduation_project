@@ -18,6 +18,7 @@ param(
     [switch]$HostWritePipe,
     [switch]$DenseSupport,
     [switch]$FoldDenseError,
+    [switch]$BitmapLookahead,
     [switch]$BramAccum,
     [switch]$HashMulOverlap,
     [switch]$VendorRam,
@@ -128,6 +129,12 @@ if ($FoldDenseError) {
     $LogDir = Join-Path $ProjectRoot "reports/modelsim/dense/$Library"
     $Summary = Join-Path $LogDir 'multikem_summary.txt'
 }
+if ($BitmapLookahead) {
+    if (!$Bitmap) { throw 'BitmapLookahead requires Bitmap' }
+    $Library += '_bla'
+    $LogDir = Join-Path $ProjectRoot "reports/modelsim/dense/$Library"
+    $Summary = Join-Path $LogDir 'multikem_summary.txt'
+}
 if ($HashMulOverlap) {
     $Library += '_overlap'
     $LogDir = Join-Path $LogDir 'hash_mul_overlap'
@@ -190,6 +197,7 @@ $summaryLines = @(
     "HOST_WRITE_PIPE=$([int][bool]$HostWritePipe)"
     "DENSE_SUPPORT=$([int][bool]$DenseSupport)"
     "FOLD_DENSE_ERROR=$([int][bool]$FoldDenseError)"
+    "BITMAP_LOOKAHEAD=$([int][bool]$BitmapLookahead)"
 )
 $mutationNames = @()
 
@@ -231,6 +239,7 @@ try {
     if ($HostWritePipe) { $variantDefines += '+define+HQC_HOST_WRITE_PIPE' }
     if ($DenseSupport) { $variantDefines += '+define+HQC_DENSE_SUPPORT' }
     if ($FoldDenseError) { $variantDefines += '+define+HQC_FOLD_DENSE_ERROR' }
+    if ($BitmapLookahead) { $variantDefines += '+define+HQC_BITMAP_LOOKAHEAD' }
     if ($BramAccum) { $variantDefines += '+define+HQC_BRAM_ACCUM' }
     if ($HashMulOverlap) { $variantDefines += '+define+HQC_HASH_MUL_OVERLAP' }
     if ($Window) { $variantDefines += '+define+HQC_L8_WINDOW' }

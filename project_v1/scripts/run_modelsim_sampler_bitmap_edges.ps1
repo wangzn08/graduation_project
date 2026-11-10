@@ -1,4 +1,4 @@
-param([switch]$DenseSupport)
+param([switch]$DenseSupport, [switch]$BitmapLookahead)
 $ErrorActionPreference = 'Stop'
 $root = Resolve-Path (Join-Path $PSScriptRoot '..')
 $sim = Join-Path $root 'sim/sampler_bitmap_edges_work'
@@ -8,6 +8,11 @@ if ($DenseSupport) {
     $sim = Join-Path $root 'sim/sampler_bitmap_edges_dense_work'
     $log = Join-Path $root 'reports/modelsim/sampler_bitmap_edges_dense.log'
     $defines += '+define+HQC_DENSE_SUPPORT'
+}
+if ($BitmapLookahead) {
+    $defines += '+define+HQC_BITMAP_LOOKAHEAD'
+    $sim = Join-Path $root 'sim/sampler_bitmap_edges_lookahead_work'
+    $log = Join-Path $root 'reports/modelsim/sampler_bitmap_edges_lookahead.log'
 }
 New-Item -ItemType Directory -Force $sim | Out-Null
 $env:LM_LICENSE_FILE = 'E:/modelsim/LICENSE.TXT'

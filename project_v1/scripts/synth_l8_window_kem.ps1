@@ -13,6 +13,7 @@ param(
     [switch]$HostWritePipe,
     [switch]$DenseSupport,
     [switch]$FoldDenseError,
+    [switch]$BitmapLookahead,
     [switch]$BramAccum,
     [switch]$HashMulOverlap,
     [switch]$PreserveHierarchy,
@@ -65,6 +66,10 @@ if ($FoldDenseError) {
     }
     $variant += '_fde'
 }
+if ($BitmapLookahead) {
+    if (!$Bitmap) { throw 'BitmapLookahead requires Bitmap' }
+    $variant += '_bla'
+}
 if ($BramAccum) { $variant += '_bramacc' }
 if ($HashMulOverlap) { $variant += '_overlap' }
 if ($PreserveHierarchy) { $variant += '_preserve' }
@@ -89,6 +94,7 @@ $env:HQC_RESIDUAL_QUEUE = if ($ResidualQueue) { '1' } else { '0' }
 $env:HQC_HOST_WRITE_PIPE = if ($HostWritePipe) { '1' } else { '0' }
 $env:HQC_DENSE_SUPPORT = if ($DenseSupport) { '1' } else { '0' }
 $env:HQC_FOLD_DENSE_ERROR = if ($FoldDenseError) { '1' } else { '0' }
+$env:HQC_BITMAP_LOOKAHEAD = if ($BitmapLookahead) { '1' } else { '0' }
 $env:HQC_BRAM_ACCUM = if ($BramAccum) { '1' } else { '0' }
 $env:HQC_HASH_MUL_OVERLAP = if ($HashMulOverlap) { '1' } else { '0' }
 $env:HQC_PRESERVE_HIERARCHY = if ($PreserveHierarchy) { '1' } else { '0' }

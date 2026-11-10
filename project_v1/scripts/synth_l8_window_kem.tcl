@@ -40,6 +40,8 @@ set dense_support [expr {[info exists ::env(HQC_DENSE_SUPPORT)] && $::env(HQC_DE
 if {$dense_support} { append variant _ds }
 set fold_dense_error [expr {[info exists ::env(HQC_FOLD_DENSE_ERROR)] && $::env(HQC_FOLD_DENSE_ERROR) eq "1"}]
 if {$fold_dense_error} { append variant _fde }
+set bitmap_lookahead [expr {[info exists ::env(HQC_BITMAP_LOOKAHEAD)] && $::env(HQC_BITMAP_LOOKAHEAD) eq "1"}]
+if {$bitmap_lookahead} { append variant _bla }
 set bram_accum 0
 if {[info exists ::env(HQC_BRAM_ACCUM)]} { set bram_accum $::env(HQC_BRAM_ACCUM) }
 if {$bram_accum} { append variant _bramacc }
@@ -99,6 +101,7 @@ if {$residual_queue} { lappend defines HQC_RESIDUAL_QUEUE }
 if {$host_write_pipe} { lappend defines HQC_HOST_WRITE_PIPE }
 if {$dense_support} { lappend defines HQC_DENSE_SUPPORT }
 if {$fold_dense_error} { lappend defines HQC_FOLD_DENSE_ERROR }
+if {$bitmap_lookahead} { lappend defines HQC_BITMAP_LOOKAHEAD }
 if {$bram_accum} { lappend defines HQC_BRAM_ACCUM }
 if {$hash_mul_overlap} { lappend defines HQC_HASH_MUL_OVERLAP }
 set_property verilog_define $defines [current_fileset]
@@ -134,6 +137,7 @@ if {$residual_queue} { puts $fp "RESIDUAL_QUEUE=1" }
 if {$host_write_pipe} { puts $fp "HOST_WRITE_PIPE=1" }
 if {$dense_support} { puts $fp "DENSE_SUPPORT=1" }
 if {$fold_dense_error} { puts $fp "FOLD_DENSE_ERROR=1" }
+if {$bitmap_lookahead} { puts $fp "BITMAP_LOOKAHEAD=1" }
 puts $fp "BRAM_ACCUM=$bram_accum"
 puts $fp "HASH_MUL_OVERLAP=$hash_mul_overlap"
 if {$hierarchy_mode ne "rebuilt"} { puts $fp "FLATTEN_HIERARCHY=$hierarchy_mode" }

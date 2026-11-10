@@ -147,6 +147,15 @@ module hqc_sampler_fast import hqc_kem_pkg::*; #(
     logic bitmap_word_valid_q;
     wire [63:0] bitmap_rdata;
     wire bitmap_low = bitmap_target_q < 128;
+`ifdef HQC_BITMAP_LOOKAHEAD
+    localparam bit BITMAP_LOOKAHEAD = BITMAP;
+`else
+    localparam bit BITMAP_LOOKAHEAD = 0;
+`endif
+    wire fix_query = BITMAP_LOOKAHEAD && state_q == SA_BM_INDEX_WAIT;
+    wire bitmap_query = state_q == SA_BM_QUERY || fix_query;
+    wire [LOGN-1:0] bitmap_query_target = fix_query ? scan_rdata[0] : bitmap_target_q;
+    wire bitmap_query_high = bitmap_query_target >= 128;
     wire bitmap_hit = bitmap_low ? bitmap_low_q[bitmap_target_q[6:0]] :
         (bitmap_word_valid_q && bitmap_rdata[bitmap_target_q[5:0]]);
     wire bitmap_accept = state_q == SA_BM_COMMIT &&
@@ -159,7 +168,7 @@ module hqc_sampler_fast import hqc_kem_pkg::*; #(
         if (BITMAP) begin : g_bitmap
 `ifdef HQC_DENSE_SUPPORT
             localparam int ROWS = (N + 127)/128;
-            wire query = state_q == SA_BM_QUERY && !bitmap_low;
+            wire query = bitmap_query && bitmap_query_high;
             logic query_half_q, dense_low_q;
             wire [63:0] bank_data [0:1];
             wire [63:0] dense_half [0:1];
@@ -168,7 +177,7 @@ module hqc_sampler_fast import hqc_kem_pkg::*; #(
             always_ff @(posedge clk) begin
                 dense_valid <= rst_n && dense_re;
                 if (dense_re) dense_low_q <= dense_addr == 0;
-                if (query) query_half_q <= bitmap_target_q[6];
+                if (query) query_half_q <= bitmap_query_target[6];
 `ifndef SYNTHESIS
                 if (rst_n && dense_re)
                     assert (state_q == SA_IDLE && !start && dense_addr < ROWS)
@@ -184,8 +193,8 @@ module hqc_sampler_fast import hqc_kem_pkg::*; #(
                 assign bank_data[b] = rdata_q;
                 assign dense_half[b] = row_valid_q ? rdata_q : 64'd0;
                 always_ff @(posedge clk) begin
-                    if (dense_re || (query && bitmap_target_q[6] == HALF))
-                        rdata_q <= words[dense_re ? dense_addr : bitmap_target_q[LOGN-1:7]];
+                    if (dense_re || (query && bitmap_query_target[6] == HALF))
+                        rdata_q <= words[dense_re ? dense_addr : bitmap_query_target[LOGN-1:7]];
                     if (dense_re)
                         row_valid_q <= dense_tag < BITMAP_WORDS && bitmap_valid_q[dense_tag];
                     if (bitmap_high_write && bitmap_chosen[6] == HALF)
@@ -200,8 +209,8 @@ module hqc_sampler_fast import hqc_kem_pkg::*; #(
             assign bitmap_rdata = rdata_q;
             // Only valid tags reset between supports; payload RAM has no reset.
             always_ff @(posedge clk) begin
-                if (state_q == SA_BM_QUERY && !bitmap_low)
-                    rdata_q <= words[bitmap_target_q[LOGN-1:6]];
+                if (bitmap_query && bitmap_query_high)
+                    rdata_q <= words[bitmap_query_target[LOGN-1:6]];
                 if (bitmap_high_write)
                     words[bitmap_chosen[LOGN-1:6]] <=
                         (bitmap_word_valid_q ? rdata_q : 64'd0) |
@@ -214,8 +223,8 @@ module hqc_sampler_fast import hqc_kem_pkg::*; #(
                     bitmap_low_q <= '0;
                     bitmap_word_valid_q <= 1'b0;
                 end else begin
-                    if (state_q == SA_BM_QUERY)
-                        bitmap_word_valid_q <= bitmap_valid_q[bitmap_target_q[LOGN-1:6]];
+                    if (bitmap_query)
+                        bitmap_word_valid_q <= bitmap_valid_q[bitmap_query_target[LOGN-1:6]];
                     if (bitmap_accept && bitmap_chosen < 128)
                         bitmap_low_q[bitmap_chosen[6:0]] <= 1'b1;
                     if (bitmap_high_write)
@@ -352,6 +361,11 @@ module hqc_sampler_fast import hqc_kem_pkg::*; #(
             scan_re = 1'b1;
             for (int lane = 0; lane < 4; lane++)
                 scan_raddr[lane] = idx_raddr_flat[lane*7 +: 7];
+        end else if (BITMAP_LOOKAHEAD && state_q == SA_BM_COMMIT &&
+                     !bitmap_support1_q && fix_i_q != 0) begin
+            // Commit i while reading the untouched raw index at i-1.
+            scan_re = 1'b1;
+            scan_raddr[0] = fix_i_q - 1'b1;
         end else if (BITMAP && state_q == SA_S2_FIX_PRIME) begin
             scan_re = 1'b1;
             scan_raddr[0] = fix_i_q;
@@ -616,7 +630,7 @@ module hqc_sampler_fast import hqc_kem_pkg::*; #(
 
                 SA_BM_INDEX_WAIT: begin
                     bitmap_target_q <= scan_rdata[0];
-                    state_q <= SA_BM_QUERY;
+                    state_q <= BITMAP_LOOKAHEAD ? SA_BM_COMMIT : SA_BM_QUERY;
                 end
                 SA_BM_QUERY: state_q <= SA_BM_COMMIT;
                 SA_BM_COMMIT: begin
@@ -630,7 +644,7 @@ module hqc_sampler_fast import hqc_kem_pkg::*; #(
                     end else if (fix_i_q == 0) state_q <= SA_FLUSH;
                     else begin
                         fix_i_q <= fix_i_q - 1'b1;
-                        state_q <= SA_S2_FIX_PRIME;
+                        state_q <= BITMAP_LOOKAHEAD ? SA_BM_INDEX_WAIT : SA_S2_FIX_PRIME;
                     end
                 end
 
