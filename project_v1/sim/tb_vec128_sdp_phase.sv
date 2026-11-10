@@ -14,9 +14,16 @@ module tb_vec128_sdp_phase;
     logic [127:0] write_data = '0;
     wire scalar_valid;
     wire [127:0] scalar_data;
+    logic aux_re = 0;
+    logic [2:0] aux_bank = '0;
+    logic [6:0] aux_row = '0;
+    wire aux_valid;
+    wire [127:0] aux_data;
     logic [127:0] ref_mem [0:7][0:127];
     logic [127:0] expected_mul [0:7], expected_scalar, previous_scalar;
     bit previous_valid;
+    logic [127:0] current_aux, previous_aux;
+    bit previous_aux_valid;
     logic [7:0] expected_mask;
 
     hqc_vec128_sdp_phase dut (.*);
@@ -43,13 +50,22 @@ module tb_vec128_sdp_phase;
         we = 0;
         at_phase(0);
         for (int n = 0; n < 2000; n++) begin
-            mul_re = (n % 3 == 0) ? 8'hff : 8'($urandom);
+            aux_re = n % 4 == 0 || n % 4 == 1;
+            aux_bank = 3'($urandom);
+            aux_row = 7'($urandom);
+            current_aux = ref_mem[aux_bank][aux_row];
+            mul_re = aux_re ? '0 : ((n % 3 == 0) ? 8'hff : 8'($urandom));
             expected_mask = mul_re;
             for (int b = 0; b < 8; b++) begin
                 mul_row[b] = 7'($urandom);
                 expected_mul[b] = ref_mem[b][mul_row[b]];
             end
             at_phase(1);
+            if (aux_valid !== previous_aux_valid ||
+                (previous_aux_valid && aux_data !== previous_aux))
+                $fatal(1, "aux data/valid %0d", n);
+            previous_aux_valid = aux_re;
+            previous_aux = current_aux;
             scalar_re = n % 7 != 0;
             scalar_bank = 3'($urandom);
             scalar_row = 7'($urandom);
@@ -74,7 +90,12 @@ module tb_vec128_sdp_phase;
         mul_re = 0;
         we = 0;
         scalar_re = 0;
-        repeat (2) @(negedge clk_fast);
+        aux_re = 0;
+        @(negedge clk_fast);
+        if (aux_valid !== previous_aux_valid ||
+            (previous_aux_valid && aux_data !== previous_aux))
+            $fatal(1, "aux final drain");
+        @(negedge clk_fast);
         if (scalar_valid !== previous_valid ||
             (previous_valid && scalar_data !== previous_scalar))
             $fatal(1, "scalar final drain");

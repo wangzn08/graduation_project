@@ -1,5 +1,5 @@
 set root [file normalize [file join [file dirname [info script]] ..]]
-set out [file join $root reports sdp_phase]
+set out [file join $root reports sdp_phase_aux]
 file mkdir $out
 set_property verilog_define {HQC_VIVADO} [current_fileset]
 read_verilog -sv [list \

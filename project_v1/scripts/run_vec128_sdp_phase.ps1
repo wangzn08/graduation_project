@@ -1,7 +1,7 @@
 param([switch]$Route)
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
-$out = Join-Path $root 'reports/sdp_phase'
+$out = Join-Path $root 'reports/sdp_phase_aux'
 $lib = Join-Path $out 'work'
 $model = 'E:/modelsim/win64'
 $vivado = 'E:/vivado/Vivado/2022.2'
