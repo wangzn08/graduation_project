@@ -1,5 +1,5 @@
 // Timing harness for the full multiplier/operand recurrence, not the KEM top.
-module hqc_l8_sdp_timing_top (
+module hqc_l8_sdp_timing_top #(parameter bit FAST_STAGE = 0) (
     input logic clk, clk_fast, rst_n, rst_fast,
     input logic start,
     input logic [6:0] weight,
@@ -19,12 +19,12 @@ module hqc_l8_sdp_timing_top (
     wire [5:0] src_row [0:7];
     wire [127:0] src_rdata [0:7];
 
-    hqc_l8_sdp_operand u_operand (
+    hqc_l8_sdp_operand #(.FAST_STAGE(FAST_STAGE)) u_operand (
         .clk, .clk_fast, .rst(!rst_n), .rst_fast,
         .mul_re(src_re), .mul_row(src_row), .mul_valid(src_rvalid),
         .mul_data(src_rdata), .we, .write_addr, .write_data
     );
-    hqc_sparse_mul_b128_l8 #(.WINDOW_MODE(1), .READ_AHEAD(1)) u_mul (
+    hqc_sparse_mul_b128_l8 #(.WINDOW_MODE(1), .READ_AHEAD(FAST_STAGE ? 2 : 1)) u_mul (
         .clk, .rst_n, .start, .weight, .idx_re, .idx_group, .idx_rdata, .idx_rvalid,
         .src_re, .src_row, .src_rdata, .src_rvalid,
         .result_we, .result_waddr, .result_wdata, .busy, .done

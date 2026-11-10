@@ -3,7 +3,7 @@
 module tb_sparse_mul_b128_l8 #(
     parameter bit WINDOW_MODE = 0,
     parameter bit BRAM_ACCUM = 0,
-    parameter bit READ_AHEAD = 0,
+    parameter int READ_AHEAD = 0,
     parameter bit SDP_OPERAND = 0,
     parameter int RANDOM_CASES = 100
 );
@@ -172,18 +172,26 @@ module tb_sparse_mul_b128_l8 #(
     logic [BANKS-1:0] raw_valid;
     logic [127:0] raw_data [0:BANKS-1];
     if (SDP_OPERAND) begin : g_sdp
-        hqc_l8_sdp_operand u_operand (
+        hqc_l8_sdp_operand #(.FAST_STAGE(READ_AHEAD == 2)) u_operand (
             .clk, .clk_fast, .rst(!rst_n), .rst_fast(!rst_n || !phase_started),
             .mul_re(bank_re), .mul_row(bank_row),
             .mul_valid(bank_rvalid), .mul_data(bank_rdata),
             .we(operand_we), .write_addr(operand_waddr), .write_data(operand_wdata)
         );
     end else if (READ_AHEAD) begin : g_delay
-        always_ff @(posedge clk) begin
-            bank_rvalid <= rst_n ? raw_valid : '0;
-            for (int b = 0; b < BANKS; b++)
-                if (raw_valid[b]) bank_rdata[b] <= raw_data[b];
+        logic [BANKS-1:0] valid_pipe [0:READ_AHEAD];
+        logic [127:0] data_pipe [0:READ_AHEAD][0:BANKS-1];
+        assign valid_pipe[0] = raw_valid;
+        assign data_pipe[0] = raw_data;
+        for (genvar d = 1; d <= READ_AHEAD; d++) begin : g_stage
+            always_ff @(posedge clk) begin
+                valid_pipe[d] <= rst_n ? valid_pipe[d-1] : '0;
+                for (int b = 0; b < BANKS; b++)
+                    if (valid_pipe[d-1][b]) data_pipe[d][b] <= data_pipe[d-1][b];
+            end
         end
+        assign bank_rvalid = valid_pipe[READ_AHEAD];
+        assign bank_rdata = data_pipe[READ_AHEAD];
     end else begin : g_direct
         assign bank_rvalid = raw_valid;
         assign bank_rdata = raw_data;

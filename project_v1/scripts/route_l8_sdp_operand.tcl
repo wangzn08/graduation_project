@@ -1,5 +1,10 @@
 set root [file normalize [file join [file dirname [info script]] ..]]
 set out [file join $root reports l8_sdp_operand]
+set fast_stage 0
+if {[info exists ::env(HQC_SDP_FAST_STAGE)] && $::env(HQC_SDP_FAST_STAGE) eq "1"} {
+    set fast_stage 1
+    append out _faststage
+}
 file mkdir $out
 cd $out
 set_property verilog_define {HQC_VIVADO HQC_SHARED_FUNNEL} [current_fileset]
@@ -9,7 +14,8 @@ foreach path {mem/hqc_bram_sdpram.sv mem/hqc_vec128_sdp_phase.sv
 }
 read_verilog -sv [file join $root sim hqc_l8_sdp_timing_top.sv]
 synth_design -top hqc_l8_sdp_timing_top -part xc7a200tfbg484-3 \
-    -mode out_of_context -flatten_hierarchy rebuilt -max_dsp 0 -directive AreaOptimized_high
+    -generic FAST_STAGE=$fast_stage -mode out_of_context -flatten_hierarchy rebuilt \
+    -max_dsp 0 -directive AreaOptimized_high
 # Contract: fast rising edges occur 2 and 6 ns after the core edge.
 # Clocks are timed against each other; no asynchronous or false paths.
 create_clock -name core -period 8 [get_ports clk]

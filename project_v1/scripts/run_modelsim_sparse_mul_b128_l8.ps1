@@ -5,6 +5,7 @@ param(
     [switch]$VendorRam,
     [switch]$ReadAhead,
     [switch]$SdpOperand,
+    [switch]$FastStage,
     [ValidateRange(1,10000)][int]$RandomCases = 100
 )
 $ErrorActionPreference = 'Stop'
@@ -21,6 +22,11 @@ if ($SdpOperand) {
     if (!$ReadAhead -or !$VendorRam) { throw 'SdpOperand requires ReadAhead and VendorRam' }
     $variant += '_sdp'
 }
+if ($FastStage) {
+    if (!$ReadAhead) { throw 'FastStage requires ReadAhead' }
+    $variant += '_faststage'
+}
+$readLatency = if ($FastStage) { 2 } else { [int][bool]$ReadAhead }
 $windowValue = if ($Window) { 1 } else { 0 }
 $sim = Join-Path $root "sim\${variant}_work"
 $report = Join-Path $root 'reports\modelsim'
@@ -58,7 +64,7 @@ try {
     & 'E:\modelsim\win64\vsim.exe' -c -novopt -suppress 12110 -quiet `
         -L work work.tb_sparse_mul_b128_l8 `
         "-gWINDOW_MODE=$windowValue" "-gBRAM_ACCUM=$([int][bool]$BramAccum)" "-gRANDOM_CASES=$RandomCases" `
-        "-gREAD_AHEAD=$([int][bool]$ReadAhead)" `
+        "-gREAD_AHEAD=$readLatency" `
         "-gSDP_OPERAND=$([int][bool]$SdpOperand)" `
         -do 'run -all; quit -f' -l $simLog
     if ($LASTEXITCODE -ne 0) { throw 'L8 sparse multiplier simulation failed' }

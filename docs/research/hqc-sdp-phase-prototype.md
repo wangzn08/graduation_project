@@ -108,3 +108,26 @@ retains them even on the setup failure. R3 is retained as a functional
 checkpoint, not integrated into the KEM top. Next test a bank-local
 fast address stage and response alignment with enough real timed
 cycles, then recheck the 16-entry window and group cost.
+
+## R4: Fast-domain staging
+
+Keep the R2 phase order. At phase 0 accept the next request into
+fast-domain registers while BRAM consumes the previous request.
+The registered scalar write uses phase 1. The response token is now
+two core edges behind issue, and retirement moves to tick 18.
+There is still one read per bank per core period; one extra drain
+cycle per index group is necessary. The 16-slot window is unchanged.
+
+Vendor C120, including three abort/restart cases, passes with 1,444 /
+1,604 cycles for weight 66 / 75, vs. R3's 1,435 / 1,594. Max observed
+contribution offset 17 and max live slots 12. Use the R3 ModelSim
+command with `-FastStage`. Set `HQC_SDP_FAST_STAGE=1` for the same
+Vivado Tcl to retain separate reports in `reports/l8_sdp_operand_faststage`.
+
+The same 8/4 ns related-clock route passes: 9,753 LUT, 5,071 FF,
+18 RAMB36 (16 operand + 2 product), 0 DSP, no routing errors.
+Overall WNS/WHS +0.050/+0.058 ns, TNS/THS 0.
+Core-to-fast WNS +0.270 ns; fast-to-core +0.050 ns.
+There are no crossing exceptions. This is the multiplier and memory
+harness, not an integrated KEM result; a clock generator/reset
+contract and scalar/auxiliary return paths remain to be integrated.

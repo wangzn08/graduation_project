@@ -7,7 +7,7 @@ module hqc_sparse_mul_b128_l8 #(
     parameter int MAX_W = 75,
     parameter int BANKS = 8,
     parameter bit WINDOW_MODE = 0,
-    parameter bit READ_AHEAD = 0,
+    parameter int READ_AHEAD = 0,
 `ifdef HQC_BRAM_ACCUM
     parameter bit BRAM_ACCUM = 1,
 `else
@@ -135,18 +135,24 @@ module hqc_sparse_mul_b128_l8 #(
 
     for (genvar b = 0; b < BANKS; b++) begin : g_response
         if (READ_AHEAD) begin : g_ahead
-            // Issue metadata is ahead by one core edge. Only response data
+            // Issue metadata is ahead by the operand bridge delay. Response data
             // and the circular carry follow the delayed token.
             localparam int PREV = (b + BANKS - 1) % BANKS;
-            token_payload_t meta_q;
-            logic valid_q;
+            token_payload_t meta_q [0:READ_AHEAD-1];
+            logic [READ_AHEAD-1:0] valid_q;
             logic [B-1:0] low_q;
             logic [4:0] tail_q, top_q;
             always_ff @(posedge clk or negedge rst_n)
-                if (!rst_n) valid_q <= 1'b0;
-                else valid_q <= payload_valid_q[b];
+                if (!rst_n) valid_q <= '0;
+                else begin
+                    valid_q[0] <= payload_valid_q[b];
+                    for (int d = 1; d < READ_AHEAD; d++)
+                        valid_q[d] <= valid_q[d-1];
+                end
             always_ff @(posedge clk) begin
-                if (payload_valid_q[b]) meta_q <= payload_q[b];
+                if (payload_valid_q[b]) meta_q[0] <= payload_q[b];
+                for (int d = 1; d < READ_AHEAD; d++)
+                    if (valid_q[d-1]) meta_q[d] <= meta_q[d-1];
                 if (response_valid[PREV]) begin
                     if (response_token[PREV].tail_read && src_rvalid[PREV])
                         tail_q <= src_rdata[PREV][4:0];
@@ -162,12 +168,12 @@ module hqc_sparse_mul_b128_l8 #(
                 end
             end
             always_comb begin
-                response_token[b] = meta_q;
+                response_token[b] = meta_q[READ_AHEAD-1];
                 response_token[b].low_logical = low_q;
                 response_token[b].tail5 = tail_q;
                 response_token[b].previous_top5 = top_q;
             end
-            assign response_valid[b] = valid_q;
+            assign response_valid[b] = valid_q[READ_AHEAD-1];
         end else begin : g_direct
             assign response_token[b] = payload_q[b];
             assign response_valid[b] = payload_valid_q[b];
@@ -1010,6 +1016,8 @@ module hqc_sparse_mul_b128_l8 #(
 `endif
 
     initial begin
+        if (READ_AHEAD < 0 || READ_AHEAD > 2)
+            $error("READ_AHEAD must be 0, 1 or 2");
         if (READ_AHEAD && !RETIRE_WINDOW)
             $error("READ_AHEAD requires the window accumulator");
         if (N != 17669 || B != 128 || WORDS != 139 || BANKS != 8)
