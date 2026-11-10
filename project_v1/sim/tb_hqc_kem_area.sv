@@ -68,6 +68,9 @@ module tb_hqc_kem;
     integer profile_codec_aux;
     integer profile_sq_stall, profile_rand_stall;
     integer profile_states [0:63];
+    integer profile_dec_codec [0:15], profile_dec_rm [0:15], profile_dec_rs [0:63];
+    integer profile_dec_rs_vector [0:7];
+    integer profile_dec_input_stall;
     integer profile_mask;
     bit profile_active = 0;
     string profile_path;
@@ -90,9 +93,22 @@ module tb_hqc_kem;
             profile_result = 0; profile_sq_stall = 0; profile_rand_stall = 0;
             profile_codec_aux = 0;
             for (int i = 0; i < 64; i++) profile_states[i] = 0;
+            foreach (profile_dec_codec[i]) profile_dec_codec[i] = 0;
+            foreach (profile_dec_rm[i]) profile_dec_rm[i] = 0;
+            foreach (profile_dec_rs[i]) profile_dec_rs[i] = 0;
+            foreach (profile_dec_rs_vector[i]) profile_dec_rs_vector[i] = 0;
+            profile_dec_input_stall = 0;
         end else if (profile_active) begin
             profile_cycles++;
             profile_states[`SEQ.state_q]++;
+            if (`SEQ.state_q == `SEQ.DC_CODEC_FEED) begin
+                profile_dec_codec[`SEQ.u_codec.state_q]++;
+                if (`SEQ.u_codec.rm_busy) profile_dec_rm[`SEQ.u_codec.u_rm.state_q]++;
+                if (`SEQ.u_codec.rs_busy) profile_dec_rs[`SEQ.u_codec.u_rs.state_q]++;
+                if (`SEQ.u_codec.u_rs.state_q == `SEQ.u_codec.u_rs.VECTOR_RUN)
+                    profile_dec_rs_vector[`SEQ.u_codec.u_rs.vector_q]++;
+                profile_dec_input_stall += int'(`SEQ.codec_in_ready && !`SEQ.dec_codec_payload_valid);
+            end
             profile_mask = int'(`SEQ.sp_busy) + int'(`SEQ.samp_busy) +
                            int'(`SEQ.mul_busy) + int'(`SEQ.codec_busy);
             profile_sp += int'(`SEQ.sp_busy);
@@ -130,6 +146,15 @@ module tb_hqc_kem;
                 $fwrite(profile_fd, "%0d,%0d,stall,random_starved,%0d\n", profile_job, profile_mode, profile_rand_stall);
                 for (int i = 0; i < 64; i++)
                     $fwrite(profile_fd, "%0d,%0d,state,%0d,%0d\n", profile_job, profile_mode, i, profile_states[i]);
+                foreach (profile_dec_codec[i])
+                    $fwrite(profile_fd, "%0d,%0d,decode_codec,%0d,%0d\n", profile_job, profile_mode, i, profile_dec_codec[i]);
+                foreach (profile_dec_rm[i])
+                    $fwrite(profile_fd, "%0d,%0d,decode_rm,%0d,%0d\n", profile_job, profile_mode, i, profile_dec_rm[i]);
+                foreach (profile_dec_rs[i])
+                    $fwrite(profile_fd, "%0d,%0d,decode_rs,%0d,%0d\n", profile_job, profile_mode, i, profile_dec_rs[i]);
+                foreach (profile_dec_rs_vector[i])
+                    $fwrite(profile_fd, "%0d,%0d,decode_rs_vector,%0d,%0d\n", profile_job, profile_mode, i, profile_dec_rs_vector[i]);
+                $fwrite(profile_fd, "%0d,%0d,decode_stall,input,%0d\n", profile_job, profile_mode, profile_dec_input_stall);
                 $fflush(profile_fd);
                 profile_job++;
                 profile_active = 0;
