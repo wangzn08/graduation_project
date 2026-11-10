@@ -131,3 +131,34 @@ Core-to-fast WNS +0.270 ns; fast-to-core +0.050 ns.
 There are no crossing exceptions. This is the multiplier and memory
 harness, not an integrated KEM result; a clock generator/reset
 contract and scalar/auxiliary return paths remain to be integrated.
+
+## R7: Complete vector-port bridge
+
+`hqc_vec128_sdp_bridge` accepts core-clock A (scalar read/write) and
+B (eight multiplier reads or one auxiliary read) in parallel. Each
+fast phase advances its own request registers. Staging both commands
+at phase 0 was incorrect: B would read the previous command while A
+could write the next one. With independent staging, B reads at +10 ns
+and A reads/writes at +14 ns relative to the captured core request.
+Both reads see the pre-write value for a same-address transaction.
+The next core request sees the committed write. Multiplier outputs
+are registered two core edges after capture, matching R4 read-ahead;
+scalar and aux are registered together three core edges after capture.
+The earlier auxiliary tag is held across the final fast phase.
+
+`./project_v1/scripts/run_vec128_sdp_phase.ps1 -Bridge -Route` passes
+the vendor XPM scoreboard for 4,000 consecutive mixed core slots,
+including same-row read/write collisions and reset with reads in
+flight. Vivado 2022.2, `xc7a200tfbg484-3`, reports 395 LUT, 3,284 FF,
+16 RAMB36, 0 RAMB18 and 0 DSP. At 125/250 MHz the isolated bridge
+has WNS/WHS +0.134/+0.124 ns, zero TNS/THS and no routing errors.
+Core-to-fast WNS is +0.134 ns and fast-to-core WNS is +0.340 ns.
+No cross-clock false paths or multicycle exceptions are used.
+
+Reports are under `project_v1/reports/sdp_bridge`. This is not a KEM
+implementation measurement and excludes the clock generator. The
+full KEM must align product responses with the longer scalar/aux
+latency and retag port ownership on return. In particular, the host
+currently samples `s/u/v` one cycle after setting its read address;
+placing `v` behind the bridge would break that contract. Pack host
+output storage separately before switching the shared vector store.
