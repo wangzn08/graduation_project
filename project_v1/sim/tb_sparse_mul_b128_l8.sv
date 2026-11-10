@@ -3,6 +3,8 @@
 module tb_sparse_mul_b128_l8 #(
     parameter bit WINDOW_MODE = 0,
     parameter bit BRAM_ACCUM = 0,
+    parameter bit READ_AHEAD = 0,
+    parameter bit SDP_OPERAND = 0,
     parameter int RANDOM_CASES = 100
 );
     localparam int N = 17669;
@@ -14,7 +16,18 @@ module tb_sparse_mul_b128_l8 #(
 
     logic clk = 1'b0;
     logic rst_n = 1'b0;
-    always #3 clk = ~clk;
+    always #4 clk = ~clk;
+    logic clk_fast = 0;
+    always #2 clk_fast = ~clk_fast;
+    bit phase_started;
+    always @(posedge rst_n) begin
+        @(posedge clk);
+        #1 phase_started = 1;
+    end
+    always @(negedge rst_n) phase_started = 0;
+    logic operand_we = 0;
+    logic [7:0] operand_waddr = '0;
+    logic [127:0] operand_wdata = '0;
 
     logic [127:0] src_mem [0:WORDS-1];
     logic [127:0] result_mem [0:WORDS-1];
@@ -135,7 +148,8 @@ module tb_sparse_mul_b128_l8 #(
         .rd_valid(idx_group_valid)
     );
 
-    hqc_sparse_mul_b128_l8 #(.WINDOW_MODE(WINDOW_MODE), .BRAM_ACCUM(BRAM_ACCUM)) u_dut (
+    hqc_sparse_mul_b128_l8 #(.WINDOW_MODE(WINDOW_MODE), .BRAM_ACCUM(BRAM_ACCUM),
+                             .READ_AHEAD(READ_AHEAD)) u_dut (
         .clk,
         .rst_n,
         .start,
@@ -155,11 +169,44 @@ module tb_sparse_mul_b128_l8 #(
         .done
     );
 
+    logic [BANKS-1:0] raw_valid;
+    logic [127:0] raw_data [0:BANKS-1];
+    if (SDP_OPERAND) begin : g_sdp
+        hqc_l8_sdp_operand u_operand (
+            .clk, .clk_fast, .rst(!rst_n), .rst_fast(!rst_n || !phase_started),
+            .mul_re(bank_re), .mul_row(bank_row),
+            .mul_valid(bank_rvalid), .mul_data(bank_rdata),
+            .we(operand_we), .write_addr(operand_waddr), .write_data(operand_wdata)
+        );
+    end else if (READ_AHEAD) begin : g_delay
+        always_ff @(posedge clk) begin
+            bank_rvalid <= rst_n ? raw_valid : '0;
+            for (int b = 0; b < BANKS; b++)
+                if (raw_valid[b]) bank_rdata[b] <= raw_data[b];
+        end
+    end else begin : g_direct
+        assign bank_rvalid = raw_valid;
+        assign bank_rdata = raw_data;
+    end
+
+    task automatic load_operand;
+        if (SDP_OPERAND) begin
+            for (int i = 0; i < WORDS; i++) begin
+                @(negedge clk);
+                operand_we = 1;
+                operand_waddr = 8'(i);
+                operand_wdata = src_mem[i];
+            end
+            @(negedge clk);
+            operand_we = 0;
+        end
+    endtask
+
     always_ff @(posedge clk) begin
         if (!rst_n) begin
-            bank_rvalid <= '0;
+            raw_valid <= '0;
         end else begin
-            bank_rvalid <= bank_re;
+            raw_valid <= bank_re;
             for (int bank = 0; bank < BANKS; bank++) begin
                 int word_addr;
                 word_addr = 8*bank_row[bank] + bank;
@@ -168,7 +215,7 @@ module tb_sparse_mul_b128_l8 #(
                         $fatal(1,
                                "canonical request bank=%0d row=%0d word=%0d",
                                bank, bank_row[bank], word_addr);
-                    bank_rdata[bank] <= src_mem[word_addr];
+                    raw_data[bank] <= src_mem[word_addr];
                 end
             end
         end
@@ -334,6 +381,7 @@ module tb_sparse_mul_b128_l8 #(
             set_pattern(pattern);
             set_indices(test_weight, boundary_sel, force_same_residue);
             build_expected(test_weight);
+            load_operand();
             load_indices(test_weight);
             @(negedge clk);
             weight = test_weight;
@@ -351,6 +399,9 @@ module tb_sparse_mul_b128_l8 #(
                 $error("%s exceeded %0d cycles", label, MAX_CYCLES);
                 failures++;
             end else begin
+                if (WINDOW_MODE && !BRAM_ACCUM &&
+                    cycles != 4 + ((test_weight + 7) / 8) * (158 + int'(READ_AHEAD)))
+                    $fatal(1, "%s changed the fixed per-group service time: %0d", label, cycles);
                 for (int word_idx = 0; word_idx < WORDS; word_idx++) begin
                     if (result_mem[word_idx] !== expected[word_idx]) begin
                         $error("%s word %0d mismatch: got %032h expected %032h",
@@ -373,6 +424,7 @@ module tb_sparse_mul_b128_l8 #(
             clear_case();
             set_pattern(4);
             set_indices(75, 0, 0);
+            load_operand();
             load_indices(75);
             @(negedge clk); weight = 75; start = 1;
             @(negedge clk); start = 0;
@@ -397,7 +449,7 @@ module tb_sparse_mul_b128_l8 #(
         check_funnel_equivalence();
         case_file = $fopen("sparse_mul_b128_l8_cases.txt", "w");
         if (case_file == 0) $fatal(1, "cannot create C-check case file");
-        repeat (4) @(posedge clk);
+        repeat (4) @(negedge clk);
         rst_n = 1'b1;
         repeat (2) @(posedge clk);
 

@@ -7,6 +7,7 @@ module hqc_sparse_mul_b128_l8 #(
     parameter int MAX_W = 75,
     parameter int BANKS = 8,
     parameter bit WINDOW_MODE = 0,
+    parameter bit READ_AHEAD = 0,
 `ifdef HQC_BRAM_ACCUM
     parameter bit BRAM_ACCUM = 1,
 `else
@@ -82,6 +83,8 @@ module hqc_sparse_mul_b128_l8 #(
 
     logic payload_valid_q [0:BANKS-1];
     token_payload_t payload_q [0:BANKS-1];
+    token_payload_t response_token [0:BANKS-1];
+    logic response_valid [0:BANKS-1];
 
     logic selected_valid [0:BANKS-1];
     logic selected_read [0:BANKS-1];
@@ -117,7 +120,7 @@ module hqc_sparse_mul_b128_l8 #(
     wire [B-1:0] merge_rdata [0:BANKS-1];
     logic [BANKS-1:0] merge_rvalid;
     logic [B-1:0] merged_data;
-    localparam int RETIRE_DELAY = 16;
+    localparam int RETIRE_DELAY = 16 + int'(READ_AHEAD);
     localparam int WINDOW_SLOTS = 16;
     localparam int WINDOW_ADDR_W = $clog2(WINDOW_SLOTS);
     logic [7:0] window_cycle_q;
@@ -129,6 +132,47 @@ module hqc_sparse_mul_b128_l8 #(
     wire window_output_valid;
     wire [7:0] window_output_addr;
     wire [B-1:0] window_output_data;
+
+    for (genvar b = 0; b < BANKS; b++) begin : g_response
+        if (READ_AHEAD) begin : g_ahead
+            // Issue metadata is ahead by one core edge. Only response data
+            // and the circular carry follow the delayed token.
+            localparam int PREV = (b + BANKS - 1) % BANKS;
+            token_payload_t meta_q;
+            logic valid_q;
+            logic [B-1:0] low_q;
+            logic [4:0] tail_q, top_q;
+            always_ff @(posedge clk or negedge rst_n)
+                if (!rst_n) valid_q <= 1'b0;
+                else valid_q <= payload_valid_q[b];
+            always_ff @(posedge clk) begin
+                if (payload_valid_q[b]) meta_q <= payload_q[b];
+                if (response_valid[PREV]) begin
+                    if (response_token[PREV].tail_read && src_rvalid[PREV])
+                        tail_q <= src_rdata[PREV][4:0];
+                    else
+                        tail_q <= response_token[PREV].tail5;
+                    if (response_logical_valid[PREV]) begin
+                        low_q <= response_logical_data[PREV];
+                        top_q <= src_rdata[PREV][127:123];
+                    end else begin
+                        low_q <= response_token[PREV].low_logical;
+                        top_q <= response_token[PREV].previous_top5;
+                    end
+                end
+            end
+            always_comb begin
+                response_token[b] = meta_q;
+                response_token[b].low_logical = low_q;
+                response_token[b].tail5 = tail_q;
+                response_token[b].previous_top5 = top_q;
+            end
+            assign response_valid[b] = valid_q;
+        end else begin : g_direct
+            assign response_token[b] = payload_q[b];
+            assign response_valid[b] = payload_valid_q[b];
+        end
+    end
 
     always_ff @(posedge clk or negedge rst_n) begin
         if (!rst_n)
@@ -266,43 +310,43 @@ module hqc_sparse_mul_b128_l8 #(
             for (int bank = 0; bank < BANKS; bank++) begin
                 logic direct_word, shifted_word, shifted_body, first_wrap, later_wrap;
                 response_logical_valid[bank] = src_rvalid[bank] &&
-                    payload_valid_q[bank] && payload_q[bank].read &&
-                    !payload_q[bank].tail_read;
+                    response_valid[bank] && response_token[bank].read &&
+                    !response_token[bank].tail_read;
                 // Decode the wrap boundaries before the wide data paths.
                 direct_word = response_logical_valid[bank] &&
-                    payload_q[bank].logical_word < 138;
+                    response_token[bank].logical_word < 138;
                 shifted_word = response_logical_valid[bank] &&
-                    payload_q[bank].logical_word >= 138;
-                shifted_body = shifted_word && payload_q[bank].logical_word < 276;
-                first_wrap = shifted_word && payload_q[bank].logical_word == 138;
-                later_wrap = shifted_word && payload_q[bank].logical_word > 138;
+                    response_token[bank].logical_word >= 138;
+                shifted_body = shifted_word && response_token[bank].logical_word < 276;
+                first_wrap = shifted_word && response_token[bank].logical_word == 138;
+                later_wrap = shifted_word && response_token[bank].logical_word > 138;
                 response_logical_data[bank] = (src_rdata[bank] & {B{direct_word}}) |
                     {(src_rdata[bank][122:5] & {118{shifted_body}}),
                      (src_rdata[bank][4:0] & {5{shifted_word}}),
-                     ((payload_q[bank].tail5 & {5{first_wrap}}) |
-                      (payload_q[bank].previous_top5 & {5{later_wrap}}))};
+                     ((response_token[bank].tail5 & {5{first_wrap}}) |
+                      (response_token[bank].previous_top5 & {5{later_wrap}}))};
 
                 if (response_logical_valid[bank] &&
-                    (payload_q[bank].stream_count != 0)) begin
+                    (response_token[bank].stream_count != 0)) begin
                     contribution_valid[bank] = 1'b1;
                     contribution_addr[bank] =
-                        payload_q[bank].stream_count - 1'b1;
+                        response_token[bank].stream_count - 1'b1;
                     if (!SHARED_FUNNEL) contribution_data[bank] = funnel_shift(
-                        payload_q[bank].low_logical,
+                        response_token[bank].low_logical,
                         response_logical_data[bank],
-                        payload_q[bank].fine
+                        response_token[bank].fine
                     );
-                end else if (payload_valid_q[bank] &&
-                             !payload_q[bank].read &&
-                             payload_q[bank].synth) begin
+                end else if (response_valid[bank] &&
+                             !response_token[bank].read &&
+                             response_token[bank].synth) begin
                     contribution_valid[bank] =
-                        payload_q[bank].stream_count != 0;
+                        response_token[bank].stream_count != 0;
                     contribution_addr[bank] =
-                        payload_q[bank].stream_count - 1'b1;
+                        response_token[bank].stream_count - 1'b1;
                     if (!SHARED_FUNNEL) contribution_data[bank] = funnel_shift(
-                        payload_q[bank].low_logical,
+                        response_token[bank].low_logical,
                         '0,
-                        payload_q[bank].fine
+                        response_token[bank].fine
                     );
                 end
 
@@ -311,9 +355,9 @@ module hqc_sparse_mul_b128_l8 #(
                 // independent seven-level 128-bit selection networks per bank.
                 if (SHARED_FUNNEL && contribution_valid[bank])
                     contribution_data[bank] = funnel_shift(
-                        payload_q[bank].low_logical,
+                        response_token[bank].low_logical,
                         response_logical_data[bank],
-                        payload_q[bank].fine);
+                        response_token[bank].fine);
 
                 if (contribution_addr[bank] == WORDS-1)
                     contribution_data[bank] =
@@ -332,7 +376,8 @@ module hqc_sparse_mul_b128_l8 #(
                     previous_bank = (bank + BANKS-1) & (BANKS-1);
                     injecting_lane = (bank - int'(age_q[2:0])) & (BANKS-1);
                     if (payload_valid_q[previous_bank] &&
-                        ((payload_q[previous_bank].read && src_rvalid[previous_bank]) ||
+                        ((payload_q[previous_bank].read &&
+                          (READ_AHEAD || src_rvalid[previous_bank])) ||
                          (!payload_q[previous_bank].read && !payload_q[previous_bank].synth))) begin
                         if (!payload_q[previous_bank].read ||
                             payload_q[previous_bank].tail_read ||
@@ -821,11 +866,11 @@ module hqc_sparse_mul_b128_l8 #(
                     payload_q[bank].stream_count <=
                         selected_stream_count[bank];
                     payload_q[bank].fine <= selected_fine[bank];
-                    payload_q[bank].low_logical <=
-                        selected_low_logical[bank];
-                    payload_q[bank].tail5 <= selected_tail5[bank];
-                    payload_q[bank].previous_top5 <=
-                        selected_previous_top5[bank];
+                    if (!READ_AHEAD) begin
+                        payload_q[bank].low_logical <= selected_low_logical[bank];
+                        payload_q[bank].tail5 <= selected_tail5[bank];
+                        payload_q[bank].previous_top5 <= selected_previous_top5[bank];
+                    end
                 end
             end
 
@@ -941,9 +986,11 @@ module hqc_sparse_mul_b128_l8 #(
                 else $fatal(1, "L8 cross-bank schedule generated a collision");
             for (int bank = 0; bank < BANKS; bank++) begin
                 assert (!src_rvalid[bank] ||
-                        (payload_valid_q[bank] &&
-                         payload_q[bank].read))
+                        (response_valid[bank] && response_token[bank].read))
                     else $fatal(1, "operand response without request metadata");
+                if (READ_AHEAD && response_valid[bank] && response_token[bank].read)
+                    assert (src_rvalid[bank])
+                        else $fatal(1, "read-ahead operand response missed its slot");
                 if (selected_valid[bank] && selected_read[bank]) begin
                     assert (selected_source_word[bank] < WORDS)
                         else $fatal(1, "original source word is out of range");
@@ -963,6 +1010,8 @@ module hqc_sparse_mul_b128_l8 #(
 `endif
 
     initial begin
+        if (READ_AHEAD && !RETIRE_WINDOW)
+            $error("READ_AHEAD requires the window accumulator");
         if (N != 17669 || B != 128 || WORDS != 139 || BANKS != 8)
             $error("hqc_sparse_mul_b128_l8 is specialized for HQC-128");
     end

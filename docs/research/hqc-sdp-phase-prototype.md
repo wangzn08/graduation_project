@@ -58,3 +58,53 @@ equivalence proof. Contribution request offsets are 1..14 ticks;
 response and commit latency must be added before sizing the retirement
 window. A registered read-ahead implementation must carry matching
 tags and prove no loss under reset or ownership changes.
+
+## R3: Multiplier read-ahead and SDP operand bridge
+
+`READ_AHEAD` is opt-in and requires the window accumulator. The issue
+token advances independently of RAM response data. The response side
+consumes one delayed metadata token and carries only the previous word
+and wrap fragments along the fixed neighbor ring. A read must return in
+its exact reserved slot. Retirement moves from tick 16 to 17, retaining
+the same 16-entry partial windows. The observed maximum contribution
+offset is 16 and the maximum occupied slots per bank is 12.
+
+The behavioral delayed-read model passes C1020. The related-clock XPM
+operand bridge passes C120, including three abort/restart cases.
+The direct-read reference passes C120. The asserted service cost
+is `4 + ceil(weight/8) * (158 + READ_AHEAD)` cycles, excluding operand
+and index load: weight 66 is 1,435 vs. 1,426, and weight 75 is 1,594
+vs. 1,584. Thus only group retirement costs an extra cycle; reads are
+not stretched by one core cycle per word.
+
+```powershell
+./project_v1/scripts/run_modelsim_sparse_mul_b128_l8.ps1 -Window -SharedFunnel -ReadAhead -RandomCases 1000
+./project_v1/scripts/run_modelsim_sparse_mul_b128_l8.ps1 -Window -SharedFunnel -ReadAhead -VendorRam -SdpOperand
+```
+
+The bridge registers requests on the core edge, issues the operand read
+at +2 ns and captures the fast result at +6 ns. The next core edge
+captures the response for the delayed token. The testbench establishes
+phase zero after reset; real generated clocks and reset alignment are
+still an integration requirement. The bridge currently exercises
+operand reads and writes only. Scalar and auxiliary reads were qualified
+in R2, but are not yet returned through this core-clock bridge.
+
+The 8 ns / 4 ns related-clock harness is routed, but **fails setup**.
+No clock crossing was disabled or marked asynchronous. Post-route:
+9,789 LUT, 4,702 FF, 18 RAMB36 (16 operand + 2 product), zero DSP.
+Core-only WNS is +0.010 ns and fast-only WNS is +0.150 ns.
+Core-to-fast WNS/TNS are -0.183/-7.227 ns (87 endpoints);
+fast-to-core are -0.012/-0.012 ns (one endpoint). Overall WHS/THS
+are +0.123/0 ns. The worst path is the registered operand read row
+to the BRAM read address, with a 2 ns crossing requirement.
+Do not attribute the failure solely to write-port fanout or assume
+that moving clock phase alone can fix two violating directions.
+
+From the worktree root, set `PROCESSOR_ARCHITECTURE=AMD64` and run
+Vivado 2022.2 in batch with `-source project_v1/scripts/route_l8_sdp_operand.tcl`.
+The reports are under `project_v1/reports/l8_sdp_operand`. The runner
+retains them even on the setup failure. R3 is retained as a functional
+checkpoint, not integrated into the KEM top. Next test a bank-local
+fast address stage and response alignment with enough real timed
+cycles, then recheck the 16-entry window and group cost.

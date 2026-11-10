@@ -3,6 +3,8 @@ param(
     [switch]$SharedFunnel,
     [switch]$BramAccum,
     [switch]$VendorRam,
+    [switch]$ReadAhead,
+    [switch]$SdpOperand,
     [ValidateRange(1,10000)][int]$RandomCases = 100
 )
 $ErrorActionPreference = 'Stop'
@@ -11,6 +13,14 @@ $variant = if ($Window) { 'sparse_mul_b128_l8_window' } else { 'sparse_mul_b128_
 if ($SharedFunnel) { $variant += '_shared' }
 if ($BramAccum) { $variant += '_bramacc' }
 if ($VendorRam) { $variant += '_vendor' }
+if ($ReadAhead) {
+    if (!$Window -or $BramAccum) { throw 'ReadAhead requires the window accumulator' }
+    $variant += '_ahead'
+}
+if ($SdpOperand) {
+    if (!$ReadAhead -or !$VendorRam) { throw 'SdpOperand requires ReadAhead and VendorRam' }
+    $variant += '_sdp'
+}
 $windowValue = if ($Window) { 1 } else { 0 }
 $sim = Join-Path $root "sim\${variant}_work"
 $report = Join-Path $root 'reports\modelsim'
@@ -24,7 +34,7 @@ try {
     & 'E:\modelsim\win64\vmap.exe' work work
     $defines = @()
     if ($VendorRam) {
-        if (-not $BramAccum) { throw 'VendorRam requires BramAccum' }
+        if (!$BramAccum -and !$SdpOperand) { throw 'VendorRam requires BramAccum or SdpOperand' }
         $defines += '+define+HQC_VIVADO'
         & 'E:\modelsim\win64\vlog.exe' -sv -work work `
             'E:/vivado/Vivado/2022.2/data/ip/xpm/xpm_cdc/hdl/xpm_cdc.sv' `
@@ -32,7 +42,13 @@ try {
         if ($LASTEXITCODE -ne 0) { throw 'XPM model compile failed' }
     }
     if ($SharedFunnel) { $defines += '+define+HQC_SHARED_FUNNEL' }
+    $operandSources = @()
+    if ($SdpOperand) {
+        $operandSources = @('hqc_bram_sdpram.sv','hqc_vec128_sdp_phase.sv','hqc_l8_sdp_operand.sv') |
+            ForEach-Object { Join-Path $root "src/rtl/mem/$_" }
+    }
     & 'E:\modelsim\win64\vlog.exe' -sv -svinputport=compat -work work @defines `
+        @operandSources `
         (Join-Path $root 'src\rtl\mem\hqc_mul_idx_store8.sv') `
         (Join-Path $root 'src\rtl\core\hqc_sparse_mul_b128_l8.sv') `
         (Join-Path $root 'sim\tb_sparse_mul_b128_l8.sv')
@@ -42,6 +58,8 @@ try {
     & 'E:\modelsim\win64\vsim.exe' -c -novopt -suppress 12110 -quiet `
         -L work work.tb_sparse_mul_b128_l8 `
         "-gWINDOW_MODE=$windowValue" "-gBRAM_ACCUM=$([int][bool]$BramAccum)" "-gRANDOM_CASES=$RandomCases" `
+        "-gREAD_AHEAD=$([int][bool]$ReadAhead)" `
+        "-gSDP_OPERAND=$([int][bool]$SdpOperand)" `
         -do 'run -all; quit -f' -l $simLog
     if ($LASTEXITCODE -ne 0) { throw 'L8 sparse multiplier simulation failed' }
     $simText = Get-Content -Raw $simLog
