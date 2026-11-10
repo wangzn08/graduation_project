@@ -5,9 +5,17 @@ if {[info exists ::env(HQC_SDP_FAST_STAGE)] && $::env(HQC_SDP_FAST_STAGE) eq "1"
     set fast_stage 1
     append out _faststage
 }
+set defines {HQC_VIVADO HQC_SHARED_FUNNEL}
+if {[info exists ::env(HQC_NARROW_FUNNEL)] && $::env(HQC_NARROW_FUNNEL) eq "1"} {
+    append out _narrow
+    lappend defines HQC_NARROW_FUNNEL
+}
+if {[info exists ::env(HQC_SDP_FUNNEL_AUDIT)] && $::env(HQC_SDP_FUNNEL_AUDIT) eq "1"} {
+    append out _audit
+}
 file mkdir $out
 cd $out
-set_property verilog_define {HQC_VIVADO HQC_SHARED_FUNNEL} [current_fileset]
+set_property verilog_define $defines [current_fileset]
 foreach path {mem/hqc_bram_sdpram.sv mem/hqc_vec128_sdp_phase.sv
               mem/hqc_l8_sdp_operand.sv core/hqc_sparse_mul_b128_l8.sv} {
     read_verilog -sv [file join $root src rtl $path]

@@ -274,9 +274,41 @@ module hqc_sparse_mul_b128_l8 #(
         input logic [6:0] shift
     );
         logic [2*B-1:0] joined_words;
+`ifdef HQC_NARROW_FUNNEL
+        logic [B+31:0] coarse;
+        logic [B+7:0] middle;
+        logic [B+1:0] fine;
+`endif
         begin
             joined_words = {high_word, low_word};
+`ifdef HQC_NARROW_FUNNEL
+            // Consume the largest offset first; only keep bits that a
+            // remaining offset can still move into the B-bit result.
+            case (shift[6:5])
+                2'd0: coarse = joined_words[0 +: B+32];
+                2'd1: coarse = joined_words[32 +: B+32];
+                2'd2: coarse = joined_words[64 +: B+32];
+                2'd3: coarse = joined_words[96 +: B+32];
+                default: coarse = 'x;
+            endcase
+            case (shift[4:3])
+                2'd0: middle = coarse[0 +: B+8];
+                2'd1: middle = coarse[8 +: B+8];
+                2'd2: middle = coarse[16 +: B+8];
+                2'd3: middle = coarse[24 +: B+8];
+                default: middle = 'x;
+            endcase
+            case (shift[2:1])
+                2'd0: fine = middle[0 +: B+2];
+                2'd1: fine = middle[2 +: B+2];
+                2'd2: fine = middle[4 +: B+2];
+                2'd3: fine = middle[6 +: B+2];
+                default: fine = 'x;
+            endcase
+            funnel_shift = shift[0] ? fine[1 +: B] : fine[0 +: B];
+`else
             funnel_shift = joined_words >> shift;
+`endif
         end
     endfunction
 

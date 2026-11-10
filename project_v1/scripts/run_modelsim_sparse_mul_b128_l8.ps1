@@ -1,6 +1,7 @@
 param(
     [switch]$Window,
     [switch]$SharedFunnel,
+    [switch]$NarrowFunnel,
     [switch]$BramAccum,
     [switch]$VendorRam,
     [switch]$ReadAhead,
@@ -12,6 +13,10 @@ $ErrorActionPreference = 'Stop'
 $root = Resolve-Path (Join-Path $PSScriptRoot '..')
 $variant = if ($Window) { 'sparse_mul_b128_l8_window' } else { 'sparse_mul_b128_l8' }
 if ($SharedFunnel) { $variant += '_shared' }
+if ($NarrowFunnel) {
+    if (!$SharedFunnel) { throw 'NarrowFunnel requires SharedFunnel' }
+    $variant += '_narrow'
+}
 if ($BramAccum) { $variant += '_bramacc' }
 if ($VendorRam) { $variant += '_vendor' }
 if ($ReadAhead) {
@@ -48,6 +53,7 @@ try {
         if ($LASTEXITCODE -ne 0) { throw 'XPM model compile failed' }
     }
     if ($SharedFunnel) { $defines += '+define+HQC_SHARED_FUNNEL' }
+    if ($NarrowFunnel) { $defines += '+define+HQC_NARROW_FUNNEL' }
     $operandSources = @()
     if ($SdpOperand) {
         $operandSources = @('hqc_bram_sdpram.sv','hqc_vec128_sdp_phase.sv','hqc_l8_sdp_operand.sv') |
