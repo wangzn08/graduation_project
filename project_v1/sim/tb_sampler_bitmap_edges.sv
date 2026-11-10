@@ -13,6 +13,12 @@ module tb_sampler_bitmap_edges;
     logic [59:0] idx_rdata_flat;
     logic [15:0] rand_bytes_used;
     logic busy, done;
+`ifdef HQC_DENSE_SUPPORT
+    logic dense_re = 0;
+    logic [7:0] dense_addr = 0;
+    wire [127:0] dense_data;
+    wire dense_valid;
+`endif
     byte unsigned bytes_in [0:2047];
     int expected [0:74];
     bit [17668:0] dense;
@@ -98,7 +104,11 @@ module tb_sampler_bitmap_edges;
     task automatic run_case(input int test_id, input bit abort_first);
         int cursor, cycles;
         bit fire, aborted;
+`ifdef HQC_DENSE_SUPPORT
+        logic [127:0] expected_word;
+`else
         logic [63:0] expected_word;
+`endif
         build(test_id);
         if (abort_first) begin
             launch();
@@ -146,6 +156,22 @@ module tb_sampler_bitmap_edges;
         end
         idx_re = 0;
         if (dut.bitmap_low_q !== dense[127:0]) $fatal(1, "Low mask does not match support");
+`ifdef HQC_DENSE_SUPPORT
+        for (int row = 0; row < 139; row++) begin
+            dense_re = 1;
+            dense_addr = 8'(row);
+            expected_word = '0;
+            for (int b = 0; b < 128; b++)
+                if (row*128+b < 17669) expected_word[b] = dense[row*128+b];
+            @(posedge clk); #1;
+            if (dense_valid !== 1'b1 || dense_data !== expected_word)
+                $fatal(1, "Dense mask mismatch test=%0d row=%0d", test_id, row);
+            @(negedge clk);
+        end
+        dense_re = 0;
+        @(posedge clk); #1;
+        if (dense_valid !== 1'b0) $fatal(1, "Dense valid did not clear");
+`else
         for (int word_addr = 2; word_addr < 277; word_addr++) begin
             expected_word = 0;
             for (int b = 0; b < 64; b++)
@@ -155,6 +181,7 @@ module tb_sampler_bitmap_edges;
                     $fatal(1, "High mask mismatch test=%0d word=%0d", test_id, word_addr);
             end else if (expected_word != 0) $fatal(1, "Missing high mask word");
         end
+`endif
         $display("BITMAP EDGE PASS test=%0d abort=%0d cycles=%0d", test_id, abort_first, cycles);
     endtask
 

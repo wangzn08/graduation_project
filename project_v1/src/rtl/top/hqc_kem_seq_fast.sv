@@ -497,6 +497,27 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
     logic [3:0] samp_idx_rvalid;
     logic [15:0] samp_rand_bytes_used;
     logic samp_busy, samp_done;
+`ifdef HQC_DENSE_SUPPORT
+    localparam bit DENSE_SUPPORT = 1;
+`else
+    localparam bit DENSE_SUPPORT = 0;
+`endif
+    wire [127:0] dense_support_data;
+    wire dense_support_valid;
+    logic [7:0] dense_issue_q, dense_addr_q;
+    wire dense_active = DENSE_SUPPORT &&
+        (state_q == ST_SCAT_IDX_REQ || state_q == ST_SCAT_MEM_WAIT ||
+         state_q == EC_E_SCAT_REQ || state_q == EC_E_SCAT_MEM ||
+         state_q == EC_R1_SCAT_REQ || state_q == EC_R1_SCAT_MEM);
+    wire dense_re = dense_active && dense_issue_q < WORDS;
+    wire dense_last = dense_support_valid && dense_addr_q == WORDS-1;
+    always_ff @(posedge clk) begin
+        if (!rst_n || !dense_active) dense_issue_q <= '0;
+        else if (dense_re) begin
+            dense_addr_q <= dense_issue_q;
+            dense_issue_q <= dense_issue_q + 1'b1;
+        end
+    end
     samp_e sampler_type;
     logic [6:0] sampler_weight;
 
@@ -521,7 +542,15 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
         .idx_re(samp_idx_re), .idx_raddr_flat(samp_idx_raddr_flat),
         .idx_rdata_flat(samp_idx_rdata_flat), .idx_rvalid(samp_idx_rvalid),
         .rand_bytes_used(samp_rand_bytes_used), .busy(samp_busy), .done(samp_done)
+`ifdef HQC_DENSE_SUPPORT
+        , .dense_re, .dense_addr(dense_issue_q),
+        .dense_data(dense_support_data), .dense_valid(dense_support_valid)
+`endif
     );
+`ifndef HQC_DENSE_SUPPORT
+    assign dense_support_data = '0;
+    assign dense_support_valid = 1'b0;
+`endif
 
     logic [63:0] previous_raw_q;
     logic [2:0] y_byte_offset_q;
@@ -1005,8 +1034,8 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                     samp_idx_raddr_flat[lane*7 +: 7] = copy_req_q + lane;
                 end
             end
-        end else if (state_q == ST_SCAT_IDX_REQ ||
-                     state_q == EC_E_SCAT_REQ || state_q == EC_R1_SCAT_REQ) begin
+        end else if (!DENSE_SUPPORT && (state_q == ST_SCAT_IDX_REQ ||
+                     state_q == EC_E_SCAT_REQ || state_q == EC_R1_SCAT_REQ)) begin
             samp_idx_re[0] = 1'b1;
             samp_idx_raddr_flat[6:0] = scatter_index_q;
         end
@@ -1086,7 +1115,12 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                 mem_seq_wdata = {123'd0, sp_sq_data[4:0]};
                 mem_mul_prepare = 1'b1;
             end
-        end else if (state_q == ST_PREP_CLEAR) begin
+        end else if (dense_support_valid) begin
+            mem_seq_slot = state_q == EC_E_SCAT_MEM ? SLOT5 : SLOT1;
+            mem_seq_addr = dense_addr_q;
+            mem_seq_we = 1'b1;
+            mem_seq_wdata = dense_support_data;
+        end else if (!DENSE_SUPPORT && state_q == ST_PREP_CLEAR) begin
             mem_seq_slot = SLOT1;
             mem_seq_addr = clear_addr_q;
             mem_seq_we = 1'b1;
@@ -1094,7 +1128,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
             mem_seq_slot = SLOT1;
             mem_seq_addr = samp_idx_rdata_flat[LOGN-1:7];
             mem_seq_re = 1'b1;
-        end else if (state_q == ST_SCAT_MEM_WAIT && mem_seq_rvalid) begin
+        end else if (!DENSE_SUPPORT && state_q == ST_SCAT_MEM_WAIT && mem_seq_rvalid) begin
             mem_seq_slot = SLOT1;
             mem_seq_addr = scatter_value_q[LOGN-1:7];
             mem_seq_we = 1'b1;
@@ -1138,7 +1172,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
             mem_seq_addr = codec_addr_q;
             mem_seq_we = 1'b1;
             mem_seq_wdata = codec_out_word;
-        end else if (state_q == EC_E_CLEAR || state_q == EC_R1_CLEAR) begin
+        end else if (!DENSE_SUPPORT && (state_q == EC_E_CLEAR || state_q == EC_R1_CLEAR)) begin
             mem_seq_slot = (state_q == EC_E_CLEAR) ? SLOT5 : SLOT1;
             mem_seq_addr = clear_addr_q;
             mem_seq_we = 1'b1;
@@ -1147,7 +1181,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
             mem_seq_slot = (state_q == EC_E_SCAT_WAIT) ? SLOT5 : SLOT1;
             mem_seq_addr = samp_idx_rdata_flat[LOGN-1:7];
             mem_seq_re = 1'b1;
-        end else if ((state_q == EC_E_SCAT_MEM || state_q == EC_R1_SCAT_MEM) &&
+        end else if (!DENSE_SUPPORT && (state_q == EC_E_SCAT_MEM || state_q == EC_R1_SCAT_MEM) &&
                      mem_seq_rvalid) begin
             mem_seq_slot = (state_q == EC_E_SCAT_MEM) ? SLOT5 : SLOT1;
             mem_seq_addr = scatter_value_q[LOGN-1:7];
@@ -1839,7 +1873,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                 end
 
                 ST_PREP_CLEAR: begin
-                    if (clear_addr_q == WORDS-1) begin
+                    if (DENSE_SUPPORT || clear_addr_q == WORDS-1) begin
                         if (mem_mul_ready) begin
                             scatter_index_q <= '0;
                             state_q <= ST_SCAT_IDX_REQ;
@@ -1852,13 +1886,13 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                     state_q <= ST_SCAT_IDX_REQ;
                 end
 
-                ST_SCAT_IDX_REQ: state_q <= ST_SCAT_IDX_WAIT;
+                ST_SCAT_IDX_REQ: state_q <= DENSE_SUPPORT ? ST_SCAT_MEM_WAIT : ST_SCAT_IDX_WAIT;
                 ST_SCAT_IDX_WAIT: if (samp_idx_rvalid[0]) begin
                     scatter_value_q <= samp_idx_rdata_flat[LOGN-1:0];
                     state_q <= ST_SCAT_MEM_WAIT;
                 end
-                ST_SCAT_MEM_WAIT: if (mem_seq_rvalid) begin
-                    if (scatter_index_q == OMEGA-1) begin
+                ST_SCAT_MEM_WAIT: if (DENSE_SUPPORT ? dense_last : mem_seq_rvalid) begin
+                    if (DENSE_SUPPORT || scatter_index_q == OMEGA-1) begin
                         slot_valid_q[SLOT1] <= 1'b1;
                         slot_owner_q[SLOT1] <= OWN_IDLE;
                         xor_addr_q <= '0;
@@ -1989,7 +2023,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                         mul_start_q <= 1'b1;
                     end
                     if (samp_done) support_sample_done_q <= 1'b1;
-                    if (clear_addr_q == WORDS-1) begin
+                    if (DENSE_SUPPORT || clear_addr_q == WORDS-1) begin
                         if (support_sample_done_q || samp_done) begin
                             support_replay_word_q <= 1'b1;
                             scatter_index_q <= '0;
@@ -2004,13 +2038,13 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                     scatter_index_q <= '0;
                     state_q <= EC_E_SCAT_REQ;
                 end
-                EC_E_SCAT_REQ: state_q <= EC_E_SCAT_WAIT;
+                EC_E_SCAT_REQ: state_q <= DENSE_SUPPORT ? EC_E_SCAT_MEM : EC_E_SCAT_WAIT;
                 EC_E_SCAT_WAIT: if (samp_idx_rvalid[0]) begin
                     scatter_value_q <= samp_idx_rdata_flat[LOGN-1:0];
                     state_q <= EC_E_SCAT_MEM;
                 end
-                EC_E_SCAT_MEM: if (mem_seq_rvalid) begin
-                    if (scatter_index_q == OMEGA_E-1) begin
+                EC_E_SCAT_MEM: if (DENSE_SUPPORT ? dense_last : mem_seq_rvalid) begin
+                    if (DENSE_SUPPORT || scatter_index_q == OMEGA_E-1) begin
                         slot_valid_q[SLOT5] <= 1'b1;
                         slot_owner_q[SLOT5] <= OWN_IDLE;
                         clear_addr_q <= '0;
@@ -2027,7 +2061,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
 
                 EC_R1_CLEAR: begin
                     if (samp_done) support_sample_done_q <= 1'b1;
-                    if (clear_addr_q == WORDS-1) begin
+                    if (DENSE_SUPPORT || clear_addr_q == WORDS-1) begin
                         if (support_sample_done_q || samp_done)
                             state_q <= EC_R1_STOP;
                         else state_q <= EC_R1_SAMPLE;
@@ -2042,13 +2076,13 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                     scatter_index_q <= '0;
                     state_q <= EC_R1_SCAT_REQ;
                 end
-                EC_R1_SCAT_REQ: state_q <= EC_R1_SCAT_WAIT;
+                EC_R1_SCAT_REQ: state_q <= DENSE_SUPPORT ? EC_R1_SCAT_MEM : EC_R1_SCAT_WAIT;
                 EC_R1_SCAT_WAIT: if (samp_idx_rvalid[0]) begin
                     scatter_value_q <= samp_idx_rdata_flat[LOGN-1:0];
                     state_q <= EC_R1_SCAT_MEM;
                 end
-                EC_R1_SCAT_MEM: if (mem_seq_rvalid) begin
-                    if (scatter_index_q == OMEGA_R-1) begin
+                EC_R1_SCAT_MEM: if (DENSE_SUPPORT ? dense_last : mem_seq_rvalid) begin
+                    if (DENSE_SUPPORT || scatter_index_q == OMEGA_R-1) begin
                         slot_valid_q[SLOT1] <= 1'b1;
                         slot_owner_q[SLOT1] <= OWN_IDLE;
                         enc_mul_phase_q <= 1'b0;

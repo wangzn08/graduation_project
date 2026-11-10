@@ -36,6 +36,8 @@ set residual_queue [expr {[info exists ::env(HQC_RESIDUAL_QUEUE)] && $::env(HQC_
 if {$residual_queue} { append variant _rq }
 set host_write_pipe [expr {[info exists ::env(HQC_HOST_WRITE_PIPE)] && $::env(HQC_HOST_WRITE_PIPE) eq "1"}]
 if {$host_write_pipe} { append variant _hwp }
+set dense_support [expr {[info exists ::env(HQC_DENSE_SUPPORT)] && $::env(HQC_DENSE_SUPPORT) eq "1"}]
+if {$dense_support} { append variant _ds }
 set bram_accum 0
 if {[info exists ::env(HQC_BRAM_ACCUM)]} { set bram_accum $::env(HQC_BRAM_ACCUM) }
 if {$bram_accum} { append variant _bramacc }
@@ -93,6 +95,7 @@ if {$pack_results} { lappend defines HQC_PACK_RESULTS }
 if {$stream_fo_v} { lappend defines HQC_STREAM_FO_V }
 if {$residual_queue} { lappend defines HQC_RESIDUAL_QUEUE }
 if {$host_write_pipe} { lappend defines HQC_HOST_WRITE_PIPE }
+if {$dense_support} { lappend defines HQC_DENSE_SUPPORT }
 if {$bram_accum} { lappend defines HQC_BRAM_ACCUM }
 if {$hash_mul_overlap} { lappend defines HQC_HASH_MUL_OVERLAP }
 set_property verilog_define $defines [current_fileset]
@@ -126,6 +129,7 @@ if {$sdp_vectors} { puts $fp "SDP_VECTORS=1" }
 if {$stream_fo_v} { puts $fp "STREAM_FO_V=1" }
 if {$residual_queue} { puts $fp "RESIDUAL_QUEUE=1" }
 if {$host_write_pipe} { puts $fp "HOST_WRITE_PIPE=1" }
+if {$dense_support} { puts $fp "DENSE_SUPPORT=1" }
 puts $fp "BRAM_ACCUM=$bram_accum"
 puts $fp "HASH_MUL_OVERLAP=$hash_mul_overlap"
 if {$hierarchy_mode ne "rebuilt"} { puts $fp "FLATTEN_HIERARCHY=$hierarchy_mode" }

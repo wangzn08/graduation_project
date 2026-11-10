@@ -16,6 +16,7 @@ param(
     [switch]$StreamFoV,
     [switch]$ResidualQueue,
     [switch]$HostWritePipe,
+    [switch]$DenseSupport,
     [switch]$BramAccum,
     [switch]$HashMulOverlap,
     [switch]$VendorRam,
@@ -112,6 +113,12 @@ if ($HostWritePipe) {
     $LogDir = Join-Path $ProjectRoot "reports/modelsim/hostpipe/$Library"
     $Summary = Join-Path $LogDir 'multikem_summary.txt'
 }
+if ($DenseSupport) {
+    if (!$Bitmap) { throw 'DenseSupport requires Bitmap' }
+    $Library += '_ds'
+    $LogDir = Join-Path $ProjectRoot "reports/modelsim/dense/$Library"
+    $Summary = Join-Path $LogDir 'multikem_summary.txt'
+}
 if ($HashMulOverlap) {
     $Library += '_overlap'
     $LogDir = Join-Path $LogDir 'hash_mul_overlap'
@@ -172,6 +179,7 @@ $summaryLines = @(
     "STREAM_FO_V=$([int][bool]$StreamFoV)"
     "RESIDUAL_QUEUE=$([int][bool]$ResidualQueue)"
     "HOST_WRITE_PIPE=$([int][bool]$HostWritePipe)"
+    "DENSE_SUPPORT=$([int][bool]$DenseSupport)"
 )
 $mutationNames = @()
 
@@ -211,6 +219,7 @@ try {
     if ($StreamFoV) { $variantDefines += '+define+HQC_STREAM_FO_V' }
     if ($ResidualQueue) { $variantDefines += '+define+HQC_RESIDUAL_QUEUE' }
     if ($HostWritePipe) { $variantDefines += '+define+HQC_HOST_WRITE_PIPE' }
+    if ($DenseSupport) { $variantDefines += '+define+HQC_DENSE_SUPPORT' }
     if ($BramAccum) { $variantDefines += '+define+HQC_BRAM_ACCUM' }
     if ($HashMulOverlap) { $variantDefines += '+define+HQC_HASH_MUL_OVERLAP' }
     if ($Window) { $variantDefines += '+define+HQC_L8_WINDOW' }

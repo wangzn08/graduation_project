@@ -44,6 +44,12 @@ module hqc_sampler_fast import hqc_kem_pkg::*; #(
     output logic [3:0]           idx_rvalid,
     output logic [15:0]          rand_bytes_used,
     output logic                 busy,
+`ifdef HQC_DENSE_SUPPORT
+    input  logic                 dense_re,
+    input  logic [7:0]           dense_addr,
+    output wire [127:0]          dense_data,
+    output logic                 dense_valid,
+`endif
     output logic                 done
 );
     localparam logic [23:0] REJECTION_LIMIT = 24'd16767881;
@@ -151,6 +157,44 @@ module hqc_sampler_fast import hqc_kem_pkg::*; #(
 
     generate
         if (BITMAP) begin : g_bitmap
+`ifdef HQC_DENSE_SUPPORT
+            localparam int ROWS = (N + 127)/128;
+            wire query = state_q == SA_BM_QUERY && !bitmap_low;
+            logic query_half_q, dense_low_q;
+            wire [63:0] bank_data [0:1];
+            wire [63:0] dense_half [0:1];
+            assign bitmap_rdata = bank_data[query_half_q];
+            assign dense_data = dense_low_q ? bitmap_low_q : {dense_half[1], dense_half[0]};
+            always_ff @(posedge clk) begin
+                dense_valid <= rst_n && dense_re;
+                if (dense_re) dense_low_q <= dense_addr == 0;
+                if (query) query_half_q <= bitmap_target_q[6];
+`ifndef SYNTHESIS
+                if (rst_n && dense_re)
+                    assert (state_q == SA_IDLE && !start && dense_addr < ROWS)
+                        else $fatal(1, "dense support read outside sampler idle");
+`endif
+            end
+            for (genvar b = 0; b < 2; b++) begin : g_half
+                localparam bit HALF = b != 0;
+                (* ram_style = "block" *) logic [63:0] words [0:ROWS-1];
+                logic [63:0] rdata_q;
+                logic row_valid_q;
+                wire [8:0] dense_tag = {dense_addr, HALF};
+                assign bank_data[b] = rdata_q;
+                assign dense_half[b] = row_valid_q ? rdata_q : 64'd0;
+                always_ff @(posedge clk) begin
+                    if (dense_re || (query && bitmap_target_q[6] == HALF))
+                        rdata_q <= words[dense_re ? dense_addr : bitmap_target_q[LOGN-1:7]];
+                    if (dense_re)
+                        row_valid_q <= dense_tag < BITMAP_WORDS && bitmap_valid_q[dense_tag];
+                    if (bitmap_high_write && bitmap_chosen[6] == HALF)
+                        words[bitmap_chosen[LOGN-1:7]] <=
+                            (bitmap_word_valid_q ? bitmap_rdata : 64'd0) |
+                            (64'd1 << bitmap_chosen[5:0]);
+                end
+            end
+`else
             (* ram_style = "block" *) logic [63:0] words [0:BITMAP_WORDS-1];
             logic [63:0] rdata_q;
             assign bitmap_rdata = rdata_q;
@@ -163,6 +207,7 @@ module hqc_sampler_fast import hqc_kem_pkg::*; #(
                         (bitmap_word_valid_q ? rdata_q : 64'd0) |
                         (64'd1 << bitmap_chosen[5:0]);
             end
+`endif
             always_ff @(posedge clk) begin
                 if (!rst_n || (state_q == SA_IDLE && start)) begin
                     bitmap_valid_q <= '0;
@@ -178,6 +223,10 @@ module hqc_sampler_fast import hqc_kem_pkg::*; #(
                 end
             end
         end else begin : g_no_bitmap
+`ifdef HQC_DENSE_SUPPORT
+            assign dense_data = '0;
+            assign dense_valid = 1'b0;
+`endif
             assign bitmap_rdata = '0;
             assign bitmap_valid_q = '0;
             assign bitmap_low_q = '0;
