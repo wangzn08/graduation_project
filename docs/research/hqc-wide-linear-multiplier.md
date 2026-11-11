@@ -106,6 +106,68 @@ and multiply serially may consume more cycles than the multiplier saves.
 
 ## Reproduce
 
+### 2026-11-11 performance experiment
+
+The new, opt-in `LANES=16` experiment targets at most 900 cycles for
+both weights. The eight-lane default is unchanged. The new design
+scans 16 consecutive 128-bit words per core beat, or 2048 bits;
+there are nine bursts per term. It requires 16 physical source/accumulator
+banks, not a replicated source operand. This deliberately explores
+performance outside the earlier 28-tile whole-KEM budget.
+
+Per-bank row-valid masks replace the initial RAM clearing traversal.
+The mask resets at each start or reset, not the RAM payload. A request
+captures the row-valid bit before setting it; the response uses the
+matching pipelined bit to substitute zero on the first RMW of a row.
+The existing two-request overlap scoreboard prevents later reads from
+overtaking the first physical write. Fold reads use the same validity
+mask. No cycle depends on the initial BRAM contents.
+
+The fast-capture XPM simulation and unchanged C reference pass all
+169 products, including reset/restart and alternating low/high
+indices. Observed stress maxima are 804/893 cycles, against
+1444/1604 for the old narrow L8 harness: reductions of 44.3%/44.3%.
+Before lazy initialization the same experiment took 822/911 cycles.
+The eight-lane packed control was rerun and still passes all 169
+products and the 139-word concurrent-write readback.
+
+This is not yet whole-KEM acceleration, nor 125 MHz timing closure.
+The 16-bank arrangement consumes approximately twice the physical
+BRAM width; LUT/FF need fresh synthesis rather than scaling the
+eight-lane report. The next integration gate is to preserve hash
+overlap and reduce complete decapsulation cycles by at least 25%
+against a freshly rerun control. That is a target, not a measured
+result. The old 28-tile whole-KEM budget is not waived for a final
+area-performance claim.
+
+Synthesis completed for the unpacked fast-capture 16-lane harness:
+20154 total LUT (including 40 LUTRAM and 16 shift-register LUT),
+13369 FF, 32 RAMB36, zero DSP, zero critical warnings/errors.
+These are post-synthesis resources, not routed resources or timing.
+The `u_mul/u_banks` hierarchy accounts for 10255/9899 LUT, but
+flattening moves logic across those boundaries; use the harness total.
+The 16-lane packed simulation also passes all 169 C products and
+the concurrent-write readback.
+
+Decision: reject direct widening as an integrated candidate. Cycle
+reduction alone does not justify a multiplier harness exceeding
+20000 LUT. The next ablations must separate the 16-way word
+rotation from validity and fast-domain staging costs, then evaluate
+an accumulation order/data layout that avoids the global rotation.
+No whole-KEM files or defaults were changed by this experiment.
+
+```powershell
+& ./project_v1/scripts/run_modelsim_mul_wide_linear.ps1 -FastCapture -Lanes 16
+$env:HQC_WIDE_FAST_CAPTURE = '1'
+$env:HQC_WIDE_PACKED_ROWS = '0'
+$env:HQC_WIDE_LANES = '16'
+$env:HQC_WIDE_SYNTH_ONLY = '1'
+& E:/vivado/Vivado/2022.2/bin/vivado.bat -mode batch -source project_v1/scripts/route_mul_wide_linear.tcl
+```
+
+Use `HQC_WIDE_SYNTH_ONLY=0` to route the selected variant.
+Reset `HQC_WIDE_LANES=8` to reproduce the old comparisons.
+
 From the worktree root:
 
 ```powershell

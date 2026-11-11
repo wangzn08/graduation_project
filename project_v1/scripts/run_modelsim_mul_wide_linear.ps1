@@ -1,4 +1,4 @@
-param([switch]$FastCapture, [switch]$PackedRows)
+param([switch]$FastCapture, [switch]$PackedRows, [ValidateSet(8,16)][int]$Lanes = 8)
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $variant = if ($FastCapture) { 'mul_wide_linear_fast' } else { 'mul_wide_linear' }
@@ -6,6 +6,7 @@ if ($PackedRows) {
     if (!$FastCapture) { throw 'PackedRows requires FastCapture' }
     $variant += '_packed'
 }
+if ($Lanes -ne 8) { $variant += "_l$Lanes" }
 $out = Join-Path $root "sim/${variant}_work"
 $report = Join-Path $root "reports/modelsim/$variant.log"
 $ms = 'E:/modelsim/win64'
@@ -23,7 +24,7 @@ try {
         "$root/sim/tb_mul_wide_linear.sv"
     if ($LASTEXITCODE) { throw 'Wide multiplier compilation failed' }
     & "$ms/vsim.exe" -c -quiet work.tb_mul_wide_linear "-gFAST_CAPTURE=$([int][bool]$FastCapture)" `
-        "-gPACKED_ROWS=$([int][bool]$PackedRows)" -do 'run -all; quit -f' -l $report
+        "-gPACKED_ROWS=$([int][bool]$PackedRows)" "-gLANES=$Lanes" -do 'run -all; quit -f' -l $report
     if ($LASTEXITCODE) { throw 'Wide multiplier simulation failed' }
     $log = Get-Content $report -Raw
     if ($log -notmatch 'WIDE 169/169 PASSED' -or $log -notmatch '# Errors: 0,') { throw 'Wide RTL gate failed' }

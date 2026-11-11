@@ -2,7 +2,8 @@
 // One fast edge reads sources; the other reads/writes accumulator rows.
 module hqc_mul_wide_linear_banks #(
     parameter bit FAST_CAPTURE = 0,
-    parameter bit PACKED_ROWS = 0
+    parameter bit PACKED_ROWS = 0,
+    parameter int LANES = 8
 ) (
     input wire clk, clk_fast, rst_n,
     input wire load_we,
@@ -10,12 +11,13 @@ module hqc_mul_wide_linear_banks #(
     input wire [6:0] load_slot_base, source_slot_base,
     input wire [127:0] load_data,
     input wire [4:0] src_row,
-    input wire [5:0] acc_row [0:7],
-    output logic [127:0] src_data [0:7], acc_data [0:7],
+    input wire [5:0] acc_row [0:LANES-1],
+    output logic [127:0] src_data [0:LANES-1], acc_data [0:LANES-1],
     input wire acc_we,
-    input wire [5:0] write_row [0:7],
-    input wire [127:0] write_data [0:7]
+    input wire [5:0] write_row [0:LANES-1],
+    input wire [127:0] write_data [0:LANES-1]
 );
+    localparam int LB = $clog2(LANES);
     localparam int AW = PACKED_ROWS ? 8 : 7;
     localparam logic [AW-1:0] ACC_BASE = PACKED_ROWS ? 8'd128 : 8'd32;
     logic phase_q;
@@ -30,22 +32,22 @@ module hqc_mul_wide_linear_banks #(
     always_ff @(posedge clk) begin
         src_addr_q <= AW'(src_row) + (PACKED_ROWS ? AW'(source_slot_base) : '0);
         if (PACKED_ROWS) begin
-            scalar_addr_q <= AW'(load_slot_base) + AW'(load_addr[7:3]);
+            scalar_addr_q <= AW'(load_slot_base) + AW'(load_addr >> LB);
             scalar_data_q <= masked_load;
         end
     end
 
-    for (genvar b=0; b<8; b++) begin : g_bank
+    for (genvar b=0; b<LANES; b++) begin : g_bank
         logic [AW-1:0] acc_addr_q, wr_addr_q;
         logic [127:0] wr_data_q, fast_src_q;
         logic we_q, scalar_we_q;
         wire [127:0] raw;
-        wire load_bank = load_we && load_addr[2:0] == 3'(b);
+        wire load_bank = load_we && load_addr[LB-1:0] == LB'(b);
         always_ff @(posedge clk) begin
             acc_addr_q <= ACC_BASE + AW'(acc_row[b]);
             we_q <= rst_n && (acc_we || (!PACKED_ROWS && load_bank));
             scalar_we_q <= rst_n && PACKED_ROWS && load_bank;
-            wr_addr_q <= !PACKED_ROWS && load_bank ? AW'(load_addr[7:3]) :
+            wr_addr_q <= !PACKED_ROWS && load_bank ? AW'(load_addr >> LB) :
                                       ACC_BASE + AW'(write_row[b]);
             wr_data_q <= !PACKED_ROWS && load_bank ? masked_load : write_data[b];
         end

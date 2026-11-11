@@ -1,7 +1,8 @@
 `timescale 1ns/1ps
 module tb_mul_wide_linear #(
     parameter bit FAST_CAPTURE = 0,
-    parameter bit PACKED_ROWS = 0
+    parameter bit PACKED_ROWS = 0,
+    parameter int LANES = 8
 );
     bit clk = 0, clk_fast = 0, rst_n = 0, start = 0, idx_we = 0, load_we = 0;
     logic [6:0] weight, idx_addr;
@@ -15,7 +16,7 @@ module tb_mul_wide_linear #(
     logic [127:0] dense [0:138], result [0:138];
     int indices [0:74];
     int received, fd, max75 = 0, max66 = 0;
-    hqc_wide_linear_timing_top #(.FAST_CAPTURE(FAST_CAPTURE),.PACKED_ROWS(PACKED_ROWS)) dut (.*);
+    hqc_wide_linear_timing_top #(.FAST_CAPTURE(FAST_CAPTURE),.PACKED_ROWS(PACKED_ROWS),.LANES(LANES)) dut (.*);
     initial begin
         #8 clk = 1;
         forever #4 clk = ~clk;
@@ -150,7 +151,8 @@ module tb_mul_wide_linear #(
         $display("WIDE before weight-66 stress max66=%0d",max66);
         run_case(168,66);
         $fclose(fd);
-        if (max66 != 1434 || max75 != 1604) $fatal(1,"wide cycle bound violated");
+        if (LANES == 8 && (max66 != 1434 || max75 != 1604)) $fatal(1,"wide cycle bound violated");
+        if (LANES == 16 && (max66 > 900 || max75 > 900)) $fatal(1,"wide16 performance target missed");
         $display("WIDE 169/169 PASSED max66=%0d max75=%0d",max66,max75);
         $finish;
     end
