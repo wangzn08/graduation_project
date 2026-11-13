@@ -2,7 +2,9 @@
 
 module tb_codec_fast #(parameter int RM_PEAK_LANES = 16,
                        parameter bit RM_FOLD_FHT = 1,
-                       parameter bit RM_STREAM_PEAK = 0);
+                       parameter bit RM_STREAM_PEAK = 0,
+                       parameter bit FUSED_DECODE = 0,
+                       parameter bit INPUT_STALLS = 0);
     logic clk = 1'b0;
     logic rst_n = 1'b0;
     logic start = 1'b0;
@@ -31,11 +33,35 @@ module tb_codec_fast #(parameter int RM_PEAK_LANES = 16,
     longint last_rm_cycle = -1, previous_rm_cycle = -1;
     int min_rm_gap = 1000000, max_rm_gap = 0, max_after_rm = 0;
     bit output_seen = 0;
+    longint rs_state_cycles [0:63];
+    longint rs_vector_cycles [0:7];
+    logic [7:0] observed_symbols [0:45];
+    int observed_count = 0;
+    bit syndrome_checked = 0;
+    function automatic logic [7:0] gf_mul(input logic [7:0] a, b);
+        logic [7:0] x, y, product;
+        begin
+            x=a; y=b; product=0;
+            for (int i=0; i<8; i++) begin
+                if (y[0]) product ^= x;
+                x = {x[6:0],1'b0} ^ (8'h1d & {8{x[7]}});
+                y >>= 1;
+            end
+            return product;
+        end
+    endfunction
     always @(posedge clk) if (rst_n) begin
         if (dut.state_q == dut.CODEC_IDLE && start) begin
             last_rm_cycle = -1; previous_rm_cycle = -1; output_seen = 0;
+            observed_count = 0; syndrome_checked = 0;
         end
+        if (decode && dut.rs_busy) rs_state_cycles[int'(dut.u_rs.state_q)]++;
+        if (decode && dut.u_rs.state_q == dut.u_rs.VECTOR_RUN)
+            rs_vector_cycles[int'(dut.u_rs.vector_q)]++;
         if (dut.state_q == dut.CODEC_DEC_RM_WAIT && dut.rm_done) begin
+            if (FUSED_DECODE && !dut.rs_in_ready) $fatal(1,"RS lost RM symbol");
+            observed_symbols[observed_count] = dut.rm_symbol_out;
+            observed_count++;
             if (previous_rm_cycle >= 0) begin
                 if (cycle_count-previous_rm_cycle < min_rm_gap)
                     min_rm_gap = int'(cycle_count-previous_rm_cycle);
@@ -44,6 +70,23 @@ module tb_codec_fast #(parameter int RM_PEAK_LANES = 16,
             end
             previous_rm_cycle = cycle_count;
             if (dut.symbol_q == 45) last_rm_cycle = cycle_count;
+        end
+        if (decode && dut.u_rs.state_q == dut.u_rs.BM_INIT && !syndrome_checked) begin
+            logic [7:0] alpha, expected_syndrome;
+            if (observed_count != 46) $fatal(1,"incomplete RM stream");
+            alpha = 1;
+            for (int j=0; j<30; j++) begin
+                alpha = gf_mul(alpha, 2);
+                expected_syndrome = 0;
+                for (int k=45; k>=0; k--)
+                    expected_syndrome = gf_mul(expected_syndrome,alpha) ^ observed_symbols[k];
+                if (dut.u_rs.syndrome_q[j] !== expected_syndrome)
+                    $fatal(1,"syndrome mismatch j=%0d",j);
+            end
+            for (int k=0; k<46; k++)
+                if (dut.u_rs.codeword_q[k] !== observed_symbols[k])
+                    $fatal(1,"RS codeword order mismatch k=%0d",k);
+            syndrome_checked = 1;
         end
         if (decode && out_valid && !output_seen && last_rm_cycle >= 0) begin
             output_seen = 1;
@@ -56,7 +99,7 @@ module tb_codec_fast #(parameter int RM_PEAK_LANES = 16,
     always @(posedge clk) cycle_count <= cycle_count + 1;
 
     hqc_codec_fast #(.RM_PEAK_LANES(RM_PEAK_LANES), .RM_FOLD_FHT(RM_FOLD_FHT),
-                     .RM_STREAM_PEAK(RM_STREAM_PEAK)) dut (
+                     .RM_STREAM_PEAK(RM_STREAM_PEAK), .FUSED_DECODE(FUSED_DECODE)) dut (
         .clk, .rst_n, .start, .decode,
         .in_word, .in_keep, .in_valid, .in_last, .in_ready,
         .out_word, .out_keep, .out_valid, .out_last, .out_ready,
@@ -103,6 +146,7 @@ module tb_codec_fast #(parameter int RM_PEAK_LANES = 16,
         input logic last
     );
         begin
+            if (INPUT_STALLS) repeat ($urandom_range(0, 25)) @(negedge clk);
             @(negedge clk);
             in_word = word;
             in_keep = keep;
@@ -205,10 +249,36 @@ module tb_codec_fast #(parameter int RM_PEAK_LANES = 16,
         end
     endtask
 
+    task automatic abort_decode(input bit after_last_symbol);
+        begin
+            load_case(0);
+            pulse_start(1'b1);
+            for (int word=0; word<(after_last_symbol ? 138 : 3); word++)
+                send_input(codec_received[word],16'hffff,word==137);
+            repeat (after_last_symbol ? 70 : 3) @(negedge clk);
+            rst_n=0;
+            in_valid=0; in_last=0; out_ready=0;
+            repeat (3) @(negedge clk);
+            rst_n=1;
+            repeat (3) @(negedge clk);
+            if (busy || out_valid || done) $fatal(1,"codec reset failed");
+        end
+    endtask
+
     initial begin
+        for (int i=0; i<64; i++) rs_state_cycles[i]=0;
         repeat (4) @(posedge clk);
         rst_n = 1'b1;
         repeat (2) @(posedge clk);
+
+        abort_decode(0);
+        run_decode(0);
+        abort_decode(1);
+        run_decode(0);
+        min_rm_gap=1000000; max_rm_gap=0; max_after_rm=0;
+        max_encode_cycles=0; max_decode_cycles=0;
+        for (int i=0; i<64; i++) rs_state_cycles[i]=0;
+        for (int i=0; i<8; i++) rs_vector_cycles[i]=0;
 
         for (int case_id = 0; case_id < 100; case_id++) run_encode(case_id);
         for (int case_id = 0; case_id < 100; case_id++) run_decode(case_id);
@@ -218,6 +288,10 @@ module tb_codec_fast #(parameter int RM_PEAK_LANES = 16,
         $display("CODEC FAST: 200/200 PASSED");
         $display("CODEC RM GAP: MIN=%0d MAX=%0d LAST_RM_TO_VALID=%0d",
                  min_rm_gap,max_rm_gap,max_after_rm);
+        for (int i=0; i<64; i++) if (rs_state_cycles[i])
+            $display("RS STATE OCCUPANCY: STATE=%0d CYCLES=%0d",i,rs_state_cycles[i]);
+        for (int i=0; i<8; i++) if (rs_vector_cycles[i])
+            $display("RS VECTOR OCCUPANCY: KIND=%0d CYCLES=%0d",i,rs_vector_cycles[i]);
         $finish;
     end
 endmodule

@@ -1,6 +1,6 @@
 param([switch]$RsConst, [switch]$RmUnfold, [switch]$RmStreamPeak,
       [ValidateSet(16,32)][int]$RmPeakLanes = 16, [switch]$RsPairDen, [switch]$RsCompact,
-      [switch]$VendorRam, [switch]$RsActiveSpan)
+      [switch]$VendorRam, [switch]$RsActiveSpan, [switch]$FusedDecode, [switch]$InputStalls)
 $ErrorActionPreference = 'Stop'
 $root = Resolve-Path (Join-Path $PSScriptRoot '..')
 $sim = Join-Path $root 'sim\codec_fast_work'
@@ -45,9 +45,13 @@ try {
 
     $simLog = Join-Path $report "codec_explore_l${RmPeakLanes}_u$([int][bool]$RmUnfold)_s$([int][bool]$RmStreamPeak)_c$([int][bool]$RsConst)_p$([int][bool]$RsPairDen)_k$([int][bool]$RsCompact)_x$([int][bool]$VendorRam).log"
     if ($RsActiveSpan) { $simLog = $simLog.Replace('.log','_span.log') }
+    if ($FusedDecode) { $simLog = $simLog.Replace('.log','_fused.log') }
+    if ($InputStalls) { $simLog = $simLog.Replace('.log','_stalls.log') }
     & 'E:\modelsim\win64\vsim.exe' -c -quiet -L work work.tb_codec_fast `
         "-gRM_PEAK_LANES=$RmPeakLanes" "-gRM_FOLD_FHT=$([int](!$RmUnfold))" `
-        "-gRM_STREAM_PEAK=$([int][bool]$RmStreamPeak)" -do 'run -all; quit -f' -l $simLog
+        "-gRM_STREAM_PEAK=$([int][bool]$RmStreamPeak)" `
+        "-gFUSED_DECODE=$([int][bool]$FusedDecode)" "-gINPUT_STALLS=$([int][bool]$InputStalls)" `
+        -do 'run -all; quit -f' -l $simLog
     if ($LASTEXITCODE -ne 0) { throw 'Fast codec simulation failed' }
     $simText = Get-Content -Raw $simLog
     if ($simText -notmatch 'CODEC FAST: 200/200 PASSED' -or

@@ -1,7 +1,8 @@
 module hqc_codec_fast #(
     parameter int RM_PEAK_LANES = 16,
     parameter bit RM_FOLD_FHT = 1,
-    parameter bit RM_STREAM_PEAK = 0
+    parameter bit RM_STREAM_PEAK = 0,
+    parameter bit FUSED_DECODE = 0
 ) (
     input  logic         clk,
     input  logic         rst_n,
@@ -37,7 +38,8 @@ module hqc_codec_fast #(
         CODEC_DEC_RS_START,
         CODEC_DEC_RS_SEND,
         CODEC_DEC_RS_OUTPUT,
-        CODEC_DONE
+        CODEC_DONE,
+        CODEC_DEC_LAUNCH
     } codec_state_e;
 
     codec_state_e state_q, state_d;
@@ -45,7 +47,7 @@ module hqc_codec_fast #(
     logic [1:0] rm_word_q;
     logic [5:0] symbol_q;
     logic [127:0] rs_buffer_q [0:2];
-    logic [127:0] rm_input_q [0:1];
+    logic [127:0] rm_input_q [0:2];
     logic uncorrectable_q;
 
     logic rs_start;
@@ -73,7 +75,7 @@ module hqc_codec_fast #(
     logic rm_busy;
     logic rm_done;
 
-    hqc_rs_bram u_rs (
+    hqc_rs_bram #(.SYMBOL_STREAM(FUSED_DECODE)) u_rs (
         .clk,
         .rst_n,
         .start(rs_start),
@@ -121,7 +123,7 @@ module hqc_codec_fast #(
         rm_symbol_in = 8'd0;
         rm_word_in[0] = rm_input_q[0];
         rm_word_in[1] = rm_input_q[1];
-        rm_word_in[2] = in_word;
+        rm_word_in[2] = FUSED_DECODE ? rm_input_q[2] : in_word;
 
         in_ready = 1'b0;
         out_word = 128'd0;
@@ -163,9 +165,21 @@ module hqc_codec_fast #(
                 out_last = 1'b1;
             end
             CODEC_DEC_INPUT: begin
-                in_ready = 1'b1;
-                rm_start = in_valid && rm_word_q == 2;
+                in_ready = !FUSED_DECODE || rm_word_q < 3;
+                rm_start = !FUSED_DECODE && in_valid && rm_word_q == 2;
                 rm_decode = 1'b1;
+            end
+            CODEC_DEC_LAUNCH: begin
+                rm_start = 1'b1;
+                rm_decode = 1'b1;
+            end
+            CODEC_DEC_RM_WAIT: if (FUSED_DECODE) begin
+                in_ready = symbol_q < 45 && rm_word_q < 3;
+                rs_decode = 1'b1;
+                rs_in_word[7:0] = rm_symbol_out;
+                rs_in_keep = 16'h0001;
+                rs_in_valid = rm_done;
+                rs_in_last = symbol_q == 45;
             end
             CODEC_DEC_RS_START: begin
                 rs_start = 1'b1;
@@ -194,7 +208,7 @@ module hqc_codec_fast #(
         state_d = state_q;
         unique case (state_q)
             CODEC_IDLE: if (start)
-                state_d = decode ? CODEC_DEC_INPUT : CODEC_ENC_RS_START;
+                state_d = decode ? (FUSED_DECODE ? CODEC_DEC_RS_START : CODEC_DEC_INPUT) : CODEC_ENC_RS_START;
             CODEC_ENC_RS_START: state_d = CODEC_ENC_RS_INPUT;
             CODEC_ENC_RS_INPUT: if (in_valid && in_ready && in_last)
                 state_d = CODEC_ENC_RS_CAPTURE;
@@ -207,11 +221,16 @@ module hqc_codec_fast #(
             CODEC_ENC_OUT2: if (out_valid && out_ready)
                 state_d = (symbol_q == 45) ? CODEC_ENC_TAIL : CODEC_ENC_RM_START;
             CODEC_ENC_TAIL: if (out_valid && out_ready) state_d = CODEC_DONE;
-            CODEC_DEC_INPUT: if (in_valid && in_ready && rm_word_q == 2)
-                state_d = CODEC_DEC_RM_WAIT;
+            CODEC_DEC_INPUT: if (FUSED_DECODE && rm_word_q == 3)
+                state_d = CODEC_DEC_LAUNCH;
+            else if (in_valid && in_ready && rm_word_q == 2)
+                state_d = FUSED_DECODE ? CODEC_DEC_LAUNCH : CODEC_DEC_RM_WAIT;
+            CODEC_DEC_LAUNCH: state_d = CODEC_DEC_RM_WAIT;
             CODEC_DEC_RM_WAIT: if (rm_done)
-                state_d = (symbol_q == 45) ? CODEC_DEC_RS_START : CODEC_DEC_INPUT;
-            CODEC_DEC_RS_START: state_d = CODEC_DEC_RS_SEND;
+                state_d = FUSED_DECODE ? ((symbol_q == 45) ? CODEC_DEC_RS_OUTPUT :
+                          (rm_word_q == 3 ? CODEC_DEC_LAUNCH : CODEC_DEC_INPUT)) :
+                          ((symbol_q == 45) ? CODEC_DEC_RS_START : CODEC_DEC_INPUT);
+            CODEC_DEC_RS_START: state_d = FUSED_DECODE ? CODEC_DEC_INPUT : CODEC_DEC_RS_SEND;
             CODEC_DEC_RS_SEND: if (rs_in_valid && rs_in_ready && rs_in_last)
                 state_d = CODEC_DEC_RS_OUTPUT;
             CODEC_DEC_RS_OUTPUT: if (out_valid && out_ready && out_last)
@@ -248,16 +267,20 @@ module hqc_codec_fast #(
         if (state_q == CODEC_ENC_OUT2 && out_valid && out_ready && symbol_q != 45)
             symbol_q <= symbol_q + 1'b1;
 
-        if (state_q == CODEC_DEC_INPUT && in_valid && in_ready) begin
-            if (rm_word_q == 2) rm_word_q <= '0;
+        if ((state_q == CODEC_DEC_INPUT || (FUSED_DECODE && state_q == CODEC_DEC_RM_WAIT)) && in_valid && in_ready) begin
+            if (FUSED_DECODE) begin
+                rm_input_q[rm_word_q] <= in_word;
+                rm_word_q <= rm_word_q + 1'b1;
+            end else if (rm_word_q == 2) rm_word_q <= '0;
             else begin
                 rm_input_q[rm_word_q[0]] <= in_word;
                 rm_word_q <= rm_word_q + 1'b1;
             end
         end
+        if (FUSED_DECODE && state_q == CODEC_DEC_LAUNCH) rm_word_q <= '0;
 
         if (state_q == CODEC_DEC_RM_WAIT && rm_done) begin
-            unique case (symbol_q[5:4])
+            if (!FUSED_DECODE) unique case (symbol_q[5:4])
                 2'd0: rs_buffer_q[0][8*symbol_q[3:0] +: 8] <= rm_symbol_out;
                 2'd1: rs_buffer_q[1][8*symbol_q[3:0] +: 8] <= rm_symbol_out;
                 default: rs_buffer_q[2][8*symbol_q[3:0] +: 8] <= rm_symbol_out;

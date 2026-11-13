@@ -1,5 +1,7 @@
 // HQC-128 RS(46,16): coefficient-collocated BRAM workspace and two GF units.
-module hqc_rs_bram (
+// Experimental SYMBOL_STREAM decode consumes exactly 46 ascending bytes,
+// one low byte per handshake (keep=1); encode keeps the 128-bit interface.
+module hqc_rs_bram #(parameter bit SYMBOL_STREAM = 0) (
     input logic clk, rst_n, start, decode,
     input logic [127:0] in_word,
     input logic [15:0] in_keep,
@@ -86,6 +88,7 @@ module hqc_rs_bram (
     logic [7:0] history_q [0:14], chien_term_q [0:14];
     wire [7:0] check_syndrome_q [0:29];
     wire [7:0] enc_product [0:29], synd_product [0:29], chien_next [0:14];
+    wire [7:0] stream_product [0:29], stream_scaled [0:29];
     logic [7:0] gf_a [0:1], gf_b [0:1];
     wire [7:0] gf_p [0:1];
     logic [7:0] inv_a;
@@ -126,6 +129,16 @@ module hqc_rs_bram (
                 for (int i=0; i<14; i++)
                     power = {power[6:0],1'b0} ^ (8'h1d & {8{power[7]}});
             end
+        end
+    endfunction
+
+    function automatic logic [7:0] alpha_power(input int exponent);
+        logic [7:0] value;
+        begin
+            value = 1;
+            for (int i=0; i<exponent%255; i++)
+                value = {value[6:0],1'b0} ^ (8'h1d & {8{value[7]}});
+            return value;
         end
     endfunction
 
@@ -183,8 +196,12 @@ module hqc_rs_bram (
         for (genvar b=0; b<8; b++) begin : g_bit
             localparam logic [7:0] EM = coefficient_mask(RS_POLY[c], b);
             localparam logic [7:0] SM = coefficient_mask(ALPHA_POW[c], b);
+            localparam logic [7:0] IM = coefficient_mask(alpha_power(255-c-1), b);
+            localparam logic [7:0] FM = coefficient_mask(alpha_power(45*(c+1)), b);
             assign enc_product[c][b] = ^(encode_operand & EM);
             assign synd_product[c][b] = ^(syndrome_q[c] & SM);
+            assign stream_product[c][b] = ^(syndrome_q[c] & IM);
+            assign stream_scaled[c][b] = ^(syndrome_q[c] & FM);
         end
     end
     for (genvar c=0; c<15; c++) begin : g_chien_constants
@@ -442,7 +459,14 @@ module hqc_rs_bram (
                 CLEAR_RF: if (fill_group_q == 0) state_q <= INPUT_WORD;
                           else fill_group_q <= fill_group_q-1'b1;
                 INPUT_WORD: if (in_valid && in_ready) begin
-                    for (int i=0; i<16; i++) if (in_keep[i]) begin
+                    if (SYMBOL_STREAM && decode_q) begin
+                        // Ascending symbols: inverse Horner, then one fixed
+                        // alpha^(45*j) scaling restores the usual syndrome.
+                        for (int i=0; i<45; i++) codeword_q[i] <= codeword_q[i+1];
+                        codeword_q[45] <= in_word[7:0];
+                        for (int i=0; i<30; i++)
+                            syndrome_q[i] <= stream_product[i] ^ in_word[7:0];
+                    end else for (int i=0; i<16; i++) if (in_keep[i]) begin
                         if (decode_q && 16*int'(input_word_q)+i < 46)
                             codeword_q[16*int'(input_word_q)+i] <= in_word[8*i +:8];
                         else if (!decode_q) message_q[i] <= in_word[8*i +:8];
@@ -458,9 +482,14 @@ module hqc_rs_bram (
                 end
                 ENCODE_PACK: begin output_word_q <= '0; output_count_q <= 3; state_q <= OUTPUT_WORD; end
                 SYND_INIT, CHECK_INIT: begin
-                    for (int i=0; i<30; i++) syndrome_q[i] <= '0;
-                    symbol_i_q <= 45;
-                    state_q <= state_q == SYND_INIT ? SYND_RUN : CHECK_RUN;
+                    if (SYMBOL_STREAM && state_q == SYND_INIT) begin
+                        for (int i=0; i<30; i++) syndrome_q[i] <= stream_scaled[i];
+                        state_q <= BM_INIT;
+                    end else begin
+                        for (int i=0; i<30; i++) syndrome_q[i] <= '0;
+                        symbol_i_q <= 45;
+                        state_q <= state_q == SYND_INIT ? SYND_RUN : CHECK_RUN;
+                    end
                 end
                 SYND_RUN, CHECK_RUN: begin
                     for (int i=0; i<30; i++) syndrome_q[i] <= synd_product[i] ^ codeword_q[45];
