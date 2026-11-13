@@ -28,6 +28,29 @@ module tb_codec_fast #(parameter int RM_PEAK_LANES = 16,
     longint cycle_count = 0;
     int max_encode_cycles = 0;
     int max_decode_cycles = 0;
+    longint last_rm_cycle = -1, previous_rm_cycle = -1;
+    int min_rm_gap = 1000000, max_rm_gap = 0, max_after_rm = 0;
+    bit output_seen = 0;
+    always @(posedge clk) if (rst_n) begin
+        if (dut.state_q == dut.CODEC_IDLE && start) begin
+            last_rm_cycle = -1; previous_rm_cycle = -1; output_seen = 0;
+        end
+        if (dut.state_q == dut.CODEC_DEC_RM_WAIT && dut.rm_done) begin
+            if (previous_rm_cycle >= 0) begin
+                if (cycle_count-previous_rm_cycle < min_rm_gap)
+                    min_rm_gap = int'(cycle_count-previous_rm_cycle);
+                if (cycle_count-previous_rm_cycle > max_rm_gap)
+                    max_rm_gap = int'(cycle_count-previous_rm_cycle);
+            end
+            previous_rm_cycle = cycle_count;
+            if (dut.symbol_q == 45) last_rm_cycle = cycle_count;
+        end
+        if (decode && out_valid && !output_seen && last_rm_cycle >= 0) begin
+            output_seen = 1;
+            if (cycle_count-last_rm_cycle > max_after_rm)
+                max_after_rm = int'(cycle_count-last_rm_cycle);
+        end
+    end
 
     always #5 clk = ~clk;
     always @(posedge clk) cycle_count <= cycle_count + 1;
@@ -193,6 +216,8 @@ module tb_codec_fast #(parameter int RM_PEAK_LANES = 16,
         $display("CODEC FAST MAX CYCLES: ENCODE=%0d DECODE=%0d",
                  max_encode_cycles, max_decode_cycles);
         $display("CODEC FAST: 200/200 PASSED");
+        $display("CODEC RM GAP: MIN=%0d MAX=%0d LAST_RM_TO_VALID=%0d",
+                 min_rm_gap,max_rm_gap,max_after_rm);
         $finish;
     end
 endmodule

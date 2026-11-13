@@ -112,8 +112,14 @@ static void encode(const uint8_t *message,uint8_t *codeword) {
     uint64_t m[2],c[6]={0};
     memcpy(m,message,16); reed_solomon_encode(c,m); memcpy(codeword,c,N);
 }
+#ifdef HQC_GAO_SCHEDULE
+#include "rs_gao_schedule.h"
+#endif
 int main(void) {
     init();
+#ifdef HQC_GAO_SCHEDULE
+    sched_negative_tests();
+#endif
     for(int bit=0;bit<128;bit++) {
         uint8_t m[K]={0},c[N]; m[bit/8]=1u<<(bit%8); encode(m,c);
         poly t=interpolate(c);
@@ -174,6 +180,31 @@ int main(void) {
             fprintf(stderr,"bounded-decoding disagreement case=%d\n",test); return 1;
         }
         if(memcmp(reference,decoded,K)) raw_differences++;
+#ifdef HQC_GAO_SCHEDULE
+        for(int mode=0;mode<2;mode++) for(int lanes=4;lanes<=8;lanes+=4) for(int g=0;g<6;g++) {
+            const int gaps[]={8,13,16,18,19,20};
+            sched_result sr; uint8_t sm[K]={0};
+            int sok=scheduled_decode(r,sm,lanes,gaps[g],mode,&sr);
+            if(sok!=ok || (ok && memcmp(sm,decoded,K))) {
+                fprintf(stderr,"scheduled differential FAIL case=%d lanes=%d gap=%d\n",test,lanes,gaps[g]);
+                return 1;
+            }
+            static int min_post[2][2][6],max_post[2][2][6],max_queue[2][2][6];
+            int index=lanes/4-1,post=sr.end-sr.last_input;
+            if(test==0) min_post[mode][index][g]=max_post[mode][index][g]=post;
+            if(post<min_post[mode][index][g]) min_post[mode][index][g]=post;
+            if(post>max_post[mode][index][g]) max_post[mode][index][g]=post;
+            if(sr.queued>max_queue[mode][index][g]) max_queue[mode][index][g]=sr.queued;
+            if(min_post[mode][index][g]!=max_post[mode][index][g]) sched_fail("variable completion latency");
+            if(test==4899)
+                printf("SCHEDULE mode=%s lanes=%d arrival_gap=%d post_last=%d queued=%d ALL 4900 PASSED\n",
+                       mode ? "retire" : "scan",lanes,gaps[g],post,max_queue[mode][index][g]);
+            if(test==4899 && g==1)
+                printf("STAGES mode=%s lanes=%d tail=%d EEA=%d copy=%d quotient=%d verification=%d\n",mode ? "retire" : "scan",lanes,
+                       sr.stage[0]-sr.last_input,sr.stage[1]-sr.stage[0],sr.stage[2]-sr.stage[1],
+                       sr.stage[3]-sr.stage[2],sr.stage[4]-sr.stage[3]);
+        }
+#endif
     }
     puts("GAO MODEL: 128/128 C encoder basis mappings PASSED");
     printf("GAO MODEL: 4900 cases PASSED correctable=%u rejected=%u accepted_beyond=%u raw_message_differences=%u\n",

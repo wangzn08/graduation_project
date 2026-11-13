@@ -1,4 +1,5 @@
 # Software feasibility only. Links the existing reference without edits.
+param([switch]$Schedule)
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $c = Join-Path $root 'golden/hqc_c_ref/src'
@@ -6,15 +7,26 @@ $out = Join-Path $root 'sim/rs_gao_work'
 $reports = Join-Path $root 'reports'
 New-Item -ItemType Directory -Force $out,$reports | Out-Null
 $exe = Join-Path $out 'check_rs_gao.exe'
+if ($Schedule) { $exe = Join-Path $out 'check_rs_gao_schedule.exe' }
 $arguments = @('-std=c11','-O2','-Wall','-Wextra','-Werror',
     "-I$c/common","-I$c/common/hqc-1","-I$c/ref","-I$c/ref/hqc-1",
     "$root/sim/check_rs_gao.c","$c/ref/reed_solomon.c","$c/ref/gf.c",
     "$c/common/fft.c","$c/common/crypto_memset.c",'-o',$exe)
+if ($Schedule) { $arguments += '-DHQC_GAO_SCHEDULE' }
 & C:/msys64/mingw64/bin/gcc.exe @arguments
 if ($LASTEXITCODE) { throw 'Gao model compilation failed' }
 $result = & $exe
 if ($LASTEXITCODE) { throw 'Gao model/reference differential failed' }
-$result | Tee-Object -FilePath (Join-Path $reports 'rs_gao_model.txt')
+$reportName = if ($Schedule) { 'rs_gao_schedule.txt' } else { 'rs_gao_model.txt' }
+$result | Tee-Object -FilePath (Join-Path $reports $reportName)
 if (($result -join [Environment]::NewLine) -notmatch 'GAO MODEL: 4900 cases PASSED') {
     throw 'Gao model did not finish all tests'
+}
+if ($Schedule -and ([regex]::Matches(($result -join [Environment]::NewLine),
+    'SCHEDULE mode=.*ALL 4900 PASSED')).Count -ne 24) {
+    throw 'Gao schedule matrix did not complete'
+}
+if ($Schedule -and ($result -join [Environment]::NewLine) -notmatch
+    'SCHEDULE PORT CHECKER: 5/5 negative cases PASSED') {
+    throw 'Gao port-checker negative tests did not complete'
 }
