@@ -1,9 +1,10 @@
 # Compare the BRAM RS prototype against C vectors, optionally using actual XPM.
-param([switch]$VendorRam, [switch]$PairDen, [switch]$Compact)
+param([switch]$VendorRam, [switch]$PairDen, [switch]$Compact, [switch]$ActiveSpan)
 $ErrorActionPreference = 'Stop'
 $root = Resolve-Path (Join-Path $PSScriptRoot '..')
 $variant = if ($VendorRam) { 'rs_bram_vendor' } else { 'rs_bram' }
 if ($PairDen) { $variant += '_pair' }
+if ($ActiveSpan) { $variant += '_span' }
 if ($Compact) {
     if (!$PairDen) { throw 'Compact requires PairDen' }
     $variant += '_compact'
@@ -18,6 +19,7 @@ try {
     if (-not (Test-Path work)) { & 'E:/modelsim/win64/vlib.exe' work }
     & 'E:/modelsim/win64/vmap.exe' work work
     $defines = @()
+    if ($ActiveSpan) { $defines += '+define+HQC_RS_ACTIVE_SPAN' }
     if ($PairDen) { $defines += '+define+HQC_RS_PAIR_DEN' }
     if ($Compact) { $defines += '+define+HQC_RS_PAIR_COMPACT' }
     if ($VendorRam) {

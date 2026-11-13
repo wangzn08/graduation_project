@@ -4,8 +4,11 @@ foreach config {{baseline 16 1 0 0} {stream_rm 16 1 1 0} {fast_rm 32 0 1 0} {fas
     if {[info exists ::env(HQC_CODEC_EXPLORE_ONLY)] && $::env(HQC_CODEC_EXPLORE_ONLY) ne $label} { continue }
     create_project -in_memory -part xc7a200tfbg484-3
     set out [file join $root reports codec_explore $label]
+    set span [expr {[info exists ::env(HQC_RS_ACTIVE_SPAN)] && $::env(HQC_RS_ACTIVE_SPAN) eq "1"}]
+    if {$span} { append out _span }
     file mkdir $out
     set defines {HQC_VIVADO}
+    if {$span} { lappend defines HQC_RS_ACTIVE_SPAN }
     if {$pair} { lappend defines HQC_RS_PAIR_DEN HQC_RS_PAIR_COMPACT }
     set_property verilog_define $defines [current_fileset]
     foreach path {core/gf256_mul.sv core/gf256_inv.sv mem/hqc_rs_coeff_rf.sv codec/hqc_rs_bram.sv codec/hqc_rm_fast.sv codec/hqc_codec_fast.sv} {

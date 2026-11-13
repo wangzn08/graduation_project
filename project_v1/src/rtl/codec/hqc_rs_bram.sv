@@ -11,6 +11,11 @@ module hqc_rs_bram (
     input logic out_ready,
     output wire uncorrectable, busy, done
 );
+`ifdef HQC_RS_ACTIVE_SPAN
+    localparam bit ACTIVE_SPAN = 1;
+`else
+    localparam bit ACTIVE_SPAN = 0;
+`endif
     localparam logic [7:0] RS_POLY [0:29] = '{
         89,69,153,116,176,117,111,75,73,233,242,233,65,210,21,
         139,103,173,67,118,105,210,174,110,74,69,228,82,255,181};
@@ -475,7 +480,10 @@ module hqc_rs_bram (
                 BM_COEF: begin
                     ratio_q <= gf_p[0];
                     vector_q <= V_BM_UPDATE;
-                    issue_active_q <= 1'b1; issue_group_q <= 7;
+                    issue_active_q <= 1'b1;
+                    // The shifted auxiliary polynomial can reach mu+1;
+                    // higher coefficients are still zero from CLEAR_RF.
+                    issue_group_q <= ACTIVE_SPAN ? (mu_q >= 13 ? 3'd7 : 3'((mu_q+1'b1)>>1)) : 3'd7;
                     state_q <= VECTOR_RUN;
                 end
                 BM_DISC_LOAD: begin
@@ -485,7 +493,8 @@ module hqc_rs_bram (
                     for (int i=0; i<29; i++) syndrome_q[i] <= syndrome_q[i+1];
                     syndrome_q[29] <= syndrome_q[0];
                     vector_q <= V_BM_DOT;
-                    issue_active_q <= 1'b1; issue_group_q <= 7;
+                    issue_active_q <= 1'b1;
+                    issue_group_q <= ACTIVE_SPAN ? (mu_q >= 15 ? 3'd7 : 3'((mu_q-1'b1)>>1)) : 3'd7;
                     state_q <= VECTOR_RUN;
                 end
                 BM_DISC_STORE: begin discrepancy_q <= dot_q; state_q <= BM_COEF; end
@@ -559,7 +568,8 @@ module hqc_rs_bram (
                     for (int i=1; i<15; i++) history_q[i] <= history_q[i-1];
                     for (int i=0; i<29; i++) syndrome_q[i] <= syndrome_q[i+1];
                     syndrome_q[29] <= syndrome_q[0];
-                    vector_q <= V_Z_DOT; issue_active_q <= 1'b1; issue_group_q <= 7;
+                    vector_q <= V_Z_DOT; issue_active_q <= 1'b1;
+                    issue_group_q <= ACTIVE_SPAN ? 3'((z_i_q-2)>>1) : 3'd7;
                     state_q <= VECTOR_RUN;
                 end
                 Z_STORE: begin
@@ -631,6 +641,15 @@ module hqc_rs_bram (
         end
     end
 `ifndef SYNTHESIS
+    // Validate the prefix bound against rows read by the full-scan control.
+    always @(posedge clk) if (rst_n && state_q == VECTOR_RUN &&
+        vector_q == V_BM_UPDATE && (&rf_rvalid))
+        for (int b=0; b<2; b++)
+            if (2*int'(read_group_q)+b > int'(mu_q)+1 &&
+                2*int'(read_group_q)+b < 15)
+                assert (rf_rdata[b][8*SIG +:8] == 0 &&
+                        rf_rdata[b][8*XSIG +:8] == 0)
+                    else $fatal(1,"RS active-prefix bound violated");
     always_ff @(posedge clk) if (rst_n && state_q == VECTOR_RUN && pipe_valid_q &&
         vector_q == V_BM_UPDATE && pipe_group_q != 0)
         assert (&rf_rvalid && read_group_q+1'b1 == pipe_group_q)

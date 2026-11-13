@@ -1,6 +1,6 @@
 param([switch]$RsConst, [switch]$RmUnfold, [switch]$RmStreamPeak,
       [ValidateSet(16,32)][int]$RmPeakLanes = 16, [switch]$RsPairDen, [switch]$RsCompact,
-      [switch]$VendorRam)
+      [switch]$VendorRam, [switch]$RsActiveSpan)
 $ErrorActionPreference = 'Stop'
 $root = Resolve-Path (Join-Path $PSScriptRoot '..')
 $sim = Join-Path $root 'sim\codec_fast_work'
@@ -28,6 +28,7 @@ try {
     & 'E:\modelsim\win64\vlib.exe' work
     & 'E:\modelsim\win64\vmap.exe' work work
     $defines = @()
+    if ($RsActiveSpan) { $defines += '+define+HQC_RS_ACTIVE_SPAN' }
     if ($VendorRam) {
         $defines += '+define+HQC_VIVADO'
         & 'E:/modelsim/win64/vlog.exe' -sv -work work `
@@ -43,6 +44,7 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Fast codec testbench compile failed' }
 
     $simLog = Join-Path $report "codec_explore_l${RmPeakLanes}_u$([int][bool]$RmUnfold)_s$([int][bool]$RmStreamPeak)_c$([int][bool]$RsConst)_p$([int][bool]$RsPairDen)_k$([int][bool]$RsCompact)_x$([int][bool]$VendorRam).log"
+    if ($RsActiveSpan) { $simLog = $simLog.Replace('.log','_span.log') }
     & 'E:\modelsim\win64\vsim.exe' -c -quiet -L work work.tb_codec_fast `
         "-gRM_PEAK_LANES=$RmPeakLanes" "-gRM_FOLD_FHT=$([int](!$RmUnfold))" `
         "-gRM_STREAM_PEAK=$([int][bool]$RmStreamPeak)" -do 'run -all; quit -f' -l $simLog
