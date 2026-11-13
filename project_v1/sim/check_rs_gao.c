@@ -118,6 +118,10 @@ static void encode(const uint8_t *message,uint8_t *codeword) {
 #ifdef HQC_GAO_ALGEBRA
 #include "rs_gao_algebra_screen.h"
 #endif
+#ifdef HQC_WB_ONLINE
+#include "rs_wb_online_screen.h"
+#include "rs_wb_reencoded_screen.h"
+#endif
 int main(void) {
     init();
 #ifdef HQC_GAO_SCHEDULE
@@ -186,6 +190,10 @@ int main(void) {
             fprintf(stderr,"bounded-decoding disagreement case=%d\n",test); return 1;
         }
         if(memcmp(reference,decoded,K)) raw_differences++;
+#ifdef HQC_WB_ONLINE
+        wb_compare(r,decoded,ok);
+        re_compare(r,decoded,ok);
+#endif
 #ifdef HQC_GAO_ALGEBRA
         screen_compare(r,decoded,ok);
 #endif
@@ -227,6 +235,10 @@ int main(void) {
     puts("MODEL ONLY: variable-time software, not a constant-time RTL cycle estimate");
 #ifdef HQC_GAO_ALGEBRA
     if(screen_report()) return 1;
+#endif
+#ifdef HQC_WB_ONLINE
+    wb_report();
+    re_report();
 #endif
     return 0;
 }
