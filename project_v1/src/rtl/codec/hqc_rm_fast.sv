@@ -1,7 +1,9 @@
 module hqc_rm_fast #(
     parameter int PEAK_LANES = 16,
     parameter bit FOLD_FHT = 1,
-    parameter bit STREAM_PEAK = 0
+    parameter bit STREAM_PEAK = 0,
+    parameter int TERMINAL_BITS = 0,
+    parameter int TERMINAL_W = 10
 ) (
     input  logic         clk,
     input  logic         rst_n,
@@ -26,8 +28,10 @@ module hqc_rm_fast #(
         RM_DONE
     } rm_state_e;
 
-    localparam int BATCHES = 128 / PEAK_LANES;
-    localparam int BATCH_W = $clog2(BATCHES);
+    localparam int TILES = 128 >> TERMINAL_BITS;
+    localparam int TILE_SIZE = 1 << TERMINAL_BITS;
+    localparam int BATCHES = TILES / PEAK_LANES;
+    localparam int BATCH_W = BATCHES > 1 ? $clog2(BATCHES) : 1;
     localparam int LANE_W = $clog2(PEAK_LANES);
     rm_state_e state_q;
     logic [2:0] pass_q;
@@ -49,16 +53,17 @@ module hqc_rm_fast #(
     logic [15:0] batch8_q [0:PEAK_LANES/4-1];
     logic [15:0] cmp_l3 [0:PEAK_LANES/8-1];
     logic [15:0] batch4_q [0:PEAK_LANES/8-1];
-    logic [15:0] cmp_l4 [0:PEAK_LANES/16-1];
+    logic [15:0] cmp_l4 [0:(PEAK_LANES >= 16 ? PEAK_LANES/16 : 1)-1];
     logic [15:0] batch_winner;
     logic [BATCH_W-1:0] candidate_tag_q;
     logic [BATCH_W-1:0] batch8_tag_q;
     logic [BATCH_W-1:0] batch_tag_q;
     logic [15:0] batch_best_q [0:BATCHES-1];
-    logic [15:0] pair_best_q [0:BATCHES/2-1];
+    logic [15:0] pair_best_q [0:(BATCHES > 1 ? BATCHES/2 : 1)-1];
     logic [15:0] final_winner;
     logic [7:0] final_symbol;
     logic [15:0] stream_best_q;
+    logic [2:0] peak_valid_q;
     wire [15:0] stream_next =
         (batch_winner[15:8] > stream_best_q[15:8] ||
          (batch_winner[15:8] == stream_best_q[15:8] &&
@@ -93,8 +98,10 @@ module hqc_rm_fast #(
         input logic [15:0] right
     );
         begin
-            // Strict comparison preserves the lower transform index on ties.
-            select_winner = (right[15:8] > left[15:8]) ? right : left;
+            // Terminal witnesses need explicit ties: their indices are not ordered.
+            select_winner = (right[15:8] > left[15:8] ||
+                (TERMINAL_BITS != 0 && right[15:8] == left[15:8] &&
+                 right[6:0] < left[6:0])) ? right : left;
         end
     endfunction
 
@@ -116,6 +123,43 @@ module hqc_rm_fast #(
         end
 
         for (int i = 0; i < PEAK_LANES; i++) begin
+            if (TERMINAL_BITS != 0) begin
+                logic signed [TERMINAL_W-1:0] tile [0:TILE_SIZE-1];
+                logic signed [TERMINAL_W-1:0] temp [0:TILE_SIZE-1];
+                logic [15:0] best;
+                int group_id;
+                group_id = int'(peak_batch_q)*PEAK_LANES+i;
+                for (int k=0; k<TILE_SIZE; k++)
+                    tile[k] = metric_q[group_id*TILE_SIZE+k] -
+                              (group_id == 0 ? 10'(192/TILE_SIZE) : 10'd0);
+                // Only the preceding local stages are materialized. The last
+                // butterfly emits one exact decision witness instead of two bins.
+                for (int s=0; s<TERMINAL_BITS-1; s++) begin
+                    for (int k=0; k<TILE_SIZE/2; k++) begin
+                        temp[k] = tile[2*k]+tile[2*k+1];
+                        temp[k+TILE_SIZE/2] = tile[2*k]-tile[2*k+1];
+                    end
+                    for (int k=0; k<TILE_SIZE; k++) tile[k] = temp[k];
+                end
+                best = '0;
+                for (int k=0; k<TILE_SIZE/2; k++) begin
+                    logic signed [TERMINAL_W-1:0] a, b;
+                    logic [TERMINAL_W-1:0] aa, bb;
+                    logic branch, positive;
+                    logic [6:0] position;
+                    logic [15:0] witness;
+                    a=tile[2*k]; b=tile[2*k+1];
+                    aa=a<0 ? -a : a; bb=b<0 ? -b : b;
+                    branch = a != 0 && b != 0 && a[TERMINAL_W-1] != b[TERMINAL_W-1];
+                    positive = a != 0 ? a > 0 : b > 0;
+                    position = 7'(group_id + (k + (branch ? TILE_SIZE/2 : 0))*TILES);
+                    witness = {8'(aa+bb),positive,position};
+                    best = k == 0 ? witness : select_winner(best,witness);
+                end
+                candidate_next[i] = best;
+                metric_adjusted[i] = '0;
+                metric_abs[i] = '0;
+            end else begin
             metric_adjusted[i] = metric_q[{peak_batch_q, LANE_W'(i)}];
             if (peak_batch_q == 0 && i == 0)
                 metric_adjusted[i] = metric_q[0] - 10'sd192;
@@ -127,6 +171,7 @@ module hqc_rm_fast #(
                 peak_batch_q,
                 LANE_W'(i)
             };
+            end
         end
 
         for (int i = 0; i < PEAK_LANES/2; i++)
@@ -137,7 +182,9 @@ module hqc_rm_fast #(
             cmp_l3[i] = select_winner(batch8_q[2*i], batch8_q[2*i+1]);
         for (int i = 0; i < PEAK_LANES/16; i++)
             cmp_l4[i] = select_winner(batch4_q[2*i], batch4_q[2*i+1]);
-        if (PEAK_LANES == 32)
+        if (PEAK_LANES == 8)
+            batch_winner = batch4_q[0];
+        else if (PEAK_LANES == 32)
             batch_winner = select_winner(cmp_l4[0], cmp_l4[1]);
         else
             batch_winner = cmp_l4[0];
@@ -178,7 +225,7 @@ module hqc_rm_fast #(
                 RM_FHT: begin
                     if (FOLD_FHT) subtract_q <= !subtract_q;
                     if (!FOLD_FHT || subtract_q) begin
-                        if (pass_q == 3'd6) state_q <= RM_PEAK;
+                        if (pass_q == 3'(6-TERMINAL_BITS)) state_q <= RM_PEAK;
                         else pass_q <= pass_q + 1'b1;
                     end
                 end
@@ -223,12 +270,11 @@ module hqc_rm_fast #(
     // being observed before it has been written. Keeping it out of the
     // asynchronous-reset process avoids reset/set muxes on every FHT metric.
     always_ff @(posedge clk) begin
+        if (state_q == RM_IDLE && start && decode) peak_valid_q <= '0;
+        else peak_valid_q <= {peak_valid_q[1:0],state_q == RM_PEAK};
         if (state_q == RM_IDLE && start && decode)
             stream_best_q <= '0;
-        else if (STREAM_PEAK &&
-                 ((state_q == RM_PEAK && peak_batch_q >= 3) ||
-                  state_q == RM_PEAK_DRAIN1 || state_q == RM_PEAK_DRAIN2 ||
-                  state_q == RM_PEAK_DRAIN3))
+        else if (STREAM_PEAK && peak_valid_q[2])
             stream_best_q <= stream_next;
         if (state_q == RM_IDLE && start && decode) begin
             for (int i = 0; i < 128; i++)
@@ -246,7 +292,7 @@ module hqc_rm_fast #(
                     metric_q[i] <= FOLD_FHT ? butterfly_sum_q[i] : metric_next[i];
                     metric_q[i+64] <= metric_next[i+64];
                 end
-                if (pass_q == 3'd6) peak_batch_q <= '0;
+                if (pass_q == 3'(6-TERMINAL_BITS)) peak_batch_q <= '0;
             end
         end
 
@@ -286,9 +332,20 @@ module hqc_rm_fast #(
     end
 
 `ifndef SYNTHESIS
-    initial assert (PEAK_LANES == 16 || PEAK_LANES == 32)
-        else $fatal(1, "RM PEAK_LANES must be 16 or 32");
+    initial assert (TERMINAL_BITS >= 0 && TERMINAL_BITS <= 3 &&
+                    (TERMINAL_BITS == 0 || STREAM_PEAK) && BATCHES >= 1 &&
+                    (TERMINAL_W == 8 || TERMINAL_W == 10))
+        else $fatal(1,"Invalid RM terminal decision configuration");
+    initial assert (PEAK_LANES == 8 || PEAK_LANES == 16 || PEAK_LANES == 32)
+        else $fatal(1, "RM PEAK_LANES must be 8, 16 or 32");
     always @(posedge clk) begin
+        if (rst_n && state_q == RM_PEAK && TERMINAL_BITS != 0)
+            for (int i=0; i<128; i++) begin
+                int centered;
+                centered = int'($signed(metric_q[i])) - (i<TILE_SIZE ? 192/TILE_SIZE : 0);
+                assert (centered >= -192/TILE_SIZE && centered <= 192/TILE_SIZE)
+                    else $fatal(1,"RM terminal input range bound violated");
+            end
         if (rst_n && state_q == RM_PEAK) begin
             for (int i = 0; i < PEAK_LANES; i++)
                 assert (metric_adjusted[i] >= -9'sd192 && metric_adjusted[i] <= 9'sd192)

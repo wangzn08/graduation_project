@@ -1,8 +1,10 @@
 `timescale 1ns/1ps
 
 module tb_rm_fast #(parameter int PEAK_LANES = 16, parameter bit FOLD_FHT = 1,
-                   parameter bit STREAM_PEAK = 0);
-    localparam int DECODE_CYCLES = 12 + 128 / PEAK_LANES + (FOLD_FHT ? 7 : 0) - (STREAM_PEAK ? 2 : 0);
+                   parameter bit STREAM_PEAK = 0, parameter int TERMINAL_BITS = 0,
+                   parameter int RANDOM_CASES = 512, parameter int TERMINAL_W = 10);
+    localparam int DECODE_CYCLES = 5 + (7-TERMINAL_BITS)*(FOLD_FHT ? 2 : 1) +
+        (128 >> TERMINAL_BITS)/PEAK_LANES - (STREAM_PEAK ? 2 : 0);
     logic clk = 1'b0;
     logic rst_n = 1'b0;
     logic start = 1'b0;
@@ -21,7 +23,8 @@ module tb_rm_fast #(parameter int PEAK_LANES = 16, parameter bit FOLD_FHT = 1,
 
     always #5 clk = ~clk;
 
-    hqc_rm_fast #(.PEAK_LANES(PEAK_LANES), .FOLD_FHT(FOLD_FHT), .STREAM_PEAK(STREAM_PEAK)) dut (
+    hqc_rm_fast #(.PEAK_LANES(PEAK_LANES), .FOLD_FHT(FOLD_FHT), .STREAM_PEAK(STREAM_PEAK),
+                 .TERMINAL_BITS(TERMINAL_BITS), .TERMINAL_W(TERMINAL_W)) dut (
         .clk,
         .rst_n,
         .start,
@@ -265,7 +268,7 @@ module tb_rm_fast #(parameter int PEAK_LANES = 16, parameter bit FOLD_FHT = 1,
     task automatic random_walsh_checks;
         int seed = 32'h6312_0128;
         logic [7:0] expected_symbol;
-        for (int test_id = 0; test_id < 512; test_id++) begin
+        for (int test_id = 0; test_id < RANDOM_CASES; test_id++) begin
             @(negedge clk);
             for (int copy = 0; copy < 3; copy++) begin
                 for (int word = 0; word < 4; word++)
@@ -277,7 +280,7 @@ module tb_rm_fast #(parameter int PEAK_LANES = 16, parameter bit FOLD_FHT = 1,
             pulse_start(1'b1);
             wait_decode(expected_symbol, "direct Walsh random input");
         end
-        $display("RM DIRECT WALSH: 512/512 PASSED");
+        $display("RM DIRECT WALSH: %0d/%0d PASSED",RANDOM_CASES,RANDOM_CASES);
     endtask
 
     initial begin
@@ -301,7 +304,7 @@ module tb_rm_fast #(parameter int PEAK_LANES = 16, parameter bit FOLD_FHT = 1,
         random_walsh_checks();
 
         $display("RM FAST MAX DECODE CYCLES: %0d", max_decode_cycles);
-        $display("RM FAST: 1142/1142 PASSED");
+        $display("RM FAST: %0d/%0d PASSED",630+RANDOM_CASES,630+RANDOM_CASES);
         $finish;
     end
 endmodule
