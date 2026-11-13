@@ -1,4 +1,8 @@
-module hqc_codec_fast (
+module hqc_codec_fast #(
+    parameter int RM_PEAK_LANES = 16,
+    parameter bit RM_FOLD_FHT = 1,
+    parameter bit RM_STREAM_PEAK = 0
+) (
     input  logic         clk,
     input  logic         rst_n,
     input  logic         start,
@@ -89,7 +93,8 @@ module hqc_codec_fast (
         .done(rs_done)
     );
 
-    hqc_rm_fast u_rm (
+    hqc_rm_fast #(.PEAK_LANES(RM_PEAK_LANES), .FOLD_FHT(RM_FOLD_FHT),
+                  .STREAM_PEAK(RM_STREAM_PEAK)) u_rm (
         .clk,
         .rst_n,
         .start(rm_start),

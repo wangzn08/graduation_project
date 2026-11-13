@@ -1,7 +1,8 @@
 `timescale 1ns/1ps
 
-module tb_rm_fast #(parameter int PEAK_LANES = 16, parameter bit FOLD_FHT = 1);
-    localparam int DECODE_CYCLES = 12 + 128 / PEAK_LANES + (FOLD_FHT ? 7 : 0);
+module tb_rm_fast #(parameter int PEAK_LANES = 16, parameter bit FOLD_FHT = 1,
+                   parameter bit STREAM_PEAK = 0);
+    localparam int DECODE_CYCLES = 12 + 128 / PEAK_LANES + (FOLD_FHT ? 7 : 0) - (STREAM_PEAK ? 2 : 0);
     logic clk = 1'b0;
     logic rst_n = 1'b0;
     logic start = 1'b0;
@@ -20,7 +21,7 @@ module tb_rm_fast #(parameter int PEAK_LANES = 16, parameter bit FOLD_FHT = 1);
 
     always #5 clk = ~clk;
 
-    hqc_rm_fast #(.PEAK_LANES(PEAK_LANES), .FOLD_FHT(FOLD_FHT)) dut (
+    hqc_rm_fast #(.PEAK_LANES(PEAK_LANES), .FOLD_FHT(FOLD_FHT), .STREAM_PEAK(STREAM_PEAK)) dut (
         .clk,
         .rst_n,
         .start,

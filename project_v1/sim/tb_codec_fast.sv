@@ -1,6 +1,8 @@
 `timescale 1ns/1ps
 
-module tb_codec_fast;
+module tb_codec_fast #(parameter int RM_PEAK_LANES = 16,
+                       parameter bit RM_FOLD_FHT = 1,
+                       parameter bit RM_STREAM_PEAK = 0);
     logic clk = 1'b0;
     logic rst_n = 1'b0;
     logic start = 1'b0;
@@ -30,7 +32,8 @@ module tb_codec_fast;
     always #5 clk = ~clk;
     always @(posedge clk) cycle_count <= cycle_count + 1;
 
-    hqc_codec_fast dut (
+    hqc_codec_fast #(.RM_PEAK_LANES(RM_PEAK_LANES), .RM_FOLD_FHT(RM_FOLD_FHT),
+                     .RM_STREAM_PEAK(RM_STREAM_PEAK)) dut (
         .clk, .rst_n, .start, .decode,
         .in_word, .in_keep, .in_valid, .in_last, .in_ready,
         .out_word, .out_keep, .out_valid, .out_last, .out_ready,

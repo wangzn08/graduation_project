@@ -1,4 +1,4 @@
-param([ValidateSet(16,32)][int]$PeakLanes = 16)
+param([ValidateSet(16,32)][int]$PeakLanes = 16, [switch]$Unfold, [switch]$StreamPeak)
 $ErrorActionPreference = 'Stop'
 $root = Resolve-Path (Join-Path $PSScriptRoot '..')
 $sim = Join-Path $root 'sim\rm_fast_work'
@@ -20,9 +20,10 @@ try {
     & 'E:\modelsim\win64\vlog.exe' -sv -svinputport=compat -work work @sources
     if ($LASTEXITCODE -ne 0) { throw 'Fast RM testbench compile failed' }
 
-    $simLog = Join-Path $report "rm_fast_lanes${PeakLanes}_simulation.log"
+    $simLog = Join-Path $report "rm_fast_lanes${PeakLanes}_u$([int][bool]$Unfold)_s$([int][bool]$StreamPeak)_simulation.log"
     & 'E:\modelsim\win64\vsim.exe' -c -quiet -L work work.tb_rm_fast `
-        "-gPEAK_LANES=$PeakLanes" -do 'run -all; quit -f' -l $simLog
+        "-gPEAK_LANES=$PeakLanes" "-gFOLD_FHT=$([int](!$Unfold))" `
+        "-gSTREAM_PEAK=$([int][bool]$StreamPeak)" -do 'run -all; quit -f' -l $simLog
     if ($LASTEXITCODE -ne 0) { throw 'Fast RM simulation failed' }
     $simText = Get-Content -Raw $simLog
     if ($simText -notmatch 'RM FAST: 1142/1142 PASSED' -or

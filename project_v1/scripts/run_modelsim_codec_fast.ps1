@@ -1,4 +1,6 @@
-param([switch]$RsConst)
+param([switch]$RsConst, [switch]$RmUnfold, [switch]$RmStreamPeak,
+      [ValidateSet(16,32)][int]$RmPeakLanes = 16, [switch]$RsPairDen, [switch]$RsCompact,
+      [switch]$VendorRam)
 $ErrorActionPreference = 'Stop'
 $root = Resolve-Path (Join-Path $PSScriptRoot '..')
 $sim = Join-Path $root 'sim\codec_fast_work'
@@ -26,14 +28,24 @@ try {
     & 'E:\modelsim\win64\vlib.exe' work
     & 'E:\modelsim\win64\vmap.exe' work work
     $defines = @()
+    if ($VendorRam) {
+        $defines += '+define+HQC_VIVADO'
+        & 'E:/modelsim/win64/vlog.exe' -sv -work work `
+            'E:/vivado/Vivado/2022.2/data/ip/xpm/xpm_cdc/hdl/xpm_cdc.sv' `
+            'E:/vivado/Vivado/2022.2/data/ip/xpm/xpm_memory/hdl/xpm_memory.sv'
+        if ($LASTEXITCODE) { throw 'Codec XPM compilation failed' }
+    }
+    if ($RsCompact -and !$RsPairDen) { throw 'RsCompact requires RsPairDen' }
+    if ($RsPairDen) { $defines += '+define+HQC_RS_PAIR_DEN' }
+    if ($RsCompact) { $defines += '+define+HQC_RS_PAIR_COMPACT' }
     if ($RsConst) { $defines += '+define+HQC_RS_CONST' }
     & 'E:\modelsim\win64\vlog.exe' -sv -svinputport=compat -work work @defines @sources
     if ($LASTEXITCODE -ne 0) { throw 'Fast codec testbench compile failed' }
 
-    $simLog = Join-Path $report 'codec_fast_simulation.log'
-    if ($RsConst) { $simLog = Join-Path $report 'codec_fast_rsconst_simulation.log' }
+    $simLog = Join-Path $report "codec_explore_l${RmPeakLanes}_u$([int][bool]$RmUnfold)_s$([int][bool]$RmStreamPeak)_c$([int][bool]$RsConst)_p$([int][bool]$RsPairDen)_k$([int][bool]$RsCompact)_x$([int][bool]$VendorRam).log"
     & 'E:\modelsim\win64\vsim.exe' -c -quiet -L work work.tb_codec_fast `
-        -do 'run -all; quit -f' -l $simLog
+        "-gRM_PEAK_LANES=$RmPeakLanes" "-gRM_FOLD_FHT=$([int](!$RmUnfold))" `
+        "-gRM_STREAM_PEAK=$([int][bool]$RmStreamPeak)" -do 'run -all; quit -f' -l $simLog
     if ($LASTEXITCODE -ne 0) { throw 'Fast codec simulation failed' }
     $simText = Get-Content -Raw $simLog
     if ($simText -notmatch 'CODEC FAST: 200/200 PASSED' -or

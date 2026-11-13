@@ -1,6 +1,7 @@
 module hqc_rm_fast #(
     parameter int PEAK_LANES = 16,
-    parameter bit FOLD_FHT = 1
+    parameter bit FOLD_FHT = 1,
+    parameter bit STREAM_PEAK = 0
 ) (
     input  logic         clk,
     input  logic         rst_n,
@@ -57,6 +58,11 @@ module hqc_rm_fast #(
     logic [15:0] pair_best_q [0:BATCHES/2-1];
     logic [15:0] final_winner;
     logic [7:0] final_symbol;
+    logic [15:0] stream_best_q;
+    wire [15:0] stream_next =
+        (batch_winner[15:8] > stream_best_q[15:8] ||
+         (batch_winner[15:8] == stream_best_q[15:8] &&
+          batch_winner[6:0] < stream_best_q[6:0])) ? batch_winner : stream_best_q;
 
     function automatic logic [127:0] encode_symbol(input logic [7:0] m);
         logic [31:0] first_word;
@@ -192,7 +198,10 @@ module hqc_rm_fast #(
                 end
 
                 RM_PEAK_DRAIN3: begin
-                    state_q <= RM_PEAK_REDUCE1;
+                    if (STREAM_PEAK) begin
+                        symbol_out <= stream_next[7:0];
+                        state_q <= RM_DONE;
+                    end else state_q <= RM_PEAK_REDUCE1;
                 end
 
                 RM_PEAK_REDUCE1: begin
@@ -214,6 +223,13 @@ module hqc_rm_fast #(
     // being observed before it has been written. Keeping it out of the
     // asynchronous-reset process avoids reset/set muxes on every FHT metric.
     always_ff @(posedge clk) begin
+        if (state_q == RM_IDLE && start && decode)
+            stream_best_q <= '0;
+        else if (STREAM_PEAK &&
+                 ((state_q == RM_PEAK && peak_batch_q >= 3) ||
+                  state_q == RM_PEAK_DRAIN1 || state_q == RM_PEAK_DRAIN2 ||
+                  state_q == RM_PEAK_DRAIN3))
+            stream_best_q <= stream_next;
         if (state_q == RM_IDLE && start && decode) begin
             for (int i = 0; i < 128; i++)
                 metric_q[i] <= 10'(rm_word_in[0][i]) +
@@ -244,7 +260,7 @@ module hqc_rm_fast #(
                 batch8_q[i] <= cmp_l2[i];
             for (int i = 0; i < PEAK_LANES/8; i++)
                 batch4_q[i] <= cmp_l3[i];
-            if (peak_batch_q >= 3)
+            if (!STREAM_PEAK && peak_batch_q >= 3)
                 batch_best_q[batch_tag_q] <= batch_winner;
             if (peak_batch_q != BATCHES-1)
                 peak_batch_q <= peak_batch_q + 1'b1;
@@ -255,14 +271,14 @@ module hqc_rm_fast #(
                 batch8_q[i] <= cmp_l2[i];
             for (int i = 0; i < PEAK_LANES/8; i++)
                 batch4_q[i] <= cmp_l3[i];
-            batch_best_q[batch_tag_q] <= batch_winner;
+            if (!STREAM_PEAK) batch_best_q[batch_tag_q] <= batch_winner;
         end else if (state_q == RM_PEAK_DRAIN2) begin
             batch_tag_q <= batch8_tag_q;
             for (int i = 0; i < PEAK_LANES/8; i++)
                 batch4_q[i] <= cmp_l3[i];
-            batch_best_q[batch_tag_q] <= batch_winner;
+            if (!STREAM_PEAK) batch_best_q[batch_tag_q] <= batch_winner;
         end else if (state_q == RM_PEAK_DRAIN3) begin
-            batch_best_q[batch_tag_q] <= batch_winner;
+            if (!STREAM_PEAK) batch_best_q[batch_tag_q] <= batch_winner;
         end else if (state_q == RM_PEAK_REDUCE1) begin
             for (int i = 0; i < BATCHES/2; i++)
                 pair_best_q[i] <= select_winner(batch_best_q[2*i], batch_best_q[2*i+1]);
