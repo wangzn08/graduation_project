@@ -188,7 +188,17 @@ static int scheduled_decode(const uint8_t *r,uint8_t *message,int lanes,int gap,
         int active=s.deg[s.rb]>=31;
         int shift=active ? s.deg[s.ra]-s.deg[s.rb] : 0;
         uint8_t factor=sched_begin_step(&s,active,shift,47,s.lead[s.ra],s.lead[s.rb]);
-        sched_update(&s,0,0,47,47,shift,factor,active);
+        int remainder_count=47;
+#ifdef HQC_GAO_PUBLIC_WINDOW
+        // After s active leading cancellations, the smaller remainder
+        // has degree <=45-floor(s/2). Only that source is multiplied.
+        // This calendar depends only on the public slot number. Inactive
+        // slots are identity updates and retain their cached degree.
+        remainder_count=46-slot/2;
+        if(active && s.deg[s.rb]>=remainder_count)
+            sched_fail("public remainder degree envelope violated");
+#endif
+        sched_update(&s,0,0,remainder_count,47,shift,factor,active);
         sched_update(&s,48,48,16,16,shift,factor,active);
         sched_tick(&s); sched_tick(&s);
         sched_end_step(&s,47);
@@ -224,7 +234,11 @@ static int scheduled_decode(const uint8_t *r,uint8_t *message,int lanes,int gap,
     if(s.deg[s.ra]>=0) ok=0;
     result->stage[3]=s.cycle;
     int distance=0;
-    for(int first=0;first<N;first+=lanes) {
+    int first_point=0;
+#ifdef HQC_GAO_CERTIFICATE_SCHEDULE
+    first_point=N-K;
+#endif
+    for(int first=first_point;first<N;first+=lanes) {
         uint8_t acc[8];
         for(int lane=0;lane<lanes;lane++) acc[lane]=s.f[15];
         sched_tick(&s); // Point/weight bank load and coefficient broadcast.
@@ -238,14 +252,23 @@ static int scheduled_decode(const uint8_t *r,uint8_t *message,int lanes,int gap,
         sched_tick(&s);
         for(int lane=0;lane<lanes && first+lane<N;lane++) {
             int j=first+lane;
+#ifndef HQC_GAO_CERTIFICATE_SCHEDULE
             distance+=acc[lane]!=r[j];
+#endif
             if(j>=30) message[j-30]=acc[lane];
         }
+#ifndef HQC_GAO_CERTIFICATE_SCHEDULE
         sched_tick(&s); // One read per bank of a separate 46-byte received buffer.
+#endif
     }
     result->end=s.cycle;
     result->stage[4]=s.cycle;
+#ifdef HQC_GAO_CERTIFICATE_SCHEDULE
+    (void)distance;
+    return ok;
+#else
     return ok && distance<=15;
+#endif
 }
 static void sched_negative_tests(void) {
     for(volatile int kind=0;kind<5;kind++) {
@@ -270,3 +293,27 @@ static void sched_negative_tests(void) {
     }
     puts("SCHEDULE PORT CHECKER: 5/5 negative cases PASSED");
 }
+
+#ifdef HQC_GAO_PUBLIC_WINDOW
+static void sched_degree_envelope_test(void) {
+    uint8_t states[47][47]={{0}}, next[47][47];
+    unsigned transitions=0;
+    // Only active pairs matter; once the smaller degree drops below 31,
+    // subsequent public slots are identity operations.
+    for(int b=31;b<=45;b++) states[46][b]=1;
+    for(int slot=0;slot<30;slot++) {
+        memset(next,0,sizeof next);
+        for(int a=31;a<=46;a++) for(int b=31;b<=a;b++) if(states[a][b]) {
+            if(b>45-slot/2) sched_fail("exhaustive degree envelope check failed");
+            for(int after=31;after<a;after++) {
+                int high=after>b ? after : b, low=after<b ? after : b;
+                next[high][low]=1; transitions++;
+            }
+        }
+        memcpy(states,next,sizeof states);
+    }
+    for(int a=31;a<=46;a++) for(int b=31;b<=a;b++)
+        if(states[a][b]) sched_fail("active degree pair after 30 slots");
+    printf("PUBLIC DEGREE ENVELOPE: all active integer-degree paths PASSED transitions=%u\n",transitions);
+}
+#endif

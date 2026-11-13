@@ -115,10 +115,16 @@ static void encode(const uint8_t *message,uint8_t *codeword) {
 #ifdef HQC_GAO_SCHEDULE
 #include "rs_gao_schedule.h"
 #endif
+#ifdef HQC_GAO_ALGEBRA
+#include "rs_gao_algebra_screen.h"
+#endif
 int main(void) {
     init();
 #ifdef HQC_GAO_SCHEDULE
     sched_negative_tests();
+#endif
+#ifdef HQC_GAO_PUBLIC_WINDOW
+    sched_degree_envelope_test();
 #endif
     for(int bit=0;bit<128;bit++) {
         uint8_t m[K]={0},c[N]; m[bit/8]=1u<<(bit%8); encode(m,c);
@@ -180,6 +186,9 @@ int main(void) {
             fprintf(stderr,"bounded-decoding disagreement case=%d\n",test); return 1;
         }
         if(memcmp(reference,decoded,K)) raw_differences++;
+#ifdef HQC_GAO_ALGEBRA
+        screen_compare(r,decoded,ok);
+#endif
 #ifdef HQC_GAO_SCHEDULE
         for(int mode=0;mode<2;mode++) for(int lanes=4;lanes<=8;lanes+=4) for(int g=0;g<6;g++) {
             const int gaps[]={8,13,16,18,19,20};
@@ -216,5 +225,8 @@ int main(void) {
     printf("MAX JOINT POST-INTERPOLATION GF PRODUCTS=%llu\n",(unsigned long long)max_post_products);
     puts("Rejected-message comparison uses an invalid/zero placeholder; it is not a valid message disagreement");
     puts("MODEL ONLY: variable-time software, not a constant-time RTL cycle estimate");
+#ifdef HQC_GAO_ALGEBRA
+    if(screen_report()) return 1;
+#endif
     return 0;
 }
