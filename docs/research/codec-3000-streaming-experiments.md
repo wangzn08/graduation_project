@@ -170,6 +170,33 @@ the falling-edge coefficient-bank addresses. These motivate selectively
 registering only their twelve-bit row/mask fields in small distributed
 ROMs; large descriptor payloads and coefficient storage stay in BRAM.
 
+## Hybrid Descriptor Physical Result
+
+codec_aligned_hybrid_v1 retains the explicit state-bit controller and
+registers only twelve-bit NUM row/mask and QUOT F-row/mask fields in small
+distributed ROMs. The large descriptor fields stay in BRAM, with no added
+read port or pipeline clock. Default routing is 2905 LUT and WNS -0.129 ns,
+TNS -0.264 ns (six endpoints), WHS +0.073 ns. It is not accepted by itself.
+
+The same post-route AggressiveExplore step used for the baseline controls
+closes setup at +0.001 ns / TNS 0 and hold at +0.073 ns / THS 0. Routed
+resources are 2909 LUT (2863 logic +42 LUTRAM +4 SRL), 2154 FF, 6 RAMB36,
+22 RAMB18 and zero DSP. The complete codec uses 326 encode / 1300 decode
+clocks under unchanged stimulus/backpressure. Relative to the fixed 4861
+LUT / 1293-clock control, LUT drops 40.16% while decode increases seven
+clocks (0.54%); this is not a latency improvement. BRAM grows from 0.5 to
+17 tiles, and the one-picosecond setup margin is fragile to reintegration.
+
+run_codec_aligned_regression.ps1 -Hybrid binds the 22 synthesis inputs,
+test scripts/benches, tracked C/Python model inputs and five logs to one
+unmodified-source regression. It covers 65536 GF products for three ROM
+variants and 256 inverses, 100799 RM cases and 64 overlapping frames,
+4900 RS cases with every N/F/R byte, 128 variable-gap RS frames and 100
+complete encode/decode cases. The bounded rejection and five raw-C invalid
+payload differences remain explicit. Native DCP auditing and
+verify_codec_aligned.ps1 -Hybrid -Postopt provide the final acceptance;
+passing synthesis or simulation alone is insufficient.
+
 The aligned follow-up moves anchor bank rotation before the existing read
 registers. It retains four single-read distributed banks and the original
 read latency. It passes 4900 RS frames (all N/F/R intermediates), 128

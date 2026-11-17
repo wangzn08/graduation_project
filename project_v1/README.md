@@ -13,6 +13,89 @@
 
 ## 独立 RS–RM 研究实验
 
+### 3000 LUT 迭代目标与候选边界
+
+2026-11-18：本轮目标是完整独立编解码器布线后不超过 3000 LUT、
+同一测试边界下解码不超过 1300 周期，并在 8 ns OOC 时钟下同时满足
+setup/hold，DSP=0。基准为 4861 LUT / 1293 周期；已验收中间版本为
+3993 LUT / 1300 周期。未通过物理门禁的候选不能替换已验收版本。
+
+**最新物理结果：混合调度版 `codec_aligned_hybrid_v1/postopt` 为 2909 LUT、
+2154 FF、6 RAMB36 + 22 RAMB18、DSP=0，编码 326 / 解码 1300 周期。**
+125 MHz 下 WNS=+0.001 ns、TNS=0、WHS=+0.073 ns、THS=0；必须包含
+`AggressiveExplore` 布线后优化步骤。较 4861-LUT 基准减少 40.16% LUT，
+解码增加 7 周期（0.54%），并非速度优化。+0.001 ns 只有 1 ps 裕量，
+属于当前固定实现下的窄裕量收敛，不表示集成、重新布局或板级签核后仍能通过。
+
+`codec_table_v1` 已达到 2882 routed LUT，但 WNS=-0.263 ns，尚未达标。
+`codec_aligned_v1` 布线后优化为 2944 LUT、WNS=-0.321 ns，也未达标。
+两者均使用 6 RAMB36 + 22 RAMB18，即 17 个 BRAM tile；基准仅用
+1 RAMB18。因此这是以 BRAM 换 LUT，不能宣称总资源或 ASIC 面积同比下降。
+详细试验表位于 `docs/research/codec-3000-streaming-experiments.md`。
+
+当前独立候选源清单是 `scripts/codec_aligned_sources.f`；显式 one-hot
+对照使用 `scripts/codec_aligned_onehot_sources.f`，两者互斥编译，均不进入
+生产 KEM filelist。候选各模块用途如下：
+
+| 源文件 | 用途 |
+|---|---|
+| `hqc_codec_aligned.sv` | 完整编码/解码入口、RM/RS 流控和输出背压 |
+| `hqc_codec_encode_only.sv` | 固定 HQC-128 参数的完整 RS/RM 编码 |
+| `hqc_rm_stream8_table.sv` | 每周期八点的精确 RM 变换、帧交叠与峰值选择 |
+| `hqc_rm_prefix_rom8.sv` | 四点整数量化无损变换的双口查表前级 |
+| `hqc_rm_sdf8_registered.sv` | 提前读出的两拍 SDF 延迟级 |
+| `hqc_rm_sdf8_small.sv` | 一拍 SDF 延迟级 |
+| `hqc_rs_aligned.sv` | RS 前端/恢复交接，共享四路 GF 乘法和一路求逆 |
+| `hqc_wb_front_aligned.sv` | 符号队列预取、anchor/basis 阶段仲裁 |
+| `hqc_wb_anchor_aligned.sv` | 十六个 anchor 的转换，寄存前完成 bank 对齐 |
+| `hqc_wb_basis_scheduled.sv` | 有次数预算的在线 WB 基更新 |
+| `hqc_recovery_schedule.sv` | 公开恢复地址与有效掩码的同步调度 ROM |
+| `hqc_recovery_schedule_hybrid.sv` | 只将关键 NUM/QUOT 的 12-bit 行地址/掩码拆为小型同步 LUT ROM，其余字段保留 BRAM |
+| `hqc_wb_recover_scheduled.sv` | 窄 bank 的分子、精确商、余数验证和消息恢复 |
+| `hqc_wb_recover_scheduled_onehot.sv` | 上一模块的显式状态位对照，不可同时导入 |
+| `gf256_mul_rom_pair.sv` | 下降沿读取的低/高半字节 GF 乘积 ROM |
+| `gf256_mul.sv` / `gf256_inv.sv` | 原组合 GF 乘法参考/局部分支与共享求逆 |
+
+运行候选测试和物理验收：
+
+```powershell
+./project_v1/scripts/run_modelsim_codec_aligned.ps1
+./project_v1/scripts/run_modelsim_rs_aligned.ps1
+./project_v1/scripts/run_modelsim_rs_aligned.ps1 -Stress
+& E:/vivado/Vivado/2022.2/bin/vivado.bat -mode batch -source project_v1/scripts/synth_codec_aligned.tcl
+& E:/vivado/Vivado/2022.2/bin/vivado.bat -mode batch -source project_v1/scripts/audit_codec_aligned.tcl
+./project_v1/scripts/verify_codec_aligned.ps1
+```
+
+one-hot 对照将运行脚本名中的 `aligned` 换成 `aligned_onehot`，验收命令为
+`verify_codec_aligned.ps1 -Onehot`。布线后优化为可选独立步骤
+`postopt_codec_aligned[_onehot].tcl`；随后 audit 使用 `-tclargs postopt`，
+verify 使用 `-Postopt`。`-tclargs` 必须位于 Vivado 命令所有普通选项之后。
+报告分别在 `reports/codec_aligned_v1` 与 `reports/codec_aligned_onehot_v1`，
+每个目录保存源码身份、配置、原生层次/时序报告与 DCP。
+
+混合版使用 `scripts/codec_aligned_hybrid_sources.f`，替换调度表并保留显式
+one-hot 恢复控制。完整复现和绑定输入身份的命令如下（从 worktree 根目录运行）：
+
+```powershell
+& E:/vivado/Vivado/2022.2/bin/vivado.bat -mode batch -source project_v1/scripts/synth_codec_aligned_hybrid.tcl
+./project_v1/scripts/run_codec_aligned_regression.ps1 -Hybrid
+& E:/vivado/Vivado/2022.2/bin/vivado.bat -mode batch -source project_v1/scripts/postopt_codec_aligned_hybrid.tcl
+& E:/vivado/Vivado/2022.2/bin/vivado.bat -mode batch -source project_v1/scripts/audit_codec_aligned_hybrid.tcl -tclargs postopt
+./project_v1/scripts/verify_codec_aligned.ps1 -Hybrid -Postopt
+```
+
+首次没有 ROM 常量时先运行 `run_modelsim_codec_aligned_hybrid.ps1`。
+默认综合/布线脚本因优化前 WNS=-0.129 ns 而返回门禁失败，但保存 DCP；
+继续上面的布线后优化和独立验收是必要步骤，不能忽略错误后直接宣称通过。
+`run_codec_aligned_regression.ps1` 固定核对运行前后输入哈希；
+`verify_codec_aligned.ps1` 核对原生报告、DCP、全部综合源与五项回归证据。
+结果位于 `reports/codec_aligned_hybrid_v1/postopt/verification.json`。
+
+候选仍保留有界解码器的显式拒绝契约：100 组完整测试中有 5 组不可纠错
+输入的原始返回数据与 C 不同。尚未解决该生产接口差异，也未做完整 KEM
+集成或板级 I/O 签核；独立模块结果不能代替整个 HQC 的面积、延迟或安全性。
+
 2026-11-17：以下结果只属于独立编解码器，不是完整 KEM 的更新指标，
 未接入生产 filelist，也不替换上面的生产顶层。
 

@@ -1,9 +1,10 @@
-param([switch]$Postopt,[switch]$Onehot)
+param([switch]$Postopt,[switch]$Onehot,[switch]$Hybrid)
 $ErrorActionPreference='Stop'
 $root=(Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $workspace=(Resolve-Path (Join-Path $root '..')).Path
-$variant=if($Onehot){'codec_aligned_onehot_v1'}else{'codec_aligned_v1'}
-$prefix=if($Onehot){'aligned_onehot'}else{'aligned'}
+if($Onehot -and $Hybrid){throw 'Select one candidate only'}
+$prefix=if($Hybrid){'aligned_hybrid'}elseif($Onehot){'aligned_onehot'}else{'aligned'}
+$variant="codec_${prefix}_v1"
 $base=Join-Path $root "reports/$variant"
 $physical=if($Postopt){Join-Path $base 'postopt'}else{$base}
 function Require([bool]$ok,[string]$message){if(!$ok){throw $message}}
@@ -21,6 +22,11 @@ try{
     $rows=@(Import-Csv (Join-Path $base 'source_identity.tsv') -Delimiter "`t")
     Require ($rows.Count -eq 22) 'Incomplete synthesis identity'
     foreach($row in $rows){Require ((Blob $row.path) -eq $row.git_blob) "Changed source: $($row.path)"}
+    $regression=Get-Content -Raw (Join-Path $base 'regression_identity.json') | ConvertFrom-Json
+    Require ($regression.variant -eq $variant -and $regression.logs.Count -eq 5) 'Incomplete regression identity'
+    Require ($regression.runner_blob -eq (Blob (Join-Path $PSScriptRoot 'run_codec_aligned_regression.ps1'))) 'Regression runner changed'
+    foreach($row in @($regression.inputs)+@($regression.logs)){Require ((Blob $row.path) -eq $row.git_blob) "Regression input/evidence changed: $($row.path)"}
+    foreach($row in $rows){Require (@($regression.inputs | Where-Object {$_.path -eq $row.path -and $_.git_blob -eq $row.git_blob}).Count -eq 1) "Regression omitted synthesis input: $($row.path)"}
     Require ((Get-Item (Join-Path $physical 'post_route.dcp')).LastWriteTimeUtc -ge (Get-Item (Join-Path $base 'source_identity.tsv')).LastWriteTimeUtc) 'Stale physical checkpoint'
     $config=Get-Content -Raw (Join-Path $base 'source_configuration.txt')
     Require ($config -match 'TOP=hqc_codec_aligned\r?\nPART=xc7a200tfbg484-3\r?\nPERIOD_NS=8\r?\nDEFINES=HQC_RANK_BUDGET HQC_DIRECT_RECOVERY') 'Unexpected configuration'

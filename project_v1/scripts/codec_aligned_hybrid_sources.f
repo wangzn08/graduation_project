@@ -1,0 +1,15 @@
+core/gf256_mul.sv
+core/gf256_inv.sv
+core/gf256_mul_rom_pair.sv
+codec/hqc_codec_encode_only.sv
+codec/hqc_rm_sdf8_small.sv
+codec/hqc_rm_sdf8_registered.sv
+codec/hqc_rm_prefix_rom8.sv
+codec/hqc_rm_stream8_table.sv
+codec/hqc_wb_anchor_aligned.sv
+codec/hqc_wb_basis_scheduled.sv
+codec/hqc_wb_front_aligned.sv
+codec/hqc_recovery_schedule_hybrid.sv
+codec/hqc_wb_recover_scheduled_onehot.sv
+codec/hqc_rs_aligned.sv
+codec/hqc_codec_aligned.sv
