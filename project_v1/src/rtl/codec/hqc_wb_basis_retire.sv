@@ -1,6 +1,7 @@
 // Experimental reduced-WB basis kernel only, not a complete RS decoder.
 // Four private 32x8 SDP coefficient banks; four shared GF products per cycle.
-module hqc_wb_basis_retire #(parameter bit EXTERNAL_ARITH=0) (
+module hqc_wb_basis_retire #(parameter bit EXTERNAL_ARITH=0,
+                           parameter bit SYNC_ANCHOR=0) (
     input logic clk, rst_n,
     input logic init,
     input logic step_valid,
@@ -10,6 +11,7 @@ module hqc_wb_basis_retire #(parameter bit EXTERNAL_ARITH=0) (
     output wire busy,
     output logic step_done,
     output wire [5:0] step_index,
+    output wire winner_row,
     input logic peek_valid,
     input logic [4:0] peek_addr,
     output logic peek_done,
@@ -46,6 +48,7 @@ module hqc_wb_basis_retire #(parameter bit EXTERNAL_ARITH=0) (
     assign busy = state!=IDLE;
     assign step_ready = initialized && index_q<30 && state==IDLE && !init && !peek_valid;
     assign step_index = index_q;
+    assign winner_row=rank_q[0]>rank_q[1];
     assign shared_inverse_a=delta_q[choose_pivot];
     if(EXTERNAL_ARITH) begin : g_external_inverse
         assign inverse_delta=shared_inverse_value;
@@ -90,7 +93,7 @@ module hqc_wb_basis_retire #(parameter bit EXTERNAL_ARITH=0) (
         end
         if(accept) begin gf_a[0]=symbol_in; gf_b[0]=inverse_weight; end
         else case(state)
-            NORMALIZE: begin gf_a[0]=scale_q^h_q; gf_b[0]=ia_q; end
+            NORMALIZE: begin gf_a[0]=scale_q^(SYNC_ANCHOR ? anchor_value : h_q); gf_b[0]=ia_q; end
             DISCREPANCY: for(int r=0;r<2;r++) begin
                 gf_a[r]=scale_q; gf_b[r]=cache_q[2*r+1];
             end

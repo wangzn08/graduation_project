@@ -6,6 +6,58 @@ static unsigned re_trials,re_accepted,re_checks,re_max_products,re_max_step;
 static unsigned re_max_post[3],re_max_queue[3],re_max_service[3];
 static unsigned re_max_recovery,re_max_q,re_max_e;
 static unsigned re_max_eval_products,re_max_update_products;
+static FILE *re_export_input,*re_export_anchor,*re_export_basis,*re_export_message,*re_export_status;
+static int re_export_selected;
+static unsigned re_export_cases;
+static FILE *re_export_open(const char *directory,const char *name) {
+    char path[1024];
+    if(snprintf(path,sizeof path,"%s/%s",directory,name)>=(int)sizeof path) exit(3);
+    FILE *file=fopen(path,"w");
+    if(!file) { perror(path); exit(3); }
+    return file;
+}
+static void re_export_constants(void) {
+    const char *directory=getenv("HQC_WB_EXPORT_DIR");
+    if(!directory) return;
+    FILE *matrix_file=re_export_open(directory,"anchor_matrix.mem");
+    FILE *metadata=re_export_open(directory,"point_metadata.mem");
+    FILE *gfile=re_export_open(directory,"anchor_polynomial.mem");
+    FILE *output_metadata=re_export_open(directory,"output_metadata.mem");
+    for(int j=0;j<K;j++) for(int group=0;group<8;group++) {
+        uint32_t word=0;
+        for(int lane=0;lane<4;lane++) {
+            int index=4*group+lane;
+            if(index<N-K) word|=(uint32_t)re_values[j][index]<<(8*lane);
+        }
+        fprintf(matrix_file,"%08x\n",word);
+    }
+    for(int j=0;j<N;j++) {
+        uint32_t word=inv(weights[j]) | (uint32_t)(j>=K ? re_inv_g[j-K] : 0)<<8 |
+                      (uint32_t)points[j]<<16 | (uint32_t)ex[j+1]<<24;
+        fprintf(metadata,"%08x\n",word);
+    }
+    for(int i=0;i<=K;i++) fprintf(gfile,"%02x\n",re_g.c[i]);
+    for(int j=N-K;j<N;j++) fprintf(output_metadata,"%04x\n",(unsigned)points[j]<<8|weights[j]);
+    fclose(matrix_file); fclose(metadata); fclose(gfile); fclose(output_metadata);
+    re_export_input=re_export_open(directory,"input_symbols.mem");
+    re_export_anchor=re_export_open(directory,"expected_anchor.mem");
+    re_export_basis=re_export_open(directory,"expected_basis.mem");
+    re_export_message=re_export_open(directory,"expected_message.mem");
+    re_export_status=re_export_open(directory,"expected_status.mem");
+}
+static void re_export_case(const uint8_t *received) {
+    re_export_selected=0;
+    if(!re_export_input) return;
+    if(!(re_trials<64 || (re_trials>=4768 && re_trials<4800) || re_trials>=4868)) return;
+    re_export_selected=1;
+    for(int j=0;j<N;j++) fprintf(re_export_input,"%02x\n",received[j]);
+    for(int k=0;k<N-K;k++) {
+        uint8_t value=0;
+        for(int j=0;j<K;j++) value^=mul(mul(received[j],inv(weights[j])),re_values[j][k]);
+        fprintf(re_export_anchor,"%02x\n",value);
+    }
+    re_export_cases++;
+}
 
 static void re_init(void) {
     re_g.c[0]=1;
@@ -85,6 +137,11 @@ static int re_decode(const uint8_t *received,uint8_t *message,wb_step steps[N],
         prefix=times(prefix,linear);
         if(deep || j==N-1) re_check(row,prefix,y,j-K);
     }
+    if(re_export_selected) for(int k=0;k<32;k++) {
+        uint32_t word=row[0].q.c[k] | (uint32_t)row[0].e.c[k]<<8 |
+                      (uint32_t)row[1].q.c[k]<<16 | (uint32_t)row[1].e.c[k]<<24;
+        fprintf(re_export_basis,"%08x\n",word);
+    }
     int best=row[0].rank<row[1].rank ? 0 : 1;
     poly q=row[best].q,e=row[best].e,f={{0}};
     int de=degree(e);
@@ -114,12 +171,17 @@ static int re_decode(const uint8_t *received,uint8_t *message,wb_step steps[N],
     return ok;
 }
 static void re_compare(const uint8_t *received,const uint8_t *baseline,int baseline_ok) {
-    if(!re_trials) re_init();
+    if(!re_trials) { re_init(); re_export_constants(); }
+    re_export_case(received);
     wb_step steps[N]={{0}}; unsigned recovery[3],rp=0;
     uint8_t message[K]={0};
     int ok=re_decode(received,message,steps,recovery,&rp,re_trials<32 || re_trials%97==0);
     if(ok!=baseline_ok || (ok && memcmp(message,baseline,K))) {
         fprintf(stderr,"REENCODED WB disagreement case=%u\n",re_trials); exit(3);
+    }
+    if(re_export_selected) {
+        for(int k=K-1;k>=0;k--) fprintf(re_export_message,"%02x",message[k]);
+        fputc('\n',re_export_message); fprintf(re_export_status,"%d\n",!ok);
     }
     re_trials++; re_accepted+=ok;
     if(rp>re_max_recovery) re_max_recovery=rp;
@@ -151,6 +213,13 @@ static void re_compare(const uint8_t *received,const uint8_t *baseline,int basel
     }
 }
 static void re_report(void) {
+    if(re_export_input) {
+        fclose(re_export_input); fclose(re_export_anchor);
+        fclose(re_export_basis);
+        fclose(re_export_message); fclose(re_export_status);
+        if(re_export_cases!=128) { fputs("WB export count mismatch\n",stderr); exit(3); }
+        printf("WB CONSTANT/VECTOR EXPORT: %u selected C-checked frames\n",re_export_cases);
+    }
     printf("REENCODED WB: %u/%u bounded-decision comparisons PASSED accepted=%u prefix_checks=%u\n",
            re_trials,re_trials,re_accepted,re_checks);
     printf("REENCODED WB COST: max_symbol_products=%u max_joint_products=%u recovery_products=%u\n",

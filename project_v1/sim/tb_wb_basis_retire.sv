@@ -4,6 +4,7 @@ module tb_wb_basis_retire #(parameter bit EXTERNAL_ARITH=0);
     logic [7:0] symbol_in,anchor_value,inverse_weight,inverse_anchor,point,next_point;
     wire step_ready,busy,step_done,peek_done;
     wire [5:0] step_index;
+    wire winner_row;
     logic [4:0] peek_addr;
     wire [31:0] peek_data;
     logic [7:0] reference_coeff [0:3][0:31];

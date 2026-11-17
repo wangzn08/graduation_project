@@ -1,0 +1,85 @@
+`timescale 1ns/1ps
+module tb_rs_online;
+    localparam DIR="../../reports/wb_anchor_vectors";
+    logic clk=0,rst_n=0,start=0,in_valid=0,out_ready=0;
+    logic [7:0] in_symbol;
+    wire in_ready,busy,out_valid,uncorrectable,done;
+    wire [127:0] message;
+    logic [7:0] inputs[0:128*46-1];
+    logic [127:0] expected[0:127];
+    logic expected_status[0:127];
+    longint cycles=0;
+    int fixed_tail=-1,max_tail=0;
+    always #5 clk=~clk;
+    always @(posedge clk) cycles<=cycles+1;
+    hqc_rs_online #(.MATRIX_FILE({DIR,"/anchor_matrix.mem"}),.METADATA_FILE({DIR,"/point_metadata.mem"}),
+        .POLYNOMIAL_FILE({DIR,"/anchor_polynomial.mem"}),.OUTPUT_METADATA_FILE({DIR,"/output_metadata.mem"})) dut(.*);
+    task automatic begin_frame;
+        begin
+            while(busy) @(negedge clk);
+            @(negedge clk); start=1;
+            @(negedge clk); start=0;
+        end
+    endtask
+    task automatic send(input logic [7:0] value,output longint accepted);
+        begin
+            @(negedge clk); in_symbol=value; in_valid=1;
+            while(!in_ready) @(negedge clk);
+            @(posedge clk); accepted=cycles;
+            @(negedge clk); in_valid=0;
+        end
+    endtask
+    task automatic reset_abort(input bit in_recovery);
+        longint unused;
+        begin
+            begin_frame();
+            for(int j=0;j<(in_recovery ? 46 : 1);j++) send(inputs[j],unused);
+            if(in_recovery) begin
+                while(!dut.recover_phase_q) @(negedge clk);
+                repeat(70) @(negedge clk);
+            end else repeat(5) @(negedge clk);
+            rst_n=0; in_valid=0; out_ready=0;
+            repeat(3) @(negedge clk); rst_n=1;
+            repeat(2) @(negedge clk);
+            if(busy || out_valid) $fatal(1,"RS online reset failed");
+        end
+    endtask
+    initial begin
+        $readmemh({DIR,"/input_symbols.mem"},inputs);
+        $readmemh({DIR,"/expected_message.mem"},expected);
+        $readmemh({DIR,"/expected_status.mem"},expected_status);
+        repeat(4) @(negedge clk); rst_n=1;
+        reset_abort(0); reset_abort(1);
+        for(int frame=0;frame<128;frame++) begin
+            longint last_input;
+            begin_frame();
+            for(int j=0;j<46;j++) begin
+                send(inputs[46*frame+j],last_input);
+                if(frame<64 && j<45) repeat(14) @(negedge clk);
+                else if(frame>=96) repeat($urandom_range(0,20)) @(negedge clk);
+            end
+            while(!out_valid && cycles-last_input<4000) @(negedge clk);
+            if(!out_valid) $fatal(1,"RS online timeout frame=%0d",frame);
+            if(message!==expected[frame] || uncorrectable!==expected_status[frame])
+                $fatal(1,"RS online mismatch frame=%0d got=%032h bad=%0d expected=%032h bad=%0d",
+                       frame,message,uncorrectable,expected[frame],expected_status[frame]);
+            if(frame<64) begin
+                if(fixed_tail<0) fixed_tail=int'(cycles-last_input);
+                if(cycles-last_input!=fixed_tail) $fatal(1,"RS online variable completion");
+            end
+            if(cycles-last_input>max_tail) max_tail=int'(cycles-last_input);
+            repeat(7) begin
+                @(negedge clk);
+                if(!out_valid || message!==expected[frame] || uncorrectable!==expected_status[frame])
+                    $fatal(1,"RS online output changed under stall");
+            end
+            out_ready=1;
+            @(negedge clk); out_ready=0;
+            if(!done || busy) $fatal(1,"RS online output completion");
+        end
+        $display("RS ONLINE: 128 bounded C/Gao-checked frames PASSED");
+        $display("RS ONLINE: GAP16_TAIL=%0d MAX_STIMULUS_TAIL=%0d",fixed_tail,max_tail);
+        $finish;
+    end
+    initial begin #20000000; $fatal(1,"RS online global timeout"); end
+endmodule
