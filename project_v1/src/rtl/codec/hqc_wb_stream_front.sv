@@ -74,7 +74,11 @@ module hqc_wb_stream_front #(
         .mul_a(anchor_a),.mul_b(anchor_b),.mul_product(product),
         .read_valid(basis_accept || public_anchor_read),.read_base(h_base),
         .read_ready(h_read_ready),.read_done(h_read_valid),.read_data(h_read_data));
+`ifdef HQC_RANK_BUDGET
+    hqc_wb_basis_ranked #(.EXTERNAL_ARITH(1),.SYNC_ANCHOR(1)) u_basis(
+`else
     hqc_wb_basis_retire #(.EXTERNAL_ARITH(1),.SYNC_ANCHOR(1)) u_basis(
+`endif
         .clk,.rst_n,.init(initialize),.step_valid(basis_input),.step_ready(basis_ready),
         .symbol_in(head),.anchor_value(h_read_data[7:0]),
         .inverse_weight(metadata[metadata_address][7:0]),.inverse_anchor(metadata[metadata_address][15:8]),

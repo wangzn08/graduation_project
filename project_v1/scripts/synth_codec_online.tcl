@@ -1,6 +1,8 @@
 # Independent bounded codec experiment; not the production KEM filelist.
 set root [file normalize [file join [file dirname [info script]] ..]]
 set out [file join $root reports codec_online_dedicated]
+set ranked [expr {[llength $argv]>0 && [lindex $argv 0] eq "ranked"}]
+if {$ranked} {set out [file join $root reports codec_online_dedicated_ranked]}
 file mkdir $out
 set generic {}
 foreach {key filename} {MATRIX_FILE anchor_matrix.mem METADATA_FILE point_metadata.mem POLYNOMIAL_FILE anchor_polynomial.mem OUTPUT_METADATA_FILE output_metadata.mem} {
@@ -9,7 +11,8 @@ foreach {key filename} {MATRIX_FILE anchor_matrix.mem METADATA_FILE point_metada
     lappend generic ${key}=\"${path}\"
 }
 create_project -in_memory -part xc7a200tfbg484-3
-foreach path {core/gf256_mul.sv core/gf256_inv.sv codec/hqc_rm_fast.sv codec/hqc_codec_encode_only.sv codec/hqc_wb_anchor.sv codec/hqc_wb_basis_retire.sv codec/hqc_wb_stream_front.sv codec/hqc_wb_recover.sv codec/hqc_rs_online.sv codec/hqc_codec_online.sv} {
+if {$ranked} {set_property verilog_define {HQC_RANK_BUDGET} [current_fileset]}
+foreach path {core/gf256_mul.sv core/gf256_inv.sv codec/hqc_rm_fast.sv codec/hqc_codec_encode_only.sv codec/hqc_wb_anchor.sv codec/hqc_wb_basis_retire.sv codec/hqc_wb_basis_ranked.sv codec/hqc_wb_stream_front.sv codec/hqc_wb_recover.sv codec/hqc_rs_online.sv codec/hqc_codec_online.sv} {
     read_verilog -sv [file join $root src rtl $path]
 }
 synth_design -top hqc_codec_online -part xc7a200tfbg484-3 -mode out_of_context -max_dsp 0 -flatten_hierarchy rebuilt -generic $generic

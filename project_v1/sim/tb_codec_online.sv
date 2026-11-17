@@ -109,6 +109,9 @@ module tb_codec_online #(parameter bit PIPELINED_DIVISION=1);
         $display("CODEC ONLINE MAX CYCLES: ENCODE=%0d DECODE=%0d",max_encode,max_decode);
         $display("CODEC CONTRACT AUDIT: bounded_rejects=%0d C_invalid_payload_differences=%0d",rejects,payload_differences);
         if(PIPELINED_DIVISION && max_decode>1600) $fatal(1,"codec initial cycle gate failed");
+`ifdef HQC_RANK_BUDGET
+        if(PIPELINED_DIVISION && max_decode>1300) $fatal(1,"codec rank-budget cycle gate failed");
+`endif
         $finish;
     end
     initial begin #20000000; $fatal(1,"codec global timeout"); end

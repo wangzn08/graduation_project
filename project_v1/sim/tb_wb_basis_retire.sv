@@ -24,7 +24,11 @@ module tb_wb_basis_retire #(parameter bit EXTERNAL_ARITH=0);
         assign shared_mul_product=0;
         assign shared_inverse_value=0;
     end
+`ifdef HQC_RANK_BUDGET
+    hqc_wb_basis_ranked #(.EXTERNAL_ARITH(EXTERNAL_ARITH)) dut(.*);
+`else
     hqc_wb_basis_retire #(.EXTERNAL_ARITH(EXTERNAL_ARITH)) dut(.*);
+`endif
     function automatic logic [7:0] product(input logic [7:0] x,y);
         logic [7:0] a,b,p;
         begin
@@ -98,12 +102,22 @@ module tb_wb_basis_retire #(parameter bit EXTERNAL_ARITH=0);
                 $fatal(1,"WB rank mismatch");
         end
     endtask
-    task automatic abort_test(input int wait_cycles);
+    task automatic abort_test(input int wait_cycles,input int prepare_points=0);
+        logic [7:0] a;
         begin
             initialize_frame();
+            a=76;
+            for(int t=0;t<prepare_points;t++) begin
+                @(negedge clk);
+                symbol_in=$urandom; anchor_value=0; inverse_weight=1; inverse_anchor=1;
+                point=a; next_point=product(a,2); step_valid=1;
+                @(negedge clk); step_valid=0;
+                while(!step_done) @(negedge clk);
+                a=product(a,2);
+            end
             @(negedge clk);
             symbol_in=17; anchor_value=3; inverse_weight=1; inverse_anchor=1;
-            point=76; next_point=152; step_valid=1;
+            point=a; next_point=product(a,2); step_valid=1;
             @(negedge clk); step_valid=0;
             repeat(wait_cycles) @(negedge clk);
             rst_n=0;
@@ -116,6 +130,7 @@ module tb_wb_basis_retire #(parameter bit EXTERNAL_ARITH=0);
     initial begin
         repeat(4) @(negedge clk); rst_n=1;
         abort_test(1); abort_test(4);
+        abort_test(8,20); abort_test(23,20);
         for(int frame=0;frame<128;frame++) begin
             logic [7:0] a;
             initialize_frame(); a=1;
@@ -136,6 +151,9 @@ module tb_wb_basis_retire #(parameter bit EXTERNAL_ARITH=0);
                 @(negedge clk); step_valid=0;
                 while(!step_done && cycles-accepted<150) @(negedge clk);
                 expected=t==29 ? t+7 : 2*t+7;
+`ifdef HQC_RANK_BUDGET
+                expected=t+10;
+`endif
                 if(!step_done || cycles-accepted!=expected)
                     $fatal(1,"WB schedule mismatch step=%0d cycles=%0d expected=%0d",t,cycles-accepted,expected);
                 if(step_index!=t+1) $fatal(1,"WB point count mismatch");
@@ -144,7 +162,11 @@ module tb_wb_basis_retire #(parameter bit EXTERNAL_ARITH=0);
             if(step_ready) $fatal(1,"WB accepted a 31st point");
         end
         $display("WB BASIS RETIRE: 128 frames / 3840 point updates PASSED");
+`ifdef HQC_RANK_BUDGET
+        $display("WB BASIS RETIRE: rank-budget public service t+10 PASSED");
+`else
         $display("WB BASIS RETIRE: public service 2*t+7; last t+7 PASSED");
+`endif
         $finish;
     end
     initial begin #20000000; $fatal(1,"WB global timeout"); end

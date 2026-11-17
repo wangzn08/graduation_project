@@ -1,4 +1,4 @@
-param([switch]$ConservativeDivision)
+param([switch]$ConservativeDivision,[switch]$RankBudget)
 $ErrorActionPreference='Stop'
 $root=(Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $vectors=Join-Path $root 'reports/wb_anchor_vectors'
@@ -19,12 +19,15 @@ try {
     & E:/modelsim/win64/vmap.exe work work
     $sources=@('core/gf256_mul.sv','core/gf256_inv.sv',
         'codec/hqc_rm_fast.sv','codec/hqc_codec_encode_only.sv','codec/hqc_wb_anchor.sv',
-        'codec/hqc_wb_basis_retire.sv','codec/hqc_wb_stream_front.sv','codec/hqc_wb_recover.sv',
+        'codec/hqc_wb_basis_retire.sv','codec/hqc_wb_basis_ranked.sv','codec/hqc_wb_stream_front.sv','codec/hqc_wb_recover.sv',
         'codec/hqc_rs_online.sv','codec/hqc_codec_online.sv') | ForEach-Object { Join-Path $root "src/rtl/$_" }
-    & E:/modelsim/win64/vlog.exe -sv -svinputport=compat -work work @sources "$root/sim/tb_codec_online.sv"
+    $defines=@()
+    if($RankBudget) {$defines=@('+define+HQC_RANK_BUDGET')}
+    & E:/modelsim/win64/vlog.exe -sv -svinputport=compat -work work @defines @sources "$root/sim/tb_codec_online.sv"
     if($LASTEXITCODE) { throw 'Online codec compilation failed' }
     $log=Join-Path $reports 'codec_online.log'
     if($ConservativeDivision) {$log=$log.Replace('.log','_conservative.log')}
+    if($RankBudget) {$log=$log.Replace('.log','_ranked.log')}
     & E:/modelsim/win64/vsim.exe -c -quiet work.tb_codec_online `
         "-gPIPELINED_DIVISION=$([int](!$ConservativeDivision))" -do 'run -all; quit -f' -l $log
     if($LASTEXITCODE) { throw 'Online codec simulation failed' }
