@@ -10,6 +10,7 @@ static unsigned re_rank_checks,re_rank_zero,re_rank_nonzero,re_rank_max_pivot;
 static unsigned re_rank_tail,re_rank_queue;
 static unsigned re_rank_service[N-K];
 static FILE *re_export_input,*re_export_anchor,*re_export_basis,*re_export_message,*re_export_status,*re_export_interpolation;
+static FILE *re_export_gao_row;
 static int re_export_selected;
 static int re_export_all;
 static unsigned re_export_cases;
@@ -68,6 +69,7 @@ static void re_export_constants(void) {
     re_export_message=re_export_open(directory,"expected_message.mem");
     re_export_status=re_export_open(directory,"expected_status.mem");
     re_export_interpolation=re_export_open(directory,"expected_interpolation.mem");
+    re_export_gao_row=re_export_open(directory,"expected_gao_row.mem");
 }
 static void re_export_case(const uint8_t *received) {
     re_export_selected=0;
@@ -77,12 +79,40 @@ static void re_export_case(const uint8_t *received) {
     for(int j=0;j<N;j++) fprintf(re_export_input,"%02x\n",received[j]);
     int saved_phase=phase; phase=-1;
     poly interpolated=interpolate(received);
-    phase=saved_phase;
     for(int group=0;group<12;group++) {
         uint32_t word=0;
         for(int lane=0;lane<4;lane++) word|=(uint32_t)interpolated.c[4*group+lane]<<(8*lane);
         fprintf(re_export_interpolation,"%08x\n",word);
     }
+    poly gr[2]={modulus,interpolated},gd[2]={0}; gd[1].c[0]=1;
+    for(int slot=0;slot<30;slot++) {
+        int dst=degree(gr[0])>=degree(gr[1]) ? 0 : 1,src=1-dst;
+        int ds=degree(gr[src]),dd=degree(gr[dst]);
+        if(ds>=31) {
+            int shift=dd-ds;
+            uint8_t factor=mul(gr[dst].c[dd],inv(gr[src].c[ds]));
+            for(int k=0;k<=ds;k++) gr[dst].c[k+shift]^=mul(factor,gr[src].c[k]);
+            for(int k=0;k<CAP-shift;k++) gd[dst].c[k+shift]^=mul(factor,gd[src].c[k]);
+            if(degree(gd[dst])>=K) {fputs("Gao export denominator capacity failed\n",stderr); exit(3);}
+        }
+    }
+    int selected=degree(gr[0])<degree(gr[1]) ? 0 : 1;
+    if(degree(gr[selected])>=31) {fputs("Gao export slot budget failed\n",stderr); exit(3);}
+    for(int row=0;row<2;row++) {
+        poly certificate=add(times(gd[row],interpolated),gr[row]),remainder;
+        (void)divide(certificate,modulus,&remainder);
+        if(degree(remainder)>=0) {fputs("Gao exported row congruence failed\n",stderr); exit(3);}
+    }
+    for(int group=0;group<16;group++) {
+        uint32_t word=0;
+        for(int lane=0;lane<4;lane++) {
+            int index=4*group+lane;
+            uint8_t value=index<48 ? gr[selected].c[index] : gd[selected].c[index-48];
+            word|=(uint32_t)value<<(8*lane);
+        }
+        fprintf(re_export_gao_row,"%08x\n",word);
+    }
+    phase=saved_phase;
     for(int k=0;k<N-K;k++) {
         uint8_t value=0;
         for(int j=0;j<K;j++) value^=mul(mul(received[j],inv(weights[j])),re_values[j][k]);
@@ -288,6 +318,7 @@ static void re_report(void) {
         fclose(re_export_basis);
         fclose(re_export_message); fclose(re_export_status);
         fclose(re_export_interpolation);
+        fclose(re_export_gao_row);
         if(re_export_cases!=(re_export_all ? 4900u : 128u)) { fputs("WB export count mismatch\n",stderr); exit(3); }
         printf("WB CONSTANT/VECTOR EXPORT: %u selected C-checked frames\n",re_export_cases);
     }

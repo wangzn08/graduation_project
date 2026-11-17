@@ -11,6 +11,39 @@
 > setup 会重建 source set，随后 provenance guard 会核对 setup 脚本 SHA、顶层和
 > 20 个 fast RTL 文件。Vivado 造成的 `.xpr` 改动属于生成状态，不提交到 Git。
 
+## 独立 RS–RM 研究实验
+
+2026-11-17：以下结果只属于独立编解码器，不是完整 KEM 的更新指标，
+未接入生产 filelist，也不替换上面的生产顶层。
+
+| 独立配置 | 解码测试周期 | 布线后 LUT | 125 MHz WNS | DSP |
+|---|---:|---:|---:|---:|
+| 原始在线求解内核 | 1,598 | 5,831 | +0.018 ns | 0 |
+| 次数预算调度内核 | 1,278 | 6,044 | +0.089 ns | 0 |
+
+两者使用同样的四路 GF 乘法和一路求逆，测试输入与输出背压相同。后者
+解码周期降低 20.03%，布线后 LUT 增加 3.65%，面积时间积降低 17.11%。
+编码测试均为 326 周期。后者通过 4,900 组独立 RS 验证，以及 100 组编码、
+100 组有界距离解码验证；不可纠错输入有 5 组返回数据与原 C 不同，
+因此不能直接当成生产替换版本。OOC 仍不包含板级 I/O 时序签核。
+
+```powershell
+./project_v1/scripts/run_modelsim_codec_online.ps1 -RankBudget
+./project_v1/scripts/run_modelsim_rs_online.ps1 -FullCorpus -RankBudget
+& E:/vivado/Vivado/2022.2/bin/vivado.bat -mode batch -source project_v1/scripts/synth_codec_online.tcl -tclargs ranked
+```
+
+新代码用途：`hqc_codec_online.sv` 负责独立完整编解码流控；
+`hqc_codec_encode_only.sv` 仅实现固定参数 RS/RM 编码，避免重复保留旧译码器；
+`hqc_wb_basis_ranked.sv` 实现四个私有 bank 的次数预算调度；
+`hqc_gao_interpolate.sv` 和 `hqc_gao_eea.sv` 分别是离线 Gao 对照的插值和
+EEA 求解模块。Gao 的完整恢复、集成资源和端到端比较尚未完成，不能把
+这些模块测试当成完整对照结果。
+
+详细记录见 [次数预算 RTL 实验](../docs/research/rs-rank-budget-rtl.md)、
+[完整编解码物理基线](../docs/research/codec-online-physical-baseline.md) 和
+[未接纳的恢复实验](../docs/research/rs-recovery-rejected-trials.md)。
+
 ## 100 MHz OOC 验收
 
 验收版使用交叉编址 L8 乘法器、双路 GF 的 BRAM RS 工作区、16 路 RM
