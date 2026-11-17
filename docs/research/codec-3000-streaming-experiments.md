@@ -1,0 +1,78 @@
+# Codec 3000-LUT Iteration
+
+Target: routed complete HQC-128 bounded codec <=3000 LUT, decode <=1300
+test clocks, 8 ns Artix-7 OOC setup/hold closure, DSP=0. The accepted
+starting point is commit 00e9e82: 4861 LUT and 1293 clocks. Production
+KEM filesets and the official C reference are unchanged.
+
+## Measured Bottleneck
+
+The accepted routed hierarchy attributes 2202 LUT to RM, 2073 to RS,
+527 to the encoder and 64 to the wrapper. Rebuilt hierarchy attribution
+can move shared/flattened cells; total routed utilization is authoritative.
+RM is the largest first target, not the coefficient-recovery controller.
+
+## Trials
+
+| Trial | Complete decode clocks | Routed LUT | Status |
+| --- | ---: | ---: | --- |
+| Accepted baseline | 1293 | 4861 | Frozen |
+| Nine-bit modular load | 1248 | 4950 | Rejected: area growth, WNS -0.011 ns |
+| Biased load and paired carry | 1248 | 4855 | Correct but insufficient area gain |
+| Eight-point SDF pipeline | 1329 | 3773 | Rejected: cycle target failed |
+| Two-level prefix plus SDF | 1300 | 3993 | Intermediate milestone, not <=3000 |
+
+The paired-carry trial closes at WNS +0.117 / WHS +0.070 ns and passes
+262144 operand pairs against official Xilinx UNISIM primitives. It does
+not provide a meaningful LUT reduction; it is not the selected direction.
+
+The prefix/SDF milestone closes at WNS +0.323 / WHS +0.031 ns, setup/hold
+TNS=0. It has 2367 FF, 266 LUTRAM plus four SRL LUTs (included in the
+3993 total), one RAMB18, zero RAMB36 and zero DSP. RM is 1236 routed LUT.
+Complete-codec LUT falls 17.86%, RM LUT falls 43.87%, and decode grows
+seven clocks (0.54%). It is useful progress, but the original <=3000 target
+is still missing 993 LUT. No goal-completion claim is made.
+
+## Streaming Architecture
+
+The first SDF trial uses eight samples/clock, delay-feedback stages of
+8/4/2/1 beats and a local eight-point transform. It sustains one 128-point
+frame per sixteen clocks, with no 128-value dynamic peak selector. The
+full codec needs overlapping RM frames rather than waiting for every
+individual RM completion. An eight-credit FIFO covers both in-flight
+frames and completed-but-not-retired RS symbols.
+
+The selected functional candidate computes two DIF prefix levels directly
+from four input quarters. It stores the three non-leading branches in
+private narrow memories and emits eight values per clock. Two SDF stages
+of 2/1 beats and the local transform finish each frame. Centering during
+the prefix keeps the exact original correlation scale, avoiding a tenth
+output bit. Coefficients, signs and first-index tie behavior are exact.
+
+On the third input-word handshake the RM engine captures the complete
+frame, removing an unnecessary wrapper bubble. A transparent empty-FIFO
+path removes another bubble without dropping buffering or backpressure.
+The wrapper resets only the private RM pipeline between KEM-codec frames;
+no array-wide reset or golden-vector changes are used.
+
+## Functional Evidence
+
+- Modular and paired-carry RM each pass 100788 fixed/random/reset cases.
+- Prefix/SDF RM passes 100788 cases against an independent integer FHT,
+  plus 64 ordered overlapping frames with deliberate empty-frame gaps.
+- Complete prefix/SDF codec passes 100 C encodes and 100 bounded decodes
+  at 326 encode / 1300 decode clocks under the existing timing boundary.
+- Five invalid decoded payloads differ from raw C, exactly as in the
+  baseline bounded contract. This is not a production C-compatible decoder.
+- RS arithmetic and recovery are unchanged; their existing 4900-case
+  evidence is retained. A fresh full regression is required before final
+  acceptance of the combined <=3000-LUT target.
+
+Reproduce with run_modelsim_rm_stream8.ps1 and
+run_modelsim_codec_stream8.ps1 -DirectRecovery. Physical exploration uses
+synth_codec_stream8.tcl -tclargs direct. Its 6480/5372 legacy guards are
+only exploratory guards, NOT the final 3000-LUT acceptance criterion.
+
+The SDF transform is established hardware methodology, not a new decoding
+algorithm. The experiment tests resource organization and frame overlap;
+publication-level novelty and complete-KEM benefit are not established.
