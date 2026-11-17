@@ -98,3 +98,19 @@ The leaf measurement is not substituted for a matched complete-codec
 measurement; the result is simply screened out as insufficient to justify
 integration. No encoder or complete-codec speedup is claimed from its
 different standalone stimulus timing boundary. Its files use encode_rom.
+
+## Half-Cycle GF ROM Screen
+
+Four GF(256) products use four dual-port 4096x8 nibble-product ROMs.
+Each falling edge reads the low/high nibble products; fixed x^4 reduction
+and XOR feed the original rising-edge consumer. No clock exception or
+multi-cycle path is introduced. Exhaustive 65536-product testing, all
+4900 complete RS cases and all 100 complete codec frames pass; the full
+codec remains 326 encode / 1300 decode clocks.
+
+First routing is 3701 LUT / 2372 FF / 4 RAMB36 / 1 RAMB18, but fails
+125 MHz: WNS -0.381 ns, TNS -16.493 ns, 116 failing setup endpoints.
+Hold passes at +0.066 ns. The worst path is the recovery degree-dependent
+E-bank rotation through GF operand selection to the falling-edge ROM
+address. This is NOT an accepted milestone; the actual 4 ns half-cycle
+must be fixed without a false path, period change or clock waiver.
