@@ -1,7 +1,8 @@
 # Software feasibility only. Links the existing reference without edits.
 param([switch]$Schedule, [switch]$Algebra, [switch]$CertificateSchedule, [switch]$PublicWindow,
-      [switch]$Online)
+      [switch]$Online, [switch]$OnlineSchedule)
 $ErrorActionPreference = 'Stop'
+if ($OnlineSchedule) { $Online = $true }
 if ($PublicWindow) { $CertificateSchedule = $true }
 if ($CertificateSchedule) { $Schedule = $true }
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
@@ -15,6 +16,7 @@ if ($Algebra) { $exe = Join-Path $out 'check_rs_gao_algebra.exe' }
 if ($CertificateSchedule) { $exe = Join-Path $out 'check_rs_gao_certificate.exe' }
 if ($PublicWindow) { $exe = Join-Path $out 'check_rs_gao_public_window.exe' }
 if ($Online) { $exe = Join-Path $out 'check_rs_wb_online.exe' }
+if ($OnlineSchedule) { $exe = Join-Path $out 'check_rs_wb_retire.exe' }
 if ($Algebra -and $Schedule) { throw 'Run algebra and scheduling experiments separately' }
 if ($Online -and ($Algebra -or $Schedule)) { throw 'Run online interpolation separately' }
 $arguments = @('-std=c11','-O2','-Wall','-Wextra','-Werror',
@@ -26,6 +28,7 @@ if ($Algebra) { $arguments += '-DHQC_GAO_ALGEBRA' }
 if ($CertificateSchedule) { $arguments += '-DHQC_GAO_CERTIFICATE_SCHEDULE' }
 if ($PublicWindow) { $arguments += '-DHQC_GAO_PUBLIC_WINDOW' }
 if ($Online) { $arguments += '-DHQC_WB_ONLINE' }
+if ($OnlineSchedule) { $arguments += '-DHQC_WB_RETIRE_SCHEDULE' }
 & C:/msys64/mingw64/bin/gcc.exe @arguments
 if ($LASTEXITCODE) { throw 'Gao model compilation failed' }
 $result = & $exe
@@ -35,6 +38,7 @@ if ($Algebra) { $reportName = 'rs_gao_algebra.txt' }
 if ($CertificateSchedule) { $reportName = 'rs_gao_certificate_schedule.txt' }
 if ($PublicWindow) { $reportName = 'rs_gao_public_window.txt' }
 if ($Online) { $reportName = 'rs_wb_online.txt' }
+if ($OnlineSchedule) { $reportName = 'rs_wb_retire_schedule.txt' }
 $result | Tee-Object -FilePath (Join-Path $reports $reportName)
 if (($result -join [Environment]::NewLine) -notmatch 'GAO MODEL: 4900 cases PASSED') {
     throw 'Gao model did not finish all tests'
@@ -58,4 +62,12 @@ if ($Online -and ($result -join [Environment]::NewLine) -notmatch
 if ($Online -and ($result -join [Environment]::NewLine) -notmatch
     'REENCODED WB: 4900/4900 bounded-decision comparisons PASSED') {
     throw 'Re-encoded online interpolation did not finish the differential screen'
+}
+if ($OnlineSchedule -and ($result -join [Environment]::NewLine) -notmatch
+    'WB RETIRE: 4900/4900 bounded-decision comparisons PASSED') {
+    throw 'Online retire calendar did not finish differential checks'
+}
+if ($OnlineSchedule -and ($result -join [Environment]::NewLine) -notmatch
+    'WB RETIRE PORT CHECKER: 7/7 negative cases and writeback bypass PASSED') {
+    throw 'Online retire negative checker tests did not finish'
 }

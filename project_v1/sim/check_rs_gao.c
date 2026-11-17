@@ -121,6 +121,9 @@ static void encode(const uint8_t *message,uint8_t *codeword) {
 #ifdef HQC_WB_ONLINE
 #include "rs_wb_online_screen.h"
 #include "rs_wb_reencoded_screen.h"
+#ifdef HQC_WB_RETIRE_SCHEDULE
+#include "rs_wb_retire_schedule.h"
+#endif
 #endif
 int main(void) {
     init();
@@ -193,6 +196,9 @@ int main(void) {
 #ifdef HQC_WB_ONLINE
         wb_compare(r,decoded,ok);
         re_compare(r,decoded,ok);
+#ifdef HQC_WB_RETIRE_SCHEDULE
+        wp_compare(r,decoded,ok);
+#endif
 #endif
 #ifdef HQC_GAO_ALGEBRA
         screen_compare(r,decoded,ok);
@@ -239,6 +245,9 @@ int main(void) {
 #ifdef HQC_WB_ONLINE
     wb_report();
     re_report();
+#ifdef HQC_WB_RETIRE_SCHEDULE
+    wp_report();
+#endif
 #endif
     return 0;
 }
