@@ -150,6 +150,15 @@ before its register in final_v1 passes 4900 RS and 100 complete-codec
 frames, but default routing still fails setup. Accordingly neither result
 is labeled final acceptance.
 
+Aligned default routing is 2940 LUT / 2132 FF / 6 RAMB36 / 22 RAMB18,
+WNS -0.469 ns and TNS -7.045 ns. The same AggressiveExplore post-route
+optimization used for the controls yields 2944 LUT, WNS -0.321 ns and
+WHS +0.070 ns; the native audit finds DSP=0, latch=0 and no selected DRC
+violations, but the acceptance script correctly fails the timing gate.
+The worst path has moved from anchor bank rotation to recovery state
+decode and GF operand ownership. This motivates a separate explicit
+one-hot experiment, not a claim that alignment alone closes timing.
+
 The aligned follow-up moves anchor bank rotation before the existing read
 registers. It retains four single-read distributed banks and the original
 read latency. It passes 4900 RS frames (all N/F/R intermediates), 128
