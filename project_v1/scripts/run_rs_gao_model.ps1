@@ -1,8 +1,10 @@
 # Software feasibility only. Links the existing reference without edits.
 param([switch]$Schedule, [switch]$Algebra, [switch]$CertificateSchedule, [switch]$PublicWindow,
-      [switch]$Online, [switch]$OnlineSchedule)
+      [switch]$Online, [switch]$OnlineSchedule,[switch]$DirectSchedule)
 $ErrorActionPreference = 'Stop'
 if ($OnlineSchedule) { $Online = $true }
+if ($DirectSchedule) {$Online=$true}
+if ($DirectSchedule -and $OnlineSchedule) {throw 'Run direct and retire calendars separately'}
 if ($PublicWindow) { $CertificateSchedule = $true }
 if ($CertificateSchedule) { $Schedule = $true }
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
@@ -17,6 +19,7 @@ if ($CertificateSchedule) { $exe = Join-Path $out 'check_rs_gao_certificate.exe'
 if ($PublicWindow) { $exe = Join-Path $out 'check_rs_gao_public_window.exe' }
 if ($Online) { $exe = Join-Path $out 'check_rs_wb_online.exe' }
 if ($OnlineSchedule) { $exe = Join-Path $out 'check_rs_wb_retire.exe' }
+if ($DirectSchedule) {$exe=Join-Path $out 'check_rs_wb_direct.exe'}
 if ($Algebra -and $Schedule) { throw 'Run algebra and scheduling experiments separately' }
 if ($Online -and ($Algebra -or $Schedule)) { throw 'Run online interpolation separately' }
 $arguments = @('-std=c11','-O2','-Wall','-Wextra','-Werror',
@@ -30,6 +33,7 @@ if ($PublicWindow) { $arguments += '-DHQC_GAO_PUBLIC_WINDOW' }
 if ($Online) { $arguments += '-DHQC_WB_ONLINE' }
 if ($Online) { $arguments += "$c/ref/reed_muller.c" }
 if ($OnlineSchedule) { $arguments += '-DHQC_WB_RETIRE_SCHEDULE' }
+if ($DirectSchedule) {$arguments+='-DHQC_WB_DIRECT_SCHEDULE'}
 & C:/msys64/mingw64/bin/gcc.exe @arguments
 if ($LASTEXITCODE) { throw 'Gao model compilation failed' }
 $result = & $exe
@@ -40,6 +44,7 @@ if ($CertificateSchedule) { $reportName = 'rs_gao_certificate_schedule.txt' }
 if ($PublicWindow) { $reportName = 'rs_gao_public_window.txt' }
 if ($Online) { $reportName = 'rs_wb_online.txt' }
 if ($OnlineSchedule) { $reportName = 'rs_wb_retire_schedule.txt' }
+if ($DirectSchedule) {$reportName='rs_wb_direct_schedule.txt'}
 $result | Tee-Object -FilePath (Join-Path $reports $reportName)
 if (($result -join [Environment]::NewLine) -notmatch 'GAO MODEL: 4900 cases PASSED') {
     throw 'Gao model did not finish all tests'
@@ -71,4 +76,8 @@ if ($OnlineSchedule -and ($result -join [Environment]::NewLine) -notmatch
 if ($OnlineSchedule -and ($result -join [Environment]::NewLine) -notmatch
     'WB RETIRE PORT CHECKER: 7/7 negative cases and writeback bypass PASSED') {
     throw 'Online retire negative checker tests did not finish'
+}
+if ($DirectSchedule -and (($result -join [Environment]::NewLine) -notmatch 'DIRECT SCHEDULE: 4900 bounded comparisons PASSED' -or
+    ($result -join [Environment]::NewLine) -notmatch 'DIRECT PORT CHECKER: 12/12 negative cases and positive F bypass PASSED')) {
+    throw 'Direct-form calendar or checker tests did not complete'
 }

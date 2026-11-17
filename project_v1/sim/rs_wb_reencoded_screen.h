@@ -14,6 +14,10 @@ static FILE *re_export_gao_row;
 static int re_export_selected;
 static int re_export_all;
 static unsigned re_export_cases;
+#include "rs_wb_direct_recover.h"
+#ifdef HQC_WB_DIRECT_SCHEDULE
+#include "rs_wb_direct_schedule.h"
+#endif
 static FILE *re_export_open(const char *directory,const char *name) {
     char path[1024];
     if(snprintf(path,sizeof path,"%s/%s",directory,name)>=(int)sizeof path) exit(3);
@@ -229,6 +233,7 @@ static int re_decode(const uint8_t *received,uint8_t *message,wb_step steps[N],
     }
     int best=row[0].rank<row[1].rank ? 0 : 1;
     poly q=row[best].q,e=row[best].e,f={{0}};
+    direct_q=q; direct_e=e; direct_h=h;
     int de=degree(e);
     for(int l=0;l<3;l++) recovery[l]=0;
     if(de<0 || de>15 || degree(q)>=15) return 0;
@@ -261,6 +266,18 @@ static void re_compare(const uint8_t *received,const uint8_t *baseline,int basel
     wb_step steps[N]={{0}}; unsigned recovery[3],rp=0;
     uint8_t message[K]={0};
     int ok=re_decode(received,message,steps,recovery,&rp,re_trials<32 || re_trials%97==0);
+    {
+        uint8_t direct_message[K];
+        int saved_phase=phase; phase=-1;
+        int direct_ok=direct_recover(direct_message);
+        phase=saved_phase;
+        if(direct_ok!=ok || memcmp(direct_message,message,K)) {
+            fprintf(stderr,"direct recovery disagreement case=%u\n",re_trials); exit(3);
+        }
+#ifdef HQC_WB_DIRECT_SCHEDULE
+        phase=-1; ds_compare(message,ok); phase=saved_phase;
+#endif
+    }
     if(ok!=baseline_ok || (ok && memcmp(message,baseline,K))) {
         fprintf(stderr,"REENCODED WB disagreement case=%u\n",re_trials); exit(3);
     }
@@ -324,6 +341,12 @@ static void re_report(void) {
     }
     printf("REENCODED WB: %u/%u bounded-decision comparisons PASSED accepted=%u prefix_checks=%u\n",
            re_trials,re_trials,re_accepted,re_checks);
+    printf("DIRECT RECOVERY SCREEN: %u comparisons PASSED accepted=%u N_jobs=%u Q_jobs=%u factor_jobs=16 R_jobs=%u output_jobs=64 nominal_GF_slots=228\n",
+           direct_cases,direct_accepts,direct_num_jobs,direct_quotient_jobs,direct_remainder_jobs);
+    puts("DIRECT RECOVERY: exact recurrence and public job counts only; synchronous ports, bypass, control cycles and RTL area remain unverified");
+#ifdef HQC_WB_DIRECT_SCHEDULE
+    ds_report();
+#endif
     printf("REENCODED WB COST: max_symbol_products=%u max_joint_products=%u recovery_products=%u\n",
            re_max_step,re_max_products,re_max_recovery);
     printf("REENCODED WB PHASE MAXIMA: evaluation_products=%u update_products=%u\n",
