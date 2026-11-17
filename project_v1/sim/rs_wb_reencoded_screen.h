@@ -8,6 +8,7 @@ static unsigned re_max_recovery,re_max_q,re_max_e;
 static unsigned re_max_eval_products,re_max_update_products;
 static FILE *re_export_input,*re_export_anchor,*re_export_basis,*re_export_message,*re_export_status;
 static int re_export_selected;
+static int re_export_all;
 static unsigned re_export_cases;
 static FILE *re_export_open(const char *directory,const char *name) {
     char path[1024];
@@ -19,6 +20,8 @@ static FILE *re_export_open(const char *directory,const char *name) {
 static void re_export_constants(void) {
     const char *directory=getenv("HQC_WB_EXPORT_DIR");
     if(!directory) return;
+    const char *all=getenv("HQC_WB_EXPORT_ALL");
+    re_export_all=all && strcmp(all,"1")==0;
     FILE *matrix_file=re_export_open(directory,"anchor_matrix.mem");
     FILE *metadata=re_export_open(directory,"point_metadata.mem");
     FILE *gfile=re_export_open(directory,"anchor_polynomial.mem");
@@ -48,7 +51,7 @@ static void re_export_constants(void) {
 static void re_export_case(const uint8_t *received) {
     re_export_selected=0;
     if(!re_export_input) return;
-    if(!(re_trials<64 || (re_trials>=4768 && re_trials<4800) || re_trials>=4868)) return;
+    if(!re_export_all && !(re_trials<64 || (re_trials>=4768 && re_trials<4800) || re_trials>=4868)) return;
     re_export_selected=1;
     for(int j=0;j<N;j++) fprintf(re_export_input,"%02x\n",received[j]);
     for(int k=0;k<N-K;k++) {
@@ -217,7 +220,7 @@ static void re_report(void) {
         fclose(re_export_input); fclose(re_export_anchor);
         fclose(re_export_basis);
         fclose(re_export_message); fclose(re_export_status);
-        if(re_export_cases!=128) { fputs("WB export count mismatch\n",stderr); exit(3); }
+        if(re_export_cases!=(re_export_all ? 4900u : 128u)) { fputs("WB export count mismatch\n",stderr); exit(3); }
         printf("WB CONSTANT/VECTOR EXPORT: %u selected C-checked frames\n",re_export_cases);
     }
     printf("REENCODED WB: %u/%u bounded-decision comparisons PASSED accepted=%u prefix_checks=%u\n",
@@ -246,4 +249,47 @@ static void re_report(void) {
     // included for interpolation, but reconstruction is still optimistic.
     printf("REENCODED WB PUBLIC STAGE ENVELOPE: lanes=4 gap=16 max_service=69 post_before_recovery=%u recovery=209 projected_post_last=%u waiting=%u NOT_PORT_CHECKED\n",
            finish-(N-1)*16,finish-(N-1)*16+209,queued_max);
+}
+
+static void re_read_word128(FILE *file,uint64_t *lo,uint64_t *hi) {
+    char word[33],*end;
+    if(fscanf(file,"%32s",word)!=1 || strlen(word)!=32) {
+        fputs("codec vector word malformed\n",stderr); exit(3);
+    }
+    *lo=strtoull(word+16,&end,16);
+    if(*end) exit(3);
+    word[16]=0; *hi=strtoull(word,&end,16);
+    if(*end) exit(3);
+}
+static void re_export_codec_vectors(void) {
+    const char *source=getenv("HQC_WB_CODEC_DIR"),*target=getenv("HQC_WB_EXPORT_DIR");
+    if(!source || !target) return;
+    FILE *messages=re_export_open(target,"codec_bounded_message.mem");
+    FILE *statuses=re_export_open(target,"codec_bounded_status.mem");
+    FILE *raw=re_export_open(target,"codec_raw_c_message.mem");
+    unsigned rejected=0,differences=0;
+    for(int test=0;test<100;test++) {
+        char path[1024]; uint64_t received[276]={0},symbols[6]={0},reference[2]={0},expected[2]={0};
+        if(snprintf(path,sizeof path,"%s/case_%03d_codec_received.mem",source,test)>=(int)sizeof path) exit(3);
+        FILE *file=fopen(path,"r"); if(!file) { perror(path); exit(3); }
+        for(int j=0;j<138;j++) re_read_word128(file,&received[2*j],&received[2*j+1]);
+        fclose(file);
+        reed_muller_decode(symbols,received);
+        uint8_t result[K]={0}; int distance=-1;
+        int ok=decode((uint8_t*)symbols,result,&distance);
+        reed_solomon_decode(reference,symbols);
+        snprintf(path,sizeof path,"%s/case_%03d_codec_decoded_expected.mem",source,test);
+        file=fopen(path,"r"); if(!file) { perror(path); exit(3); }
+        re_read_word128(file,&expected[0],&expected[1]); fclose(file);
+        if(memcmp(reference,expected,K) || (ok && memcmp(result,reference,K))) {
+            fprintf(stderr,"codec C vector disagreement case=%d\n",test); exit(3);
+        }
+        rejected+=!ok; differences+=memcmp(result,reference,K)!=0;
+        for(int j=K-1;j>=0;j--) fprintf(messages,"%02x",result[j]);
+        fputc('\n',messages); fprintf(statuses,"%d\n",!ok);
+        for(int j=K-1;j>=0;j--) fprintf(raw,"%02x",((uint8_t*)reference)[j]);
+        fputc('\n',raw);
+    }
+    fclose(messages); fclose(statuses); fclose(raw);
+    printf("WB CODEC EXPORT: 100 checked frames bounded_rejects=%u raw_payload_differences=%u\n",rejected,differences);
 }

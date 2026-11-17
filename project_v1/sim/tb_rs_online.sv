@@ -1,19 +1,27 @@
 `timescale 1ns/1ps
-module tb_rs_online;
+module tb_rs_online #(parameter bit PIPELINED_DIVISION=1,
+                      parameter int FRAME_COUNT=128,parameter bit FIXED_GAP_ALL=0);
     localparam DIR="../../reports/wb_anchor_vectors";
     logic clk=0,rst_n=0,start=0,in_valid=0,out_ready=0;
     logic [7:0] in_symbol;
     wire in_ready,busy,out_valid,uncorrectable,done;
     wire [127:0] message;
-    logic [7:0] inputs[0:128*46-1];
-    logic [127:0] expected[0:127];
-    logic expected_status[0:127];
+    logic [7:0] inputs[0:FRAME_COUNT*46-1];
+    logic [127:0] expected[0:FRAME_COUNT-1];
+    logic expected_status[0:FRAME_COUNT-1];
     longint cycles=0;
     int fixed_tail=-1,max_tail=0;
     always #5 clk=~clk;
     always @(posedge clk) cycles<=cycles+1;
+    always @(posedge clk) if(rst_n && PIPELINED_DIVISION && dut.u_recover.state==dut.u_recover.PIPE_RUN)
+        if($isunknown(dut.products))
+            $fatal(1,"division X de=%0d p=%0d g=%0d factor=%h next=%h ram=%h/%h/%h/%h",
+                dut.u_recover.degree_q,dut.u_recover.power_q,dut.u_recover.group_q,
+                dut.u_recover.factor_q,dut.u_recover.next_lead_q,
+                dut.u_recover.ram_data[0],dut.u_recover.ram_data[1],dut.u_recover.ram_data[2],dut.u_recover.ram_data[3]);
     hqc_rs_online #(.MATRIX_FILE({DIR,"/anchor_matrix.mem"}),.METADATA_FILE({DIR,"/point_metadata.mem"}),
-        .POLYNOMIAL_FILE({DIR,"/anchor_polynomial.mem"}),.OUTPUT_METADATA_FILE({DIR,"/output_metadata.mem"})) dut(.*);
+        .POLYNOMIAL_FILE({DIR,"/anchor_polynomial.mem"}),.OUTPUT_METADATA_FILE({DIR,"/output_metadata.mem"}),
+        .PIPELINED_DIVISION(PIPELINED_DIVISION)) dut(.*);
     task automatic begin_frame;
         begin
             while(busy) @(negedge clk);
@@ -50,20 +58,20 @@ module tb_rs_online;
         $readmemh({DIR,"/expected_status.mem"},expected_status);
         repeat(4) @(negedge clk); rst_n=1;
         reset_abort(0); reset_abort(1);
-        for(int frame=0;frame<128;frame++) begin
+        for(int frame=0;frame<FRAME_COUNT;frame++) begin
             longint last_input;
             begin_frame();
             for(int j=0;j<46;j++) begin
                 send(inputs[46*frame+j],last_input);
-                if(frame<64 && j<45) repeat(14) @(negedge clk);
-                else if(frame>=96) repeat($urandom_range(0,20)) @(negedge clk);
+                if((FIXED_GAP_ALL || frame<64) && j<45) repeat(14) @(negedge clk);
+                else if(!FIXED_GAP_ALL && frame>=96) repeat($urandom_range(0,20)) @(negedge clk);
             end
             while(!out_valid && cycles-last_input<4000) @(negedge clk);
             if(!out_valid) $fatal(1,"RS online timeout frame=%0d",frame);
             if(message!==expected[frame] || uncorrectable!==expected_status[frame])
                 $fatal(1,"RS online mismatch frame=%0d got=%032h bad=%0d expected=%032h bad=%0d",
                        frame,message,uncorrectable,expected[frame],expected_status[frame]);
-            if(frame<64) begin
+            if(FIXED_GAP_ALL || frame<64) begin
                 if(fixed_tail<0) fixed_tail=int'(cycles-last_input);
                 if(cycles-last_input!=fixed_tail) $fatal(1,"RS online variable completion");
             end
@@ -77,9 +85,9 @@ module tb_rs_online;
             @(negedge clk); out_ready=0;
             if(!done || busy) $fatal(1,"RS online output completion");
         end
-        $display("RS ONLINE: 128 bounded C/Gao-checked frames PASSED");
+        $display("RS ONLINE: %0d bounded C/Gao-checked frames PASSED",FRAME_COUNT);
         $display("RS ONLINE: GAP16_TAIL=%0d MAX_STIMULUS_TAIL=%0d",fixed_tail,max_tail);
         $finish;
     end
-    initial begin #20000000; $fatal(1,"RS online global timeout"); end
+    initial begin #200000000; $fatal(1,"RS online global timeout"); end
 endmodule

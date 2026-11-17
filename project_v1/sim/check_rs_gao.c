@@ -4,6 +4,9 @@
 #include <stdlib.h>
 #include <string.h>
 #include "reed_solomon.h"
+#ifdef HQC_WB_ONLINE
+#include "reed_muller.h"
+#endif
 
 enum { N=46, K=16, CAP=96 };
 enum { INTERP, EEA, QUOTIENT, VERIFY, PHASES };
@@ -245,6 +248,7 @@ int main(void) {
 #ifdef HQC_WB_ONLINE
     wb_report();
     re_report();
+    re_export_codec_vectors();
 #ifdef HQC_WB_RETIRE_SCHEDULE
     wp_report();
 #endif

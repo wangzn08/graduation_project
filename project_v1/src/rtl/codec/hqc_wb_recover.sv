@@ -1,7 +1,8 @@
 // Functional recovery baseline. Conservative division calendar; shared arithmetic.
 // Independent bounded-decoder contract, not C invalid-payload compatibility.
 module hqc_wb_recover #(
-    parameter POLYNOMIAL_FILE="",parameter OUTPUT_METADATA_FILE=""
+    parameter POLYNOMIAL_FILE="",parameter OUTPUT_METADATA_FILE="",
+    parameter bit PIPELINED_DIVISION=1
 ) (
     input logic clk,rst_n,init,start,
     input logic winner_row,
@@ -27,7 +28,7 @@ module hqc_wb_recover #(
     typedef enum logic [4:0] {IDLE,CLEAR,WAIT_START,LOAD,LOAD_DRAIN,LOAD_GUARD,
         NUM_ISSUE,NUM_DRAIN,DIV_INV,DIV_HEAD,DIV_RATIO,DIV_CLEAR,DIV_READ,
         DIV_APPLY,DIV_WAIT,DIV_NEXT,REM_READ,REM_CHECK,OUT_READ,OUT_HORNER,
-        OUT_SCALE,OUTPUT_WORD} state_t;
+        OUT_SCALE,OUTPUT_WORD,PIPE_RUN,PIPE_DRAIN} state_t;
     state_t state;
     logic [7:0] polynomial[0:16];
     logic [15:0] output_metadata[0:15];
@@ -47,6 +48,7 @@ module hqc_wb_recover #(
     logic [1:0] group_q,out_group_q;
     logic [3:0] horner_k_q;
     logic [7:0] reciprocal_q,factor_q;
+    logic [7:0] next_lead_q;
     logic [3:0] ram_re,wb_we_q;
     logic [2:0] ram_address[0:3],wb_address_q[0:3];
     logic [7:0] wb_data_q[0:3];
@@ -66,13 +68,17 @@ module hqc_wb_recover #(
     for(genvar bank=0;bank<4;bank++) begin : g_r
         (* ram_style="distributed" *) logic [7:0] memory[0:7];
         logic [7:0] read_q;
+        logic forward_q;
+        logic [7:0] forward_data_q;
         wire clear_head=state==DIV_CLEAR && head_index[1:0]==2'(bank);
         wire we=state==CLEAR || clear_head || wb_we_q[bank];
         wire [2:0] waddr=state==CLEAR ? clear_row_q : (clear_head ? head_index[4:2] : wb_address_q[bank]);
         wire [7:0] wdata=state==CLEAR || clear_head ? 8'd0 : wb_data_q[bank];
-        assign ram_data[bank]=read_q;
+        assign ram_data[bank]=forward_q ? forward_data_q : read_q;
         always_ff @(posedge clk) begin
             if(ram_re[bank]) read_q<=memory[ram_address[bank]];
+            forward_q<=ram_re[bank] && we && ram_address[bank]==waddr;
+            if(ram_re[bank] && we && ram_address[bank]==waddr) forward_data_q<=wdata;
             if(we) memory[waddr]<=wdata;
         end
     end
@@ -102,7 +108,41 @@ module hqc_wb_recover #(
                 else begin mul_a[8*lane +:8]=factor_q; mul_b[8*lane +:8]=e_cache[i]; end
             end
         end
-        if(state==REM_READ) begin ram_re=15; for(int b=0;b<4;b++) ram_address[b]={1'b0,group_q}; end
+        if((PIPELINED_DIVISION && state==DIV_RATIO) || state==PIPE_RUN) begin
+            int request_power,request_group;
+            request_power=int'(power_q); request_group=0;
+            if(state==PIPE_RUN) begin
+                request_group=int'(group_q)+1;
+                if(group_q==3) begin request_group=0; request_power=int'(power_q)-1; end
+                for(int lane=0;lane<4;lane++) begin
+                    int i;
+                    i=int'(degree_q)-1-4*int'(group_q)-lane;
+                    if(group_q==3 && lane==3) begin
+                        mul_a[8*lane +:8]=power_q!=0 ? next_lead_q : 8'd0;
+                        mul_b[8*lane +:8]=reciprocal_q;
+                    end else begin
+                        mul_a[8*lane +:8]=factor_q;
+                        mul_b[8*lane +:8]=i>=0 ? e_cache[i] : 8'd0;
+                    end
+                end
+            end
+            if(request_power>=0) begin
+                for(int lane=0;lane<4;lane++) begin
+                    int i,index;
+                    i=int'(degree_q)-1-4*request_group-lane; index=request_power+i;
+                    if(i>=0 && !(request_group==3 && lane==3)) begin
+                        ram_re[index%4]=1; ram_address[index%4]=3'(index/4);
+                    end
+                end
+                if(degree_q==0 && request_group==0 && request_power>0) begin
+                    ram_re[(request_power-1)%4]=1; ram_address[(request_power-1)%4]=3'((request_power-1)/4);
+                end
+            end
+        end
+        if(state==REM_READ || (state==REM_CHECK && group_q!=3)) begin
+            ram_re=15;
+            for(int b=0;b<4;b++) ram_address[b]=state==REM_READ ? 3'd0 : {1'b0,group_q}+3'd1;
+        end
         if(state==OUT_HORNER) for(int lane=0;lane<4;lane++) begin
             mul_a[8*lane +:8]=accumulator_q[lane];
             mul_b[8*lane +:8]=output_metadata[4*int'(out_group_q)+lane][15:8];
@@ -158,9 +198,12 @@ module hqc_wb_recover #(
                     if(num_j_q==14) state<=NUM_DRAIN; else num_j_q<=num_j_q+1'b1;
                 end else num_group_q<=num_group_q+1'b1;
                 NUM_DRAIN: if(num_last_q) state<=DIV_INV;
-                DIV_INV: begin reciprocal_q<=inverse_value; power_q<=15; state<=DIV_HEAD; end
+                DIV_INV: begin reciprocal_q<=inverse_value; power_q<=15; group_q<=0; state<=DIV_HEAD; end
                 DIV_HEAD: state<=DIV_RATIO;
-                DIV_RATIO: begin factor_q<=mul_product[7:0]; f_cache[power_q]<=mul_product[7:0]; state<=DIV_CLEAR; end
+                DIV_RATIO: begin
+                    factor_q<=mul_product[7:0]; f_cache[power_q]<=mul_product[7:0];
+                    state<=PIPELINED_DIVISION ? PIPE_RUN : DIV_CLEAR;
+                end
                 DIV_CLEAR: begin group_q<=0; state<=DIV_READ; end
                 DIV_READ: state<=DIV_APPLY;
                 DIV_APPLY: begin
@@ -178,12 +221,35 @@ module hqc_wb_recover #(
                     else begin group_q<=group_q+1'b1; state<=DIV_READ; end
                 DIV_NEXT: if(power_q==0) begin group_q<=0; state<=REM_READ; end
                     else begin power_q<=power_q-1'b1; state<=DIV_HEAD; end
+                PIPE_RUN: begin
+                    if(degree_q==0 && group_q==0 && power_q>0)
+                        next_lead_q<=ram_data[(int'(power_q)-1)%4];
+                    for(int lane=0;lane<4;lane++) begin
+                        int i,index;
+                        logic [7:0] value;
+                        i=int'(degree_q)-1-4*int'(group_q)-lane; index=int'(power_q)+i;
+                        value=i>=0 ? ram_data[index%4]^mul_product[8*lane +:8] : 8'd0;
+                        if(group_q==3 && lane==3) begin
+                            wb_we_q[head_index[1:0]]<=1; wb_address_q[head_index[1:0]]<=head_index[4:2];
+                            wb_data_q[head_index[1:0]]<=0;
+                            if(power_q!=0) begin factor_q<=mul_product[31:24]; f_cache[power_q-1'b1]<=mul_product[31:24]; end
+                        end else if(i>=0) begin
+                            wb_we_q[index%4]<=1; wb_address_q[index%4]<=3'(index/4); wb_data_q[index%4]<=value;
+                            if(group_q==0 && lane==0) next_lead_q<=value;
+                        end
+                    end
+                    if(group_q==3) begin
+                        group_q<=0;
+                        if(power_q==0) state<=PIPE_DRAIN; else power_q<=power_q-1'b1;
+                    end else group_q<=group_q+1'b1;
+                end
+                PIPE_DRAIN: begin group_q<=0; state<=REM_READ; end
                 REM_READ: state<=REM_CHECK;
                 REM_CHECK: begin
                     for(int bank=0;bank<4;bank++)
                         if(4*int'(group_q)+bank<int'(degree_q) && ram_data[bank]!=0) bad_q<=1;
                     if(group_q==3) begin out_group_q<=0; state<=OUT_READ; end
-                    else begin group_q<=group_q+1'b1; state<=REM_READ; end
+                    else group_q<=group_q+1'b1;
                 end
                 OUT_READ: if(anchor_ready) begin
                     for(int lane=0;lane<4;lane++) accumulator_q[lane]<=f_cache[15];

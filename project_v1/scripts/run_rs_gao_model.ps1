@@ -28,6 +28,7 @@ if ($Algebra) { $arguments += '-DHQC_GAO_ALGEBRA' }
 if ($CertificateSchedule) { $arguments += '-DHQC_GAO_CERTIFICATE_SCHEDULE' }
 if ($PublicWindow) { $arguments += '-DHQC_GAO_PUBLIC_WINDOW' }
 if ($Online) { $arguments += '-DHQC_WB_ONLINE' }
+if ($Online) { $arguments += "$c/ref/reed_muller.c" }
 if ($OnlineSchedule) { $arguments += '-DHQC_WB_RETIRE_SCHEDULE' }
 & C:/msys64/mingw64/bin/gcc.exe @arguments
 if ($LASTEXITCODE) { throw 'Gao model compilation failed' }

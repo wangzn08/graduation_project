@@ -1,6 +1,7 @@
 // Independent bounded RS(46,16) experiment. Not a production C-compatible replacement.
 module hqc_rs_online #(
-    parameter MATRIX_FILE="",METADATA_FILE="",POLYNOMIAL_FILE="",OUTPUT_METADATA_FILE=""
+    parameter MATRIX_FILE="",METADATA_FILE="",POLYNOMIAL_FILE="",OUTPUT_METADATA_FILE="",
+    parameter bit PIPELINED_DIVISION=1
 ) (
     input logic clk,rst_n,start,
     input logic [7:0] in_symbol,
@@ -33,7 +34,8 @@ module hqc_rs_online #(
         .anchor_read,.anchor_base,.anchor_ready,.anchor_valid,.anchor_data,.queued_symbols(queue_count),
         .shared_mul_a(front_a),.shared_mul_b(front_b),.shared_mul_product(products),
         .shared_inverse_a(front_inverse_a),.shared_inverse_value(inverse_value));
-    hqc_wb_recover #(.POLYNOMIAL_FILE(POLYNOMIAL_FILE),.OUTPUT_METADATA_FILE(OUTPUT_METADATA_FILE)) u_recover(
+    hqc_wb_recover #(.POLYNOMIAL_FILE(POLYNOMIAL_FILE),.OUTPUT_METADATA_FILE(OUTPUT_METADATA_FILE),
+        .PIPELINED_DIVISION(PIPELINED_DIVISION)) u_recover(
         .clk,.rst_n,.init(initialize),.start(front_done),.winner_row,
         .coefficient_read,.coefficient_address,.coefficient_ready,.coefficient_valid,.coefficient_data,
         .anchor_read,.anchor_base,.anchor_ready,.anchor_valid,.anchor_data,

@@ -1,6 +1,18 @@
+param([switch]$ConservativeDivision,[switch]$FullCorpus)
 $ErrorActionPreference='Stop'
 $root=(Resolve-Path (Join-Path $PSScriptRoot '..')).Path
-& (Join-Path $PSScriptRoot 'run_modelsim_wb_stream.ps1')
+$frames=128
+if($FullCorpus) {
+    $frames=4900
+    $vectors=Join-Path $root 'reports/wb_anchor_vectors'
+    New-Item -ItemType Directory -Force $vectors | Out-Null
+    $previousDirectory=$env:HQC_WB_EXPORT_DIR
+    $previousAll=$env:HQC_WB_EXPORT_ALL
+    try {
+        $env:HQC_WB_EXPORT_DIR=$vectors; $env:HQC_WB_EXPORT_ALL='1'
+        & (Join-Path $PSScriptRoot 'run_rs_gao_model.ps1') -Online
+    } finally { $env:HQC_WB_EXPORT_DIR=$previousDirectory; $env:HQC_WB_EXPORT_ALL=$previousAll }
+} else { & (Join-Path $PSScriptRoot 'run_modelsim_wb_stream.ps1') }
 $work=Join-Path $root 'sim/rs_online_work'
 $reports=Join-Path $root 'reports/modelsim'
 New-Item -ItemType Directory -Force $work | Out-Null
@@ -15,9 +27,13 @@ try {
     & E:/modelsim/win64/vlog.exe -sv -svinputport=compat -work work @sources "$root/sim/tb_rs_online.sv"
     if($LASTEXITCODE) { throw 'Online RS compilation failed' }
     $log=Join-Path $reports 'rs_online.log'
-    & E:/modelsim/win64/vsim.exe -c -quiet work.tb_rs_online -do 'run -all; quit -f' -l $log
+    if($ConservativeDivision) { $log=$log.Replace('.log','_conservative.log') }
+    if($FullCorpus) { $log=$log.Replace('.log','_full.log') }
+    & E:/modelsim/win64/vsim.exe -c -quiet work.tb_rs_online `
+        "-gPIPELINED_DIVISION=$([int](!$ConservativeDivision))" "-gFRAME_COUNT=$frames" `
+        "-gFIXED_GAP_ALL=$([int][bool]$FullCorpus)" -do 'run -all; quit -f' -l $log
     if($LASTEXITCODE) { throw 'Online RS simulation failed' }
     $text=Get-Content -Raw $log
-    if($text -notmatch 'RS ONLINE: 128 bounded C/Gao-checked frames PASSED' -or
+    if($text -notmatch "RS ONLINE: $frames bounded C/Gao-checked frames PASSED" -or
        $text -notmatch '# Errors: 0,') { throw 'Online RS regression incomplete' }
 } finally { Pop-Location }
