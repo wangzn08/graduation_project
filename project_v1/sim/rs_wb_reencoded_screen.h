@@ -6,7 +6,10 @@ static unsigned re_trials,re_accepted,re_checks,re_max_products,re_max_step;
 static unsigned re_max_post[3],re_max_queue[3],re_max_service[3];
 static unsigned re_max_recovery,re_max_q,re_max_e;
 static unsigned re_max_eval_products,re_max_update_products;
-static FILE *re_export_input,*re_export_anchor,*re_export_basis,*re_export_message,*re_export_status;
+static unsigned re_rank_checks,re_rank_zero,re_rank_nonzero,re_rank_max_pivot;
+static unsigned re_rank_tail,re_rank_queue;
+static unsigned re_rank_service[N-K];
+static FILE *re_export_input,*re_export_anchor,*re_export_basis,*re_export_message,*re_export_status,*re_export_interpolation;
 static int re_export_selected;
 static int re_export_all;
 static unsigned re_export_cases;
@@ -42,11 +45,29 @@ static void re_export_constants(void) {
     for(int i=0;i<=K;i++) fprintf(gfile,"%02x\n",re_g.c[i]);
     for(int j=N-K;j<N;j++) fprintf(output_metadata,"%04x\n",(unsigned)points[j]<<8|weights[j]);
     fclose(matrix_file); fclose(metadata); fclose(gfile); fclose(output_metadata);
+    FILE *gao_matrix=re_export_open(directory,"gao_matrix.mem");
+    FILE *gao_modulus=re_export_open(directory,"gao_modulus.mem");
+    for(int j=0;j<N;j++) for(int group=0;group<12;group++) {
+        uint32_t word=0;
+        for(int lane=0;lane<4;lane++) {
+            int index=4*group+lane;
+            if(index<N) word|=(uint32_t)matrix[j][index]<<(8*lane);
+        }
+        fprintf(gao_matrix,"%08x\n",word);
+    }
+    for(int group=0;group<16;group++) {
+        uint32_t word=0;
+        for(int lane=0;lane<4;lane++)
+            word|=(uint32_t)modulus.c[4*group+lane]<<(8*lane);
+        fprintf(gao_modulus,"%08x\n",word);
+    }
+    fclose(gao_matrix); fclose(gao_modulus);
     re_export_input=re_export_open(directory,"input_symbols.mem");
     re_export_anchor=re_export_open(directory,"expected_anchor.mem");
     re_export_basis=re_export_open(directory,"expected_basis.mem");
     re_export_message=re_export_open(directory,"expected_message.mem");
     re_export_status=re_export_open(directory,"expected_status.mem");
+    re_export_interpolation=re_export_open(directory,"expected_interpolation.mem");
 }
 static void re_export_case(const uint8_t *received) {
     re_export_selected=0;
@@ -54,6 +75,14 @@ static void re_export_case(const uint8_t *received) {
     if(!re_export_all && !(re_trials<64 || (re_trials>=4768 && re_trials<4800) || re_trials>=4868)) return;
     re_export_selected=1;
     for(int j=0;j<N;j++) fprintf(re_export_input,"%02x\n",received[j]);
+    int saved_phase=phase; phase=-1;
+    poly interpolated=interpolate(received);
+    phase=saved_phase;
+    for(int group=0;group<12;group++) {
+        uint32_t word=0;
+        for(int lane=0;lane<4;lane++) word|=(uint32_t)interpolated.c[4*group+lane]<<(8*lane);
+        fprintf(re_export_interpolation,"%08x\n",word);
+    }
     for(int k=0;k<N-K;k++) {
         uint8_t value=0;
         for(int j=0;j<K;j++) value^=mul(mul(received[j],inv(weights[j])),re_values[j][k]);
@@ -121,6 +150,29 @@ static int re_decode(const uint8_t *received,uint8_t *message,wb_step steps[N],
         if(!delta[0] && !delta[1]) exit(3);
         int p=delta[0] && (!delta[1] || row[0].rank<row[1].rank) ? 0 : 1;
         int other=1-p;
+        // Degree-budget screen only. It does not model RAM ports or RTL.
+        int t=j-K;
+        int bound[2]={row[0].rank/2,(row[1].rank+1)/2};
+        int dp=bound[p],dother=bound[other];
+        if(bound[0]+bound[1]!=t || dp<0 || dother<0) {
+            fputs("rank-budget sum invariant failed\n",stderr); exit(3);
+        }
+        for(int r=0;r<2;r++) if(degree(row[r].q)>bound[r] || degree(row[r].e)>bound[r]) {
+            fputs("rank-budget coefficient bound failed\n",stderr); exit(3);
+        }
+        unsigned body;
+        if(delta[other]) {
+            if(dp>dother) {fputs("nonzero-ratio pivot bound failed\n",stderr); exit(3);}
+            body=(unsigned)(dp+1+(dp+1>dother ? dp+1 : dother));
+            re_rank_nonzero++;
+        } else {
+            body=(unsigned)(dp+2+dother);
+            re_rank_zero++;
+        }
+        if(body>(unsigned)t+2) {fputs("rank-budget body deadline failed\n",stderr); exit(3);}
+        if((unsigned)dp>re_rank_max_pivot) re_rank_max_pivot=(unsigned)dp;
+        re_rank_checks++;
+        re_rank_service[t]=(unsigned)t+10;
         uint8_t ratio=mul(delta[other],inv(delta[p]));
         cost->variable_products++; cost->inverses++;
         wb_add_scaled(&row[other].q,row[p].q,ratio,cost);
@@ -187,6 +239,21 @@ static void re_compare(const uint8_t *received,const uint8_t *baseline,int basel
         fputc('\n',re_export_message); fprintf(re_export_status,"%d\n",!ok);
     }
     re_trials++; re_accepted+=ok;
+    {
+        unsigned finish=0,max_queue=0;
+        for(unsigned j=0;j<N;j++) {
+            unsigned arrival=16*j;
+            if(finish<arrival) finish=arrival;
+            finish+=j<K ? 11 : re_rank_service[j-K];
+            unsigned arrivals=finish/16+1;
+            if(arrivals>N) arrivals=N;
+            unsigned queued=arrivals>j+1 ? arrivals-j-1 : 0;
+            if(queued>max_queue) max_queue=queued;
+        }
+        unsigned tail=finish-16*(N-1);
+        if(tail>re_rank_tail) re_rank_tail=tail;
+        if(max_queue>re_rank_queue) re_rank_queue=max_queue;
+    }
     if(rp>re_max_recovery) re_max_recovery=rp;
     unsigned total=rp,eval_products=0,update_products=0;
     for(int j=0;j<N;j++) {
@@ -220,6 +287,7 @@ static void re_report(void) {
         fclose(re_export_input); fclose(re_export_anchor);
         fclose(re_export_basis);
         fclose(re_export_message); fclose(re_export_status);
+        fclose(re_export_interpolation);
         if(re_export_cases!=(re_export_all ? 4900u : 128u)) { fputs("WB export count mismatch\n",stderr); exit(3); }
         printf("WB CONSTANT/VECTOR EXPORT: %u selected C-checked frames\n",re_export_cases);
     }
@@ -231,6 +299,9 @@ static void re_report(void) {
            re_max_eval_products,re_max_update_products);
     printf("REENCODED WB STORAGE: observed_max_Q_coefficients_per_row=%u observed_max_E_coefficients_per_row=%u anchor_coefficients=16 anchor_future_values=30 matrix_and_inverseG_bytes=766\n",
            re_max_q,re_max_e);
+    printf("RANK BUDGET SCREEN: checks=%u zero_ratio=%u nonzero_ratio=%u max_pivot_degree=%u public_service=t+10 solve_tail=%u waiting=%u\n",
+           re_rank_checks,re_rank_zero,re_rank_nonzero,re_rank_max_pivot,re_rank_tail,re_rank_queue);
+    puts("RANK BUDGET: algebraic degree/body bounds checked; overlap/deadline is a hypothesis, NOT RAM-port-checked or RTL timing");
     for(int l=0;l<3;l++)
         printf("REENCODED WB OPTIMISTIC CALENDAR: lanes=%u gap=16 max_service=%u max_waiting_symbols=%u max_post_last=%u\n",
                4u<<l,re_max_service[l],re_max_queue[l],re_max_post[l]);
