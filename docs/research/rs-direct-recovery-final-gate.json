@@ -1,0 +1,98 @@
+{
+  "numeric_gates_passed": true,
+  "complete_evidence": true,
+  "generated_utc": "2026-11-17T14:01:44.1375636Z",
+  "git_head": "00e9e82f612afbae3184b5be049deeaa505124d4",
+  "scope": "Independent bounded RS/RM codec; OOC register timing only; no production KEM integration",
+  "baseline": {
+    "variant": "codec_gao_control",
+    "lut": 5372,
+    "lutram": 94,
+    "ff": 3392,
+    "ramb36": 1,
+    "ramb18": 1,
+    "dsp": 0,
+    "period_ns": 8,
+    "wns_ns": 0.109,
+    "whs_ns": 0.123,
+    "fully_routed_nets": 7115,
+    "identity": {
+      "checked": true,
+      "files": 24
+    }
+  },
+  "candidate": {
+    "variant": "codec_online_direct_v3",
+    "lut": 4861,
+    "lutram": 132,
+    "ff": 3312,
+    "ramb36": 0,
+    "ramb18": 1,
+    "dsp": 0,
+    "period_ns": 8,
+    "wns_ns": 0.401,
+    "whs_ns": 0.062,
+    "fully_routed_nets": 6633,
+    "identity": {
+      "checked": true,
+      "files": 22
+    }
+  },
+  "baseline_sim": {
+    "encode_clocks": 326,
+    "decode_clocks": 1577,
+    "bounded_rejects": 5,
+    "invalid_payload_differences": 5
+  },
+  "candidate_sim": {
+    "encode_clocks": 326,
+    "decode_clocks": 1293,
+    "bounded_rejects": 5,
+    "invalid_payload_differences": 5
+  },
+  "latency_reduction": 0.1800887761572606,
+  "lut_reduction": 0.0951228592702904,
+  "invalid_payload_c_equivalent": false,
+  "evidence_hashes": [
+    {
+      "path": "reports/modelsim/codec_gao_control.log",
+      "sha256": "CE0E87B37B37F8E19BD38AF4F1094887BE33F60C4D67E0275751258403F524CE"
+    },
+    {
+      "path": "reports/modelsim/codec_online_ranked_direct.log",
+      "sha256": "9D0A8E4B22678A79E7E575C4F251604A0F7F55B34168AFF3BCDD52469A5179CB"
+    },
+    {
+      "path": "reports/modelsim/rs_gao_full.log",
+      "sha256": "2177A2F6AEB2A5AB15E898D24E1DA581B1628A090CC32E7AE15F4EB7405E1876"
+    },
+    {
+      "path": "reports/modelsim/rs_online_full_ranked_direct.log",
+      "sha256": "03111B9D4CCA9014ADA240CC136AE1E134866ADABAE977E5D6D251A1DAD65365"
+    },
+    {
+      "path": "reports/rs_wb_direct_schedule.txt",
+      "sha256": "93F0A45547A6FBFCD0D26B1DF75E65D63CD4D20F747FFB453A217D8ECEA835F0"
+    },
+    {
+      "path": "reports/wb_anchor_vectors/expected_direct_n.mem",
+      "sha256": "BDD4251906BD4B601101A745C15908C7A8446437D18D5D5509BB447675698E61"
+    },
+    {
+      "path": "reports/wb_anchor_vectors/expected_direct_f.mem",
+      "sha256": "C4D97FE614C2981536581566BEAF4C2B19BF4F2FC9058909DC41A345286F2DA7"
+    },
+    {
+      "path": "reports/wb_anchor_vectors/expected_direct_r.mem",
+      "sha256": "2C26935AB447D35CEFEA73E3C21D835A923E00341696343CBE09D7BE6B859183"
+    },
+    {
+      "path": "sim/rs_wb_direct_schedule.h",
+      "sha256": "9191C03D819F9E1B6827BB75D46D14D846A56F628B8268A22640FF81FCE8DA3A"
+    },
+    {
+      "path": "sim/rs_wb_direct_recover.h",
+      "sha256": "11E0BFF8D415C1145D3BF9AE49D6B8D2CE628B425FCB39B89196D4619BCAA360"
+    }
+  ]
+}
