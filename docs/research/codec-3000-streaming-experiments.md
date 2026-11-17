@@ -159,6 +159,17 @@ The worst path has moved from anchor bank rotation to recovery state
 decode and GF operand ownership. This motivates a separate explicit
 one-hot experiment, not a claim that alignment alone closes timing.
 
+The explicit one-hot controller uses state-bit predicates and reverse-case
+transitions, rather than relying on automatic FSM recoding. It passes the
+same 4900/100/128 regressions at unchanged clocks. Default routed area is
+2883 LUT / 2130 FF / 6 RAMB36 / 22 RAMB18; setup is -0.291 ns with ten
+failing endpoints and TNS -1.065 ns. Post-route AggressiveExplore reaches
+-0.271 ns and TNS -1.044 ns, WHS +0.078 ns, still NOT accepted. Remaining
+paths include the synchronous public NUM/QUOT descriptor ROM outputs to
+the falling-edge coefficient-bank addresses. These motivate selectively
+registering only their twelve-bit row/mask fields in small distributed
+ROMs; large descriptor payloads and coefficient storage stay in BRAM.
+
 The aligned follow-up moves anchor bank rotation before the existing read
 registers. It retains four single-read distributed banks and the original
 read latency. It passes 4900 RS frames (all N/F/R intermediates), 128
