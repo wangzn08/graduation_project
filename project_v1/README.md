@@ -20,31 +20,50 @@
 |---|---:|---:|---:|---:|
 | 原始在线求解内核 | 1,598 | 5,831 | +0.018 ns | 0 |
 | 次数预算调度内核 | 1,278 | 6,044 | +0.089 ns | 0 |
+| 次数预算 + 窄 bank 直接式恢复 | 1,293 | 4,861 | +0.401 ns | 0 |
 
-两者使用同样的四路 GF 乘法和一路求逆，测试输入与输出背压相同。后者
-解码周期降低 20.03%，布线后 LUT 增加 3.65%，面积时间积降低 17.11%。
-编码测试均为 326 周期。后者通过 4,900 组独立 RS 验证，以及 100 组编码、
+以上配置使用同样的四路 GF 乘法和一路求逆，测试输入与输出背压相同。
+最终方案较原次数预算版本多 15 周期，但减少 19.57% LUT。
+编码测试均为 326 周期。最终方案通过 4,900 组独立 RS 验证，以及 100 组编码、
 100 组有界距离解码验证；不可纠错输入有 5 组返回数据与原 C 不同，
 因此不能直接当成生产替换版本。OOC 仍不包含板级 I/O 时序签核。
 
 ```powershell
-./project_v1/scripts/run_modelsim_codec_online.ps1 -RankBudget
-./project_v1/scripts/run_modelsim_rs_online.ps1 -FullCorpus -RankBudget
-& E:/vivado/Vivado/2022.2/bin/vivado.bat -mode batch -source project_v1/scripts/synth_codec_online.tcl -tclargs ranked
+./project_v1/scripts/run_modelsim_codec_online.ps1 -DirectRecovery
+./project_v1/scripts/run_modelsim_rs_online.ps1 -FullCorpus -DirectRecovery
+& E:/vivado/Vivado/2022.2/bin/vivado.bat -mode batch -source project_v1/scripts/synth_codec_online.tcl -tclargs direct
 ```
 
 新代码用途：`hqc_codec_online.sv` 负责独立完整编解码流控；
 `hqc_codec_encode_only.sv` 仅实现固定参数 RS/RM 编码，避免重复保留旧译码器；
 `hqc_wb_basis_ranked.sv` 实现四个私有 bank 的次数预算调度；
+`hqc_wb_direct_recover.sv` 用窄 Q/E/F bank、顺序分子存储和点积递推完成恢复；
 `hqc_gao_interpolate.sv` 和 `hqc_gao_eea.sv` 分别是离线 Gao 对照的插值和
 EEA 求解模块；`hqc_gao_recover.sv` 完成精确除法、余数检查和消息恢复，
 `hqc_rs_gao.sv` 负责共享四路 GF 和阶段交接。
 
 完整 Gao 对照已通过 4,900 组 RS 和 100 组编解码测试。相同外层流控和
-125 MHz 后布线条件下，它为 1,577 周期、5,372 LUT；在线方案周期降低
-18.96%，但 LUT 增加 12.51%，因此“至少快 15% 且面积不增”的研究目标
-仍未达到。下一门槛为在线方案不超过 1,340 周期、5,372 LUT。
-详见 [完整 Gao 对照](../docs/research/codec-gao-complete-control.md)。
+125 MHz 后布线条件下，它为 1,577 周期、5,372 LUT；最终在线方案为
+1,293 周期、4,861 LUT，周期降低 18.01%、LUT 减少 9.51%，面积时间积
+降低 25.81%，已满足“至少快 15% 且面积不增”的独立编解码器研究目标。
+不是完整 HQC KEM 的指标。详见 [最终验收](../docs/research/rs-direct-recovery-rtl-final.md)。
+
+公平后布线与源码身份验收命令如下；Gao 的初次布线时序门禁可能失败，
+但其 checkpoint 会保留，后面的共同后优化及最终门禁必须通过。
+
+```powershell
+./project_v1/scripts/run_modelsim_codec_online.ps1 -GaoControl
+./project_v1/scripts/run_modelsim_rs_gao.ps1 -FullCorpus
+./project_v1/scripts/run_rs_gao_model.ps1 -DirectSchedule
+& E:/vivado/Vivado/2022.2/bin/vivado.bat -mode batch -source project_v1/scripts/synth_codec_online.tcl -tclargs gao
+& E:/vivado/Vivado/2022.2/bin/vivado.bat -mode batch -source project_v1/scripts/postopt_codec_controls.tcl -tclargs codec_gao_control codec_online_direct_v3
+./project_v1/scripts/verify_codec_comparison.ps1 -RequireIdentity
+```
+
+`-DirectRecovery` 会自动选择次数预算内核；不加该开关仍可测试旧实现。
+完整复现步骤及端口模型命令见最终验收文档。
+编解码脚本自动通过 `generate_module_vectors.ps1` 调用官方 C 生成 100 组输入，
+不依赖预先保留的本地 `.mem` 文件；该脚本也可单独生成其他模块向量。
 
 详细记录见 [次数预算 RTL 实验](../docs/research/rs-rank-budget-rtl.md)、
 [完整编解码物理基线](../docs/research/codec-online-physical-baseline.md) 和

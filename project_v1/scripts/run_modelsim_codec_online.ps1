@@ -1,7 +1,10 @@
-param([switch]$ConservativeDivision,[switch]$RankBudget,[switch]$GaoControl)
+param([switch]$ConservativeDivision,[switch]$RankBudget,[switch]$GaoControl,[switch]$DirectRecovery)
 $ErrorActionPreference='Stop'
-if($GaoControl -and ($RankBudget -or $ConservativeDivision)) {throw 'Gao control cannot select online-kernel options'}
+if($GaoControl -and ($RankBudget -or $ConservativeDivision -or $DirectRecovery)) {throw 'Gao control cannot select online-kernel options'}
+if($DirectRecovery -and $ConservativeDivision) {throw 'Direct recovery has its own fixed division schedule'}
+if($DirectRecovery) {$RankBudget=$true}
 $root=(Resolve-Path (Join-Path $PSScriptRoot '..')).Path
+& (Join-Path $PSScriptRoot 'generate_module_vectors.ps1') -Mode codec -Cases 100
 $vectors=Join-Path $root 'reports/wb_anchor_vectors'
 $work=Join-Path $root 'sim/codec_online_work'
 $reports=Join-Path $root 'reports/modelsim'
@@ -20,18 +23,20 @@ try {
     & E:/modelsim/win64/vmap.exe work work
     $sources=@('core/gf256_mul.sv','core/gf256_inv.sv',
         'codec/hqc_rm_fast.sv','codec/hqc_codec_encode_only.sv','codec/hqc_wb_anchor.sv',
-        'codec/hqc_wb_basis_retire.sv','codec/hqc_wb_basis_ranked.sv','codec/hqc_wb_stream_front.sv','codec/hqc_wb_recover.sv',
+        'codec/hqc_wb_basis_retire.sv','codec/hqc_wb_basis_ranked.sv','codec/hqc_wb_stream_front.sv','codec/hqc_wb_recover.sv','codec/hqc_wb_direct_recover.sv',
         'codec/hqc_rs_online.sv','codec/hqc_gao_interpolate.sv','codec/hqc_gao_eea.sv',
         'codec/hqc_gao_recover.sv','codec/hqc_rs_gao.sv','codec/hqc_codec_online.sv') | ForEach-Object { Join-Path $root "src/rtl/$_" }
     $defines=@()
     if($RankBudget) {$defines=@('+define+HQC_RANK_BUDGET')}
     if($GaoControl) {$defines=@('+define+HQC_GAO_CONTROL')}
+    if($DirectRecovery) {$defines+='+define+HQC_DIRECT_RECOVERY'}
     & E:/modelsim/win64/vlog.exe -sv -svinputport=compat -work work @defines @sources "$root/sim/tb_codec_online.sv"
     if($LASTEXITCODE) { throw 'Online codec compilation failed' }
     $log=Join-Path $reports 'codec_online.log'
     if($ConservativeDivision) {$log=$log.Replace('.log','_conservative.log')}
     if($RankBudget) {$log=$log.Replace('.log','_ranked.log')}
     if($GaoControl) {$log=Join-Path $reports 'codec_gao_control.log'}
+    if($DirectRecovery) {$log=$log.Replace('.log','_direct.log')}
     & E:/modelsim/win64/vsim.exe -c -quiet work.tb_codec_online `
         "-gPIPELINED_DIVISION=$([int](!$ConservativeDivision))" -do 'run -all; quit -f' -l $log
     if($LASTEXITCODE) { throw 'Online codec simulation failed' }

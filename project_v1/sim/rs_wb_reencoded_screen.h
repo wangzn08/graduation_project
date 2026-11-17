@@ -74,6 +74,9 @@ static void re_export_constants(void) {
     re_export_status=re_export_open(directory,"expected_status.mem");
     re_export_interpolation=re_export_open(directory,"expected_interpolation.mem");
     re_export_gao_row=re_export_open(directory,"expected_gao_row.mem");
+    direct_export_num=re_export_open(directory,"expected_direct_n.mem");
+    direct_export_quot=re_export_open(directory,"expected_direct_f.mem");
+    direct_export_rem=re_export_open(directory,"expected_direct_r.mem");
 }
 static void re_export_case(const uint8_t *received) {
     re_export_selected=0;
@@ -336,6 +339,7 @@ static void re_report(void) {
         fclose(re_export_message); fclose(re_export_status);
         fclose(re_export_interpolation);
         fclose(re_export_gao_row);
+        fclose(direct_export_num); fclose(direct_export_quot); fclose(direct_export_rem);
         if(re_export_cases!=(re_export_all ? 4900u : 128u)) { fputs("WB export count mismatch\n",stderr); exit(3); }
         printf("WB CONSTANT/VECTOR EXPORT: %u selected C-checked frames\n",re_export_cases);
     }

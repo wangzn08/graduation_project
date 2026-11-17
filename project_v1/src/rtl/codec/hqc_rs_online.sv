@@ -34,8 +34,12 @@ module hqc_rs_online #(
         .anchor_read,.anchor_base,.anchor_ready,.anchor_valid,.anchor_data,.queued_symbols(queue_count),
         .shared_mul_a(front_a),.shared_mul_b(front_b),.shared_mul_product(products),
         .shared_inverse_a(front_inverse_a),.shared_inverse_value(inverse_value));
+`ifdef HQC_DIRECT_RECOVERY
+    hqc_wb_direct_recover #(.POLYNOMIAL_FILE(POLYNOMIAL_FILE),.OUTPUT_METADATA_FILE(OUTPUT_METADATA_FILE)) u_recover(
+`else
     hqc_wb_recover #(.POLYNOMIAL_FILE(POLYNOMIAL_FILE),.OUTPUT_METADATA_FILE(OUTPUT_METADATA_FILE),
         .PIPELINED_DIVISION(PIPELINED_DIVISION)) u_recover(
+`endif
         .clk,.rst_n,.init(initialize),.start(front_done),.winner_row,
         .coefficient_read,.coefficient_address,.coefficient_ready,.coefficient_valid,.coefficient_data,
         .anchor_read,.anchor_base,.anchor_ready,.anchor_valid,.anchor_data,

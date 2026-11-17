@@ -105,11 +105,18 @@ static ds_job ds_num_request(ds_machine *m,int k,int base) {
 static ds_job ds_fe_request(ds_machine *m,int k,int base,int de,int remainder) {
     ds_job job={{0},{0},0,k,0,0};
     int first=remainder ? 0 : k+1,last=remainder ? k : 15;
+    uint8_t e_values[4]={0};
+    if(!remainder) for(int bank=0;bank<4;bank++) {
+        int top=de-1,group=(base-first)/4;
+        while(top>=0 && top%4!=bank) top--;
+        top-=4*group;
+        if(top>=0) e_values[bank]=ds_read(m,1,top);
+    }
     job.first=base==first; job.last=base+4>last;
     if(job.first) job.n=ds_n_read(m,remainder ? k : de+k);
     for(int lane=0;lane<4 && base+lane<=last;lane++) {
         int j=base+lane,i=(remainder ? k : de+k)-j;
-        job.a[lane]=i>=0 && (remainder || i<de) ? ds_read(m,1,i) : 0;
+        job.a[lane]=i>=0 && (remainder || i<de) ? (remainder ? ds_read(m,1,i) : e_values[i%4]) : 0;
         job.b[lane]=ds_read(m,2,j);
     }
     return job;

@@ -1,5 +1,7 @@
-param([switch]$ConservativeDivision,[switch]$FullCorpus,[switch]$RankBudget)
+param([switch]$ConservativeDivision,[switch]$FullCorpus,[switch]$RankBudget,[switch]$DirectRecovery)
 $ErrorActionPreference='Stop'
+if($DirectRecovery -and $ConservativeDivision) {throw 'Direct recovery has its own fixed division schedule'}
+if($DirectRecovery) {$RankBudget=$true}
 $root=(Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $frames=128
 if($FullCorpus) {
@@ -22,16 +24,18 @@ try {
     & E:/modelsim/win64/vlib.exe work
     & E:/modelsim/win64/vmap.exe work work
     $sources=@('core/gf256_mul.sv','core/gf256_inv.sv','codec/hqc_wb_anchor.sv',
-        'codec/hqc_wb_basis_retire.sv','codec/hqc_wb_basis_ranked.sv','codec/hqc_wb_stream_front.sv','codec/hqc_wb_recover.sv','codec/hqc_rs_online.sv') |
+        'codec/hqc_wb_basis_retire.sv','codec/hqc_wb_basis_ranked.sv','codec/hqc_wb_stream_front.sv','codec/hqc_wb_recover.sv','codec/hqc_wb_direct_recover.sv','codec/hqc_rs_online.sv') |
         ForEach-Object { Join-Path $root "src/rtl/$_" }
     $defines=@()
     if($RankBudget) {$defines=@('+define+HQC_RANK_BUDGET')}
+    if($DirectRecovery) {$defines+='+define+HQC_DIRECT_RECOVERY'}
     & E:/modelsim/win64/vlog.exe -sv -svinputport=compat -work work @defines @sources "$root/sim/tb_rs_online.sv"
     if($LASTEXITCODE) { throw 'Online RS compilation failed' }
     $log=Join-Path $reports 'rs_online.log'
     if($ConservativeDivision) { $log=$log.Replace('.log','_conservative.log') }
     if($FullCorpus) { $log=$log.Replace('.log','_full.log') }
     if($RankBudget) {$log=$log.Replace('.log','_ranked.log')}
+    if($DirectRecovery) {$log=$log.Replace('.log','_direct.log')}
     & E:/modelsim/win64/vsim.exe -c -quiet work.tb_rs_online `
         "-gPIPELINED_DIVISION=$([int](!$ConservativeDivision))" "-gFRAME_COUNT=$frames" `
         "-gFIXED_GAP_ALL=$([int][bool]$FullCorpus)" -do 'run -all; quit -f' -l $log

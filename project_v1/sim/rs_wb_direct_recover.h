@@ -2,8 +2,9 @@
 static poly direct_q,direct_e,direct_h;
 static unsigned direct_cases,direct_accepts;
 static unsigned direct_num_jobs,direct_quotient_jobs,direct_remainder_jobs;
+static FILE *direct_export_num,*direct_export_quot,*direct_export_rem;
 static int direct_recover(uint8_t message[K]) {
-    uint8_t numerator[31]={0},f[K]={0};
+    uint8_t numerator[31]={0},f[K]={0},remainder[15]={0};
     int de=degree(direct_e),bad=degree(direct_q)>=15 || de<0 || de>15;
     if(de<0 || de>15) de=0;
     uint8_t reciprocal=direct_e.c[de] ? inv(direct_e.c[de]) : 1;
@@ -40,10 +41,16 @@ static int direct_recover(uint8_t message[K]) {
                 value^=mul(direct_e.c[k-j],f[j]);
             }
         }
+        remainder[k]=value;
         if(k<de && value) bad=1;
     }
     if(nj!=76 || qj!=36 || rj!=36) {
         fputs("direct recovery public job count failed\n",stderr); exit(3);
+    }
+    if(re_export_selected && direct_export_num && direct_export_quot) {
+        for(int k=0;k<31;k++) fprintf(direct_export_num,"%02x\n",numerator[k]);
+        for(int k=0;k<16;k++) fprintf(direct_export_quot,"%02x\n",f[k]);
+        for(int k=0;k<15;k++) fprintf(direct_export_rem,"%02x\n",remainder[k]);
     }
     direct_num_jobs=nj; direct_quotient_jobs=qj; direct_remainder_jobs=rj;
     memset(message,0,K);

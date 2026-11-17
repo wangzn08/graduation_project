@@ -11,15 +11,42 @@ module tb_rs_online #(parameter bit PIPELINED_DIVISION=1,
     logic expected_status[0:FRAME_COUNT-1];
     longint cycles=0;
     int fixed_tail=-1,max_tail=0;
+`ifdef HQC_DIRECT_RECOVERY
+    logic [7:0] expected_direct_n[0:FRAME_COUNT*31-1],expected_direct_f[0:FRAME_COUNT*16-1];
+    logic [7:0] expected_direct_r[0:FRAME_COUNT*15-1];
+    logic [15:0] direct_degree_seen=0;
+    int direct_frame=-1;
+    int direct_n_checks=0,direct_f_checks=0,direct_r_checks=0;
+    always @(negedge clk) if(rst_n && direct_frame>=0 && dut.recover_phase_q && dut.u_recover.state==dut.u_recover.Q_FACTOR) begin
+        if(dut.products[7:0]!==expected_direct_f[direct_frame*16+int'(dut.u_recover.power_q)])
+            $fatal(1,"direct quotient frame=%0d p=%0d got=%02h want=%02h",direct_frame,dut.u_recover.power_q,
+                dut.products[7:0],expected_direct_f[direct_frame*16+int'(dut.u_recover.power_q)]);
+        direct_f_checks++;
+        if(dut.u_recover.power_q==15) direct_degree_seen[dut.u_recover.degree_q]=1;
+        if(dut.u_recover.power_q==14) for(int k=0;k<31;k++) begin
+            if(dut.u_recover.numerator[k]!==expected_direct_n[direct_frame*31+k])
+                $fatal(1,"direct numerator frame=%0d k=%0d",direct_frame,k);
+            direct_n_checks++;
+        end
+    end
+    always @(negedge clk) if(rst_n && direct_frame>=0 && dut.recover_phase_q &&
+        dut.u_recover.state==dut.u_recover.R_MAC && dut.u_recover.rem_pending_q && dut.u_recover.rem_tag_q[0]) begin
+        if(dut.u_recover.rem_value!==expected_direct_r[direct_frame*15+int'(dut.u_recover.rem_tag_q[14:10])])
+            $fatal(1,"direct remainder frame=%0d k=%0d",direct_frame,dut.u_recover.rem_tag_q[14:10]);
+        direct_r_checks++;
+    end
+`endif
     always #5 clk=~clk;
     always @(posedge clk) cycles<=cycles+1;
 `ifndef HQC_GAO_CONTROL
+`ifndef HQC_DIRECT_RECOVERY
     always @(posedge clk) if(rst_n && PIPELINED_DIVISION && dut.u_recover.state==dut.u_recover.PIPE_RUN)
         if($isunknown(dut.products))
             $fatal(1,"division X de=%0d p=%0d g=%0d factor=%h next=%h ram=%h/%h/%h/%h",
                 dut.u_recover.degree_q,dut.u_recover.power_q,dut.u_recover.group_q,
                 dut.u_recover.factor_q,dut.u_recover.next_lead_q,
                 dut.u_recover.ram_data[0],dut.u_recover.ram_data[1],dut.u_recover.ram_data[2],dut.u_recover.ram_data[3]);
+`endif
     hqc_rs_online #(.MATRIX_FILE({DIR,"/anchor_matrix.mem"}),.METADATA_FILE({DIR,"/point_metadata.mem"}),
         .POLYNOMIAL_FILE({DIR,"/anchor_polynomial.mem"}),.OUTPUT_METADATA_FILE({DIR,"/output_metadata.mem"}),
         .PIPELINED_DIVISION(PIPELINED_DIVISION)) dut(.*);
@@ -42,7 +69,7 @@ module tb_rs_online #(parameter bit PIPELINED_DIVISION=1,
             @(negedge clk); in_valid=0;
         end
     endtask
-    task automatic reset_abort(input bit in_recovery);
+    task automatic reset_abort(input bit in_recovery,input int recovery_wait=70);
         longint unused;
         begin
             begin_frame();
@@ -53,7 +80,7 @@ module tb_rs_online #(parameter bit PIPELINED_DIVISION=1,
 `else
                 while(!dut.recover_phase_q) @(negedge clk);
 `endif
-                repeat(70) @(negedge clk);
+                repeat(recovery_wait) @(negedge clk);
             end else repeat(5) @(negedge clk);
             rst_n=0; in_valid=0; out_ready=0;
             repeat(3) @(negedge clk); rst_n=1;
@@ -65,10 +92,21 @@ module tb_rs_online #(parameter bit PIPELINED_DIVISION=1,
         $readmemh({DIR,"/input_symbols.mem"},inputs);
         $readmemh({DIR,"/expected_message.mem"},expected);
         $readmemh({DIR,"/expected_status.mem"},expected_status);
+`ifdef HQC_DIRECT_RECOVERY
+        $readmemh({DIR,"/expected_direct_n.mem"},expected_direct_n);
+        $readmemh({DIR,"/expected_direct_f.mem"},expected_direct_f);
+        $readmemh({DIR,"/expected_direct_r.mem"},expected_direct_r);
+`endif
         repeat(4) @(negedge clk); rst_n=1;
         reset_abort(0); reset_abort(1);
+`ifdef HQC_DIRECT_RECOVERY
+        reset_abort(1,135); reset_abort(1,170); reset_abort(1,230);
+`endif
         for(int frame=0;frame<FRAME_COUNT;frame++) begin
             longint last_input;
+`ifdef HQC_DIRECT_RECOVERY
+            direct_frame=frame;
+`endif
             begin_frame();
             for(int j=0;j<46;j++) begin
                 send(inputs[46*frame+j],last_input);
@@ -94,6 +132,12 @@ module tb_rs_online #(parameter bit PIPELINED_DIVISION=1,
             @(negedge clk); out_ready=0;
             if(!done || busy) $fatal(1,"RS online output completion");
         end
+`ifdef HQC_DIRECT_RECOVERY
+        if(direct_n_checks!=FRAME_COUNT*31 || direct_f_checks!=FRAME_COUNT*16 || direct_r_checks!=FRAME_COUNT*15) $fatal(1,"direct intermediate coverage incomplete");
+        if(FRAME_COUNT==4900 && direct_degree_seen!=16'hffff) $fatal(1,"direct degree coverage incomplete");
+        $display("RS DIRECT INTERMEDIATES: N=%0d F=%0d R=%0d PASSED",direct_n_checks,direct_f_checks,direct_r_checks);
+        $display("RS DIRECT DEGREE COVERAGE: %04h",direct_degree_seen);
+`endif
 `ifdef HQC_GAO_CONTROL
         $display("RS GAO: %0d bounded C/Gao-checked frames PASSED",FRAME_COUNT);
         $display("RS GAO: GAP16_TAIL=%0d MAX_STIMULUS_TAIL=%0d",fixed_tail,max_tail);

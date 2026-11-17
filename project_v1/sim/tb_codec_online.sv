@@ -116,7 +116,11 @@ module tb_codec_online #(parameter bit PIPELINED_DIVISION=1);
 `ifndef HQC_GAO_CONTROL
         if(PIPELINED_DIVISION && max_decode>1600) $fatal(1,"codec initial cycle gate failed");
 `ifdef HQC_RANK_BUDGET
+`ifdef HQC_DIRECT_RECOVERY
+        if(max_decode>1340) $fatal(1,"codec combined Gao comparison cycle gate failed");
+`else
         if(PIPELINED_DIVISION && max_decode>1300) $fatal(1,"codec rank-budget cycle gate failed");
+`endif
 `endif
 `endif
         $finish;
