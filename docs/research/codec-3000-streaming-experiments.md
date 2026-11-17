@@ -114,3 +114,50 @@ Hold passes at +0.066 ns. The worst path is the recovery degree-dependent
 E-bank rotation through GF operand selection to the falling-edge ROM
 address. This is NOT an accepted milestone; the actual 4 ns half-cycle
 must be fixed without a false path, period change or clock waiver.
+
+## Area/Timing Co-Design Screens (2026-11-18)
+
+All rows below are complete-codec routed results at the same 8 ns clock,
+not leaf synthesis estimates. None is accepted because setup fails.
+
+| Report variant | LUT | FF | RAMB36 / RAMB18 | WNS ns | TNS ns |
+|---|---:|---:|---:|---:|---:|
+| codec_romphase_v2 | 3673 | 2369 | 4 / 1 | -0.317 | -12.700 |
+| codec_phasecompact_v1 | 3584 | 2179 | 5 / 4 | -0.573 | -47.022 |
+| codec_onehot_v1 | 3468 | 2174 | 5 / 4 | -0.782 | -72.753 |
+| codec_bramphase_v1 | 3526 | 2052 | 5 / 14 | -1.241 | -236.255 |
+| codec_balanced_v1 | 3464 | 2088 | 5 / 14 | -0.992 | -94.313 |
+| codec_prefetch_v1 | 3387 | 2083 | 5 / 15 | -0.555 | -26.252 |
+| codec_registered_v1 | 3376 | 2120 | 5 / 15 | -0.449 | -13.161 |
+| codec_scheduled_v1 | 3232 | 2114 | 6 / 18 | -0.581 | -21.921 |
+| codec_scheduled_pair_v1 | 3217 | 2117 | 6 / 18 | -0.391 | -11.725 |
+| codec_table_v1 | 2882 | 2116 | 6 / 22 | -0.263 | -2.622 |
+| codec_final_v1 | 2921 | 2127 | 6 / 22 | -0.279 | -4.013 |
+
+Public recovery address arithmetic is replaced by synchronous descriptor
+ROMs. Phase lookahead prefetches Q/E coefficient banks; Q storage is reused
+as F after numerator production. Eight private narrow coefficient banks
+are not read-port copies of the same dense vector. Four-point exact RM
+prefix ROMs replace integer adder/subtractor networks; the remaining
+transform uses the existing exact SDF operations. Product ROMs incorporate
+the high-nibble x^4 reduction in their contents.
+
+The table variant is 40.71% below the 4861-LUT control, but uses 17 BRAM
+tiles rather than 0.5. This is an FPGA LUT/BRAM exchange, not a demonstrated
+ASIC-area reduction. Its decode remains 1300 clocks, versus 1293 for the
+control; no latency improvement is claimed. Moving FIFO next-head fetch
+before its register in final_v1 passes 4900 RS and 100 complete-codec
+frames, but default routing still fails setup. Accordingly neither result
+is labeled final acceptance.
+
+The aligned follow-up moves anchor bank rotation before the existing read
+registers. It retains four single-read distributed banks and the original
+read latency. It passes 4900 RS frames (all N/F/R intermediates), 128
+variable-gap/burst RS frames, and 100 complete-codec frames at 326 encode /
+1300 decode clocks. Physical acceptance is checked independently using
+verify_codec_aligned.ps1, not inferred from functional simulation.
+
+No candidate changes the official C model, production KEM source list or
+the explicit bounded-decoder invalid-output contract. The five raw-C
+invalid payload differences remain an integration limitation. These are
+hardware scheduling/storage experiments, not a newly proved RS algorithm.

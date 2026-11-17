@@ -7,7 +7,7 @@ set ranked [expr {$direct || ([llength $argv]>0 && [lindex $argv 0] eq "ranked")
 set gao_control [expr {[llength $argv]>0 && [lindex $argv 0] eq "gao"}]
 if {$ranked} {set out [file join $root reports codec_romphase_dedicated_ranked]}
 if {$gao_control} {set out [file join $root reports codec_romphase_gao]}
-if {$direct} {set out [file join $root reports codec_romphase_v1]}
+if {$direct} {set out [file join $root reports codec_romphase_v2]}
 if {$paircarry} {set out [file join $root reports codec_romphase_paircarry_v2]}
 file mkdir $out
 set generic {}
@@ -35,6 +35,7 @@ set source_paths {core/gf256_mul.sv core/gf256_inv.sv codec/hqc_rm_stream8.sv co
 lappend source_paths codec/hqc_rm_paircarry.sv codec/hqc_addsub9.sv
 lappend source_paths codec/hqc_rm_stream8_prefill.sv
 lappend source_paths core/gf256_mul_rom_phase.sv codec/hqc_rs_romphase.sv
+lappend source_paths codec/hqc_wb_recover_romphase.sv
 foreach path $source_paths {
     read_verilog -sv [file join $root src rtl $path]
 }

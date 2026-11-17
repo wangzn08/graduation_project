@@ -27,6 +27,7 @@ try {
         'codec/hqc_wb_basis_retire.sv','codec/hqc_wb_basis_ranked.sv','codec/hqc_wb_stream_front.sv','codec/hqc_wb_recover.sv','codec/hqc_wb_direct_recover.sv','codec/hqc_rs_online.sv') |
         ForEach-Object { Join-Path $root "src/rtl/$_" }
     $sources+=@("$root/src/rtl/core/gf256_mul_rom_phase.sv","$root/src/rtl/codec/hqc_rs_romphase.sv")
+    $sources+="$root/src/rtl/codec/hqc_wb_recover_romphase.sv"
     $defines=@()
     if($RankBudget) {$defines=@('+define+HQC_RANK_BUDGET')}
     if($DirectRecovery) {$defines+='+define+HQC_DIRECT_RECOVERY'}

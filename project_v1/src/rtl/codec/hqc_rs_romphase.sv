@@ -35,7 +35,7 @@ module hqc_rs_romphase #(
         .shared_mul_a(front_a),.shared_mul_b(front_b),.shared_mul_product(products),
         .shared_inverse_a(front_inverse_a),.shared_inverse_value(inverse_value));
 `ifdef HQC_DIRECT_RECOVERY
-    hqc_wb_direct_recover #(.POLYNOMIAL_FILE(POLYNOMIAL_FILE),.OUTPUT_METADATA_FILE(OUTPUT_METADATA_FILE)) u_recover(
+    hqc_wb_recover_romphase #(.POLYNOMIAL_FILE(POLYNOMIAL_FILE),.OUTPUT_METADATA_FILE(OUTPUT_METADATA_FILE)) u_recover(
 `else
     hqc_wb_recover #(.POLYNOMIAL_FILE(POLYNOMIAL_FILE),.OUTPUT_METADATA_FILE(OUTPUT_METADATA_FILE),
         .PIPELINED_DIVISION(PIPELINED_DIVISION)) u_recover(

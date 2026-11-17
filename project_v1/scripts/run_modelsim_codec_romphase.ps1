@@ -29,6 +29,7 @@ try {
     $sources+=@("$root/src/rtl/codec/hqc_rm_paircarry.sv","$root/src/rtl/codec/hqc_addsub9.sv")
     $sources+="$root/src/rtl/codec/hqc_rm_stream8_prefill.sv"
     $sources+=@("$root/src/rtl/core/gf256_mul_rom_phase.sv","$root/src/rtl/codec/hqc_rs_romphase.sv")
+    $sources+="$root/src/rtl/codec/hqc_wb_recover_romphase.sv"
     $defines=@()
     if($RankBudget) {$defines=@('+define+HQC_RANK_BUDGET')}
     if($GaoControl) {$defines=@('+define+HQC_GAO_CONTROL')}
