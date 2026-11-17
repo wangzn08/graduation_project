@@ -76,3 +76,25 @@ only exploratory guards, NOT the final 3000-LUT acceptance criterion.
 The SDF transform is established hardware methodology, not a new decoding
 algorithm. The experiment tests resource organization and frame overlap;
 publication-level novelty and complete-KEM benefit are not established.
+
+## Rejected Follow-Up Screens
+
+The four-bank shared coefficient store packs {E,Q} per word and uses both
+BRAM ports under phase ownership. The losing Q row becomes F storage;
+there is no duplicated read memory. Four coefficients are scanned per
+clock before recovery, reducing the RS tail from 546 to 534 clocks.
+It passes all 4900 RS cases, every numerator/quotient/residual byte, degree
+coverage ffff and the 100-frame complete codec at 1288 decode clocks.
+However, complete routed utilization is 4272 LUT / 2386 FF / 5 RAMB18,
+WNS +0.112 / WHS +0.059 ns. Additional arbitration and read selection
+outweigh the memory savings. It is NOT adopted over the 3993-LUT milestone.
+Its isolated files use *_store4 names; they are not on the accepted source
+path or the production source path.
+
+An independent eight-product ROM encoder passes 100 complete C encoding
+frames and closes 8 ns leaf timing. It uses 597 routed LUT / 425 FF /
+4 RAMB18, compared with 527 encoder LUT attributed in the accepted codec.
+The leaf measurement is not substituted for a matched complete-codec
+measurement; the result is simply screened out as insufficient to justify
+integration. No encoder or complete-codec speedup is claimed from its
+different standalone stimulus timing boundary. Its files use encode_rom.
