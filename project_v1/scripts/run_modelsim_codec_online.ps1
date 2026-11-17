@@ -1,0 +1,34 @@
+param([switch]$ConservativeDivision)
+$ErrorActionPreference='Stop'
+$root=(Resolve-Path (Join-Path $PSScriptRoot '..')).Path
+$vectors=Join-Path $root 'reports/wb_anchor_vectors'
+$work=Join-Path $root 'sim/codec_online_work'
+$reports=Join-Path $root 'reports/modelsim'
+New-Item -ItemType Directory -Force $vectors,$work,$reports | Out-Null
+$oldDirectory=$env:HQC_WB_EXPORT_DIR; $oldCodec=$env:HQC_WB_CODEC_DIR; $oldAll=$env:HQC_WB_EXPORT_ALL
+try {
+    $env:HQC_WB_EXPORT_DIR=$vectors; $env:HQC_WB_CODEC_DIR=Join-Path $root 'sim/module_vectors/codec'
+    $env:HQC_WB_EXPORT_ALL=$null
+    & (Join-Path $PSScriptRoot 'run_rs_gao_model.ps1') -Online
+} finally { $env:HQC_WB_EXPORT_DIR=$oldDirectory; $env:HQC_WB_CODEC_DIR=$oldCodec; $env:HQC_WB_EXPORT_ALL=$oldAll }
+$env:LM_LICENSE_FILE='E:/modelsim/LICENSE.TXT'; $env:MGLS_LICENSE_FILE=$env:LM_LICENSE_FILE
+Push-Location $work
+try {
+    if(Test-Path work) { & E:/modelsim/win64/vdel.exe -lib work -all }
+    & E:/modelsim/win64/vlib.exe work
+    & E:/modelsim/win64/vmap.exe work work
+    $sources=@('core/gf256_mul.sv','core/gf256_inv.sv',
+        'codec/hqc_rm_fast.sv','codec/hqc_codec_encode_only.sv','codec/hqc_wb_anchor.sv',
+        'codec/hqc_wb_basis_retire.sv','codec/hqc_wb_stream_front.sv','codec/hqc_wb_recover.sv',
+        'codec/hqc_rs_online.sv','codec/hqc_codec_online.sv') | ForEach-Object { Join-Path $root "src/rtl/$_" }
+    & E:/modelsim/win64/vlog.exe -sv -svinputport=compat -work work @sources "$root/sim/tb_codec_online.sv"
+    if($LASTEXITCODE) { throw 'Online codec compilation failed' }
+    $log=Join-Path $reports 'codec_online.log'
+    if($ConservativeDivision) {$log=$log.Replace('.log','_conservative.log')}
+    & E:/modelsim/win64/vsim.exe -c -quiet work.tb_codec_online `
+        "-gPIPELINED_DIVISION=$([int](!$ConservativeDivision))" -do 'run -all; quit -f' -l $log
+    if($LASTEXITCODE) { throw 'Online codec simulation failed' }
+    $text=Get-Content -Raw $log
+    if($text -notmatch 'CODEC ONLINE EXPERIMENT: 100 encode / 100 bounded decode cases PASSED' -or
+       $text -notmatch '# Errors: 0,') { throw 'Online codec regression incomplete' }
+} finally { Pop-Location }
