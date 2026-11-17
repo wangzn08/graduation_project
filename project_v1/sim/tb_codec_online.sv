@@ -15,6 +15,7 @@ module tb_codec_online #(parameter bit PIPELINED_DIVISION=1);
     always #5 clk=~clk;
     always @(posedge clk) cycles<=cycles+1;
     hqc_codec_online #(.MATRIX_FILE({DIR,"/anchor_matrix.mem"}),.METADATA_FILE({DIR,"/point_metadata.mem"}),
+        .GAO_MATRIX_FILE({DIR,"/gao_matrix.mem"}),.GAO_MODULUS_FILE({DIR,"/gao_modulus.mem"}),
         .POLYNOMIAL_FILE({DIR,"/anchor_polynomial.mem"}),.OUTPUT_METADATA_FILE({DIR,"/output_metadata.mem"}),
         .PIPELINED_DIVISION(PIPELINED_DIVISION)) dut(.*);
     task automatic load_case(input int frame);
@@ -105,12 +106,18 @@ module tb_codec_online #(parameter bit PIPELINED_DIVISION=1);
             while(!done) @(negedge clk);
             if(cycles-first>max_decode) max_decode=int'(cycles-first);
         end
+`ifdef HQC_GAO_CONTROL
+        $display("CODEC GAO CONTROL: 100 encode / 100 bounded decode cases PASSED");
+`else
         $display("CODEC ONLINE EXPERIMENT: 100 encode / 100 bounded decode cases PASSED");
+`endif
         $display("CODEC ONLINE MAX CYCLES: ENCODE=%0d DECODE=%0d",max_encode,max_decode);
         $display("CODEC CONTRACT AUDIT: bounded_rejects=%0d C_invalid_payload_differences=%0d",rejects,payload_differences);
+`ifndef HQC_GAO_CONTROL
         if(PIPELINED_DIVISION && max_decode>1600) $fatal(1,"codec initial cycle gate failed");
 `ifdef HQC_RANK_BUDGET
         if(PIPELINED_DIVISION && max_decode>1300) $fatal(1,"codec rank-budget cycle gate failed");
+`endif
 `endif
         $finish;
     end

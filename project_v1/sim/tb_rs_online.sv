@@ -13,6 +13,7 @@ module tb_rs_online #(parameter bit PIPELINED_DIVISION=1,
     int fixed_tail=-1,max_tail=0;
     always #5 clk=~clk;
     always @(posedge clk) cycles<=cycles+1;
+`ifndef HQC_GAO_CONTROL
     always @(posedge clk) if(rst_n && PIPELINED_DIVISION && dut.u_recover.state==dut.u_recover.PIPE_RUN)
         if($isunknown(dut.products))
             $fatal(1,"division X de=%0d p=%0d g=%0d factor=%h next=%h ram=%h/%h/%h/%h",
@@ -22,6 +23,10 @@ module tb_rs_online #(parameter bit PIPELINED_DIVISION=1,
     hqc_rs_online #(.MATRIX_FILE({DIR,"/anchor_matrix.mem"}),.METADATA_FILE({DIR,"/point_metadata.mem"}),
         .POLYNOMIAL_FILE({DIR,"/anchor_polynomial.mem"}),.OUTPUT_METADATA_FILE({DIR,"/output_metadata.mem"}),
         .PIPELINED_DIVISION(PIPELINED_DIVISION)) dut(.*);
+`else
+    hqc_rs_gao #(.MATRIX_FILE({DIR,"/gao_matrix.mem"}),.MODULUS_FILE({DIR,"/gao_modulus.mem"}),
+        .OUTPUT_METADATA_FILE({DIR,"/output_metadata.mem"})) dut(.*);
+`endif
     task automatic begin_frame;
         begin
             while(busy) @(negedge clk);
@@ -43,7 +48,11 @@ module tb_rs_online #(parameter bit PIPELINED_DIVISION=1,
             begin_frame();
             for(int j=0;j<(in_recovery ? 46 : 1);j++) send(inputs[j],unused);
             if(in_recovery) begin
+`ifdef HQC_GAO_CONTROL
+                while(dut.state!=dut.WAIT_RECOVERY) @(negedge clk);
+`else
                 while(!dut.recover_phase_q) @(negedge clk);
+`endif
                 repeat(70) @(negedge clk);
             end else repeat(5) @(negedge clk);
             rst_n=0; in_valid=0; out_ready=0;
@@ -85,8 +94,13 @@ module tb_rs_online #(parameter bit PIPELINED_DIVISION=1,
             @(negedge clk); out_ready=0;
             if(!done || busy) $fatal(1,"RS online output completion");
         end
+`ifdef HQC_GAO_CONTROL
+        $display("RS GAO: %0d bounded C/Gao-checked frames PASSED",FRAME_COUNT);
+        $display("RS GAO: GAP16_TAIL=%0d MAX_STIMULUS_TAIL=%0d",fixed_tail,max_tail);
+`else
         $display("RS ONLINE: %0d bounded C/Gao-checked frames PASSED",FRAME_COUNT);
         $display("RS ONLINE: GAP16_TAIL=%0d MAX_STIMULUS_TAIL=%0d",fixed_tail,max_tail);
+`endif
         $finish;
     end
     initial begin #200000000; $fatal(1,"RS online global timeout"); end

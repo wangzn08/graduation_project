@@ -2,6 +2,7 @@
 // Invalid-input payload behavior is deliberately NOT claimed C-equivalent.
 module hqc_codec_online #(
     parameter MATRIX_FILE="",METADATA_FILE="",POLYNOMIAL_FILE="",OUTPUT_METADATA_FILE="",
+    parameter GAO_MATRIX_FILE="",GAO_MODULUS_FILE="",
     parameter bit PIPELINED_DIVISION=1
 ) (
     input logic clk,rst_n,start,decode,
@@ -50,9 +51,14 @@ module hqc_codec_online #(
     hqc_rm_fast #(.PEAK_LANES(32),.FOLD_FHT(0),.STREAM_PEAK(1)) u_rm(
         .clk,.rst_n,.start(launch),.decode(1'b1),.symbol_in(8'd0),.rm_word_in(staging_q),
         .rm_word_out(rm_encoded),.symbol_out(rm_symbol),.busy(rm_busy),.done(rm_done));
+`ifdef HQC_GAO_CONTROL
+    hqc_rs_gao #(.MATRIX_FILE(GAO_MATRIX_FILE),.MODULUS_FILE(GAO_MODULUS_FILE),
+        .OUTPUT_METADATA_FILE(OUTPUT_METADATA_FILE)) u_rs(
+`else
     hqc_rs_online #(.MATRIX_FILE(MATRIX_FILE),.METADATA_FILE(METADATA_FILE),
         .POLYNOMIAL_FILE(POLYNOMIAL_FILE),.OUTPUT_METADATA_FILE(OUTPUT_METADATA_FILE),
         .PIPELINED_DIVISION(PIPELINED_DIVISION)) u_rs(
+`endif
         .clk,.rst_n,.start(state==IDLE && start && decode),
         .in_symbol(pending_q ? pending_symbol_q : rm_symbol),.in_valid(pending_q || rm_result),
         .in_ready(rs_ready),.busy(rs_busy),.message(rs_message),.out_valid(rs_valid),

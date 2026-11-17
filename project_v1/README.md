@@ -37,8 +37,14 @@
 `hqc_codec_encode_only.sv` 仅实现固定参数 RS/RM 编码，避免重复保留旧译码器；
 `hqc_wb_basis_ranked.sv` 实现四个私有 bank 的次数预算调度；
 `hqc_gao_interpolate.sv` 和 `hqc_gao_eea.sv` 分别是离线 Gao 对照的插值和
-EEA 求解模块。Gao 的完整恢复、集成资源和端到端比较尚未完成，不能把
-这些模块测试当成完整对照结果。
+EEA 求解模块；`hqc_gao_recover.sv` 完成精确除法、余数检查和消息恢复，
+`hqc_rs_gao.sv` 负责共享四路 GF 和阶段交接。
+
+完整 Gao 对照已通过 4,900 组 RS 和 100 组编解码测试。相同外层流控和
+125 MHz 后布线条件下，它为 1,577 周期、5,372 LUT；在线方案周期降低
+18.96%，但 LUT 增加 12.51%，因此“至少快 15% 且面积不增”的研究目标
+仍未达到。下一门槛为在线方案不超过 1,340 周期、5,372 LUT。
+详见 [完整 Gao 对照](../docs/research/codec-gao-complete-control.md)。
 
 详细记录见 [次数预算 RTL 实验](../docs/research/rs-rank-budget-rtl.md)、
 [完整编解码物理基线](../docs/research/codec-online-physical-baseline.md) 和

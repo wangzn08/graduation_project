@@ -1,5 +1,6 @@
-param([switch]$ConservativeDivision,[switch]$RankBudget)
+param([switch]$ConservativeDivision,[switch]$RankBudget,[switch]$GaoControl)
 $ErrorActionPreference='Stop'
+if($GaoControl -and ($RankBudget -or $ConservativeDivision)) {throw 'Gao control cannot select online-kernel options'}
 $root=(Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $vectors=Join-Path $root 'reports/wb_anchor_vectors'
 $work=Join-Path $root 'sim/codec_online_work'
@@ -20,18 +21,23 @@ try {
     $sources=@('core/gf256_mul.sv','core/gf256_inv.sv',
         'codec/hqc_rm_fast.sv','codec/hqc_codec_encode_only.sv','codec/hqc_wb_anchor.sv',
         'codec/hqc_wb_basis_retire.sv','codec/hqc_wb_basis_ranked.sv','codec/hqc_wb_stream_front.sv','codec/hqc_wb_recover.sv',
-        'codec/hqc_rs_online.sv','codec/hqc_codec_online.sv') | ForEach-Object { Join-Path $root "src/rtl/$_" }
+        'codec/hqc_rs_online.sv','codec/hqc_gao_interpolate.sv','codec/hqc_gao_eea.sv',
+        'codec/hqc_gao_recover.sv','codec/hqc_rs_gao.sv','codec/hqc_codec_online.sv') | ForEach-Object { Join-Path $root "src/rtl/$_" }
     $defines=@()
     if($RankBudget) {$defines=@('+define+HQC_RANK_BUDGET')}
+    if($GaoControl) {$defines=@('+define+HQC_GAO_CONTROL')}
     & E:/modelsim/win64/vlog.exe -sv -svinputport=compat -work work @defines @sources "$root/sim/tb_codec_online.sv"
     if($LASTEXITCODE) { throw 'Online codec compilation failed' }
     $log=Join-Path $reports 'codec_online.log'
     if($ConservativeDivision) {$log=$log.Replace('.log','_conservative.log')}
     if($RankBudget) {$log=$log.Replace('.log','_ranked.log')}
+    if($GaoControl) {$log=Join-Path $reports 'codec_gao_control.log'}
     & E:/modelsim/win64/vsim.exe -c -quiet work.tb_codec_online `
         "-gPIPELINED_DIVISION=$([int](!$ConservativeDivision))" -do 'run -all; quit -f' -l $log
     if($LASTEXITCODE) { throw 'Online codec simulation failed' }
     $text=Get-Content -Raw $log
-    if($text -notmatch 'CODEC ONLINE EXPERIMENT: 100 encode / 100 bounded decode cases PASSED' -or
+    $banner='CODEC ONLINE EXPERIMENT'
+    if($GaoControl) {$banner='CODEC GAO CONTROL'}
+    if($text -notmatch "${banner}: 100 encode / 100 bounded decode cases PASSED" -or
        $text -notmatch '# Errors: 0,') { throw 'Online codec regression incomplete' }
 } finally { Pop-Location }
