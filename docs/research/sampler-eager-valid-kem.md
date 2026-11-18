@@ -52,3 +52,18 @@ The candidate fails the <=22000 LUT area target. A route is still being
 measured to test its specific BRAM-to-valid timing hypothesis under the
 user's AT-priority allowance. The default eight-lane RTL and dirty user
 sequencer are unchanged; no frequency or AT gain is claimed yet.
+
+## Routed Audit
+
+The later route plus AggressiveExplore uses 23121 LUT / 14503 FF / 27
+tiles, DSP0. At 8 ns the postoptimized netlist has setup -0.615 ns and
+hold +0.069 ns. The discrete sweep first passes at 9.25 ns (setup +0.010
+ns, hold +0.069 ns), with zero internal coverage issues, latch/DSP and
+error/critical DRC. Its KG/EC/DC times are 32.03275/59.57925/89.64175 us.
+
+DC BRAM-inclusive AT is 1031261.1024375 proxy*us, 13.62% worse than the
+eight-lane compact winner. The worst original 8 ns paths now start at the
+RS high-product ROM and end at recovered-message registers. Removing the
+bitmap validity dependency does not close the remaining half-cycle RS
+paths or demonstrate whole-system improvement. This candidate is not
+promoted. Its chosen routed DCP/reports are frozen in identities/sixeager.
