@@ -1,4 +1,4 @@
-param([Parameter(Mandatory=$true)][ValidateSet('three','six','sixearly','sixpacked','sixhostlocal','sixkeep','sixpackedkeep','quadreg','quadready','sixgf','sixpayload','sixuncond','sixeager')][string]$Tag)
+param([Parameter(Mandatory=$true)][ValidateSet('three','six','sixearly','sixpacked','sixhostlocal','sixkeep','sixpackedkeep','quadreg','quadready','sixgf','sixpayload','sixuncond','sixeager','sixspongekeep')][string]$Tag)
 $ErrorActionPreference='Stop'
 $root=(Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $native=@(Get-ChildItem "$root/reports/l8_window" -Directory | Where-Object Name -match ("_$Tag"+'$'))
@@ -16,7 +16,7 @@ function Read-Hashes($file){
 $nativeHash=Read-Hashes (Join-Path $native[0].FullName 'rtl_sha256.txt')
 $simHash=Read-Hashes (Join-Path $sim[0].FullName 'rtl_sha256.txt')
 $sourceTag=switch($Tag){'sixkeep'{'six'} 'sixpackedkeep'{'sixpacked'} default{$Tag}}
-$alternative=$sourceTag -in @('sixearly','sixpacked','sixhostlocal','quadreg','quadready','sixgf','sixpayload','sixeager')
+$alternative=$sourceTag -in @('sixearly','sixpacked','sixhostlocal','quadreg','quadready','sixgf','sixpayload','sixeager','sixspongekeep')
 $filelistTag=if($Tag -eq 'quadready'){'quadreg'}else{$sourceTag}
 $filelist=Join-Path $root $(if($alternative){"sim/modelsim_filelist_kem_$filelistTag.f"}else{'sim/modelsim_filelist_kem_nonpow.f'})
 $paths=@(Get-Content $filelist | Where-Object { $_.Trim() } | ForEach-Object {
