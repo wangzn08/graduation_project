@@ -1,4 +1,4 @@
-param([Parameter(Mandatory=$true)][ValidateSet('three','six','sixearly','sixpacked','sixhostlocal','sixkeep','sixpackedkeep','quadreg','quadready','sixgf')][string]$Tag)
+param([Parameter(Mandatory=$true)][ValidateSet('three','six','sixearly','sixpacked','sixhostlocal','sixkeep','sixpackedkeep','quadreg','quadready','sixgf','sixpayload','sixuncond')][string]$Tag)
 $ErrorActionPreference='Stop'
 $root=(Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $native=@(Get-ChildItem "$root/reports/l8_window" -Directory | Where-Object Name -match ("_$Tag"+'$'))
@@ -16,7 +16,7 @@ function Read-Hashes($file){
 $nativeHash=Read-Hashes (Join-Path $native[0].FullName 'rtl_sha256.txt')
 $simHash=Read-Hashes (Join-Path $sim[0].FullName 'rtl_sha256.txt')
 $sourceTag=switch($Tag){'sixkeep'{'six'} 'sixpackedkeep'{'sixpacked'} default{$Tag}}
-$alternative=$sourceTag -in @('sixearly','sixpacked','sixhostlocal','quadreg','quadready','sixgf')
+$alternative=$sourceTag -in @('sixearly','sixpacked','sixhostlocal','quadreg','quadready','sixgf','sixpayload')
 $filelistTag=if($Tag -eq 'quadready'){'quadreg'}else{$sourceTag}
 $filelist=Join-Path $root $(if($alternative){"sim/modelsim_filelist_kem_$filelistTag.f"}else{'sim/modelsim_filelist_kem_nonpow.f'})
 $paths=@(Get-Content $filelist | Where-Object { $_.Trim() } | ForEach-Object {
@@ -26,7 +26,8 @@ $extraMemory=if($Tag -in @('quadreg','quadready')){
     $clockSource=if($Tag -eq 'quadready'){'hqc_sdp_clock_quad_ready'}else{'hqc_sdp_clock_quad'}
     @('hqc_bram_sdpram',$clockSource,'hqc_vec128_sdp_phase','hqc_vec128_sdp_quad_registered')
 }else{
-    @('hqc_bram_sdpram','hqc_sdp_clock','hqc_vec128_sdp_phase_nonpow','hqc_vec128_sdp_bridge_nonpow')
+    $bridge=if($Tag -eq 'sixuncond'){'hqc_vec128_sdp_bridge_nonpow_uncond'}else{'hqc_vec128_sdp_bridge_nonpow'}
+    @('hqc_bram_sdpram','hqc_sdp_clock','hqc_vec128_sdp_phase_nonpow',$bridge)
 }
 $paths+=$extraMemory |
     ForEach-Object {Join-Path $root "src/rtl/mem/$_.sv"}
