@@ -109,3 +109,42 @@ The initial single-read 8 ns whole-KEM route fails: WNS -1.194 ns, WHS
 +0.034 ns. This is not a 125 MHz implementation. A compact-codec post-route
 optimization also still fails setup (-0.079 ns, WHS +0.071 ns).
 Do not compute accepted AT from these synthesis constraints.
+
+## Four Physical Banks, Eight Logical Lanes
+
+The quad opt-in uses one canonical low-bit-interleaved image, not A||A.
+Physical bank = word[1:0], row = slot_base + word[7:2]. Each of seven
+slot bases is a multiple of 35. Four 256x128 SDP banks replace eight
+128x128 banks; both dimensions map to two RAMB36 per physical bank.
+
+Four related 4x-clock read phases service scalar, multiplier low lanes,
+multiplier high lanes, and auxiliary traffic. Writes use the independent
+SDP port. Multiplier and auxiliary ownership still cannot collide.
+Explicit 1x phase-clock snapshot/return registers expose short transfers
+to STA. There are no new false paths or multicycle timing exceptions.
+The multiplier read-ahead is 3 instead of 2; existing late contribution,
+ownership and retirement checks are retained.
+
+Complete KEM synthesis: 25204 LUT, 17767 FF, 20 RAMB36 + 6 RAMB18 = 23
+tiles, DSP 0, latch 0. All ten C KEM sets and ten FO mutations pass;
+maximum clocks are 3151/5499/8437. A standalone vendor XPM/MMCM test
+preloads all 4x256 rows, then passes 20000 continuous random read requests
+with scalar and multiplier/aux traffic and exact cycle/data scoreboards.
+It is not a concurrent read/write collision or post-route simulation test.
+
+The BRAM-inclusive post-synth area proxy is 11177 versus 12605.25 for
+single-read/raw: -11.33%. At a matched clock its cycle increase is below
+0.4%; this is only a projected AT benefit until native routing passes.
+The four-bank candidate must reach about 89% of the raw candidate's
+routed core frequency to retain that projected benefit (stage-dependent).
+
+## Four Compute Lanes, Four Physical Banks
+
+The separate four filelist keeps the eight-channel top contract through
+a small index-group adapter, but instantiates only four token/funnel/
+retirement lanes. A native low-bit four-bank map stores each operand
+once. It keeps the ordinary 2x SDP service clock, without a 4x clock.
+Tail wrap hops and injection calendar use modulo four, including the
+non-word-aligned 17669-bit wrap. Ten C KEM/FO mutation cases pass.
+Ordinary clocks are 4410/8359/12556. This is an AT comparison point,
+not an adopted improvement: lower LUT alone does not justify its latency.

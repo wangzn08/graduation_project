@@ -209,9 +209,20 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
     wire host_read_idle = (state_q == ST_IDLE) ||
                           (state_q == ST_DONE && !host_write_pending);
 `ifdef HQC_SDP_VECTORS
+`ifdef HQC_VECTOR_QUAD
+    localparam int VECTOR_READ_AHEAD = 3;
+`else
     localparam int VECTOR_READ_AHEAD = 2;
+`endif
     wire clk_fast, rst_fast, vectors_ready;
-    hqc_sdp_clock u_sdp_clock (.clk, .rst_n, .clk_fast, .rst_fast, .ready(vectors_ready));
+`ifdef HQC_VECTOR_QUAD
+    wire clk_quad,rst_quad,clk_snapshot,clk_return_lo;
+`endif
+    hqc_sdp_clock u_sdp_clock (.clk, .rst_n, .clk_fast, .rst_fast, .ready(vectors_ready)
+`ifdef HQC_VECTOR_QUAD
+        ,.clk_quad,.rst_quad,.clk_snapshot,.clk_return_lo
+`endif
+    );
 `else
     localparam int VECTOR_READ_AHEAD = 0;
     wire vectors_ready = 1'b1;
@@ -800,7 +811,12 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
     hqc_kem_mem128 #(.IMMUTABLE_V_DUAL_READ(DIRECT_RESIDUAL)) u_mem (
         .clk, .rst(!rst_n || !vectors_ready), .owner(mem_owner),
 `ifdef HQC_SDP_VECTORS
+`ifdef HQC_VECTOR_QUAD
+        .clk_fast(clk_quad), .rst_fast(rst_quad),
+        .clk_snapshot,.clk_return_lo,
+`else
         .clk_fast, .rst_fast,
+`endif
 `endif
         .seq_slot(mem_seq_slot), .seq_addr(mem_seq_addr), .seq_we(mem_seq_we),
         .seq_re(mem_seq_re), .seq_wdata(mem_seq_wdata), .seq_rdata(mem_seq_rdata),
@@ -1347,16 +1363,28 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
         logic write_valid_q;
         logic [8:0] write_addr_q;
         logic [127:0] write_data_q;
+`ifdef HQC_HOST_TAIL_PIPE
+        logic write_tail_q;
+`endif
         // A full-rate packet stage; ST_DONE waits for its last commit.
         always_ff @(posedge clk) begin
             write_valid_q <= rst_n && write_valid;
             write_addr_q <= write_addr;
+`ifdef HQC_HOST_TAIL_PIPE
+            write_data_q <= write_word_data;
+            write_tail_q <= write_word == WORDS-1;
+`else
             write_data_q <= write_data;
+`endif
         end
         assign host_write_pending = write_valid_q;
         assign ram_we = write_valid_q;
         assign ram_waddr = write_addr_q;
+`ifdef HQC_HOST_TAIL_PIPE
+        assign ram_wdata = write_tail_q ? {123'd0,write_data_q[4:0]}:write_data_q;
+`else
         assign ram_wdata = write_data_q;
+`endif
 `else
         assign host_write_pending = 1'b0;
         assign ram_we = write_valid;
