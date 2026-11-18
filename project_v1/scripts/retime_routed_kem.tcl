@@ -1,14 +1,20 @@
 # Re-analyze an already routed netlist at slower input clocks; no reroute,
 # no MMCM ratio changes, and no path exceptions. Clock-tree topology is fixed.
 set root [file normalize [file join [file dirname [info script]] ..]]
-if {[llength $argv] != 1} { error "Usage: retime_routed_kem.tcl experiment_tag" }
+if {[llength $argv] < 1 || [llength $argv] > 2} { error "Usage: retime_routed_kem.tcl experiment_tag ?postopt?" }
 set tag [lindex $argv 0]
 if {![regexp {^[a-z0-9_]+$} $tag]} { error "Invalid experiment tag" }
 set matches [glob -nocomplain -directory [file join $root reports l8_window] kem_*_$tag]
 if {[llength $matches] != 1} { error "Need exactly one experiment checkpoint" }
 set source_dir [file join [lindex $matches 0] route_area22]
+set output_name route_retimed
+if {[llength $argv] == 2} {
+    if {[lindex $argv 1] ne "postopt"} { error "Only the postopt sub-variant is supported" }
+    set source_dir [file join $source_dir postopt]
+    set output_name route_retimed_postopt
+}
 open_checkpoint [file join $source_dir post_route.dcp]
-set report_dir [file join [lindex $matches 0] route_retimed]
+set report_dir [file join [lindex $matches 0] $output_name]
 file mkdir $report_dir
 file delete -force [file join $report_dir route_gate.txt]
 set fp [open [file join $report_dir sweep.tsv] w]

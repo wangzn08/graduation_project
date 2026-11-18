@@ -50,8 +50,14 @@ $rows = foreach ($tag in @('hybrid_codec','compact_codec','compact_area','onepor
             $kv=ConvertFrom-StringData (Get-Content $gate -Raw)
             if ($kv.TIMING_GATE -ne 'PASS') { continue }
             $period=[double]::Parse($kv.PERIOD_NS,[cultureinfo]::InvariantCulture)
-            if (!$validRoute -or $period -lt $validRoute.Period) {
-                $validRoute=@{Period=$period;Path=$route.FullName}
+            $routeUtil=Join-Path $route.FullName 'utilization_route.rpt'
+            $lutAtRoute=Read-Resource $routeUtil 'Slice LUTs*'
+            $ffAtRoute=Read-Resource $routeUtil 'Slice Registers'
+            $bramAtRoute=Read-Resource $routeUtil 'Block RAM Tile'
+            $routeArea=[math]::Max(($lutAtRoute+848*$bramAtRoute)/4,($ffAtRoute+548*$bramAtRoute)/8)
+            $score=$routeArea*$period
+            if (!$validRoute -or $score -lt $validRoute.Score) {
+                $validRoute=@{Period=$period;Path=$route.FullName;Score=$score}
             }
         }
         $obj=[ordered]@{Tag=$tag;FunctionalPass=$pass;LUT=$lut;FF=$ff;BRAM36Tiles=$bram;AreaProxy=$area;KeygenCycles=$cycles.keygen;EncapsCycles=$cycles.encaps;DecapsCycles=$cycles.decaps;RoutedPeriodNs=$null;KeygenUs=$null;EncapsUs=$null;DecapsUs=$null;KeygenAT=$null;EncapsAT=$null;DecapsAT=$null;ReportDirectory=$dir.FullName}
@@ -82,4 +88,5 @@ $rows | Format-Table Tag,FunctionalPass,LUT,FF,BRAM36Tiles,AreaProxy,KeygenCycle
 Write-Output 'AT is populated only for a functional PASS and a setup/hold/DSP route gate PASS.'
 Write-Output 'AreaProxy=max((LUT+848*BRAM36Tiles)/4,(FF+548*BRAM36Tiles)/8); AT unit=proxy*us.'
 Write-Output 'The *LutAT columns separately report routed total LUT*us, without BRAM weighting.'
+Write-Output 'Within each architecture, the selected routed point minimizes AreaProxy*period among tested PASS gates.'
 Write-Output 'No board I/O timing, global optimum, or power-side-channel claim.'

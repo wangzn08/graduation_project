@@ -37,6 +37,20 @@ $paths+=@(Get-ChildItem "$root/golden/hqc_c_ref" -Recurse -File | ForEach-Object
 $paths+=@(Get-ChildItem "$root/sim/multikem_vectors/run_$Tag" -Recurse -File | ForEach-Object FullName)
 $paths+=@(Get-ChildItem $native[0].FullName -File | Where-Object Extension -in @('.rpt','.dcp','.txt') | ForEach-Object FullName)
 $paths+=@(Get-ChildItem $sim[0].FullName -File | ForEach-Object FullName)
+$state='POST_SYNTH_INPUT_BUNDLE_NOT_TIMING_SIGNOFF'
+$period=''
+$comparison=Join-Path $root 'reports/whole_kem_at/comparison.json'
+if(Test-Path $comparison){
+    $point=Get-Content $comparison -Raw | ConvertFrom-Json | Where-Object Tag -eq $Tag
+    if($point.RouteDirectory){
+        $gate=ConvertFrom-StringData (Get-Content (Join-Path $point.RouteDirectory 'route_gate.txt') -Raw)
+        if($gate.TIMING_GATE -ne 'PASS'){throw 'Selected timing point is not a PASS'}
+        $paths+=@(Get-ChildItem $point.RouteDirectory -File | Where-Object Extension -in @('.rpt','.dcp','.txt') | ForEach-Object FullName)
+        $paths+=@("$PSScriptRoot/route_l8_window.tcl","$PSScriptRoot/postopt_area22_kem.tcl","$PSScriptRoot/retime_routed_kem.tcl","$PSScriptRoot/report_whole_kem_at.ps1")
+        $state='OOC_ROUTED_STA_PASS_NOT_BOARD_IO_SIGNOFF'
+        $period=$gate.PERIOD_NS
+    }
+}
 $out=Join-Path $root "reports/identities/$Tag"
 New-Item -ItemType Directory -Force $out | Out-Null
 $records=foreach($path in $paths | Sort-Object -Unique){
@@ -50,6 +64,6 @@ $records=foreach($path in $paths | Sort-Object -Unique){
     [pscustomobject]@{Source=$path;ArchivedPath=$relative;SHA256=(Get-FileHash -Algorithm SHA256 -LiteralPath $path).Hash}
 }
 $records | ConvertTo-Json | Set-Content (Join-Path $out 'sha256.json') -Encoding ASCII
-@("TAG=$Tag",'ACTIVE_RTL_NATIVE_AND_MODELSIM=PASS','TEN_CASES_AND_FO=PASS','STATE=POST_SYNTH_INPUT_BUNDLE_NOT_TIMING_SIGNOFF') |
+@("TAG=$Tag",'ACTIVE_RTL_NATIVE_AND_MODELSIM=PASS','TEN_CASES_AND_FO=PASS',"STATE=$state","PERIOD_NS=$period") |
     Set-Content (Join-Path $out 'binding.txt') -Encoding ASCII
 Write-Output "PASS bound $Tag active RTL to native synthesis and ten-case ModelSim manifests: $out"

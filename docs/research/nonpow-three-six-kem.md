@@ -111,6 +111,35 @@ sources (including the dirty sequencer), C model, vectors, logs and DCP
 under project_v1/reports/identities/{three,six}. The script checks the
 three-lane define in both compiler and synthesis configuration.
 
+## Routed Comparison And Decision
+
+All three rows below receive post-route AggressiveExplore, then a discrete
+clock sweep on the routed netlist. These are the selected tested PASS points,
+not a mathematical Fmax or a board measurement. No new path exceptions.
+
+| Configuration | Routed LUT | FF | BRAM tiles | Period ns | KG/EC/DC us |
+|---|---:|---:|---:|---:|---|
+| Eight-lane compact control | 26053 | 15508 | 31 | 8.25 | 25.9215/45.20175/69.366 |
+| Three lanes | 19398 | 12626 | 21 | 9.00 | 45.819/89.829/133.731 |
+| Six lanes | 22426 | 14492 | 27 | 8.75 | 30.30125/56.35875/84.79625 |
+
+BRAM-inclusive KG/EC/DC AT versus eight lanes is +25.65%/+41.26%/+37.04%
+for three and +1.22%/+7.96%/+5.85% for six (positive is worse). Therefore
+neither replaces the eight-lane default under the user's AT priority.
+Three does meet the sub-20k LUT area point, but does not win area-time.
+
+Initial 8 ns routes fail setup (-0.641 ns at three, -0.662 ns at six).
+The three-lane critical path crosses the RS GF-ROM/coefficients half-cycle
+boundary. The initial six-lane critical path goes from codec launched_q
+through packing control to packed_output.write_data_q. Shrinking the
+multiplier does not remove either shared timing bottleneck.
+
+The selected timing reports have setup/hold PASS, zero unconstrained
+internal endpoints, zero DSP/latch and no error/critical DRC. Missing
+board pin and I/O delay constraints remain explicitly outside the scope.
+The archive includes the selected routed DCP and native timing/clock/DRC
+reports as well as the source/C/vector identity bundle.
+
 ## Reproduction
 
 ```powershell
