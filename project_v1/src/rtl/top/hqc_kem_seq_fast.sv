@@ -922,6 +922,9 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
 `endif
     ) u_mul (
         .clk, .rst_n, .start(mul_start_q),
+`ifdef HQC_SINGLE_READ_WINDOW
+        .clk_fast, .rst_fast,
+`endif
         .weight(sampler_weight),
         .idx_re(mul_idx_re), .idx_group(mul_idx_group),
         .idx_rdata(y_idx_rdata), .idx_rvalid(y_idx_rvalid),

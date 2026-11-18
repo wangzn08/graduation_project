@@ -72,3 +72,40 @@ Working-tree source SHA256 manifests and native reports are under
 project_v1/reports/l8_window/kem_*_{compact_codec,compact_area,oneport}.
 Pre-existing unrelated sequencer/driver edits are not reverted or silently
 committed as part of these architecture experiments.
+
+## AT Priority Confirmed By User
+
+The user subsequently approved cycle increases when whole-KEM AT improves.
+The earlier strict no-cycle-growth gate is therefore no longer the selection
+criterion. Keep the <=22k LUT objective as an exploration target, not a reason
+to select a slower configuration with worse AT. No global optimum is claimed.
+Compare all three operations separately; do not invent workload weights.
+The explicit BRAM-inclusive proxy is
+max((LUT+848*BRAM36_tiles)/4,(FF+548*BRAM36_tiles)/8).
+It is not measured silicon area. report_whole_kem_at.ps1 exports native
+resource rows, maximum observed clocks, and AT only when a route gate passes.
+
+## Completed Single-Read And Funnel Screens
+
+| Complete KEM, AreaOptimized_high | LUT | FF | BRAM tiles | Max KG/EC/DC clocks |
+|---|---:|---:|---:|---|
+| Single-read retirement | 24440 | 16476 | 31 | 3142/5479/8408 |
+| Raw registered retirement + post-register mask | 24133 | 16482 | 31 | 3142/5479/8408 |
+| Four physical 2x-clock funnels | 24920 | 18786 | 31 | 3142/5479/8408 |
+
+All three alternatives pass ten complete C KEM vectors and ten FO mutations.
+Both retirement helpers pass 20000 vendor RAM32X1S RMW/retirement tests.
+The four-funnel alternative additionally passes 16384 continuous independent
+shift tests and 120 official C polynomial products, including reset/abort
+and all fine offsets. It needs real same-word write/retire forwarding;
+merely weakening the late-contribution assertion was not a solution.
+
+The four-funnel alternative loses area versus the raw single-read candidate
+and is not selected. Its extra phase pipelines and enable logic outweigh
+the reduced number of combinational shifters. Preserve it as an explicit
+negative experiment rather than claiming an architectural improvement.
+
+The initial single-read 8 ns whole-KEM route fails: WNS -1.194 ns, WHS
++0.034 ns. This is not a 125 MHz implementation. A compact-codec post-route
+optimization also still fails setup (-0.079 ns, WHS +0.071 ns).
+Do not compute accepted AT from these synthesis constraints.
