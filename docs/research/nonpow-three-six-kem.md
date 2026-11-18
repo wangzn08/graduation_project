@@ -142,6 +142,37 @@ reports as well as the source/C/vector identity bundle.
 
 ## Reproduction
 
+## Retirement Memory Follow-Ups
+
+Both follow-ups are opt-in six-lane filelists, not changes to the default.
+They pass ten complete C KEM cases, ten FO reject mutations and 120 C sparse
+products, with the same 3463/6441/9691 worst-case KEM clocks as six lanes.
+
+| Six-lane synthesis | Total LUT | FF | BRAM tiles | DSP | Decision |
+|---|---:|---:|---:|---:|---|
+| Original dual-read window | 22845 | 14450 | 27 | 0 | Routed reference |
+| Early-address single-read | 22907 | 15257 | 27 | 0 | Reject: whole LUT increases |
+| Explicit RAM32M dual-read packing | 22604 | 14463 | 27 | 0 | Route/AT evaluation pending |
+
+The early-address version reduces multiplier LUT from 8403 to 7570 but
+does not reduce complete-KEM area. It also enables the existing host tail
+pipeline and bounds the index-gather selection; it is not a pure RAM-only
+ablation. Initial integration failed due to coincident MMCM/core edges;
+the corrected version registers the next retirement address at the core
+falling edge. The corrected 20000-operation primitive test and full KEM
+pass do not erase that rejected integration attempt or area result.
+
+The packed version preserves the original asynchronous two-read interface
+and adds no clock domain or cycle. RAM32M pairs two-bit slices, duplicating
+four data bits per primitive between write-address and retirement reads.
+In an isolated identical-interface 16x128 window, native total LUT falls
+from 512 to 320, including LUT-memory from 256 to 128. Its 20000-operation
+primitive test passes. Whole-KEM synthesis saves only 241 LUT (1.05%);
+isolated savings must not be extrapolated into a claimed whole-KEM gain.
+Routed timing, not synthesis timing, will determine whether it improves AT.
+
+## Commands
+
 ```powershell
 $flags=@('-Window','-RangePipeline','-FoPipeline','-SharedFunnel',
  '-RsConst','-VectorPipeline','-Bitmap','-ResidentProduct',
