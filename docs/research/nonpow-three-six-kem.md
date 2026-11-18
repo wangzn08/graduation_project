@@ -140,8 +140,6 @@ board pin and I/O delay constraints remain explicitly outside the scope.
 The archive includes the selected routed DCP and native timing/clock/DRC
 reports as well as the source/C/vector identity bundle.
 
-## Reproduction
-
 ## Retirement Memory Follow-Ups
 
 Both follow-ups are opt-in six-lane filelists, not changes to the default.
@@ -152,7 +150,7 @@ products, with the same 3463/6441/9691 worst-case KEM clocks as six lanes.
 |---|---:|---:|---:|---:|---|
 | Original dual-read window | 22845 | 14450 | 27 | 0 | Routed reference |
 | Early-address single-read | 22907 | 15257 | 27 | 0 | Reject: whole LUT increases |
-| Explicit RAM32M dual-read packing | 22604 | 14463 | 27 | 0 | Route/AT evaluation pending |
+| Explicit RAM32M dual-read packing | 22604 | 14463 | 27 | 0 | Reject: routed AT regresses |
 
 The early-address version reduces multiplier LUT from 8403 to 7570 but
 does not reduce complete-KEM area. It also enables the existing host tail
@@ -169,7 +167,21 @@ In an isolated identical-interface 16x128 window, native total LUT falls
 from 512 to 320, including LUT-memory from 256 to 128. Its 20000-operation
 primitive test passes. Whole-KEM synthesis saves only 241 LUT (1.05%);
 isolated savings must not be extrapolated into a claimed whole-KEM gain.
-Routed timing, not synthesis timing, will determine whether it improves AT.
+The complete route plus AggressiveExplore has 22731 LUT / 14489 FF / 27
+tiles. The smallest tested setup/hold passing period is 9.25 ns (WNS
+0.021 ns, WHS 0.055 ns), giving KG/EC/DC 32.03275/59.57925/89.64175 us.
+Its BRAM-inclusive DC AT is 1022521.0318125 proxy*us, 12.65% worse than
+eight lanes and 6.43% worse than the original six-lane point. Total-LUT
+DC AT is also worse, at 2037646.61925 LUT*us. No default change is made.
+
+The selected packed-window netlist passes internal timing coverage, full
+error/critical DRC and DSP/latch gates. Its leading critical path is the
+RS GF-ROM falling-edge output to the recovered-message register at the
+next rising edge, a half-cycle path. Neither the LUT savings of a leaf
+nor fewer multiplier lanes remove this shared codec timing constraint.
+The exact RTL/C/vectors/native reports and selected routed DCP are frozen
+under reports/identities/sixpacked. These are OOC results, not board I/O
+signoff, measured frequency or a proof of a global AT optimum.
 
 ## Commands
 
