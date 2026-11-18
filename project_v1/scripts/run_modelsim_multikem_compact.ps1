@@ -22,9 +22,11 @@ param(
     [switch]$DecHOverlap,
     [switch]$BramAccum,
     [switch]$HashMulOverlap,
+    [switch]$RecoveryRowDecode,
     [switch]$VendorRam,
     [ValidatePattern('^[a-z0-9_]*$')][string]$RunTag = ''
 )
+if ($RecoveryRowDecode -and !$RunTag) { throw 'Use a separate RunTag with RecoveryRowDecode' }
 
 $ErrorActionPreference = "Stop"
 $ProjectRoot = Resolve-Path (Join-Path $PSScriptRoot "..")
@@ -198,6 +200,7 @@ $summaryLines = @(
     "SAMPLER_BITMAP=$([int][bool]$Bitmap)"
     "BRAM_ACCUM=$([int][bool]$BramAccum)"
     "HASH_MUL_OVERLAP=$([int][bool]$HashMulOverlap)"
+    "RS_RECOVERY_ROW_DECODE=$([int][bool]$RecoveryRowDecode)"
     "SDP_VECTORS=$([int][bool]$SdpVectors)"
     "STREAM_FO_V=$([int][bool]$StreamFoV)"
     "RESIDUAL_QUEUE=$([int][bool]$ResidualQueue)"
@@ -224,6 +227,7 @@ try {
     & vmap $Library $Library
     if ($LASTEXITCODE -ne 0) { throw "vmap failed" }
     $variantDefines = @('+define+HQC_CODEC_HYBRID','+define+HQC_RANK_BUDGET','+define+HQC_DIRECT_RECOVERY')
+    if ($RecoveryRowDecode) { $variantDefines += '+define+HQC_RS_RECOVERY_ROW_DECODE' }
     if ($VendorRam) {
         $variantDefines += '+define+HQC_VIVADO'
         & vlog -sv -work $Library `
@@ -285,6 +289,9 @@ try {
         if ($LASTEXITCODE -ne 0) { throw "vsim failed for $caseName" }
 
         $logText = Get-Content $caseLog -Raw
+        if ($RecoveryRowDecode -and $logText -notmatch 'RS RECOVERY ROW DECODE ACTIVE') {
+            throw "$caseName did not instantiate the row-decode recovery logic"
+        }
         $normalPasses = ([regex]::Matches($logText, "SIM RESULT: ALL TESTS PASSED")).Count
         $rejectPasses = ([regex]::Matches($logText, "SIM RESULT: FO REJECT PASSED")).Count
         if ($normalPasses -ne 3 -or $rejectPasses -ne 1 -or

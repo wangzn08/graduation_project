@@ -125,6 +125,9 @@ module hqc_wb_recover_scheduled #(
     assign message=message_q;
     assign out_valid=state[13];
     assign uncorrectable=out_valid && bad_q;
+    wire [46:0] num_word;
+    wire [34:0] rem_word;
+    wire [31:0] quot_word;
     // Q is dead once N is complete. Descending quotient recovery overwrites
     // exactly those same four banks with F, rather than allocating a third set.
     for(genvar kind=0;kind<2;kind++) begin : g_cache
@@ -138,7 +141,45 @@ module hqc_wb_recover_scheduled #(
             wire [7:0] wd=kind==1 ? loaded_e:(loading ? loaded_q:mul_product[7:0]);
             wire re=cache_re[kind][bank] || (kind==0 && cache_re[2][bank]);
             wire [1:0] ra=kind==0 && !cache_re[0][bank] ? cache_ra[2][bank]:cache_ra[kind][bank];
+`ifdef HQC_RS_RECOVERY_ROW_DECODE
+            // Decode each source in parallel instead of multiplexing an
+            // address and then decoding it on the half-cycle read path.
+            wire [3:0] row_select;
+            wire [7:0] row_data[0:3];
+            for(genvar row=0;row<4;row++) begin : g_row
+                localparam logic [1:0] ROW=2'(row);
+                localparam logic [3:0] NEXT_HORNER=4'(4*row+bank+1);
+                if(kind==0) begin : g_qf
+                    assign row_select[row]=
+                        (num_request && num_word[28+bank] && num_word[20+2*bank+:2]==ROW) ||
+                        (quot_request && quot_word[28+bank] && quot_word[20+2*bank+:2]==ROW) ||
+                        (rem_request && rem_request_job[2+bank] && rem_word[12+2*bank+:2]==ROW) ||
+                        (bank==2 && row==3 && anchor_read) ||
+                        (state[11] && horner_q!=0 && horner_q==NEXT_HORNER);
+                end else begin : g_e
+                    assign row_select[row]=
+                        (quot_request && quot_word[16+bank] && quot_word[8+2*bank+:2]==ROW) ||
+                        (rem_request && rem_word[8+bank] && rem_word[2*bank+:2]==ROW);
+                end
+                assign row_data[row]={8{row_select[row]}} & memory[row];
+            end
+            wire [7:0] selected_data=row_data[0]|row_data[1]|row_data[2]|row_data[3];
+            always_ff @(negedge clk) if(|row_select) read_q<=selected_data;
+`ifndef SYNTHESIS
+            if(kind==0 && bank==0) begin : g_sim_marker
+                initial $display("RS RECOVERY ROW DECODE ACTIVE");
+            end
+            always @(negedge clk) if(rst_n) begin
+                assert(row_select === (re ? (4'b0001 << ra) : 4'b0000))
+                    else $fatal(1,"Recovery row mismatch kind=%0d bank=%0d select=%b re=%b ra=%d",
+                                kind,bank,row_select,re,ra);
+                if(re) assert(selected_data === memory[ra])
+                    else $fatal(1,"Recovery read mismatch kind=%0d bank=%0d",kind,bank);
+            end
+`endif
+`else
             always_ff @(negedge clk) if(re) read_q<=memory[ra];
+`endif
             always_ff @(posedge clk) if(we) memory[wa]<=wd;
             assign cache_data[kind][bank]=read_q;
             if(kind==0) begin : g_f_bypass
@@ -161,9 +202,6 @@ module hqc_wb_recover_scheduled #(
             end
         end
     end
-    wire [46:0] num_word;
-    wire [34:0] rem_word;
-    wire [31:0] quot_word;
     logic [6:0] num_prefetch_address;
     logic [5:0] rem_prefetch_address;
     logic [3:0] quot_prefetch_power;
