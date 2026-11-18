@@ -1,4 +1,4 @@
-param([Parameter(Mandatory=$true)][ValidateSet('three','six','sixearly','sixpacked')][string]$Tag)
+param([Parameter(Mandatory=$true)][ValidateSet('three','six','sixearly','sixpacked','sixhostlocal')][string]$Tag)
 $ErrorActionPreference='Stop'
 $root=(Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $native=@(Get-ChildItem "$root/reports/l8_window" -Directory | Where-Object Name -match ("_$Tag"+'$'))
@@ -15,7 +15,7 @@ function Read-Hashes($file){
 }
 $nativeHash=Read-Hashes (Join-Path $native[0].FullName 'rtl_sha256.txt')
 $simHash=Read-Hashes (Join-Path $sim[0].FullName 'rtl_sha256.txt')
-$alternative=$Tag -in @('sixearly','sixpacked')
+$alternative=$Tag -in @('sixearly','sixpacked','sixhostlocal')
 $filelist=Join-Path $root $(if($alternative){"sim/modelsim_filelist_kem_$Tag.f"}else{'sim/modelsim_filelist_kem_nonpow.f'})
 $paths=@(Get-Content $filelist | Where-Object { $_.Trim() } | ForEach-Object {
     [IO.Path]::GetFullPath((Join-Path "$root/sim" $_.Trim()))
@@ -32,7 +32,7 @@ $compile=Get-Content (Join-Path $sim[0].FullName 'multikem_compile.log') -Raw
 $wantThree=$Tag -eq 'three'
 if($config.Contains('HQC_MUL_LANES3') -ne $wantThree -or $compile.Contains('+define+HQC_MUL_LANES3') -ne $wantThree){throw 'Lane define mismatch'}
 $paths+=@($filelist,$PSCommandPath,"$PSScriptRoot/run_modelsim_multikem_$Tag.ps1","$PSScriptRoot/synth_${Tag}_kem.ps1","$PSScriptRoot/synth_${Tag}_kem.tcl")
-if($alternative){
+if($Tag -in @('sixearly','sixpacked')){
     $paths+=@("$PSScriptRoot/run_modelsim_sparse_mul_$Tag.ps1","$root/sim/tb_sparse_mul_b128_$Tag.sv")
 }else{
     $paths+=@("$PSScriptRoot/run_modelsim_sparse_mul_nonpow.ps1","$root/sim/tb_sparse_mul_b128_nonpow.sv")
