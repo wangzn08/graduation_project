@@ -229,5 +229,44 @@ read latency and all quad clocks remain unchanged. The standalone
 pass, including a current-active-RTL/native-synthesis SHA256 check and
 an input bundle under project_v1/reports/identities/quadreg. Fresh
 synthesis is 25708 LUT / 16855 FF / 23 tiles / DSP 0. There is no routed
-frequency or AT result for quadreg yet; the user then requested the
-three/six-lane investigation in nonpow-three-six-kem.md.
+frequency or AT result at the time of that screen; the user then requested
+the three/six-lane investigation in nonpow-three-six-kem.md.
+
+### Quadreg Routed Audit And Core-Local Readiness
+
+The later complete route gives 24840 LUT / 17099 FF / 23 BRAM tiles,
+DSP0, setup -0.945 ns and hold +0.054 ns at 8 ns. AggressiveExplore gives
+24860 LUT with setup -0.824 ns and hold +0.014 ns. Neither the original
+nor postoptimized routed netlist has a simultaneous setup/hold PASS in
+the 8..12.5 ns bounded legal-MMCM sweep. No AT is assigned.
+
+At 12.5 ns, both netlists still have -0.007 ns setup on the clock module's
+quad_reset_q[1] -> ready path. The last 4x clock edge precedes the core
+edge by only 1/8 of the core period. The postoptimized version also has
+-0.010 ns hold on cache -> phased return paths; the original has positive
+hold throughout the sweep. These are real constraints, not paths waived
+with false-path or multicycle exceptions.
+
+The opt-in quadready experiment replaces only clock initialization ready
+generation with two settling cycles in the core domain after core reset
+releases. Fast and quad reset pipes, MMCM ratios/phases, memory pipeline,
+and eight compute lanes are unchanged. Readiness no longer directly reads
+fast-domain status. A simulation assertion checks every ready core edge
+has both faster reset pipes deasserted. The official MMCM primitive test
+passes 32 asynchronous restart phases. Initial ready is deliberately later;
+no change to start/busy/done or active-operation clocks is intended.
+
+Sources: src/rtl/mem/hqc_sdp_clock_quad_ready.sv; independent wrappers
+run_modelsim_multikem_quadready.ps1 and synth_quadready_kem.ps1/.tcl use
+the original modelsim_filelist_kem_quadreg.f plus that clock alternative.
+The readiness unit test is tb_quad_ready.sv / run_modelsim_quad_ready.ps1.
+Ten complete C KEM/FO cases pass at worst-case 3151/5499/8437 active clocks,
+unchanged from quadreg. Native synthesis is 25709 LUT / 16855 FF / 23
+BRAM tiles / DSP0, zero latch, zero critical synthesis warnings/errors.
+This is one LUT above quadreg; it is a targeted clock-readiness repair,
+not a claimed area win. The new ready net is generated only by core-clock
+registers, with no fast reset-status combinational input. Source/native/
+simulator identity is frozen in identities/quadready. Route and AT remain
+unproven. One attempted regression started before its matching native
+input manifest existed and was stopped by the identity guard, before RTL
+simulation; it was rerun after the native manifest was present.
