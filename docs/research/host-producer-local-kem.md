@@ -53,6 +53,28 @@ rejected by the area gate. No route or AT improvement is claimed.
 Some unchanged modules also map differently: sponge 5288 versus 4720 LUT,
 vector memory 1263 versus 825 LUT. The multiplier falls from 8403 to 8209.
 These are observed whole-netlist mapping differences, not proof that the
-new payload mux alone requires 932 more LUT. A preserved-hierarchy native
-comparison is the next diagnostic. The candidate remains opt-in, and its
+new payload mux alone requires 932 more LUT. The preserved-hierarchy native
+comparison below tests this boundary. The candidate remains opt-in, and its
 exact inputs/native reports/C regression are bound in identities/sixhostlocal.
+
+## Preserved-Hierarchy Diagnostic
+
+Fresh `-PreserveHierarchy -AreaOptimized` native runs use the unmodified
+six-lane and packed-six filelists, not the producer-local variant:
+
+| Native synthesis | LUT | FF | BRAM tiles | DSP |
+|---|---:|---:|---:|---:|
+| sixkeep | 23006 | 14458 | 31 | 0 |
+| sixpackedkeep | 23389 | 14462 | 31 | 0 |
+
+These are both worse area points than their rebuilt-hierarchy originals.
+Preserving hierarchy keeps four GF product ROM instances (eight RAMB18)
+which the rebuilt runs merge down to two product instances. Sponge LUT
+is 3361/3360 versus about 4.7k--5.3k in rebuilt reports, while own-sequencer
+LUT is 5428/5867. Hierarchical attribution and boundary optimization both
+change; a smaller number under an unchanged module is not by itself an
+independent resource saving. Total whole-KEM LUT/BRAM is the gate.
+
+No clock or AT gain is claimed for either diagnostic. The separate
+sixpackedkeep ten-case C regression tests the same packed RTL at unchanged
+cycles; preserving hierarchy is a native implementation setting only.

@@ -1,4 +1,4 @@
-param([Parameter(Mandatory=$true)][ValidateSet('three','six','sixearly','sixpacked','sixhostlocal')][string]$Tag)
+param([Parameter(Mandatory=$true)][ValidateSet('three','six','sixearly','sixpacked','sixhostlocal','sixkeep','sixpackedkeep','quadreg')][string]$Tag)
 $ErrorActionPreference='Stop'
 $root=(Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $native=@(Get-ChildItem "$root/reports/l8_window" -Directory | Where-Object Name -match ("_$Tag"+'$'))
@@ -15,12 +15,18 @@ function Read-Hashes($file){
 }
 $nativeHash=Read-Hashes (Join-Path $native[0].FullName 'rtl_sha256.txt')
 $simHash=Read-Hashes (Join-Path $sim[0].FullName 'rtl_sha256.txt')
-$alternative=$Tag -in @('sixearly','sixpacked','sixhostlocal')
-$filelist=Join-Path $root $(if($alternative){"sim/modelsim_filelist_kem_$Tag.f"}else{'sim/modelsim_filelist_kem_nonpow.f'})
+$sourceTag=switch($Tag){'sixkeep'{'six'} 'sixpackedkeep'{'sixpacked'} default{$Tag}}
+$alternative=$sourceTag -in @('sixearly','sixpacked','sixhostlocal','quadreg')
+$filelist=Join-Path $root $(if($alternative){"sim/modelsim_filelist_kem_$sourceTag.f"}else{'sim/modelsim_filelist_kem_nonpow.f'})
 $paths=@(Get-Content $filelist | Where-Object { $_.Trim() } | ForEach-Object {
     [IO.Path]::GetFullPath((Join-Path "$root/sim" $_.Trim()))
 })
-$paths+=@('hqc_bram_sdpram','hqc_sdp_clock','hqc_vec128_sdp_phase_nonpow','hqc_vec128_sdp_bridge_nonpow') |
+$extraMemory=if($Tag -eq 'quadreg'){
+    @('hqc_bram_sdpram','hqc_sdp_clock_quad','hqc_vec128_sdp_phase','hqc_vec128_sdp_quad_registered')
+}else{
+    @('hqc_bram_sdpram','hqc_sdp_clock','hqc_vec128_sdp_phase_nonpow','hqc_vec128_sdp_bridge_nonpow')
+}
+$paths+=$extraMemory |
     ForEach-Object {Join-Path $root "src/rtl/mem/$_.sv"}
 $paths+=Join-Path $root 'src/rtl/sampler/hqc_fast_range_const.sv'
 foreach($path in $paths | Where-Object {$_ -match '[\\/]src[\\/]rtl[\\/]'}){
@@ -31,10 +37,12 @@ $config=Get-Content (Join-Path $native[0].FullName 'configuration.txt') -Raw
 $compile=Get-Content (Join-Path $sim[0].FullName 'multikem_compile.log') -Raw
 $wantThree=$Tag -eq 'three'
 if($config.Contains('HQC_MUL_LANES3') -ne $wantThree -or $compile.Contains('+define+HQC_MUL_LANES3') -ne $wantThree){throw 'Lane define mismatch'}
-$paths+=@($filelist,$PSCommandPath,"$PSScriptRoot/run_modelsim_multikem_$Tag.ps1","$PSScriptRoot/synth_${Tag}_kem.ps1","$PSScriptRoot/synth_${Tag}_kem.tcl")
-if($Tag -in @('sixearly','sixpacked')){
-    $paths+=@("$PSScriptRoot/run_modelsim_sparse_mul_$Tag.ps1","$root/sim/tb_sparse_mul_b128_$Tag.sv")
-}else{
+if($Tag -eq 'quadreg' -and (!$config.Contains('HQC_VECTOR_QUAD') -or !$compile.Contains('+define+HQC_VECTOR_QUAD'))){throw 'Quad define mismatch'}
+if($Tag -in @('sixkeep','sixpackedkeep') -and !$config.Contains('FLATTEN_HIERARCHY=none')){throw 'Preserved-hierarchy configuration missing'}
+$paths+=@($filelist,$PSCommandPath,"$PSScriptRoot/run_modelsim_multikem_$sourceTag.ps1","$PSScriptRoot/synth_${sourceTag}_kem.ps1","$PSScriptRoot/synth_${sourceTag}_kem.tcl")
+if($sourceTag -in @('sixearly','sixpacked')){
+    $paths+=@("$PSScriptRoot/run_modelsim_sparse_mul_$sourceTag.ps1","$root/sim/tb_sparse_mul_b128_$sourceTag.sv")
+}elseif($Tag -ne 'quadreg'){
     $paths+=@("$PSScriptRoot/run_modelsim_sparse_mul_nonpow.ps1","$root/sim/tb_sparse_mul_b128_nonpow.sv")
 }
 $paths+=Join-Path $root 'sim/check_sparse_mul_b128_l8.c'
