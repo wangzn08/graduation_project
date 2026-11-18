@@ -31,6 +31,28 @@ being routed under the user's AT-priority allowance because both BRAM and
 the old half-cycle BRAM-output path change. No frequency/AT win is proven
 by synthesis. The original eight-lane compact configuration remains default.
 
+## Routed Result: Not Selected
+
+The completed original 8 ns route uses 23264 LUT / 14571 FF / 23 tiles,
+DSP0, with WNS -1.080 ns and WHS +0.014 ns. A bounded legal-MMCM sweep of
+that routed netlist first passes at 10.5 ns: setup +0.170 ns, hold +0.014 ns.
+Full internal coverage, DRC error/critical, DSP and latch gates pass. This
+is a discrete OOC STA point, not board signoff or a measured Fmax.
+
+KG/EC/DC become 36.3615/67.6305/101.7555 us. DC BRAM-inclusive AT is
+1087969.806 proxy*us (19.86% worse than the eight-lane compact winner),
+and DC LUT-only AT is 2367239.952 LUT*us. Therefore the BRAM reduction
+does not establish a system AT improvement. Do not select this candidate.
+No post-route AggressiveExplore was run for this screen; this result does
+not prove every possible implementation strategy for LUT products is worse.
+
+The worst 8 ns path moves to remaining_q -> GF result's falling-edge FF:
+5.051 ns data delay, including 3.943 ns routing and seven LUT levels.
+Replacing BRAM output delay moved the bottleneck into the preceding
+half-cycle steering/product path. A future attempt must measure both
+sides of that boundary rather than assume LUT logic is faster than ROM.
+The selected routed reports/DCP are bound in reports/identities/sixgf.
+
 ## Commands
 
 Use run_modelsim_gf_pair_lut_ff.ps1 for the exhaustive leaf test, then
