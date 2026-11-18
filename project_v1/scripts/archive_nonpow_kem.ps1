@@ -1,4 +1,4 @@
-param([Parameter(Mandatory=$true)][ValidateSet('three','six','sixearly','sixpacked','sixhostlocal','sixkeep','sixpackedkeep','quadreg','quadready')][string]$Tag)
+param([Parameter(Mandatory=$true)][ValidateSet('three','six','sixearly','sixpacked','sixhostlocal','sixkeep','sixpackedkeep','quadreg','quadready','sixgf')][string]$Tag)
 $ErrorActionPreference='Stop'
 $root=(Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $native=@(Get-ChildItem "$root/reports/l8_window" -Directory | Where-Object Name -match ("_$Tag"+'$'))
@@ -16,7 +16,7 @@ function Read-Hashes($file){
 $nativeHash=Read-Hashes (Join-Path $native[0].FullName 'rtl_sha256.txt')
 $simHash=Read-Hashes (Join-Path $sim[0].FullName 'rtl_sha256.txt')
 $sourceTag=switch($Tag){'sixkeep'{'six'} 'sixpackedkeep'{'sixpacked'} default{$Tag}}
-$alternative=$sourceTag -in @('sixearly','sixpacked','sixhostlocal','quadreg','quadready')
+$alternative=$sourceTag -in @('sixearly','sixpacked','sixhostlocal','quadreg','quadready','sixgf')
 $filelistTag=if($Tag -eq 'quadready'){'quadreg'}else{$sourceTag}
 $filelist=Join-Path $root $(if($alternative){"sim/modelsim_filelist_kem_$filelistTag.f"}else{'sim/modelsim_filelist_kem_nonpow.f'})
 $paths=@(Get-Content $filelist | Where-Object { $_.Trim() } | ForEach-Object {
@@ -50,6 +50,11 @@ if($sourceTag -in @('sixearly','sixpacked')){
 $paths+=Join-Path $root 'sim/check_sparse_mul_b128_l8.c'
 if($Tag -eq 'quadready'){
     $paths+=@("$root/sim/tb_quad_ready.sv","$PSScriptRoot/run_modelsim_quad_ready.ps1","$root/reports/modelsim/quad_ready.log")
+}
+if($Tag -eq 'sixgf'){
+    $gfLog=Join-Path $root 'reports/modelsim/gf_pair_lut_ff.log'
+    if((Get-Content $gfLog -Raw) -notmatch '65536 GF falling-edge products PASSED'){throw 'Missing exhaustive GF PASS'}
+    $paths+=@("$root/sim/tb_gf256_pair_lut_ff.sv","$PSScriptRoot/run_modelsim_gf_pair_lut_ff.ps1",$gfLog)
 }
 $paths+=@(Get-ChildItem "$root/reports/wb_anchor_vectors" -File -Filter '*.mem' | ForEach-Object FullName)
 $paths+=@(Get-ChildItem "$root/golden/hqc_c_ref" -Recurse -File | ForEach-Object FullName)

@@ -270,3 +270,18 @@ simulator identity is frozen in identities/quadready. Route and AT remain
 unproven. One attempted regression started before its matching native
 input manifest existed and was stopped by the identity guard, before RTL
 simulation; it was rerun after the native manifest was present.
+
+Quadready's later 8 ns route is 24899 LUT / 17155 FF / 23 tiles, WNS
+-1.211 ns, WHS +0.062 ns. With no new exceptions or reroute, the discrete
+period sweep first passes at 12 ns, WNS +0.009 ns and WHS +0.041 ns.
+Internal coverage and full error/critical DRC, DSP and latch gates pass.
+KG/EC/DC are 37.812/65.988/101.244 us and DC BRAM-inclusive AT is
+1123884.333 proxy*us, 23.82% worse than the eight-bank compact winner.
+The readiness repair is correct but does not make this architecture an
+AT winner; retain it only as an opt-in verified experiment.
+
+The worst 8 ns path now runs from enc_msg_beat_q through 15 logic levels
+to wdata_core_q's synchronous reset input (8.793 ns data delay, including
+6.997 ns routing). A separate sampler BRAM-to-valid path has 9.100 ns
+data delay. These new bottlenecks must not be described as fixed merely
+because the readiness return was removed.
