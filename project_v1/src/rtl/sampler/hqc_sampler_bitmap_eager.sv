@@ -1,0 +1,669 @@
+module hqc_sampler_idx_ram #(
+    parameter int DATA_W = 15
+) (
+    input  logic              clk,
+    input  logic              we,
+    input  logic [6:0]        waddr,
+    input  logic [DATA_W-1:0] wdata,
+    input  logic              re,
+    input  logic [6:0]        raddr,
+    output logic [DATA_W-1:0] rdata
+);
+    (* ram_style = "block" *) logic [DATA_W-1:0] mem [0:127];
+    always_ff @(posedge clk) begin
+        if (we)
+            mem[waddr] <= wdata;
+        if (re)
+            rdata <= mem[raddr];
+    end
+endmodule
+
+module hqc_sampler_fast import hqc_kem_pkg::*; #(
+    parameter int N = 17669,
+    parameter int LOGN = 15,
+    parameter int MAX_W = 75,
+    parameter bit RANGE_PIPELINE = 0,
+`ifdef HQC_SAMPLER_BITMAP
+    parameter bit BITMAP = 1
+`else
+    parameter bit BITMAP = 0
+`endif
+) (
+    input  logic                 clk,
+    input  logic                 rst_n,
+    input  logic                 start,
+    input  samp_e                stype,
+    input  logic [6:0]           weight,
+    input  logic [63:0]          rand_data,
+    input  logic                 rand_valid,
+    input  logic                 rand_last,
+    output logic                 rand_ready,
+    input  logic [3:0]           idx_re,
+    input  logic [4*7-1:0]       idx_raddr_flat,
+    output logic [4*LOGN-1:0]    idx_rdata_flat,
+    output logic [3:0]           idx_rvalid,
+    output logic [15:0]          rand_bytes_used,
+    output logic                 busy,
+`ifdef HQC_DENSE_SUPPORT
+    input  logic                 dense_re,
+    input  logic [7:0]           dense_addr,
+    output wire [127:0]          dense_data,
+    output logic                 dense_valid,
+`endif
+    output logic                 done
+);
+    localparam logic [23:0] REJECTION_LIMIT = 24'd16767881;
+    localparam logic [15:0] N16 = N;
+
+    typedef enum logic [3:0] {
+        SA_IDLE,
+        SA_S1_GET,
+        SA_S1_REDUCE,
+        SA_S1_SCAN_PRIME,
+        SA_S1_SCAN,
+        SA_S1_COMMIT,
+        SA_S2_GET,
+        SA_S2_MUL,
+        SA_S2_FIX_PRIME,
+        SA_S2_FIX_SCAN,
+        SA_S2_COMMIT,
+        SA_FLUSH,
+        SA_DONE,
+        SA_BM_INDEX_WAIT,
+        SA_BM_QUERY,
+        SA_BM_COMMIT
+    } sampler_state_e;
+
+    sampler_state_e state_q;
+    logic [6:0] weight_q;
+    logic [6:0] accepted_count_q;
+
+    logic [63:0] rand_word_q;
+    logic [3:0] rand_byte_pos_q;
+    logic rand_word_valid_q;
+    logic rand_last_word_q;
+    logic [7:0] stream_byte;
+    logic need_random;
+    wire rand_fire = rand_valid && rand_ready;
+
+    logic [23:0] candidate_q;
+    logic [1:0] candidate_byte_q;
+    logic [14:0] reduce_rem_q;
+    logic [2:0] reduce_group_q;
+    logic [3:0] reduce_digits;
+    logic [14:0] reduce_next;
+    logic [14:0] reduced_candidate_q;
+    logic [23:0] completed_candidate;
+
+    logic [47:0] mul_acc_q;
+    logic [47:0] mul_mcand_q;
+    logic [15:0] mul_factor_q;
+    logic [3:0] mul_step_q;
+    logic [47:0] mul_term;
+    logic [47:0] mul_sum;
+    logic [47:0] mul_final_sum;
+    logic [31:0] selected_u32;
+    wire range_valid;
+    wire [14:0] range_candidate;
+    generate
+        if (RANGE_PIPELINE) begin : g_range_pipeline
+            hqc_fast_range_const u_range (
+                .clk, .rst_n,
+                .in_valid(state_q == SA_S2_GET && (rand_word_valid_q || rand_fire)),
+                .random_word(rand_word_valid_q ? selected_u32 : rand_data[31:0]),
+                .index(accepted_count_q),
+                .out_valid(range_valid), .candidate(range_candidate)
+            );
+        end else begin : g_range_serial
+            assign range_valid = 1'b0;
+            assign range_candidate = '0;
+        end
+    endgenerate
+
+    logic [6:0] fix_i_q;
+    logic [14:0] fix_target_q;
+    logic first_fix_scan_q;
+    logic scan_decision_valid_q;
+    logic scan_duplicate_q;
+    logic scan_stop_q;
+    logic [6:0] scan_base_q;
+    localparam int SCAN_LANES = BITMAP ? 4 : 14;
+    logic [LOGN-1:0] scan_rdata [0:SCAN_LANES-1];
+    logic scan_re;
+    logic [6:0] scan_raddr [0:SCAN_LANES-1];
+
+    logic compare_duplicate;
+    logic sample_we;
+    logic [6:0] sample_waddr;
+    logic [LOGN-1:0] sample_wdata;
+    logic mem_we_q;
+    logic [6:0] mem_waddr_q;
+    logic [LOGN-1:0] mem_wdata_q;
+    localparam int BITMAP_WORDS = (N + 63)/64;
+    logic bitmap_support1_q;
+    logic [LOGN-1:0] bitmap_target_q;
+    logic [127:0] bitmap_low_q;
+    logic [BITMAP_WORDS-1:0] bitmap_valid_q;
+    logic bitmap_word_valid_q;
+    wire [63:0] bitmap_rdata;
+    wire bitmap_low = bitmap_target_q < 128;
+`ifdef HQC_BITMAP_LOOKAHEAD
+    localparam bit BITMAP_LOOKAHEAD = BITMAP;
+`else
+    localparam bit BITMAP_LOOKAHEAD = 0;
+`endif
+    wire fix_query = BITMAP_LOOKAHEAD && state_q == SA_BM_INDEX_WAIT;
+    wire bitmap_query = state_q == SA_BM_QUERY || fix_query;
+    wire [LOGN-1:0] bitmap_query_target = fix_query ? scan_rdata[0] : bitmap_target_q;
+    wire bitmap_query_high = bitmap_query_target >= 128;
+    wire bitmap_hit = bitmap_low ? bitmap_low_q[bitmap_target_q[6:0]] :
+        (bitmap_word_valid_q && bitmap_rdata[bitmap_target_q[5:0]]);
+    wire bitmap_accept = state_q == SA_BM_COMMIT &&
+                          (!bitmap_support1_q || !bitmap_hit);
+    wire [LOGN-1:0] bitmap_chosen = (!bitmap_support1_q && bitmap_hit) ?
+                                   LOGN'(fix_i_q) : bitmap_target_q;
+    wire bitmap_high_write = bitmap_accept && bitmap_chosen >= 128;
+
+    generate
+        if (BITMAP) begin : g_bitmap
+`ifdef HQC_DENSE_SUPPORT
+            localparam int ROWS = (N + 127)/128;
+            wire query = bitmap_query && bitmap_query_high;
+            logic query_half_q, dense_low_q;
+            wire [63:0] bank_data [0:1];
+            wire [63:0] dense_half [0:1];
+            assign bitmap_rdata = bank_data[query_half_q];
+            assign dense_data = dense_low_q ? bitmap_low_q : {dense_half[1], dense_half[0]};
+            always_ff @(posedge clk) begin
+                dense_valid <= rst_n && dense_re;
+                if (dense_re) dense_low_q <= dense_addr == 0;
+                if (query) query_half_q <= bitmap_query_target[6];
+`ifndef SYNTHESIS
+                if (rst_n && dense_re)
+                    assert (state_q == SA_IDLE && !start && dense_addr < ROWS)
+                        else $fatal(1, "dense support read outside sampler idle");
+`endif
+            end
+            for (genvar b = 0; b < 2; b++) begin : g_half
+                localparam bit HALF = b != 0;
+                (* ram_style = "block" *) logic [63:0] words [0:ROWS-1];
+                logic [63:0] rdata_q;
+                logic row_valid_q;
+                wire [8:0] dense_tag = {dense_addr, HALF};
+                assign bank_data[b] = rdata_q;
+                assign dense_half[b] = row_valid_q ? rdata_q : 64'd0;
+                always_ff @(posedge clk) begin
+                    if (dense_re || (query && bitmap_query_target[6] == HALF))
+                        rdata_q <= words[dense_re ? dense_addr : bitmap_query_target[LOGN-1:7]];
+                    if (dense_re)
+                        row_valid_q <= dense_tag < BITMAP_WORDS && bitmap_valid_q[dense_tag];
+                    if (bitmap_high_write && bitmap_target_q[6] == HALF)
+                        words[bitmap_target_q[LOGN-1:7]] <=
+                            (bitmap_word_valid_q ? bitmap_rdata : 64'd0) |
+                            (64'd1 << bitmap_target_q[5:0]);
+                end
+            end
+`else
+            (* ram_style = "block" *) logic [63:0] words [0:BITMAP_WORDS-1];
+            logic [63:0] rdata_q;
+            assign bitmap_rdata = rdata_q;
+            // Only valid tags reset between supports; payload RAM has no reset.
+            always_ff @(posedge clk) begin
+                if (bitmap_query && bitmap_query_high)
+                    rdata_q <= words[bitmap_query_target[LOGN-1:6]];
+                if (bitmap_high_write)
+                    words[bitmap_target_q[LOGN-1:6]] <=
+                        (bitmap_word_valid_q ? rdata_q : 64'd0) |
+                        (64'd1 << bitmap_target_q[5:0]);
+            end
+`endif
+            always_ff @(posedge clk) begin
+                if (!rst_n || (state_q == SA_IDLE && start)) begin
+                    bitmap_valid_q <= '0;
+                    bitmap_low_q <= '0;
+                    bitmap_word_valid_q <= 1'b0;
+                end else begin
+                    if (bitmap_query)
+                        bitmap_word_valid_q <= bitmap_valid_q[bitmap_query_target[LOGN-1:6]];
+                    if (bitmap_accept && bitmap_chosen < 128)
+                        bitmap_low_q[bitmap_chosen[6:0]] <= 1'b1;
+                    // A rejected high candidate already belongs to a valid word.
+                    // Marking this word is idempotent and independent of RAM hit.
+                    if (state_q == SA_BM_COMMIT && bitmap_target_q >= 128)
+                        bitmap_valid_q[bitmap_target_q[LOGN-1:6]] <= 1'b1;
+                end
+            end
+`ifndef SYNTHESIS
+            always @(posedge clk) if (rst_n) begin
+                if (bitmap_high_write)
+                    assert (bitmap_chosen === bitmap_target_q)
+                        else $fatal(1,"High bitmap writer differs from queried target");
+                if (state_q == SA_BM_COMMIT && bitmap_target_q >= 128 && !bitmap_high_write)
+                    assert (bitmap_valid_q[bitmap_target_q[LOGN-1:6]])
+                        else $fatal(1,"Idempotent bitmap mark requires an already-valid word");
+            end
+`endif
+        end else begin : g_no_bitmap
+`ifdef HQC_DENSE_SUPPORT
+            assign dense_data = '0;
+            assign dense_valid = 1'b0;
+`endif
+            assign bitmap_rdata = '0;
+            assign bitmap_valid_q = '0;
+            assign bitmap_low_q = '0;
+            assign bitmap_word_valid_q = 1'b0;
+        end
+    endgenerate
+
+    function automatic logic [14:0] reduce_radix4_two(
+        input logic [14:0] remainder,
+        input logic [3:0] digits
+    );
+        logic [16:0] value;
+        begin
+            value = remainder;
+            for (int digit_i = 1; digit_i >= 0; digit_i--) begin
+                value = (value << 2) + digits[2*digit_i +: 2];
+                if (value >= 3*N)
+                    value = value - 3*N;
+                else if (value >= 2*N)
+                    value = value - 2*N;
+                else if (value >= N)
+                    value = value - N;
+            end
+            return value[14:0];
+        end
+    endfunction
+
+    function automatic logic [47:0] times_nibble(
+        input logic [47:0] value,
+        input logic [3:0] nibble
+    );
+        case (nibble)
+            4'd0:  times_nibble = '0;
+            4'd1:  times_nibble = value;
+            4'd2:  times_nibble = value << 1;
+            4'd3:  times_nibble = (value << 1) + value;
+            4'd4:  times_nibble = value << 2;
+            4'd5:  times_nibble = (value << 2) + value;
+            4'd6:  times_nibble = (value << 2) + (value << 1);
+            4'd7:  times_nibble = (value << 3) - value;
+            4'd8:  times_nibble = value << 3;
+            4'd9:  times_nibble = (value << 3) + value;
+            4'd10: times_nibble = (value << 3) + (value << 1);
+            4'd11: times_nibble = (value << 3) + (value << 1) + value;
+            4'd12: times_nibble = (value << 3) + (value << 2);
+            4'd13: times_nibble = (value << 4) - (value << 1) - value;
+            4'd14: times_nibble = (value << 4) - (value << 1);
+            default: times_nibble = (value << 4) - value;
+        endcase
+    endfunction
+
+    always_comb begin
+        case (rand_byte_pos_q[2:0])
+            3'd0: stream_byte = rand_word_q[7:0];
+            3'd1: stream_byte = rand_word_q[15:8];
+            3'd2: stream_byte = rand_word_q[23:16];
+            3'd3: stream_byte = rand_word_q[31:24];
+            3'd4: stream_byte = rand_word_q[39:32];
+            3'd5: stream_byte = rand_word_q[47:40];
+            3'd6: stream_byte = rand_word_q[55:48];
+            default: stream_byte = rand_word_q[63:56];
+        endcase
+
+        reduce_digits = candidate_q[23:20];
+        reduce_next = reduce_radix4_two(reduce_rem_q, reduce_digits);
+        completed_candidate = {stream_byte, candidate_q[15:0]};
+
+        selected_u32 = (rand_byte_pos_q == 0) ?
+                       rand_word_q[31:0] : rand_word_q[63:32];
+        mul_term = times_nibble(mul_mcand_q, mul_factor_q[3:0]);
+        mul_sum = mul_acc_q + mul_term;
+        mul_final_sum = mul_acc_q + (mul_mcand_q << 2);
+
+        need_random = (state_q == SA_S1_GET) || (state_q == SA_S2_GET);
+        rand_ready = need_random && !rand_word_valid_q && !rand_last_word_q;
+    end
+
+    always_comb begin
+        compare_duplicate = 1'b0;
+        for (int lane = 0; lane < SCAN_LANES; lane++) begin
+            if (state_q == SA_S1_SCAN && scan_base_q + lane < accepted_count_q &&
+                scan_rdata[lane] == reduced_candidate_q)
+                compare_duplicate = 1'b1;
+            if (state_q == SA_S2_FIX_SCAN && !first_fix_scan_q &&
+                scan_base_q + lane < weight_q &&
+                scan_rdata[lane] == fix_target_q)
+                compare_duplicate = 1'b1;
+            if (state_q == SA_S2_FIX_SCAN && first_fix_scan_q && lane > 0 &&
+                scan_base_q + lane - 1 < weight_q &&
+                scan_rdata[lane] == scan_rdata[0])
+                compare_duplicate = 1'b1;
+        end
+
+        sample_we = 1'b0;
+        sample_waddr = '0;
+        sample_wdata = '0;
+        if (BITMAP && bitmap_accept) begin
+            sample_we = 1'b1;
+            sample_waddr = bitmap_support1_q ? accepted_count_q : fix_i_q;
+            sample_wdata = bitmap_chosen;
+        end else if (state_q == SA_S1_SCAN && scan_decision_valid_q &&
+            scan_stop_q && !scan_duplicate_q) begin
+            sample_we = 1'b1;
+            sample_waddr = accepted_count_q;
+            sample_wdata = reduced_candidate_q;
+        end else if (state_q == SA_S2_MUL &&
+                     (RANGE_PIPELINE ? range_valid : mul_step_q == 4'd3)) begin
+            sample_we = 1'b1;
+            sample_waddr = accepted_count_q;
+            sample_wdata = RANGE_PIPELINE ? range_candidate :
+                           accepted_count_q + mul_final_sum[47:32];
+        end else if (state_q == SA_S2_FIX_SCAN && scan_decision_valid_q &&
+                     scan_stop_q && scan_duplicate_q) begin
+            sample_we = 1'b1;
+            sample_waddr = fix_i_q;
+            sample_wdata = fix_i_q;
+        end
+
+        scan_re = 1'b0;
+        for (int lane = 0; lane < SCAN_LANES; lane++)
+            scan_raddr[lane] = '0;
+        if (!busy && idx_re != 0) begin
+            scan_re = 1'b1;
+            for (int lane = 0; lane < 4; lane++)
+                scan_raddr[lane] = idx_raddr_flat[lane*7 +: 7];
+        end else if (BITMAP_LOOKAHEAD && state_q == SA_BM_COMMIT &&
+                     !bitmap_support1_q && fix_i_q != 0) begin
+            // Commit i while reading the untouched raw index at i-1.
+            scan_re = 1'b1;
+            scan_raddr[0] = fix_i_q - 1'b1;
+        end else if (BITMAP && state_q == SA_S2_FIX_PRIME) begin
+            scan_re = 1'b1;
+            scan_raddr[0] = fix_i_q;
+        end else if (!BITMAP && state_q == SA_S2_FIX_PRIME) begin
+            scan_re = 1'b1;
+            scan_raddr[0] = fix_i_q;
+            for (int lane = 1; lane < SCAN_LANES; lane++)
+                scan_raddr[lane] = fix_i_q + lane;
+        end else if (!BITMAP && (state_q == SA_S1_SCAN_PRIME || state_q == SA_S1_SCAN)) begin
+            scan_re = 1'b1;
+            for (int lane = 0; lane < SCAN_LANES; lane++)
+                scan_raddr[lane] = (state_q == SA_S1_SCAN_PRIME) ?
+                    lane : scan_base_q + SCAN_LANES + lane;
+        end else if (!BITMAP && state_q == SA_S2_FIX_SCAN) begin
+            scan_re = 1'b1;
+            for (int lane = 0; lane < SCAN_LANES; lane++)
+                scan_raddr[lane] = scan_base_q +
+                    (first_fix_scan_q ? (SCAN_LANES-1) : SCAN_LANES) + lane;
+        end
+    end
+
+    generate
+        for (genvar lane = 0; lane < SCAN_LANES; lane++) begin : g_scan_read_banks
+            hqc_sampler_idx_ram #(.DATA_W(LOGN)) u_mem (
+                .clk,
+                .we(mem_we_q),
+                .waddr(mem_waddr_q),
+                .wdata(mem_wdata_q),
+                .re(scan_re),
+                .raddr(scan_raddr[lane]),
+                .rdata(scan_rdata[lane])
+            );
+        end
+    endgenerate
+
+    always_comb for (int lane = 0; lane < 4; lane++)
+        idx_rdata_flat[lane*LOGN +: LOGN] = scan_rdata[lane];
+
+    always_ff @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
+            idx_rvalid <= '0;
+            mem_we_q <= 1'b0;
+        end else begin
+            idx_rvalid <= idx_re & {4{!busy}};
+            mem_we_q <= sample_we;
+        end
+    end
+
+    always_ff @(posedge clk) begin
+        if (sample_we) begin
+            mem_waddr_q <= sample_waddr;
+            mem_wdata_q <= sample_wdata;
+        end
+        if (state_q == SA_S2_FIX_SCAN && first_fix_scan_q)
+            fix_target_q <= scan_rdata[0];
+    end
+
+    assign done = (state_q == SA_DONE);
+    assign busy = (state_q != SA_IDLE) && (state_q != SA_DONE);
+
+    always_ff @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
+            state_q <= SA_IDLE;
+            weight_q <= '0;
+            accepted_count_q <= '0;
+            rand_word_q <= '0;
+            rand_byte_pos_q <= '0;
+            rand_word_valid_q <= 1'b0;
+            rand_last_word_q <= 1'b0;
+            rand_bytes_used <= '0;
+            candidate_q <= '0;
+            candidate_byte_q <= '0;
+            reduce_rem_q <= '0;
+            reduce_group_q <= '0;
+            reduced_candidate_q <= '0;
+            mul_acc_q <= '0;
+            mul_mcand_q <= '0;
+            mul_factor_q <= '0;
+            mul_step_q <= '0;
+            fix_i_q <= '0;
+            first_fix_scan_q <= 1'b0;
+            scan_decision_valid_q <= 1'b0;
+            scan_duplicate_q <= 1'b0;
+            scan_stop_q <= 1'b0;
+            scan_base_q <= '0;
+            bitmap_support1_q <= 1'b0;
+            bitmap_target_q <= '0;
+        end else begin
+            if (rand_fire) begin
+                rand_word_q <= rand_data;
+                rand_byte_pos_q <= '0;
+                rand_word_valid_q <= 1'b1;
+                rand_last_word_q <= rand_last;
+            end
+
+            unique case (state_q)
+                SA_IDLE: if (start) begin
+                    bitmap_support1_q <= (stype == S_SUPPORT1);
+                    weight_q <= weight;
+                    accepted_count_q <= '0;
+                    rand_word_valid_q <= 1'b0;
+                    rand_last_word_q <= 1'b0;
+                    rand_bytes_used <= '0;
+                    candidate_byte_q <= '0;
+                    state_q <= (stype == S_SUPPORT1) ? SA_S1_GET : SA_S2_GET;
+                end
+
+                SA_S1_GET: if (rand_word_valid_q) begin
+                    rand_bytes_used <= rand_bytes_used + 1'b1;
+                    if (rand_byte_pos_q == 4'd7) begin
+                        rand_byte_pos_q <= '0;
+                        rand_word_valid_q <= 1'b0;
+                    end else begin
+                        rand_byte_pos_q <= rand_byte_pos_q + 1'b1;
+                    end
+                    case (candidate_byte_q)
+                        2'd0: candidate_q[7:0] <= stream_byte;
+                        2'd1: candidate_q[15:8] <= stream_byte;
+                        default: candidate_q[23:16] <= stream_byte;
+                    endcase
+                    if (candidate_byte_q == 2'd2) begin
+                        candidate_q <= completed_candidate;
+                        candidate_byte_q <= '0;
+                        if (completed_candidate < REJECTION_LIMIT) begin
+                            reduce_rem_q <= '0;
+                            reduce_group_q <= '0;
+                            state_q <= SA_S1_REDUCE;
+                        end
+                    end else begin
+                        candidate_byte_q <= candidate_byte_q + 1'b1;
+                    end
+                end
+
+                SA_S1_REDUCE: begin
+                    reduce_rem_q <= reduce_next;
+                    candidate_q <= candidate_q << 4;
+                    if (reduce_group_q == 3'd5) begin
+                        reduced_candidate_q <= reduce_next;
+                        scan_base_q <= '0;
+                        if (BITMAP) begin
+                            bitmap_target_q <= reduce_next;
+                            state_q <= SA_BM_QUERY;
+                        end else state_q <= SA_S1_SCAN_PRIME;
+                    end else begin
+                        reduce_group_q <= reduce_group_q + 1'b1;
+                    end
+                end
+
+                SA_S1_SCAN_PRIME: begin
+                    scan_base_q <= '0;
+                    scan_decision_valid_q <= 1'b0;
+                    state_q <= SA_S1_SCAN;
+                end
+
+                SA_S1_SCAN: begin
+                    scan_decision_valid_q <= 1'b1;
+                    scan_duplicate_q <= compare_duplicate;
+                    scan_stop_q <= compare_duplicate ||
+                                   (scan_base_q + SCAN_LANES >= accepted_count_q);
+                    scan_base_q <= scan_base_q + SCAN_LANES;
+                    if (scan_decision_valid_q && scan_stop_q) begin
+                        scan_decision_valid_q <= 1'b0;
+                        if (scan_duplicate_q) begin
+                            state_q <= SA_S1_GET;
+                        end else if (accepted_count_q == weight_q-1'b1) begin
+                            state_q <= SA_FLUSH;
+                        end else begin
+                            accepted_count_q <= accepted_count_q + 1'b1;
+                            state_q <= SA_S1_GET;
+                        end
+                    end
+                end
+
+                SA_S1_COMMIT: begin
+                    state_q <= SA_S1_GET;
+                end
+
+                SA_S2_GET: begin
+                    if (!rand_word_valid_q && rand_fire) begin
+                        mul_acc_q <= '0;
+                        mul_mcand_q <= {16'd0, rand_data[31:0]};
+                        mul_factor_q <= N16 - accepted_count_q;
+                        mul_step_q <= '0;
+                        rand_bytes_used <= rand_bytes_used + 4;
+                        rand_word_q <= rand_data;
+                        rand_byte_pos_q <= 4'd4;
+                        rand_word_valid_q <= 1'b1;
+                        state_q <= SA_S2_MUL;
+                    end else if (rand_word_valid_q) begin
+                        mul_acc_q <= '0;
+                        mul_mcand_q <= {16'd0, selected_u32};
+                        mul_factor_q <= N16 - accepted_count_q;
+                        mul_step_q <= '0;
+                        rand_bytes_used <= rand_bytes_used + 4;
+                        if (rand_byte_pos_q == 0) begin
+                            rand_byte_pos_q <= 4'd4;
+                        end else begin
+                            rand_byte_pos_q <= '0;
+                            rand_word_valid_q <= 1'b0;
+                        end
+                        state_q <= SA_S2_MUL;
+                    end
+                end
+
+                SA_S2_MUL: begin
+                    mul_acc_q <= mul_sum;
+                    mul_mcand_q <= mul_mcand_q << 4;
+                    mul_factor_q <= mul_factor_q >> 4;
+                    if (RANGE_PIPELINE ? range_valid : mul_step_q == 4'd3) begin
+                        if (accepted_count_q == weight_q-1'b1) begin
+                            if (BITMAP) begin
+                                fix_i_q <= weight_q - 1'b1;
+                                // Drain the registered index write before reading it.
+                                state_q <= SA_S2_COMMIT;
+                            end else if (weight_q <= 1) begin
+                                state_q <= SA_FLUSH;
+                            end else begin
+                                fix_i_q <= weight_q - 2;
+                                state_q <= SA_S2_FIX_PRIME;
+                            end
+                        end else begin
+                            accepted_count_q <= accepted_count_q + 1'b1;
+                            state_q <= SA_S2_GET;
+                        end
+                    end else begin
+                        mul_step_q <= mul_step_q + 1'b1;
+                    end
+                end
+
+                SA_S2_FIX_PRIME: begin
+                    scan_base_q <= fix_i_q + 1'b1;
+                    first_fix_scan_q <= 1'b1;
+                    scan_decision_valid_q <= 1'b0;
+                    state_q <= BITMAP ? SA_BM_INDEX_WAIT : SA_S2_FIX_SCAN;
+                end
+
+                SA_S2_FIX_SCAN: begin
+                    scan_decision_valid_q <= 1'b1;
+                    scan_duplicate_q <= compare_duplicate;
+                    scan_stop_q <= compare_duplicate ||
+                                   (first_fix_scan_q &&
+                                    scan_base_q + SCAN_LANES - 1 >= weight_q) ||
+                                   (!first_fix_scan_q &&
+                                    scan_base_q + SCAN_LANES >= weight_q);
+                    scan_base_q <= scan_base_q +
+                                   (first_fix_scan_q ? (SCAN_LANES-1) : SCAN_LANES);
+                    first_fix_scan_q <= 1'b0;
+                    if (scan_decision_valid_q && scan_stop_q) begin
+                        scan_decision_valid_q <= 1'b0;
+                        if (fix_i_q == 0) begin
+                            state_q <= SA_FLUSH;
+                        end else begin
+                            fix_i_q <= fix_i_q - 1'b1;
+                            state_q <= SA_S2_FIX_PRIME;
+                        end
+                    end
+                end
+
+                SA_S2_COMMIT: begin
+                    state_q <= SA_S2_FIX_PRIME;
+                end
+
+                SA_BM_INDEX_WAIT: begin
+                    bitmap_target_q <= scan_rdata[0];
+                    state_q <= BITMAP_LOOKAHEAD ? SA_BM_COMMIT : SA_BM_QUERY;
+                end
+                SA_BM_QUERY: state_q <= SA_BM_COMMIT;
+                SA_BM_COMMIT: begin
+                    if (bitmap_support1_q) begin
+                        if (bitmap_hit) state_q <= SA_S1_GET;
+                        else if (accepted_count_q == weight_q-1'b1) state_q <= SA_FLUSH;
+                        else begin
+                            accepted_count_q <= accepted_count_q + 1'b1;
+                            state_q <= SA_S1_GET;
+                        end
+                    end else if (fix_i_q == 0) state_q <= SA_FLUSH;
+                    else begin
+                        fix_i_q <= fix_i_q - 1'b1;
+                        state_q <= BITMAP_LOOKAHEAD ? SA_BM_INDEX_WAIT : SA_S2_FIX_PRIME;
+                    end
+                end
+
+                SA_FLUSH: state_q <= SA_DONE;
+                SA_DONE: state_q <= SA_IDLE;
+                default: state_q <= SA_IDLE;
+            endcase
+        end
+    end
+endmodule

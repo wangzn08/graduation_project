@@ -1,4 +1,4 @@
-param([Parameter(Mandatory=$true)][ValidateSet('three','six','sixearly','sixpacked','sixhostlocal','sixkeep','sixpackedkeep','quadreg','quadready','sixgf','sixpayload','sixuncond')][string]$Tag)
+param([Parameter(Mandatory=$true)][ValidateSet('three','six','sixearly','sixpacked','sixhostlocal','sixkeep','sixpackedkeep','quadreg','quadready','sixgf','sixpayload','sixuncond','sixeager')][string]$Tag)
 $ErrorActionPreference='Stop'
 $root=(Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $native=@(Get-ChildItem "$root/reports/l8_window" -Directory | Where-Object Name -match ("_$Tag"+'$'))
@@ -16,7 +16,7 @@ function Read-Hashes($file){
 $nativeHash=Read-Hashes (Join-Path $native[0].FullName 'rtl_sha256.txt')
 $simHash=Read-Hashes (Join-Path $sim[0].FullName 'rtl_sha256.txt')
 $sourceTag=switch($Tag){'sixkeep'{'six'} 'sixpackedkeep'{'sixpacked'} default{$Tag}}
-$alternative=$sourceTag -in @('sixearly','sixpacked','sixhostlocal','quadreg','quadready','sixgf','sixpayload')
+$alternative=$sourceTag -in @('sixearly','sixpacked','sixhostlocal','quadreg','quadready','sixgf','sixpayload','sixeager')
 $filelistTag=if($Tag -eq 'quadready'){'quadreg'}else{$sourceTag}
 $filelist=Join-Path $root $(if($alternative){"sim/modelsim_filelist_kem_$filelistTag.f"}else{'sim/modelsim_filelist_kem_nonpow.f'})
 $paths=@(Get-Content $filelist | Where-Object { $_.Trim() } | ForEach-Object {
@@ -56,6 +56,18 @@ if($Tag -eq 'sixgf'){
     $gfLog=Join-Path $root 'reports/modelsim/gf_pair_lut_ff.log'
     if((Get-Content $gfLog -Raw) -notmatch '65536 GF falling-edge products PASSED'){throw 'Missing exhaustive GF PASS'}
     $paths+=@("$root/sim/tb_gf256_pair_lut_ff.sv","$PSScriptRoot/run_modelsim_gf_pair_lut_ff.ps1",$gfLog)
+}
+if($Tag -eq 'sixeager'){
+    foreach($name in @('sampler_range_bitmap_eager_simulation.log','sampler_range_bitmap_eager_dense_lookahead_simulation.log')){
+        $log=Join-Path $root "reports/modelsim/$name"
+        $logText=Get-Content $log -Raw
+        if($logText -notmatch 'SAMPLER FAST: 300/300 PASSED' -or $logText -notmatch '# Errors: 0,'){throw "Missing sampler equivalence PASS: $name"}
+        $paths+=$log
+    }
+    $edge=Join-Path $root 'reports/modelsim/sampler_eager_edges_lookahead.log'
+    if((Get-Content $edge -Raw) -notmatch 'BITMAP EDGES: 15/15 PASSED'){throw 'Missing eager boundary PASS'}
+    $paths+=@($edge,"$root/sim/hqc_sampler_reference.sv","$root/sim/tb_sampler_eager.sv","$root/sim/tb_sampler_bitmap_edges.sv","$PSScriptRoot/run_modelsim_sampler_eager.ps1","$PSScriptRoot/run_modelsim_sampler_eager_edges.ps1")
+    $paths+=@(Get-ChildItem "$root/sim/module_vectors/sampler" -Recurse -File | ForEach-Object FullName)
 }
 $paths+=@(Get-ChildItem "$root/reports/wb_anchor_vectors" -File -Filter '*.mem' | ForEach-Object FullName)
 $paths+=@(Get-ChildItem "$root/golden/hqc_c_ref" -Recurse -File | ForEach-Object FullName)
