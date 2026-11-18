@@ -82,5 +82,63 @@ cache write enables. A separate local-control variant subdivides coarse
 selection into 18-bit groups, duplicates phase registers per 32-bit input
 slice, and predecodes registered cache enables per 32-bit output slice.
 It retains the same mathematical operation, clocks and interface latency.
-Its functional test passes; native timing is pending. This remains isolated
-and is not in any KEM filelist.
+This remains isolated and is not in any KEM filelist.
+
+## Timing-Qualified Local-Control Result
+
+The final local-control variant is rebuilt from RTL with the balanced clock
+parameters (4x phase 270 degrees / return phase 45 degrees). It passes the
+unchanged mathematical and matched-parallel tests: 10400 core beats, 49829
+qualified lane comparisons, all shift values and eight reset/restarts.
+
+| Matched 8 ns core interface | Eight parallel FF reference | Two folded local-control pipelines |
+|---|---:|---:|
+| Routed total LUT | 4171 | 1699 |
+| Routed FF | 5333 | 6814 |
+| Occupied Slice | 1706 | 1575 |
+| Unique control sets | 5 | 42 |
+| BRAM / DSP / latch | 0 / 0 / 0 | 0 / 0 / 0 |
+| Setup / hold ns | +1.918 / +0.090 | +0.044 / +0.080 |
+| Core-cycle interface latency | 3 | 3 |
+| Logical 128-bit lane results/core beat | 8 | 8 |
+
+Thus LUT falls by 2472 (59.27%), FF rises by 1481 (27.77%), and actual
+occupied Slice falls by only 131 (7.68%). Do not describe the LUT reduction
+as a 59% total silicon-area or complete-KEM AT reduction. At these matched
+clock/latency points, actual Slice*time changes by the same 7.68%; neither
+architecture's maximum clock or globally best AT is established by this
+comparison. Whole-KEM placement/packing may behave differently.
+
+The folded implementation times the real 500 MHz internal clock and both
+related return/core crossings. No internal unconstrained endpoint, clock
+coverage issue, latch, DSP or error/critical DRC is present. It still has
+2169 unconstrained input-delay ports and 1096 unconstrained output-delay
+ports: this is an internal OOC feasibility result, not I/O or board signoff.
+
+run_funnel_verified_comparison.ps1 hashes all active RTL, wrappers, unit
+reference and scripts before the unit/native runs, rechecks immutable inputs
+after each build, and archives SHA256-bound source, logs, reports and DCPs
+under reports/identities/funnel_verified_local and funnel_verified_parallel_ff.
+Both full native reruns pass and reproduce the table above.
+
+Sources for the accepted isolated point: hqc_funnel8_fold2_local.sv and
+hqc_funnel_clock_balanced.sv; run_modelsim_funnel_local.ps1 and
+synth_funnel_local.tcl. The parallel comparison disables artificial delay
+RAM extraction with shreg_extract="no". Earlier failed points remain
+separate and are not substituted into the accepted timing results.
+
+## Whole-KEM Integration Work Remaining
+
+- Add the 500 MHz / return outputs to the existing related-clock generator
+  instead of replicating the polynomial store or changing public ports.
+- Replace only the eight fine-shift funnels; preserve the eight sparse
+  lanes, canonical 128-bit operand banks and existing memory ownership.
+- Carry valid/address/tail metadata through the fixed three-core-cycle
+  interface, extend retirement lead/drain accounting and retain late-write,
+  overwrite, ownership and full-drain assertions.
+- Validate all 128 shifts and 120 C sparse products, then ten complete
+  C KEM/FO cases. Measure active operation clocks; initialization readiness
+  and pipeline fill must not be silently excluded from the defined counters.
+- Synthesize and route the complete KEM with the same configuration and
+  actual resource/clock manifests. The <=22000 LUT, <=32 BRAM tile, DSP0,
+  125 MHz and whole-KEM AT requirements are NOT achieved by this leaf test.
