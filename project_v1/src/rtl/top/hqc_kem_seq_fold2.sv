@@ -1,0 +1,2598 @@
+module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
+    parameter int N = 17669,
+    parameter int LOGN = 15,
+    parameter int OMEGA = 66,
+    parameter int OMEGA_R = 75,
+    parameter int OMEGA_E = 75
+) (
+    input  logic         clk,
+    input  logic         rst_n,
+    input  logic         start,
+    input  mode_e        mode,
+    input  logic [255:0] seed,
+    input  logic [255:0] seed_ek_in,
+    input  logic [127:0] m_in,
+    input  logic [127:0] salt_in,
+    input  logic [255:0] seed_dk_in,
+    input  logic [127:0] sigma_in,
+    input  logic [63:0]  key_data,
+    input  logic         key_valid,
+    output logic         key_ready,
+    input  logic         key_last,
+    input  logic [63:0]  ct_data,
+    input  logic         ct_valid,
+    output logic         ct_ready,
+    input  logic         ct_last,
+    output logic [255:0] seed_ek,
+    output logic [255:0] seed_dk,
+    input  logic [1:0]   rd_vec,
+    input  logic [9:0]   rd_addr,
+    output logic [63:0]  rd_data,
+    output logic         rd_valid,
+    output logic [255:0] k_out,
+    output logic         busy,
+    output logic         done
+);
+    localparam int WORDS = VEC128_WORDS;
+`ifdef HQC_HASH_MUL_OVERLAP
+    localparam bit HASH_MUL_OVERLAP = 1'b1;
+`else
+    localparam bit HASH_MUL_OVERLAP = 1'b0;
+`endif
+    logic hj_early_done_q;
+    logic product_valid_q;
+    logic enc_early_mul_q;
+    logic kg_early_mul_q;
+`ifdef HQC_VECTOR_PIPELINE
+    localparam bit VECTOR_PIPELINE = 1'b1;
+`else
+    localparam bit VECTOR_PIPELINE = 1'b0;
+`endif
+
+    typedef enum logic [5:0] {
+        ST_IDLE,
+        ST_HI_RUN,
+        ST_Y_SAMPLE,
+        ST_Y_COPY,
+        ST_X_SAMPLE,
+        ST_X_STOP,
+        ST_H_RUN,
+        ST_PREP_CLEAR,
+        ST_PREP_WAIT,
+        ST_SCAT_IDX_REQ,
+        ST_SCAT_IDX_WAIT,
+        ST_SCAT_MEM_WAIT,
+        ST_MUL_ISSUE,
+        ST_MUL_RUN,
+        ST_XOR_ISSUE,
+        ST_XOR_READ,
+        ST_XOR_WRITE,
+        ST_DONE,
+        EC_HH_RUN,
+        EC_G_RUN,
+        EC_H_RUN,
+        EC_R2_SAMPLE,
+        EC_R2_COPY,
+        EC_CODEC_WAIT,
+        EC_E_CLEAR,
+        EC_E_SAMPLE,
+        EC_E_SCAT_REQ,
+        EC_E_SCAT_WAIT,
+        EC_E_SCAT_MEM,
+        EC_R1_CLEAR,
+        EC_R1_SAMPLE,
+        EC_R1_STOP,
+        EC_R1_SCAT_REQ,
+        EC_R1_SCAT_WAIT,
+        EC_R1_SCAT_MEM,
+        EC_MUL_ISSUE,
+        EC_MUL_RUN,
+        EC_U_XOR_ISSUE,
+        EC_U_XOR_READ,
+        EC_U_XOR_WRITE,
+        EC_S_PREP,
+        EC_S_PREP_WAIT,
+        EC_PE_XOR_ISSUE,
+        EC_PE_XOR_READ,
+        EC_PE_XOR_WRITE,
+        EC_V_XOR_ISSUE,
+        EC_V_XOR_READ,
+        EC_V_XOR_WRITE,
+        EC_FO_FINALIZE,
+        DC_HH_RUN,
+        DC_Y_PREP,
+        DC_Y_SAMPLE,
+        DC_Y_COPY,
+        DC_Y_STOP,
+        DC_MUL_ISSUE,
+        DC_MUL_RUN,
+        DC_EM_ISSUE,
+        DC_EM_READ,
+        DC_EM_WRITE,
+        DC_CODEC_START,
+        DC_CODEC_FEED,
+        DC_HJ_RUN,
+        DC_G_START
+    } state_e;
+
+    state_e state_q;
+    state_e hash_state;
+    logic dc_hj_codec_q, dc_hj_done_q;
+`ifdef HQC_DEC_H_OVERLAP
+    localparam bit DEC_H_OVERLAP = 1;
+`else
+    localparam bit DEC_H_OVERLAP = 0;
+`endif
+    logic dec_h_run_q, dec_h_ready_q;
+    assign hash_state = dec_h_run_q ? EC_H_RUN : (dc_hj_codec_q ? DC_HJ_RUN : state_q);
+    mode_e op_mode_q;
+    logic [2:0] pc_q;
+    fast_desc_t active_desc;
+
+    function automatic fast_desc_t keygen_desc(input logic [2:0] pc);
+        fast_desc_t d;
+        begin
+            d = '0;
+            d.dst = SLOT0;
+            d.src0 = SLOT0;
+            d.src1 = SLOT0;
+            d.hash_domain = H_I;
+            d.sampler_type = S_SUPPORT1;
+            case (pc)
+                3'd0: begin
+                    d.op = OP_HASH;
+                    d.hash_domain = H_I;
+                    d.length = 16'd33;
+                end
+                3'd1: begin
+                    d.op = OP_SAMPLE;
+                    d.hash_domain = X_SHAKE;
+                    d.length = 16'd33;
+                    d.weight = OMEGA[6:0];
+                end
+                3'd2: begin
+                    d.op = OP_SAMPLE;
+                    d.hash_domain = X_SHAKE;
+                    d.weight = OMEGA[6:0];
+                end
+                3'd3: begin
+                    d.op = OP_HASH;
+                    d.hash_domain = X_SHAKE;
+                    d.length = 16'd33;
+                end
+                3'd4: begin
+                    d.op = OP_MUL;
+                    d.dst = SLOT3;
+                    d.src1 = SLOT0;
+                    d.weight = OMEGA[6:0];
+                end
+                3'd5: begin
+                    d.op = OP_VXOR;
+                    d.dst = SLOT2;
+                    d.src0 = SLOT1;
+                    d.src1 = SLOT3;
+                    d.length = WORDS;
+                end
+                default: d.op = OP_HALT;
+            endcase
+            keygen_desc = d;
+        end
+    endfunction
+
+    always_comb begin
+        active_desc = keygen_desc(pc_q);
+        if (op_mode_q != KEYGEN) begin
+            active_desc = '0;
+            active_desc.op = OP_HASH;
+            active_desc.hash_domain = X_SHAKE;
+            active_desc.sampler_type = S_SUPPORT2;
+            active_desc.weight = OMEGA_R[6:0];
+            case (hash_state)
+                EC_HH_RUN: begin
+                    active_desc.hash_domain = H_H;
+                    active_desc.length = 16'd2242;
+                end
+                EC_G_RUN: begin
+                    active_desc.hash_domain = H_G;
+                    active_desc.length = 16'd65;
+                end
+                EC_H_RUN: active_desc.length = 16'd33;
+                DC_HH_RUN: begin
+                    active_desc.hash_domain = H_H;
+                    active_desc.length = 16'd2242;
+                end
+                DC_HJ_RUN: begin
+                    active_desc.hash_domain = H_J;
+                    active_desc.length = 16'd4482;
+                end
+                default: active_desc.length = 16'd33;
+            endcase
+        end
+    end
+
+    logic start_accept;
+    wire host_write_pending;
+    wire host_read_idle = (state_q == ST_IDLE) ||
+                          (state_q == ST_DONE && !host_write_pending);
+`ifdef HQC_SDP_VECTORS
+`ifdef HQC_VECTOR_QUAD
+    localparam int VECTOR_READ_AHEAD = 3;
+`else
+    localparam int VECTOR_READ_AHEAD = 2;
+`endif
+    wire clk_fast, rst_fast, vectors_ready;
+    wire clk_funnel,clk_funnel_return,rst_funnel;
+`ifdef HQC_VECTOR_QUAD
+    wire clk_quad,rst_quad,clk_snapshot,clk_return_lo;
+`endif
+    hqc_sdp_clock u_sdp_clock (.clk, .rst_n, .clk_fast, .rst_fast, .ready(vectors_ready),.clk_funnel,.clk_funnel_return,.rst_funnel
+`ifdef HQC_VECTOR_QUAD
+        ,.clk_quad,.rst_quad,.clk_snapshot,.clk_return_lo
+`endif
+    );
+`else
+    localparam int VECTOR_READ_AHEAD = 0;
+    wire vectors_ready = 1'b1;
+`endif
+    logic key_fire;
+    logic [8:0] key_count_q;
+    logic [63:0] key_low_q;
+    logic [7:0] key_tail_byte_q;
+    logic key_loaded_q;
+    logic ct_fire;
+    logic [9:0] ct_count_q;
+    logic [63:0] ct_low_q, ct_v_low_q;
+    logic [55:0] ct_carry_q;
+    logic [63:0] ct_uv_boundary_q, ct_vs_boundary_q, ct_salt_mid_q;
+    logic [127:0] ct_salt_q;
+    logic ct_loaded_q;
+
+    assign start_accept = vectors_ready && (state_q == ST_IDLE) && start &&
+                          ((mode == KEYGEN) ||
+                           (mode == ENCAPS && key_loaded_q) ||
+                           (mode == DECAPS && key_loaded_q && ct_loaded_q));
+    assign ct_ready = vectors_ready && (state_q == ST_IDLE) && !start_accept;
+    assign key_ready = vectors_ready && (state_q == ST_IDLE) && !start_accept && !ct_valid;
+    assign key_fire = key_valid && key_ready;
+    assign ct_fire = ct_valid && ct_ready;
+
+    logic msg_start_q;
+    logic [255:0] kg_msg_scalar;
+    logic [7:0] kg_msg_suffix;
+    logic [63:0] kg_msg_data;
+    logic [7:0] kg_msg_keep;
+    logic kg_msg_valid, kg_msg_last, kg_msg_ready;
+
+    assign kg_msg_scalar = (pc_q == 3'd0) ? seed :
+                           (pc_q == 3'd1) ? seed_dk : seed_ek;
+    assign kg_msg_suffix = (pc_q == 3'd0) ? 8'h02 : 8'h01;
+
+    hqc_hash_msg_stream u_msg (
+        .clk, .rst_n, .start(msg_start_q), .desc(active_desc),
+        .scalar_data(kg_msg_scalar), .suffix(kg_msg_suffix),
+        .msg_data(kg_msg_data), .msg_keep(kg_msg_keep),
+        .msg_valid(kg_msg_valid), .msg_last(kg_msg_last),
+        .msg_ready(kg_msg_ready), .busy(), .done()
+    );
+
+    logic [255:0] enc_seed_ek_q;
+    logic [127:0] enc_m_q, enc_salt_q;
+    logic [255:0] hash_ek_q;
+    logic [511:0] k_theta_q;
+    logic [255:0] dec_seed_dk_q;
+    logic [127:0] dec_sigma_q, dec_m_q;
+    logic [255:0] k_bar_q, k_dec_q;
+    logic dec_reenc_q, fo_mismatch_q;
+`ifdef HQC_FO_PIPELINE
+    localparam bit FO_PIPELINE = 1;
+`else
+    localparam bit FO_PIPELINE = 0;
+`endif
+    wire fo_compare_fire;
+    wire fo_pending_q;
+    wire [7:0] fo_bad_q;
+    logic [9:0] enc_msg_beat_q;
+    logic [127:0] hh_buf_q, hh_next_buf_q;
+    logic hh_buf_valid_q, hh_next_valid_q, hh_read_pending_q;
+    logic [8:0] hh_issue_count_q;
+    logic hh_word_pop;
+    logic [2:0] hh_occupancy_after;
+    wire [127:0] hh_head;
+    wire hh_head_valid, hh_can_issue;
+    logic [7:0] hj_v_prev_q;
+    logic [63:0] enc_msg_data;
+    logic [7:0] enc_msg_keep;
+    logic enc_msg_valid, enc_msg_last;
+    logic [63:0] enc_pipe_data_q;
+    logic [7:0] enc_pipe_keep_q;
+    logic [9:0] enc_pipe_beat_q;
+    logic enc_pipe_valid_q, enc_pipe_last_q;
+    logic enc_src_ready, enc_src_fire;
+    logic [63:0] msg_data;
+    logic [7:0] msg_keep;
+    logic msg_valid, msg_last, msg_ready;
+
+    always_comb begin
+        enc_msg_data = '0;
+        enc_msg_keep = 8'hff;
+        enc_msg_valid = 1'b0;
+        enc_msg_last = 1'b0;
+        case (hash_state)
+            EC_HH_RUN: begin
+                if (enc_msg_beat_q < 4) begin
+                    enc_msg_data = enc_seed_ek_q[64*enc_msg_beat_q +: 64];
+                    enc_msg_valid = 1'b1;
+                end else if (enc_msg_beat_q < 280) begin
+                    enc_msg_data = enc_msg_beat_q[0] ? hh_head[127:64] : hh_head[63:0];
+                    enc_msg_valid = hh_head_valid;
+                end else if (enc_msg_beat_q == 280) begin
+                    enc_msg_data = {48'd0, 8'h01, key_tail_byte_q};
+                    enc_msg_keep = 8'h03;
+                    enc_msg_valid = 1'b1;
+                    enc_msg_last = 1'b1;
+                end
+            end
+            EC_G_RUN: begin
+                enc_msg_valid = (enc_msg_beat_q < 9);
+                if (enc_msg_beat_q < 4)
+                    enc_msg_data = hash_ek_q[64*enc_msg_beat_q +: 64];
+                else if (enc_msg_beat_q < 6)
+                    enc_msg_data = enc_m_q[64*(enc_msg_beat_q-4) +: 64];
+                else if (enc_msg_beat_q < 8)
+                    enc_msg_data = enc_salt_q[64*(enc_msg_beat_q-6) +: 64];
+                else begin
+                    enc_msg_data = 64'd0;
+                    enc_msg_keep = 8'h01;
+                    enc_msg_last = 1'b1;
+                end
+            end
+            EC_H_RUN: begin
+                enc_msg_valid = !dec_h_ready_q && (enc_msg_beat_q < 5);
+                if (enc_msg_beat_q < 4)
+                    enc_msg_data = enc_seed_ek_q[64*enc_msg_beat_q +: 64];
+                else begin
+                    enc_msg_data = 64'h01;
+                    enc_msg_keep = 8'h01;
+                    enc_msg_last = 1'b1;
+                end
+            end
+            EC_R2_SAMPLE: begin
+                enc_msg_valid = (enc_msg_beat_q < 5);
+                if (enc_msg_beat_q < 4)
+                    enc_msg_data = k_theta_q[256 + 64*enc_msg_beat_q +: 64];
+                else begin
+                    enc_msg_data = 64'h01;
+                    enc_msg_keep = 8'h01;
+                    enc_msg_last = 1'b1;
+                end
+            end
+            DC_HH_RUN: begin
+                if (enc_msg_beat_q < 4) begin
+                    enc_msg_data = enc_seed_ek_q[64*enc_msg_beat_q +: 64];
+                    enc_msg_valid = 1'b1;
+                end else if (enc_msg_beat_q < 280) begin
+                    enc_msg_data = enc_msg_beat_q[0] ? hh_head[127:64] : hh_head[63:0];
+                    enc_msg_valid = hh_head_valid;
+                end else if (enc_msg_beat_q == 280) begin
+                    enc_msg_data = {48'd0, 8'h01, key_tail_byte_q};
+                    enc_msg_keep = 8'h03;
+                    enc_msg_valid = 1'b1;
+                    enc_msg_last = 1'b1;
+                end
+            end
+            DC_Y_PREP, DC_Y_SAMPLE, DC_Y_COPY, DC_Y_STOP: begin
+                enc_msg_valid = (enc_msg_beat_q < 5);
+                if (enc_msg_beat_q < 4)
+                    enc_msg_data = dec_seed_dk_q[64*enc_msg_beat_q +: 64];
+                else begin
+                    enc_msg_data = 64'h01;
+                    enc_msg_keep = 8'h01;
+                    enc_msg_last = 1'b1;
+                end
+            end
+            DC_HJ_RUN: begin
+                if (enc_msg_beat_q < 4) begin
+                    enc_msg_data = hash_ek_q[64*enc_msg_beat_q +: 64];
+                    enc_msg_valid = 1'b1;
+                end else if (enc_msg_beat_q < 6) begin
+                    enc_msg_data = dec_sigma_q[64*(enc_msg_beat_q-4) +: 64];
+                    enc_msg_valid = 1'b1;
+                end else if (enc_msg_beat_q < 282) begin
+                    enc_msg_data = enc_msg_beat_q[0] ? hh_head[127:64] : hh_head[63:0];
+                    enc_msg_valid = hh_head_valid;
+                end else if (enc_msg_beat_q == 282) begin
+                    enc_msg_data = ct_uv_boundary_q;
+                    enc_msg_valid = 1'b1;
+                end else if (enc_msg_beat_q < 558) begin
+                    if ((enc_msg_beat_q-283) & 1)
+                        enc_msg_data = {hh_head[55:0], hj_v_prev_q};
+                    else
+                        enc_msg_data = hh_head[119:56];
+                    enc_msg_valid = hh_head_valid;
+                end else if (enc_msg_beat_q == 558) begin
+                    enc_msg_data = ct_vs_boundary_q;
+                    enc_msg_valid = 1'b1;
+                end else if (enc_msg_beat_q == 559) begin
+                    enc_msg_data = ct_salt_mid_q;
+                    enc_msg_valid = 1'b1;
+                end else if (enc_msg_beat_q == 560) begin
+                    enc_msg_data = {48'd0, 8'h03, ct_salt_q[127:120]};
+                    enc_msg_keep = 8'h03;
+                    enc_msg_valid = 1'b1;
+                    enc_msg_last = 1'b1;
+                end
+            end
+            default: ;
+        endcase
+    end
+
+    always_comb begin
+        hh_word_pop = 1'b0;
+        if (enc_src_fire) begin
+            if ((hash_state == EC_HH_RUN || hash_state == DC_HH_RUN) &&
+                enc_msg_beat_q >= 4 && enc_msg_beat_q < 280 && enc_msg_beat_q[0])
+                hh_word_pop = 1'b1;
+            else if (hash_state == DC_HJ_RUN && enc_msg_beat_q >= 6 &&
+                     enc_msg_beat_q < 282 && enc_msg_beat_q[0])
+                hh_word_pop = 1'b1;
+            else if (hash_state == DC_HJ_RUN && enc_msg_beat_q >= 283 &&
+                     enc_msg_beat_q < 558 && !((enc_msg_beat_q-283) & 1))
+                hh_word_pop = 1'b1;
+        end
+    end
+
+    assign enc_src_ready = (op_mode_q != KEYGEN) && (!enc_pipe_valid_q || msg_ready);
+    assign enc_src_fire = enc_msg_valid && enc_src_ready;
+
+    always_comb begin
+        if (op_mode_q != KEYGEN) begin
+            msg_data = enc_pipe_data_q;
+            msg_keep = enc_pipe_keep_q;
+            msg_valid = enc_pipe_valid_q;
+            msg_last = enc_pipe_last_q;
+            kg_msg_ready = 1'b0;
+        end else begin
+            msg_data = kg_msg_data;
+            msg_keep = kg_msg_keep;
+            msg_valid = kg_msg_valid;
+            msg_last = kg_msg_last;
+            kg_msg_ready = msg_ready;
+        end
+    end
+
+    logic sp_start_q;
+    logic [15:0] sp_sq_len;
+    logic [63:0] sp_sq_data;
+    logic sp_sq_valid, sp_sq_ready, sp_busy, sp_done;
+    logic sp_sq_continuous, sp_sq_stop;
+
+    always_comb begin
+        sp_sq_len = 16'd0;
+        if (op_mode_q == KEYGEN) begin
+            case (pc_q)
+                3'd0: sp_sq_len = 16'd64;
+                3'd1: sp_sq_len = 16'd0;
+                default: sp_sq_len = 16'd2209;
+            endcase
+        end else begin
+            case (hash_state)
+                EC_HH_RUN: sp_sq_len = 16'd32;
+                EC_G_RUN: sp_sq_len = 16'd64;
+                EC_H_RUN: sp_sq_len = 16'd2209;
+                DC_HH_RUN: sp_sq_len = 16'd32;
+                DC_HJ_RUN: sp_sq_len = 16'd32;
+                default: sp_sq_len = 16'd0;
+            endcase
+        end
+    end
+
+    assign sp_sq_continuous = ((op_mode_q == KEYGEN) && (pc_q == 3'd1)) ||
+                              ((op_mode_q == ENCAPS) &&
+                               (state_q >= EC_R2_SAMPLE) &&
+                               (state_q <= EC_R1_STOP)) ||
+                              ((op_mode_q == DECAPS) && !dec_reenc_q &&
+                               (state_q >= DC_Y_PREP) && (state_q <= DC_Y_STOP)) ||
+                              ((op_mode_q == DECAPS) && dec_reenc_q &&
+                               (state_q >= EC_R2_SAMPLE) && (state_q <= EC_R1_STOP));
+    assign sp_sq_stop = ((state_q == ST_X_STOP) || (state_q == EC_R1_STOP) ||
+                         (state_q == DC_Y_STOP)) && sp_busy;
+
+    hqc_sponge_fast u_sponge (
+        .clk, .rst_n, .start(sp_start_q), .domain(active_desc.hash_domain),
+        .msg_len_bytes(active_desc.length), .sq_len_bytes(sp_sq_len),
+        .sq_continuous(sp_sq_continuous), .sq_stop(sp_sq_stop),
+        .msg_data, .msg_keep, .msg_valid, .msg_last, .msg_ready,
+        .sq_data(sp_sq_data), .sq_valid(sp_sq_valid), .sq_ready(sp_sq_ready),
+        .busy(sp_busy), .done(sp_done)
+    );
+
+    logic samp_start_q;
+    logic [63:0] samp_rand_data;
+    logic samp_rand_valid, samp_rand_ready;
+    logic [3:0] samp_idx_re;
+    logic [27:0] samp_idx_raddr_flat;
+    logic [4*LOGN-1:0] samp_idx_rdata_flat;
+    logic [3:0] samp_idx_rvalid;
+    logic [15:0] samp_rand_bytes_used;
+    logic samp_busy, samp_done;
+`ifdef HQC_DENSE_SUPPORT
+    localparam bit DENSE_SUPPORT = 1;
+`else
+    localparam bit DENSE_SUPPORT = 0;
+`endif
+    wire [127:0] dense_support_data;
+    wire dense_support_valid;
+`ifdef HQC_FOLD_DENSE_ERROR
+    localparam bit FOLD_DENSE_ERROR = 1;
+`else
+    localparam bit FOLD_DENSE_ERROR = 0;
+`endif
+    wire [127:0] fold_encoded_word;
+    wire fold_encoded_valid;
+    logic [7:0] dense_issue_q, dense_addr_q;
+    wire dense_active = DENSE_SUPPORT &&
+        (state_q == ST_SCAT_IDX_REQ || state_q == ST_SCAT_MEM_WAIT ||
+         state_q == EC_E_SCAT_REQ || state_q == EC_E_SCAT_MEM ||
+         state_q == EC_R1_SCAT_REQ || state_q == EC_R1_SCAT_MEM);
+    wire fold_error = FOLD_DENSE_ERROR &&
+                      (state_q == EC_E_SCAT_REQ || state_q == EC_E_SCAT_MEM);
+    wire dense_re = dense_active && dense_issue_q < (fold_error ? 8'd138 : 8'(WORDS));
+    wire dense_last = dense_support_valid && dense_addr_q == (fold_error ? 8'd137 : 8'(WORDS-1));
+    always_ff @(posedge clk) begin
+        if (!rst_n || !dense_active) dense_issue_q <= '0;
+        else if (dense_re) begin
+            dense_addr_q <= dense_issue_q;
+            dense_issue_q <= dense_issue_q + 1'b1;
+        end
+    end
+    samp_e sampler_type;
+    logic [6:0] sampler_weight;
+
+    assign sampler_type = ((op_mode_q == ENCAPS) ||
+                           (op_mode_q == DECAPS && dec_reenc_q)) ?
+                          S_SUPPORT2 : S_SUPPORT1;
+    assign sampler_weight = (sampler_type == S_SUPPORT2) ? OMEGA_R[6:0] : OMEGA[6:0];
+
+`ifdef HQC_RANGE_PIPELINE
+    (* keep_hierarchy = "yes" *)
+`endif
+    hqc_sampler_fast #(.N(N), .LOGN(LOGN), .MAX_W(75),
+`ifdef HQC_RANGE_PIPELINE
+        .RANGE_PIPELINE(1)
+`else
+        .RANGE_PIPELINE(0)
+`endif
+    ) u_sampler (
+        .clk, .rst_n, .start(samp_start_q), .stype(sampler_type),
+        .weight(sampler_weight), .rand_data(samp_rand_data),
+        .rand_valid(samp_rand_valid), .rand_last(1'b0), .rand_ready(samp_rand_ready),
+        .idx_re(samp_idx_re), .idx_raddr_flat(samp_idx_raddr_flat),
+        .idx_rdata_flat(samp_idx_rdata_flat), .idx_rvalid(samp_idx_rvalid),
+        .rand_bytes_used(samp_rand_bytes_used), .busy(samp_busy), .done(samp_done)
+`ifdef HQC_DENSE_SUPPORT
+        , .dense_re, .dense_addr(dense_issue_q),
+        .dense_data(dense_support_data), .dense_valid(dense_support_valid)
+`endif
+    );
+`ifndef HQC_DENSE_SUPPORT
+    assign dense_support_data = '0;
+    assign dense_support_valid = 1'b0;
+`endif
+
+    logic [63:0] previous_raw_q;
+    logic [2:0] y_byte_offset_q;
+    logic [15:0] y_rand_bytes_used_q, x_rand_bytes_used_q;
+    logic y_tail_replayed_q;
+    logic [31:0] support_raw_hi_q;
+    logic [31:0] support_aligned_hi_q;
+    logic support_replay_word_q;
+    logic support_sample_done_q;
+    logic [1:0] support_id_q;
+
+    function automatic logic [63:0] align_random_word(
+        input logic [63:0] previous_word,
+        input logic [63:0] current_word,
+        input logic [2:0] offset
+    );
+        case (offset)
+            3'd0: align_random_word = current_word;
+            3'd1: align_random_word = (previous_word >> 8)  | (current_word << 56);
+            3'd2: align_random_word = (previous_word >> 16) | (current_word << 48);
+            3'd3: align_random_word = (previous_word >> 24) | (current_word << 40);
+            3'd4: align_random_word = (previous_word >> 32) | (current_word << 32);
+            3'd5: align_random_word = (previous_word >> 40) | (current_word << 24);
+            3'd6: align_random_word = (previous_word >> 48) | (current_word << 16);
+            default: align_random_word = (previous_word >> 56) | (current_word << 8);
+        endcase
+    endfunction
+
+    always_comb begin
+        samp_rand_data = sp_sq_data;
+        samp_rand_valid = 1'b0;
+        sp_sq_ready = 1'b0;
+        case (state_q)
+            ST_HI_RUN, ST_H_RUN, EC_HH_RUN, EC_G_RUN, EC_H_RUN,
+            DC_HH_RUN, DC_HJ_RUN:
+                sp_sq_ready = 1'b1;
+            ST_Y_SAMPLE: begin
+                samp_rand_data = sp_sq_data;
+                samp_rand_valid = sp_sq_valid;
+                sp_sq_ready = samp_rand_ready;
+            end
+            ST_X_SAMPLE: begin
+                samp_rand_data = align_random_word(previous_raw_q, sp_sq_data,
+                                                   y_byte_offset_q);
+                samp_rand_valid = sp_sq_valid;
+                sp_sq_ready = samp_rand_ready;
+            end
+            EC_R2_SAMPLE: begin
+                samp_rand_data = sp_sq_data;
+                samp_rand_valid = sp_sq_valid;
+                sp_sq_ready = samp_rand_ready;
+            end
+            EC_E_CLEAR, EC_E_SAMPLE: begin
+                samp_rand_data = {sp_sq_data[31:0], support_raw_hi_q};
+                samp_rand_valid = sp_sq_valid;
+                sp_sq_ready = samp_rand_ready;
+            end
+            EC_R1_CLEAR, EC_R1_SAMPLE: begin
+                if (support_replay_word_q) begin
+                    samp_rand_data = {support_raw_hi_q, support_aligned_hi_q};
+                    samp_rand_valid = 1'b1;
+                end else begin
+                    samp_rand_data = sp_sq_data;
+                    samp_rand_valid = sp_sq_valid;
+                    sp_sq_ready = samp_rand_ready;
+                end
+            end
+            DC_Y_PREP, DC_Y_SAMPLE, DC_Y_COPY: begin
+                samp_rand_data = sp_sq_data;
+                samp_rand_valid = sp_sq_valid;
+                sp_sq_ready = samp_rand_ready;
+            end
+            default: ;
+        endcase
+        if (dc_hj_codec_q) sp_sq_ready = 1'b1;
+    end
+
+    logic [3:0] y_idx_we;
+    logic [6:0] y_idx_waddr [0:3];
+    logic [LOGN-1:0] y_idx_wdata [0:3];
+    logic mul_idx_re;
+    logic [3:0] mul_idx_group;
+    wire [LOGN-1:0] y_idx_rdata [0:7];
+    logic [7:0] y_idx_rvalid;
+
+    hqc_mul_idx_store8 #(.DATA_W(LOGN)) u_y_idx (
+        .clk,
+        .rst(!rst_n),
+        .wr_valid(y_idx_we),
+        .wr_addr(y_idx_waddr),
+        .wr_data(y_idx_wdata),
+        .rd_en(mul_idx_re),
+        .rd_group(mul_idx_group),
+        .rd_data(y_idx_rdata),
+        .rd_valid(y_idx_rvalid)
+    );
+
+    logic [6:0] copy_req_q, copy_rsp_q;
+    logic copy_state;
+    assign copy_state = (state_q == ST_Y_COPY) || (state_q == EC_R2_COPY) ||
+                        (state_q == DC_Y_COPY);
+
+    always_comb begin
+        for (int lane = 0; lane < 4; lane++) begin
+            y_idx_we[lane] = copy_state && samp_idx_rvalid[lane];
+            y_idx_waddr[lane] = copy_rsp_q + lane;
+            y_idx_wdata[lane] = samp_idx_rdata_flat[lane*LOGN +: LOGN];
+        end
+    end
+
+    logic codec_start_q;
+    logic codec_input_pending_q, codec_done_q;
+    logic [7:0] codec_addr_q;
+    logic [127:0] dec_codec_word_q;
+    logic [7:0] dec_codec_read_addr_q, dec_codec_word_addr_q;
+    logic dec_codec_read_pending_q, dec_codec_input_pending_q;
+    logic codec_in_ready, codec_out_valid, codec_out_last, codec_out_ready;
+    logic [127:0] codec_out_word;
+    logic [15:0] codec_out_keep;
+    logic codec_busy, codec_done;
+`ifdef HQC_RESIDUAL_QUEUE
+    localparam bit RESIDUAL_QUEUE = 1;
+`else
+    localparam bit RESIDUAL_QUEUE = 0;
+`endif
+    wire [127:0] dec_codec_payload;
+    wire dec_codec_payload_valid, dec_codec_payload_last, dec_codec_can_issue;
+
+`ifdef HQC_CODEC_HYBRID
+    hqc_codec_hybrid_kem u_codec (
+`else
+    hqc_codec_fast u_codec (
+`endif
+        .clk, .rst_n, .start(codec_start_q),
+        .decode((state_q == DC_CODEC_START) || (state_q == DC_CODEC_FEED)),
+        .in_word((state_q == DC_CODEC_START || state_q == DC_CODEC_FEED) ?
+                 dec_codec_payload : enc_m_q), .in_keep(16'hffff),
+        .in_valid((state_q == DC_CODEC_START || state_q == DC_CODEC_FEED) ?
+                  dec_codec_payload_valid : codec_input_pending_q),
+        .in_last((state_q == DC_CODEC_START || state_q == DC_CODEC_FEED) ?
+                 dec_codec_payload_last : 1'b1), .in_ready(codec_in_ready),
+        .out_word(codec_out_word), .out_keep(codec_out_keep),
+        .out_valid(codec_out_valid), .out_last(codec_out_last),
+        .out_ready(codec_out_ready), .uncorrectable(),
+        .busy(codec_busy), .done(codec_done)
+    );
+
+    always_comb begin
+        codec_out_ready = 1'b0;
+        case (state_q)
+            EC_R2_SAMPLE, EC_R2_COPY, EC_CODEC_WAIT: codec_out_ready = 1'b1;
+            DC_CODEC_START, DC_CODEC_FEED: codec_out_ready = 1'b1;
+            default: ;
+        endcase
+    end
+
+    mem_owner_e mem_owner;
+    vec_slot_e mem_seq_slot, mem_result_slot, mem_mul_slot;
+    logic [7:0] mem_seq_addr, mem_result_addr;
+    logic mem_seq_we, mem_seq_re, mem_result_re, mem_mul_prepare, mem_mul_ready;
+    logic [127:0] mem_seq_wdata, mem_seq_rdata, mem_result_rdata;
+    logic mem_seq_rvalid, mem_result_rvalid;
+    vec_slot_e mem_compare_slot;
+    logic [7:0] mem_compare_addr;
+    logic mem_compare_re, mem_compare_rvalid;
+    logic [127:0] mem_compare_rdata;
+`ifdef HQC_PACK_RESULTS
+    localparam bit PACK_RESULTS = 1;
+`else
+    localparam bit PACK_RESULTS = 0;
+`endif
+`ifdef HQC_DIRECT_RESIDUAL
+    localparam bit DIRECT_RESIDUAL = 1;
+`else
+    localparam bit DIRECT_RESIDUAL = 0;
+`endif
+    wire codec_mem_re = dc_hj_codec_q ? mem_compare_re : mem_seq_re;
+    wire codec_mem_rvalid = dc_hj_codec_q ? mem_compare_rvalid : mem_seq_rvalid;
+    wire [127:0] codec_mem_rdata = dc_hj_codec_q ? mem_compare_rdata : mem_seq_rdata;
+    logic [7:0] mem_mul_re, mem_mul_rvalid;
+    logic [5:0] mem_mul_row [0:7];
+    wire [127:0] mem_mul_rdata [0:7];
+    logic mem_owner_conflict;
+    logic [6:0] mem_slot_loaded;
+
+    always_comb begin
+        hh_occupancy_after = {2'b0, hh_buf_valid_q} +
+                             {2'b0, hh_next_valid_q} +
+                             {2'b0, mem_seq_rvalid};
+    end
+
+    if (VECTOR_READ_AHEAD != 0) begin : g_hash_credits
+        wire active = hash_state == EC_HH_RUN || hash_state == DC_HH_RUN ||
+                      hash_state == DC_HJ_RUN;
+        (* ram_style = "distributed" *) logic [127:0] queue_mem [0:3];
+        logic [1:0] rd_q, wr_q;
+        logic [2:0] used_q, reserved_q;
+        // A credit covers a word from request until both halves are consumed.
+        assign hh_can_issue = reserved_q < 4 || hh_word_pop;
+        assign hh_head = queue_mem[rd_q];
+        assign hh_head_valid = used_q != 0;
+        always_ff @(posedge clk)
+            if (rst_n && active && mem_seq_rvalid)
+                queue_mem[wr_q] <= mem_seq_rdata;
+        always_ff @(posedge clk) begin
+            if (!rst_n || !active) begin
+                rd_q <= '0;
+                wr_q <= '0;
+                used_q <= '0;
+                reserved_q <= '0;
+            end else begin
+                if (mem_seq_rvalid) wr_q <= wr_q + 1'b1;
+                if (hh_word_pop) rd_q <= rd_q + 1'b1;
+                case ({mem_seq_rvalid, hh_word_pop})
+                    2'b10: used_q <= used_q + 1'b1;
+                    2'b01: used_q <= used_q - 1'b1;
+                    default: ;
+                endcase
+                case ({mem_seq_re, hh_word_pop})
+                    2'b10: reserved_q <= reserved_q + 1'b1;
+                    2'b01: reserved_q <= reserved_q - 1'b1;
+                    default: ;
+                endcase
+`ifndef SYNTHESIS
+                assert (used_q <= reserved_q && reserved_q <= 4 &&
+                        (!mem_seq_rvalid || used_q < reserved_q))
+                    else $fatal(1, "hash read credit mismatch");
+`endif
+            end
+        end
+    end else begin : g_hash_legacy
+        assign hh_can_issue = (!hh_read_pending_q || mem_seq_rvalid) &&
+                              hh_occupancy_after < 2;
+        assign hh_head = hh_buf_q;
+        assign hh_head_valid = hh_buf_valid_q;
+    end
+
+    hqc_kem_mem128 #(.IMMUTABLE_V_DUAL_READ(DIRECT_RESIDUAL)) u_mem (
+        .clk, .rst(!rst_n || !vectors_ready), .owner(mem_owner),
+`ifdef HQC_SDP_VECTORS
+`ifdef HQC_VECTOR_QUAD
+        .clk_fast(clk_quad), .rst_fast(rst_quad),
+        .clk_snapshot,.clk_return_lo,
+`else
+        .clk_fast, .rst_fast,
+`endif
+`endif
+        .seq_slot(mem_seq_slot), .seq_addr(mem_seq_addr), .seq_we(mem_seq_we),
+        .seq_re(mem_seq_re), .seq_wdata(mem_seq_wdata), .seq_rdata(mem_seq_rdata),
+        .seq_rvalid(mem_seq_rvalid), .result_slot(mem_result_slot),
+        .result_addr(mem_result_addr), .result_re(!PACK_RESULTS && mem_result_re),
+        .result_rdata(mem_result_rdata), .result_rvalid(mem_result_rvalid),
+        .compare_slot(mem_compare_slot), .compare_addr(mem_compare_addr),
+        .compare_re(mem_compare_re), .compare_rdata(mem_compare_rdata),
+        .compare_rvalid(mem_compare_rvalid),
+        .mul_slot(mem_mul_slot), .mul_prepare(mem_mul_prepare), .mul_ready(mem_mul_ready),
+        .mul_bank_re(mem_mul_re), .mul_bank_row(mem_mul_row),
+        .mul_bank_rdata(mem_mul_rdata), .mul_bank_rvalid(mem_mul_rvalid),
+        .owner_conflict(mem_owner_conflict),
+        .slot_loaded(mem_slot_loaded), .key_stream_valid(key_valid), .key_stream_ready(),
+        .ct_stream_valid(ct_valid), .ct_stream_ready()
+    );
+
+    logic mul_start_q, mul_busy, mul_done;
+    logic mul_result_we;
+    logic [7:0] mul_result_waddr;
+    logic [127:0] mul_result_wdata;
+    logic enc_mul_phase_q;
+    logic xor_result_re, xor_result_re_q, product_seq_we;
+    logic [7:0] xor_result_addr, xor_result_addr_q, product_seq_waddr;
+    wire product_read_en;
+    wire [7:0] product_read_addr;
+    if (VECTOR_READ_AHEAD != 0) begin : g_product_read_delay
+        logic [1:0] re_q;
+        logic [7:0] addr0_q, addr1_q;
+        always_ff @(posedge clk) begin
+            if (!rst_n) re_q <= '0;
+            else re_q <= {re_q[0], xor_result_re_q};
+            addr0_q <= xor_result_addr_q;
+            addr1_q <= addr0_q;
+        end
+        assign product_read_en = re_q[1];
+        assign product_read_addr = addr1_q;
+    end else begin : g_product_read_direct
+        assign product_read_en = xor_result_re_q;
+        assign product_read_addr = xor_result_addr_q;
+    end
+    logic [127:0] product_seq_wdata;
+    logic [127:0] result_ram_rdata;
+    logic result_ram_rvalid;
+    if (RESIDUAL_QUEUE) begin : g_residual_queue
+        wire active = state_q == DC_CODEC_FEED;
+        wire push = active && codec_mem_rvalid && result_ram_rvalid;
+        wire pop = active && dec_codec_payload_valid && codec_in_ready;
+        (* ram_style = "distributed" *) logic [127:0] data_mem [0:3];
+        logic [1:0] rd_q, wr_q;
+        logic [2:0] used_q, reserved_q;
+        logic [7:0] consumed_q;
+        assign dec_codec_payload = data_mem[rd_q];
+        assign dec_codec_payload_valid = active && used_q != 0;
+        assign dec_codec_payload_last = consumed_q == 8'd137;
+        assign dec_codec_can_issue = reserved_q < 4 || pop;
+        always_ff @(posedge clk)
+            if (rst_n && push)
+                data_mem[wr_q] <= codec_mem_rdata ^ result_ram_rdata;
+        always_ff @(posedge clk) begin
+            if (!rst_n || !active) begin
+                rd_q <= '0;
+                wr_q <= '0;
+                used_q <= '0;
+                reserved_q <= '0;
+                consumed_q <= '0;
+            end else begin
+                if (push) wr_q <= wr_q + 1'b1;
+                if (pop) begin
+                    rd_q <= rd_q + 1'b1;
+                    consumed_q <= consumed_q + 1'b1;
+                end
+                case ({push, pop})
+                    2'b10: used_q <= used_q + 1'b1;
+                    2'b01: used_q <= used_q - 1'b1;
+                    default: ;
+                endcase
+                case ({codec_mem_re, pop})
+                    2'b10: reserved_q <= reserved_q + 1'b1;
+                    2'b01: reserved_q <= reserved_q - 1'b1;
+                    default: ;
+                endcase
+`ifndef SYNTHESIS
+                assert (used_q <= reserved_q && reserved_q <= 4 &&
+                        (!push || used_q < reserved_q))
+                    else $fatal(1, "residual read credit mismatch");
+                if (codec_done)
+                    assert (reserved_q == 0 && consumed_q == 8'd138)
+                        else $fatal(1, "codec finished before all residuals retired");
+`endif
+            end
+        end
+    end else begin : g_residual_legacy
+        assign dec_codec_payload = dec_codec_word_q;
+        assign dec_codec_payload_valid = dec_codec_input_pending_q;
+        assign dec_codec_payload_last = dec_codec_word_addr_q == 8'd137;
+        assign dec_codec_can_issue = !dec_codec_input_pending_q && !dec_codec_read_pending_q;
+    end
+`ifdef HQC_DIRECT_RESIDUAL
+`ifndef HQC_RESIDENT_PRODUCT
+    initial $error("Direct residual requires the resident product RAM");
+`endif
+    initial if (HASH_MUL_OVERLAP) $error("Direct residual requires HJ/codec overlap");
+`endif
+`ifdef HQC_RESIDENT_PRODUCT
+    localparam bit RESIDENT_PRODUCT = 1;
+`else
+    localparam bit RESIDENT_PRODUCT = 0;
+`endif
+
+    hqc_sparse_mul_b128_l8 #(
+        .N(N), .B(128), .WORDS(WORDS), .LOGN(LOGN),
+        .MAX_W(75), .BANKS(8), .READ_AHEAD(VECTOR_READ_AHEAD),
+        .RESIDENT_PRODUCT(RESIDENT_PRODUCT),
+`ifdef HQC_L8_WINDOW
+        .WINDOW_MODE(1)
+`else
+        .WINDOW_MODE(0)
+`endif
+    ) u_mul (
+        .clk, .rst_n, .start(mul_start_q),
+        .clk_funnel,.clk_funnel_return,.rst_funnel,
+`ifdef HQC_SINGLE_READ_WINDOW
+        .clk_fast, .rst_fast,
+`endif
+        .weight(sampler_weight),
+        .idx_re(mul_idx_re), .idx_group(mul_idx_group),
+        .idx_rdata(y_idx_rdata), .idx_rvalid(y_idx_rvalid),
+        .src_re(mem_mul_re), .src_row(mem_mul_row),
+        .src_rdata(mem_mul_rdata), .src_rvalid(mem_mul_rvalid),
+        .result_we(mul_result_we), .result_waddr(mul_result_waddr),
+        .result_wdata(mul_result_wdata),
+`ifdef HQC_RESIDENT_PRODUCT
+        .product_re(product_read_en), .product_raddr(product_read_addr),
+        .product_we(product_seq_we), .product_waddr(product_seq_waddr),
+        .product_wdata(product_seq_wdata),
+        .product_rdata(result_ram_rdata), .product_rvalid(result_ram_rvalid),
+`else
+        .product_re(1'b0), .product_raddr(8'd0),
+        .product_we(1'b0), .product_waddr(8'd0), .product_wdata(128'd0),
+        .product_rdata(), .product_rvalid(),
+`endif
+        .busy(mul_busy), .done(mul_done)
+    );
+
+    assign fo_compare_fire = (state_q == EC_U_XOR_WRITE || state_q == EC_V_XOR_WRITE) &&
+                             op_mode_q == DECAPS && dec_reenc_q &&
+                             mem_seq_rvalid && result_ram_rvalid && mem_compare_rvalid;
+    generate
+        if (FO_PIPELINE) begin : g_fo_pipeline
+            logic pending_q;
+            logic [7:0] bad_q;
+            assign fo_pending_q = pending_q;
+            assign fo_bad_q = bad_q;
+            always_ff @(posedge clk or negedge rst_n) begin
+                if (!rst_n) pending_q <= 1'b0;
+                else pending_q <= fo_compare_fire;
+            end
+            for (genvar chunk = 0; chunk < 8; chunk++) begin : g_chunk
+                // Register independent 16-bit comparisons instead of a
+                // BRAM-to-sticky-flag 128-bit carry/reduction chain.
+                always_ff @(posedge clk)
+                    if (fo_compare_fire)
+                        bad_q[chunk] <= |(mem_seq_rdata[16*chunk +: 16] ^
+                                         result_ram_rdata[16*chunk +: 16] ^
+                                         mem_compare_rdata[16*chunk +: 16]);
+            end
+        end else begin : g_fo_direct
+            assign fo_pending_q = 1'b0;
+            assign fo_bad_q = '0;
+        end
+    endgenerate
+
+`ifndef HQC_RESIDENT_PRODUCT
+    hqc_vec128_bram u_mul_result (
+        .clk, .rst(!rst_n),
+        .we(mul_result_we || product_seq_we),
+        .waddr(mul_result_we ? mul_result_waddr : product_seq_waddr),
+        .wdata(mul_result_we ? mul_result_wdata : product_seq_wdata),
+        .re(xor_result_re_q),
+        .raddr(xor_result_addr_q),
+        .rdata(result_ram_rdata), .rvalid(result_ram_rvalid)
+    );
+`endif
+
+    always_ff @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
+            xor_result_re_q <= 1'b0;
+            xor_result_addr_q <= '0;
+        end else begin
+            xor_result_re_q <= xor_result_re;
+            if (xor_result_re) xor_result_addr_q <= xor_result_addr;
+        end
+    end
+
+    logic [8:0] hi_lane_q, hash_lane_q;
+    logic [7:0] clear_addr_q;
+    logic [6:0] scatter_index_q;
+    logic [LOGN-1:0] scatter_value_q;
+    logic [127:0] scatter_mask;
+    logic [63:0] hash_low_q;
+    logic [7:0] xor_addr_q, xor_issue_addr_q;
+`ifdef HQC_STREAM_FO_V
+    wire fo_v_stream = op_mode_q == DECAPS && dec_reenc_q;
+`else
+    wire fo_v_stream = 1'b0;
+`endif
+    wire fo_v_read = fo_v_stream && xor_issue_addr_q < 8'd138 &&
+                     (state_q == EC_V_XOR_READ || state_q == EC_V_XOR_WRITE);
+    wire vector_aux_pass = VECTOR_PIPELINE &&
+        ((!DIRECT_RESIDUAL && (state_q == DC_EM_READ || state_q == DC_EM_WRITE)) ||
+         ((state_q == EC_V_XOR_READ || state_q == EC_V_XOR_WRITE) &&
+          op_mode_q == ENCAPS));
+    wire vector_read_valid = vector_aux_pass ? mem_compare_rvalid : mem_seq_rvalid;
+    wire [127:0] vector_read_data = vector_aux_pass ? mem_compare_rdata : mem_seq_rdata;
+
+    always_ff @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
+            xor_issue_addr_q <= '0;
+        end else if (state_q == ST_XOR_ISSUE ||
+                     state_q == EC_U_XOR_ISSUE ||
+                     state_q == EC_PE_XOR_ISSUE ||
+                     (VECTOR_PIPELINE && (state_q == EC_V_XOR_ISSUE ||
+                                          state_q == DC_EM_ISSUE))) begin
+            xor_issue_addr_q <= '0;
+        end else if ((state_q == ST_XOR_READ || state_q == ST_XOR_WRITE ||
+                      state_q == EC_U_XOR_READ || state_q == EC_U_XOR_WRITE ||
+                      state_q == EC_PE_XOR_READ || state_q == EC_PE_XOR_WRITE) &&
+                     mem_seq_re) begin
+            xor_issue_addr_q <= xor_issue_addr_q + 1'b1;
+        end else if ((vector_aux_pass && mem_compare_re) || fo_v_read) begin
+            xor_issue_addr_q <= xor_issue_addr_q + 1'b1;
+        end
+    end
+
+    always_comb begin
+        scatter_mask = '0;
+        scatter_mask[scatter_value_q[6:0]] = 1'b1;
+    end
+
+    always_comb begin
+        samp_idx_re = '0;
+        samp_idx_raddr_flat = '0;
+        if (copy_state && copy_req_q < ((sampler_type == S_SUPPORT2) ? OMEGA_R : OMEGA)) begin
+            for (int lane = 0; lane < 4; lane++) begin
+                if (copy_req_q + lane < ((sampler_type == S_SUPPORT2) ? OMEGA_R : OMEGA)) begin
+                    samp_idx_re[lane] = 1'b1;
+                    samp_idx_raddr_flat[lane*7 +: 7] = copy_req_q + lane;
+                end
+            end
+        end else if (!DENSE_SUPPORT && (state_q == ST_SCAT_IDX_REQ ||
+                     state_q == EC_E_SCAT_REQ || state_q == EC_R1_SCAT_REQ)) begin
+            samp_idx_re[0] = 1'b1;
+            samp_idx_raddr_flat[6:0] = scatter_index_q;
+        end
+    end
+
+    always_comb begin
+        mem_owner = OWN_SEQ;
+        if (state_q == ST_IDLE || state_q == ST_DONE)
+            mem_owner = (ct_fire || key_fire) ? OWN_LOAD : OWN_READ;
+        else if (state_q == ST_H_RUN || state_q == EC_HH_RUN || state_q == EC_H_RUN ||
+                 state_q == DC_HH_RUN || state_q == DC_HJ_RUN)
+            mem_owner = OWN_HASH;
+        else if (state_q == ST_MUL_RUN || state_q == EC_MUL_RUN ||
+                 state_q == DC_MUL_RUN)
+            mem_owner = OWN_MUL;
+        if (HASH_MUL_OVERLAP && state_q == DC_HJ_RUN && !product_valid_q)
+            mem_owner = OWN_HASH_MUL;
+        if (!HASH_MUL_OVERLAP && state_q == DC_HH_RUN && !product_valid_q)
+            mem_owner = OWN_HASH_MUL;
+        if ((enc_early_mul_q || kg_early_mul_q) && !product_valid_q &&
+            state_q != EC_MUL_RUN && state_q != ST_MUL_RUN)
+            mem_owner = OWN_SEQ_MUL;
+        if (dc_hj_codec_q) mem_owner = OWN_HASH;
+
+        mem_seq_slot = SLOT0;
+        mem_seq_addr = '0;
+        mem_seq_we = 1'b0;
+        mem_seq_re = 1'b0;
+        mem_seq_wdata = '0;
+        mem_result_slot = SLOT6;
+        mem_result_addr = rd_addr[8:1];
+        mem_result_re = host_read_idle &&
+                        (rd_vec == 2'd2) && !ct_fire && !key_fire && !start_accept;
+        mem_mul_slot = (op_mode_q == DECAPS && !dec_reenc_q) ? SLOT2 :
+                       enc_mul_phase_q ? SLOT4 : SLOT0;
+        mem_mul_prepare = 1'b0;
+
+        if (ct_fire) begin
+            if (ct_count_q < 10'd276 && ct_count_q[0]) begin
+                mem_seq_slot = SLOT2;
+                mem_seq_addr = ct_count_q[8:1];
+                mem_seq_we = 1'b1;
+                mem_seq_wdata = {ct_data, ct_low_q};
+            end else if (ct_count_q == 10'd276) begin
+                mem_seq_slot = SLOT2;
+                mem_seq_addr = 8'd138;
+                mem_seq_we = 1'b1;
+                mem_seq_wdata = {120'd0, ct_data[7:0]};
+            end else if (ct_count_q >= 10'd278 && ct_count_q <= 10'd552 &&
+                         !ct_count_q[0]) begin
+                mem_seq_slot = SLOT3;
+                mem_seq_addr = (ct_count_q-10'd278) >> 1;
+                mem_seq_we = 1'b1;
+                mem_seq_wdata = {{ct_data[7:0], ct_carry_q}, ct_v_low_q};
+            end
+        end else if (key_fire) begin
+            if (key_count_q[0]) begin
+                mem_seq_slot = SLOT4;
+                mem_seq_addr = key_count_q[8:1];
+                mem_seq_we = 1'b1;
+                mem_seq_wdata = {key_data, key_low_q};
+            end else if (key_count_q == 9'd276) begin
+                mem_seq_slot = SLOT4;
+                mem_seq_addr = 8'd138;
+                mem_seq_we = 1'b1;
+                mem_seq_wdata = {120'd0, key_data[7:0]};
+            end
+        end else if (state_q == ST_H_RUN && sp_sq_valid && sp_sq_ready) begin
+            mem_seq_slot = SLOT0;
+            if (hash_lane_q[0]) begin
+                mem_seq_we = 1'b1;
+                mem_seq_addr = hash_lane_q[8:1];
+                mem_seq_wdata = {sp_sq_data, hash_low_q};
+            end else if (hash_lane_q == 9'd276) begin
+                mem_seq_we = 1'b1;
+                mem_seq_addr = 8'd138;
+                mem_seq_wdata = {123'd0, sp_sq_data[4:0]};
+                mem_mul_prepare = 1'b1;
+            end
+        end else if (dense_support_valid) begin
+            mem_seq_slot = fold_error ? SLOT6 : (state_q == EC_E_SCAT_MEM ? SLOT5 : SLOT1);
+            mem_seq_addr = dense_addr_q;
+            mem_seq_we = 1'b1;
+            mem_seq_wdata = fold_error ? dense_support_data ^ fold_encoded_word : dense_support_data;
+        end else if (!DENSE_SUPPORT && state_q == ST_PREP_CLEAR) begin
+            mem_seq_slot = SLOT1;
+            mem_seq_addr = clear_addr_q;
+            mem_seq_we = 1'b1;
+        end else if (state_q == ST_SCAT_IDX_WAIT && samp_idx_rvalid[0]) begin
+            mem_seq_slot = SLOT1;
+            mem_seq_addr = samp_idx_rdata_flat[LOGN-1:7];
+            mem_seq_re = 1'b1;
+        end else if (!DENSE_SUPPORT && state_q == ST_SCAT_MEM_WAIT && mem_seq_rvalid) begin
+            mem_seq_slot = SLOT1;
+            mem_seq_addr = scatter_value_q[LOGN-1:7];
+            mem_seq_we = 1'b1;
+            mem_seq_wdata = mem_seq_rdata | scatter_mask;
+        end else if (state_q == ST_XOR_READ ||
+                     (state_q == ST_XOR_WRITE && xor_issue_addr_q < WORDS)) begin
+            mem_seq_slot = SLOT1;
+            mem_seq_addr = xor_issue_addr_q;
+            mem_seq_re = 1'b1;
+        end else if ((hash_state == EC_HH_RUN || hash_state == DC_HH_RUN ||
+                      hash_state == DC_HJ_RUN) &&
+                     hh_issue_count_q < ((hash_state == DC_HJ_RUN) ? 9'd276 : 9'd138) &&
+                     hh_can_issue) begin
+            if (hash_state == DC_HJ_RUN && hh_issue_count_q >= 9'd138) begin
+                mem_seq_slot = SLOT3;
+                mem_seq_addr = hh_issue_count_q - 9'd138;
+            end else begin
+                mem_seq_slot = (hash_state == DC_HJ_RUN) ? SLOT2 : SLOT4;
+                mem_seq_addr = hh_issue_count_q[7:0];
+            end
+            mem_seq_re = 1'b1;
+        end else if (state_q == DC_Y_PREP) begin
+            mem_mul_slot = SLOT2;
+            mem_mul_prepare = 1'b1;
+        end else if ((state_q == EC_H_RUN || dec_h_run_q) && sp_sq_valid && sp_sq_ready) begin
+            mem_seq_slot = SLOT0;
+            if (hash_lane_q[0]) begin
+                mem_seq_we = 1'b1;
+                mem_seq_addr = hash_lane_q[8:1];
+                mem_seq_wdata = {sp_sq_data, hash_low_q};
+            end else if (hash_lane_q == 9'd276) begin
+                mem_seq_we = 1'b1;
+                mem_seq_addr = 8'd138;
+                mem_seq_wdata = {123'd0, sp_sq_data[4:0]};
+                mem_mul_prepare = 1'b1;
+            end
+        end else if ((state_q == EC_R2_SAMPLE || state_q == EC_R2_COPY ||
+                      state_q == EC_CODEC_WAIT) && codec_out_valid && codec_out_ready &&
+                     codec_out_keep == 16'hffff) begin
+            mem_seq_slot = SLOT6;
+            mem_seq_addr = codec_addr_q;
+            mem_seq_we = 1'b1;
+            mem_seq_wdata = codec_out_word;
+        end else if (!DENSE_SUPPORT && (state_q == EC_E_CLEAR || state_q == EC_R1_CLEAR)) begin
+            mem_seq_slot = (state_q == EC_E_CLEAR) ? SLOT5 : SLOT1;
+            mem_seq_addr = clear_addr_q;
+            mem_seq_we = 1'b1;
+        end else if ((state_q == EC_E_SCAT_WAIT || state_q == EC_R1_SCAT_WAIT) &&
+                     samp_idx_rvalid[0]) begin
+            mem_seq_slot = (state_q == EC_E_SCAT_WAIT) ? SLOT5 : SLOT1;
+            mem_seq_addr = samp_idx_rdata_flat[LOGN-1:7];
+            mem_seq_re = 1'b1;
+        end else if (!DENSE_SUPPORT && (state_q == EC_E_SCAT_MEM || state_q == EC_R1_SCAT_MEM) &&
+                     mem_seq_rvalid) begin
+            mem_seq_slot = (state_q == EC_E_SCAT_MEM) ? SLOT5 : SLOT1;
+            mem_seq_addr = scatter_value_q[LOGN-1:7];
+            mem_seq_we = 1'b1;
+            mem_seq_wdata = mem_seq_rdata | scatter_mask;
+        end else if (state_q == EC_U_XOR_READ ||
+                     (state_q == EC_U_XOR_WRITE && xor_issue_addr_q < WORDS)) begin
+            mem_seq_slot = SLOT1;
+            mem_seq_addr = xor_issue_addr_q;
+            mem_seq_re = 1'b1;
+        end else if (state_q == EC_S_PREP) begin
+            mem_mul_slot = SLOT4;
+            mem_mul_prepare = 1'b1;
+        end else if (state_q == EC_PE_XOR_READ ||
+                     (state_q == EC_PE_XOR_WRITE && xor_issue_addr_q < WORDS)) begin
+            mem_seq_slot = SLOT5;
+            mem_seq_addr = xor_issue_addr_q;
+            mem_seq_re = 1'b1;
+        end else if (fo_v_read || (state_q == EC_V_XOR_READ && !vector_aux_pass)) begin
+            mem_seq_slot = SLOT6;
+            mem_seq_addr = fo_v_stream ? xor_issue_addr_q : xor_addr_q;
+            mem_seq_re = 1'b1;
+        end else if (!fo_v_stream && state_q == EC_V_XOR_WRITE &&
+                     vector_read_valid && result_ram_rvalid) begin
+            mem_seq_slot = SLOT6;
+            mem_seq_addr = xor_addr_q;
+            mem_seq_we = 1'b1;
+            mem_seq_wdata = vector_read_data ^ result_ram_rdata;
+        end else if (state_q == DC_EM_READ && !vector_aux_pass) begin
+            mem_seq_slot = SLOT3;
+            mem_seq_addr = xor_addr_q;
+            mem_seq_re = 1'b1;
+        end else if (state_q == DC_EM_WRITE && vector_read_valid && result_ram_rvalid) begin
+            mem_seq_slot = SLOT6;
+            mem_seq_addr = xor_addr_q;
+            mem_seq_we = 1'b1;
+            mem_seq_wdata = vector_read_data ^ result_ram_rdata;
+        end else if (state_q == DC_CODEC_FEED && !dc_hj_codec_q && dec_codec_can_issue &&
+                     dec_codec_read_addr_q < 8'd138) begin
+            mem_seq_slot = SLOT6;
+            mem_seq_addr = dec_codec_read_addr_q;
+            mem_seq_re = 1'b1;
+        end
+    end
+
+    always_comb begin
+        mem_compare_slot = SLOT2;
+        mem_compare_addr = xor_addr_q;
+        mem_compare_re = 1'b0;
+        if (dc_hj_codec_q && state_q == DC_CODEC_FEED &&
+            dec_codec_can_issue &&
+            dec_codec_read_addr_q < 8'd138) begin
+            mem_compare_slot = DIRECT_RESIDUAL ? SLOT3 : SLOT6;
+            mem_compare_addr = dec_codec_read_addr_q;
+            mem_compare_re = 1'b1;
+        end
+        // Port B reads ahead while port A commits older XOR results.
+        // The two-cycle read latency keeps in-place v writes behind reads.
+        if (vector_aux_pass && xor_issue_addr_q < 8'd138) begin
+            mem_compare_slot = (op_mode_q == ENCAPS) ? SLOT6 : SLOT3;
+            mem_compare_addr = xor_issue_addr_q;
+            mem_compare_re = 1'b1;
+        end
+        if (op_mode_q == DECAPS && dec_reenc_q) begin
+            if (state_q == EC_U_XOR_READ ||
+                (state_q == EC_U_XOR_WRITE && xor_issue_addr_q < WORDS)) begin
+                mem_compare_slot = SLOT2;
+                mem_compare_addr = xor_issue_addr_q;
+                mem_compare_re = 1'b1;
+            end else if (fo_v_read || state_q == EC_V_XOR_READ) begin
+                mem_compare_slot = SLOT3;
+                mem_compare_addr = fo_v_stream ? xor_issue_addr_q : xor_addr_q;
+                mem_compare_re = 1'b1;
+            end
+        end
+    end
+
+    always_comb begin
+        xor_result_re = 1'b0;
+        xor_result_addr = xor_addr_q;
+        if (DIRECT_RESIDUAL && state_q == DC_CODEC_FEED && codec_mem_re) begin
+            xor_result_re = 1'b1;
+            xor_result_addr = dec_codec_read_addr_q;
+        end else if (state_q == ST_XOR_READ || state_q == EC_U_XOR_READ ||
+            state_q == EC_PE_XOR_READ ||
+            ((state_q == ST_XOR_WRITE || state_q == EC_U_XOR_WRITE ||
+              state_q == EC_PE_XOR_WRITE) && xor_issue_addr_q < WORDS)) begin
+            xor_result_re = 1'b1;
+            xor_result_addr = xor_issue_addr_q;
+        end else if (vector_aux_pass && xor_issue_addr_q < 8'd138) begin
+            xor_result_re = 1'b1;
+            xor_result_addr = xor_issue_addr_q;
+        end else if (fo_v_read) begin
+            xor_result_re = 1'b1;
+            xor_result_addr = xor_issue_addr_q;
+        end else if ((state_q == EC_V_XOR_READ || state_q == DC_EM_READ) && !vector_aux_pass) begin
+            xor_result_re = 1'b1;
+            xor_result_addr = xor_addr_q;
+        end
+    end
+
+    logic s_ram_we, s_ram_re, u_ram_we, u_ram_re;
+    logic [7:0] s_ram_waddr, u_ram_waddr;
+    logic [127:0] s_ram_wdata, s_ram_rdata, u_ram_wdata, u_ram_rdata;
+    logic s_ram_rvalid, u_ram_rvalid;
+    logic [1:0] rd_vec_q;
+    logic rd_half_q;
+
+    assign s_ram_we = (state_q == ST_XOR_WRITE) && mem_seq_rvalid && result_ram_rvalid;
+    assign s_ram_waddr = xor_addr_q;
+    assign s_ram_wdata = mem_seq_rdata ^ result_ram_rdata;
+    assign s_ram_re = host_read_idle && (rd_vec == 2'd0);
+
+    assign u_ram_we = (state_q == EC_U_XOR_WRITE) && mem_seq_rvalid && result_ram_rvalid;
+    assign u_ram_waddr = xor_addr_q;
+    assign u_ram_wdata = mem_seq_rdata ^ result_ram_rdata;
+    assign u_ram_re = host_read_idle && (rd_vec == 2'd1);
+
+    if (PACK_RESULTS) begin : g_packed_output
+        localparam int V_BASE = 2*WORDS;
+        // Host results share a port but keep separate contents and the
+        // one-core-edge read response. Only one producer is active.
+        wire v_shared_we = mem_seq_we && mem_seq_slot == SLOT6;
+        // Re-encryption's final v has no further internal consumer.
+        wire v_we = v_shared_we || (fo_v_stream && state_q == EC_V_XOR_WRITE &&
+                                    fo_compare_fire);
+        wire [7:0] write_word = v_shared_we ? mem_seq_addr : xor_addr_q;
+        wire [127:0] write_word_data = v_shared_we ? mem_seq_wdata : s_ram_wdata;
+        wire [8:0] write_base = v_we ? 9'(V_BASE) : (u_ram_we ? 9'(WORDS) : 9'd0);
+        wire [8:0] read_base = rd_vec[1] ? 9'(V_BASE) : (rd_vec[0] ? 9'(WORDS) : 9'd0);
+        wire [127:0] host_data;
+        wire host_valid;
+        wire host_external_re = (s_ram_re || u_ram_re || mem_result_re) && rd_addr[8:1] < WORDS;
+        wire fold_re = fold_error && dense_re;
+        logic external_read_q;
+        always_ff @(posedge clk) external_read_q <= rst_n && host_external_re;
+        assign fold_encoded_word = host_data;
+        assign fold_encoded_valid = host_valid;
+        wire write_valid = s_ram_we || u_ram_we || v_we;
+        wire [8:0] write_addr = write_base + 9'(write_word);
+        wire [127:0] write_data =
+            write_word == WORDS-1 ? {123'd0, write_word_data[4:0]} : write_word_data;
+        wire ram_we;
+        wire [8:0] ram_waddr;
+        wire [127:0] ram_wdata;
+`ifdef HQC_HOST_WRITE_PIPE
+        logic write_valid_q;
+        logic [8:0] write_addr_q;
+        logic [127:0] write_data_q;
+`ifdef HQC_HOST_TAIL_PIPE
+        logic write_tail_q;
+`endif
+        // A full-rate packet stage; ST_DONE waits for its last commit.
+        always_ff @(posedge clk) begin
+            write_valid_q <= rst_n && write_valid;
+            write_addr_q <= write_addr;
+`ifdef HQC_HOST_TAIL_PIPE
+            write_data_q <= write_word_data;
+            write_tail_q <= write_word == WORDS-1;
+`else
+            write_data_q <= write_data;
+`endif
+        end
+        assign host_write_pending = write_valid_q;
+        assign ram_we = write_valid_q;
+        assign ram_waddr = write_addr_q;
+`ifdef HQC_HOST_TAIL_PIPE
+        assign ram_wdata = write_tail_q ? {123'd0,write_data_q[4:0]}:write_data_q;
+`else
+        assign ram_wdata = write_data_q;
+`endif
+`else
+        assign host_write_pending = 1'b0;
+        assign ram_we = write_valid;
+        assign ram_waddr = write_addr;
+        assign ram_wdata = write_data;
+`endif
+
+        hqc_vec128_bram #(.MASK_LAST(0), .WORDS(3*WORDS)) u_host_result (
+            .clk, .rst(!rst_n), .we(ram_we), .waddr(ram_waddr), .wdata(ram_wdata),
+            .re(host_external_re || fold_re),
+            .raddr(fold_re ? 9'(V_BASE) + 9'(dense_issue_q) : read_base + 9'(rd_addr[8:1])),
+            .rdata(host_data), .rvalid(host_valid)
+        );
+
+        assign rd_data = rd_half_q ? host_data[127:64] : host_data[63:0];
+        assign rd_valid = host_valid && (!FOLD_DENSE_ERROR || external_read_q);
+`ifndef SYNTHESIS
+        always @(posedge clk)
+            if (rst_n) begin
+                assert ($onehot0({s_ram_we, u_ram_we, v_we}))
+                    else $fatal(1, "host output write producers overlap");
+                if (s_ram_we || u_ram_we || v_we)
+                    assert (write_word < WORDS) else $fatal(1, "host output word out of range");
+            end
+`endif
+    end else begin : g_split_output
+    assign host_write_pending = 1'b0;
+    assign fold_encoded_word = '0;
+    assign fold_encoded_valid = 1'b0;
+    hqc_vec128_bram u_s_result (
+        .clk, .rst(!rst_n), .we(s_ram_we), .waddr(s_ram_waddr), .wdata(s_ram_wdata),
+        .re(s_ram_re), .raddr(rd_addr[8:1]), .rdata(s_ram_rdata), .rvalid(s_ram_rvalid)
+    );
+
+    hqc_vec128_bram u_u_result (
+        .clk, .rst(!rst_n), .we(u_ram_we), .waddr(u_ram_waddr), .wdata(u_ram_wdata),
+        .re(u_ram_re), .raddr(rd_addr[8:1]), .rdata(u_ram_rdata), .rvalid(u_ram_rvalid)
+    );
+
+    always_comb begin
+        rd_data = '0;
+        rd_valid = 1'b0;
+        case (rd_vec_q)
+            2'd0: begin
+                rd_data = rd_half_q ? s_ram_rdata[127:64] : s_ram_rdata[63:0];
+                rd_valid = s_ram_rvalid;
+            end
+            2'd1: begin
+                rd_data = rd_half_q ? u_ram_rdata[127:64] : u_ram_rdata[63:0];
+                rd_valid = u_ram_rvalid;
+            end
+            default: begin
+                rd_data = rd_half_q ? mem_result_rdata[127:64] : mem_result_rdata[63:0];
+                rd_valid = mem_result_rvalid;
+            end
+        endcase
+    end
+    end
+
+    assign busy = (rst_n && !vectors_ready) || !host_read_idle;
+    assign done = (state_q == ST_DONE) && !host_write_pending;
+    assign k_out = (op_mode_q == DECAPS) ? k_dec_q : k_theta_q[255:0];
+
+    logic sponge_outstanding_q, sampler_outstanding_q, mul_outstanding_q;
+    mem_owner_e slot_owner_q [0:6];
+    logic [6:0] slot_valid_q;
+    logic r2_valid_q;
+    vec_slot_e enc_mul_source;
+
+    assign enc_mul_source = enc_mul_phase_q ? SLOT4 : SLOT0;
+    wire mul_issue_ready = (state_q == ST_MUL_ISSUE) &&
+                           slot_valid_q[SLOT0] && slot_valid_q[SLOT1] &&
+                           slot_owner_q[SLOT0] == OWN_IDLE &&
+                           slot_owner_q[SLOT1] == OWN_IDLE &&
+                           slot_owner_q[SLOT3] == OWN_IDLE &&
+                           mem_mul_ready && !product_valid_q &&
+                           !mul_outstanding_q && !mul_busy;
+    wire xor_issue_ready = (state_q == ST_XOR_ISSUE) &&
+                           product_valid_q && slot_valid_q[SLOT3] && slot_valid_q[SLOT1] &&
+                           slot_owner_q[SLOT1] == OWN_IDLE &&
+                           slot_owner_q[SLOT3] == OWN_IDLE &&
+                           slot_owner_q[SLOT2] == OWN_IDLE;
+    wire enc_mul_issue_ready = (state_q == EC_MUL_ISSUE) && r2_valid_q &&
+                               slot_valid_q[enc_mul_source] &&
+                               slot_owner_q[enc_mul_source] == OWN_IDLE &&
+                               slot_owner_q[SLOT3] == OWN_IDLE && mem_mul_ready &&
+                               !product_valid_q && !mul_outstanding_q && !mul_busy;
+    wire enc_u_issue_ready = (state_q == EC_U_XOR_ISSUE) && product_valid_q &&
+                             slot_valid_q[SLOT1] && slot_owner_q[SLOT1] == OWN_IDLE &&
+                             slot_owner_q[SLOT3] == OWN_IDLE && slot_owner_q[SLOT2] == OWN_IDLE;
+    wire enc_pe_issue_ready = (state_q == EC_PE_XOR_ISSUE) && product_valid_q &&
+                              slot_valid_q[SLOT5] && slot_owner_q[SLOT5] == OWN_IDLE &&
+                              slot_owner_q[SLOT3] == OWN_IDLE;
+    wire enc_v_issue_ready = (state_q == EC_V_XOR_ISSUE) && product_valid_q &&
+                             slot_valid_q[SLOT6] && slot_owner_q[SLOT6] == OWN_IDLE &&
+                             slot_owner_q[SLOT3] == OWN_IDLE;
+    wire dc_mul_issue_ready = (state_q == DC_MUL_ISSUE) && r2_valid_q &&
+                              slot_valid_q[SLOT2] &&
+                              slot_owner_q[SLOT2] == OWN_IDLE &&
+                              slot_owner_q[SLOT3] == OWN_IDLE && mem_mul_ready &&
+                              !product_valid_q && !mul_outstanding_q && !mul_busy;
+    wire dc_em_issue_ready = (state_q == DC_EM_ISSUE) && product_valid_q &&
+                             slot_valid_q[SLOT3] &&
+                             slot_owner_q[SLOT3] == OWN_IDLE &&
+                             slot_owner_q[SLOT6] == OWN_IDLE;
+    wire dec_residual_ready = DIRECT_RESIDUAL ? dc_em_issue_ready :
+        state_q == DC_EM_WRITE && vector_read_valid && result_ram_rvalid && xor_addr_q == 8'd137;
+
+    assign product_seq_we = (state_q == EC_PE_XOR_WRITE) &&
+                            mem_seq_rvalid && result_ram_rvalid;
+    assign product_seq_waddr = xor_addr_q;
+    assign product_seq_wdata = mem_seq_rdata ^ result_ram_rdata;
+
+    logic [15:0] enc_hash_cycles_q, enc_support_cycles_q;
+    logic [15:0] enc_mul_cycles_q, enc_vector_cycles_q;
+
+    always_ff @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
+            state_q <= ST_IDLE;
+            op_mode_q <= KEYGEN;
+            pc_q <= '0;
+            seed_ek <= '0;
+            seed_dk <= '0;
+            enc_seed_ek_q <= '0;
+            enc_m_q <= '0;
+            enc_salt_q <= '0;
+            hash_ek_q <= '0;
+            k_theta_q <= '0;
+            msg_start_q <= 1'b0;
+            sp_start_q <= 1'b0;
+            samp_start_q <= 1'b0;
+            mul_start_q <= 1'b0;
+            codec_start_q <= 1'b0;
+
+            codec_input_pending_q <= 1'b0;
+            codec_done_q <= 1'b0;
+            codec_addr_q <= '0;
+            dec_codec_word_q <= '0;
+            dec_codec_read_addr_q <= '0;
+            dec_codec_word_addr_q <= '0;
+            dec_codec_read_pending_q <= 1'b0;
+            dec_codec_input_pending_q <= 1'b0;
+            key_count_q <= '0;
+            key_low_q <= '0;
+            key_tail_byte_q <= '0;
+            key_loaded_q <= 1'b0;
+            ct_count_q <= '0;
+            ct_low_q <= '0;
+            ct_v_low_q <= '0;
+            ct_carry_q <= '0;
+            ct_uv_boundary_q <= '0;
+            ct_vs_boundary_q <= '0;
+            ct_salt_mid_q <= '0;
+            ct_salt_q <= '0;
+            ct_loaded_q <= 1'b0;
+            dec_seed_dk_q <= '0;
+            dec_sigma_q <= '0;
+            dec_m_q <= '0;
+            k_bar_q <= '0;
+            hj_early_done_q <= 1'b0;
+            k_dec_q <= '0;
+            dec_reenc_q <= 1'b0;
+            fo_mismatch_q <= 1'b0;
+            enc_msg_beat_q <= '0;
+            hh_buf_q <= '0;
+            hh_next_buf_q <= '0;
+            hh_buf_valid_q <= 1'b0;
+            hh_next_valid_q <= 1'b0;
+            hh_read_pending_q <= 1'b0;
+            hh_issue_count_q <= '0;
+            enc_pipe_data_q <= '0;
+            enc_pipe_keep_q <= '0;
+            enc_pipe_beat_q <= '0;
+            enc_pipe_valid_q <= 1'b0;
+            enc_pipe_last_q <= 1'b0;
+            hj_v_prev_q <= '0;
+            previous_raw_q <= '0;
+            y_byte_offset_q <= '0;
+            y_rand_bytes_used_q <= '0;
+            x_rand_bytes_used_q <= '0;
+            y_tail_replayed_q <= 1'b0;
+            support_raw_hi_q <= '0;
+            support_aligned_hi_q <= '0;
+            support_replay_word_q <= 1'b0;
+            support_sample_done_q <= 1'b0;
+            support_id_q <= '0;
+            copy_req_q <= '0;
+            copy_rsp_q <= '0;
+            hi_lane_q <= '0;
+            hash_lane_q <= '0;
+            hash_low_q <= '0;
+            clear_addr_q <= '0;
+            scatter_index_q <= '0;
+            scatter_value_q <= '0;
+            xor_addr_q <= '0;
+            enc_mul_phase_q <= 1'b0;
+            sponge_outstanding_q <= 1'b0;
+            sampler_outstanding_q <= 1'b0;
+            mul_outstanding_q <= 1'b0;
+            slot_valid_q <= '0;
+            product_valid_q <= 1'b0;
+            enc_early_mul_q <= 1'b0;
+            kg_early_mul_q <= 1'b0;
+            dc_hj_codec_q <= 1'b0;
+            dc_hj_done_q <= 1'b0;
+            dec_h_run_q <= 1'b0;
+            dec_h_ready_q <= 1'b0;
+            r2_valid_q <= 1'b0;
+            rd_vec_q <= '0;
+            rd_half_q <= 1'b0;
+            enc_hash_cycles_q <= '0;
+            enc_support_cycles_q <= '0;
+            enc_mul_cycles_q <= '0;
+            enc_vector_cycles_q <= '0;
+            for (int slot = 0; slot < 7; slot++) slot_owner_q[slot] <= OWN_IDLE;
+        end else begin
+            msg_start_q <= 1'b0;
+            sp_start_q <= 1'b0;
+            samp_start_q <= 1'b0;
+            mul_start_q <= 1'b0;
+            codec_start_q <= 1'b0;
+
+            if (FO_PIPELINE && fo_pending_q)
+                fo_mismatch_q <= fo_mismatch_q | (|fo_bad_q);
+
+            if (s_ram_re || u_ram_re || mem_result_re) begin
+                rd_vec_q <= rd_vec;
+                rd_half_q <= rd_addr[0];
+            end
+            if (sp_start_q) sponge_outstanding_q <= 1'b1;
+            else if (sp_done) sponge_outstanding_q <= 1'b0;
+            if (samp_start_q) sampler_outstanding_q <= 1'b1;
+            else if (samp_done) sampler_outstanding_q <= 1'b0;
+            if (mul_start_q) mul_outstanding_q <= 1'b1;
+            else if (mul_done) mul_outstanding_q <= 1'b0;
+
+            if (key_fire) begin
+                if (!key_count_q[0]) key_low_q <= key_data;
+                if (key_count_q == 9'd276) key_tail_byte_q <= key_data[7:0];
+                if (key_last || key_count_q == 9'd276) begin
+                    key_loaded_q <= key_last && (key_count_q == 9'd276);
+                    slot_valid_q[SLOT4] <= key_last && (key_count_q == 9'd276);
+                    key_count_q <= '0;
+                end else begin
+                    key_count_q <= key_count_q + 1'b1;
+                    if (key_count_q == 0) begin
+                        key_loaded_q <= 1'b0;
+                        slot_valid_q[SLOT4] <= 1'b0;
+                    end
+                end
+            end
+
+            if (ct_fire) begin
+                if (ct_count_q == 0) begin
+                    ct_loaded_q <= 1'b0;
+                    slot_valid_q[SLOT2] <= 1'b0;
+                    slot_valid_q[SLOT3] <= 1'b0;
+                end
+                if (ct_count_q < 10'd276 && !ct_count_q[0])
+                    ct_low_q <= ct_data;
+                if (ct_count_q == 10'd276) begin
+                    ct_uv_boundary_q <= ct_data;
+                    ct_carry_q <= ct_data[63:8];
+                end else if (ct_count_q >= 10'd277 && ct_count_q <= 10'd552) begin
+                    if (ct_count_q[0]) ct_v_low_q <= {ct_data[7:0], ct_carry_q};
+                    ct_carry_q <= ct_data[63:8];
+                    if (ct_count_q == 10'd552) ct_vs_boundary_q <= ct_data;
+                end else if (ct_count_q == 10'd553) begin
+                    ct_salt_mid_q <= ct_data;
+                    ct_salt_q[63:0] <= {ct_data[7:0], ct_carry_q};
+                    ct_carry_q <= ct_data[63:8];
+                end else if (ct_count_q == 10'd554) begin
+                    ct_salt_q[127:64] <= {ct_data[7:0], ct_carry_q};
+                end
+                if (ct_last || ct_count_q == 10'd554) begin
+                    ct_loaded_q <= ct_last && (ct_count_q == 10'd554);
+                    slot_valid_q[SLOT2] <= ct_last && (ct_count_q == 10'd554);
+                    slot_valid_q[SLOT3] <= ct_last && (ct_count_q == 10'd554);
+                    ct_count_q <= '0;
+                end else ct_count_q <= ct_count_q + 1'b1;
+            end
+
+            if (op_mode_q == KEYGEN) begin
+                enc_pipe_valid_q <= 1'b0;
+            end else if (enc_src_ready) begin
+                enc_pipe_valid_q <= enc_msg_valid;
+                if (enc_msg_valid) begin
+                    enc_pipe_data_q <= enc_msg_data;
+                    enc_pipe_keep_q <= enc_msg_keep;
+                    enc_pipe_last_q <= enc_msg_last;
+                    enc_pipe_beat_q <= enc_msg_beat_q;
+                end
+            end
+
+            if (op_mode_q != KEYGEN && enc_src_fire)
+                enc_msg_beat_q <= enc_msg_beat_q + 1'b1;
+            if (hash_state == EC_HH_RUN || hash_state == DC_HH_RUN || hash_state == DC_HJ_RUN) begin
+                if (mem_seq_re) hh_issue_count_q <= hh_issue_count_q + 1'b1;
+                hh_read_pending_q <= mem_seq_re ||
+                                     (hh_read_pending_q && !mem_seq_rvalid);
+                case ({hh_word_pop, mem_seq_rvalid})
+                    2'b01: begin
+                        if (!hh_buf_valid_q) begin
+                            hh_buf_q <= mem_seq_rdata;
+                            hh_buf_valid_q <= 1'b1;
+                        end else begin
+                            hh_next_buf_q <= mem_seq_rdata;
+                            hh_next_valid_q <= 1'b1;
+                        end
+                    end
+                    2'b10: begin
+                        if (hh_next_valid_q) begin
+                            hh_buf_q <= hh_next_buf_q;
+                            hh_buf_valid_q <= 1'b1;
+                            hh_next_valid_q <= 1'b0;
+                        end else begin
+                            hh_buf_valid_q <= 1'b0;
+                        end
+                    end
+                    2'b11: begin
+                        if (hh_next_valid_q) begin
+                            hh_buf_q <= hh_next_buf_q;
+                            hh_next_buf_q <= mem_seq_rdata;
+                            hh_buf_valid_q <= 1'b1;
+                            hh_next_valid_q <= 1'b1;
+                        end else begin
+                            hh_buf_q <= mem_seq_rdata;
+                            hh_buf_valid_q <= 1'b1;
+                            hh_next_valid_q <= 1'b0;
+                        end
+                    end
+                    default: ;
+                endcase
+                if (hash_state == DC_HJ_RUN && hh_word_pop &&
+                    enc_msg_beat_q >= 283 && enc_msg_beat_q < 558)
+                    hj_v_prev_q <= hh_head[127:120];
+            end
+
+            if (RESIDUAL_QUEUE && state_q == DC_CODEC_FEED && codec_mem_re)
+                dec_codec_read_addr_q <= dec_codec_read_addr_q + 1'b1;
+            if (!RESIDUAL_QUEUE && state_q == DC_CODEC_FEED && codec_mem_re)
+                dec_codec_read_pending_q <= 1'b1;
+            if (!RESIDUAL_QUEUE && state_q == DC_CODEC_FEED && codec_mem_rvalid &&
+                dec_codec_read_pending_q) begin
+                dec_codec_word_q <= DIRECT_RESIDUAL ?
+                    codec_mem_rdata ^ result_ram_rdata : codec_mem_rdata;
+                dec_codec_word_addr_q <= dec_codec_read_addr_q;
+                dec_codec_read_addr_q <= dec_codec_read_addr_q + 1'b1;
+                dec_codec_read_pending_q <= 1'b0;
+                dec_codec_input_pending_q <= 1'b1;
+            end
+            if (dec_codec_input_pending_q && codec_in_ready)
+                dec_codec_input_pending_q <= 1'b0;
+            if (state_q == DC_CODEC_FEED && codec_out_valid && codec_out_ready)
+                dec_m_q <= codec_out_word;
+
+            if (codec_input_pending_q && codec_in_ready)
+                codec_input_pending_q <= 1'b0;
+            if (codec_out_valid && codec_out_ready && codec_out_keep == 16'hffff &&
+                !(op_mode_q == DECAPS && !dec_reenc_q))
+                codec_addr_q <= codec_addr_q + 1'b1;
+            if (codec_done) begin
+                codec_done_q <= 1'b1;
+                slot_valid_q[SLOT6] <= 1'b1;
+                slot_owner_q[SLOT6] <= OWN_IDLE;
+            end
+
+            if (state_q == ST_Y_SAMPLE && sp_sq_valid && sp_sq_ready)
+                previous_raw_q <= sp_sq_data;
+            if (state_q == ST_X_SAMPLE && sp_sq_valid && sp_sq_ready) begin
+                previous_raw_q <= sp_sq_data;
+                if (y_byte_offset_q != 0) y_tail_replayed_q <= 1'b1;
+            end
+            if (state_q == EC_R2_SAMPLE && sp_sq_valid && sp_sq_ready)
+                previous_raw_q <= sp_sq_data;
+            if ((state_q == EC_E_CLEAR || state_q == EC_E_SAMPLE) &&
+                sp_sq_valid && sp_sq_ready) begin
+                support_aligned_hi_q <= sp_sq_data[31:0];
+                support_raw_hi_q <= sp_sq_data[63:32];
+            end
+            if ((state_q == EC_R1_CLEAR || state_q == EC_R1_SAMPLE) &&
+                support_replay_word_q &&
+                samp_rand_valid && samp_rand_ready)
+                support_replay_word_q <= 1'b0;
+
+            if (op_mode_q == ENCAPS && state_q != ST_IDLE && state_q != ST_DONE) begin
+                if (state_q == EC_HH_RUN || state_q == EC_G_RUN || state_q == EC_H_RUN)
+                    enc_hash_cycles_q <= enc_hash_cycles_q + 1'b1;
+                else if (state_q >= EC_R2_SAMPLE && state_q <= EC_R1_SCAT_MEM)
+                    enc_support_cycles_q <= enc_support_cycles_q + 1'b1;
+                else if (state_q == EC_MUL_ISSUE || state_q == EC_MUL_RUN ||
+                         state_q == EC_S_PREP || state_q == EC_S_PREP_WAIT)
+                    enc_mul_cycles_q <= enc_mul_cycles_q + 1'b1;
+                else
+                    enc_vector_cycles_q <= enc_vector_cycles_q + 1'b1;
+            end
+
+            if ((enc_early_mul_q || kg_early_mul_q) && mul_done) begin
+                slot_owner_q[SLOT0] <= OWN_IDLE;
+                slot_owner_q[SLOT3] <= OWN_IDLE;
+                slot_valid_q[SLOT3] <= 1'b1;
+                product_valid_q <= 1'b1;
+            end
+            if (!HASH_MUL_OVERLAP && state_q == DC_HH_RUN && mul_done) begin
+                slot_owner_q[SLOT2] <= OWN_IDLE;
+                product_valid_q <= 1'b1;
+            end
+
+            if (dc_hj_codec_q && !dec_h_run_q && sp_sq_valid && sp_sq_ready) begin
+                k_bar_q[64*hash_lane_q +: 64] <= sp_sq_data;
+                if (hash_lane_q == 3) dc_hj_done_q <= 1'b1;
+                else hash_lane_q <= hash_lane_q + 1'b1;
+            end
+
+            // Once H_J has returned its key, reuse the same sponge while the
+            // codec finishes. A writes H; B still serves residual V reads.
+            if (DEC_H_OVERLAP && state_q == DC_CODEC_FEED && dc_hj_codec_q &&
+                dc_hj_done_q && !sp_busy && !codec_done && !codec_done_q &&
+                !dec_h_run_q && !dec_h_ready_q) begin
+                dec_h_run_q <= 1'b1;
+                slot_owner_q[SLOT0] <= OWN_HASH;
+                enc_msg_beat_q <= '0;
+                hash_lane_q <= '0;
+                sp_start_q <= 1'b1;
+            end
+            if (dec_h_run_q && sp_sq_valid && sp_sq_ready) begin
+                if (!hash_lane_q[0] && hash_lane_q != 9'd276) hash_low_q <= sp_sq_data;
+                if (hash_lane_q == 9'd276) begin
+                    dec_h_run_q <= 1'b0;
+                    dec_h_ready_q <= 1'b1;
+                    slot_valid_q[SLOT0] <= 1'b1;
+                    slot_owner_q[SLOT0] <= OWN_IDLE;
+                end else hash_lane_q <= hash_lane_q + 1'b1;
+            end
+
+            case (state_q)
+                ST_IDLE: if (start_accept) begin
+                    op_mode_q <= mode;
+                    pc_q <= '0;
+                    product_valid_q <= 1'b0;
+                    enc_early_mul_q <= 1'b0;
+                    kg_early_mul_q <= 1'b0;
+                    dc_hj_codec_q <= 1'b0;
+                    dc_hj_done_q <= 1'b0;
+                    dec_h_ready_q <= 1'b0;
+                    r2_valid_q <= 1'b0;
+                    enc_mul_phase_q <= 1'b0;
+                    enc_hash_cycles_q <= '0;
+                    enc_support_cycles_q <= '0;
+                    enc_mul_cycles_q <= '0;
+                    enc_vector_cycles_q <= '0;
+                    for (int slot = 0; slot < 7; slot++) slot_owner_q[slot] <= OWN_IDLE;
+                    if (mode == KEYGEN) begin
+                        slot_valid_q <= '0;
+                        hi_lane_q <= '0;
+                        y_tail_replayed_q <= 1'b0;
+                        msg_start_q <= 1'b1;
+                        sp_start_q <= 1'b1;
+                        state_q <= ST_HI_RUN;
+                    end else if (mode == ENCAPS) begin
+                        slot_valid_q <= 7'b0010000;
+                        key_loaded_q <= 1'b0;
+                        enc_seed_ek_q <= seed_ek_in;
+                        enc_m_q <= m_in;
+                        enc_salt_q <= salt_in;
+                        enc_msg_beat_q <= '0;
+                        hh_buf_valid_q <= 1'b0;
+                        hh_next_valid_q <= 1'b0;
+                        hh_read_pending_q <= 1'b0;
+                        hh_issue_count_q <= '0;
+                        hash_ek_q <= '0;
+                        k_theta_q <= '0;
+                        hash_lane_q <= '0;
+                        sp_start_q <= 1'b1;
+                        state_q <= EC_HH_RUN;
+                    end else begin
+                        slot_valid_q <= 7'b0011100;
+                        key_loaded_q <= 1'b0;
+                        ct_loaded_q <= 1'b0;
+                        enc_seed_ek_q <= seed_ek_in;
+                        dec_seed_dk_q <= seed_dk_in;
+                        dec_sigma_q <= sigma_in;
+                        enc_salt_q <= ct_salt_q;
+                        enc_msg_beat_q <= '0;
+                        hh_buf_valid_q <= 1'b0;
+                        hh_next_valid_q <= 1'b0;
+                        hh_read_pending_q <= 1'b0;
+                        hh_issue_count_q <= '0;
+                        hash_ek_q <= '0;
+                        k_theta_q <= '0;
+                        k_bar_q <= '0;
+                        k_dec_q <= '0;
+                        dec_reenc_q <= 1'b0;
+                        fo_mismatch_q <= 1'b0;
+                        hash_lane_q <= '0;
+                        sp_start_q <= 1'b1;
+                        if (HASH_MUL_OVERLAP) state_q <= DC_HH_RUN;
+                        else begin
+                            samp_start_q <= 1'b1;
+                            state_q <= DC_Y_PREP;
+                        end
+                    end
+                end
+
+                ST_HI_RUN: if (sp_sq_valid && sp_sq_ready) begin
+                    if (hi_lane_q < 4) seed_dk[64*hi_lane_q +: 64] <= sp_sq_data;
+                    else seed_ek[64*(hi_lane_q-4) +: 64] <= sp_sq_data;
+                    if (hi_lane_q == 7) begin
+                        pc_q <= 3'd3;
+                        hash_lane_q <= '0;
+                        msg_start_q <= 1'b1;
+                        sp_start_q <= 1'b1;
+                        slot_owner_q[SLOT0] <= OWN_HASH;
+                        state_q <= ST_H_RUN;
+                    end else hi_lane_q <= hi_lane_q + 1'b1;
+                end
+
+                ST_Y_SAMPLE: if (samp_done) begin
+                    y_rand_bytes_used_q <= samp_rand_bytes_used;
+                    y_byte_offset_q <= samp_rand_bytes_used[2:0];
+                    copy_req_q <= '0;
+                    copy_rsp_q <= '0;
+                    state_q <= ST_Y_COPY;
+                end
+
+                ST_Y_COPY: begin
+                    if (copy_req_q < OMEGA) copy_req_q <= copy_req_q + 3'd4;
+                    if (samp_idx_rvalid != 0) begin
+                        if (copy_rsp_q + 3'd4 >= OMEGA) begin
+                            pc_q <= 3'd2;
+                            samp_start_q <= 1'b1;
+                            kg_early_mul_q <= 1'b1;
+                            slot_owner_q[SLOT0] <= OWN_MUL;
+                            slot_owner_q[SLOT3] <= OWN_MUL;
+                            mul_start_q <= 1'b1;
+                            state_q <= ST_X_SAMPLE;
+                        end else copy_rsp_q <= copy_rsp_q + 3'd4;
+                    end
+                end
+
+                ST_X_SAMPLE: if (samp_done) begin
+                    x_rand_bytes_used_q <= samp_rand_bytes_used;
+                    state_q <= ST_X_STOP;
+                end
+
+                ST_X_STOP: if (sp_done) begin
+                    clear_addr_q <= '0;
+                    slot_owner_q[SLOT1] <= OWN_SEQ;
+                    state_q <= ST_PREP_CLEAR;
+                end
+
+                ST_H_RUN: if (sp_sq_valid && sp_sq_ready) begin
+                    if (!hash_lane_q[0] && hash_lane_q != 9'd276) hash_low_q <= sp_sq_data;
+                    if (hash_lane_q == 9'd276) begin
+                        slot_valid_q[SLOT0] <= 1'b1;
+                        slot_owner_q[SLOT0] <= OWN_IDLE;
+                        pc_q <= 3'd1;
+                        msg_start_q <= 1'b1;
+                        sp_start_q <= 1'b1;
+                        samp_start_q <= 1'b1;
+                        state_q <= ST_Y_SAMPLE;
+                    end else hash_lane_q <= hash_lane_q + 1'b1;
+                end
+
+                ST_PREP_CLEAR: begin
+                    if (DENSE_SUPPORT || clear_addr_q == WORDS-1) begin
+                        if (mem_mul_ready) begin
+                            scatter_index_q <= '0;
+                            state_q <= ST_SCAT_IDX_REQ;
+                        end else state_q <= ST_PREP_WAIT;
+                    end else clear_addr_q <= clear_addr_q + 1'b1;
+                end
+
+                ST_PREP_WAIT: if (mem_mul_ready) begin
+                    scatter_index_q <= '0;
+                    state_q <= ST_SCAT_IDX_REQ;
+                end
+
+                ST_SCAT_IDX_REQ: state_q <= DENSE_SUPPORT ? ST_SCAT_MEM_WAIT : ST_SCAT_IDX_WAIT;
+                ST_SCAT_IDX_WAIT: if (samp_idx_rvalid[0]) begin
+                    scatter_value_q <= samp_idx_rdata_flat[LOGN-1:0];
+                    state_q <= ST_SCAT_MEM_WAIT;
+                end
+                ST_SCAT_MEM_WAIT: if (DENSE_SUPPORT ? dense_last : mem_seq_rvalid) begin
+                    if (DENSE_SUPPORT || scatter_index_q == OMEGA-1) begin
+                        slot_valid_q[SLOT1] <= 1'b1;
+                        slot_owner_q[SLOT1] <= OWN_IDLE;
+                        xor_addr_q <= '0;
+                        if (product_valid_q || mul_done) begin
+                            pc_q <= 3'd5;
+                            state_q <= ST_XOR_ISSUE;
+                        end else begin
+                            pc_q <= 3'd4;
+                            state_q <= ST_MUL_RUN;
+                        end
+                    end else begin
+                        scatter_index_q <= scatter_index_q + 1'b1;
+                        state_q <= ST_SCAT_IDX_REQ;
+                    end
+                end
+
+                ST_MUL_ISSUE: if (mul_issue_ready) begin
+                    slot_owner_q[SLOT0] <= OWN_MUL;
+                    slot_owner_q[SLOT3] <= OWN_MUL;
+                    mul_start_q <= 1'b1;
+                    state_q <= ST_MUL_RUN;
+                end
+                ST_MUL_RUN: if (mul_done) begin
+                    slot_owner_q[SLOT0] <= OWN_IDLE;
+                    slot_owner_q[SLOT3] <= OWN_IDLE;
+                    slot_valid_q[SLOT3] <= 1'b1;
+                    product_valid_q <= 1'b1;
+                    pc_q <= 3'd5;
+                    xor_addr_q <= '0;
+                    state_q <= ST_XOR_ISSUE;
+                end
+                ST_XOR_ISSUE: if (xor_issue_ready) begin
+                    slot_owner_q[SLOT1] <= OWN_SEQ;
+                    slot_owner_q[SLOT3] <= OWN_SEQ;
+                    slot_owner_q[SLOT2] <= OWN_SEQ;
+                    state_q <= ST_XOR_READ;
+                end
+                ST_XOR_READ: state_q <= ST_XOR_WRITE;
+                ST_XOR_WRITE: if (mem_seq_rvalid && result_ram_rvalid) begin
+                    if (xor_addr_q == WORDS-1) begin
+                        slot_valid_q[SLOT2] <= 1'b1;
+                        slot_owner_q[SLOT1] <= OWN_IDLE;
+                        slot_owner_q[SLOT3] <= OWN_IDLE;
+                        slot_owner_q[SLOT2] <= OWN_IDLE;
+                        pc_q <= 3'd6;
+                        state_q <= ST_DONE;
+                    end else xor_addr_q <= xor_addr_q + 1'b1;
+                end
+
+                EC_HH_RUN: if (sp_sq_valid && sp_sq_ready) begin
+                    hash_ek_q[64*hash_lane_q +: 64] <= sp_sq_data;
+                    if (hash_lane_q == 3) begin
+                        enc_msg_beat_q <= '0;
+                        hash_lane_q <= '0;
+                        sp_start_q <= 1'b1;
+                        state_q <= EC_G_RUN;
+                    end else hash_lane_q <= hash_lane_q + 1'b1;
+                end
+
+                EC_G_RUN: if (sp_sq_valid && sp_sq_ready) begin
+                    k_theta_q[64*hash_lane_q +: 64] <= sp_sq_data;
+                    if (hash_lane_q == 7) begin
+                        enc_msg_beat_q <= '0;
+                        hash_lane_q <= '0;
+                        slot_owner_q[SLOT0] <= dec_h_ready_q ? OWN_IDLE : OWN_HASH;
+                        sp_start_q <= !dec_h_ready_q;
+                        state_q <= EC_H_RUN;
+                    end else hash_lane_q <= hash_lane_q + 1'b1;
+                end
+
+                EC_H_RUN: if (dec_h_ready_q || (sp_sq_valid && sp_sq_ready)) begin
+                    if (!hash_lane_q[0] && hash_lane_q != 9'd276) hash_low_q <= sp_sq_data;
+                    if (dec_h_ready_q || hash_lane_q == 9'd276) begin
+                        dec_h_ready_q <= 1'b0;
+                        slot_valid_q[SLOT0] <= 1'b1;
+                        slot_owner_q[SLOT0] <= OWN_IDLE;
+                        enc_msg_beat_q <= '0;
+                        support_id_q <= 0;
+                        codec_addr_q <= '0;
+                        codec_done_q <= 1'b0;
+                        codec_input_pending_q <= 1'b1;
+                        sp_start_q <= 1'b1;
+                        samp_start_q <= 1'b1;
+                        codec_start_q <= 1'b1;
+                        state_q <= EC_R2_SAMPLE;
+                    end else hash_lane_q <= hash_lane_q + 1'b1;
+                end
+
+                EC_R2_SAMPLE: if (samp_done) begin
+                    support_raw_hi_q <= previous_raw_q[63:32];
+                    copy_req_q <= '0;
+                    copy_rsp_q <= '0;
+                    state_q <= EC_R2_COPY;
+                end
+
+                EC_R2_COPY: begin
+                    if (copy_req_q < OMEGA_R) copy_req_q <= copy_req_q + 3'd4;
+                    if (samp_idx_rvalid != 0) begin
+                        if (copy_rsp_q + 3'd4 >= OMEGA_R) begin
+                            r2_valid_q <= 1'b1;
+                            if (codec_done_q) begin
+                                clear_addr_q <= '0;
+                                slot_owner_q[SLOT5] <= OWN_SEQ;
+                                support_id_q <= 1;
+                                support_sample_done_q <= 1'b0;
+                                samp_start_q <= 1'b1;
+                                state_q <= EC_E_CLEAR;
+                            end else state_q <= EC_CODEC_WAIT;
+                        end else copy_rsp_q <= copy_rsp_q + 3'd4;
+                    end
+                end
+
+                EC_CODEC_WAIT: if (codec_done_q) begin
+                    clear_addr_q <= '0;
+                    slot_owner_q[SLOT5] <= OWN_SEQ;
+                    support_id_q <= 1;
+                    support_sample_done_q <= 1'b0;
+                    samp_start_q <= 1'b1;
+                    state_q <= EC_E_CLEAR;
+                end
+
+                EC_E_CLEAR: begin
+                    // B reads immutable H while A clears/scatters E and R1.
+                    if (!enc_early_mul_q && r2_valid_q && mem_mul_ready &&
+                        !mul_busy && !mul_outstanding_q) begin
+                        enc_early_mul_q <= 1'b1;
+                        slot_owner_q[SLOT0] <= OWN_MUL;
+                        slot_owner_q[SLOT3] <= OWN_MUL;
+                        mul_start_q <= 1'b1;
+                    end
+                    if (samp_done) support_sample_done_q <= 1'b1;
+                    if (DENSE_SUPPORT || clear_addr_q == WORDS-1) begin
+                        if (support_sample_done_q || samp_done) begin
+                            support_replay_word_q <= 1'b1;
+                            scatter_index_q <= '0;
+                            state_q <= EC_E_SCAT_REQ;
+                        end else state_q <= EC_E_SAMPLE;
+                    end else clear_addr_q <= clear_addr_q + 1'b1;
+                end
+
+                EC_E_SAMPLE: if (samp_done) begin
+                    support_sample_done_q <= 1'b1;
+                    support_replay_word_q <= 1'b1;
+                    scatter_index_q <= '0;
+                    state_q <= EC_E_SCAT_REQ;
+                end
+                EC_E_SCAT_REQ: state_q <= DENSE_SUPPORT ? EC_E_SCAT_MEM : EC_E_SCAT_WAIT;
+                EC_E_SCAT_WAIT: if (samp_idx_rvalid[0]) begin
+                    scatter_value_q <= samp_idx_rdata_flat[LOGN-1:0];
+                    state_q <= EC_E_SCAT_MEM;
+                end
+                EC_E_SCAT_MEM: if (DENSE_SUPPORT ? dense_last : mem_seq_rvalid) begin
+                    if (DENSE_SUPPORT || scatter_index_q == OMEGA_E-1) begin
+                        slot_valid_q[SLOT5] <= 1'b1;
+                        slot_owner_q[SLOT5] <= OWN_IDLE;
+                        clear_addr_q <= '0;
+                        slot_owner_q[SLOT1] <= OWN_SEQ;
+                        support_id_q <= 2;
+                        support_sample_done_q <= 1'b0;
+                        samp_start_q <= 1'b1;
+                        state_q <= EC_R1_CLEAR;
+                    end else begin
+                        scatter_index_q <= scatter_index_q + 1'b1;
+                        state_q <= EC_E_SCAT_REQ;
+                    end
+                end
+
+                EC_R1_CLEAR: begin
+                    if (samp_done) support_sample_done_q <= 1'b1;
+                    if (DENSE_SUPPORT || clear_addr_q == WORDS-1) begin
+                        if (support_sample_done_q || samp_done)
+                            state_q <= EC_R1_STOP;
+                        else state_q <= EC_R1_SAMPLE;
+                    end else clear_addr_q <= clear_addr_q + 1'b1;
+                end
+
+                EC_R1_SAMPLE: if (samp_done) begin
+                    support_sample_done_q <= 1'b1;
+                    state_q <= EC_R1_STOP;
+                end
+                EC_R1_STOP: if (sp_done) begin
+                    scatter_index_q <= '0;
+                    state_q <= EC_R1_SCAT_REQ;
+                end
+                EC_R1_SCAT_REQ: state_q <= DENSE_SUPPORT ? EC_R1_SCAT_MEM : EC_R1_SCAT_WAIT;
+                EC_R1_SCAT_WAIT: if (samp_idx_rvalid[0]) begin
+                    scatter_value_q <= samp_idx_rdata_flat[LOGN-1:0];
+                    state_q <= EC_R1_SCAT_MEM;
+                end
+                EC_R1_SCAT_MEM: if (DENSE_SUPPORT ? dense_last : mem_seq_rvalid) begin
+                    if (DENSE_SUPPORT || scatter_index_q == OMEGA_R-1) begin
+                        slot_valid_q[SLOT1] <= 1'b1;
+                        slot_owner_q[SLOT1] <= OWN_IDLE;
+                        enc_mul_phase_q <= 1'b0;
+                        xor_addr_q <= '0;
+                        if (product_valid_q || mul_done) state_q <= EC_U_XOR_ISSUE;
+                        else state_q <= EC_MUL_RUN;
+                    end else begin
+                        scatter_index_q <= scatter_index_q + 1'b1;
+                        state_q <= EC_R1_SCAT_REQ;
+                    end
+                end
+
+                EC_MUL_ISSUE: if (enc_mul_issue_ready) begin
+                    slot_owner_q[enc_mul_source] <= OWN_MUL;
+                    slot_owner_q[SLOT3] <= OWN_MUL;
+                    mul_start_q <= 1'b1;
+                    state_q <= EC_MUL_RUN;
+                end
+                EC_MUL_RUN: if (mul_done) begin
+                    slot_owner_q[enc_mul_source] <= OWN_IDLE;
+                    slot_owner_q[SLOT3] <= OWN_IDLE;
+                    slot_valid_q[SLOT3] <= 1'b1;
+                    product_valid_q <= 1'b1;
+                    xor_addr_q <= '0;
+                    if (!enc_mul_phase_q) state_q <= EC_U_XOR_ISSUE;
+                    else state_q <= FOLD_DENSE_ERROR ? EC_V_XOR_ISSUE : EC_PE_XOR_ISSUE;
+                end
+
+                EC_U_XOR_ISSUE: if (enc_u_issue_ready) begin
+                    slot_owner_q[SLOT1] <= OWN_SEQ;
+                    slot_owner_q[SLOT3] <= OWN_SEQ;
+                    slot_owner_q[SLOT2] <= OWN_SEQ;
+                    state_q <= EC_U_XOR_READ;
+                end
+                EC_U_XOR_READ: state_q <= EC_U_XOR_WRITE;
+                EC_U_XOR_WRITE: if (mem_seq_rvalid && result_ram_rvalid) begin
+                    if (op_mode_q == DECAPS && dec_reenc_q) begin
+                        if (!mem_compare_rvalid) $error("Missing original-u compare response");
+                        if (!FO_PIPELINE) fo_mismatch_q <= fo_mismatch_q |
+                                         ((mem_seq_rdata ^ result_ram_rdata) != mem_compare_rdata);
+                    end
+                    if (xor_addr_q == WORDS-1) begin
+                        slot_valid_q[SLOT2] <= 1'b1;
+                        slot_owner_q[SLOT1] <= OWN_IDLE;
+                        slot_owner_q[SLOT3] <= OWN_IDLE;
+                        slot_owner_q[SLOT2] <= OWN_IDLE;
+                        product_valid_q <= 1'b0;
+                        enc_early_mul_q <= 1'b0;
+                        enc_mul_phase_q <= 1'b1;
+                        slot_owner_q[SLOT4] <= OWN_SEQ;
+                        state_q <= EC_S_PREP;
+                    end else xor_addr_q <= xor_addr_q + 1'b1;
+                end
+
+                EC_S_PREP: state_q <= EC_S_PREP_WAIT;
+                EC_S_PREP_WAIT: if (mem_mul_ready) begin
+                    slot_owner_q[SLOT4] <= OWN_IDLE;
+                    state_q <= EC_MUL_ISSUE;
+                end
+
+                EC_PE_XOR_ISSUE: if (enc_pe_issue_ready) begin
+                    slot_owner_q[SLOT5] <= OWN_SEQ;
+                    slot_owner_q[SLOT3] <= OWN_SEQ;
+                    state_q <= EC_PE_XOR_READ;
+                end
+                EC_PE_XOR_READ: state_q <= EC_PE_XOR_WRITE;
+                EC_PE_XOR_WRITE: if (mem_seq_rvalid && result_ram_rvalid) begin
+                    if (xor_addr_q == WORDS-1) begin
+                        slot_owner_q[SLOT5] <= OWN_IDLE;
+                        slot_owner_q[SLOT3] <= OWN_IDLE;
+                        xor_addr_q <= '0;
+                        state_q <= EC_V_XOR_ISSUE;
+                    end else xor_addr_q <= xor_addr_q + 1'b1;
+                end
+
+                EC_V_XOR_ISSUE: if (enc_v_issue_ready) begin
+                    slot_owner_q[SLOT6] <= OWN_SEQ;
+                    slot_owner_q[SLOT3] <= OWN_SEQ;
+                    state_q <= EC_V_XOR_READ;
+                end
+                EC_V_XOR_READ: state_q <= EC_V_XOR_WRITE;
+                EC_V_XOR_WRITE: if (vector_read_valid && result_ram_rvalid) begin
+                    if (op_mode_q == DECAPS && dec_reenc_q) begin
+                        if (!mem_compare_rvalid) $error("Missing original-v compare response");
+                        if (!FO_PIPELINE) fo_mismatch_q <= fo_mismatch_q |
+                                         ((mem_seq_rdata ^ result_ram_rdata) != mem_compare_rdata);
+                    end
+                    if (xor_addr_q == 8'd137) begin
+                        slot_owner_q[SLOT6] <= OWN_IDLE;
+                        slot_owner_q[SLOT3] <= OWN_IDLE;
+                        if (op_mode_q == DECAPS && dec_reenc_q) begin
+                            if (!FO_PIPELINE) fo_mismatch_q <= fo_mismatch_q |
+                                ((mem_seq_rdata ^ result_ram_rdata) != mem_compare_rdata);
+                            state_q <= EC_FO_FINALIZE;
+                        end else begin
+                            state_q <= ST_DONE;
+                        end
+                    end else begin
+                        xor_addr_q <= xor_addr_q + 1'b1;
+                        if (!vector_aux_pass && !fo_v_stream) state_q <= EC_V_XOR_READ;
+                    end
+                end
+
+                EC_FO_FINALIZE: begin
+                    k_dec_q <= (fo_mismatch_q || (fo_pending_q && (|fo_bad_q))) ?
+                               k_bar_q : k_theta_q[255:0];
+                    state_q <= ST_DONE;
+                end
+
+                DC_HH_RUN: if (sp_sq_valid && sp_sq_ready) begin
+                    hash_ek_q[64*hash_lane_q +: 64] <= sp_sq_data;
+                    if (hash_lane_q == 3) begin
+                        if (!HASH_MUL_OVERLAP) begin
+                            slot_owner_q[SLOT4] <= OWN_IDLE;
+                            xor_addr_q <= '0;
+                            if (product_valid_q || mul_done) begin
+                                slot_owner_q[SLOT2] <= OWN_IDLE;
+                                state_q <= DC_EM_ISSUE;
+                            end else begin
+                                slot_owner_q[SLOT2] <= OWN_MUL;
+                                state_q <= DC_MUL_RUN;
+                            end
+                        end else begin
+                        enc_msg_beat_q <= '0;
+                        hash_lane_q <= '0;
+                        copy_req_q <= '0;
+                        copy_rsp_q <= '0;
+                        r2_valid_q <= 1'b0;
+                        product_valid_q <= 1'b0;
+                        sp_start_q <= 1'b1;
+                        samp_start_q <= 1'b1;
+                        state_q <= DC_Y_PREP;
+                        end
+                    end else hash_lane_q <= hash_lane_q + 1'b1;
+                end
+
+                DC_Y_PREP: state_q <= DC_Y_SAMPLE;
+                DC_Y_SAMPLE: if (samp_done) begin
+                    y_rand_bytes_used_q <= samp_rand_bytes_used;
+                    copy_req_q <= '0;
+                    copy_rsp_q <= '0;
+                    state_q <= DC_Y_COPY;
+                end
+                DC_Y_COPY: begin
+                    if (copy_req_q < OMEGA) copy_req_q <= copy_req_q + 3'd4;
+                    if (samp_idx_rvalid != 0) begin
+                        if (copy_rsp_q + 3'd4 >= OMEGA) begin
+                            r2_valid_q <= 1'b1;
+                            state_q <= DC_Y_STOP;
+                        end else copy_rsp_q <= copy_rsp_q + 3'd4;
+                    end
+                end
+                DC_Y_STOP: if (sp_done && mem_mul_ready) begin
+                    product_valid_q <= 1'b0;
+                    state_q <= DC_MUL_ISSUE;
+                end
+                DC_MUL_ISSUE: if (dc_mul_issue_ready) begin
+                    slot_owner_q[SLOT2] <= OWN_MUL;
+                    mul_start_q <= 1'b1;
+                    if (HASH_MUL_OVERLAP) begin
+                        // H_J uses only immutable ciphertext, sigma and hash_ek.
+                        // A reads feed H_J while B serves the sparse multiplier.
+                        slot_owner_q[SLOT2] <= OWN_HASH_MUL;
+                        slot_owner_q[SLOT3] <= OWN_HASH;
+                        hj_early_done_q <= 1'b0;
+                        enc_msg_beat_q <= '0;
+                        hash_lane_q <= '0;
+                        hh_buf_valid_q <= 1'b0;
+                        hh_next_valid_q <= 1'b0;
+                        hh_read_pending_q <= 1'b0;
+                        hh_issue_count_q <= '0;
+                        hj_v_prev_q <= '0;
+                        sp_start_q <= 1'b1;
+                        state_q <= DC_HJ_RUN;
+                    end else begin
+                        // Hash H(public key) is independent of Y*received_U.
+                        slot_owner_q[SLOT2] <= OWN_HASH_MUL;
+                        slot_owner_q[SLOT4] <= OWN_HASH;
+                        enc_msg_beat_q <= '0;
+                        hash_lane_q <= '0;
+                        hh_buf_valid_q <= 1'b0;
+                        hh_next_valid_q <= 1'b0;
+                        hh_read_pending_q <= 1'b0;
+                        hh_issue_count_q <= '0;
+                        sp_start_q <= 1'b1;
+                        state_q <= DC_HH_RUN;
+                    end
+                end
+                DC_MUL_RUN: if (mul_done) begin
+                    slot_owner_q[SLOT2] <= OWN_IDLE;
+                    if (HASH_MUL_OVERLAP) slot_owner_q[SLOT3] <= OWN_IDLE;
+                    product_valid_q <= 1'b1;
+                    xor_addr_q <= '0;
+                    state_q <= DC_EM_ISSUE;
+                end
+                DC_EM_READ: state_q <= DC_EM_WRITE;
+                DC_EM_ISSUE, DC_EM_WRITE: begin
+                    if (dec_residual_ready) begin
+                        slot_owner_q[SLOT3] <= OWN_IDLE;
+                        if (!DIRECT_RESIDUAL) begin
+                            slot_owner_q[SLOT6] <= OWN_SEQ;
+                            slot_valid_q[SLOT6] <= 1'b1;
+                            product_valid_q <= 1'b0;
+                        end
+                        dec_codec_read_addr_q <= '0;
+                        dec_codec_word_addr_q <= '0;
+                        dec_codec_read_pending_q <= 1'b0;
+                        dec_codec_input_pending_q <= 1'b0;
+                        codec_done_q <= 1'b0;
+                        codec_start_q <= 1'b1;
+                        if (!HASH_MUL_OVERLAP) begin
+                            dc_hj_codec_q <= 1'b1;
+                            dc_hj_done_q <= 1'b0;
+                            enc_msg_beat_q <= '0;
+                            hash_lane_q <= '0;
+                            hh_buf_valid_q <= 1'b0;
+                            hh_next_valid_q <= 1'b0;
+                            hh_read_pending_q <= 1'b0;
+                            hh_issue_count_q <= '0;
+                            hj_v_prev_q <= '0;
+                            sp_start_q <= 1'b1;
+                        end
+                        state_q <= DC_CODEC_START;
+                    end else if (dc_em_issue_ready) begin
+                        slot_owner_q[SLOT3] <= OWN_SEQ;
+                        slot_owner_q[SLOT6] <= OWN_SEQ;
+                        state_q <= DC_EM_READ;
+                    end else if (state_q == DC_EM_WRITE && vector_read_valid && result_ram_rvalid) begin
+                        xor_addr_q <= xor_addr_q + 1'b1;
+                        if (!vector_aux_pass) state_q <= DC_EM_READ;
+                    end
+                end
+                DC_CODEC_START: state_q <= DC_CODEC_FEED;
+                DC_CODEC_FEED: if (!dec_h_run_q && (codec_done || (DEC_H_OVERLAP && codec_done_q))) begin
+                    if (DIRECT_RESIDUAL) product_valid_q <= 1'b0;
+                    if (dc_hj_codec_q) begin
+                        if (dc_hj_done_q ||
+                            (sp_sq_valid && sp_sq_ready && hash_lane_q == 3))
+                            state_q <= DC_G_START;
+                        else state_q <= DC_HJ_RUN;
+                    end else begin
+                    enc_msg_beat_q <= '0;
+                    hash_lane_q <= '0;
+                    hh_buf_valid_q <= 1'b0;
+                    hh_next_valid_q <= 1'b0;
+                    hh_read_pending_q <= 1'b0;
+                    hh_issue_count_q <= '0;
+                    hj_v_prev_q <= '0;
+                    if (HASH_MUL_OVERLAP) begin
+                        state_q <= DC_G_START;
+                    end else begin
+                        sp_start_q <= 1'b1;
+                        state_q <= DC_HJ_RUN;
+                    end
+                    end
+                end
+                DC_HJ_RUN: begin
+                    if (HASH_MUL_OVERLAP && mul_done) begin
+                        product_valid_q <= 1'b1;
+                        slot_owner_q[SLOT2] <= OWN_HASH;
+                    end
+                    if (sp_sq_valid && sp_sq_ready) begin
+                        k_bar_q[64*hash_lane_q +: 64] <= sp_sq_data;
+                        if (hash_lane_q == 3) begin
+                            if (HASH_MUL_OVERLAP) begin
+                                hj_early_done_q <= 1'b1;
+                                xor_addr_q <= '0;
+                                if (product_valid_q || mul_done) begin
+                                    slot_owner_q[SLOT2] <= OWN_IDLE;
+                                    slot_owner_q[SLOT3] <= OWN_IDLE;
+                                    state_q <= DC_EM_ISSUE;
+                                end else state_q <= DC_MUL_RUN;
+                            end else state_q <= DC_G_START;
+                        end else hash_lane_q <= hash_lane_q + 1'b1;
+                    end
+                end
+                DC_G_START: begin
+                    dc_hj_codec_q <= 1'b0;
+                    enc_m_q <= dec_m_q;
+                    enc_salt_q <= ct_salt_q;
+                    dec_reenc_q <= 1'b1;
+                    enc_msg_beat_q <= '0;
+                    hash_lane_q <= '0;
+                    codec_addr_q <= '0;
+                    codec_done_q <= 1'b0;
+                    sp_start_q <= 1'b1;
+                    state_q <= EC_G_RUN;
+                end
+
+                ST_DONE: if (!host_write_pending) state_q <= ST_IDLE;
+                default: state_q <= ST_IDLE;
+            endcase
+        end
+    end
+
+`ifndef SYNTHESIS
+    always_ff @(posedge clk) begin
+        if (rst_n) begin
+            if (fold_error && dense_support_valid)
+                assert (fold_encoded_valid && !host_read_idle && dense_addr_q < 138)
+                    else $fatal(1, "encoded V and dense error response mismatch");
+            if (dc_hj_codec_q) begin
+                assert (!mul_busy && !mul_start_q &&
+                        (!mem_seq_we || (dec_h_run_q && mem_seq_slot == SLOT0)))
+                    else $error("HJ/codec overlap used an occupied or writing memory port");
+                if (mem_seq_re)
+                    assert (mem_seq_slot == SLOT2 || mem_seq_slot == SLOT3)
+                        else $error("HJ A port read outside immutable ciphertext");
+                if (mem_compare_re)
+                    assert (mem_compare_slot == (DIRECT_RESIDUAL ? SLOT3 : SLOT6) &&
+                            state_q == DC_CODEC_FEED)
+                        else $error("Codec B port read outside decoded input");
+                if (state_q == DC_G_START)
+                    assert (dc_hj_done_q && !codec_busy && !sp_busy &&
+                            !dec_codec_read_pending_q)
+                        else $error("HJ/codec join advanced before both consumers completed");
+            end
+            if (DIRECT_RESIDUAL && state_q == DC_CODEC_FEED) begin
+                assert (codec_mem_rvalid == result_ram_rvalid)
+                    else $fatal(1, "direct residual product/V response mismatch");
+                assert ((!mem_seq_we || (dec_h_run_q && mem_seq_slot == SLOT0)) && product_valid_q)
+                    else $fatal(1, "direct residual lost immutable operands");
+            end
+            assert (!mem_owner_conflict) else $error("Fast KEM memory owner collision");
+            if (mem_owner == OWN_HASH_MUL)
+                assert (!mem_seq_we && !mem_compare_re && !mem_result_re && !mem_mul_prepare)
+                    else $error("Hash/multiply overlap issued a non-read-only command");
+            if (HASH_MUL_OVERLAP && state_q == DC_G_START)
+                assert (hj_early_done_q && !mul_busy && !sp_busy)
+                    else $error("Decaps passed the early hash/multiply join before completion");
+            if (vector_aux_pass) begin
+                assert (mem_compare_rvalid == result_ram_rvalid)
+                    else $error("Vector XOR read responses lost alignment");
+                assert (!(mem_compare_re && mem_seq_we &&
+                          mem_compare_slot == mem_seq_slot &&
+                          mem_compare_addr == mem_seq_addr))
+                    else $error("Vector XOR in-place read/write collision");
+            end
+            assert (!(sp_start_q && sponge_outstanding_q && !sp_done))
+                else $error("Fast KEM sponge double issue");
+            assert (!(samp_start_q && sampler_outstanding_q && !samp_done))
+                else $error("Fast KEM sampler double issue");
+            assert (!(mul_start_q && mul_outstanding_q && !mul_done))
+                else $error("Fast KEM multiplier double issue");
+            if (sp_done) assert (sponge_outstanding_q)
+                else $error("Sponge completion without an outstanding command");
+            if (samp_done) assert (sampler_outstanding_q)
+                else $error("Sampler completion without an outstanding command");
+            if (mul_done) assert (mul_outstanding_q)
+                else $error("Multiplier completion without an outstanding command");
+
+            if (state_q == ST_MUL_ISSUE && !mul_issue_ready)
+                assert (!mul_start_q) else $error("Keygen multiplier bypassed issue predicate");
+            if (state_q == ST_XOR_ISSUE && !xor_issue_ready)
+                assert (!xor_result_re && !mem_seq_re)
+                    else $error("Keygen XOR bypassed issue predicate");
+            if (state_q == EC_MUL_ISSUE && !enc_mul_issue_ready)
+                assert (!mul_start_q) else $error("Encaps multiplier bypassed issue predicate");
+            if (state_q == EC_U_XOR_ISSUE && !enc_u_issue_ready)
+                assert (!xor_result_re && !mem_seq_re)
+                    else $error("Encaps u XOR bypassed issue predicate");
+            if (state_q == EC_PE_XOR_ISSUE && !enc_pe_issue_ready)
+                assert (!xor_result_re && !mem_seq_re)
+                    else $error("Encaps product/e XOR bypassed issue predicate");
+            if (state_q == EC_V_XOR_ISSUE && !enc_v_issue_ready)
+                assert (!xor_result_re && !mem_seq_re)
+                    else $error("Encaps v XOR bypassed issue predicate");
+            if (state_q == DC_MUL_ISSUE && !dc_mul_issue_ready)
+                assert (!mul_start_q) else $error("Decaps decrypt multiplier bypassed issue predicate");
+            if (state_q == DC_EM_ISSUE && !dc_em_issue_ready)
+                assert (!xor_result_re && !mem_seq_re)
+                    else $error("Decaps em XOR bypassed issue predicate");
+
+            if (sampler_type == S_SUPPORT2 && samp_done)
+                assert (samp_rand_bytes_used == 16'd300)
+                    else $error("SUPPORT2 did not consume exactly 300 bytes");
+            if ((state_q == EC_R1_CLEAR || state_q == EC_R1_SAMPLE) &&
+                support_replay_word_q &&
+                samp_rand_valid && samp_rand_ready)
+                assert (!sp_sq_ready &&
+                        samp_rand_data == {support_raw_hi_q, support_aligned_hi_q})
+                    else $error("r1 replay consumed a new raw word or lost a carry half");
+            if ((state_q == EC_HH_RUN || state_q == DC_HH_RUN) &&
+                msg_valid && msg_ready && enc_pipe_beat_q == 280)
+                assert (msg_keep == 8'h03 && msg_last &&
+                        msg_data[15:0] == {8'h01, key_tail_byte_q})
+                    else $error("hash_h final s/domain packing is not contiguous");
+            if ((hash_state == EC_HH_RUN || hash_state == DC_HH_RUN ||
+                 hash_state == DC_HJ_RUN) && mem_seq_rvalid && VECTOR_READ_AHEAD == 0)
+                assert (!(hh_buf_valid_q && hh_next_valid_q && !hh_word_pop))
+                    else $error("Hash prefetch FIFO overflowed on a memory response");
+            if (codec_out_valid && codec_out_ready && codec_out_keep == 16'hffff &&
+                !(op_mode_q == DECAPS && !dec_reenc_q))
+                assert (codec_addr_q < 138)
+                    else $error("Codec full-word output crossed the 2208-byte v boundary");
+            if (enc_mul_phase_q && state_q == EC_MUL_ISSUE)
+                assert (r2_valid_q) else $error("r2 was not retained for r2*s");
+            if (hash_state == DC_HJ_RUN && msg_valid && msg_ready) begin
+                if (enc_pipe_beat_q == 282)
+                    assert (msg_data == ct_uv_boundary_q && msg_keep == 8'hff && !msg_last)
+                        else $error("H_J u/v boundary packing mismatch");
+                if (enc_pipe_beat_q == 558)
+                    assert (msg_data == ct_vs_boundary_q && msg_keep == 8'hff && !msg_last)
+                        else $error("H_J v/salt boundary packing mismatch");
+                if (enc_pipe_beat_q == 559)
+                    assert (msg_data == ct_salt_mid_q && msg_keep == 8'hff && !msg_last)
+                        else $error("H_J salt middle beat mismatch");
+                if (enc_pipe_beat_q == 560)
+                    assert (msg_data[15:0] == {8'h03, ct_salt_q[127:120]} &&
+                            msg_keep == 8'h03 && msg_last)
+                        else $error("H_J final salt/domain packing mismatch");
+            end
+            if (busy)
+                assert (!(mem_seq_we &&
+                         (mem_seq_slot == SLOT2 || mem_seq_slot == SLOT3)))
+                    else $error("Immutable received ciphertext bank was modified");
+            if (op_mode_q == DECAPS && dec_reenc_q &&
+                ((state_q == EC_U_XOR_WRITE) || (state_q == EC_V_XOR_WRITE)) &&
+                mem_seq_rvalid && result_ram_rvalid)
+                assert (mem_compare_rvalid)
+                    else $error("FO compare response was not aligned with regenerated word");
+            if (state_q == ST_IDLE && ct_valid)
+                assert (!key_ready) else $error("Ciphertext did not receive idle priority");
+        end
+    end
+`endif
+endmodule

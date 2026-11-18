@@ -1,4 +1,4 @@
-param([Parameter(Mandatory=$true)][ValidateSet('three','six','sixearly','sixpacked','sixhostlocal','sixkeep','sixpackedkeep','quadreg','quadready','sixgf','sixpayload','sixuncond','sixeager','sixspongekeep')][string]$Tag)
+param([Parameter(Mandatory=$true)][ValidateSet('three','six','sixearly','sixpacked','sixhostlocal','sixkeep','sixpackedkeep','quadreg','quadready','sixgf','sixpayload','sixuncond','sixeager','sixspongekeep','fold2')][string]$Tag)
 $ErrorActionPreference='Stop'
 $root=(Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $native=@(Get-ChildItem "$root/reports/l8_window" -Directory | Where-Object Name -match ("_$Tag"+'$'))
@@ -16,7 +16,7 @@ function Read-Hashes($file){
 $nativeHash=Read-Hashes (Join-Path $native[0].FullName 'rtl_sha256.txt')
 $simHash=Read-Hashes (Join-Path $sim[0].FullName 'rtl_sha256.txt')
 $sourceTag=switch($Tag){'sixkeep'{'six'} 'sixpackedkeep'{'sixpacked'} default{$Tag}}
-$alternative=$sourceTag -in @('sixearly','sixpacked','sixhostlocal','quadreg','quadready','sixgf','sixpayload','sixeager','sixspongekeep')
+$alternative=$sourceTag -in @('sixearly','sixpacked','sixhostlocal','quadreg','quadready','sixgf','sixpayload','sixeager','sixspongekeep','fold2')
 $filelistTag=if($Tag -eq 'quadready'){'quadreg'}else{$sourceTag}
 $filelist=Join-Path $root $(if($alternative){"sim/modelsim_filelist_kem_$filelistTag.f"}else{'sim/modelsim_filelist_kem_nonpow.f'})
 $paths=@(Get-Content $filelist | Where-Object { $_.Trim() } | ForEach-Object {
@@ -25,6 +25,8 @@ $paths=@(Get-Content $filelist | Where-Object { $_.Trim() } | ForEach-Object {
 $extraMemory=if($Tag -in @('quadreg','quadready')){
     $clockSource=if($Tag -eq 'quadready'){'hqc_sdp_clock_quad_ready'}else{'hqc_sdp_clock_quad'}
     @('hqc_bram_sdpram',$clockSource,'hqc_vec128_sdp_phase','hqc_vec128_sdp_quad_registered')
+}elseif($Tag -eq 'fold2'){
+    @('hqc_bram_sdpram','hqc_sdp_clock_fold2','hqc_vec128_sdp_phase','hqc_vec128_sdp_bridge')
 }else{
     $bridge=if($Tag -eq 'sixuncond'){'hqc_vec128_sdp_bridge_nonpow_uncond'}else{'hqc_vec128_sdp_bridge_nonpow'}
     @('hqc_bram_sdpram','hqc_sdp_clock','hqc_vec128_sdp_phase_nonpow',$bridge)
@@ -43,12 +45,21 @@ if($config.Contains('HQC_MUL_LANES3') -ne $wantThree -or $compile.Contains('+def
 if($Tag -in @('quadreg','quadready') -and (!$config.Contains('HQC_VECTOR_QUAD') -or !$compile.Contains('+define+HQC_VECTOR_QUAD'))){throw 'Quad define mismatch'}
 if($Tag -in @('sixkeep','sixpackedkeep') -and !$config.Contains('FLATTEN_HIERARCHY=none')){throw 'Preserved-hierarchy configuration missing'}
 $paths+=@($filelist,$PSCommandPath,"$PSScriptRoot/run_modelsim_multikem_$sourceTag.ps1","$PSScriptRoot/synth_${sourceTag}_kem.ps1","$PSScriptRoot/synth_${sourceTag}_kem.tcl")
-if($sourceTag -in @('sixearly','sixpacked')){
+if($sourceTag -in @('sixearly','sixpacked','fold2')){
     $paths+=@("$PSScriptRoot/run_modelsim_sparse_mul_$sourceTag.ps1","$root/sim/tb_sparse_mul_b128_$sourceTag.sv")
 }elseif($Tag -notin @('quadreg','quadready')){
     $paths+=@("$PSScriptRoot/run_modelsim_sparse_mul_nonpow.ps1","$root/sim/tb_sparse_mul_b128_nonpow.sv")
 }
 $paths+=Join-Path $root 'sim/check_sparse_mul_b128_l8.c'
+if($Tag -eq 'fold2'){
+    $leaf=Join-Path $root 'reports/modelsim/sparse_mul_b128_l8_window_shared_vendor_ahead_sdp_faststage_fold2_simulation.log'
+    $cCheck=$leaf.Replace('_simulation.log','_c_check.log')
+    if((Get-Content $leaf -Raw) -notmatch 'SPARSE MUL B128 L8 TEST: PASSED' -or
+       (Get-Content $cCheck -Raw) -notmatch 'OFFICIAL C SPARSE MUL L8 CHECK: PASSED \(120 cases\)'){throw 'Missing folded multiplier C PASS'}
+    $paths+=@($leaf,$cCheck, "$root/src/rtl/mem/hqc_funnel_clock_balanced.sv")
+    $leafDir=Join-Path $root 'sim/sparse_mul_b128_l8_window_shared_vendor_ahead_sdp_faststage_fold2_work'
+    $paths+=Join-Path $leafDir 'sparse_mul_b128_l8_cases.txt'
+}
 if($Tag -eq 'quadready'){
     $paths+=@("$root/sim/tb_quad_ready.sv","$PSScriptRoot/run_modelsim_quad_ready.ps1","$root/reports/modelsim/quad_ready.log")
 }
