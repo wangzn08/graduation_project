@@ -688,7 +688,11 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
     wire [127:0] dec_codec_payload;
     wire dec_codec_payload_valid, dec_codec_payload_last, dec_codec_can_issue;
 
+`ifdef HQC_CODEC_HYBRID
+    hqc_codec_hybrid_kem u_codec (
+`else
     hqc_codec_fast u_codec (
+`endif
         .clk, .rst_n, .start(codec_start_q),
         .decode((state_q == DC_CODEC_START) || (state_q == DC_CODEC_FEED)),
         .in_word((state_q == DC_CODEC_START || state_q == DC_CODEC_FEED) ?
