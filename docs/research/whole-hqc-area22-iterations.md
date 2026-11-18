@@ -148,3 +148,51 @@ Tail wrap hops and injection calendar use modulo four, including the
 non-word-aligned 17669-bit wrap. Ten C KEM/FO mutation cases pass.
 Ordinary clocks are 4410/8359/12556. This is an AT comparison point,
 not an adopted improvement: lower LUT alone does not justify its latency.
+
+The first four-lane screen conservatively kept the eight-lane retirement
+calendar. A second screen reduces retirement lead from 16+READ_AHEAD to
+8+READ_AHEAD, retaining all data/late-write checks. All ten KEM/FO cases
+pass again: ordinary 4274/8055/12116 clocks, ten-case maximum
+4286/8055/12128. The run tag is four_short; the older four logs are kept.
+This saves 136/304/440 clocks against the initial four-lane screen.
+
+Fresh four_short synthesis gives 20290 total LUT (including LUTRAM),
+13619 FF, 20 RAMB36 + 6 RAMB18 = 23 tiles, DSP 0 and latch 0.
+The multiplier hierarchy is 4772 LUT / 1841 FF / 2 RAMB36; the shared
+vector memory hierarchy is 741 LUT / 2081 FF / 8 RAMB36.
+Compared with raw eight-lane synthesis, total LUT is -15.92% and BRAM
+tiles -25.81%, but the equal-clock worst-case latency is +36.41%,
++47.02%, +44.24%. Consequently equal-clock BRAM-inclusive AT is worse,
+not better; only a sufficient routed-frequency advantage can reverse it.
+
+The standalone four-lane multiplier passes 120 official C products with
+all fine shifts, boundary patterns, partial groups, weights 1/66/75,
+and reset/abort tests. Weight 66 takes 2588 clocks and weight 75 takes
+2892 (READ_AHEAD=2). Maximum observed contribution/retirement displacement
+is 9 and each bank uses at most 6 live window entries. The leaf watchdog
+is raised from the old eight-lane 1800-clock cap to 4000; strict per-group
+cycle assertions and every output comparison remain enabled. The first
+1800-cap test failure is a harness timeout, not an accepted leaf run.
+
+## Current Experiment Commands
+
+Run from the worktree; use the same flags for simulation and synthesis:
+
+```powershell
+$flags = @('-Window','-RangePipeline','-FoPipeline','-SharedFunnel',
+  '-RsConst','-VectorPipeline','-Bitmap','-ResidentProduct',
+  '-DirectResidual','-PackResults','-SdpVectors','-StreamFoV',
+  '-ResidualQueue','-HostWritePipe','-DenseSupport','-FoldDenseError',
+  '-BitmapLookahead','-DecHOverlap')
+# Choose one architecture, not a mixture of their source alternatives.
+& project_v1/scripts/run_modelsim_multikem_four.ps1 @flags -VendorRam -Cases 10 -RunTag four_short
+& project_v1/scripts/synth_four_kem.ps1 @flags -AreaOptimized -RunTag four_short
+& project_v1/scripts/run_modelsim_sparse_mul_four.ps1 -Window -SharedFunnel -ReadAhead -FastStage -RandomCases 100
+& project_v1/scripts/run_modelsim_vec128_quad.ps1
+& project_v1/scripts/report_whole_kem_at.ps1
+```
+
+The four-bank/eight-lane version uses the corresponding *_quad scripts
+and RunTag quad. post_synth.dcp, rtl_sha256.txt and native hierarchy/RAM
+reports stay under each exact variant directory. Run clocks and route
+identities must be kept distinct from post-synthesis estimates.

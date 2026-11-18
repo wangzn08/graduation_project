@@ -10,7 +10,7 @@ function Read-Resource($path, $label) {
     if (!$m.Success) { throw "Missing resource $label in $path" }
     return [double]::Parse($m.Groups[1].Value, [cultureinfo]::InvariantCulture)
 }
-$rows = foreach ($tag in @('hybrid_codec','compact_codec','compact_area','oneport','oneport_raw','folded','quad','four')) {
+$rows = foreach ($tag in @('hybrid_codec','compact_codec','compact_area','oneport','oneport_raw','folded','quad','four','four_short')) {
     $dirs = @(Get-ChildItem (Join-Path $root 'reports/l8_window') -Directory | Where-Object Name -match ('_' + $tag + '$'))
     foreach ($dir in $dirs) {
         $util = Join-Path $dir.FullName 'utilization.rpt'
