@@ -196,3 +196,38 @@ The four-bank/eight-lane version uses the corresponding *_quad scripts
 and RunTag quad. post_synth.dcp, rtl_sha256.txt and native hierarchy/RAM
 reports stay under each exact variant directory. Run clocks and route
 identities must be kept distinct from post-synthesis estimates.
+
+## Routed AT Rejection And Address Pipeline Follow-Up
+
+The compact-codec routed netlist first passes the bounded discrete clock
+sweep at 8.5 ns: 26051 LUT, 15508 FF, 31 BRAM tiles, internal timing
+covered, no DSP/latch or critical/error DRC. This is not a proof of Fmax.
+The raw single-read netlist needs 10.5 ns (24402 routed LUT / 16524 FF),
+and four_short also needs 10.5 ns (20341 LUT / 13622 FF / 23 tiles).
+Their worst-case decapsulation times are 88.284 and 127.344 us, versus
+71.468 us for compact. Their BRAM-inclusive AT proxies are 1118778.99
+and 1268505.42 versus 935140.913: both lose and are not selected.
+
+The original quad route finishes with WNS -1.532 ns, WHS +0.043 ns at
+8 ns. No tested period up to 12.5 ns passes both setup and hold on that
+routed netlist. One critical 4x path is phase_q -> combinational read-row
+mux -> RAMB address, with about 2 ns of routing alone. The whole-KEM
+area/cycle screen is therefore not a 125 MHz or improved-AT result.
+
+quaddual restores the original dual-read retirement windows while keeping
+four physical vector banks and eight lanes. It passes ten full KEM/FO
+cases at unchanged quad clocks; synthesis is 25710 LUT / 16684 FF / 23
+tiles. Its route was deliberately cancelled before a result when the
+unregistered BRAM address issue was identified; do not report timing.
+
+quadreg adds a bank-local read-address register one fast phase ahead,
+and pipelines write address/data/mask together. Requests move from the
++5/8 to the +3/8 core-period snapshot so the address stage has a real
+2 ns related-clock budget instead of a masked timing exception. Core
+read latency and all quad clocks remain unchanged. The standalone
+20000-request vendor-memory test and two complete ten-case KEM/FO runs
+pass, including a current-active-RTL/native-synthesis SHA256 check and
+an input bundle under project_v1/reports/identities/quadreg. Fresh
+synthesis is 25708 LUT / 16855 FF / 23 tiles / DSP 0. There is no routed
+frequency or AT result for quadreg yet; the user then requested the
+three/six-lane investigation in nonpow-three-six-kem.md.

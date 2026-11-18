@@ -5,12 +5,12 @@ if (!$OutputDir) { $OutputDir = Join-Path $root 'reports/whole_kem_at' }
 New-Item -ItemType Directory -Force $OutputDir | Out-Null
 function Read-Resource($path, $label) {
     $content = Get-Content -LiteralPath $path -Raw
-    $pattern = '(?m)^\|\s*' + [regex]::Escape($label) + '\s*\|\s*([\d.]+)\s*\|'
+    $pattern = '(?m)^\|\s*' + [regex]::Escape($label.TrimEnd('*')) + '\*?\s*\|\s*([\d.]+)\s*\|'
     $m = [regex]::Match($content, $pattern)
     if (!$m.Success) { throw "Missing resource $label in $path" }
     return [double]::Parse($m.Groups[1].Value, [cultureinfo]::InvariantCulture)
 }
-$rows = foreach ($tag in @('hybrid_codec','compact_codec','compact_area','oneport','oneport_raw','folded','quad','four','four_short')) {
+$rows = foreach ($tag in @('hybrid_codec','compact_codec','compact_area','oneport','oneport_raw','folded','quad','four','four_short','quaddual','quadreg','three','six')) {
     $dirs = @(Get-ChildItem (Join-Path $root 'reports/l8_window') -Directory | Where-Object Name -match ('_' + $tag + '$'))
     foreach ($dir in $dirs) {
         $util = Join-Path $dir.FullName 'utilization.rpt'
@@ -19,10 +19,20 @@ $rows = foreach ($tag in @('hybrid_codec','compact_codec','compact_area','onepor
         if ($runs.Count -ne 1) { continue }
         $summary = Join-Path $runs[0].FullName 'multikem_summary.txt'
         $pass = (Test-Path $summary) -and ((Get-Content $summary -Raw) -match '(?m)^STATUS=PASS\s*$')
+        $caseCount=0
+        if(Test-Path $summary) {
+            $countMatch=[regex]::Match((Get-Content $summary -Raw),'(?m)^CASES=(\d+)\s*$')
+            if($countMatch.Success){ $caseCount=[int]$countMatch.Groups[1].Value }
+        }
+        $pass=$pass -and $caseCount -ge 10
         $cycles = @{keygen=0;encaps=0;decaps=0}
-        foreach ($log in Get-ChildItem $runs[0].FullName -Filter 'multikem_case_*.log') {
-            $matches = [regex]::Matches((Get-Content $log.FullName -Raw), 'ALL TESTS PASSED\s+\((keygen|encaps|decaps) cycles=(\d+)\)')
-            foreach ($m in $matches) {
+        for($case=0;$case -lt $caseCount;$case++) {
+            $log=Join-Path $runs[0].FullName ('multikem_case_{0:D2}.log' -f $case)
+            if(!(Test-Path $log)){ $pass=$false;continue }
+            $logText=Get-Content $log -Raw
+            $stageMatches = [regex]::Matches($logText, 'ALL TESTS PASSED\s+\((keygen|encaps|decaps) cycles=(\d+)\)')
+            if($stageMatches.Count -ne 3 -or $logText -notmatch 'SIM RESULT: FO REJECT PASSED' -or $logText -notmatch '# Errors: 0,'){ $pass=$false }
+            foreach ($m in $stageMatches) {
                 $stage=$m.Groups[1].Value
                 $cycles[$stage]=[math]::Max($cycles[$stage],[int]$m.Groups[2].Value)
             }
@@ -45,6 +55,7 @@ $rows = foreach ($tag in @('hybrid_codec','compact_codec','compact_area','onepor
             }
         }
         $obj=[ordered]@{Tag=$tag;FunctionalPass=$pass;LUT=$lut;FF=$ff;BRAM36Tiles=$bram;AreaProxy=$area;KeygenCycles=$cycles.keygen;EncapsCycles=$cycles.encaps;DecapsCycles=$cycles.decaps;RoutedPeriodNs=$null;KeygenUs=$null;EncapsUs=$null;DecapsUs=$null;KeygenAT=$null;EncapsAT=$null;DecapsAT=$null;ReportDirectory=$dir.FullName}
+        foreach($field in @('RoutedLUT','RoutedFF','RoutedBRAM36Tiles','RoutedAreaProxy','RouteDirectory','KeygenLutAT','EncapsLutAT','DecapsLutAT')) { $obj[$field]=$null }
         if ($validRoute -and $pass) {
             # Use routed resources, including physical optimization changes.
             $routeUtil=Join-Path $validRoute.Path 'utilization_route.rpt'
@@ -57,6 +68,7 @@ $rows = foreach ($tag in @('hybrid_codec','compact_codec','compact_area','onepor
                 $us=$cycles[$stage.ToLower()]*$validRoute.Period/1000
                 $obj["${stage}Us"]=$us
                 $obj["${stage}AT"]=$rArea*$us
+                $obj["${stage}LutAT"]=$rLut*$us
             }
             $obj.RoutedLUT=$rLut; $obj.RoutedFF=$rFf; $obj.RoutedBRAM36Tiles=$rBram
             $obj.RoutedAreaProxy=$rArea; $obj.RouteDirectory=$validRoute.Path
@@ -69,4 +81,5 @@ $rows | Export-Csv (Join-Path $OutputDir 'comparison.csv') -NoTypeInformation -E
 $rows | Format-Table Tag,FunctionalPass,LUT,FF,BRAM36Tiles,AreaProxy,KeygenCycles,EncapsCycles,DecapsCycles,RoutedPeriodNs -AutoSize
 Write-Output 'AT is populated only for a functional PASS and a setup/hold/DSP route gate PASS.'
 Write-Output 'AreaProxy=max((LUT+848*BRAM36Tiles)/4,(FF+548*BRAM36Tiles)/8); AT unit=proxy*us.'
+Write-Output 'The *LutAT columns separately report routed total LUT*us, without BRAM weighting.'
 Write-Output 'No board I/O timing, global optimum, or power-side-channel claim.'
