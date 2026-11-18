@@ -129,11 +129,26 @@ module hqc_sparse_mul_b128_l8 #(
     localparam int RETIRE_DELAY = 16 + int'(READ_AHEAD);
     localparam int WINDOW_SLOTS = 16;
     localparam int WINDOW_ADDR_W = $clog2(WINDOW_SLOTS);
+`ifdef HQC_L8_EARLY_GROUP
+    localparam bit EARLY_GROUP = 1;
+`else
+    localparam bit EARLY_GROUP = 0;
+`endif
+    localparam int GROUP_STRIDE = 153;
+    localparam int OLD_TAIL = WORDS + RETIRE_DELAY - GROUP_STRIDE;
     logic [7:0] window_cycle_q;
+    logic early_started_q;
+    wire early_tail = EARLY_GROUP && early_started_q &&
+                      window_cycle_q < OLD_TAIL;
+    wire early_issue = EARLY_GROUP && state == ST_RUN &&
+                       window_cycle_q == GROUP_STRIDE-1 &&
+                       group_q + 1'b1 < group_count_q && prefetch_valid_q;
     wire window_retire = RETIRE_WINDOW && state == ST_RUN &&
-                         window_cycle_q >= RETIRE_DELAY &&
-                         window_cycle_q < WORDS + RETIRE_DELAY;
-    wire [7:0] window_retire_addr = window_cycle_q - RETIRE_DELAY;
+                         (early_tail || (window_cycle_q >= RETIRE_DELAY &&
+                         window_cycle_q < WORDS + RETIRE_DELAY));
+    wire [7:0] window_retire_addr = early_tail ?
+        8'(GROUP_STRIDE - RETIRE_DELAY) + {6'd0, window_cycle_q[1:0]} :
+        window_cycle_q - RETIRE_DELAY;
     wire window_group_done = window_cycle_q >= WORDS + RETIRE_DELAY + 2;
     wire window_output_valid;
     wire [7:0] window_output_addr;
@@ -189,7 +204,7 @@ module hqc_sparse_mul_b128_l8 #(
     always_ff @(posedge clk or negedge rst_n) begin
         if (!rst_n)
             window_cycle_q <= '0;
-        else if (state != ST_RUN || window_group_done)
+        else if (state != ST_RUN || window_group_done || early_issue)
             window_cycle_q <= '0;
         else
             window_cycle_q <= window_cycle_q + 1'b1;
@@ -755,6 +770,7 @@ module hqc_sparse_mul_b128_l8 #(
         logic [B-1:0] result_raw_q;
         logic result_stage_valid_q;
         logic result_stage_first_q;
+        logic result_stage_old_q;
         logic [7:0] result_stage_addr_q;
         logic [B-1:0] result_stage_data_q;
         logic merge_valid_q;
@@ -765,7 +781,7 @@ module hqc_sparse_mul_b128_l8 #(
         assign product_rdata = RESIDENT_PRODUCT ? result_raw_q : '0;
         wire [B-1:0] result_write_data = result_stage_data_q ^
                                (result_stage_first_q ? '0 : result_raw_q);
-        assign window_output_valid = result_stage_valid_q &&
+        assign window_output_valid = result_stage_valid_q && !result_stage_old_q &&
                                       group_q + 1'b1 == group_count_q;
         assign window_output_addr = result_stage_addr_q;
         assign window_output_data = result_write_data;
@@ -790,6 +806,7 @@ module hqc_sparse_mul_b128_l8 #(
             if (!rst_n) begin
                 result_stage_valid_q <= 1'b0;
                 result_stage_first_q <= 1'b0;
+                result_stage_old_q <= 1'b0;
                 result_stage_addr_q <= '0;
                 result_stage_data_q <= '0;
                 merge_valid_q <= 1'b0;
@@ -799,7 +816,8 @@ module hqc_sparse_mul_b128_l8 #(
                 merge_valid_q <= merge_re;
                 product_valid_q <= consumer_re;
                 if (window_retire) begin
-                    result_stage_first_q <= group_q == 0;
+                    result_stage_first_q <= early_tail ? group_q == 1 : group_q == 0;
+                    result_stage_old_q <= early_tail;
                     result_stage_addr_q <= window_retire_addr;
                     result_stage_data_q <= retiring_xor;
                 end
@@ -856,7 +874,7 @@ module hqc_sparse_mul_b128_l8 #(
                     assert (!valid_q[write_slot] ||
                             debug_addr[write_slot] == contribution_addr[bank])
                         else $fatal(1, "window overwrites live word bank=%0d", bank);
-                    assert (window_cycle_q < RETIRE_DELAY ||
+                    assert ((!early_tail && window_cycle_q < RETIRE_DELAY) ||
                             contribution_addr[bank] > window_retire_addr)
                         else $fatal(1, "late contribution bank=%0d word=%0d cycle=%0d",
                                     bank, contribution_addr[bank], window_cycle_q);
@@ -881,6 +899,7 @@ module hqc_sparse_mul_b128_l8 #(
             group_q <= '0;
             group_count_q <= '0;
             age_q <= '0;
+            early_started_q <= 1'b0;
             prefetch_requested_q <= 1'b0;
             prefetch_valid_q <= 1'b0;
             contribution_count_q <= '0;
@@ -941,6 +960,7 @@ module hqc_sparse_mul_b128_l8 #(
 
             case (state)
                 ST_IDLE: begin
+                    early_started_q <= 1'b0;
                     prefetch_requested_q <= 1'b0;
                     prefetch_valid_q <= 1'b0;
                     if (start) begin
@@ -984,6 +1004,14 @@ module hqc_sparse_mul_b128_l8 #(
                         contribution_count_q + contribution_increment;
                     partial_write_count_q <=
                         partial_write_count_q + partial_write_increment;
+                    // The old group owns all contributions through its final
+                    // retirement; the new group's first contribution follows.
+                    if (early_tail && window_cycle_q == OLD_TAIL-1) begin
+                        contribution_count_q <= '0;
+                        partial_write_count_q <= '0;
+                        expected_contributions_q <= contribution_total(
+                            active_lanes(weight_q, group_q));
+                    end
 
                     if (idx_re) prefetch_requested_q <= 1'b1;
                     if (prefetch_requested_q && (&idx_rvalid)) begin
@@ -992,10 +1020,10 @@ module hqc_sparse_mul_b128_l8 #(
                         prefetch_valid_q <= 1'b1;
                     end
 
-                    if (expected_contributions_q != 0 &&
+                    if (early_issue || (expected_contributions_q != 0 &&
                         (!RETIRE_WINDOW || window_group_done) &&
                         partial_write_count_q + partial_write_increment ==
-                        expected_contributions_q) begin
+                        expected_contributions_q)) begin
                         if (group_q + 1'b1 < group_count_q) begin
                             for (int lane = 0; lane < BANKS; lane++) begin
                                 lane_active_q[lane] <=
@@ -1011,10 +1039,13 @@ module hqc_sparse_mul_b128_l8 #(
                             end
                             group_q <= group_q + 1'b1;
                             age_q <= '0;
-                            contribution_count_q <= '0;
-                            partial_write_count_q <= '0;
-                            expected_contributions_q <= contribution_total(
-                                active_lanes(weight_q, group_q + 1'b1));
+                            early_started_q <= early_issue;
+                            if (!early_issue) begin
+                                contribution_count_q <= '0;
+                                partial_write_count_q <= '0;
+                                expected_contributions_q <= contribution_total(
+                                    active_lanes(weight_q, group_q + 1'b1));
+                            end
                             prefetch_requested_q <= 1'b0;
                             prefetch_valid_q <= 1'b0;
                         end else begin
@@ -1065,7 +1096,12 @@ module hqc_sparse_mul_b128_l8 #(
                 end
             end
         end
-        if (rst_n && state == ST_RUN &&
+        if (rst_n && state == ST_RUN && early_tail &&
+            window_cycle_q == OLD_TAIL-1)
+            assert (partial_write_count_q == expected_contributions_q &&
+                    partial_write_increment == 0)
+                else $fatal(1, "Old group contributions did not drain at handoff");
+        if (rst_n && state == ST_RUN && !early_tail &&
             group_q + 1'b1 < group_count_q &&
             partial_write_count_q + partial_write_increment ==
             expected_contributions_q)
@@ -1079,6 +1115,8 @@ module hqc_sparse_mul_b128_l8 #(
             $error("READ_AHEAD must be 0, 1 or 2");
         if (READ_AHEAD && !RETIRE_WINDOW)
             $error("READ_AHEAD requires the window accumulator");
+        if (EARLY_GROUP && (!RETIRE_WINDOW || READ_AHEAD != 2))
+            $error("Early group issue requires the two-cycle window accumulator");
         if (RESIDENT_PRODUCT && !RETIRE_WINDOW)
             $error("RESIDENT_PRODUCT requires the window accumulator");
         if (N != 17669 || B != 128 || WORDS != 139 || BANKS != 8)

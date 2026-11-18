@@ -23,10 +23,14 @@ param(
     [switch]$BramAccum,
     [switch]$HashMulOverlap,
     [switch]$RecoveryRowDecode,
+    [switch]$EarlyGroup,
     [switch]$VendorRam,
     [ValidatePattern('^[a-z0-9_]*$')][string]$RunTag = ''
 )
 if ($RecoveryRowDecode -and !$RunTag) { throw 'Use a separate RunTag with RecoveryRowDecode' }
+if ($EarlyGroup -and (!$RunTag -or !$VendorRam -or !$Window -or !$SdpVectors -or $BramAccum)) {
+    throw 'EarlyGroup requires a separate RunTag and the vendor SDP window configuration'
+}
 
 $ErrorActionPreference = "Stop"
 $ProjectRoot = Resolve-Path (Join-Path $PSScriptRoot "..")
@@ -201,6 +205,7 @@ $summaryLines = @(
     "BRAM_ACCUM=$([int][bool]$BramAccum)"
     "HASH_MUL_OVERLAP=$([int][bool]$HashMulOverlap)"
     "RS_RECOVERY_ROW_DECODE=$([int][bool]$RecoveryRowDecode)"
+    "L8_EARLY_GROUP=$([int][bool]$EarlyGroup)"
     "SDP_VECTORS=$([int][bool]$SdpVectors)"
     "STREAM_FO_V=$([int][bool]$StreamFoV)"
     "RESIDUAL_QUEUE=$([int][bool]$ResidualQueue)"
@@ -228,6 +233,7 @@ try {
     if ($LASTEXITCODE -ne 0) { throw "vmap failed" }
     $variantDefines = @('+define+HQC_CODEC_HYBRID','+define+HQC_RANK_BUDGET','+define+HQC_DIRECT_RECOVERY')
     if ($RecoveryRowDecode) { $variantDefines += '+define+HQC_RS_RECOVERY_ROW_DECODE' }
+    if ($EarlyGroup) { $variantDefines += '+define+HQC_L8_EARLY_GROUP' }
     if ($VendorRam) {
         $variantDefines += '+define+HQC_VIVADO'
         & vlog -sv -work $Library `

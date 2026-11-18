@@ -411,7 +411,11 @@ module tb_sparse_mul_b128_l8 #(
                 failures++;
             end else begin
                 if (WINDOW_MODE && !BRAM_ACCUM &&
-                    cycles != 4 + ((test_weight + 7) / 8) * (158 + int'(READ_AHEAD)))
+                    cycles != 4 + ((test_weight + 7) / 8) * (158 + int'(READ_AHEAD))
+`ifdef HQC_L8_EARLY_GROUP
+                              - (((test_weight + 7) / 8) - 1) * 7
+`endif
+                    )
                     $fatal(1, "%s changed the fixed per-group service time: %0d", label, cycles);
                 for (int word_idx = 0; word_idx < WORDS; word_idx++) begin
                     if (result_mem[word_idx] !== expected[word_idx]) begin

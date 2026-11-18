@@ -82,6 +82,9 @@ foreach line $source_lines {
     read_verilog -sv $path
 }
 set defines {HQC_VIVADO HQC_CODEC_HYBRID HQC_RANK_BUDGET HQC_DIRECT_RECOVERY}
+if {[info exists ::env(HQC_L8_EARLY_GROUP)] && $::env(HQC_L8_EARLY_GROUP)} {
+    lappend defines HQC_L8_EARLY_GROUP
+}
 if {[info exists ::env(HQC_RS_RECOVERY_ROW_DECODE)] && $::env(HQC_RS_RECOVERY_ROW_DECODE)} {
     lappend defines HQC_RS_RECOVERY_ROW_DECODE
 }
@@ -149,6 +152,7 @@ if {$dec_h_overlap} { puts $fp "DEC_H_OVERLAP=1" }
 puts $fp "BRAM_ACCUM=$bram_accum"
 puts $fp "HASH_MUL_OVERLAP=$hash_mul_overlap"
 puts $fp "RS_RECOVERY_ROW_DECODE=[expr {"HQC_RS_RECOVERY_ROW_DECODE" in $defines}]"
+puts $fp "L8_EARLY_GROUP=[expr {"HQC_L8_EARLY_GROUP" in $defines}]"
 if {$hierarchy_mode ne "rebuilt"} { puts $fp "FLATTEN_HIERARCHY=$hierarchy_mode" }
 if {[llength $synth_options]} { puts $fp "SYNTH_DIRECTIVE=[lindex $synth_options 1]" }
 puts $fp "DSP_COUNT=[llength $dsps]\nLATCH_COUNT=[llength $latches]"

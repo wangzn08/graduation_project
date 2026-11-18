@@ -7,6 +7,7 @@ param(
     [switch]$ReadAhead,
     [switch]$SdpOperand,
     [switch]$FastStage,
+    [switch]$EarlyGroup,
     [ValidateRange(1,10000)][int]$RandomCases = 100
 )
 $ErrorActionPreference = 'Stop'
@@ -32,6 +33,10 @@ if ($FastStage) {
     $variant += '_faststage'
 }
 $readLatency = if ($FastStage) { 2 } else { [int][bool]$ReadAhead }
+if ($EarlyGroup) {
+    if (!$FastStage -or !$SdpOperand) { throw 'EarlyGroup requires FastStage and SdpOperand' }
+    $variant += '_earlygroup'
+}
 $windowValue = if ($Window) { 1 } else { 0 }
 $sim = Join-Path $root "sim\${variant}_work"
 $report = Join-Path $root 'reports\modelsim'
@@ -54,6 +59,7 @@ try {
     }
     if ($SharedFunnel) { $defines += '+define+HQC_SHARED_FUNNEL' }
     if ($NarrowFunnel) { $defines += '+define+HQC_NARROW_FUNNEL' }
+    if ($EarlyGroup) { $defines += '+define+HQC_L8_EARLY_GROUP' }
     $operandSources = @()
     if ($SdpOperand) {
         $operandSources = @('hqc_bram_sdpram.sv','hqc_vec128_sdp_phase.sv','hqc_l8_sdp_operand.sv') |
