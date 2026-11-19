@@ -153,3 +153,21 @@ RS, from front-end state to a falling-edge GF partial-product
 register (4.049 ns, including 3.074 ns of routing).
 Reports and separate RM and RS receipts are in
 `project_v1/reports/codec_decode_compact_rm_pair_peak_v1`.
+
+## RM Resident Source Control
+
+`compact_rm_resident` keeps the 24 queued bits per source quarter
+stationary and uses a fixed four-way bit select per stream lane.
+The three held bytes update only at frame acceptance; dummy beats
+produce zero population counts. It passes the same complete decode,
+RM boundary, and variable-gap RS checks at unchanged cycle boundaries.
+
+Routed: 2658 LUT, 2.5 BRAM tiles, DSP0, WNS -0.257 ns, WHS +0.075 ns.
+The RM hierarchy is 6 LUT smaller but total LUT is 36 higher and
+setup is 187 ps worse than pair peak. Do not adopt this variant.
+The worst path is again in RS, from the output Horner phase state
+to a falling-edge GF register. Across the two placements, ownership
+and operand steering remain visible in the worst RS half-cycle.
+Use the 2622-LUT pair-peak point as the control for the next RS
+experiment. Reports and receipts for this negative result are in
+`project_v1/reports/codec_decode_compact_rm_resident_v1`.

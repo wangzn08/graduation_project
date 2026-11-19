@@ -48,12 +48,22 @@ module hqc_rm_stream8_table (
     for(genvar lane=0;lane<8;lane++) begin : g_prefix
         wire signed [3:0] value[0:3],cached[1:3];
         for(genvar quarter=0;quarter<4;quarter++) begin : g_count
+`ifdef HQC_DECODE_RM_STATIONARY_SOURCE
+            wire [2:0] bits_in;
+            for(genvar r=0;r<3;r++) begin : g_resident
+                wire [31:0] source_bytes={source_q[r][quarter],rm_word_in[r][32*quarter +:8]};
+                assign bits_in[r]=source_bytes[{phase_q[1:0],3'(lane)}];
+            end
+            assign prefix_counts[lane][2*quarter +:2]=real_beat ?
+                ({1'b0,bits_in[0]}+{1'b0,bits_in[1]}+{1'b0,bits_in[2]}):2'd0;
+`else
             wire [2:0] bits_in={
                 accept ? rm_word_in[2][quarter*32+lane]:source_q[2][quarter][lane],
                 accept ? rm_word_in[1][quarter*32+lane]:source_q[1][quarter][lane],
                 accept ? rm_word_in[0][quarter*32+lane]:source_q[0][quarter][lane]};
             assign prefix_counts[lane][2*quarter +:2]=
                 {1'b0,bits_in[0]}+{1'b0,bits_in[1]}+{1'b0,bits_in[2]};
+`endif
             assign value[quarter]=prefix_coefficients[lane][4*quarter +:4];
         end
         for(genvar branch=1;branch<4;branch++) begin : g_cache
@@ -117,7 +127,11 @@ module hqc_rm_stream8_table (
         prefix_phase_q<=phase_q;
         for(int i=1;i<7;i++) phase_pipe[i]<=phase_pipe[i-1];
         for(int i=0;i<3;i++) for(int quarter=0;quarter<4;quarter++)
+`ifdef HQC_DECODE_RM_STATIONARY_SOURCE
+            if(accept) source_q[i][quarter]<=rm_word_in[i][32*quarter+8 +:24];
+`else
             if(tick && phase_q[3:2]==0) source_q[i][quarter]<=accept ? rm_word_in[i][32*quarter+8 +:24]:source_q[i][quarter]>>8;
+`endif
         if(valid_pipe[6]) begin
             for(int i=0;i<4;i++) begin
 `ifdef HQC_DECODE_RM_PAIR_PEAK

@@ -1,6 +1,6 @@
 set root [file normalize [file join [file dirname [info script]] ..]]
 set variant [lindex $argv 0]
-if {$variant ni {compact compact_lut compact_lut_pair compact_bilinear compact_bilinear_ctl compact_bilinear_anchor compact_bilinear_joint compact_shared_rotation compact_rm_pair_peak hybrid}} {error "Invalid decode-only variant"}
+if {$variant ni {compact compact_lut compact_lut_pair compact_bilinear compact_bilinear_ctl compact_bilinear_anchor compact_bilinear_joint compact_shared_rotation compact_rm_pair_peak compact_rm_resident hybrid}} {error "Invalid decode-only variant"}
 set out [file join $root reports codec_decode_${variant}_v1]
 file mkdir $out
 set manifest [expr {$variant eq "hybrid" ? "codec_aligned_hybrid_sources.f" : "codec_decode_compact_sources.f"}]
@@ -11,12 +11,13 @@ set part xc7a200tfbg484-3
 create_project -in_memory -part $part
 set defines {HQC_RANK_BUDGET HQC_DIRECT_RECOVERY}
 if {$variant ne "hybrid"} {lappend defines HQC_QUOTIENT_FACTORED}
-set shared_rotation [expr {$variant in {compact_shared_rotation compact_rm_pair_peak}}]
+set shared_rotation [expr {$variant in {compact_shared_rotation compact_rm_pair_peak compact_rm_resident}}]
 if {$shared_rotation || $variant in {compact_bilinear_ctl compact_bilinear_joint}} {lappend defines HQC_DECODE_PREFETCH_CONTROL}
 if {$shared_rotation || $variant in {compact_bilinear_anchor compact_bilinear_joint}} {lappend defines HQC_DECODE_ANCHOR_BRAM}
 if {$shared_rotation || $variant eq "compact_bilinear_joint"} {lappend defines HQC_DECODE_GF_ENABLE}
 if {$shared_rotation} {lappend defines HQC_DECODE_SHARE_ROTATION}
-if {$variant eq "compact_rm_pair_peak"} {lappend defines HQC_DECODE_RM_PAIR_PEAK}
+if {$variant in {compact_rm_pair_peak compact_rm_resident}} {lappend defines HQC_DECODE_RM_PAIR_PEAK}
+if {$variant eq "compact_rm_resident"} {lappend defines HQC_DECODE_RM_STATIONARY_SOURCE}
 set_property verilog_define $defines [current_fileset]
 foreach entry $paths {
     set entry [string trim $entry]
