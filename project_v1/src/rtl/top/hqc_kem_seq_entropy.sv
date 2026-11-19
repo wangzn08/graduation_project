@@ -526,6 +526,11 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
     logic [63:0] samp_rand_data;
     logic samp_rand_valid, samp_rand_ready;
     logic [3:0] samp_idx_re;
+`ifdef HQC_KEM_DIRECT_INDEX
+    wire final_idx_valid;
+    wire [6:0] final_idx_addr;
+    wire [LOGN-1:0] final_idx_data;
+`endif
     logic [27:0] samp_idx_raddr_flat;
     logic [4*LOGN-1:0] samp_idx_rdata_flat;
     logic [3:0] samp_idx_rvalid;
@@ -583,6 +588,9 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
         .weight(sampler_weight), .rand_data(samp_rand_data),
         .rand_valid(samp_rand_valid), .rand_last(1'b0), .rand_ready(samp_rand_ready),
         .idx_re(samp_idx_re), .idx_raddr_flat(samp_idx_raddr_flat),
+`ifdef HQC_KEM_DIRECT_INDEX
+        .final_idx_valid, .final_idx_addr, .final_idx_data,
+`endif
         .idx_rdata_flat(samp_idx_rdata_flat), .idx_rvalid(samp_idx_rvalid),
         .rand_bytes_used(samp_rand_bytes_used), .busy(samp_busy), .done(samp_done)
 `ifdef HQC_DENSE_SUPPORT
@@ -709,11 +717,43 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
     assign copy_state = (state_q == ST_Y_COPY) || (state_q == EC_R2_COPY) ||
                         (state_q == DC_Y_COPY);
 
+`ifdef HQC_KEM_DIRECT_INDEX
+    localparam bit DIRECT_INDEX = 1;
+    wire direct_index_owner = state_q == ST_Y_SAMPLE || state_q == DC_Y_SAMPLE ||
+        state_q == EC_R2_SAMPLE || (rng_use_replay && state_q == EC_H_RUN);
+    wire direct_index_we = direct_index_owner && final_idx_valid;
+`ifndef SYNTHESIS
+    logic [OMEGA_R-1:0] direct_seen_q;
+    initial $display("DIRECT INDEX WRITES ACTIVE");
+    always @(posedge clk) begin
+        if (!rst_n || samp_start_q) direct_seen_q <= '0;
+        else if (direct_index_we) begin
+            assert (final_idx_addr < sampler_weight && !direct_seen_q[final_idx_addr] &&
+                !mul_idx_re) else $fatal(1, "Illegal finalized index write addr=%0d weight=%0d overlap=%b",
+                    final_idx_addr, sampler_weight, mul_idx_re);
+            direct_seen_q[final_idx_addr] <= 1'b1;
+        end
+        if (rst_n && copy_state) begin
+            assert ($countones(direct_seen_q) == int'(sampler_weight))
+                else $fatal(1, "Direct index handoff has missing or extra indices");
+            $display("DIRECT INDEX HANDOFF %0d", $countones(direct_seen_q));
+        end
+    end
+`endif
+`else
+    localparam bit DIRECT_INDEX = 0;
+`endif
     always_comb begin
         for (int lane = 0; lane < 4; lane++) begin
+`ifdef HQC_KEM_DIRECT_INDEX
+            y_idx_we[lane] = direct_index_we && final_idx_addr[1:0] == 2'(lane);
+            y_idx_waddr[lane] = final_idx_addr;
+            y_idx_wdata[lane] = final_idx_data;
+`else
             y_idx_we[lane] = copy_state && samp_idx_rvalid[lane];
             y_idx_waddr[lane] = copy_rsp_q + lane;
             y_idx_wdata[lane] = samp_idx_rdata_flat[lane*LOGN +: LOGN];
+`endif
         end
     end
 
@@ -1124,7 +1164,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
     always_comb begin
         samp_idx_re = '0;
         samp_idx_raddr_flat = '0;
-        if (copy_state && copy_req_q < ((sampler_type == S_SUPPORT2) ? OMEGA_R : OMEGA)) begin
+        if (!DIRECT_INDEX && copy_state && copy_req_q < ((sampler_type == S_SUPPORT2) ? OMEGA_R : OMEGA)) begin
             for (int lane = 0; lane < 4; lane++) begin
                 if (copy_req_q + lane < ((sampler_type == S_SUPPORT2) ? OMEGA_R : OMEGA)) begin
                     samp_idx_re[lane] = 1'b1;
@@ -2009,9 +2049,9 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                 end
 
                 ST_Y_COPY: begin
-                    if (copy_req_q < OMEGA) copy_req_q <= copy_req_q + 3'd4;
-                    if (samp_idx_rvalid != 0) begin
-                        if (copy_rsp_q + 3'd4 >= OMEGA) begin
+                    if (!DIRECT_INDEX && copy_req_q < OMEGA) copy_req_q <= copy_req_q + 3'd4;
+                    if (DIRECT_INDEX || samp_idx_rvalid != 0) begin
+                        if (DIRECT_INDEX || copy_rsp_q + 3'd4 >= OMEGA) begin
                             pc_q <= 3'd2;
                             samp_start_q <= 1'b1;
                             kg_early_mul_q <= 1'b1;
@@ -2198,9 +2238,9 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                 end
 
                 EC_R2_COPY: begin
-                    if (copy_req_q < OMEGA_R) copy_req_q <= copy_req_q + 3'd4;
-                    if (samp_idx_rvalid != 0) begin
-                        if (copy_rsp_q + 3'd4 >= OMEGA_R) begin
+                    if (!DIRECT_INDEX && copy_req_q < OMEGA_R) copy_req_q <= copy_req_q + 3'd4;
+                    if (DIRECT_INDEX || samp_idx_rvalid != 0) begin
+                        if (DIRECT_INDEX || copy_rsp_q + 3'd4 >= OMEGA_R) begin
                             r2_valid_q <= 1'b1;
                             if (codec_done_q) begin
                                 clear_addr_q <= '0;
@@ -2446,9 +2486,9 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                     state_q <= DC_Y_COPY;
                 end
                 DC_Y_COPY: begin
-                    if (copy_req_q < OMEGA) copy_req_q <= copy_req_q + 3'd4;
-                    if (samp_idx_rvalid != 0) begin
-                        if (copy_rsp_q + 3'd4 >= OMEGA) begin
+                    if (!DIRECT_INDEX && copy_req_q < OMEGA) copy_req_q <= copy_req_q + 3'd4;
+                    if (DIRECT_INDEX || samp_idx_rvalid != 0) begin
+                        if (DIRECT_INDEX || copy_rsp_q + 3'd4 >= OMEGA) begin
                             r2_valid_q <= 1'b1;
                             state_q <= DC_Y_STOP;
                         end else copy_rsp_q <= copy_rsp_q + 3'd4;

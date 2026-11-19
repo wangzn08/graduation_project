@@ -72,3 +72,28 @@ $control = Get-ChildItem $logroot -Recurse -Directory -Filter run_qdecodekem
 The analyzer validates trace length, contiguous cycles, compare
 accounting and shadow coverage, then writes `memory_summary.csv`.
 No synthesizable RTL has been changed by this experiment.
+
+## Direct-index candidate
+
+`-DirectIndex` sends the bitmap sampler's finalized Y/R2 commits
+straight to the existing eight-bank index store. The physical store
+still isolates the multiplier's inputs from later sampler jobs.
+Only final Support2 corrections are forwarded. The copy states stay
+as one-edge handoffs; capture has a simulation assertion for unique
+addresses, complete weight and no overlapping index reads.
+
+All ten full KEM cases and ten FO rejection variants pass. All 270 C
+memory files match the comparison run, and every case has the same
+cycle deltas:
+
+| Stage | Qualified control max | Direct-index max | Saved |
+| --- | ---: | ---: | ---: |
+| KeyGen | 2741 | 2724 | 17 |
+| Encaps | 4979 | 4960 | 19 |
+| Decaps / FO reject | 7796 | 7760 | 36 |
+
+Use the integration report's `$cfg`, set `$cfg.RunTag = 'directidx'`
+and `$cfg.DirectIndex = $true`. Run the same ten-case ModelSim and
+synthesis commands. The per-case cycle comparison is in the named
+ModelSim run's `cycle_compare.csv`. Leave the flag off to reproduce
+the qualified copy control.

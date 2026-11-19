@@ -44,6 +44,11 @@ module hqc_sampler_fast import hqc_kem_pkg::*; #(
     output logic [3:0]           idx_rvalid,
     output logic [15:0]          rand_bytes_used,
     output logic                 busy,
+`ifdef HQC_KEM_DIRECT_INDEX
+    output wire                  final_idx_valid,
+    output wire [6:0]            final_idx_addr,
+    output wire [LOGN-1:0]       final_idx_data,
+`endif
 `ifdef HQC_DENSE_SUPPORT
     input  logic                 dense_re,
     input  logic [7:0]           dense_addr,
@@ -160,6 +165,12 @@ module hqc_sampler_fast import hqc_kem_pkg::*; #(
         (bitmap_word_valid_q && bitmap_rdata[bitmap_target_q[5:0]]);
     wire bitmap_accept = state_q == SA_BM_COMMIT &&
                           (!bitmap_support1_q || !bitmap_hit);
+`ifdef HQC_KEM_DIRECT_INDEX
+    // Raw Support2 candidates are provisional until the bitmap correction.
+    assign final_idx_valid = BITMAP && bitmap_accept;
+    assign final_idx_addr = sample_waddr;
+    assign final_idx_data = sample_wdata;
+`endif
     wire [LOGN-1:0] bitmap_chosen = (!bitmap_support1_q && bitmap_hit) ?
                                    LOGN'(fix_i_q) : bitmap_target_q;
     wire bitmap_high_write = bitmap_accept && bitmap_chosen >= 128;

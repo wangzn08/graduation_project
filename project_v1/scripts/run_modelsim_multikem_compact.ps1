@@ -30,6 +30,7 @@ param(
     [switch]$SplitGfMsb,
     [switch]$QualifiedDecoder,
     [switch]$MemoryTrace,
+    [switch]$DirectIndex,
     [switch]$VendorRam,
     [ValidatePattern('^[a-z0-9_]*$')][string]$RunTag = ''
 )
@@ -42,6 +43,9 @@ if ($QualifiedDecoder -and (!$EntropyReplay -or $SharedNibbleRom -or $SplitGfMsb
 }
 if ($MemoryTrace -and (!$Profile -or !$QualifiedDecoder)) {
     throw 'MemoryTrace requires Profile and QualifiedDecoder'
+}
+if ($DirectIndex -and (!$QualifiedDecoder -or !$Bitmap -or $MemoryTrace)) {
+    throw 'DirectIndex requires QualifiedDecoder and Bitmap, with the copy-control MemoryTrace disabled'
 }
 if ($FactoredQuotient -and (!$RunTag -or $RecoveryRowDecode)) { throw 'Isolate FactoredQuotient from RecoveryRowDecode and name the run' }
 if ($SharedNibbleRom -and (!$EarlyGroup -or !$FactoredQuotient)) { throw 'SharedNibbleRom requires the factored early-group control' }
@@ -226,6 +230,7 @@ $summaryLines = @(
     "RS_RECOVERY_ROW_DECODE=$([int][bool]$RecoveryRowDecode)"
     "QUALIFIED_DECODER=$([int][bool]$QualifiedDecoder)"
     "MEMORY_TRACE=$([int][bool]$MemoryTrace)"
+    "DIRECT_INDEX=$([int][bool]$DirectIndex)"
     "L8_EARLY_GROUP=$([int][bool]$EarlyGroup)"
     "RS_QUOTIENT_FACTORED=$([int][bool]$FactoredQuotient)"
     "ENTROPY_REPLAY=$([int][bool]$EntropyReplay)"
@@ -288,6 +293,7 @@ try {
     }
     if ($Profile) { $variantDefines += '+define+HQC_PROFILE' }
     if ($MemoryTrace) { $variantDefines += '+define+HQC_MEM_TRACE' }
+    if ($DirectIndex) { $variantDefines += '+define+HQC_KEM_DIRECT_INDEX' }
     if ($SharedFunnel) { $variantDefines += '+define+HQC_SHARED_FUNNEL' }
     if ($RsConst) { $variantDefines += '+define+HQC_RS_CONST' }
     if ($VectorPipeline) { $variantDefines += '+define+HQC_VECTOR_PIPELINE' }
@@ -344,6 +350,13 @@ try {
         $logText = Get-Content $caseLog -Raw
         if ($QualifiedDecoder -and $logText -notmatch 'QUALIFIED KEM DECODER ACTIVE') {
             throw "$caseName did not instantiate the qualified decoder"
+        }
+        if ($DirectIndex) {
+            $handoffs = [regex]::Matches($logText, 'DIRECT INDEX HANDOFF (\d+)') |
+                ForEach-Object { $_.Groups[1].Value }
+            if ($logText -notmatch 'DIRECT INDEX WRITES ACTIVE' -or ($handoffs -join ',') -ne '66,75,66,75,66,75') {
+                throw "$caseName did not complete all six direct index handoffs"
+            }
         }
         if ($RecoveryRowDecode -and $logText -notmatch 'RS RECOVERY ROW DECODE ACTIVE') {
             throw "$caseName did not instantiate the row-decode recovery logic"

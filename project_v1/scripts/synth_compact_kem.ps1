@@ -24,6 +24,7 @@ param(
     [switch]$SharedNibbleRom,
     [switch]$SplitGfMsb,
     [switch]$QualifiedDecoder,
+    [switch]$DirectIndex,
     [switch]$PreserveHierarchy,
     [switch]$AreaOptimized,
     [ValidatePattern('^[a-z0-9_]*$')][string]$RunTag = ''
@@ -34,6 +35,9 @@ if ($EntropyReplay -and (!$EarlyGroup -or !$FactoredQuotient -or !$DenseSupport 
 if ($RecoveryRowDecode -and !$RunTag) { throw 'Use a separate RunTag with RecoveryRowDecode' }
 if ($QualifiedDecoder -and (!$EntropyReplay -or $SharedNibbleRom -or $SplitGfMsb)) {
     throw 'QualifiedDecoder requires the named entropy replay control and its own GF implementation'
+}
+if ($DirectIndex -and (!$QualifiedDecoder -or !$Bitmap)) {
+    throw 'DirectIndex requires QualifiedDecoder and Bitmap'
 }
 if ($FactoredQuotient -and (!$RunTag -or $RecoveryRowDecode)) { throw 'Isolate FactoredQuotient from RecoveryRowDecode and name the run' }
 if ($SharedNibbleRom -and (!$EarlyGroup -or !$FactoredQuotient)) { throw 'SharedNibbleRom requires the factored early-group control' }
@@ -130,6 +134,7 @@ $env:HQC_ENTROPY_REPLAY = if ($EntropyReplay) { '1' } else { '0' }
 $env:HQC_GF_SHARED_NIBBLE = if ($SharedNibbleRom) { '1' } else { '0' }
 $env:HQC_GF_SPLIT_MSB = if ($SplitGfMsb) { '1' } else { '0' }
 $env:HQC_KEM_QUALIFIED_DECODER = if ($QualifiedDecoder) { '1' } else { '0' }
+$env:HQC_KEM_DIRECT_INDEX = if ($DirectIndex) { '1' } else { '0' }
 $env:HQC_PRESERVE_HIERARCHY = if ($PreserveHierarchy) { '1' } else { '0' }
 $env:HQC_AREA_OPTIMIZED = if ($AreaOptimized) { '1' } else { '0' }
 $env:HQC_SYNTH_TAG = $RunTag
