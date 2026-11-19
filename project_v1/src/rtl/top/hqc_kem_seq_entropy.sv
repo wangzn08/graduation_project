@@ -128,6 +128,8 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
     assign hash_state = dec_h_run_q ? EC_H_RUN : (dc_hj_codec_q ? DC_HJ_RUN : state_q);
     mode_e op_mode_q;
     wire rng_normal = op_mode_q == ENCAPS;
+    logic rng_reenc_q;
+    wire rng_use_replay = rng_normal || rng_reenc_q;
     logic [2:0] pc_q;
     fast_desc_t active_desc;
 
@@ -358,7 +360,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                 end
             end
             EC_R2_SAMPLE, EC_RNG_PREFILL: begin
-                enc_msg_valid = (hash_state != EC_R2_SAMPLE || !rng_normal) && (enc_msg_beat_q < 5);
+                enc_msg_valid = (hash_state != EC_R2_SAMPLE || !rng_use_replay) && (enc_msg_beat_q < 5);
                 if (enc_msg_beat_q < 4)
                     enc_msg_data = k_theta_q[256 + 64*enc_msg_beat_q +: 64];
                 else begin
@@ -475,7 +477,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
     wire rng_r2_phase = state_q == EC_H_RUN || state_q == EC_R2_SAMPLE;
     wire rng_e_phase = state_q == EC_E_CLEAR || state_q == EC_E_SAMPLE;
     wire rng_r1_phase = state_q == EC_R1_CLEAR || state_q == EC_R1_SAMPLE;
-    wire rng_replay_enable = rng_normal &&
+    wire rng_replay_enable = rng_use_replay &&
         ((rng_r2_phase && !rng_r2_done_q) || rng_e_phase || rng_r1_phase);
     logic [8:0] hash_lane_q;
     wire rng_h_write = sp_sq_valid && (hash_lane_q[0] || hash_lane_q == 9'd276);
@@ -507,7 +509,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                                (state_q >= DC_Y_PREP) && (state_q <= DC_Y_STOP)) ||
                               ((op_mode_q == DECAPS) && dec_reenc_q &&
                                (state_q >= EC_R2_SAMPLE) && (state_q <= EC_R1_STOP));
-    assign sp_sq_stop = ((state_q == ST_X_STOP) || (state_q == EC_R1_STOP && !rng_normal) ||
+    assign sp_sq_stop = ((state_q == ST_X_STOP) || (state_q == EC_R1_STOP && !rng_use_replay) ||
                          (state_q == EC_RNG_PREFILL && rng_capture_done) ||
                          (state_q == DC_Y_STOP)) && sp_busy;
 
@@ -620,8 +622,8 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
         endcase
     endfunction
 
-    wire [63:0] raw_random_word = rng_normal ? rng_replay_data : sp_sq_data;
-    wire raw_random_fire = rng_normal ?
+    wire [63:0] raw_random_word = rng_use_replay ? rng_replay_data : sp_sq_data;
+    wire raw_random_fire = rng_use_replay ?
         (rng_replay_valid && samp_rand_ready && !(rng_r1_phase && support_replay_word_q)) :
         (sp_sq_valid && sp_sq_ready);
     always_comb begin
@@ -758,7 +760,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
             EC_R2_SAMPLE: codec_out_ready = !rng_mem_re;
             EC_R2_COPY, EC_CODEC_WAIT: codec_out_ready = 1'b1;
             EC_RNG_PREFILL: codec_out_ready = !rng_mem_we;
-            EC_H_RUN: codec_out_ready = rng_normal && rng_scalar_ready && !rng_mem_re;
+            EC_H_RUN: codec_out_ready = rng_use_replay && rng_scalar_ready && !rng_mem_re;
             DC_CODEC_START, DC_CODEC_FEED: codec_out_ready = 1'b1;
             default: ;
         endcase
@@ -893,9 +895,11 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
     wire mul_preview_valid;
     wire [7:0] mul_preview_addr;
     logic u_stream_seen_q, enc_mul_phase_q;
-    wire u_stream_run = rng_normal && state_q == EC_MUL_RUN &&
-                        !enc_mul_phase_q && !product_valid_q;
-    wire u_stream_issue = u_stream_run && mul_preview_valid;
+    wire kg_stream_run = state_q == ST_MUL_RUN;
+    wire u_stream_run = rng_normal && state_q == EC_MUL_RUN && !enc_mul_phase_q;
+    wire pk_stream_run = (kg_stream_run || u_stream_run) && !product_valid_q;
+    wire pk_stream_issue = pk_stream_run && mul_preview_valid &&
+                           (u_stream_seen_q || mul_preview_addr == 0);
     logic xor_result_re, xor_result_re_q, product_seq_we;
     logic [7:0] xor_result_addr, xor_result_addr_q, product_seq_waddr;
     wire product_read_en;
@@ -918,7 +922,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
     logic [127:0] product_seq_wdata;
     logic [127:0] result_ram_rdata;
     logic result_ram_rvalid;
-    wire u_stream_write = u_stream_run && result_ram_rvalid && mem_seq_rvalid;
+    wire pk_stream_write = pk_stream_run && u_stream_seen_q && result_ram_rvalid && mem_seq_rvalid;
     if (RESIDUAL_QUEUE) begin : g_residual_queue
         wire active = state_q == DC_CODEC_FEED;
         wire push = active && codec_mem_rvalid && result_ram_rvalid;
@@ -1008,7 +1012,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
         .result_we(mul_result_we), .result_waddr(mul_result_waddr),
         .result_wdata(mul_result_wdata),
         .result_preview_valid(mul_preview_valid), .result_preview_addr(mul_preview_addr),
-        .stream_result(u_stream_run),
+        .stream_result(pk_stream_run),
 `ifdef HQC_RESIDENT_PRODUCT
         .product_re(product_read_en), .product_raddr(product_read_addr),
         .product_we(product_seq_we), .product_waddr(product_seq_waddr),
@@ -1152,7 +1156,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
             state_q != EC_MUL_RUN && state_q != ST_MUL_RUN)
             mem_owner = OWN_SEQ_MUL;
         if (dc_hj_codec_q) mem_owner = OWN_HASH;
-        if (u_stream_run) mem_owner = OWN_SEQ_MUL;
+        if (pk_stream_run) mem_owner = OWN_SEQ_MUL;
 
         mem_seq_slot = SLOT0;
         mem_seq_addr = '0;
@@ -1254,7 +1258,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
             mem_mul_slot = SLOT2;
             mem_mul_prepare = 1'b1;
         end else if ((state_q == EC_H_RUN || dec_h_run_q) && sp_sq_valid && sp_sq_ready &&
-                     (!rng_normal || rng_h_write)) begin
+                     (!rng_use_replay || rng_h_write)) begin
             mem_seq_slot = SLOT0;
             if (hash_lane_q[0]) begin
                 mem_seq_we = 1'b1;
@@ -1268,7 +1272,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
             end
         end else if ((state_q == EC_R2_SAMPLE || state_q == EC_R2_COPY ||
                       state_q == EC_CODEC_WAIT || state_q == EC_RNG_PREFILL ||
-                      (rng_normal && state_q == EC_H_RUN)) && codec_out_valid && codec_out_ready &&
+                      (rng_use_replay && state_q == EC_H_RUN)) && codec_out_valid && codec_out_ready &&
                      codec_out_keep == 16'hffff) begin
             mem_seq_slot = SLOT6;
             mem_seq_addr = codec_addr_q;
@@ -1289,7 +1293,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
             mem_seq_addr = scatter_value_q[LOGN-1:7];
             mem_seq_we = 1'b1;
             mem_seq_wdata = mem_seq_rdata | scatter_mask;
-        end else if (u_stream_issue) begin
+        end else if (pk_stream_issue) begin
             mem_seq_slot = SLOT1;
             mem_seq_addr = mul_preview_addr;
             mem_seq_re = 1'b1;
@@ -1396,12 +1400,13 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
     logic [1:0] rd_vec_q;
     logic rd_half_q;
 
-    assign s_ram_we = (state_q == ST_XOR_WRITE) && mem_seq_rvalid && result_ram_rvalid;
+    assign s_ram_we = (kg_stream_run && pk_stream_write) ||
+                      ((state_q == ST_XOR_WRITE) && mem_seq_rvalid && result_ram_rvalid);
     assign s_ram_waddr = xor_addr_q;
     assign s_ram_wdata = mem_seq_rdata ^ result_ram_rdata;
     assign s_ram_re = host_read_idle && (rd_vec == 2'd0);
 
-    assign u_ram_we = u_stream_write ||
+    assign u_ram_we = (u_stream_run && pk_stream_write) ||
                       ((state_q == EC_U_XOR_WRITE) && mem_seq_rvalid && result_ram_rvalid);
     assign u_ram_waddr = xor_addr_q;
     assign u_ram_wdata = s_ram_wdata;
@@ -1550,7 +1555,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
     always_ff @(posedge clk or negedge rst_n) begin
         if (!rst_n) u_stream_seen_q <= 1'b0;
         else if (state_q == ST_IDLE) u_stream_seen_q <= 1'b0;
-        else if (u_stream_issue && mul_preview_addr == 0) u_stream_seen_q <= 1'b1;
+        else if (pk_stream_issue && mul_preview_addr == 0) u_stream_seen_q <= 1'b1;
     end
 
     wire enc_u_issue_ready = (state_q == EC_U_XOR_ISSUE) && product_valid_q &&
@@ -1630,6 +1635,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
             hj_early_done_q <= 1'b0;
             k_dec_q <= '0;
             dec_reenc_q <= 1'b0;
+            rng_reenc_q <= 1'b0;
             fo_mismatch_q <= 1'b0;
             enc_msg_beat_q <= '0;
             hh_buf_q <= '0;
@@ -1687,7 +1693,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
             msg_start_q <= 1'b0;
             sp_start_q <= 1'b0;
             rng_capture_q <= 1'b0;
-            if (rng_normal && rng_r2_phase && samp_done) rng_r2_done_q <= 1'b1;
+            if (rng_use_replay && rng_r2_phase && samp_done) rng_r2_done_q <= 1'b1;
             samp_start_q <= 1'b0;
             mul_start_q <= 1'b0;
             codec_start_q <= 1'b0;
@@ -1843,7 +1849,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                 previous_raw_q <= sp_sq_data;
                 if (y_byte_offset_q != 0) y_tail_replayed_q <= 1'b1;
             end
-            if ((state_q == EC_R2_SAMPLE || (rng_normal && state_q == EC_H_RUN)) && raw_random_fire)
+            if ((state_q == EC_R2_SAMPLE || (rng_use_replay && state_q == EC_H_RUN)) && raw_random_fire)
                 previous_raw_q <= raw_random_word;
             if ((state_q == EC_E_CLEAR || state_q == EC_E_SAMPLE) && raw_random_fire) begin
                 support_aligned_hi_q <= raw_random_word[31:0];
@@ -1907,6 +1913,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
             case (state_q)
                 ST_IDLE: if (start_accept) begin
                     op_mode_q <= mode;
+                    rng_reenc_q <= 1'b0;
                     pc_q <= '0;
                     product_valid_q <= 1'b0;
                     enc_early_mul_q <= 1'b0;
@@ -2081,10 +2088,16 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                     slot_owner_q[SLOT3] <= OWN_IDLE;
                     slot_valid_q[SLOT3] <= 1'b1;
                     product_valid_q <= 1'b1;
-                    pc_q <= 3'd5;
-                    xor_addr_q <= '0;
-                    state_q <= ST_XOR_ISSUE;
-                end
+                    if (u_stream_seen_q) begin
+                        slot_valid_q[SLOT2] <= 1'b1;
+                        pc_q <= 3'd6;
+                        state_q <= ST_DONE;
+                    end else begin
+                        pc_q <= 3'd5;
+                        xor_addr_q <= '0;
+                        state_q <= ST_XOR_ISSUE;
+                    end
+                end else if (pk_stream_write) xor_addr_q <= xor_addr_q + 1'b1;
                 ST_XOR_ISSUE: if (xor_issue_ready) begin
                     slot_owner_q[SLOT1] <= OWN_SEQ;
                     slot_owner_q[SLOT3] <= OWN_SEQ;
@@ -2120,7 +2133,8 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                         hash_lane_q <= '0;
                         slot_owner_q[SLOT0] <= dec_h_ready_q ? OWN_IDLE : OWN_HASH;
                         sp_start_q <= !dec_h_ready_q;
-                        if (rng_normal) begin
+                        if (rng_normal || (dec_reenc_q && !dec_h_ready_q)) begin
+                            rng_reenc_q <= !rng_normal;
                             rng_capture_q <= 1'b1;
                             rng_r2_done_q <= 1'b0;
                             codec_addr_q <= '0;
@@ -2150,7 +2164,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                         slot_owner_q[SLOT0] <= OWN_IDLE;
                         enc_msg_beat_q <= '0;
                         support_id_q <= 0;
-                        if (rng_normal) begin
+                        if (rng_use_replay) begin
                             if (samp_done || rng_r2_done_q) begin
                                 support_raw_hi_q <= previous_raw_q[63:32];
                                 copy_req_q <= '0;
@@ -2261,7 +2275,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                     support_sample_done_q <= 1'b1;
                     state_q <= EC_R1_STOP;
                 end
-                EC_R1_STOP: if (sp_done || rng_normal) begin
+                EC_R1_STOP: if (sp_done || rng_use_replay) begin
                     scatter_index_q <= '0;
                     state_q <= EC_R1_SCAT_REQ;
                 end
@@ -2307,7 +2321,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                         if (!enc_mul_phase_q) state_q <= EC_U_XOR_ISSUE;
                         else state_q <= FOLD_DENSE_ERROR ? EC_V_XOR_ISSUE : EC_PE_XOR_ISSUE;
                     end
-                end else if (u_stream_write) xor_addr_q <= xor_addr_q + 1'b1;
+                end else if (pk_stream_write) xor_addr_q <= xor_addr_q + 1'b1;
 
                 EC_U_XOR_ISSUE: if (enc_u_issue_ready) begin
                     slot_owner_q[SLOT1] <= OWN_SEQ;
@@ -2585,7 +2599,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
             if (rng_mem_re)
                 assert (mem_seq_re && !mem_seq_we && mem_seq_slot == SLOT5)
                     else $fatal(1,"Replay scalar port conflict");
-            if (rng_normal && state_q == EC_R1_STOP)
+            if (rng_use_replay && state_q == EC_R1_STOP)
                 assert (!u_rng_replay.captured_q && !sp_busy)
                     else $fatal(1,"Entropy replay left raw words unconsumed");
             if (fold_error && dense_support_valid)
@@ -2648,11 +2662,11 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                     else $error("Keygen XOR bypassed issue predicate");
             if (state_q == EC_MUL_ISSUE && !enc_mul_issue_ready)
                 assert (!mul_start_q) else $error("Encaps multiplier bypassed issue predicate");
-            if (u_stream_run && u_stream_seen_q) begin
+            if (pk_stream_run && u_stream_seen_q) begin
                 assert (result_ram_rvalid == mem_seq_rvalid)
                     else $fatal(1, "Encaps U stream response out of phase: product=%0b scalar=%0b",
                                 result_ram_rvalid, mem_seq_rvalid);
-                if (u_stream_write)
+                if (pk_stream_write)
                     assert (u_mul.window_output_addr == xor_addr_q)
                         else $fatal(1, "Encaps U stream address %0d expected %0d",
                                     u_mul.window_output_addr, xor_addr_q);

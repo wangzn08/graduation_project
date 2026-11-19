@@ -31,7 +31,7 @@ param(
     [switch]$VendorRam,
     [ValidatePattern('^[a-z0-9_]*$')][string]$RunTag = ''
 )
-if ($EntropyReplay -and (!$VendorRam -or !$EarlyGroup -or !$FactoredQuotient -or !$DenseSupport -or !$FoldDenseError -or !$PackResults -or !$RunTag)) {
+if ($EntropyReplay -and (!$VendorRam -or !$EarlyGroup -or !$FactoredQuotient -or !$DenseSupport -or !$FoldDenseError -or !$PackResults -or !$ResidentProduct -or !$HostWritePipe -or !$RunTag)) {
     throw 'EntropyReplay requires a named vendor SDP early-group run with dense folded support and packed results'
 }
 if ($RecoveryRowDecode -and !$RunTag) { throw 'Use a separate RunTag with RecoveryRowDecode' }
@@ -273,6 +273,7 @@ try {
     if ($StreamFoV) { $variantDefines += '+define+HQC_STREAM_FO_V' }
     if ($ResidualQueue) { $variantDefines += '+define+HQC_RESIDUAL_QUEUE' }
     if ($HostWritePipe) { $variantDefines += '+define+HQC_HOST_WRITE_PIPE' }
+    if ($EntropyReplay) { $variantDefines += '+define+HQC_HOST_TAIL_PIPE' }
     if ($DenseSupport) { $variantDefines += '+define+HQC_DENSE_SUPPORT' }
     if ($FoldDenseError) { $variantDefines += '+define+HQC_FOLD_DENSE_ERROR' }
     if ($BitmapLookahead) { $variantDefines += '+define+HQC_BITMAP_LOOKAHEAD' }

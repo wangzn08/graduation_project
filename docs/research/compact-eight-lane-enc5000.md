@@ -158,3 +158,21 @@ not generate H in that case: H_J finishes after the codec. Reusing the
 prefill only when H is not yet ready can therefore target about 230
 Decaps cycles without touching the FO U/V comparisons. KeyGen has a
 separate 144-cycle S scan that can share the retirement consumer.
+
+## Three-Stage Candidate
+
+The `enc5000stages10` candidate uses the existing first-product
+retirement consumer for both KeyGen S and normal Encaps U. It selects
+the CWW prefill in FO re-encryption only when the public vector H was
+not produced by the earlier codec overlap. The ciphertext U/V compare
+paths are unchanged. The existing packed-output tail stage holds its
+word mask separately from the 128-bit data register to cut the routed
+mode/counter-to-reset path without inserting a clock in the data stream.
+
+Vendor ModelSim passes ten complete cases and ten distinct FO rejects.
+Maximum cycles are 2941 / 4979 / 7996, down 145 / 374 / 230. At 8 ns
+with 30 tiles these cycles allow at most 27222 routed LUT before any
+stage's weighted AT exceeds the reference. Decaps sets that ceiling.
+KeyGen is still 441 cycles away from the separate 2500-cycle study
+target. The public-key scan has been eliminated; the Y/X sampler and
+their SHAKE supply dominate the remaining non-overlapped work.

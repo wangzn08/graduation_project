@@ -27,7 +27,7 @@ param(
     [switch]$AreaOptimized,
     [ValidatePattern('^[a-z0-9_]*$')][string]$RunTag = ''
 )
-if ($EntropyReplay -and (!$EarlyGroup -or !$FactoredQuotient -or !$DenseSupport -or !$FoldDenseError -or !$PackResults -or !$RunTag)) {
+if ($EntropyReplay -and (!$EarlyGroup -or !$FactoredQuotient -or !$DenseSupport -or !$FoldDenseError -or !$PackResults -or !$ResidentProduct -or !$HostWritePipe -or !$RunTag)) {
     throw 'EntropyReplay requires a named SDP early-group run with dense folded support and packed results'
 }
 if ($RecoveryRowDecode -and !$RunTag) { throw 'Use a separate RunTag with RecoveryRowDecode' }
