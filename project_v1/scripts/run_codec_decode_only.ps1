@@ -1,5 +1,5 @@
 param(
-    [ValidateSet('compact','compact_lut','compact_lut_pair','compact_bilinear','compact_bilinear_ctl','compact_bilinear_anchor','compact_bilinear_joint','compact_shared_rotation','compact_rm_pair_peak','compact_rm_resident','compact_rs_operands','hybrid')][string]$Variant='compact',
+    [ValidateSet('compact','compact_lut','compact_lut_pair','compact_bilinear','compact_bilinear_ctl','compact_bilinear_anchor','compact_bilinear_joint','compact_shared_rotation','compact_rm_pair_peak','compact_rm_resident','compact_rs_operands','compact_rm_prefix_factored','hybrid')][string]$Variant='compact',
     [switch]$SimOnly
 )
 $ErrorActionPreference='Stop'
@@ -7,7 +7,8 @@ $root=(Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $list=if($Variant -eq 'hybrid') {'codec_aligned_hybrid_sources.f'} else {'codec_decode_compact_sources.f'}
 $defines=@('+define+HQC_RANK_BUDGET','+define+HQC_DIRECT_RECOVERY','+define+HQC_DECODE_ONLY_TEST')
 if($Variant -ne 'hybrid') { $defines += '+define+HQC_QUOTIENT_FACTORED' }
-$rmPairPeak=$Variant -in 'compact_rm_pair_peak','compact_rm_resident','compact_rs_operands'
+$rsOperands=$Variant -in 'compact_rs_operands','compact_rm_prefix_factored'
+$rmPairPeak=$rsOperands -or $Variant -in 'compact_rm_pair_peak','compact_rm_resident'
 $sharedRotation=$rmPairPeak -or $Variant -eq 'compact_shared_rotation'
 if($sharedRotation -or $Variant -in 'compact_bilinear_ctl','compact_bilinear_joint') { $defines += '+define+HQC_DECODE_PREFETCH_CONTROL' }
 if($sharedRotation -or $Variant -in 'compact_bilinear_anchor','compact_bilinear_joint') { $defines += '+define+HQC_DECODE_ANCHOR_BRAM' }
@@ -15,11 +16,12 @@ if($sharedRotation -or $Variant -eq 'compact_bilinear_joint') { $defines += '+de
 if($sharedRotation) { $defines += '+define+HQC_DECODE_SHARE_ROTATION' }
 if($rmPairPeak) { $defines += '+define+HQC_DECODE_RM_PAIR_PEAK' }
 if($Variant -eq 'compact_rm_resident') { $defines += '+define+HQC_DECODE_RM_STATIONARY_SOURCE' }
-if($Variant -eq 'compact_rs_operands') { $defines += '+define+HQC_DECODE_RS_OPERAND_SHARE' }
+if($rsOperands) { $defines += '+define+HQC_DECODE_RS_OPERAND_SHARE' }
 $sources=@(foreach($entry in Get-Content (Join-Path $PSScriptRoot $list)) {
     if($Variant -like 'compact_lut*' -and $entry -eq 'core/gf256_mul_rom_pair.sv') { $entry='core/gf256_mul_pair_lut_ff.sv' }
     if(($Variant -like 'compact_bilinear*' -or $sharedRotation) -and $entry -eq 'core/gf256_mul_rom_pair.sv') { $entry='core/gf256_mul_decode_bilinear_exp.sv' }
     if($Variant -eq 'compact_lut_pair' -and $entry -eq 'codec/hqc_rm_prefix_rom8_compact.sv') { $entry='codec/hqc_rm_prefix_pair8_decode_exp.sv' }
+    if($Variant -eq 'compact_rm_prefix_factored' -and $entry -eq 'codec/hqc_rm_prefix_rom8_compact.sv') { $entry='codec/hqc_rm_prefix_factored_decode_exp.sv' }
     Join-Path $root "src/rtl/$entry"
 })
 $sources+=Join-Path $root 'src/rtl/codec/hqc_decode_only.sv'

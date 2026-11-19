@@ -188,3 +188,14 @@ pass; the joint gate fails only on the 2500-LUT limit.
 The limiting path now starts at recovery factor state instead of
 the front owner, with 3.918 ns data delay. See
 `project_v1/reports/codec_decode_compact_rs_operands_v1`.
+
+## Factored RM Prefix, Inferred Mapping
+
+`compact_rm_prefix_factored` splits the four-point lookup into
+two pair transforms and four six-input bit maps with a shared
+output parity. All 2048 per-lane lookup cases and register holds,
+the full RM test, and the complete decode and RS replays pass.
+The inferred mapping uses 290 routed prefix LUT, up from 281.
+Whole decoder: 2669 routed LUT, 2.5 BRAM tiles, DSP0, 1300 clocks,
+WNS -0.048 ns and WHS +0.073 ns. This negative result is not the
+new control. Reports: `project_v1/reports/codec_decode_compact_rm_prefix_factored_v1`.
