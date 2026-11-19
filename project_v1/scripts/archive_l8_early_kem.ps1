@@ -1,10 +1,10 @@
 param(
-    [Parameter(Mandatory)][ValidateSet('l8earlygrp','l8earlyfact','l8earlygf','l8earlysplit','enc5000u10','enc5000shared10','enc5000stages10')][string]$Tag,
+    [Parameter(Mandatory)][ValidatePattern('^(l8early(grp|fact|gf|split)|enc5000[a-z0-9_]+)$')][string]$Tag,
     [ValidatePattern('^[a-z0-9_]+$')][string]$ArchiveSuffix
 )
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
-$encCampaign = $Tag -in @('enc5000u10','enc5000shared10','enc5000stages10')
+$encCampaign = $Tag.StartsWith('enc5000', [StringComparison]::OrdinalIgnoreCase)
 $native = @(Get-ChildItem "$root/reports/l8_window" -Directory -Filter "*_${Tag}")
 $sim = @(Get-ChildItem "$root/reports/modelsim" -Recurse -Directory -Filter "run_$Tag")
 if ($native.Count -ne 1 -or $sim.Count -ne 1) { throw 'Expected unique synthesis and simulation reports' }

@@ -68,9 +68,14 @@ $ths = [decimal]::Parse($numbers.Groups[4].Value, $invariant)
 $status = Read-Text (Join-Path $route 'route_status.rpt')
 $routeErrors = Read-Number $status 'nets with routing errors\.+\s*:\s*(\d+)'
 $util = Read-Text (Join-Path $route 'utilization_route.rpt')
+$hierarchy = Read-Text (Join-Path $route 'hierarchy_route.rpt')
 $lut = Read-Number $util '(?m)^\|\s*Slice LUTs\*?\s*\|\s*(\d+)'
 $ff = Read-Number $util '(?m)^\|\s*Slice Registers\s*\|\s*(\d+)'
 $bram = Read-Number $util '(?m)^\|\s*Block RAM Tile\s*\|\s*(\d+(?:\.\d+)?)'
+$banks = @([regex]::Matches($hierarchy, '(?m)^\|\s+g_bank\[(\d+)\]\.u_ram\s*\|\s*hqc_bram_sdpram(?:_\d+)?\s*\|\s*\d+\s*\|\s*\d+\s*\|\s*0\s*\|\s*0\s*\|\s*\d+\s*\|\s*2\s*\|\s*0\s*\|') |
+    ForEach-Object { [int]$_.Groups[1].Value } | Sort-Object)
+$topologyPass = ($banks -join ',') -eq '0,1,2,3,4,5,6,7' -and
+    $hierarchy -match '(?m)^\|\s+u_mul\s*\|\s*hqc_sparse_mul_b128_l8\s*\|'
 $routePass = $gate.TIMING_GATE -eq 'PASS' -and $gate.INTERNAL_TIMING_COVERAGE -eq 'PASS' -and
     $period -eq 8 -and $setup -ge 0 -and $hold -ge 0 -and $tns -eq 0 -and $ths -eq 0 -and $routeErrors -eq 0 -and
     $gate.DSP_COUNT -eq '0' -and $gate.LATCH_COUNT -eq '0' -and $gate.DRC_ERROR_CRITICAL_WARNING -eq '0'
@@ -78,9 +83,10 @@ $routePass = $gate.TIMING_GATE -eq 'PASS' -and $gate.INTERNAL_TIMING_COVERAGE -e
 $area = Get-Area $lut $ff $bram
 $referenceArea = Get-Area 25750 15472 30
 $referenceCycles = @{keygen=3086;encaps=5353;decaps=8226}
-$passed = $routePass -and $bram -le 30 -and $maximum.encaps -le 5000
+$passed = $routePass -and $topologyPass -and $bram -le 30 -and $maximum.encaps -le 5000
 "ROUTE_PASS=${routePass} PERIOD_NS=$period WNS_NS=$setup TNS_NS=$tns WHS_NS=$hold THS_NS=$ths ROUTE_ERRORS=$routeErrors"
 "LUT=$lut FF=$ff BRAM_TILE=$bram AREA_PROXY=$area REFERENCE_AREA_PROXY=$referenceArea"
+"VECTOR_TOPOLOGY_PASS=$topologyPass BRAM36_VECTOR_BANKS=$($banks.Count)"
 foreach ($stage in $maximum.Keys) {
     $at = $area * $maximum[$stage] * $period / 1000
     $reference = $referenceArea * $referenceCycles[$stage] * 8 / 1000

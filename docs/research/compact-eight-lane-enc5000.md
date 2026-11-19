@@ -176,3 +176,35 @@ stage's weighted AT exceeds the reference. Decaps sets that ceiling.
 KeyGen is still 441 cycles away from the separate 2500-cycle study
 target. The public-key scan has been eliminated; the Y/X sampler and
 their SHAKE supply dominate the remaining non-overlapped work.
+
+In case 01, Y alone costs 798 cycles and feeds the first multiply.
+This sampler currently assembles three bytes serially, performs six
+radix-16 modulo steps, then queries and commits the bitmap. X's 754
+cycles already overlap multiply, so optimizing X alone would not
+remove the remaining 441 cycles. A leaf experiment for Y is a 24-bit
+candidate assembler with a two-word reservoir and a split-residue
+reducer. Compute
+`t = x[14:0] + ((x[19:15]<<15) % N) + ((x[23:20]<<20) % N)`.
+The two upper terms use fixed 32- and 16-entry LUT tables (720 bits
+combined, no required BRAM). All 16,777,216 inputs were checked against
+`x % 17669`: the maximum sum was 64909 and at most three N must be
+subtracted. Perform the original range rejection first and issue the
+bitmap read from the final reduction stage. Target at most 357 Y
+cycles on case 01 and reproduce the exact C byte consumption and
+support order before attempting integration. This is a model check,
+not a measured KeyGen speedup.
+
+`enc5000stages10` routed at 26478 LUT, 15743 FF, and 30 BRAM tiles.
+The three 8 ns AT projections now meet the budget, but setup remains
+negative (WNS -0.376 ns, WHS +0.073 ns). The worst routed endpoints
+are the scalar vector bridge's data-register reset pins: the tail mask
+was still applied to all 123 upper bits before the core data register.
+
+`enc5000packet10` derives the host write address, data and region from
+its own producer phase instead of decoding the broad vector-port mux.
+Ten C cases and ten rejects pass, with assertions comparing every
+written packet to the previous address/data/enable expressions.
+Post-synth area increases to 28268 LUT (15704 FF, 30 tiles), and the
+synthesis timing report points to the vector bridge's tail mask
+instead of the host write-address register. The next isolated retiming
+therefore starts from the smaller three-stage candidate.
