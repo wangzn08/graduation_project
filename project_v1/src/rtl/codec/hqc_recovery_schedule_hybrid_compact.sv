@@ -19,7 +19,11 @@ module hqc_recovery_schedule(
     logic [46:0] num_rest_q;
     logic [31:0] quot_rest_q;
     assign num_word={num_rest_q[46:32],num_control_q,num_rest_q[19:0]};
+`ifdef HQC_QUOTIENT_FACTORED
+    hqc_quotient_schedule_factored u_quotient (.clk,.address(quot_address),.word_out(quot_word));
+`else
     assign quot_word={quot_f_q,quot_rest_q[19:0]};
+`endif
     initial begin
         int address,first,last;
         logic [3:0] mask,qmask,evalid,fvalid,paired;

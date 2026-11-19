@@ -25,6 +25,7 @@
 ../../project_v1/src/rtl/codec/hqc_wb_basis_scheduled_compact.sv
 ../../project_v1/src/rtl/codec/hqc_wb_front_aligned_compact.sv
 ../../project_v1/src/rtl/codec/hqc_recovery_schedule_hybrid_compact.sv
+../../project_v1/src/rtl/codec/hqc_quotient_schedule_factored.sv
 ../../project_v1/src/rtl/codec/hqc_wb_recover_scheduled_onehot_compact.sv
 ../../project_v1/src/rtl/codec/hqc_rs_aligned.sv
 ../../project_v1/src/rtl/codec/hqc_codec_aligned.sv

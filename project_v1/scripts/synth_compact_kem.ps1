@@ -19,11 +19,13 @@ param(
     [switch]$HashMulOverlap,
     [switch]$RecoveryRowDecode,
     [switch]$EarlyGroup,
+    [switch]$FactoredQuotient,
     [switch]$PreserveHierarchy,
     [switch]$AreaOptimized,
     [ValidatePattern('^[a-z0-9_]*$')][string]$RunTag = ''
 )
 if ($RecoveryRowDecode -and !$RunTag) { throw 'Use a separate RunTag with RecoveryRowDecode' }
+if ($FactoredQuotient -and (!$RunTag -or $RecoveryRowDecode)) { throw 'Isolate FactoredQuotient from RecoveryRowDecode and name the run' }
 if ($EarlyGroup -and (!$RunTag -or !$Window -or !$SdpVectors -or $BramAccum)) {
     throw 'EarlyGroup requires a separate RunTag and the SDP window configuration'
 }
@@ -111,6 +113,7 @@ $env:HQC_BRAM_ACCUM = if ($BramAccum) { '1' } else { '0' }
 $env:HQC_HASH_MUL_OVERLAP = if ($HashMulOverlap) { '1' } else { '0' }
 $env:HQC_RS_RECOVERY_ROW_DECODE = if ($RecoveryRowDecode) { '1' } else { '0' }
 $env:HQC_L8_EARLY_GROUP = if ($EarlyGroup) { '1' } else { '0' }
+$env:HQC_QUOTIENT_FACTORED = if ($FactoredQuotient) { '1' } else { '0' }
 $env:HQC_PRESERVE_HIERARCHY = if ($PreserveHierarchy) { '1' } else { '0' }
 $env:HQC_AREA_OPTIMIZED = if ($AreaOptimized) { '1' } else { '0' }
 $env:HQC_SYNTH_TAG = $RunTag

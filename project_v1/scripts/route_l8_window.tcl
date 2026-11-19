@@ -35,9 +35,26 @@ set hold_path [get_timing_paths -quiet -delay_type min -max_paths 1]
 if {[llength $hold_path] != 1} { error "No routed hold timing path" }
 set whs [get_property SLACK $hold_path]
 set dsp_count [llength [get_cells -quiet -hierarchical -filter {REF_NAME =~ DSP48*}]]
-set gate [expr {$wns >= 0.0 && $whs >= 0.0 && $dsp_count == 0 ? "PASS" : "FAIL"}]
+set latch_count [llength [get_cells -quiet -hierarchical -filter {REF_NAME =~ LD*}]]
+set coverage PASS
+set drc_count 0
+check_timing -verbose -file [file join $reports check_timing.rpt]
+set fp [open [file join $reports check_timing.rpt] r]
+set checks [read $fp]
+close $fp
+foreach check {no_clock constant_clock unconstrained_internal_endpoints multiple_clock generated_clocks loops latch_loops} {
+    if {![regexp [format {checking %s \(([0-9]+)\)} $check] $checks -> count] || $count != 0} {
+        set coverage FAIL
+    }
+}
+foreach violation [get_drc_violations -quiet] {
+    if {[get_property SEVERITY $violation] in {{Critical Warning} Error}} { incr drc_count }
+}
+set gate [expr {$wns >= 0.0 && $whs >= 0.0 && !$dsp_count && !$latch_count &&
+                $coverage eq "PASS" && !$drc_count ? "PASS" : "FAIL"}]
 set fp [open [file join $reports route_gate.txt] w]
 puts $fp "VARIANT=$variant\nPERIOD_NS=$period\nWNS_NS=$wns\nWHS_NS=$whs\nDSP_COUNT=$dsp_count\nTIMING_GATE=$gate"
+puts $fp "LATCH_COUNT=$latch_count\nINTERNAL_TIMING_COVERAGE=$coverage\nDRC_ERROR_CRITICAL_WARNING=$drc_count"
 puts $fp "SCOPE=OOC_REFERENCE_CLOCK_NOT_BOARD_SIGNOFF"
 close $fp
 puts "ROUTED_TIMING_GATE=$gate WNS=$wns"
