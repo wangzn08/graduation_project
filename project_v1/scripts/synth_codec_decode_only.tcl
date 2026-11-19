@@ -1,6 +1,6 @@
 set root [file normalize [file join [file dirname [info script]] ..]]
 set variant [lindex $argv 0]
-if {$variant ni {compact compact_lut compact_lut_pair compact_bilinear compact_bilinear_ctl compact_bilinear_anchor compact_bilinear_joint hybrid}} {error "Invalid decode-only variant"}
+if {$variant ni {compact compact_lut compact_lut_pair compact_bilinear compact_bilinear_ctl compact_bilinear_anchor compact_bilinear_joint compact_shared_rotation hybrid}} {error "Invalid decode-only variant"}
 set out [file join $root reports codec_decode_${variant}_v1]
 file mkdir $out
 set manifest [expr {$variant eq "hybrid" ? "codec_aligned_hybrid_sources.f" : "codec_decode_compact_sources.f"}]
@@ -11,9 +11,10 @@ set part xc7a200tfbg484-3
 create_project -in_memory -part $part
 set defines {HQC_RANK_BUDGET HQC_DIRECT_RECOVERY}
 if {$variant ne "hybrid"} {lappend defines HQC_QUOTIENT_FACTORED}
-if {$variant in {compact_bilinear_ctl compact_bilinear_joint}} {lappend defines HQC_DECODE_PREFETCH_CONTROL}
-if {$variant in {compact_bilinear_anchor compact_bilinear_joint}} {lappend defines HQC_DECODE_ANCHOR_BRAM}
-if {$variant eq "compact_bilinear_joint"} {lappend defines HQC_DECODE_GF_ENABLE}
+if {$variant in {compact_bilinear_ctl compact_bilinear_joint compact_shared_rotation}} {lappend defines HQC_DECODE_PREFETCH_CONTROL}
+if {$variant in {compact_bilinear_anchor compact_bilinear_joint compact_shared_rotation}} {lappend defines HQC_DECODE_ANCHOR_BRAM}
+if {$variant in {compact_bilinear_joint compact_shared_rotation}} {lappend defines HQC_DECODE_GF_ENABLE}
+if {$variant eq "compact_shared_rotation"} {lappend defines HQC_DECODE_SHARE_ROTATION}
 set_property verilog_define $defines [current_fileset]
 foreach entry $paths {
     set entry [string trim $entry]
@@ -21,7 +22,7 @@ foreach entry $paths {
     if {[string match compact_lut* $variant] && $entry eq "core/gf256_mul_rom_pair.sv"} {
         set entry core/gf256_mul_pair_lut_ff.sv
     }
-    if {[string match compact_bilinear* $variant] && $entry eq "core/gf256_mul_rom_pair.sv"} {
+    if {([string match compact_bilinear* $variant] || $variant eq "compact_shared_rotation") && $entry eq "core/gf256_mul_rom_pair.sv"} {
         set entry core/gf256_mul_decode_bilinear_exp.sv
     }
     if {$variant eq "compact_lut_pair" && $entry eq "codec/hqc_rm_prefix_rom8_compact.sv"} {

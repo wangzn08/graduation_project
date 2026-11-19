@@ -103,3 +103,29 @@ The limiting recovery-state-to-GF half-cycle is 4.209 ns, including
 better area targets than further registering individual enables.
 Reports and both regular and variable-gap input receipts are in
 `project_v1/reports/codec_decode_compact_bilinear_joint_v1`.
+
+## Shared Quotient/Remainder Rotation
+
+`compact_shared_rotation` registers one rotation and two lane-valid
+masks at issue instead of duplicating the four-way coefficient steering
+for quotient and remainder. The new masks and rotation are checked
+against the original per-phase controls; the two issue enables are
+asserted mutually exclusive. The cache and multiplier edges do not move.
+
+The routed result is 2824 LUT, 2.5 BRAM tiles, DSP0, WNS -0.163 ns
+and WHS +0.074 ns. That is 55 fewer LUT and 85 ps better setup than
+the combined control. Full regression and variable-gap replays pass
+at unchanged boundaries, including all 16 divisor degrees and all
+N/F/R comparisons. The joint goal still fails on area and setup.
+The worst path now runs from the basis FSM to a shared GF partial
+product register (4.178 ns, of which 3.061 ns is routing). The isolated
+experiment has no effect on the default KEM configuration.
+
+Next area candidate: the RM prefix has exact range [-6,6] according
+to its four-point equations. After the two SDF stages the bound is
+[-24,24], then the three local butterflies require only 7, 8 and 9
+signed bits respectively, rather than 8, 9 and 10. Test exact
+coefficient bounds, peak ties and unchanged frame cadence before
+measuring the narrower datapath. This bound does not imply a LUT
+saving until measured. Rotation reports and receipts are in
+`project_v1/reports/codec_decode_compact_shared_rotation_v1`.

@@ -86,6 +86,11 @@ module hqc_wb_recover_scheduled #(
 `endif
     logic quot_first_q,quot_last_q,quot_issue_done_q;
     logic [1:0] quot_issue_group_q,out_group_q,e_rotation_q;
+`ifdef HQC_DECODE_SHARE_ROTATION
+    logic [1:0] mac_rotation_q;
+    logic [3:0] mac_e_valid_q,mac_f_valid_q;
+    wire mac_active=(state[8] && quot_pending_q) || (state[9] && rem_pending_q);
+`endif
     logic [1:0] e_top_row_q[0:3];
     logic [3:0] e_top_valid_q,quot_e_bank_valid;
     logic [4:0] quot_base,rem_span;
@@ -313,6 +318,12 @@ module hqc_wb_recover_scheduled #(
             mul_a[8*bank +:8]|=cache_data[0][bank];
             mul_b[8*bank +:8]|=a_data[bank];
         end
+`ifdef HQC_DECODE_SHARE_ROTATION
+        if(mac_active) for(int bank=0;bank<4;bank++) begin
+            if(mac_e_valid_q[bank]) mul_a[8*bank +:8]|=cache_data[1][2'(mac_rotation_q-2'(bank))];
+            if(mac_f_valid_q[bank]) mul_b[8*bank +:8]|=cache_data[2][bank];
+        end
+`else
         if(state[8] && quot_pending_q) for(int bank=0;bank<4;bank++) begin
             mul_a[8*bank +:8]|=quot_e_valid_q[bank] ? cache_data[1][2'(e_rotation_q-2'(bank))] : 8'd0;
             mul_b[8*bank +:8]|=quot_valid_q[bank] ? cache_data[2][bank] : 8'd0;
@@ -321,6 +332,7 @@ module hqc_wb_recover_scheduled #(
             mul_a[8*bank +:8]|=cache_data[1][2'(rem_tag_q[11:10]-2'(bank))];
             mul_b[8*bank +:8]|=cache_data[2][bank];
         end
+`endif
         if(state[7]) begin
             mul_a[7:0]|=power_q==15 ? n_data : accumulator_q; mul_b[7:0]|=reciprocal_q;
         end
@@ -361,6 +373,13 @@ module hqc_wb_recover_scheduled #(
             end
             rem_pending_q<=rem_request;
             if(rem_request) rem_tag_q<=rem_request_job;
+`ifdef HQC_DECODE_SHARE_ROTATION
+            if(quot_request || rem_request) begin
+                mac_rotation_q<=rem_request ? rem_request_job[11:10]:quot_word[1:0];
+                mac_e_valid_q<=rem_request ? rem_request_job[5:2]:quot_request_e_valid;
+                mac_f_valid_q<=rem_request ? rem_request_job[5:2]:quot_request_valid;
+            end
+`endif
             if(num_pending_q) begin
                 if(num_tag_q[0]) begin n_we_q<=1; n_wa_q<=num_tag_q[14:10]; n_wd_q<=num_value; end
             end
@@ -444,6 +463,15 @@ module hqc_wb_recover_scheduled #(
             else $fatal(1,"GF operand sources overlap");
         if(state[8]) assert(e_rotation_q==2'(degree_q[1:0]+power_q[1:0]))
             else $fatal(1,"Quotient E rotation predecode mismatch");
+`ifdef HQC_DECODE_SHARE_ROTATION
+        assert(!(quot_request && rem_request)) else $fatal(1,"MAC issue overlap");
+        if(state[8] && quot_pending_q)
+            assert({mac_rotation_q,mac_e_valid_q,mac_f_valid_q}=={e_rotation_q,quot_e_valid_q,quot_valid_q})
+                else $fatal(1,"Shared quotient operand selection changed");
+        if(state[9] && rem_pending_q)
+            assert({mac_rotation_q,mac_e_valid_q,mac_f_valid_q}=={rem_tag_q[11:10],{2{rem_tag_q[5:2]}}})
+                else $fatal(1,"Shared remainder operand selection changed");
+`endif
         if(start) assert(state[1]) else $fatal(1,"direct recovery start ownership");
         if(n_we_q && n_re) assert(n_wa_q!=n_ra) else $fatal(1,"direct N RAM collision");
         if(num_pending_q || (state[8] && quot_pending_q) || (state[9] && rem_pending_q))
