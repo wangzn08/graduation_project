@@ -25,11 +25,15 @@ param(
     [switch]$RecoveryRowDecode,
     [switch]$EarlyGroup,
     [switch]$FactoredQuotient,
+    [switch]$SharedNibbleRom,
+    [switch]$SplitGfMsb,
     [switch]$VendorRam,
     [ValidatePattern('^[a-z0-9_]*$')][string]$RunTag = ''
 )
 if ($RecoveryRowDecode -and !$RunTag) { throw 'Use a separate RunTag with RecoveryRowDecode' }
 if ($FactoredQuotient -and (!$RunTag -or $RecoveryRowDecode)) { throw 'Isolate FactoredQuotient from RecoveryRowDecode and name the run' }
+if ($SharedNibbleRom -and (!$EarlyGroup -or !$FactoredQuotient)) { throw 'SharedNibbleRom requires the factored early-group control' }
+if ($SplitGfMsb -and (!$EarlyGroup -or !$FactoredQuotient -or $SharedNibbleRom)) { throw 'Use SplitGfMsb by itself on the factored early-group control' }
 if ($EarlyGroup -and (!$RunTag -or !$VendorRam -or !$Window -or !$SdpVectors -or $BramAccum)) {
     throw 'EarlyGroup requires a separate RunTag and the vendor SDP window configuration'
 }
@@ -209,6 +213,8 @@ $summaryLines = @(
     "RS_RECOVERY_ROW_DECODE=$([int][bool]$RecoveryRowDecode)"
     "L8_EARLY_GROUP=$([int][bool]$EarlyGroup)"
     "RS_QUOTIENT_FACTORED=$([int][bool]$FactoredQuotient)"
+    "GF_SHARED_NIBBLE=$([int][bool]$SharedNibbleRom)"
+    "GF_SPLIT_MSB=$([int][bool]$SplitGfMsb)"
     "SDP_VECTORS=$([int][bool]$SdpVectors)"
     "STREAM_FO_V=$([int][bool]$StreamFoV)"
     "RESIDUAL_QUEUE=$([int][bool]$ResidualQueue)"
@@ -238,6 +244,8 @@ try {
     if ($RecoveryRowDecode) { $variantDefines += '+define+HQC_RS_RECOVERY_ROW_DECODE' }
     if ($EarlyGroup) { $variantDefines += '+define+HQC_L8_EARLY_GROUP' }
     if ($FactoredQuotient) { $variantDefines += '+define+HQC_QUOTIENT_FACTORED' }
+    if ($SharedNibbleRom) { $variantDefines += '+define+HQC_GF_SHARED_NIBBLE' }
+    if ($SplitGfMsb) { $variantDefines += '+define+HQC_GF_SPLIT_MSB' }
     if ($VendorRam) {
         $variantDefines += '+define+HQC_VIVADO'
         & vlog -sv -work $Library `

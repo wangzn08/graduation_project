@@ -16,5 +16,5 @@ try {
     & E:/modelsim/win64/vsim.exe -c -quiet work.tb_gf_rom_final -do 'run -all; quit -f' -l $log
     if($LASTEXITCODE) {throw 'Final GF ROM simulation failed'}
     $result=Get-Content -Raw $log
-    if($result -notmatch '65536 products x 3 variants and 256 inverses PASSED' -or $result -notmatch '# Errors: 0,') {throw 'Final GF ROM regression incomplete'}
+    if($result -notmatch '65536 products x 5 variants and 256 inverses PASSED' -or $result -notmatch '# Errors: 0,') {throw 'Final GF ROM regression incomplete'}
 } finally {Pop-Location}

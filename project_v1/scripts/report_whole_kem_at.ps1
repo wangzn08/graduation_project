@@ -10,7 +10,7 @@ function Read-Resource($path, $label) {
     if (!$m.Success) { throw "Missing resource $label in $path" }
     return [double]::Parse($m.Groups[1].Value, [cultureinfo]::InvariantCulture)
 }
-$rows = foreach ($tag in @('hybrid_codec','compact_codec','compact_area','oneport','oneport_raw','folded','quad','four','four_short','quaddual','quadreg','three','six','sixearly','sixpacked','sixhostlocal','sixkeep','sixpackedkeep','quadready','sixgf','sixpayload','sixuncond','sixeager','sixspongekeep','fold2','rsrow8fix','l8earlygrp','l8earlyfact')) {
+$rows = foreach ($tag in @('hybrid_codec','compact_codec','compact_area','oneport','oneport_raw','folded','quad','four','four_short','quaddual','quadreg','three','six','sixearly','sixpacked','sixhostlocal','sixkeep','sixpackedkeep','quadready','sixgf','sixpayload','sixuncond','sixeager','sixspongekeep','fold2','rsrow8fix','l8earlygrp','l8earlyfact','l8earlygf','l8earlysplit')) {
     $dirs = @(Get-ChildItem (Join-Path $root 'reports/l8_window') -Directory | Where-Object Name -match ('_' + $tag + '$'))
     foreach ($dir in $dirs) {
         $util = Join-Path $dir.FullName 'utilization.rpt'
@@ -25,7 +25,7 @@ $rows = foreach ($tag in @('hybrid_codec','compact_codec','compact_area','onepor
             if($countMatch.Success){ $caseCount=[int]$countMatch.Groups[1].Value }
         }
         $pass=$pass -and $caseCount -ge 10
-        if ($tag -in @('l8earlygrp','l8earlyfact')) {
+        if ($tag -in @('l8earlygrp','l8earlyfact','l8earlygf','l8earlysplit')) {
             $nativeManifest = Join-Path $dir.FullName 'rtl_sha256.txt'
             $simManifest = Join-Path $runs[0].FullName 'rtl_sha256.txt'
             $pass = $pass -and (Test-Path $nativeManifest) -and (Test-Path $simManifest) -and
