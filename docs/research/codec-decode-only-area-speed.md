@@ -129,3 +129,27 @@ coefficient bounds, peak ties and unchanged frame cadence before
 measuring the narrower datapath. This bound does not imply a LUT
 saving until measured. Rotation reports and receipts are in
 `project_v1/reports/codec_decode_compact_shared_rotation_v1`.
+
+## RM Pair-Peak Reduction
+
+`compact_rm_pair_peak` narrows the two preceding local butterflies
+to 7 and 8 signed bits and replaces the final sum/difference pair and
+absolute-value comparison with `max(abs(a+b), abs(a-b))=abs(a)+abs(b)`.
+The difference is selected only for opposite nonzero signs; zero
+inputs retain the lower-index sum on ties. The pipeline stages and
+phase/valid alignment are unchanged.
+
+ModelSim exhaustively checks all 37249 operand pairs in [-96,96],
+100799 RM module cases against a full transform including 23 reset
+positions, 64 burst frames with gaps, 100 complete decode fixtures,
+and 128 variable-gap RS replays. The complete boundaries remain
+1300 / 1293 / 569 with the same five bounded rejection differences.
+
+Routed: 2622 LUT, 2.5 BRAM tiles, DSP0, WNS -0.070 ns, WHS +0.073 ns.
+Compared with shared rotation, this saves 202 LUT at top and 141 LUT
+in the routed RM hierarchy, with 93 ps setup improvement. The joint
+area and setup gate has not passed. The critical path remains in
+RS, from front-end state to a falling-edge GF partial-product
+register (4.049 ns, including 3.074 ns of routing).
+Reports and separate RM and RS receipts are in
+`project_v1/reports/codec_decode_compact_rm_pair_peak_v1`.

@@ -18,6 +18,26 @@ module tb_rm_stream8_table;
     wire ready;
     assign busy=!ready;
     hqc_rm_stream8_table dut(.clk,.rst_n,.init(1'b0),.start,.rm_word_in(words),.ready,.symbol_out(symbol),.done);
+`ifdef HQC_DECODE_RM_PAIR_PEAK
+    logic signed [7:0] peak_a,peak_b;
+    wire [9:0] peak;
+    hqc_rm_pair_peak peak_dut(.a(peak_a),.b(peak_b),.peak);
+    initial begin
+        int sum,difference,sum_abs,difference_abs;
+        logic [9:0] expected;
+        for(int a=-96;a<=96;a++) for(int b=-96;b<=96;b++) begin
+            peak_a=8'(a); peak_b=8'(b);
+            sum=a+b; difference=a-b;
+            sum_abs=sum<0 ? -sum:sum;
+            difference_abs=difference<0 ? -difference:difference;
+            expected=difference_abs>sum_abs ? {8'(difference_abs),difference>0,1'b1}:
+                {8'(sum_abs),sum>0,1'b0};
+            #1;
+            if(peak!==expected) $fatal(1,"RM pair peak mismatch a=%0d b=%0d",a,b);
+        end
+        $display("RM PAIR PEAK: 37249 exact pairs PASSED");
+    end
+`endif
     function automatic [7:0] reference_symbol();
         int a[0:127],b[0:127],best,index;
         for(int i=0;i<128;i++) a[i]=int'(words[0][i])+int'(words[1][i])+int'(words[2][i]);

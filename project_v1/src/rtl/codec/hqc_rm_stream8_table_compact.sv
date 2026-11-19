@@ -23,7 +23,11 @@ module hqc_rm_stream8_table (
     wire signed [4:0] s2[0:7];
     wire signed [5:0] s3[0:7];
     wire en2,en3;
+`ifdef HQC_DECODE_RM_PAIR_PEAK
+    logic [9:0] pair_peak_q[0:3];
+`else
     logic signed [9:0] transformed[0:7];
+`endif
     logic [6:0] valid_pipe;
     logic [3:0] phase_pipe[0:6];
     logic [16:0] winner_q[0:3],best_q;
@@ -68,19 +72,47 @@ module hqc_rm_stream8_table (
     wire active_reset=rst_n && !init;
     hqc_rm_sdf8_registered #(.WIDTH(4),.LOG_DELAY(1)) u_stage2(.clk,.rst_n(active_reset),.enable(tick_q),.in_data(prefix_data),.out_data(s2),.out_enable(en2));
     hqc_rm_sdf8_small #(.WIDTH(5),.LOG_DELAY(0)) u_stage3(.clk,.rst_n(active_reset),.enable(en2),.in_data(s2),.out_data(s3),.out_enable(en3));
-    logic signed [7:0] local0[0:7];
-    logic signed [8:0] local1[0:7];
+    localparam int LOCAL0_W =
+`ifdef HQC_DECODE_RM_PAIR_PEAK
+        7;
+`else
+        8;
+`endif
+    localparam int LOCAL1_W=LOCAL0_W+1;
+    logic signed [LOCAL0_W-1:0] local0[0:7];
+    logic signed [LOCAL1_W-1:0] local1[0:7];
+`ifndef HQC_DECODE_RM_PAIR_PEAK
     logic signed [9:0] local2[0:7];
+`endif
     always_comb begin
-        for(int i=0;i<4;i++) begin local0[i]=8'(s3[i])+8'(s3[i+4]); local0[i+4]=8'(s3[i])-8'(s3[i+4]); end
+        for(int i=0;i<4;i++) begin local0[i]=LOCAL0_W'(s3[i])+LOCAL0_W'(s3[i+4]); local0[i+4]=LOCAL0_W'(s3[i])-LOCAL0_W'(s3[i+4]); end
         for(int group_id=0;group_id<2;group_id++) for(int i=0;i<2;i++) begin
-            local1[4*group_id+i]=9'(local0[4*group_id+i])+9'(local0[4*group_id+i+2]);
-            local1[4*group_id+i+2]=9'(local0[4*group_id+i])-9'(local0[4*group_id+i+2]);
+            local1[4*group_id+i]=LOCAL1_W'(local0[4*group_id+i])+LOCAL1_W'(local0[4*group_id+i+2]);
+            local1[4*group_id+i+2]=LOCAL1_W'(local0[4*group_id+i])-LOCAL1_W'(local0[4*group_id+i+2]);
         end
+`ifndef HQC_DECODE_RM_PAIR_PEAK
         for(int i=0;i<4;i++) begin local2[2*i]=10'(local1[2*i])+10'(local1[2*i+1]); local2[2*i+1]=10'(local1[2*i])-10'(local1[2*i+1]); end
+`endif
     end
+`ifdef HQC_DECODE_RM_PAIR_PEAK
+    for(genvar i=0;i<4;i++) begin : g_pair_peak
+        wire [9:0] peak;
+        hqc_rm_pair_peak u_peak(.a(local1[2*i]),.b(local1[2*i+1]),.peak);
+        always_ff @(posedge clk) pair_peak_q[i]<=peak;
+`ifndef SYNTHESIS
+        always @(posedge clk) if(rst_n && !init && valid_pipe[5]) begin
+            int x,y;
+            x=int'(local1[2*i]); y=int'(local1[2*i+1]);
+            assert(x>=-96 && x<=96 && y>=-96 && y<=96)
+                else $fatal(1,"RM pair exceeded exact arithmetic range");
+        end
+`endif
+    end
+`endif
     always_ff @(posedge clk) begin
+`ifndef HQC_DECODE_RM_PAIR_PEAK
         for(int i=0;i<8;i++) transformed[i]<=local2[i];
+`endif
         phase_pipe[0]<=phase_q;
         prefix_phase_q<=phase_q;
         for(int i=1;i<7;i++) phase_pipe[i]<=phase_pipe[i-1];
@@ -88,10 +120,14 @@ module hqc_rm_stream8_table (
             if(tick && phase_q[3:2]==0) source_q[i][quarter]<=accept ? rm_word_in[i][32*quarter+8 +:24]:source_q[i][quarter]>>8;
         if(valid_pipe[6]) begin
             for(int i=0;i<4;i++) begin
+`ifdef HQC_DECODE_RM_PAIR_PEAK
+                winner_q[i]<={1'b0,pair_peak_q[i][9:1],phase_pipe[6],2'(i),pair_peak_q[i][0]};
+`else
                 logic [16:0] a,b;
                 a={9'(transformed[2*i]<0 ? -transformed[2*i]:transformed[2*i]),transformed[2*i]>0,phase_pipe[6],3'(2*i)};
                 b={9'(transformed[2*i+1]<0 ? -transformed[2*i+1]:transformed[2*i+1]),transformed[2*i+1]>0,phase_pipe[6],3'(2*i+1)};
                 winner_q[i]<=pick(a,b);
+`endif
             end
         end
     end
@@ -115,3 +151,17 @@ module hqc_rm_stream8_table (
     always @(posedge clk) if(rst_n && !init && start) assert(ready) else $fatal(1,"RM stream frame alignment");
 `endif
 endmodule
+
+`ifdef HQC_DECODE_RM_PAIR_PEAK
+module hqc_rm_pair_peak (
+    input wire signed [7:0] a,b,
+    output wire [9:0] peak
+);
+    wire [7:0] ma=a[7] ? -a:a, mb=b[7] ? -b:b;
+    // Opposite nonzero signs favor the difference; a zero gives a sum tie.
+    wire difference=(a[7]^b[7]) && a!=0 && b!=0;
+    wire positive=difference ? a>0 : !(a[7] || b[7]) && (a!=0 || b!=0);
+    wire [7:0] magnitude=ma+mb;
+    assign peak={magnitude,positive,difference};
+endmodule
+`endif
