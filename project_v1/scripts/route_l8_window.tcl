@@ -2,7 +2,19 @@ set root [file normalize [file join [file dirname [info script]] ..]]
 set variant $::env(HQC_ROUTE_VARIANT)
 if {![regexp {^window(_[a-z0-9]+)*$} $variant]} { error "Unsupported route variant" }
 set reports [file join $root reports l8_window kem_$variant]
-open_checkpoint [file join $reports post_synth.dcp]
+set postopt 0
+if {[info exists ::env(HQC_ROUTE_FROM)] && $::env(HQC_ROUTE_FROM) ne ""} {
+    set from $::env(HQC_ROUTE_FROM)
+    if {![regexp {^[a-z0-9_]+$} $from] || ![info exists ::env(HQC_ROUTE_TAG)] ||
+        $::env(HQC_ROUTE_TAG) eq "" || $::env(HQC_ROUTE_TAG) eq $from} {
+        error "Post-route optimization requires distinct named source and destination routes"
+    }
+    set source [file join $reports route_$from post_route.dcp]
+    set postopt 1
+} else {
+    set source [file join $reports post_synth.dcp]
+}
+open_checkpoint $source
 set period 6.667
 if {[info exists ::env(HQC_ROUTE_PERIOD)]} { set period $::env(HQC_ROUTE_PERIOD) }
 create_clock -name clk -period $period [get_ports clk]
@@ -13,10 +25,14 @@ if {[info exists ::env(HQC_ROUTE_TAG)] && $::env(HQC_ROUTE_TAG) ne ""} {
 cd $reports
 # OOC reference clock root, not a board pin assignment or chip clock-tree signoff.
 set_property HD.CLK_SRC BUFGCTRL_X0Y0 [get_ports clk]
-opt_design
-place_design -directive Explore
-phys_opt_design -directive Explore
-route_design -directive Explore
+if {$postopt} {
+    phys_opt_design -directive AggressiveExplore
+} else {
+    opt_design
+    place_design -directive Explore
+    phys_opt_design -directive Explore
+    route_design -directive Explore
+}
 report_utilization -file [file join $reports utilization_route.rpt]
 report_utilization -hierarchical -file [file join $reports hierarchy_route.rpt]
 report_timing_summary -delay_type min_max -max_paths 20 -file [file join $reports timing_route.rpt]
@@ -55,6 +71,10 @@ set gate [expr {$wns >= 0.0 && $whs >= 0.0 && !$dsp_count && !$latch_count &&
 set fp [open [file join $reports route_gate.txt] w]
 puts $fp "VARIANT=$variant\nPERIOD_NS=$period\nWNS_NS=$wns\nWHS_NS=$whs\nDSP_COUNT=$dsp_count\nTIMING_GATE=$gate"
 puts $fp "LATCH_COUNT=$latch_count\nINTERNAL_TIMING_COVERAGE=$coverage\nDRC_ERROR_CRITICAL_WARNING=$drc_count"
+if {$postopt} {
+    puts $fp "POSTOPT_INPUT_ROUTE=$from"
+    puts $fp "POSTOPT_INPUT_BLOB=[string trim [exec git hash-object -- $source]]"
+}
 puts $fp "SCOPE=OOC_REFERENCE_CLOCK_NOT_BOARD_SIGNOFF"
 close $fp
 puts "ROUTED_TIMING_GATE=$gate WNS=$wns"

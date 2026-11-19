@@ -64,6 +64,35 @@ about 8.04 ns would hit the 7% decapsulation AT threshold. Prioritize both
 halves of the GF product path; changing only one half or changing the
 clock without routed evidence is insufficient.
 
+## Qualified 8.00 ns Point
+
+A single 8.00 ns route of the frozen factored-quotient synthesis DCP
+initially fails setup at -0.027 ns. One post-route AggressiveExplore pass
+on that exact checkpoint, without changing the clock or adding timing
+exceptions, passes. `POSTOPT_INPUT_BLOB` binds the physical pass to its
+input checkpoint, and the reports show zero routed net errors.
+
+| Metric | Archived compact | Qualified factored |
+| --- | ---: | ---: |
+| OOC period, ns | 8.25 | 8.00 |
+| Routed LUT / FF | 26053 / 15508 | 25750 / 15472 |
+| BRAM36 tiles / DSP | 31 / 0 | 30 / 0 |
+| Keygen / encaps / decaps, us | 25.9215 / 45.20175 / 69.366 | 24.688 / 42.824 / 65.808 |
+| AT improvement, keygen / encaps / decaps | Reference | 6.8530% / 7.3437% / 7.2156% |
+
+Setup/hold WNS/WHS are +0.012/+0.063 ns and TNS/THS are zero.
+Internal timing coverage, latch, DSP and error/critical DRC checks pass.
+The vector bridge still uses eight canonical banks (16 RAMB36 total);
+the multiplier is the eight-lane implementation. This is an OOC
+qualification point, not a board-level or higher-frequency claim.
+
+`reports/identities/l8earlyfact_8ns` contains the frozen simulation,
+vectors, synthesis and route evidence. Verified 334 artifact SHA-256
+records and 200 exact RTL files; the one RTL file changed during the
+later GF experiments was recovered from `a12851a` and hash-checked.
+All 281 vector/metadata files match the original compact run byte for
+byte. The default compact configuration remains unchanged.
+
 ## Break-Even Budget
 
 At 8226 maximum decapsulation cycles, the 7% AT threshold permits the
