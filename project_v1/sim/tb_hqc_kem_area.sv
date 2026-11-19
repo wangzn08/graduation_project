@@ -68,6 +68,8 @@ module tb_hqc_kem;
     integer profile_codec_aux;
     integer profile_sq_stall, profile_rand_stall;
     integer profile_states [0:63];
+    integer profile_state_sq [0:63], profile_state_random [0:63];
+    integer profile_state_mul [0:63];
     integer profile_dec_codec [0:15], profile_dec_rm [0:15], profile_dec_rs [0:63];
     integer profile_dec_rs_vector [0:7];
     integer profile_dec_input_stall;
@@ -93,6 +95,11 @@ module tb_hqc_kem;
             profile_result = 0; profile_sq_stall = 0; profile_rand_stall = 0;
             profile_codec_aux = 0;
             for (int i = 0; i < 64; i++) profile_states[i] = 0;
+            foreach (profile_state_sq[i]) begin
+                profile_state_sq[i] = 0;
+                profile_state_random[i] = 0;
+                profile_state_mul[i] = 0;
+            end
             foreach (profile_dec_codec[i]) profile_dec_codec[i] = 0;
             foreach (profile_dec_rm[i]) profile_dec_rm[i] = 0;
             foreach (profile_dec_rs[i]) profile_dec_rs[i] = 0;
@@ -101,12 +108,17 @@ module tb_hqc_kem;
         end else if (profile_active) begin
             profile_cycles++;
             profile_states[`SEQ.state_q]++;
+            profile_state_sq[`SEQ.state_q] += int'(`SEQ.sp_sq_valid && `SEQ.sp_sq_ready);
+            profile_state_random[`SEQ.state_q] += int'(`SEQ.samp_rand_valid && `SEQ.samp_rand_ready);
+            profile_state_mul[`SEQ.state_q] += int'(`SEQ.mul_busy);
             if (`SEQ.state_q == `SEQ.DC_CODEC_FEED) begin
+`ifndef HQC_CODEC_HYBRID
                 profile_dec_codec[`SEQ.u_codec.state_q]++;
                 if (`SEQ.u_codec.rm_busy) profile_dec_rm[`SEQ.u_codec.u_rm.state_q]++;
                 if (`SEQ.u_codec.rs_busy) profile_dec_rs[`SEQ.u_codec.u_rs.state_q]++;
                 if (`SEQ.u_codec.u_rs.state_q == `SEQ.u_codec.u_rs.VECTOR_RUN)
                     profile_dec_rs_vector[`SEQ.u_codec.u_rs.vector_q]++;
+`endif
                 profile_dec_input_stall += int'(`SEQ.codec_in_ready && !`SEQ.dec_codec_payload_valid);
             end
             profile_mask = int'(`SEQ.sp_busy) + int'(`SEQ.samp_busy) +
@@ -144,8 +156,15 @@ module tb_hqc_kem;
                 $fwrite(profile_fd, "%0d,%0d,transfer,result_write,%0d\n", profile_job, profile_mode, profile_result);
                 $fwrite(profile_fd, "%0d,%0d,stall,squeeze_backpressure,%0d\n", profile_job, profile_mode, profile_sq_stall);
                 $fwrite(profile_fd, "%0d,%0d,stall,random_starved,%0d\n", profile_job, profile_mode, profile_rand_stall);
-                for (int i = 0; i < 64; i++)
+                for (int i = 0; i < 64; i++) begin
                     $fwrite(profile_fd, "%0d,%0d,state,%0d,%0d\n", profile_job, profile_mode, i, profile_states[i]);
+                    if (profile_state_sq[i])
+                        $fwrite(profile_fd, "%0d,%0d,state_squeeze,%0d,%0d\n", profile_job, profile_mode, i, profile_state_sq[i]);
+                    if (profile_state_random[i])
+                        $fwrite(profile_fd, "%0d,%0d,state_sampler_in,%0d,%0d\n", profile_job, profile_mode, i, profile_state_random[i]);
+                    if (profile_state_mul[i])
+                        $fwrite(profile_fd, "%0d,%0d,state_multiplier_busy,%0d,%0d\n", profile_job, profile_mode, i, profile_state_mul[i]);
+                end
                 foreach (profile_dec_codec[i])
                     $fwrite(profile_fd, "%0d,%0d,decode_codec,%0d,%0d\n", profile_job, profile_mode, i, profile_dec_codec[i]);
                 foreach (profile_dec_rm[i])

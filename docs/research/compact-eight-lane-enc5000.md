@@ -1,0 +1,74 @@
+# Encapsulation: 5000-Cycle Campaign
+
+Reference: qualified `l8earlyfact_8ns`, eight index lanes, eight canonical
+vector banks, 128-bit words, 125 MHz OOC. Keep the external ports, the C
+model and the existing compact default. The acceptance point is at most
+5000 encapsulation cycles over ten full normal/reject C cases, at most
+30 BRAM36-equivalent tiles, clean internal 8 ns STA, no DSP/latch, and
+no stage AT regression against the qualified reference.
+
+## Measured Cycle Ledger
+
+The compact-codec profile now omits unsupported legacy private fields
+but counts state-local sponge, sampler and multiplier handshakes. With
+the existing `-EarlyGroup -FactoredQuotient` feature set, run the compact
+ModelSim driver with `-VendorRam -Profile -Cases 3 -RunTag enc5000ledger`.
+All three pass and reproduce the archived case-wise cycles
+(keygen 3074/3086/3074, encaps 5353 each, decaps and reject 8214/8226/8214).
+
+| Encapsulation state/region | Cycles | Observation |
+| --- | ---: | --- |
+| H of public key | 697 | On the critical prefix before G |
+| G | 44 | R2 seed derivation |
+| Generate public vector h | 694 | Serial with R2 |
+| R2 sample + index copy | 541 | 521 sampler + 20 copy |
+| E and R1 materialization | 277 | All 277 cycles already overlap multiply |
+| U and V write-back states | 283 | 142 + 141; excludes issue/read |
+| Multiplier busy | 3082 | Two independent 1541-cycle products |
+
+Rows overlap and are not additive. SHAKE supplies 38/38/37 raw words
+in R2/E/R1. The sampler accepts 38/38/38 words; the extra word is generated
+by the existing half-word replay between E and R1. Capture the raw
+113-word stream, not its stitched representation.
+
+Keygen at its profiled maximum of 3086 needs 586 fewer cycles to reach
+2500. Case 00 alone spends 786/754 cycles in Y/X sampling and 142 in the
+separate public-key write-back; the rejection sampler, unlike Encaps CWW,
+does not have a fixed prefill length. Analyze its variable consumption and
+measurement boundary separately; do not apply the fixed 113-word adapter
+to keygen. Its write-back can be evaluated independently once the Encaps
+retirement consumer is verified.
+
+## Candidate Schedule And Bound
+
+1. After G, squeeze the complete raw CWW stream into 57 rows in an existing
+   vector slot. SLOT5 is a candidate only in the folded-error configuration;
+   inspect all port ownership and address lifetimes before using it. No new
+   memory bank or context copy. Preserve the existing half-word stitching.
+2. Start h and R2 together. While h writes on scalar A, read entropy on
+   aux B. After the multiplier claims B, serve E/R1 entropy on scalar A
+   only in sampling states, never during vector materialization. Drain
+   outstanding reads before changing response ownership. Keep this scoped
+   to normal Encaps initially; FO replay already overlaps h in Decaps.
+3. Consume U at final-group retirement: schedule R1 reads on scalar A,
+   align by word address, XOR with retired product and reuse packed host
+   output writes. Validate that the first retirement follows the final
+   R1 materialization, otherwise require a safe fallback. Original-u
+   FO comparisons are not removed or moved to the normal Encaps path.
+
+A raw prefill costs roughly 113 squeeze cycles, seven 24-cycle
+permutations and small control setup. Even ideal overlap only recovers
+roughly 230-240 cycles against the measured serial prefix. Closing part
+of the U scan (~140 cycles before streaming overhead) leaves little
+margin to the 353-cycle target. These are modeling bounds, not measured
+candidate cycles. Do not run timing until integrated C regression and
+cycle profiling justify it.
+
+## Executable Unit Progress
+
+`hqc_rand_replay128` packs into and replays from caller-owned 128-bit RAM.
+It instantiates no array memory. ModelSim
+`scripts/run_modelsim_rand_replay128.ps1` verifies eight distinct streams,
+113 words and 57 ordered writes/reads per stream, a three-clock response,
+backpressure, phase pauses and odd-tail padding. It does not yet prove
+the live slot, KEM, area or timing behavior of the integrated candidate.
