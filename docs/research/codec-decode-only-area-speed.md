@@ -317,3 +317,20 @@ limited by the output scale state; AreaOptimized_high is limited
 by the remainder pending flag. Reports and SHA receipts are in
 `project_v1/reports/codec_decode_compact_shared_prefix_rom_rem_early_v1`
 and the corresponding `_early_area_v1` directory.
+
+## Issue-Qualified GF Lane Masks
+
+`compact_shared_prefix_rom_rem_early_pulse` folds MAC issue
+validity into the previously registered E/F lane masks, including
+zero masks on idle edges. Simulation asserts equivalence to the
+old quotient/remainder operands on issue and zero activity outside
+those phases. This removes the late pending/state gate before GF.
+
+With AreaOptimized_high synthesis it routes at 2472 LUT, 2.5 BRAM
+tiles, DSP0, WNS -0.122 ns and WHS +0.061 ns. The 1300-clock and
+other cycle boundaries and all rejection semantics are unchanged;
+the full and overlay boundary regressions pass. Area passes for
+the first time at the target BRAM count. The remaining failing
+setup path is from the basis FSM to a falling-edge GF register,
+not from the remainder pending flag. Reports:
+`project_v1/reports/codec_decode_compact_shared_prefix_rom_rem_early_pulse_v1`.

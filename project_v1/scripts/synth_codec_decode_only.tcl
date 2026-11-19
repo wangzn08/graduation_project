@@ -1,6 +1,6 @@
 set root [file normalize [file join [file dirname [info script]] ..]]
 set variant [lindex $argv 0]
-if {$variant ni {compact compact_lut compact_lut_pair compact_bilinear compact_bilinear_ctl compact_bilinear_anchor compact_bilinear_joint compact_shared_rotation compact_rm_pair_peak compact_rm_resident compact_rs_operands compact_rm_prefix_factored compact_rm_prefix_packed compact_shared_prefix_rom compact_shared_prefix_rom_tdp compact_shared_prefix_rom_rem compact_shared_prefix_rom_rem_early compact_shared_prefix_rom_rem_early_area hybrid}} {error "Invalid decode-only variant"}
+if {$variant ni {compact compact_lut compact_lut_pair compact_bilinear compact_bilinear_ctl compact_bilinear_anchor compact_bilinear_joint compact_shared_rotation compact_rm_pair_peak compact_rm_resident compact_rs_operands compact_rm_prefix_factored compact_rm_prefix_packed compact_shared_prefix_rom compact_shared_prefix_rom_tdp compact_shared_prefix_rom_rem compact_shared_prefix_rom_rem_early compact_shared_prefix_rom_rem_early_area compact_shared_prefix_rom_rem_early_pulse hybrid}} {error "Invalid decode-only variant"}
 set out [file join $root reports codec_decode_${variant}_v1]
 file mkdir $out
 set manifest [expr {$variant eq "hybrid" ? "codec_aligned_hybrid_sources.f" : "codec_decode_compact_sources.f"}]
@@ -12,7 +12,7 @@ create_project -in_memory -part $part
 set defines {HQC_RANK_BUDGET HQC_DIRECT_RECOVERY}
 if {$variant ne "hybrid"} {lappend defines HQC_QUOTIENT_FACTORED}
 set factored_prefix [expr {$variant in {compact_rm_prefix_factored compact_rm_prefix_packed}}]
-set early_overlay [expr {$variant in {compact_shared_prefix_rom_rem_early compact_shared_prefix_rom_rem_early_area}}]
+set early_overlay [string match compact_shared_prefix_rom_rem_early* $variant]
 set overlay_remainder [expr {$early_overlay || $variant eq "compact_shared_prefix_rom_rem"}]
 set explicit_tdp [expr {$overlay_remainder || $variant eq "compact_shared_prefix_rom_tdp"}]
 set shared_prefix [expr {$explicit_tdp || $variant eq "compact_shared_prefix_rom"}]
@@ -31,6 +31,7 @@ if {$shared_prefix} {lappend defines HQC_DECODE_SHARE_PREFIX_ROM}
 if {$explicit_tdp} {lappend defines HQC_DECODE_EXPLICIT_TDP}
 if {$overlay_remainder} {lappend defines HQC_DECODE_OVERLAY_REMAINDER}
 if {$early_overlay} {lappend defines HQC_DECODE_OVERLAY_EARLY_READ}
+if {$variant eq "compact_shared_prefix_rom_rem_early_pulse"} {lappend defines HQC_DECODE_MAC_PULSE}
 set_property verilog_define $defines [current_fileset]
 foreach entry $paths {
     set entry [string trim $entry]
@@ -56,7 +57,7 @@ foreach {key file} {MATRIX_FILE anchor_matrix.mem METADATA_FILE point_metadata.m
     lappend generic ${key}=\"${path}\"
 }
 set strategy {}
-if {$variant eq "compact_shared_prefix_rom_rem_early_area"} {set strategy {-directive AreaOptimized_high}}
+if {$variant in {compact_shared_prefix_rom_rem_early_area compact_shared_prefix_rom_rem_early_pulse}} {set strategy {-directive AreaOptimized_high}}
 synth_design -top hqc_decode_only -part $part -mode out_of_context -max_dsp 0 -flatten_hierarchy rebuilt -generic $generic {*}$strategy
 if {[llength [get_cells -quiet -hier -filter {REF_NAME =~ hqc_codec_encode_only* || NAME =~ *u_encoder*}]]} {
     error "Encode logic present in decode-only implementation"

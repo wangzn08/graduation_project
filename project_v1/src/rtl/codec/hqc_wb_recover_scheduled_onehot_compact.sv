@@ -373,7 +373,11 @@ module hqc_wb_recover_scheduled #(
             mul_b[8*bank +:8]|=a_data[bank];
         end
 `ifdef HQC_DECODE_SHARE_ROTATION
+`ifdef HQC_DECODE_MAC_PULSE
+        for(int bank=0;bank<4;bank++) begin
+`else
         if(mac_active) for(int bank=0;bank<4;bank++) begin
+`endif
             if(mac_e_valid_q[bank]) mul_a[8*bank +:8]|=cache_data[1][2'(mac_rotation_q-2'(bank))];
             if(mac_f_valid_q[bank]) mul_b[8*bank +:8]|=cache_data[2][bank];
         end
@@ -405,6 +409,9 @@ module hqc_wb_recover_scheduled #(
         if(!rst_n) begin
             state<=IDLE; done<=0; load_pending_q<=0; num_pending_q<=0;
             quot_pending_q<=0; rem_pending_q<=0; n_we_q<=0; rem_check_q<=0;
+`ifdef HQC_DECODE_MAC_PULSE
+            mac_e_valid_q<=0; mac_f_valid_q<=0;
+`endif
 `ifdef HQC_DECODE_GF_ENABLE
             num_valid_q<=0;
 `endif
@@ -432,11 +439,18 @@ module hqc_wb_recover_scheduled #(
             rem_pending_q<=rem_request;
             if(rem_request) rem_tag_q<=rem_request_job;
 `ifdef HQC_DECODE_SHARE_ROTATION
+`ifdef HQC_DECODE_MAC_PULSE
+            mac_e_valid_q<=init ? 4'd0 : (rem_request ? rem_request_job[5:2]:quot_request_e_valid);
+            mac_f_valid_q<=init ? 4'd0 : (rem_request ? rem_request_job[5:2]:quot_request_valid);
+            if(quot_request || rem_request)
+                mac_rotation_q<=rem_request ? rem_request_job[11:10]:quot_word[1:0];
+`else
             if(quot_request || rem_request) begin
                 mac_rotation_q<=rem_request ? rem_request_job[11:10]:quot_word[1:0];
                 mac_e_valid_q<=rem_request ? rem_request_job[5:2]:quot_request_e_valid;
                 mac_f_valid_q<=rem_request ? rem_request_job[5:2]:quot_request_valid;
             end
+`endif
 `endif
             if(num_pending_q) begin
                 if(num_tag_q[0]) begin n_we_q<=1; n_wa_q<=num_tag_q[14:10]; n_wd_q<=num_value; end
@@ -523,6 +537,10 @@ module hqc_wb_recover_scheduled #(
             else $fatal(1,"Quotient E rotation predecode mismatch");
 `ifdef HQC_DECODE_SHARE_ROTATION
         assert(!(quot_request && rem_request)) else $fatal(1,"MAC issue overlap");
+`ifdef HQC_DECODE_MAC_PULSE
+        if(!mac_active) assert({mac_e_valid_q,mac_f_valid_q}==0)
+            else $fatal(1,"MAC lane enabled outside quotient or remainder issue");
+`endif
         if(state[8] && quot_pending_q)
             assert({mac_rotation_q,mac_e_valid_q,mac_f_valid_q}=={e_rotation_q,quot_e_valid_q,quot_valid_q})
                 else $fatal(1,"Shared quotient operand selection changed");

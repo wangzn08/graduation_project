@@ -1,5 +1,5 @@
 param(
-    [ValidateSet('compact','compact_lut','compact_lut_pair','compact_bilinear','compact_bilinear_ctl','compact_bilinear_anchor','compact_bilinear_joint','compact_shared_rotation','compact_rm_pair_peak','compact_rm_resident','compact_rs_operands','compact_rm_prefix_factored','compact_rm_prefix_packed','compact_shared_prefix_rom','compact_shared_prefix_rom_tdp','compact_shared_prefix_rom_rem','compact_shared_prefix_rom_rem_early','compact_shared_prefix_rom_rem_early_area','hybrid')][string]$Variant='compact',
+    [ValidateSet('compact','compact_lut','compact_lut_pair','compact_bilinear','compact_bilinear_ctl','compact_bilinear_anchor','compact_bilinear_joint','compact_shared_rotation','compact_rm_pair_peak','compact_rm_resident','compact_rs_operands','compact_rm_prefix_factored','compact_rm_prefix_packed','compact_shared_prefix_rom','compact_shared_prefix_rom_tdp','compact_shared_prefix_rom_rem','compact_shared_prefix_rom_rem_early','compact_shared_prefix_rom_rem_early_area','compact_shared_prefix_rom_rem_early_pulse','hybrid')][string]$Variant='compact',
     [switch]$SimOnly
 )
 $ErrorActionPreference='Stop'
@@ -9,7 +9,7 @@ $defines=@('+define+HQC_RANK_BUDGET','+define+HQC_DIRECT_RECOVERY','+define+HQC_
 if($Variant -ne 'hybrid') { $defines += '+define+HQC_QUOTIENT_FACTORED' }
 $factoredPrefix=$Variant -in 'compact_rm_prefix_factored','compact_rm_prefix_packed'
 $packedPrefix=$Variant -eq 'compact_rm_prefix_packed'
-$earlyOverlay=$Variant -in 'compact_shared_prefix_rom_rem_early','compact_shared_prefix_rom_rem_early_area'
+$earlyOverlay=$Variant -like 'compact_shared_prefix_rom_rem_early*'
 $overlayRemainder=$earlyOverlay -or $Variant -eq 'compact_shared_prefix_rom_rem'
 $explicitTdp=$overlayRemainder -or $Variant -eq 'compact_shared_prefix_rom_tdp'
 $sharedPrefix=$explicitTdp -or $Variant -eq 'compact_shared_prefix_rom'
@@ -28,6 +28,7 @@ if($sharedPrefix) { $defines += '+define+HQC_DECODE_SHARE_PREFIX_ROM' }
 if($explicitTdp) { $defines += '+define+HQC_DECODE_EXPLICIT_TDP' }
 if($overlayRemainder) { $defines += '+define+HQC_DECODE_OVERLAY_REMAINDER' }
 if($earlyOverlay) { $defines += '+define+HQC_DECODE_OVERLAY_EARLY_READ' }
+if($Variant -eq 'compact_shared_prefix_rom_rem_early_pulse') { $defines += '+define+HQC_DECODE_MAC_PULSE' }
 $sources=@(foreach($entry in Get-Content (Join-Path $PSScriptRoot $list)) {
     if($Variant -like 'compact_lut*' -and $entry -eq 'core/gf256_mul_rom_pair.sv') { $entry='core/gf256_mul_pair_lut_ff.sv' }
     if(($Variant -like 'compact_bilinear*' -or $sharedRotation) -and $entry -eq 'core/gf256_mul_rom_pair.sv') { $entry='core/gf256_mul_decode_bilinear_exp.sv' }
@@ -85,5 +86,6 @@ if(!$SimOnly) {
 foreach($record in Import-Csv (Join-Path $out inputs_sha256.csv)) {
     if((Get-FileHash -LiteralPath $record.Path).Hash -ne $record.Hash) { throw "Input drift: $($record.Path)" }
 }
-Get-ChildItem $out -File | Where-Object Name -ne 'reports_sha256.csv' | Get-FileHash |
+$separateReceipts=@('reports_sha256.csv','overlay_boundary_sha256.csv','rm_overlay_boundary.log','rs_overlay_boundary.log')
+Get-ChildItem $out -File | Where-Object { $_.Name -notin $separateReceipts } | Get-FileHash |
     Select-Object Path,Hash | Export-Csv (Join-Path $out reports_sha256.csv) -NoTypeInformation

@@ -1,5 +1,5 @@
 param(
-    [ValidateSet('compact_shared_prefix_rom','compact_shared_prefix_rom_tdp','compact_shared_prefix_rom_rem','compact_shared_prefix_rom_rem_early','compact_shared_prefix_rom_rem_early_area')]
+    [ValidateSet('compact_shared_prefix_rom','compact_shared_prefix_rom_tdp','compact_shared_prefix_rom_rem','compact_shared_prefix_rom_rem_early','compact_shared_prefix_rom_rem_early_area','compact_shared_prefix_rom_rem_early_pulse')]
     [string]$Variant='compact_shared_prefix_rom'
 )
 $ErrorActionPreference='Stop'
