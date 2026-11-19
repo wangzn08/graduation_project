@@ -86,3 +86,20 @@ mapping shifts elsewhere cannot be assigned solely to either leaf.
 Neither is a joint pass. The worst paths now start at the WB basis
 Horner count and the recovery numerator pending flag, respectively,
 and end at the shared GF falling-edge partial-product registers.
+
+## Combined Issue, Anchor, and GF Enable
+
+`compact_bilinear_joint` combines both isolated changes and registers
+the basis Horner-active flags and recovery numerator lane enables. It
+passes the same 100 full fixtures and 128 variable-gap RS replays with
+the same rejection semantics, intermediate checks, and cycle counts.
+Routed: 2879 LUT, 2.5 BRAM tiles, DSP0, WNS -0.248 ns, WHS +0.049 ns.
+The combined point saves 81 LUT over bilinear control but loses 50 ps
+against the anchor-only point. Neither replaces the qualified KEM.
+
+The limiting recovery-state-to-GF half-cycle is 4.209 ns, including
+3.092 ns routing. The routed hierarchy attributes 1843 LUT to RS and
+978 to RM. Within RS, recovery uses 751 LUT and basis 620; these are
+better area targets than further registering individual enables.
+Reports and both regular and variable-gap input receipts are in
+`project_v1/reports/codec_decode_compact_bilinear_joint_v1`.

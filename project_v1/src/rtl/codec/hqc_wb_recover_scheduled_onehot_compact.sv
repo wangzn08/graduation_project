@@ -79,6 +79,11 @@ module hqc_wb_recover_scheduled #(
     logic num_pending_q,quot_pending_q,rem_pending_q;
     logic [14:0] num_tag_q,rem_tag_q;
     logic [3:0] num_valid_q,quot_valid_q,quot_e_valid_q;
+`ifdef HQC_DECODE_GF_ENABLE
+    wire [3:0] num_product_active=num_valid_q;
+`else
+    wire [3:0] num_product_active=num_valid_q & {4{num_pending_q}};
+`endif
     logic quot_first_q,quot_last_q,quot_issue_done_q;
     logic [1:0] quot_issue_group_q,out_group_q,e_rotation_q;
     logic [1:0] e_top_row_q[0:3];
@@ -304,7 +309,7 @@ module hqc_wb_recover_scheduled #(
             cache_ra[2][(int'(horner_q)-1)%4]=2'((int'(horner_q)-1)/4);
         end
         mul_a=0; mul_b=0;
-        if(num_pending_q) for(int bank=0;bank<4;bank++) if(num_valid_q[bank]) begin
+        for(int bank=0;bank<4;bank++) if(num_product_active[bank]) begin
             mul_a[8*bank +:8]|=cache_data[0][bank];
             mul_b[8*bank +:8]|=a_data[bank];
         end
@@ -330,6 +335,9 @@ module hqc_wb_recover_scheduled #(
         if(!rst_n) begin
             state<=IDLE; done<=0; load_pending_q<=0; num_pending_q<=0;
             quot_pending_q<=0; rem_pending_q<=0; n_we_q<=0; rem_check_q<=0;
+`ifdef HQC_DECODE_GF_ENABLE
+            num_valid_q<=0;
+`endif
         end else begin
             done<=0; n_we_q<=0; rem_check_q<=0;
             if(num_acc_write || quot_acc_write || rem_acc_write) accumulator_q<=accumulator_input;
@@ -340,7 +348,12 @@ module hqc_wb_recover_scheduled #(
                 if(load_tag_q==15 && loaded_q!=0) bad_q<=1;
             end
             num_pending_q<=num_request;
-            if(num_request) begin num_tag_q<=num_request_job; num_valid_q<=num_request_valid; end
+            if(num_request) num_tag_q<=num_request_job;
+`ifdef HQC_DECODE_GF_ENABLE
+            num_valid_q<=init ? 4'd0:num_request_valid;
+`else
+            if(num_request) num_valid_q<=num_request_valid;
+`endif
             quot_pending_q<=quot_request;
             if(quot_request) begin
                 quot_valid_q<=quot_request_valid; quot_e_valid_q<=quot_request_e_valid;
@@ -413,6 +426,10 @@ module hqc_wb_recover_scheduled #(
     logic [9:0] quot_debug_tag_q;
     always @(posedge clk) quot_debug_tag_q<=quot_prefetch_address;
     always @(posedge clk) if(rst_n) begin
+`ifdef HQC_DECODE_GF_ENABLE
+        if(!num_pending_q) assert(num_product_active==0)
+            else $fatal(1,"Numerator arithmetic enabled without issue");
+`endif
 `ifdef HQC_DECODE_PREFETCH_CONTROL
         assert({factor_rem_q,factor_quot_q,rem_issue_active_q}==
                {factor_rem,factor_quot,legacy_rem_request})

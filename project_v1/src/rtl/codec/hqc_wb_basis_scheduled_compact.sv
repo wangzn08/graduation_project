@@ -27,6 +27,20 @@ module hqc_wb_basis_scheduled #(parameter bit EXTERNAL_ARITH=0,
     assign bound[0]=(rank_q[0]-7'd2)>>1;
     assign bound[1]=(rank_q[1]-7'd1)>>1;
     logic [4:0] k_q,remaining_q[0:1];
+`ifdef HQC_DECODE_GF_ENABLE
+    logic [1:0] eval_product_active;
+    always_ff @(posedge clk) begin
+        if(!rst_n) eval_product_active<=0;
+        else for(int r=0;r<2;r++) begin
+            if(state==EVAL_INIT)
+                eval_product_active[r]<=(!zero_ratio_q || r!=pivot_q) && (bound[r]!=0 || r==pivot_q);
+            else if(state!=EVAL_RUN || remaining_q[r]==1)
+                eval_product_active[r]<=0;
+        end
+    end
+`else
+    wire [1:0] eval_product_active={remaining_q[1]!=0,remaining_q[0]!=0};
+`endif
     logic [7:0] scale_q,h_q,ia_q,a_q,next_a_q,reciprocal_q,ratio_q;
     logic [7:0] delta_q[0:1],high_q[0:3],acc_q[0:3],cache_q[0:3];
     logic [3:0] read_enable,write_enable_q;
@@ -112,7 +126,7 @@ module hqc_wb_basis_scheduled #(parameter bit EXTERNAL_ARITH=0,
             DRAIN: if(zero_ratio_q) for(int c=0;c<2;c++) begin
                 gf_a[2+c]=acc_q[2*pivot_q+c]; gf_b[2+c]=next_a_q;
             end
-            EVAL_RUN: for(int b=0;b<4;b++) if(remaining_q[b/2]!=0) begin gf_a[b]=acc_q[b]; gf_b[b]=next_a_q; end
+            EVAL_RUN: for(int b=0;b<4;b++) if(eval_product_active[b/2]) begin gf_a[b]=acc_q[b]; gf_b[b]=next_a_q; end
             default: ;
         endcase
     end
@@ -199,6 +213,11 @@ module hqc_wb_basis_scheduled #(parameter bit EXTERNAL_ARITH=0,
     end
 `ifndef SYNTHESIS
     always @(posedge clk) if(rst_n) begin
+`ifdef HQC_DECODE_GF_ENABLE
+        if(state==EVAL_RUN)
+            assert(eval_product_active=={remaining_q[1]!=0,remaining_q[0]!=0})
+                else $fatal(1,"Horner arithmetic enable changed");
+`endif
         if(state==RECIPROCAL) begin
             assert(delta_q[0]!=0 || delta_q[1]!=0) else $fatal(1,"ranked zero discrepancy pair");
             assert(int'(bound[0])+int'(bound[1])==int'(index_q)) else $fatal(1,"ranked sum invariant");
