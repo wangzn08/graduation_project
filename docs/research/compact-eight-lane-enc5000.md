@@ -297,3 +297,41 @@ the bitmap edge suite with `-DenseSupport -BitmapLookahead
 the prime-candidate identity. Whole-KEM synthesis is 28672 LUT,
 15706 FF, 30 tiles, and DSP0, versus 28654 LUT for the page
 control before physical optimization.
+
+## Qualified 125 MHz Point
+
+`enc5000prime10_8ns/route_prime8post` is the joint timing and AT
+pass. The first `prime8` route fails setup at -0.085 ns; one
+post-route AggressiveExplore pass on that exact checkpoint passes
+at +0.006 ns WNS and +0.069 ns WHS, with zero TNS/THS, route
+errors, DSP, latches and error/critical DRC. The 8 ns clock and
+internal coverage are unchanged. The eight canonical vector banks
+still use two RAMB36 each and the sparse multiplier is eight-lane.
+
+| Measure | Qualified reference | Primed candidate | Change |
+| --- | ---: | ---: | ---: |
+| Routed LUT / FF / tiles | 25750 / 15472 / 30 | 27560 / 15758 / 30 | +1810 LUT |
+| KeyGen cycles / us | 3086 / 24.688 | 2741 / 21.928 | AT -8.04% |
+| Encaps cycles / us | 5353 / 42.824 | 4979 / 39.832 | AT -3.70% |
+| Decaps cycles / us | 8226 / 65.808 | 7796 / 62.368 | AT -1.88% |
+
+The 541 SHA-256 entries include 202 exact RTL sources, the
+270 unchanged C vector files, all ten normal/reject simulations,
+both sampler checks, synthesis and both routed checkpoints/reports.
+This is internal OOC signoff only, with no board I/O timing claim.
+The compact default remains unchanged.
+
+To reproduce in a fresh worktree on the same Vivado/ModelSim
+versions, use the established compact SDP feature set plus
+`-EarlyGroup -FactoredQuotient -EntropyReplay` with the compact
+simulation and synthesis scripts. The archived run uses
+`-RunTag enc5000prime10`; simulation additionally uses
+`-VendorRam -Cases 10 -Profile`. Route the resulting variant with
+`route_l8_window.ps1 -PeriodNs 8 -RunTag prime8`. Then set
+`HQC_ROUTE_FROM=prime8` for a separate `-RunTag prime8post` route
+using the same period and variant. The standalone sampler flags
+are listed above. Verify frozen evidence with:
+
+```powershell
+& ./project_v1/scripts/check_enc5000_gate.ps1 -Identity enc5000prime10_8ns -RouteTag prime8post
+```
