@@ -71,6 +71,7 @@ set gate [expr {$wns >= 0.0 && $whs >= 0.0 && !$dsp_count && !$latch_count &&
 set fp [open [file join $reports route_gate.txt] w]
 puts $fp "VARIANT=$variant\nPERIOD_NS=$period\nWNS_NS=$wns\nWHS_NS=$whs\nDSP_COUNT=$dsp_count\nTIMING_GATE=$gate"
 puts $fp "LATCH_COUNT=$latch_count\nINTERNAL_TIMING_COVERAGE=$coverage\nDRC_ERROR_CRITICAL_WARNING=$drc_count"
+puts $fp "ROUTE_INPUT_BLOB=[string trim [exec git hash-object -- $source]]"
 if {$postopt} {
     puts $fp "POSTOPT_INPUT_ROUTE=$from"
     puts $fp "POSTOPT_INPUT_BLOB=[string trim [exec git hash-object -- $source]]"

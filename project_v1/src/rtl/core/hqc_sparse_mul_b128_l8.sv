@@ -35,6 +35,8 @@ module hqc_sparse_mul_b128_l8 #(
     output logic result_we,
     output logic [7:0] result_waddr,
     output logic [B-1:0] result_wdata,
+    output wire result_preview_valid,
+    output wire [7:0] result_preview_addr,
     input  logic product_re, product_we,
     input  logic [7:0] product_raddr, product_waddr,
     input  logic [B-1:0] product_wdata,
@@ -150,6 +152,13 @@ module hqc_sparse_mul_b128_l8 #(
         8'(GROUP_STRIDE - RETIRE_DELAY) + {6'd0, window_cycle_q[1:0]} :
         window_cycle_q - RETIRE_DELAY;
     wire window_group_done = window_cycle_q >= WORDS + RETIRE_DELAY + 2;
+    // The final group's output is monotone. With the two output stages
+    // below, this preview aligns a C3 scalar read with result_we/wdata.
+    assign result_preview_valid = RETIRE_WINDOW && state == ST_RUN &&
+        group_q + 1'b1 == group_count_q &&
+        window_cycle_q >= RETIRE_DELAY - 2 &&
+        window_cycle_q < WORDS + RETIRE_DELAY - 2;
+    assign result_preview_addr = window_cycle_q - 8'(RETIRE_DELAY - 2);
     wire window_output_valid;
     wire [7:0] window_output_addr;
     wire [B-1:0] window_output_data;

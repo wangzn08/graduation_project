@@ -72,3 +72,44 @@ It instantiates no array memory. ModelSim
 113 words and 57 ordered writes/reads per stream, a three-clock response,
 backpressure, phase pauses and odd-tail padding. It does not yet prove
 the live slot, KEM, area or timing behavior of the integrated candidate.
+
+## Integrated Prototype
+
+Select `-EntropyReplay` on the compact drivers; the default filelist
+still uses the original sequencer. The experimental sequencer is kept
+in a separate filelist while the original sequencer has local edits.
+The multiplier preview port is left unconnected by the default top.
+Normal encapsulation uses SLOT5 for the raw SHAKE stream. It reads R1
+with a two-cycle preview of final-group retirement, aligns each scalar
+return with the registered result, and writes U into packed host RAM.
+The test asserts response alignment and all 139 output addresses. The
+original U scan remains available when the first preview was missed.
+
+| Build / run tag | Cases | Keygen max | Encaps max | Decaps max |
+| --- | ---: | ---: | ---: | ---: |
+| Qualified reference | 10 | 3086 | 5353 | 8226 |
+| Replay only / `enc5000replay` | 3 | 3086 | 5123 | 8226 |
+| Replay + retirement / `enc5000u10` | 10 | 3086 | 4979 | 8226 |
+
+All normal and FO reject cases in each run passed with vendor RAM and
+the C vectors. The two incremental savings are 230 and 144 cycles.
+This proves the cycle target, not the 125 MHz or three-stage AT target.
+
+| Post-synth instance | Reference LUT | Prototype LUT | Delta |
+| --- | ---: | ---: | ---: |
+| Total | 26721 | 28747 | +2026 |
+| Sparse multiplier | 9300 | 10631 | +1331 |
+| Sponge | 4596 | 5472 | +876 |
+| Sequencer (exclusive) | 4486 | 3829 | -657 |
+| Replay adapter | 0 | 298 | +298 |
+
+The candidate has 15830 FF, 30 BRAM tiles, no DSP or latch, and no
+synthesis errors or critical warnings. At the same clock and BRAM
+count, the unchanged KeyGen/Decaps cycle counts leave no routed LUT
+headroom over 25750. This prototype is not the new default.
+The first area experiments should test the two changed boundaries:
+the newly live multiplier result bus and the additional finite
+squeeze length. A direct output from the resident result stage and
+continuous SHAKE with an exact adapter-controlled stop are the
+respective controls. The hierarchy deltas alone do not attribute all
+of the area to individual RTL edits.

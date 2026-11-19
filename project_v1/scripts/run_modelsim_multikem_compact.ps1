@@ -25,11 +25,15 @@ param(
     [switch]$RecoveryRowDecode,
     [switch]$EarlyGroup,
     [switch]$FactoredQuotient,
+    [switch]$EntropyReplay,
     [switch]$SharedNibbleRom,
     [switch]$SplitGfMsb,
     [switch]$VendorRam,
     [ValidatePattern('^[a-z0-9_]*$')][string]$RunTag = ''
 )
+if ($EntropyReplay -and (!$VendorRam -or !$EarlyGroup -or !$FactoredQuotient -or !$DenseSupport -or !$FoldDenseError -or !$PackResults -or !$RunTag)) {
+    throw 'EntropyReplay requires a named vendor SDP early-group run with dense folded support and packed results'
+}
 if ($RecoveryRowDecode -and !$RunTag) { throw 'Use a separate RunTag with RecoveryRowDecode' }
 if ($FactoredQuotient -and (!$RunTag -or $RecoveryRowDecode)) { throw 'Isolate FactoredQuotient from RecoveryRowDecode and name the run' }
 if ($SharedNibbleRom -and (!$EarlyGroup -or !$FactoredQuotient)) { throw 'SharedNibbleRom requires the factored early-group control' }
@@ -42,6 +46,7 @@ $ErrorActionPreference = "Stop"
 $ProjectRoot = Resolve-Path (Join-Path $PSScriptRoot "..")
 $SimDir = Join-Path $ProjectRoot "sim"
 $Filelist = Join-Path $ProjectRoot "sim\modelsim_filelist_kem_compact.f"
+if ($EntropyReplay) { $Filelist = Join-Path $ProjectRoot "sim\modelsim_filelist_kem_entropy.f" }
 $VectorRoot = Join-Path $ProjectRoot "sim\multikem_vectors"
 $LogDir = Join-Path $ProjectRoot "reports\modelsim"
 $Summary = Join-Path $LogDir "multikem_summary.txt"
@@ -213,6 +218,7 @@ $summaryLines = @(
     "RS_RECOVERY_ROW_DECODE=$([int][bool]$RecoveryRowDecode)"
     "L8_EARLY_GROUP=$([int][bool]$EarlyGroup)"
     "RS_QUOTIENT_FACTORED=$([int][bool]$FactoredQuotient)"
+    "ENTROPY_REPLAY=$([int][bool]$EntropyReplay)"
     "GF_SHARED_NIBBLE=$([int][bool]$SharedNibbleRom)"
     "GF_SPLIT_MSB=$([int][bool]$SplitGfMsb)"
     "SDP_VECTORS=$([int][bool]$SdpVectors)"

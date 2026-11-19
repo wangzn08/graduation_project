@@ -20,12 +20,16 @@ param(
     [switch]$RecoveryRowDecode,
     [switch]$EarlyGroup,
     [switch]$FactoredQuotient,
+    [switch]$EntropyReplay,
     [switch]$SharedNibbleRom,
     [switch]$SplitGfMsb,
     [switch]$PreserveHierarchy,
     [switch]$AreaOptimized,
     [ValidatePattern('^[a-z0-9_]*$')][string]$RunTag = ''
 )
+if ($EntropyReplay -and (!$EarlyGroup -or !$FactoredQuotient -or !$DenseSupport -or !$FoldDenseError -or !$PackResults -or !$RunTag)) {
+    throw 'EntropyReplay requires a named SDP early-group run with dense folded support and packed results'
+}
 if ($RecoveryRowDecode -and !$RunTag) { throw 'Use a separate RunTag with RecoveryRowDecode' }
 if ($FactoredQuotient -and (!$RunTag -or $RecoveryRowDecode)) { throw 'Isolate FactoredQuotient from RecoveryRowDecode and name the run' }
 if ($SharedNibbleRom -and (!$EarlyGroup -or !$FactoredQuotient)) { throw 'SharedNibbleRom requires the factored early-group control' }
@@ -118,6 +122,7 @@ $env:HQC_HASH_MUL_OVERLAP = if ($HashMulOverlap) { '1' } else { '0' }
 $env:HQC_RS_RECOVERY_ROW_DECODE = if ($RecoveryRowDecode) { '1' } else { '0' }
 $env:HQC_L8_EARLY_GROUP = if ($EarlyGroup) { '1' } else { '0' }
 $env:HQC_QUOTIENT_FACTORED = if ($FactoredQuotient) { '1' } else { '0' }
+$env:HQC_ENTROPY_REPLAY = if ($EntropyReplay) { '1' } else { '0' }
 $env:HQC_GF_SHARED_NIBBLE = if ($SharedNibbleRom) { '1' } else { '0' }
 $env:HQC_GF_SPLIT_MSB = if ($SplitGfMsb) { '1' } else { '0' }
 $env:HQC_PRESERVE_HIERARCHY = if ($PreserveHierarchy) { '1' } else { '0' }

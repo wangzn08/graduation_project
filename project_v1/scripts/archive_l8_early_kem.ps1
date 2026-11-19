@@ -1,5 +1,5 @@
 param(
-    [Parameter(Mandatory)][ValidateSet('l8earlygrp','l8earlyfact','l8earlygf','l8earlysplit')][string]$Tag,
+    [Parameter(Mandatory)][ValidateSet('l8earlygrp','l8earlyfact','l8earlygf','l8earlysplit','enc5000u10')][string]$Tag,
     [ValidatePattern('^[a-z0-9_]+$')][string]$ArchiveSuffix
 )
 $ErrorActionPreference = 'Stop'
@@ -16,8 +16,10 @@ $simManifest = Join-Path $sim[0].FullName 'rtl_sha256.txt'
 if (Compare-Object (Get-Content $nativeManifest) (Get-Content $simManifest)) { throw 'RTL manifest mismatch' }
 $config = Get-Content (Join-Path $native[0].FullName 'configuration.txt') -Raw
 if ($config -notmatch '(?m)^L8_EARLY_GROUP=1\s*$') { throw 'Early group synthesis option missing' }
-if ($Tag -in @('l8earlyfact','l8earlygf','l8earlysplit') -and ($config -notmatch '(?m)^RS_QUOTIENT_FACTORED=1\s*$' -or
+if ($Tag -in @('l8earlyfact','l8earlygf','l8earlysplit','enc5000u10') -and ($config -notmatch '(?m)^RS_QUOTIENT_FACTORED=1\s*$' -or
     $summary -notmatch '(?m)^RS_QUOTIENT_FACTORED=1\s*$')) { throw 'Factored schedule option mismatch' }
+if ($Tag -eq 'enc5000u10' -and ($config -notmatch '(?m)^ENTROPY_REPLAY=1\s*$' -or
+    $summary -notmatch '(?m)^ENTROPY_REPLAY=1\s*$')) { throw 'Entropy replay option mismatch' }
 if ($Tag -eq 'l8earlygf' -and ($config -notmatch '(?m)^GF_SHARED_NIBBLE=1\s*$' -or
     $summary -notmatch '(?m)^GF_SHARED_NIBBLE=1\s*$')) { throw 'Shared GF ROM option mismatch' }
 if ($Tag -eq 'l8earlysplit' -and ($config -notmatch '(?m)^GF_SPLIT_MSB=1\s*$' -or
@@ -32,9 +34,41 @@ $groups = @{
     vectors = (Join-Path $root "sim/multikem_vectors/run_$Tag")
 }
 foreach ($route in Get-ChildItem $native[0].FullName -Directory -Filter 'route_*') {
-    if (Test-Path (Join-Path $route.FullName 'route_gate.txt')) { $groups[$route.Name] = $route.FullName }
+    $gate = Join-Path $route.FullName 'route_gate.txt'
+    if (!(Test-Path -LiteralPath $gate)) { continue }
+    if ($Tag -eq 'enc5000u10') {
+        $data = ConvertFrom-StringData (Get-Content -LiteralPath $gate -Raw)
+        $routeInput = if ($data.POSTOPT_INPUT_ROUTE) {
+            Join-Path $native[0].FullName "route_$($data.POSTOPT_INPUT_ROUTE)/post_route.dcp"
+        } else { Join-Path $native[0].FullName 'post_synth.dcp' }
+        $blob = git -C $root hash-object -- $routeInput
+        if ($LASTEXITCODE -ne 0 -or $data.ROUTE_INPUT_BLOB -ne $blob) {
+            throw "Route source checkpoint mismatch: $gate"
+        }
+    }
+    $groups[$route.Name] = $route.FullName
+}
+if ($Tag -eq 'enc5000u10') {
+    if ($groups.Count -le 3) { throw 'No completed route to archive' }
+    $rtlRoot = (Resolve-Path (Join-Path $root 'src/rtl')).Path
+    $sources = foreach ($line in Get-Content $nativeManifest) {
+        if ($line -notmatch '^([a-fA-F0-9]{64}) (.+)$') { throw 'Malformed RTL hash' }
+        $expected = $Matches[1]
+        $path = $Matches[2]
+        $relative = [IO.Path]::GetRelativePath($rtlRoot, $path)
+        if ($relative -match '^\.\.' -or [IO.Path]::IsPathRooted($relative) -or
+            (Get-FileHash -LiteralPath $path).Hash -ne $expected) {
+            throw "RTL source identity mismatch: $path"
+        }
+        @{ Path = $path; Relative = $relative }
+    }
 }
 New-Item -ItemType Directory -Path $out | Out-Null
+foreach ($rtl in $sources) {
+    $dest = Join-Path (Join-Path $out 'verified_rtl') $rtl.Relative
+    New-Item -ItemType Directory -Force -Path (Split-Path $dest) | Out-Null
+    Copy-Item -LiteralPath $rtl.Path -Destination $dest
+}
 foreach ($name in $groups.Keys) {
     $destination = Join-Path $out $name
     if ($name -eq 'vectors') {

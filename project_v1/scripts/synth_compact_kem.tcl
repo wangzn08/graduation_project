@@ -65,7 +65,9 @@ if {[info exists ::env(HQC_SYNTH_TAG)] && $::env(HQC_SYNTH_TAG) ne ""} {
 }
 set reports [file join $root reports l8_window kem_$variant]
 file mkdir $reports
-set filelist [open [file join $root sim modelsim_filelist_kem_compact.f] r]
+set entropy_replay [expr {[info exists ::env(HQC_ENTROPY_REPLAY)] && $::env(HQC_ENTROPY_REPLAY)}]
+set filelist_name [expr {$entropy_replay ? "modelsim_filelist_kem_entropy.f" : "modelsim_filelist_kem_compact.f"}]
+set filelist [open [file join $root sim $filelist_name] r]
 set source_lines [split [read $filelist] \n]
 close $filelist
 set filelist_base [file join $root .. clean_rtl sim]
@@ -163,6 +165,7 @@ puts $fp "HASH_MUL_OVERLAP=$hash_mul_overlap"
 puts $fp "RS_RECOVERY_ROW_DECODE=[expr {"HQC_RS_RECOVERY_ROW_DECODE" in $defines}]"
 puts $fp "L8_EARLY_GROUP=[expr {"HQC_L8_EARLY_GROUP" in $defines}]"
 puts $fp "RS_QUOTIENT_FACTORED=[expr {"HQC_QUOTIENT_FACTORED" in $defines}]"
+puts $fp "ENTROPY_REPLAY=$entropy_replay"
 puts $fp "GF_SHARED_NIBBLE=[expr {"HQC_GF_SHARED_NIBBLE" in $defines}]"
 puts $fp "GF_SPLIT_MSB=[expr {"HQC_GF_SPLIT_MSB" in $defines}]"
 if {$hierarchy_mode ne "rebuilt"} { puts $fp "FLATTEN_HIERARCHY=$hierarchy_mode" }
