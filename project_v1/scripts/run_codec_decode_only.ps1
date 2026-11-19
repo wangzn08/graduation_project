@@ -1,5 +1,5 @@
 param(
-    [ValidateSet('compact','compact_lut','compact_lut_pair','compact_bilinear','compact_bilinear_ctl','compact_bilinear_anchor','compact_bilinear_joint','compact_shared_rotation','compact_rm_pair_peak','compact_rm_resident','compact_rs_operands','compact_rm_prefix_factored','compact_rm_prefix_packed','hybrid')][string]$Variant='compact',
+    [ValidateSet('compact','compact_lut','compact_lut_pair','compact_bilinear','compact_bilinear_ctl','compact_bilinear_anchor','compact_bilinear_joint','compact_shared_rotation','compact_rm_pair_peak','compact_rm_resident','compact_rs_operands','compact_rm_prefix_factored','compact_rm_prefix_packed','compact_shared_prefix_rom','hybrid')][string]$Variant='compact',
     [switch]$SimOnly
 )
 $ErrorActionPreference='Stop'
@@ -9,7 +9,8 @@ $defines=@('+define+HQC_RANK_BUDGET','+define+HQC_DIRECT_RECOVERY','+define+HQC_
 if($Variant -ne 'hybrid') { $defines += '+define+HQC_QUOTIENT_FACTORED' }
 $factoredPrefix=$Variant -in 'compact_rm_prefix_factored','compact_rm_prefix_packed'
 $packedPrefix=$Variant -eq 'compact_rm_prefix_packed'
-$rsOperands=$factoredPrefix -or $Variant -eq 'compact_rs_operands'
+$sharedPrefix=$Variant -eq 'compact_shared_prefix_rom'
+$rsOperands=$factoredPrefix -or $sharedPrefix -or $Variant -eq 'compact_rs_operands'
 $rmPairPeak=$rsOperands -or $Variant -in 'compact_rm_pair_peak','compact_rm_resident'
 $sharedRotation=$rmPairPeak -or $Variant -eq 'compact_shared_rotation'
 if($sharedRotation -or $Variant -in 'compact_bilinear_ctl','compact_bilinear_joint') { $defines += '+define+HQC_DECODE_PREFETCH_CONTROL' }
@@ -20,6 +21,7 @@ if($rmPairPeak) { $defines += '+define+HQC_DECODE_RM_PAIR_PEAK' }
 if($Variant -eq 'compact_rm_resident') { $defines += '+define+HQC_DECODE_RM_STATIONARY_SOURCE' }
 if($rsOperands) { $defines += '+define+HQC_DECODE_RS_OPERAND_SHARE' }
 if($packedPrefix) { $defines += '+define+HQC_DECODE_PREFIX_PACKED' }
+if($sharedPrefix) { $defines += '+define+HQC_DECODE_SHARE_PREFIX_ROM' }
 $sources=@(foreach($entry in Get-Content (Join-Path $PSScriptRoot $list)) {
     if($Variant -like 'compact_lut*' -and $entry -eq 'core/gf256_mul_rom_pair.sv') { $entry='core/gf256_mul_pair_lut_ff.sv' }
     if(($Variant -like 'compact_bilinear*' -or $sharedRotation) -and $entry -eq 'core/gf256_mul_rom_pair.sv') { $entry='core/gf256_mul_decode_bilinear_exp.sv' }

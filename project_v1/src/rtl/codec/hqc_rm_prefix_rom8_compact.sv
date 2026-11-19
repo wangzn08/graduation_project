@@ -1,11 +1,13 @@
 // Exact four-point centered transform of four population counts in 0..3.
 // Two lanes share the two read ports of each 256x16 constant ROM.
-module hqc_rm_prefix_rom8(
+module hqc_rm_prefix_rom8 #(
+    parameter int LANES=8
+) (
     input wire clk,enable,
-    input wire [7:0] counts[0:7],
-    output wire [15:0] coefficients[0:7]
+    input wire [7:0] counts[0:LANES-1],
+    output wire [15:0] coefficients[0:LANES-1]
 );
-    for(genvar pair_id=0;pair_id<4;pair_id++) begin : g_pair
+    for(genvar pair_id=0;pair_id<LANES/2;pair_id++) begin : g_pair
         (* rom_style="distributed" *) logic [15:0] table_q[0:255];
         logic [15:0] first_q,second_q;
         initial for(int address=0;address<256;address++) begin

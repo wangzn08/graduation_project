@@ -49,7 +49,16 @@ module tb_rs_aligned #(parameter bit PIPELINED_DIVISION=1,
 `endif
     hqc_rs_aligned #(.MATRIX_FILE({DIR,"/anchor_matrix.mem"}),.METADATA_FILE({DIR,"/point_metadata.mem"}),
         .POLYNOMIAL_FILE({DIR,"/anchor_polynomial.mem"}),.OUTPUT_METADATA_FILE({DIR,"/output_metadata.mem"}),
-        .PIPELINED_DIVISION(PIPELINED_DIVISION)) dut(.*);
+        .PIPELINED_DIVISION(PIPELINED_DIVISION)
+`ifdef HQC_DECODE_PREFIX_OVERLAY_TEST
+        ,.SHARE_PREFIX_ROM(1)
+`endif
+    ) dut(
+`ifdef HQC_DECODE_PREFIX_OVERLAY_TEST
+        .shared_prefix_address(32'd0),.shared_prefix_enable(1'b0),.shared_prefix_real(1'b0),
+        .shared_prefix_coefficient(),
+`endif
+        .*);
 `else
     hqc_rs_gao #(.MATRIX_FILE({DIR,"/gao_matrix.mem"}),.MODULUS_FILE({DIR,"/gao_modulus.mem"}),
         .OUTPUT_METADATA_FILE({DIR,"/output_metadata.mem"})) dut(.*);

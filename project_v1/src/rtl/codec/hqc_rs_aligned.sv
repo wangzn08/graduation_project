@@ -2,6 +2,9 @@
 module hqc_rs_aligned #(
     parameter MATRIX_FILE="",METADATA_FILE="",POLYNOMIAL_FILE="",OUTPUT_METADATA_FILE="",
     parameter bit PIPELINED_DIVISION=1
+`ifdef HQC_DECODE_SHARE_PREFIX_ROM
+    ,parameter bit SHARE_PREFIX_ROM=0
+`endif
 ) (
     input logic clk,rst_n,start,
     input logic [7:0] in_symbol,
@@ -11,6 +14,11 @@ module hqc_rs_aligned #(
     output wire out_valid,
     input logic out_ready,
     output wire uncorrectable,done
+`ifdef HQC_DECODE_SHARE_PREFIX_ROM
+    ,input wire [31:0] shared_prefix_address,
+    input wire shared_prefix_enable,shared_prefix_real,
+    output wire [63:0] shared_prefix_coefficient
+`endif
 );
     logic active_q,recover_phase_q;
     wire initialize=start && !active_q;
@@ -35,7 +43,15 @@ module hqc_rs_aligned #(
         .shared_mul_a(front_a),.shared_mul_b(front_b),.shared_mul_product(products),
         .shared_inverse_a(front_inverse_a),.shared_inverse_value(inverse_value));
 `ifdef HQC_DIRECT_RECOVERY
-    hqc_wb_recover_scheduled #(.POLYNOMIAL_FILE(POLYNOMIAL_FILE),.OUTPUT_METADATA_FILE(OUTPUT_METADATA_FILE)) u_recover(
+    hqc_wb_recover_scheduled #(.POLYNOMIAL_FILE(POLYNOMIAL_FILE),.OUTPUT_METADATA_FILE(OUTPUT_METADATA_FILE)
+`ifdef HQC_DECODE_SHARE_PREFIX_ROM
+        ,.SHARE_PREFIX_ROM(SHARE_PREFIX_ROM)
+`endif
+    ) u_recover(
+`ifdef HQC_DECODE_SHARE_PREFIX_ROM
+        .shared_prefix_address,.shared_prefix_enable,.shared_prefix_real,.shared_prefix_coefficient,
+        .recover_owner(recover_phase_q),
+`endif
 `else
     hqc_wb_recover #(.POLYNOMIAL_FILE(POLYNOMIAL_FILE),.OUTPUT_METADATA_FILE(OUTPUT_METADATA_FILE),
         .PIPELINED_DIVISION(PIPELINED_DIVISION)) u_recover(

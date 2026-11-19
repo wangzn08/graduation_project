@@ -2,6 +2,9 @@
 // Q/E/F use private narrow banks. N is a single sequential SDP workspace.
 module hqc_wb_recover_scheduled #(
     parameter POLYNOMIAL_FILE="",parameter OUTPUT_METADATA_FILE=""
+`ifdef HQC_DECODE_SHARE_PREFIX_ROM
+    ,parameter bit SHARE_PREFIX_ROM=0
+`endif
 ) (
     input logic clk,rst_n,init,start,winner_row,
     output wire coefficient_read,
@@ -22,6 +25,11 @@ module hqc_wb_recover_scheduled #(
     output wire uncorrectable,
     output logic done,
     output wire ready
+`ifdef HQC_DECODE_SHARE_PREFIX_ROM
+    ,input wire [31:0] shared_prefix_address,
+    input wire shared_prefix_enable,shared_prefix_real,recover_owner,
+    output wire [63:0] shared_prefix_coefficient
+`endif
 );
     // Explicit state bits prevent fallback to a binary control decoder.
     typedef enum logic [13:0] {
@@ -265,7 +273,16 @@ module hqc_wb_recover_scheduled #(
     wire selected_rem_request=legacy_rem_request;
 `endif
     wire [9:0] quot_prefetch_address={degree_q,quot_prefetch_power,quot_prefetch_group};
-    hqc_recovery_schedule u_schedule(.clk,.num_address(num_prefetch_address),
+    hqc_recovery_schedule
+`ifdef HQC_DECODE_SHARE_PREFIX_ROM
+    #(.SHARE_PREFIX_ROM(SHARE_PREFIX_ROM))
+`endif
+    u_schedule(
+`ifdef HQC_DECODE_SHARE_PREFIX_ROM
+        .shared_prefix_address,.shared_prefix_enable,.shared_prefix_real,.shared_prefix_coefficient,
+        .recover_owner,.num_issue(num_request),.rst_n,
+`endif
+        .clk,.num_address(num_prefetch_address),
         .rem_address(rem_prefetch_address),.quot_address(quot_prefetch_address),
         .num_word,.rem_word,.quot_word);
     always_comb begin

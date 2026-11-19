@@ -1,10 +1,19 @@
 // Exact centered four-point ROM prefix, then a fixed eight-sample SDF pipe.
-module hqc_rm_stream8_table (
+module hqc_rm_stream8_table
+`ifdef HQC_DECODE_SHARE_PREFIX_ROM
+    #(parameter bit SHARE_PREFIX_ROM=0)
+`endif
+(
     input wire clk,rst_n,init,start,
     input wire [127:0] rm_word_in[0:2],
     output wire ready,
     output logic [7:0] symbol_out,
     output logic done
+`ifdef HQC_DECODE_SHARE_PREFIX_ROM
+    ,output wire [31:0] shared_prefix_address,
+    output wire shared_prefix_enable,shared_prefix_real,
+    input wire [63:0] shared_prefix_coefficient
+`endif
 );
     logic running_q,frame_q;
     logic [3:0] phase_q;
@@ -43,8 +52,29 @@ module hqc_rm_stream8_table (
     // three non-leading branches are stored locally; no replicated read RAM.
     wire [7:0] prefix_counts[0:7];
     wire [15:0] prefix_coefficients[0:7];
-    hqc_rm_prefix_rom8 u_prefix_rom(.clk,.enable(tick && phase_q[3:2]==0),
+    wire prefix_enable=tick && phase_q[3:2]==0;
+`ifdef HQC_DECODE_SHARE_PREFIX_ROM
+    assign shared_prefix_enable=prefix_enable;
+    assign shared_prefix_real=prefix_enable && real_beat;
+    if(SHARE_PREFIX_ROM) begin : g_shared_prefix
+        wire [7:0] local_counts[0:3];
+        wire [15:0] local_coefficients[0:3];
+        for(genvar lane=0;lane<4;lane++) begin : g_lane
+            assign shared_prefix_address[8*lane +:8]=prefix_counts[lane];
+            assign prefix_coefficients[lane]=shared_prefix_coefficient[16*lane +:16];
+            assign local_counts[lane]=prefix_counts[4+lane];
+            assign prefix_coefficients[4+lane]=local_coefficients[lane];
+        end
+        hqc_rm_prefix_rom8 #(.LANES(4)) u_local(.clk,.enable(prefix_enable),
+            .counts(local_counts),.coefficients(local_coefficients));
+    end else begin : g_local_prefix
+        assign shared_prefix_address=0;
+`endif
+    hqc_rm_prefix_rom8 u_prefix_rom(.clk,.enable(prefix_enable),
         .counts(prefix_counts),.coefficients(prefix_coefficients));
+`ifdef HQC_DECODE_SHARE_PREFIX_ROM
+    end
+`endif
     for(genvar lane=0;lane<8;lane++) begin : g_prefix
         wire signed [3:0] value[0:3],cached[1:3];
         for(genvar quarter=0;quarter<4;quarter++) begin : g_count

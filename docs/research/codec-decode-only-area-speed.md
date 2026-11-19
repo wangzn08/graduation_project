@@ -225,3 +225,19 @@ have retired, read both halves of the numerator schedule on the
 original edge. The other four RM lanes remain in logic. This
 requires ownership, address and edge assertions plus physical
 confirmation that the shared tables still map to two RAMB18.
+
+## RM/NUM ROM Overlay, Inferred
+
+`compact_shared_prefix_rom` overlays four RM prefix lanes on the
+high rows of the two numerator ROM banks. The recovery owner switches
+the A port to the original low-row NUM schedule; B is idle during
+recovery. The RTL asserts valid RM and NUM ownership and compares
+every checked read with the private table at the original edge.
+
+Complete decode and the dedicated shared-ROM RM/RS replays pass at
+unchanged boundaries. Routed: 2565 LUT, WNS -0.001 ns, WHS +0.085 ns,
+DSP0. Vivado replicated each inferred two-read ROM, raising BRAM
+to 3.5 tiles. This variant therefore fails the resource gate.
+Use explicit 18-bit true-dual-port RAMB18 if testing the overlay
+again; do not assume the logical bank count implies physical tiles.
+See `project_v1/reports/codec_decode_compact_shared_prefix_rom_v1`.

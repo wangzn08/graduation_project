@@ -60,10 +60,26 @@ module hqc_codec_aligned #(
         assign encode_word=0;
         assign encode_keep=0;
     end
-    hqc_rm_stream8_table u_rm(.clk,.rst_n,.init(state==IDLE && start && decode),.start(launch),.rm_word_in(rm_frame),.ready(rm_ready),.symbol_out(rm_symbol),.done(rm_done));
+`ifdef HQC_DECODE_SHARE_PREFIX_ROM
+    wire [31:0] shared_prefix_address;
+    wire [63:0] shared_prefix_coefficient;
+    wire shared_prefix_enable,shared_prefix_real;
+    hqc_rm_stream8_table #(.SHARE_PREFIX_ROM(DECODE_ONLY)) u_rm(
+        .shared_prefix_address,.shared_prefix_enable,.shared_prefix_real,.shared_prefix_coefficient,
+`else
+    hqc_rm_stream8_table u_rm(
+`endif
+        .clk,.rst_n,.init(state==IDLE && start && decode),.start(launch),.rm_word_in(rm_frame),
+        .ready(rm_ready),.symbol_out(rm_symbol),.done(rm_done));
     hqc_rs_aligned #(.MATRIX_FILE(MATRIX_FILE),.METADATA_FILE(METADATA_FILE),
         .POLYNOMIAL_FILE(POLYNOMIAL_FILE),.OUTPUT_METADATA_FILE(OUTPUT_METADATA_FILE),
+`ifdef HQC_DECODE_SHARE_PREFIX_ROM
+        .SHARE_PREFIX_ROM(DECODE_ONLY),
+`endif
         .PIPELINED_DIVISION(PIPELINED_DIVISION)) u_rs(
+`ifdef HQC_DECODE_SHARE_PREFIX_ROM
+        .shared_prefix_address,.shared_prefix_enable,.shared_prefix_real,.shared_prefix_coefficient,
+`endif
         .clk,.rst_n,.start(state==IDLE && start && decode),
         .in_symbol(occupancy_q!=0 ? symbol_fifo[read_q]:rm_symbol),.in_valid(state==DECODE && (occupancy_q!=0 || rm_done)),
         .in_ready(rs_ready),.busy(rs_busy),.message(rs_message),.out_valid(rs_valid),
