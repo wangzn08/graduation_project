@@ -1,4 +1,4 @@
-param([switch]$RangePipeline, [switch]$Bitmap)
+param([switch]$RangePipeline, [switch]$Bitmap, [switch]$PrimeResidue)
 $ErrorActionPreference = 'Stop'
 $root = Resolve-Path (Join-Path $PSScriptRoot '..')
 $sim = Join-Path $root 'sim\sampler_fast_work'
@@ -11,6 +11,10 @@ $rangeValue = if ($RangePipeline) { 1 } else { 0 }
 if ($RangePipeline) { $sim = Join-Path $root 'sim/sampler_range_work' }
 if ($Bitmap) {
     $variant += '_bitmap'
+    $sim = Join-Path $root "sim/${variant}_work"
+}
+if ($PrimeResidue) {
+    $variant += '_prime'
     $sim = Join-Path $root "sim/${variant}_work"
 }
 
@@ -28,6 +32,7 @@ try {
     $sources += $tb
     $defines = @()
     if ($Bitmap) { $defines += '+define+HQC_SAMPLER_BITMAP' }
+    if ($PrimeResidue) { $defines += '+define+HQC_S1_PRIME_RESIDUE' }
     & 'E:\modelsim\win64\vlog.exe' -sv -svinputport=compat -work work @defines @sources
     if ($LASTEXITCODE -ne 0) { throw 'Fast Sampler testbench compile failed' }
 

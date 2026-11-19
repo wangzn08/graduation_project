@@ -90,6 +90,10 @@ if ($Tag -in @('l8earlyfact','l8earlygf','l8earlysplit')) {
 if ($Tag -in @('l8earlygf','l8earlysplit')) {
     Copy-Item -LiteralPath "$root/reports/modelsim/gf_rom_final.log" -Destination $out
 }
+if ($Tag -eq 'enc5000prime10') {
+    Copy-Item -LiteralPath "$root/reports/modelsim/sampler_range_bitmap_prime_simulation.log",
+        "$root/reports/modelsim/sampler_bitmap_edges_lookahead_prime.log" -Destination $out
+}
 $records = @(Get-ChildItem $out -Recurse -File | Get-FileHash |
     Select-Object Hash,@{n='Path';e={[IO.Path]::GetRelativePath($out,$_.Path)}})
 $records | Export-Csv (Join-Path $out 'sha256.csv') -NoTypeInformation -Encoding ASCII

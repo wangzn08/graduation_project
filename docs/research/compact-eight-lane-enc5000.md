@@ -289,3 +289,11 @@ LUT. Case 01's critical Y phase falls from 798 to 598 cycles.
 The separate KeyGen 2500-cycle study remains 241 cycles away;
 the byte reservoir, shorter residual reduction and bitmap
 request lookahead are the remaining leaf experiments.
+
+The existing fast-sampler regression run with
+`-RangePipeline -Bitmap -PrimeResidue` passes 300/300 tests;
+the bitmap edge suite with `-DenseSupport -BitmapLookahead
+-PrimeResidue` passes all 15 tests. Both logs are included in
+the prime-candidate identity. Whole-KEM synthesis is 28672 LUT,
+15706 FF, 30 tiles, and DSP0, versus 28654 LUT for the page
+control before physical optimization.
