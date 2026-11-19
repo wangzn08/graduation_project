@@ -281,6 +281,9 @@ module hqc_wb_recover_scheduled #(
 `ifdef HQC_DECODE_SHARE_PREFIX_ROM
         .shared_prefix_address,.shared_prefix_enable,.shared_prefix_real,.shared_prefix_coefficient,
         .recover_owner,.num_issue(num_request),.rst_n,
+`ifdef HQC_DECODE_OVERLAY_REMAINDER
+        .num_read_phase(state[3] || state[5]),.rem_issue(rem_request),
+`endif
 `endif
         .clk,.num_address(num_prefetch_address),
         .rem_address(rem_prefetch_address),.quot_address(quot_prefetch_address),

@@ -24,6 +24,9 @@ module tb_rm_stream8_table;
     hqc_recovery_schedule #(.SHARE_PREFIX_ROM(1)) u_overlay(
         .clk,.rst_n,.recover_owner(1'b0),.num_issue(1'b0),.num_address(7'd0),
         .rem_address(6'd0),.quot_address(10'd0),.num_word(),.rem_word(),.quot_word(),
+`ifdef HQC_DECODE_OVERLAY_REMAINDER
+        .num_read_phase(1'b0),.rem_issue(1'b0),
+`endif
         .shared_prefix_address,.shared_prefix_enable,.shared_prefix_real,.shared_prefix_coefficient
     );
     hqc_rm_stream8_table #(.SHARE_PREFIX_ROM(1)) dut(

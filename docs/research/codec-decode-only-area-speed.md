@@ -28,7 +28,8 @@ successful payloads match. Each run preserves input and report
 SHA-256 manifests. The arithmetic-prefix experiment passes
 2048 lane cases and hold checks but increases LUT; do not adopt.
 
-Deshpande et al., PQC 2022 Table 8, report 2817 LUT, 2.5 BRAM,
+Deshpande et al., [NIST PQC 2022 Table 8](https://csrc.nist.gov/csrc/media/Events/2022/fourth-pqc-standardization-conference/documents/papers/fast-and-efficient-hardware-impl-of-hqc-pqc2022.pdf),
+report 2817 LUT, 2.5 BRAM,
 4611 clocks and 205 MHz for their HQC-128 decode module, based on
 synthesis. The public input cadence and cycle endpoints have not
 been independently matched. Our results are routed and the
@@ -254,3 +255,44 @@ both with two read ports. Whole result: 2577 LUT, 2.5 tiles, DSP0,
 WNS -0.101 ns, WHS +0.085 ns and unchanged 1300 clocks. LUT and setup
 remain outside the joint goal. Reports and boundary SHA receipt:
 `project_v1/reports/codec_decode_compact_shared_prefix_rom_tdp_v1`.
+
+## RM/NUM/REM ROM Overlay
+
+`compact_shared_prefix_rom_rem` adds the 36 REM entries to rows
+128--163 of the same two TDP primitives. NUM occupies 0--75, RM
+256--511. Port A selects NUM while priming or issuing the numerator
+schedule and REM otherwise during recovery. RM still uses both
+ports before recovery. The simulation checks exact NUM and REM
+responses on every valid issue, as well as ownership and the
+original edge for the four RM lookup lanes.
+
+| Variant | Routed LUT | BRAM tiles | DSP | WNS ns | WHS ns | Bench cycles |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| RS operand control | 2622 | 2.5 | 0 | +0.077 | +0.063 | 1300 |
+| RM/NUM explicit TDP | 2577 | 2.5 | 0 | -0.101 | +0.085 | 1300 |
+| RM/NUM/REM explicit TDP | 2549 | 2.5 | 0 | -0.260 | +0.069 | 1300 |
+
+The three-table point saves 73 routed LUT relative to the 125 MHz
+control, and is 49 LUT above target. Setup does not pass. The worst
+path goes from a shared RAMB18 A-port parity pin to a falling-edge
+RS Q/F cache register, with a 4.061 ns data path on a 4 ns edge
+interval. BRAM clock-to-out is 1.846 ns; the path includes two LUTs
+and a distributed RAM read. This is now a measured steering and
+placement problem, not a route for further increasing BRAM.
+
+The 100 bounded decode cases retain cycle boundaries 1300/1293/569
+and five differing raw-C rejection payloads. Shared-ROM boundaries
+pass 100799 RM cases, 64 burst frames, 23 reset positions, all 37249
+pair-peak combinations and 128 RS frames with checks on N, F and R.
+The no-overlay current codec independently passes 100 encode and
+100 decode cases at 326/1300 cycles; the frozen full-KEM archive
+still passes `check_enc5000_gate.ps1`. Neither the archived KEM
+configuration nor the golden C files are replaced.
+
+Run `run_codec_decode_only.ps1 -Variant compact_shared_prefix_rom_rem`
+and `run_codec_overlay_boundaries.ps1 -Variant compact_shared_prefix_rom_rem`.
+Reports, source and boundary manifests:
+`project_v1/reports/codec_decode_compact_shared_prefix_rom_rem_v1`.
+Until timing and area pass together, retain `compact_rs_operands` as
+the 125 MHz control and do not use the smaller point to claim a
+matched result against the NIST report's synthesis-only measurements.

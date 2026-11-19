@@ -1,5 +1,5 @@
 param(
-    [ValidateSet('compact_shared_prefix_rom','compact_shared_prefix_rom_tdp')]
+    [ValidateSet('compact_shared_prefix_rom','compact_shared_prefix_rom_tdp','compact_shared_prefix_rom_rem')]
     [string]$Variant='compact_shared_prefix_rom'
 )
 $ErrorActionPreference='Stop'
@@ -7,7 +7,7 @@ $root=(Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $out=Join-Path $root "reports/codec_decode_${Variant}_v1"
 $work=Join-Path $root "sim/decode_only_${Variant}_work"
 $simGlobals=@()
-if($Variant -eq 'compact_shared_prefix_rom_tdp'){ $simGlobals=@('work.glbl','-gROC_WIDTH=0') }
+if($Variant -in 'compact_shared_prefix_rom_tdp','compact_shared_prefix_rom_rem'){ $simGlobals=@('work.glbl','-gROC_WIDTH=0') }
 $inputsFile=Join-Path $out 'inputs_sha256.csv'
 $inputs=@(Import-Csv -LiteralPath $inputsFile)
 if(!$inputs.Count) {throw 'Build and simulate compact_shared_prefix_rom first'}
@@ -19,6 +19,7 @@ foreach($inputRecord in $inputs) {
 $env:LM_LICENSE_FILE='E:/modelsim/LICENSE.TXT'
 $env:MGLS_LICENSE_FILE=$env:LM_LICENSE_FILE
 $defines=@('+define+HQC_DECODE_PREFIX_OVERLAY_TEST','+define+HQC_DECODE_RM_PAIR_PEAK','+define+HQC_DIRECT_RECOVERY')
+if($Variant -eq 'compact_shared_prefix_rom_rem'){ $defines+='+define+HQC_DECODE_OVERLAY_REMAINDER' }
 $tbRm=Join-Path $root 'sim/tb_rm_stream8_table.sv'
 $tbRs=Join-Path $root 'sim/tb_rs_aligned.sv'
 $logRm=Join-Path $out 'rm_overlay_boundary.log'
