@@ -117,8 +117,10 @@ module hqc_kem_mem128 #(parameter bit IMMUTABLE_V_DUAL_READ = 0) (
 
     wire [6:0] mul_phys_row [0:7];
     wire [6:0] mul_base = slot_base(mul_slot_q);
-    wire [127:0] masked_wdata =
-        (seq_addr == 8'd138 && seq_slot != SLOT2) ? {123'd0, seq_wdata[4:0]} : seq_wdata;
+    wire mask_last = seq_addr == 8'd138 && seq_slot != SLOT2;
+`ifndef HQC_VECTOR_TAIL_PIPE
+    wire [127:0] masked_wdata = mask_last ? {123'd0, seq_wdata[4:0]} : seq_wdata;
+`endif
     for (genvar b = 0; b < 8; b++)
         assign mul_phys_row[b] = mul_base + {1'b0, mul_bank_row[b]};
     // Host readback is handled by the separate packed result store.
@@ -127,7 +129,12 @@ module hqc_kem_mem128 #(parameter bit IMMUTABLE_V_DUAL_READ = 0) (
         .scalar_bank(seq_addr[2:0]),
         .scalar_row(slot_base(seq_slot) + {2'b0, seq_addr[7:3]}),
         .scalar_we(seq_allowed && seq_we), .scalar_re(seq_accept),
-        .scalar_wdata(masked_wdata), .scalar_data(store_scalar_rdata),
+`ifdef HQC_VECTOR_TAIL_PIPE
+        .scalar_wdata(seq_wdata), .scalar_tail(mask_last),
+`else
+        .scalar_wdata(masked_wdata),
+`endif
+        .scalar_data(store_scalar_rdata),
         .scalar_valid(store_scalar_rvalid),
         .aux_bank(compare_addr[2:0]),
         .aux_row(slot_base(compare_slot) + {2'b0, compare_addr[7:3]}),

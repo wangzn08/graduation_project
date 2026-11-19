@@ -118,7 +118,7 @@ if {$pack_results} { lappend defines HQC_PACK_RESULTS }
 if {$stream_fo_v} { lappend defines HQC_STREAM_FO_V }
 if {$residual_queue} { lappend defines HQC_RESIDUAL_QUEUE }
 if {$host_write_pipe} { lappend defines HQC_HOST_WRITE_PIPE }
-if {$entropy_replay} { lappend defines HQC_HOST_TAIL_PIPE }
+if {$entropy_replay} { lappend defines HQC_HOST_TAIL_PIPE HQC_VECTOR_TAIL_PIPE }
 if {$dense_support} { lappend defines HQC_DENSE_SUPPORT }
 if {$fold_dense_error} { lappend defines HQC_FOLD_DENSE_ERROR }
 if {$bitmap_lookahead} { lappend defines HQC_BITMAP_LOOKAHEAD }

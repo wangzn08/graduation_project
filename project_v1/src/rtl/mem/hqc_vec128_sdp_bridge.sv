@@ -11,6 +11,9 @@ module hqc_vec128_sdp_bridge (
     input  logic [2:0] scalar_bank,
     input  logic [6:0] scalar_row,
     input  logic [127:0] scalar_wdata,
+`ifdef HQC_VECTOR_TAIL_PIPE
+    input  logic scalar_tail,
+`endif
     output logic scalar_valid,
     output logic [127:0] scalar_data,
     input  logic aux_re,
@@ -36,6 +39,19 @@ module hqc_vec128_sdp_bridge (
     wire scalar_fast_valid, aux_fast_valid;
     wire [127:0] scalar_fast_data, aux_fast_data;
     logic aux_return_valid_q;
+
+`ifdef HQC_VECTOR_TAIL_PIPE
+    logic tail_core_q, tail_fast_q;
+    // Carry one mask bit with the write packet across the existing stages.
+    // The data registers need neither a wide pre-mask nor a reset decode.
+    always_ff @(posedge clk)
+        if (scalar_we) tail_core_q <= scalar_tail;
+    always_ff @(posedge clk_fast)
+        if (!rst_fast && phase && we_core_q) tail_fast_q <= tail_core_q;
+    wire [127:0] store_wdata = tail_fast_q ? {123'd0, wdata_fast_q[4:0]} : wdata_fast_q;
+`else
+    wire [127:0] store_wdata = wdata_fast_q;
+`endif
 
     always_ff @(posedge clk) begin
         scalar_core_q <= {!rst && scalar_re, scalar_bank, scalar_row};
@@ -87,7 +103,7 @@ module hqc_vec128_sdp_bridge (
         .aux_re(aux_fast_q.re), .aux_bank(aux_fast_q.bank), .aux_row(aux_fast_q.row),
         .aux_valid(aux_fast_valid), .aux_data(aux_fast_data),
         .we(we_fast_q), .write_bank(scalar_fast_q.bank),
-        .write_row(scalar_fast_q.row), .write_data(wdata_fast_q)
+        .write_row(scalar_fast_q.row), .write_data(store_wdata)
     );
 
 `ifndef SYNTHESIS

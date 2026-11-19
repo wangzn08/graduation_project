@@ -208,3 +208,12 @@ Post-synth area increases to 28268 LUT (15704 FF, 30 tiles), and the
 synthesis timing report points to the vector bridge's tail mask
 instead of the host write-address register. The next isolated retiming
 therefore starts from the smaller three-stage candidate.
+
+`enc5000vectail10` keeps the smaller three-stage host mux and enables
+`HQC_VECTOR_TAIL_PIPE`. The canonical vector bridge carries a one-bit
+tail qualifier beside each scalar write through the existing core
+and fast clock registers. It masks only at the BRAM write input.
+The SLOT2 original-ciphertext exception is unchanged, including the
+noncanonical upper bits tested by FO rejection. Ten valid and ten
+reject cases pass without changing any stage cycle count. The default
+bridge build still applies the tail mask before the core register.

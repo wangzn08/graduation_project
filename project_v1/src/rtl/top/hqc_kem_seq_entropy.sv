@@ -1414,27 +1414,15 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
 
     if (PACK_RESULTS) begin : g_packed_output
         localparam int V_BASE = 2*WORDS;
-        // Select the packet by producer phase independently of the scalar
-        // RAM command mux. Sponge/entropy arbitration only affects valid.
-        wire codec_phase = state_q == EC_R2_SAMPLE || state_q == EC_R2_COPY ||
-                           state_q == EC_CODEC_WAIT || state_q == EC_RNG_PREFILL ||
-                           (rng_use_replay && state_q == EC_H_RUN);
-        wire folded_phase = fold_error && dense_active;
-        wire merge_phase = state_q == EC_V_XOR_WRITE || state_q == DC_EM_WRITE;
-        wire u_phase = u_stream_run || state_q == EC_U_XOR_WRITE;
-        wire codec_write = codec_phase && codec_out_valid && codec_out_ready &&
-                           codec_out_keep == 16'hffff;
-        wire folded_write = folded_phase && dense_support_valid;
-        wire merge_write = merge_phase &&
-                           (fo_v_stream ? fo_compare_fire : (vector_read_valid && result_ram_rvalid));
-        wire v_we = codec_write || folded_write || merge_write;
-        wire [7:0] write_word = codec_phase ? codec_addr_q :
-                                folded_phase ? dense_addr_q : xor_addr_q;
-        wire [127:0] write_word_data = codec_phase ? codec_out_word :
-            folded_phase ? (dense_support_data ^ fold_encoded_word) :
-            (merge_phase && !fo_v_stream) ? (vector_read_data ^ result_ram_rdata) : s_ram_wdata;
-        wire [8:0] write_base = codec_phase || folded_phase || merge_phase ? 9'(V_BASE) :
-                                u_phase ? 9'(WORDS) : 9'd0;
+        // Host results share a port but keep separate contents and the
+        // one-core-edge read response. Only one producer is active.
+        wire v_shared_we = mem_seq_we && mem_seq_slot == SLOT6;
+        // Re-encryption's final v has no further internal consumer.
+        wire v_we = v_shared_we || (fo_v_stream && state_q == EC_V_XOR_WRITE &&
+                                    fo_compare_fire);
+        wire [7:0] write_word = v_shared_we ? mem_seq_addr : xor_addr_q;
+        wire [127:0] write_word_data = v_shared_we ? mem_seq_wdata : s_ram_wdata;
+        wire [8:0] write_base = v_we ? 9'(V_BASE) : (u_ram_we ? 9'(WORDS) : 9'd0);
         wire [8:0] read_base = rd_vec[1] ? 9'(V_BASE) : (rd_vec[0] ? 9'(WORDS) : 9'd0);
         wire [127:0] host_data;
         wire host_valid;
@@ -1494,22 +1482,12 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
         assign rd_data = rd_half_q ? host_data[127:64] : host_data[63:0];
         assign rd_valid = host_valid && (!FOLD_DENSE_ERROR || external_read_q);
 `ifndef SYNTHESIS
-        wire legacy_shared_write = mem_seq_we && mem_seq_slot == SLOT6;
-        wire legacy_v_write = legacy_shared_write ||
-                              (fo_v_stream && state_q == EC_V_XOR_WRITE && fo_compare_fire);
         always @(posedge clk)
             if (rst_n) begin
-                assert (v_we == legacy_v_write)
-                    else $fatal(1, "host V write enable diverged from scalar packet");
                 assert ($onehot0({s_ram_we, u_ram_we, v_we}))
                     else $fatal(1, "host output write producers overlap");
-                if (s_ram_we || u_ram_we || v_we) begin
+                if (s_ram_we || u_ram_we || v_we)
                     assert (write_word < WORDS) else $fatal(1, "host output word out of range");
-                    assert (write_word == (legacy_shared_write ? mem_seq_addr : xor_addr_q) &&
-                            write_word_data == (legacy_shared_write ? mem_seq_wdata : s_ram_wdata) &&
-                            write_base == (legacy_v_write ? 9'(V_BASE) : (u_ram_we ? 9'(WORDS) : 9'd0)))
-                        else $fatal(1, "host packet selection changed address or data");
-                end
             end
 `endif
     end else begin : g_split_output
