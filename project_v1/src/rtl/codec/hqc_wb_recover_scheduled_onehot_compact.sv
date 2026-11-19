@@ -206,16 +206,43 @@ module hqc_wb_recover_scheduled #(
     logic [5:0] rem_prefetch_address;
     logic [3:0] quot_prefetch_power;
     logic [1:0] quot_prefetch_group;
+    wire factor_rem=state[7] && power_q==0;
+    wire factor_quot=state[7] && power_q!=0;
+    wire legacy_rem_request=factor_rem || (state[9] && rem_issue_q<36);
+`ifdef HQC_DECODE_PREFETCH_CONTROL
+    logic factor_rem_q,factor_quot_q,rem_issue_active_q;
+    wire first_factor=state[6] && num_pending_q && num_tag_q[14:10]==0 && num_tag_q[0];
+    wire next_factor=state[8] && quot_pending_q && quot_last_q;
+    always_ff @(posedge clk) begin
+        if(!rst_n || init) begin
+            factor_rem_q<=0;
+            factor_quot_q<=0;
+            rem_issue_active_q<=0;
+        end else begin
+            factor_rem_q<=next_factor && power_q==0;
+            factor_quot_q<=first_factor || (next_factor && power_q!=0);
+            if(next_factor && power_q==0) rem_issue_active_q<=1;
+            else if(state[9] && rem_issue_q==35) rem_issue_active_q<=0;
+        end
+    end
+    wire factor_rem_issue=factor_rem_q;
+    wire factor_quot_issue=factor_quot_q;
+    wire selected_rem_request=rem_issue_active_q;
+`else
+    wire factor_rem_issue=factor_rem;
+    wire factor_quot_issue=factor_quot;
+    wire selected_rem_request=legacy_rem_request;
+`endif
     wire [9:0] quot_prefetch_address={degree_q,quot_prefetch_power,quot_prefetch_group};
     hqc_recovery_schedule u_schedule(.clk,.num_address(num_prefetch_address),
         .rem_address(rem_prefetch_address),.quot_address(quot_prefetch_address),
         .num_word,.rem_word,.quot_word);
     always_comb begin
         num_prefetch_address=state[5] && num_issue_q<75 ? num_issue_q+1'b1:7'd0;
-        rem_prefetch_address=state[7] && power_q==0 ? 6'd1:
+        rem_prefetch_address=factor_rem_issue ? 6'd1:
             (state[9] && rem_issue_q<35 ? rem_issue_q+1'b1:6'd0);
         quot_prefetch_power=14; quot_prefetch_group=0;
-        if(state[7] && power_q!=0) begin
+        if(factor_quot_issue) begin
             quot_prefetch_power=power_q-1'b1; quot_prefetch_group=1;
         end
         if(state[8]) begin
@@ -238,11 +265,11 @@ module hqc_wb_recover_scheduled #(
     always_comb begin
         num_request=state[5];
         num_request_job=num_word[46:32];
-        quot_request=(state[7] && power_q!=0) || (state[8] && !quot_issue_done_q);
+        quot_request=factor_quot_issue || (state[8] && !quot_issue_done_q);
         quot_request_power=state[7] ? power_q-1'b1:power_q;
         quot_request_group=state[7] ? 2'd0:quot_issue_group_q;
         quot_request_last=quot_word[3];
-        rem_request=(state[7] && power_q==0) || (state[9] && rem_issue_q<36);
+        rem_request=selected_rem_request;
         rem_request_job=rem_word[34:20];
         num_request_valid=num_request ? num_word[31:28]:4'd0;
         quot_request_valid=quot_request ? quot_word[31:28]:4'd0;
@@ -269,7 +296,7 @@ module hqc_wb_recover_scheduled #(
         if(state[6] && num_pending_q && num_tag_q[14:10]==0 && num_tag_q[0]) begin
             n_re=1; n_ra={1'b0,degree_q}+5'd15;
         end
-        if(state[7] && power_q!=0) begin n_re=1; n_ra={1'b0,degree_q}+{1'b0,power_q}-1'b1; end
+        if(factor_quot_issue) begin n_re=1; n_ra={1'b0,degree_q}+{1'b0,power_q}-1'b1; end
         if(rem_request && rem_request_job[1]) begin n_re=1; n_ra=rem_request_job[14:10]; end
         if(anchor_read) begin cache_re[2][2]=1; cache_ra[2][2]=3; end
         if(state[11] && horner_q!=0) begin
@@ -386,6 +413,11 @@ module hqc_wb_recover_scheduled #(
     logic [9:0] quot_debug_tag_q;
     always @(posedge clk) quot_debug_tag_q<=quot_prefetch_address;
     always @(posedge clk) if(rst_n) begin
+`ifdef HQC_DECODE_PREFETCH_CONTROL
+        assert({factor_rem_q,factor_quot_q,rem_issue_active_q}==
+               {factor_rem,factor_quot,legacy_rem_request})
+            else $fatal(1,"Lookahead changed a recovery issue edge");
+`endif
         if(num_request) assert(num_request_job==num_jobs[num_issue_q]) else $fatal(1,"NUM schedule/tag mismatch");
         if(rem_request) assert(rem_request_job==rem_jobs[state[7] ? 0:rem_issue_q]) else $fatal(1,"REM schedule/tag mismatch");
         if(quot_request) assert(quot_debug_tag_q=={degree_q,quot_request_power,quot_request_group}) else $fatal(1,"QUOT schedule/tag mismatch");

@@ -24,7 +24,11 @@ module hqc_wb_anchor_aligned #(
     logic [3:0] anchor_q;
     logic [2:0] group_q;
     logic [7:0] scaled_q;
+`ifdef HQC_DECODE_ANCHOR_BRAM
+    (* rom_style="block" *) logic [31:0] matrix [0:127];
+`else
     (* rom_style="distributed" *) logic [31:0] matrix [0:127];
+`endif
     logic [31:0] matrix_q;
     logic write_valid_q;
     logic [2:0] write_row_q;

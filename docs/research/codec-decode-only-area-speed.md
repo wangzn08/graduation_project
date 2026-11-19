@@ -65,3 +65,24 @@ from the project, then `scripts/check_codec_decode_only_gate.ps1`
 with the resulting report directory. The gate verifies the source
 and report SHA manifests against the producing checkout; use the
 original commit for older manifests whose driver changed.
+
+## Registered Issue and Anchor ROM
+
+The two isolated experiments each pass the 100 complete decode
+fixtures at unchanged 1300 / 1293 / 569 clocks. An additional 128
+variable-gap RS replays per variant check 3968 numerator, 2048 quotient,
+and 1920 remainder bytes with all 16 divisor degrees covered.
+
+| Variant | Routed LUT | BRAM tiles | WNS ns | WHS ns |
+| --- | ---: | ---: | ---: | ---: |
+| Bilinear control | 2960 | 2 | -0.338 | +0.073 |
+| Registered recovery issue | 2951 | 2 | -0.212 | +0.070 |
+| Anchor ROM in RAMB18 | 2893 | 2.5 | -0.198 | +0.076 |
+
+The early issue flags are asserted against the original control
+on every cycle. The matrix variant changes only the storage attribute
+and adds exactly one RAMB18. Counts are whole-design routed totals;
+mapping shifts elsewhere cannot be assigned solely to either leaf.
+Neither is a joint pass. The worst paths now start at the WB basis
+Horner count and the recovery numerator pending flag, respectively,
+and end at the shared GF falling-edge partial-product registers.

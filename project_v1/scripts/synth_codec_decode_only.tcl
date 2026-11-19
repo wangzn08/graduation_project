@@ -1,6 +1,6 @@
 set root [file normalize [file join [file dirname [info script]] ..]]
 set variant [lindex $argv 0]
-if {$variant ni {compact compact_lut compact_lut_pair compact_bilinear hybrid}} {error "Invalid decode-only variant"}
+if {$variant ni {compact compact_lut compact_lut_pair compact_bilinear compact_bilinear_ctl compact_bilinear_anchor hybrid}} {error "Invalid decode-only variant"}
 set out [file join $root reports codec_decode_${variant}_v1]
 file mkdir $out
 set manifest [expr {$variant eq "hybrid" ? "codec_aligned_hybrid_sources.f" : "codec_decode_compact_sources.f"}]
@@ -11,6 +11,8 @@ set part xc7a200tfbg484-3
 create_project -in_memory -part $part
 set defines {HQC_RANK_BUDGET HQC_DIRECT_RECOVERY}
 if {$variant ne "hybrid"} {lappend defines HQC_QUOTIENT_FACTORED}
+if {$variant eq "compact_bilinear_ctl"} {lappend defines HQC_DECODE_PREFETCH_CONTROL}
+if {$variant eq "compact_bilinear_anchor"} {lappend defines HQC_DECODE_ANCHOR_BRAM}
 set_property verilog_define $defines [current_fileset]
 foreach entry $paths {
     set entry [string trim $entry]
@@ -18,7 +20,7 @@ foreach entry $paths {
     if {[string match compact_lut* $variant] && $entry eq "core/gf256_mul_rom_pair.sv"} {
         set entry core/gf256_mul_pair_lut_ff.sv
     }
-    if {$variant eq "compact_bilinear" && $entry eq "core/gf256_mul_rom_pair.sv"} {
+    if {[string match compact_bilinear* $variant] && $entry eq "core/gf256_mul_rom_pair.sv"} {
         set entry core/gf256_mul_decode_bilinear_exp.sv
     }
     if {$variant eq "compact_lut_pair" && $entry eq "codec/hqc_rm_prefix_rom8_compact.sv"} {
