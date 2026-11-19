@@ -47,8 +47,20 @@ module hqc_wb_front_aligned #(
     wire pop=(anchor_input && anchor_in_ready) || basis_accept;
     wire [31:0] anchor_a,anchor_b,basis_a,basis_b,product;
     wire [7:0] inverse_a,inverse_value;
+`ifdef HQC_DECODE_RS_OPERAND_SHARE
+    logic anchor_owner_q,basis_owner_q;
+    always_ff @(posedge clk or negedge rst_n) begin
+        if(!rst_n) begin anchor_owner_q<=0; basis_owner_q<=0; end
+        else if(initialize) begin anchor_owner_q<=1; basis_owner_q<=0; end
+        else if(anchor_owner_q && anchor_done) begin anchor_owner_q<=0; basis_owner_q<=1; end
+        else if(basis_owner_q && basis_done && basis_index==30) basis_owner_q<=0;
+    end
+    wire [31:0] operand_a=(anchor_a & {32{anchor_owner_q}}) | (basis_a & {32{basis_owner_q}});
+    wire [31:0] operand_b=(anchor_b & {32{anchor_owner_q}}) | (basis_b & {32{basis_owner_q}});
+`else
     wire [31:0] operand_a=state==ANCHORS ? anchor_a : (state==BASIS ? basis_a:32'd0);
     wire [31:0] operand_b=state==ANCHORS ? anchor_b : (state==BASIS ? basis_b:32'd0);
+`endif
     wire h_read_ready,h_read_valid;
     wire [31:0] h_read_data;
     wire public_anchor_read=state==FINISHED && anchor_read && !start;
@@ -126,6 +138,10 @@ module hqc_wb_front_aligned #(
     end
 `ifndef SYNTHESIS
     always @(posedge clk) if(rst_n) begin
+`ifdef HQC_DECODE_RS_OPERAND_SHARE
+        assert({anchor_owner_q,basis_owner_q}=={state==ANCHORS,state==BASIS})
+            else $fatal(1,"GF front owner changed operands");
+`endif
         if(basis_accept) assert(h_read_ready) else $fatal(1,"anchor read not ready");
         assert(count_q<=16) else $fatal(1,"WB queue overflow");
         if(pop) assert(count_q!=0) else $fatal(1,"WB queue underflow");

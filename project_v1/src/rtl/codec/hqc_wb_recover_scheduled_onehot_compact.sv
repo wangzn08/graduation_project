@@ -73,6 +73,27 @@ module hqc_wb_recover_scheduled #(
     logic [7:0] leading_e_q,reciprocal_q,accumulator_q,f_head_q;
     logic [7:0] output_acc_q[0:3];
     logic [15:0] metadata_q[0:3];
+`ifdef HQC_DECODE_RS_OPERAND_SHARE
+    wire output_eval=state[11] || state[12];
+    wire [31:0] output_a,output_b;
+    for(genvar lane=0;lane<4;lane++) begin : g_output_operands
+        assign output_a[8*lane +:8]=(output_acc_q[lane] & {8{output_eval}}) ^
+            (anchor_data[8*lane +:8] & {8{state[12]}});
+        assign output_b[8*lane +:8]=(state[12] ? metadata_q[lane][7:0] : metadata_q[lane][15:8]) &
+            {8{output_eval}};
+`ifndef SYNTHESIS
+        always @(posedge clk) if(rst_n) begin
+            assert(output_a[8*lane +:8] ===
+                (state[11] ? output_acc_q[lane] :
+                    (state[12] ? output_acc_q[lane]^anchor_data[8*lane +:8] : 8'd0)))
+                else $fatal(1,"Shared output A changed");
+            assert(output_b[8*lane +:8] ===
+                (state[11] ? metadata_q[lane][15:8] : (state[12] ? metadata_q[lane][7:0] : 8'd0)))
+                else $fatal(1,"Shared output B changed");
+        end
+`endif
+    end
+`endif
     logic [127:0] message_q;
     logic [6:0] num_issue_q;
     logic [5:0] rem_issue_q;
@@ -336,12 +357,16 @@ module hqc_wb_recover_scheduled #(
         if(state[7]) begin
             mul_a[7:0]|=power_q==15 ? n_data : accumulator_q; mul_b[7:0]|=reciprocal_q;
         end
+`ifdef HQC_DECODE_RS_OPERAND_SHARE
+        mul_a|=output_a; mul_b|=output_b;
+`else
         if(state[11]) for(int lane=0;lane<4;lane++) begin
             mul_a[8*lane +:8]|=output_acc_q[lane]; mul_b[8*lane +:8]|=metadata_q[lane][15:8];
         end
         if(state[12]) for(int lane=0;lane<4;lane++) begin
             mul_a[8*lane +:8]|=output_acc_q[lane]^anchor_data[8*lane +:8]; mul_b[8*lane +:8]|=metadata_q[lane][7:0];
         end
+`endif
     end
     always_ff @(posedge clk or negedge rst_n) begin
         if(!rst_n) begin

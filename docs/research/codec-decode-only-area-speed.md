@@ -171,3 +171,20 @@ and operand steering remain visible in the worst RS half-cycle.
 Use the 2622-LUT pair-peak point as the control for the next RS
 experiment. Reports and receipts for this negative result are in
 `project_v1/reports/codec_decode_compact_rm_resident_v1`.
+
+## Shared RS Operand Paths
+
+`compact_rs_operands` starts from the pair-peak control. It registers
+one-hot GF front-end owners and selects their operands in parallel.
+Recovery Horner and output scale share the accumulator gate and the
+metadata selector. Simulation checks each original operand choice
+at the same edge, including idle phases. Both the 100 complete decode
+fixtures and 128 RS replays pass, as do the RM boundary checks.
+
+Routed 2622 LUT, 2.5 BRAM tiles, DSP0, WNS +0.077 ns and WHS +0.063 ns.
+The 1300 / 1293 / 569 cycle boundaries and five raw-C invalid
+payload differences are unchanged. The physical and timing checks
+pass; the joint gate fails only on the 2500-LUT limit.
+The limiting path now starts at recovery factor state instead of
+the front owner, with 3.918 ns data delay. See
+`project_v1/reports/codec_decode_compact_rs_operands_v1`.
