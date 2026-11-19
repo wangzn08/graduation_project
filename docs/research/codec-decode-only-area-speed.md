@@ -334,3 +334,59 @@ the first time at the target BRAM count. The remaining failing
 setup path is from the basis FSM to a falling-edge GF register,
 not from the remainder pending flag. Reports:
 `project_v1/reports/codec_decode_compact_shared_prefix_rom_rem_early_pulse_v1`.
+
+## Qualified Decode-Only Point
+
+Run one post-route `phys_opt_design -directive AggressiveExplore`
+pass on the exact issue-qualified checkpoint. No RTL, clock,
+timing exceptions or resource limits are changed. On
+`xc7a200tfbg484-3`, Vivado 2022.2 reports:
+
+| Design / stage | LUT | FF | BRAM36 equivalents | DSP | Clock | Decode cycles |
+| --- | ---: | ---: | ---: | ---: | --- | ---: |
+| Integrated codec source selection as decode-only / routed | 2731 | See control report | 6 | 0 | 125 MHz OOC | 1300 |
+| Low-BRAM logic GF control / routed | 2941 | See control report | 2 | 0 | 125 MHz target, fails setup | 1300 |
+| Qualified shared-ROM decoder / routed + postopt | 2472 | 2115 | 2.5 | 0 | 125 MHz OOC | 1300 |
+| Deshpande et al., NIST PQC 2022 Table 8 / synthesis | 2817 | 3779 | 2.5 | 0 | 205 MHz reported | 4611 |
+
+The final point saves 259 LUT and 3.5 BRAM36 equivalents against
+the integrated-source decode-only control at unchanged cycles,
+and is 345 LUT (12.2%) below the published synthesis count.
+The peer result is a comparison point, not a matched speedup:
+the 1300 benchmark clocks include local command/stimulus and output
+handshake, while 1293 and 569 measure from the first or last of
+138 accepted 128-bit words to first valid. The paper's public input
+cadence and corresponding cycle endpoints are not matched. The
+125 MHz result is internal OOC signoff, not board I/O timing or Fmax.
+
+Setup WNS is 0.000 ns at report precision and the worst path is
+explicitly MET; hold WHS is +0.061 ns. TNS/THS and failing endpoint
+counts are all zero, with no unconstrained internal endpoints,
+routing errors, DSPs or latches. Both overlay RAMB18 primitives have
+two synchronous read ports; the other tiles are one anchor RAMB18
+and one RM delay RAMB36. Do not treat the setup margin as headroom.
+
+The exact routed variant passes 100 bounded decode fixtures against
+the established C and bounded oracle, 128 variable-gap RS replays
+with all 16 degrees and full N/F/R checks, and the RM exhaustive
+pair, frame, burst and reset checks. Five rejected frames still
+differ in their invalid output payload from raw C; successful
+payloads agree. The separately qualified complete KEM archive
+passes its frozen C-vector and physical gate and is not replaced.
+
+Reproduce from the producing Git revision and project root:
+
+```powershell
+$v = 'compact_shared_prefix_rom_rem_early_pulse'
+$r = "project_v1/reports/codec_decode_${v}_v1"
+& ./project_v1/scripts/run_codec_decode_only.ps1 -Variant $v
+& ./project_v1/scripts/run_codec_overlay_boundaries.ps1 -Variant $v
+& ./project_v1/scripts/run_codec_decode_only_postopt.ps1 -ReportDirectory $r
+& ./project_v1/scripts/check_codec_decode_only_gate.ps1 -ReportDirectory "${r}_postopt" -RequireOverlayEvidence
+& ./project_v1/scripts/check_enc5000_gate.ps1 -Identity enc5000prime10_8ns -RouteTag prime8post
+```
+
+The final report directory is
+`project_v1/reports/codec_decode_compact_shared_prefix_rom_rem_early_pulse_v1_postopt`.
+It contains the checkpoint, STA, utilization, RAM report and SHA
+manifests for inputs, outputs, boundary replays and postopt provenance.
