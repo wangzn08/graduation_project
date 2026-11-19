@@ -199,3 +199,29 @@ The inferred mapping uses 290 routed prefix LUT, up from 281.
 Whole decoder: 2669 routed LUT, 2.5 BRAM tiles, DSP0, 1300 clocks,
 WNS -0.048 ns and WHS +0.073 ns. This negative result is not the
 new control. Reports: `project_v1/reports/codec_decode_compact_rm_prefix_factored_v1`.
+
+## Explicit Dual-Output LUT Mapping
+
+`compact_rm_prefix_packed` uses LUT6_2 for pairs of four-input
+functions and LUT6 for the six-input upper result bits. The low
+bit inversion for centered addition is absorbed into each LUT
+truth table. ModelSim compiles and hashes the Vivado UNISIM models,
+passes all 2048 leaf checks, 100799 RM cases, 64 burst frames,
+100 decode fixtures and 128 RS replays at unchanged boundaries.
+
+Routed 2665 LUT (314 in the prefix hierarchy), 2.5 BRAM tiles,
+DSP0, WNS -0.135 ns, WHS +0.044 ns, 1300 clocks. The tool did
+not turn the primitive mapping into an area win; do not adopt.
+See `project_v1/reports/codec_decode_compact_rm_prefix_packed_v1`
+and `project_v1/reports/modelsim/rm_prefix_packed_sha256.csv`.
+
+The 2622-LUT 125 MHz control remains the best accepted physical
+point. Its RAM report shows two RAMB18 for the public numerator
+schedule, using at most 128 addresses each. A phase-sharing
+candidate can place the 256-entry, 13-bit RM prefix lookup above
+the numerator entries in each ROM. During RM, two independent
+read ports per tile can serve four lanes; after all RM symbols
+have retired, read both halves of the numerator schedule on the
+original edge. The other four RM lanes remain in logic. This
+requires ownership, address and edge assertions plus physical
+confirmation that the shared tables still map to two RAMB18.
