@@ -66,6 +66,7 @@ if {[info exists ::env(HQC_SYNTH_TAG)] && $::env(HQC_SYNTH_TAG) ne ""} {
 set reports [file join $root reports l8_window kem_$variant]
 file mkdir $reports
 set entropy_replay [expr {[info exists ::env(HQC_ENTROPY_REPLAY)] && $::env(HQC_ENTROPY_REPLAY)}]
+set qualified_decoder [expr {[info exists ::env(HQC_KEM_QUALIFIED_DECODER)] && $::env(HQC_KEM_QUALIFIED_DECODER)}]
 set filelist_name [expr {$entropy_replay ? "modelsim_filelist_kem_entropy.f" : "modelsim_filelist_kem_compact.f"}]
 set filelist [open [file join $root sim $filelist_name] r]
 set source_lines [split [read $filelist] \n]
@@ -81,9 +82,17 @@ foreach line $source_lines {
     if {![string match "$root/src/rtl/*" $path]} {
         error "RTL outside project_v1 in synthesis filelist: $path"
     }
+    if {$qualified_decoder && [file tail $path] eq "gf256_mul_rom_pair.sv"} {
+        set path [file join $root src rtl core gf256_mul_decode_bilinear_exp.sv]
+    }
     read_verilog -sv $path
 }
 set defines {HQC_VIVADO HQC_CODEC_HYBRID HQC_RANK_BUDGET HQC_DIRECT_RECOVERY}
+if {$qualified_decoder} {
+    set decoder_manifest [open [file join $root scripts kem_qualified_decoder_defines.txt] r]
+    lappend defines {*}[split [string trim [read $decoder_manifest]]]
+    close $decoder_manifest
+}
 if {[info exists ::env(HQC_GF_SPLIT_MSB)] && $::env(HQC_GF_SPLIT_MSB)} {
     lappend defines HQC_GF_SPLIT_MSB
 }
@@ -143,6 +152,7 @@ if {[llength $dsps] || [llength $latches]} {
 }
 write_checkpoint -force [file join $reports post_synth.dcp]
 set fp [open [file join $reports configuration.txt] w]
+puts $fp "QUALIFIED_DECODER=$qualified_decoder"
 puts $fp "TOP=hqc_kem_top\nP=2\nWINDOW_MODE=$window_mode\nPERIOD_NS=$synthesis_period"
 puts $fp "RANGE_PIPELINE=$range_pipeline"
 puts $fp "FO_PIPELINE=$fo_pipeline"

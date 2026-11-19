@@ -61,10 +61,18 @@ module hqc_codec_aligned #(
         assign encode_keep=0;
     end
 `ifdef HQC_DECODE_SHARE_PREFIX_ROM
+`ifdef HQC_KEM_QUALIFIED_DECODER
+    localparam bit USE_SHARED_PREFIX=1;
+`ifndef SYNTHESIS
+    initial $display("QUALIFIED KEM DECODER ACTIVE");
+`endif
+`else
+    localparam bit USE_SHARED_PREFIX=DECODE_ONLY;
+`endif
     wire [31:0] shared_prefix_address;
     wire [63:0] shared_prefix_coefficient;
     wire shared_prefix_enable,shared_prefix_real;
-    hqc_rm_stream8_table #(.SHARE_PREFIX_ROM(DECODE_ONLY)) u_rm(
+    hqc_rm_stream8_table #(.SHARE_PREFIX_ROM(USE_SHARED_PREFIX)) u_rm(
         .shared_prefix_address,.shared_prefix_enable,.shared_prefix_real,.shared_prefix_coefficient,
 `else
     hqc_rm_stream8_table u_rm(
@@ -74,7 +82,7 @@ module hqc_codec_aligned #(
     hqc_rs_aligned #(.MATRIX_FILE(MATRIX_FILE),.METADATA_FILE(METADATA_FILE),
         .POLYNOMIAL_FILE(POLYNOMIAL_FILE),.OUTPUT_METADATA_FILE(OUTPUT_METADATA_FILE),
 `ifdef HQC_DECODE_SHARE_PREFIX_ROM
-        .SHARE_PREFIX_ROM(DECODE_ONLY),
+        .SHARE_PREFIX_ROM(USE_SHARED_PREFIX),
 `endif
         .PIPELINED_DIVISION(PIPELINED_DIVISION)) u_rs(
 `ifdef HQC_DECODE_SHARE_PREFIX_ROM

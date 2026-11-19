@@ -28,6 +28,7 @@ param(
     [switch]$EntropyReplay,
     [switch]$SharedNibbleRom,
     [switch]$SplitGfMsb,
+    [switch]$QualifiedDecoder,
     [switch]$VendorRam,
     [ValidatePattern('^[a-z0-9_]*$')][string]$RunTag = ''
 )
@@ -35,6 +36,9 @@ if ($EntropyReplay -and (!$VendorRam -or !$EarlyGroup -or !$FactoredQuotient -or
     throw 'EntropyReplay requires a named vendor SDP early-group run with dense folded support and packed results'
 }
 if ($RecoveryRowDecode -and !$RunTag) { throw 'Use a separate RunTag with RecoveryRowDecode' }
+if ($QualifiedDecoder -and (!$EntropyReplay -or $SharedNibbleRom -or $SplitGfMsb)) {
+    throw 'QualifiedDecoder requires the named entropy replay control and its own GF implementation'
+}
 if ($FactoredQuotient -and (!$RunTag -or $RecoveryRowDecode)) { throw 'Isolate FactoredQuotient from RecoveryRowDecode and name the run' }
 if ($SharedNibbleRom -and (!$EarlyGroup -or !$FactoredQuotient)) { throw 'SharedNibbleRom requires the factored early-group control' }
 if ($SplitGfMsb -and (!$EarlyGroup -or !$FactoredQuotient -or $SharedNibbleRom)) { throw 'Use SplitGfMsb by itself on the factored early-group control' }
@@ -216,6 +220,7 @@ $summaryLines = @(
     "BRAM_ACCUM=$([int][bool]$BramAccum)"
     "HASH_MUL_OVERLAP=$([int][bool]$HashMulOverlap)"
     "RS_RECOVERY_ROW_DECODE=$([int][bool]$RecoveryRowDecode)"
+    "QUALIFIED_DECODER=$([int][bool]$QualifiedDecoder)"
     "L8_EARLY_GROUP=$([int][bool]$EarlyGroup)"
     "RS_QUOTIENT_FACTORED=$([int][bool]$FactoredQuotient)"
     "ENTROPY_REPLAY=$([int][bool]$EntropyReplay)"
@@ -247,6 +252,20 @@ try {
     & vmap $Library $Library
     if ($LASTEXITCODE -ne 0) { throw "vmap failed" }
     $variantDefines = @('+define+HQC_CODEC_HYBRID','+define+HQC_RANK_BUDGET','+define+HQC_DIRECT_RECOVERY')
+    $compileInputs = @('-f', $Filelist)
+    if ($QualifiedDecoder) {
+        $variantDefines += @(Get-Content -LiteralPath (Join-Path $PSScriptRoot 'kem_qualified_decoder_defines.txt') |
+            ForEach-Object { "+define+$_" })
+        $compileInputs = @(Get-Content -LiteralPath $Filelist | ForEach-Object {
+            if ($_ -like '*/core/gf256_mul_rom_pair.sv') {
+                Join-Path $ProjectRoot 'src/rtl/core/gf256_mul_decode_bilinear_exp.sv'
+            } else {
+                $_
+            }
+        })
+        & vlog -work $Library 'E:/vivado/Vivado/2022.2/data/verilog/src/unisims/RAMB18E1.v'
+        if ($LASTEXITCODE -ne 0) { throw 'RAMB18E1 model compile failed' }
+    }
     if ($RecoveryRowDecode) { $variantDefines += '+define+HQC_RS_RECOVERY_ROW_DECODE' }
     if ($EarlyGroup) { $variantDefines += '+define+HQC_L8_EARLY_GROUP' }
     if ($FactoredQuotient) { $variantDefines += '+define+HQC_QUOTIENT_FACTORED' }
@@ -299,7 +318,7 @@ try {
         $variantDefines += '+define+HQC_RANGE_PIPELINE'
         $variantSources += Join-Path $ProjectRoot 'src/rtl/sampler/hqc_fast_range_const.sv'
     }
-    & vlog -sv -work $Library "+define+PVAL=$PVal" "+define+VARIANT=1" "+define+WB=64" @variantDefines @variantSources -f $Filelist -l (Join-Path $LogDir "multikem_compile.log")
+    & vlog -sv -work $Library "+define+PVAL=$PVal" "+define+VARIANT=1" "+define+WB=64" @variantDefines @variantSources @compileInputs -l (Join-Path $LogDir "multikem_compile.log")
     if ($LASTEXITCODE -ne 0) { throw "vlog failed" }
 
     for ($case = 0; $case -lt $Cases; $case++) {
@@ -314,6 +333,9 @@ try {
         if ($LASTEXITCODE -ne 0) { throw "vsim failed for $caseName" }
 
         $logText = Get-Content $caseLog -Raw
+        if ($QualifiedDecoder -and $logText -notmatch 'QUALIFIED KEM DECODER ACTIVE') {
+            throw "$caseName did not instantiate the qualified decoder"
+        }
         if ($RecoveryRowDecode -and $logText -notmatch 'RS RECOVERY ROW DECODE ACTIVE') {
             throw "$caseName did not instantiate the row-decode recovery logic"
         }

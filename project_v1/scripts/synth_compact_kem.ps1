@@ -23,6 +23,7 @@ param(
     [switch]$EntropyReplay,
     [switch]$SharedNibbleRom,
     [switch]$SplitGfMsb,
+    [switch]$QualifiedDecoder,
     [switch]$PreserveHierarchy,
     [switch]$AreaOptimized,
     [ValidatePattern('^[a-z0-9_]*$')][string]$RunTag = ''
@@ -31,6 +32,9 @@ if ($EntropyReplay -and (!$EarlyGroup -or !$FactoredQuotient -or !$DenseSupport 
     throw 'EntropyReplay requires a named SDP early-group run with dense folded support and packed results'
 }
 if ($RecoveryRowDecode -and !$RunTag) { throw 'Use a separate RunTag with RecoveryRowDecode' }
+if ($QualifiedDecoder -and (!$EntropyReplay -or $SharedNibbleRom -or $SplitGfMsb)) {
+    throw 'QualifiedDecoder requires the named entropy replay control and its own GF implementation'
+}
 if ($FactoredQuotient -and (!$RunTag -or $RecoveryRowDecode)) { throw 'Isolate FactoredQuotient from RecoveryRowDecode and name the run' }
 if ($SharedNibbleRom -and (!$EarlyGroup -or !$FactoredQuotient)) { throw 'SharedNibbleRom requires the factored early-group control' }
 if ($SplitGfMsb -and (!$EarlyGroup -or !$FactoredQuotient -or $SharedNibbleRom)) { throw 'Use SplitGfMsb by itself on the factored early-group control' }
@@ -125,6 +129,7 @@ $env:HQC_QUOTIENT_FACTORED = if ($FactoredQuotient) { '1' } else { '0' }
 $env:HQC_ENTROPY_REPLAY = if ($EntropyReplay) { '1' } else { '0' }
 $env:HQC_GF_SHARED_NIBBLE = if ($SharedNibbleRom) { '1' } else { '0' }
 $env:HQC_GF_SPLIT_MSB = if ($SplitGfMsb) { '1' } else { '0' }
+$env:HQC_KEM_QUALIFIED_DECODER = if ($QualifiedDecoder) { '1' } else { '0' }
 $env:HQC_PRESERVE_HIERARCHY = if ($PreserveHierarchy) { '1' } else { '0' }
 $env:HQC_AREA_OPTIMIZED = if ($AreaOptimized) { '1' } else { '0' }
 $env:HQC_SYNTH_TAG = $RunTag
