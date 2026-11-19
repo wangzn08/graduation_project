@@ -490,8 +490,21 @@ module hqc_sampler_fast import hqc_kem_pkg::*; #(
                         candidate_q <= completed_candidate;
                         candidate_byte_q <= '0;
                         if (completed_candidate < REJECTION_LIMIT) begin
+`ifdef HQC_S1_PRIME_RESIDUE
+                            if (N > 4095) begin
+                                // The first three radix-16 digits never
+                                // reach N, so load their remainder directly.
+                                reduce_rem_q <= 15'(completed_candidate[23:12]);
+                                candidate_q <= {completed_candidate[11:0], 12'd0};
+                                reduce_group_q <= 3'd3;
+                            end else begin
+                                reduce_rem_q <= '0;
+                                reduce_group_q <= '0;
+                            end
+`else
                             reduce_rem_q <= '0;
                             reduce_group_q <= '0;
+`endif
                             state_q <= SA_S1_REDUCE;
                         end
                     end else begin

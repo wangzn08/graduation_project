@@ -235,3 +235,57 @@ auxiliary and eight multiplier readers share this mapping, and
 simulation asserts that all issued accesses are in range. The bank
 ID is unchanged (low three word bits). Ten full KEM cases and ten
 FO rejects pass; no cycle changes or extra vector copies.
+
+The three-stage post-route AggressiveExplore pass improves setup from
+-0.376 to -0.175 ns at the same 8 ns period (26497 LUT, 15743 FF,
+30 tiles). All three AT projections pass; setup does not. The exact
+pre/post checkpoints and source are in `enc5000stages10_8ns_post`.
+The separated host packet trial also fails setup at -0.562 ns
+with 27080 LUT; its archived point is `enc5000packet10_8ns`.
+The scalar-tail-only retiming moves the top reported path from
+the vector data register reset to the RS coefficient cache, and
+routes initially at -0.174 ns setup, +0.075 ns hold with 26602 LUT
+and 30 tiles.
+
+The scalar-tail post-optimization point is archived at
+`enc5000vectail10_8ns/route_vectail8post` (RTL commit `d881b22`).
+It uses 26607 LUT / 15724 FF / 30 tiles, with WNS -0.094 ns,
+TNS -1.469 ns and WHS +0.075 ns. At the requested 8 ns the
+three AT projections improve by 3.10%, 5.43% and 1.17%, but this
+does not qualify as a timing pass. Its Decaps AT breaks even at
+8.095 ns, so lowering the clock is not a substitute for closing
+the surviving half-cycle paths.
+
+The aligned host-row trial finishes at 27053 LUT, 15775 FF and 30
+tiles, with WNS -0.517 ns; it is archived at `enc5000hostrow10_8ns`.
+The changed arithmetic mapping does not improve the routed design
+on its own. The best scalar-tail route instead identifies remainder
+and quotient pending flags driving GF ROM addresses, and
+coefficient-cache read registers. A narrow next timing experiment
+is to register each lane's GF term-valid at the original request edge
+and drive the ROM operand mux directly from that mask; keep the old
+operand expression as an assertion at all consume edges. This removes
+pending/state qualification from the moving half-cycle path without
+inserting a KEM cycle. Treat timing and area as unmeasured until
+re-synthesis and routing.
+
+The canonical page route finishes with just two failing setup
+endpoints (-0.039 ns WNS, -0.073 ns TNS). AggressiveExplore takes
+that exact checkpoint to +0.002 ns WNS, 0 TNS, +0.058 ns WHS
+and 0 THS at 8 ns. Resources are 27509 LUT / 15737 FF / 30
+tiles. The 125 MHz internal timing gate passes, while Decaps AT
+is 0.54% above the reference. This is a timing success, not a
+full gate pass; see `enc5000pages10_8ns/route_pages8post`.
+
+`enc5000prime10` starts S_SUPPORT1 radix-16 reduction with the
+candidate's 12-bit prefix. That prefix is always below 17669,
+so the first three steps would only shift those digits into the
+remainder. The other three steps, rejection threshold, duplicate
+handling and SHAKE byte consumption are unchanged. An exhaustive
+software check covers every 24-bit candidate. All ten complete C
+KEM cases and ten FO rejects pass at maxima 2741 / 4979 / 7796
+cycles, and the 8 ns / 30-tile AT budget now permits 28573 routed
+LUT. Case 01's critical Y phase falls from 798 to 598 cycles.
+The separate KeyGen 2500-cycle study remains 241 cycles away;
+the byte reservoir, shorter residual reduction and bitmap
+request lookahead are the remaining leaf experiments.
