@@ -1,5 +1,5 @@
 param(
-    [ValidateSet('compact','compact_lut','compact_lut_pair','compact_bilinear','compact_bilinear_ctl','compact_bilinear_anchor','compact_bilinear_joint','compact_shared_rotation','compact_rm_pair_peak','compact_rm_resident','compact_rs_operands','compact_rm_prefix_factored','compact_rm_prefix_packed','compact_shared_prefix_rom','hybrid')][string]$Variant='compact',
+    [ValidateSet('compact','compact_lut','compact_lut_pair','compact_bilinear','compact_bilinear_ctl','compact_bilinear_anchor','compact_bilinear_joint','compact_shared_rotation','compact_rm_pair_peak','compact_rm_resident','compact_rs_operands','compact_rm_prefix_factored','compact_rm_prefix_packed','compact_shared_prefix_rom','compact_shared_prefix_rom_tdp','hybrid')][string]$Variant='compact',
     [switch]$SimOnly
 )
 $ErrorActionPreference='Stop'
@@ -9,7 +9,8 @@ $defines=@('+define+HQC_RANK_BUDGET','+define+HQC_DIRECT_RECOVERY','+define+HQC_
 if($Variant -ne 'hybrid') { $defines += '+define+HQC_QUOTIENT_FACTORED' }
 $factoredPrefix=$Variant -in 'compact_rm_prefix_factored','compact_rm_prefix_packed'
 $packedPrefix=$Variant -eq 'compact_rm_prefix_packed'
-$sharedPrefix=$Variant -eq 'compact_shared_prefix_rom'
+$explicitTdp=$Variant -eq 'compact_shared_prefix_rom_tdp'
+$sharedPrefix=$explicitTdp -or $Variant -eq 'compact_shared_prefix_rom'
 $rsOperands=$factoredPrefix -or $sharedPrefix -or $Variant -eq 'compact_rs_operands'
 $rmPairPeak=$rsOperands -or $Variant -in 'compact_rm_pair_peak','compact_rm_resident'
 $sharedRotation=$rmPairPeak -or $Variant -eq 'compact_shared_rotation'
@@ -22,6 +23,7 @@ if($Variant -eq 'compact_rm_resident') { $defines += '+define+HQC_DECODE_RM_STAT
 if($rsOperands) { $defines += '+define+HQC_DECODE_RS_OPERAND_SHARE' }
 if($packedPrefix) { $defines += '+define+HQC_DECODE_PREFIX_PACKED' }
 if($sharedPrefix) { $defines += '+define+HQC_DECODE_SHARE_PREFIX_ROM' }
+if($explicitTdp) { $defines += '+define+HQC_DECODE_EXPLICIT_TDP' }
 $sources=@(foreach($entry in Get-Content (Join-Path $PSScriptRoot $list)) {
     if($Variant -like 'compact_lut*' -and $entry -eq 'core/gf256_mul_rom_pair.sv') { $entry='core/gf256_mul_pair_lut_ff.sv' }
     if(($Variant -like 'compact_bilinear*' -or $sharedRotation) -and $entry -eq 'core/gf256_mul_rom_pair.sv') { $entry='core/gf256_mul_decode_bilinear_exp.sv' }
@@ -33,6 +35,12 @@ $sources+=Join-Path $root 'src/rtl/codec/hqc_decode_only.sv'
 if($packedPrefix) {
     $unisim='E:/vivado/Vivado/2022.2/data/verilog/src/unisims'
     $sources=@("$unisim/LUT6.v","$unisim/LUT6_2.v")+$sources
+}
+$simTop=@('work.tb_codec_aligned')
+if($explicitTdp) {
+    $vendor='E:/vivado/Vivado/2022.2/data/verilog/src'
+    $sources=@("$vendor/unisims/RAMB18E1.v","$vendor/glbl.v")+$sources
+    $simTop+=@('work.glbl','-gROC_WIDTH=0')
 }
 $out=Join-Path $root "reports/codec_decode_${Variant}_v1"
 $work=Join-Path $root "sim/decode_only_${Variant}_work"
@@ -57,7 +65,7 @@ try {
     & E:/modelsim/win64/vlog.exe -sv -svinputport=compat -work work @defines @sources $tb
     if($LASTEXITCODE) { throw 'Decode-only compilation failed' }
     $log=Join-Path $out 'modelsim.log'
-    & E:/modelsim/win64/vsim.exe -c -quiet work.tb_codec_aligned -do 'run -all; quit -f' -l $log
+    & E:/modelsim/win64/vsim.exe -c -quiet @simTop -do 'run -all; quit -f' -l $log
     if($LASTEXITCODE) { throw 'Decode-only simulation failed' }
     $result=Get-Content -Raw $log
     if($result -notmatch 'DECODE ONLY: 100 bounded decode cases PASSED' -or

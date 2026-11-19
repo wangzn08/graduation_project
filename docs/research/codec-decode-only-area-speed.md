@@ -241,3 +241,16 @@ to 3.5 tiles. This variant therefore fails the resource gate.
 Use explicit 18-bit true-dual-port RAMB18 if testing the overlay
 again; do not assume the logical bank count implies physical tiles.
 See `project_v1/reports/codec_decode_compact_shared_prefix_rom_v1`.
+
+## RM/NUM ROM Overlay, Explicit TDP
+
+`compact_shared_prefix_rom_tdp` generates data and parity INIT
+parameters directly from the same tables and instantiates exactly
+two 18-bit RAMB18E1 TDP primitives. ModelSim runs the Vivado 2022.2
+RAMB18E1 and glbl models, verifies original reads and ownership,
+and passes the 100 complete cases and both dedicated boundary tests.
+The post-route RAM detail confirms two actual overlay primitives,
+both with two read ports. Whole result: 2577 LUT, 2.5 tiles, DSP0,
+WNS -0.101 ns, WHS +0.085 ns and unchanged 1300 clocks. LUT and setup
+remain outside the joint goal. Reports and boundary SHA receipt:
+`project_v1/reports/codec_decode_compact_shared_prefix_rom_tdp_v1`.
