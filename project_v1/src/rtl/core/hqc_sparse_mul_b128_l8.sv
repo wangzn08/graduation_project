@@ -9,6 +9,7 @@ module hqc_sparse_mul_b128_l8 #(
     parameter bit WINDOW_MODE = 0,
     parameter int READ_AHEAD = 0,
     parameter bit RESIDENT_PRODUCT = 0,
+    parameter bit STREAM_RESULT_PORT = 0,
 `ifdef HQC_BRAM_ACCUM
     parameter bit BRAM_ACCUM = 1,
 `else
@@ -37,6 +38,7 @@ module hqc_sparse_mul_b128_l8 #(
     output logic [B-1:0] result_wdata,
     output wire result_preview_valid,
     output wire [7:0] result_preview_addr,
+    input  wire stream_result,
     input  logic product_re, product_we,
     input  logic [7:0] product_raddr, product_waddr,
     input  logic [B-1:0] product_wdata,
@@ -152,13 +154,13 @@ module hqc_sparse_mul_b128_l8 #(
         8'(GROUP_STRIDE - RETIRE_DELAY) + {6'd0, window_cycle_q[1:0]} :
         window_cycle_q - RETIRE_DELAY;
     wire window_group_done = window_cycle_q >= WORDS + RETIRE_DELAY + 2;
-    // The final group's output is monotone. With the two output stages
-    // below, this preview aligns a C3 scalar read with result_we/wdata.
-    assign result_preview_valid = RETIRE_WINDOW && state == ST_RUN &&
+    // Align a C3 scalar read with the resident result stage, before
+    // the optional registered result_we/wdata observer.
+    localparam int PREVIEW_START = RETIRE_DELAY - 3;
+    assign result_preview_valid = STREAM_RESULT_PORT && RETIRE_WINDOW && state == ST_RUN &&
         group_q + 1'b1 == group_count_q &&
-        window_cycle_q >= RETIRE_DELAY - 2 &&
-        window_cycle_q < WORDS + RETIRE_DELAY - 2;
-    assign result_preview_addr = window_cycle_q - 8'(RETIRE_DELAY - 2);
+        window_cycle_q >= PREVIEW_START && window_cycle_q < WORDS + PREVIEW_START;
+    assign result_preview_addr = window_cycle_q - 8'(PREVIEW_START);
     wire window_output_valid;
     wire [7:0] window_output_addr;
     wire [B-1:0] window_output_data;
@@ -786,8 +788,13 @@ module hqc_sparse_mul_b128_l8 #(
         logic product_valid_q;
         wire consumer_re = RESIDENT_PRODUCT && product_re;
         wire consumer_we = RESIDENT_PRODUCT && product_we;
-        assign product_rvalid = RESIDENT_PRODUCT && product_valid_q;
-        assign product_rdata = RESIDENT_PRODUCT ? result_raw_q : '0;
+        wire stream_select = STREAM_RESULT_PORT && stream_result && window_output_valid;
+        assign product_rvalid = RESIDENT_PRODUCT && (product_valid_q || stream_select);
+        // A final-group stream reuses the consumer bus and the existing RMW
+        // stage. A one-group product is the only stream without a prior row.
+        assign product_rdata = RESIDENT_PRODUCT ?
+            ((stream_select && result_stage_first_q ? '0 : result_raw_q) ^
+             (stream_select ? result_stage_data_q : '0)) : '0;
         wire [B-1:0] result_write_data = result_stage_data_q ^
                                (result_stage_first_q ? '0 : result_raw_q);
         assign window_output_valid = result_stage_valid_q && !result_stage_old_q &&

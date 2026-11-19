@@ -493,7 +493,6 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                 EC_HH_RUN: sp_sq_len = 16'd32;
                 EC_G_RUN: sp_sq_len = 16'd64;
                 EC_H_RUN: sp_sq_len = 16'd2209;
-                EC_RNG_PREFILL: sp_sq_len = 16'd904;
                 DC_HH_RUN: sp_sq_len = 16'd32;
                 DC_HJ_RUN: sp_sq_len = 16'd32;
                 default: sp_sq_len = 16'd0;
@@ -501,12 +500,14 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
         end
     end
 
-    assign sp_sq_continuous = ((op_mode_q == KEYGEN) && (pc_q == 3'd1)) ||
+    assign sp_sq_continuous = (state_q == EC_RNG_PREFILL) ||
+                              ((op_mode_q == KEYGEN) && (pc_q == 3'd1)) ||
                               ((op_mode_q == DECAPS) && !dec_reenc_q &&
                                (state_q >= DC_Y_PREP) && (state_q <= DC_Y_STOP)) ||
                               ((op_mode_q == DECAPS) && dec_reenc_q &&
                                (state_q >= EC_R2_SAMPLE) && (state_q <= EC_R1_STOP));
     assign sp_sq_stop = ((state_q == ST_X_STOP) || (state_q == EC_R1_STOP && !rng_normal) ||
+                         (state_q == EC_RNG_PREFILL && rng_capture_done) ||
                          (state_q == DC_Y_STOP)) && sp_busy;
 
     hqc_sponge_fast u_sponge (
@@ -895,7 +896,6 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
     wire u_stream_run = rng_normal && state_q == EC_MUL_RUN &&
                         !enc_mul_phase_q && !product_valid_q;
     wire u_stream_issue = u_stream_run && mul_preview_valid;
-    wire u_stream_write = u_stream_run && mul_result_we && mem_seq_rvalid;
     logic xor_result_re, xor_result_re_q, product_seq_we;
     logic [7:0] xor_result_addr, xor_result_addr_q, product_seq_waddr;
     wire product_read_en;
@@ -918,6 +918,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
     logic [127:0] product_seq_wdata;
     logic [127:0] result_ram_rdata;
     logic result_ram_rvalid;
+    wire u_stream_write = u_stream_run && result_ram_rvalid && mem_seq_rvalid;
     if (RESIDUAL_QUEUE) begin : g_residual_queue
         wire active = state_q == DC_CODEC_FEED;
         wire push = active && codec_mem_rvalid && result_ram_rvalid;
@@ -988,6 +989,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
         .N(N), .B(128), .WORDS(WORDS), .LOGN(LOGN),
         .MAX_W(75), .BANKS(8), .READ_AHEAD(VECTOR_READ_AHEAD),
         .RESIDENT_PRODUCT(RESIDENT_PRODUCT),
+        .STREAM_RESULT_PORT(1'b1),
 `ifdef HQC_L8_WINDOW
         .WINDOW_MODE(1)
 `else
@@ -1006,6 +1008,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
         .result_we(mul_result_we), .result_waddr(mul_result_waddr),
         .result_wdata(mul_result_wdata),
         .result_preview_valid(mul_preview_valid), .result_preview_addr(mul_preview_addr),
+        .stream_result(u_stream_run),
 `ifdef HQC_RESIDENT_PRODUCT
         .product_re(product_read_en), .product_raddr(product_read_addr),
         .product_we(product_seq_we), .product_waddr(product_seq_waddr),
@@ -1400,8 +1403,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
 
     assign s_ram_we = (state_q == ST_XOR_WRITE) && mem_seq_rvalid && result_ram_rvalid;
     assign s_ram_waddr = xor_addr_q;
-    assign s_ram_wdata = mem_seq_rdata ^
-                         (u_stream_run ? mul_result_wdata : result_ram_rdata);
+    assign s_ram_wdata = mem_seq_rdata ^ result_ram_rdata;
     assign s_ram_re = host_read_idle && (rd_vec == 2'd0);
 
     assign u_ram_we = u_stream_write ||
@@ -2583,8 +2585,8 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
     always_ff @(posedge clk) begin
         if (rst_n) begin
             if (rng_capture_done)
-                assert (sp_done && state_q == EC_RNG_PREFILL)
-                    else $fatal(1,"Entropy prefill did not consume exactly the finite squeeze");
+                assert (sp_sq_stop && state_q == EC_RNG_PREFILL && !sp_sq_valid)
+                    else $fatal(1,"Entropy prefill did not stop the continuous squeeze");
             if (rng_mem_re && rng_r2_phase)
                 assert (!mul_busy && mem_compare_re && mem_compare_slot == SLOT5)
                     else $fatal(1,"Replay aux port conflict");
@@ -2655,13 +2657,13 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
             if (state_q == EC_MUL_ISSUE && !enc_mul_issue_ready)
                 assert (!mul_start_q) else $error("Encaps multiplier bypassed issue predicate");
             if (u_stream_run && u_stream_seen_q) begin
-                assert (mul_result_we == mem_seq_rvalid)
+                assert (result_ram_rvalid == mem_seq_rvalid)
                     else $fatal(1, "Encaps U stream response out of phase: product=%0b scalar=%0b",
-                                mul_result_we, mem_seq_rvalid);
+                                result_ram_rvalid, mem_seq_rvalid);
                 if (u_stream_write)
-                    assert (mul_result_waddr == xor_addr_q)
+                    assert (u_mul.window_output_addr == xor_addr_q)
                         else $fatal(1, "Encaps U stream address %0d expected %0d",
-                                    mul_result_waddr, xor_addr_q);
+                                    u_mul.window_output_addr, xor_addr_q);
                 if (mul_done)
                     assert (xor_addr_q == WORDS)
                         else $fatal(1, "Encaps U stream incomplete: wrote %0d words", xor_addr_q);

@@ -113,3 +113,27 @@ squeeze length. A direct output from the resident result stage and
 continuous SHAKE with an exact adapter-controlled stop are the
 respective controls. The hierarchy deltas alone do not attribute all
 of the area to individual RTL edits.
+
+The registered-result prototype routed at 8 ns with 27941 LUT,
+15868 FF and 30 tiles. Setup failed (WNS -0.319 ns, TNS -14.897 ns);
+hold passed (WHS +0.069 ns). There are no route errors. Even at the
+requested period the larger area would regress KeyGen and Decaps AT
+by 4.28%. The reported Encaps AT arithmetic is 3.01% lower at that
+period, but is not a timing-qualified result. The SHA-bound evidence
+is `reports/identities/enc5000u10_8ns`.
+
+The shared consumer-bus version (`enc5000shared10`) removes the extra
+registered observer from the live data path. It advances the narrow
+address preview by one clock and exposes the existing final RMW stage
+on the resident product port. The SHAKE stream now stops through the
+existing continuous-mode control. All ten full C cases and ten reject
+mutations pass, still at 3086 / 4979 / 8226 maximum cycles. Synthesis:
+27823 LUT, 15713 FF, 30 tiles, DSP0. The multiplier is back to 9331 LUT
+(+31 versus the reference), with 924 fewer total LUTs than the first
+prototype. This is an area recovery, not yet three-stage AT signoff.
+
+`check_enc5000_gate.ps1` checks the frozen SHA manifest and equality of
+all 270 C vector files with the reference. It then checks all ten case
+logs, 8 ns setup/hold, routing errors and all three AT values using
+`max((LUT + 848*tiles)/4, (FF + 548*tiles)/8)`. It rejects the
+registered-result prototype for both timing and AT as expected.
