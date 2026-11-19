@@ -14,6 +14,7 @@ module hqc_rand_replay128 #(
     output wire [63:0] replay_data,
     output wire replay_valid,
     input logic replay_ready,
+    input logic mem_issue_ready,
     output wire mem_we, mem_re,
     output wire [RCW-1:0] mem_addr,
     output wire [127:0] mem_wdata,
@@ -35,7 +36,7 @@ module hqc_rand_replay128 #(
     wire capture_fire = capture_valid && capture_ready;
     assign mem_we = capture_fire && (fill_q[0] || last_capture);
     assign mem_wdata = fill_q[0] ? {capture_data, first_q} : {64'd0, capture_data};
-    assign mem_re = captured_q && replay_enable && !pending_q &&
+    assign mem_re = captured_q && replay_enable && mem_issue_ready && !pending_q &&
                     (!buffered_q || free_response) && issue_q < RCW'(ROWS);
     assign mem_addr = mem_we ? RCW'(fill_q >> 1) : issue_q;
     assign replay_valid = replay_enable && buffered_q;

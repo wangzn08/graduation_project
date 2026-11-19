@@ -3,6 +3,7 @@ module tb_rand_replay128;
     localparam int WORDS=113, ROWS=57;
     logic clk=0, rst_n=0, capture_start=0, capture_valid=0;
     logic replay_enable=0, replay_ready=0;
+    logic mem_issue_ready=0;
     logic [63:0] capture_data;
     wire capture_ready, capture_done, replay_valid, mem_we, mem_re;
     wire [63:0] replay_data;
@@ -15,7 +16,7 @@ module tb_rand_replay128;
     hqc_rand_replay128 #(.RAW_WORDS(WORDS)) dut(
         .clk,.rst_n,.capture_start,.capture_data,.capture_valid,
         .capture_ready,.capture_done,.replay_enable,.replay_data,.replay_valid,
-        .replay_ready,.mem_we,.mem_re,.mem_addr,.mem_wdata,
+        .replay_ready,.mem_issue_ready,.mem_we,.mem_re,.mem_addr,.mem_wdata,
         .mem_rvalid(rd_valid[2]),.mem_rdata(rd_data[2])
     );
     always @(posedge clk) begin
@@ -34,6 +35,8 @@ module tb_rand_replay128;
         rd_data[1]<=rd_data[0];
         rd_data[2]<=rd_data[1];
     end
+    always @(negedge clk)
+        mem_issue_ready <= !mem_issue_ready;
     function automatic logic [63:0] sample(input int n, run);
         return {32'(n*29+run),32'(n*7-run)};
     endfunction

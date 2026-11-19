@@ -137,3 +137,24 @@ all 270 C vector files with the reference. It then checks all ten case
 logs, 8 ns setup/hold, routing errors and all three AT values using
 `max((LUT + 848*tiles)/4, (FF + 548*tiles)/8)`. It rejects the
 registered-result prototype for both timing and AT as expected.
+
+The shared consumer version routed at 26940 LUT, 15777 FF and 30 tiles.
+It failed setup at -0.590 ns (TNS -129.134 ns), with hold +0.060 ns.
+The new worst paths terminate at the packed host output's data-register
+reset pins through the last-word mask. KeyGen and Decaps AT projections
+at 8 ns are 2.32% over the reference. Its evidence is frozen in
+`reports/identities/enc5000shared10_8ns`.
+
+A scalar-only replay control (`enc5000scalar`) uses idle A-port slots
+between H writes. It removes aux/scalar response selection and gives
+the priority order H write, entropy read, codec write. The adapter
+unit passes with issue backpressure; three C cases and three FO rejects
+pass at the same cycles. Synthesis screens at 27680 LUT, 15699 FF and
+30 tiles, 143 LUT lower than the dual-port replay. No routed claims.
+
+The 8226-cycle Decaps case shows 694 cycles in public-vector generation
+before a separate 521-cycle R2 sample. The attempted codec overlap did
+not generate H in that case: H_J finishes after the codec. Reusing the
+prefill only when H is not yet ready can therefore target about 230
+Decaps cycles without touching the FO U/V comparisons. KeyGen has a
+separate 144-cycle S scan that can share the retirement consumer.

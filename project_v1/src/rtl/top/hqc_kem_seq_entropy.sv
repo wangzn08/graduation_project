@@ -466,7 +466,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
     logic [63:0] sp_sq_data;
     logic sp_sq_valid, sp_sq_ready, sp_busy, sp_done;
     logic sp_sq_continuous, sp_sq_stop;
-    logic rng_capture_q, rng_r2_done_q, rng_read_aux_q;
+    logic rng_capture_q, rng_r2_done_q;
     wire rng_mem_re, rng_mem_we, rng_capture_ready, rng_capture_done;
     wire [5:0] rng_mem_addr;
     wire [127:0] rng_mem_wdata;
@@ -479,6 +479,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
         ((rng_r2_phase && !rng_r2_done_q) || rng_e_phase || rng_r1_phase);
     logic [8:0] hash_lane_q;
     wire rng_h_write = sp_sq_valid && (hash_lane_q[0] || hash_lane_q == 9'd276);
+    wire rng_scalar_ready = state_q != EC_H_RUN || !rng_h_write;
 
     always_comb begin
         sp_sq_len = 16'd0;
@@ -754,9 +755,10 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
     always_comb begin
         codec_out_ready = 1'b0;
         case (state_q)
-            EC_R2_SAMPLE, EC_R2_COPY, EC_CODEC_WAIT: codec_out_ready = 1'b1;
+            EC_R2_SAMPLE: codec_out_ready = !rng_mem_re;
+            EC_R2_COPY, EC_CODEC_WAIT: codec_out_ready = 1'b1;
             EC_RNG_PREFILL: codec_out_ready = !rng_mem_we;
-            EC_H_RUN: codec_out_ready = rng_normal && !rng_h_write;
+            EC_H_RUN: codec_out_ready = rng_normal && rng_scalar_ready && !rng_mem_re;
             DC_CODEC_START, DC_CODEC_FEED: codec_out_ready = 1'b1;
             default: ;
         endcase
@@ -843,10 +845,8 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
         assign hh_head_valid = hh_buf_valid_q;
     end
 
-    // Keep the old port associated with an outstanding read across state changes.
-    always_ff @(posedge clk)
-        if (rng_mem_re) rng_read_aux_q <= rng_r2_phase;
-
+    // H commits a 128-bit word every second squeeze beat. Replay takes
+    // idle scalar slots, never the multiplier's B-port return network.
     hqc_rand_replay128 u_rng_replay (
         .clk,.rst_n,.capture_start(rng_capture_q),.capture_data(sp_sq_data),
         .capture_valid(state_q == EC_RNG_PREFILL && sp_sq_valid),
@@ -854,10 +854,10 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
         .replay_enable(rng_replay_enable),.replay_data(rng_replay_data),
         .replay_valid(rng_replay_valid),
         .replay_ready(samp_rand_ready && !(rng_r1_phase && support_replay_word_q)),
+        .mem_issue_ready(rng_scalar_ready),
         .mem_we(rng_mem_we),.mem_re(rng_mem_re),.mem_addr(rng_mem_addr),
         .mem_wdata(rng_mem_wdata),
-        .mem_rvalid(rng_read_aux_q ? mem_compare_rvalid : mem_seq_rvalid),
-        .mem_rdata(rng_read_aux_q ? mem_compare_rdata : mem_seq_rdata)
+        .mem_rvalid(mem_seq_rvalid), .mem_rdata(mem_seq_rdata)
     );
 
     hqc_kem_mem128 #(.IMMUTABLE_V_DUAL_READ(DIRECT_RESIDUAL)) u_mem (
@@ -1209,7 +1209,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                 mem_seq_wdata = {123'd0, sp_sq_data[4:0]};
                 mem_mul_prepare = 1'b1;
             end
-        end else if (rng_mem_we || (rng_mem_re && !rng_r2_phase)) begin
+        end else if (rng_mem_we || rng_mem_re) begin
             mem_seq_slot = SLOT5;
             mem_seq_addr = {2'd0,rng_mem_addr};
             mem_seq_we = rng_mem_we;
@@ -1337,11 +1337,6 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
         mem_compare_slot = SLOT2;
         mem_compare_addr = xor_addr_q;
         mem_compare_re = 1'b0;
-        if (rng_mem_re && rng_r2_phase) begin
-            mem_compare_slot = SLOT5;
-            mem_compare_addr = {2'd0,rng_mem_addr};
-            mem_compare_re = 1'b1;
-        end
         if (dc_hj_codec_q && state_q == DC_CODEC_FEED &&
             dec_codec_can_issue &&
             dec_codec_read_addr_q < 8'd138) begin
@@ -2587,10 +2582,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
             if (rng_capture_done)
                 assert (sp_sq_stop && state_q == EC_RNG_PREFILL && !sp_sq_valid)
                     else $fatal(1,"Entropy prefill did not stop the continuous squeeze");
-            if (rng_mem_re && rng_r2_phase)
-                assert (!mul_busy && mem_compare_re && mem_compare_slot == SLOT5)
-                    else $fatal(1,"Replay aux port conflict");
-            if (rng_mem_re && !rng_r2_phase)
+            if (rng_mem_re)
                 assert (mem_seq_re && !mem_seq_we && mem_seq_slot == SLOT5)
                     else $fatal(1,"Replay scalar port conflict");
             if (rng_normal && state_q == EC_R1_STOP)
