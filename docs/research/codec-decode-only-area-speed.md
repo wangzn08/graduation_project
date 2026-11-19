@@ -34,3 +34,34 @@ synthesis. The public input cadence and cycle endpoints have not
 been independently matched. Our results are routed and the
 internal OOC clock excludes board I/O. Do not report a matched
 external speedup ratio until the measurement boundaries agree.
+
+## Bilinear GF Timing Experiment
+
+The `compact_bilinear` target replaces only the shared GF product in
+the compact LUT-only variant. It precomputes the reduction masks for
+the 0x11d polynomial and registers two four-term XOR partials per
+output bit on the original falling edge. Their XOR feeds the original
+consumer. No cycle or BRAM is added.
+
+ModelSim passes all 65536 GF products against the independent
+shift/reduce oracle and all 100 complete decode fixtures. The three
+cycle boundaries remain 1300 / 1293 / 569, including the same five
+bounded rejection differences. Routing is 2960 LUT, 2 BRAM tiles,
+DSP0, WNS -0.338 ns and WHS +0.073 ns. Relative to compact_lut,
+setup improves by 85 ps but LUT increases by 19. Neither meets the
+joint gate. See `project_v1/reports/codec_decode_compact_bilinear_v1`.
+
+The limiting half-cycle has moved from the GF product input to the
+recovery-cache read: `power_q[1]` through the public schedule and
+bank selection to a falling-edge cache register. It takes five logic
+levels and 4.220 ns data delay, 3.394 ns of which is routing. Next
+evaluate prefetch of the narrow row and mask fields from the original
+issue schedule, preserving the cache edge and the 1300-clock boundary.
+Anchor-matrix storage is the next isolated LUT/BRAM candidate: the low
+BRAM controls have room for only one more RAMB18.
+
+Run `scripts/run_codec_decode_only.ps1 -Variant compact_bilinear`
+from the project, then `scripts/check_codec_decode_only_gate.ps1`
+with the resulting report directory. The gate verifies the source
+and report SHA manifests against the producing checkout; use the
+original commit for older manifests whose driver changed.
