@@ -19,6 +19,9 @@ module hqc_recovery_schedule
     output wire [63:0] shared_prefix_coefficient
 `ifdef HQC_DECODE_OVERLAY_REMAINDER
     ,input wire num_read_phase,rem_issue
+`ifdef HQC_DECODE_OVERLAY_EARLY_READ
+    ,input wire [8:0] recovery_early_address
+`endif
 `endif
 `endif
 );
@@ -146,11 +149,21 @@ module hqc_recovery_schedule
     endfunction
 `endif
     if(SHARE_PREFIX_ROM) begin : g_overlay
-        wire [35:0] numerator;
+        wire [35:0] bank_response;
+`ifdef HQC_DECODE_OVERLAY_EARLY_READ
+        logic [35:0] numerator;
+        // RM bypasses this register; only RS is read one edge ahead.
+        always_ff @(posedge clk) if(recover_owner) numerator<=bank_response;
+        wire [8:0] recovery_address=recovery_early_address;
+`else
+        wire [35:0] numerator=bank_response;
+`endif
         assign num_rest_q={numerator[34:20],12'd0,numerator[19:0]};
 `ifdef HQC_DECODE_OVERLAY_REMAINDER
         assign rem_word=numerator[34:0];
+`ifndef HQC_DECODE_OVERLAY_EARLY_READ
         wire [8:0] recovery_address=num_read_phase ? {2'b00,num_address} : {3'b010,rem_address};
+`endif
 `else
         wire [8:0] recovery_address={2'b00,num_address};
 `endif
@@ -236,7 +249,7 @@ module hqc_recovery_schedule
             always_ff @(posedge clk) if(b_en)
                 b_q<=table_q[b_address];
 `endif
-            assign numerator[18*bank +:18]=a_q;
+            assign bank_response[18*bank +:18]=a_q;
             assign shared_prefix_coefficient[32*bank +:32]={b_q[15:0],a_q[15:0]};
         end
 `ifndef SYNTHESIS

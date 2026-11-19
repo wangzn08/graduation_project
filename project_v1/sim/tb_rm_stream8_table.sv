@@ -26,6 +26,9 @@ module tb_rm_stream8_table;
         .rem_address(6'd0),.quot_address(10'd0),.num_word(),.rem_word(),.quot_word(),
 `ifdef HQC_DECODE_OVERLAY_REMAINDER
         .num_read_phase(1'b0),.rem_issue(1'b0),
+`ifdef HQC_DECODE_OVERLAY_EARLY_READ
+        .recovery_early_address(9'd0),
+`endif
 `endif
         .shared_prefix_address,.shared_prefix_enable,.shared_prefix_real,.shared_prefix_coefficient
     );

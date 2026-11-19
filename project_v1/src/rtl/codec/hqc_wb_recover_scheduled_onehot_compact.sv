@@ -272,6 +272,16 @@ module hqc_wb_recover_scheduled #(
     wire factor_quot_issue=factor_quot;
     wire selected_rem_request=legacy_rem_request;
 `endif
+`ifdef HQC_DECODE_OVERLAY_EARLY_READ
+    // Read the next-next ROM row while the response register captures next.
+    wire num_drain_last=state[3] && load_response && load_tag_q==15;
+    wire [6:0] early_num=state[5] && num_issue_q<74 ? num_issue_q+7'd2 :
+        (num_drain_last ? 7'd1:7'd0);
+    wire [5:0] early_rem=next_factor && power_q==0 ? 6'd1 :
+        (factor_rem_issue ? 6'd2 : (state[9] && rem_issue_q<34 ? rem_issue_q+6'd2:6'd0));
+    wire [8:0] recovery_early_address=(state[2] || state[3] || state[5]) ?
+        {2'b00,early_num}:{3'b010,early_rem};
+`endif
     wire [9:0] quot_prefetch_address={degree_q,quot_prefetch_power,quot_prefetch_group};
     hqc_recovery_schedule
 `ifdef HQC_DECODE_SHARE_PREFIX_ROM
@@ -283,6 +293,9 @@ module hqc_wb_recover_scheduled #(
         .recover_owner,.num_issue(num_request),.rst_n,
 `ifdef HQC_DECODE_OVERLAY_REMAINDER
         .num_read_phase(state[3] || state[5]),.rem_issue(rem_request),
+`ifdef HQC_DECODE_OVERLAY_EARLY_READ
+        .recovery_early_address,
+`endif
 `endif
 `endif
         .clk,.num_address(num_prefetch_address),

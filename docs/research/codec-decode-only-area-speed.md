@@ -296,3 +296,24 @@ Reports, source and boundary manifests:
 Until timing and area pass together, retain `compact_rs_operands` as
 the 125 MHz control and do not use the smaller point to claim a
 matched result against the NIST report's synthesis-only measurements.
+
+## RS ROM Lookahead
+
+The early-read variant advances only the RS address by one edge
+and captures the A-port result in a rising-edge response register.
+RM still uses the raw synchronous BRAM output. The ready/valid
+boundaries remain 1300/1293/569 and every original NUM and REM
+row is asserted on the corresponding issue edge.
+
+| Synthesis strategy | Routed LUT | BRAM tiles | DSP | WNS ns | WHS ns |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Default | 2555 | 2.5 | 0 | -0.067 | +0.073 |
+| AreaOptimized_high | 2505 | 2.5 | 0 | -0.258 | +0.068 |
+
+Both pass the 100 complete bounded cases and the dedicated RM/RS
+boundary checks; neither passes the joint gate. Both move the
+limiting path from BRAM to a falling-edge GF register. Default is
+limited by the output scale state; AreaOptimized_high is limited
+by the remainder pending flag. Reports and SHA receipts are in
+`project_v1/reports/codec_decode_compact_shared_prefix_rom_rem_early_v1`
+and the corresponding `_early_area_v1` directory.
