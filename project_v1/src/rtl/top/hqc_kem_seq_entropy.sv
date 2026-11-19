@@ -1413,7 +1413,14 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
     assign u_ram_re = host_read_idle && (rd_vec == 2'd1);
 
     if (PACK_RESULTS) begin : g_packed_output
-        localparam int V_BASE = 2*WORDS;
+        // Reserve a 128-row prefix per result and pack the three short
+        // tails in the fourth prefix. All 417 words fit the same two
+        // BRAM36s and neither port needs a base-plus-index adder.
+        function automatic logic [8:0] host_row(input logic [1:0] region,
+                                                input logic [7:0] word);
+            return word[7] ? {2'b11, 1'b0, region, word[3:0]} :
+                             {region, word[6:0]};
+        endfunction
         // Host results share a port but keep separate contents and the
         // one-core-edge read response. Only one producer is active.
         wire v_shared_we = mem_seq_we && mem_seq_slot == SLOT6;
@@ -1422,8 +1429,8 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                                     fo_compare_fire);
         wire [7:0] write_word = v_shared_we ? mem_seq_addr : xor_addr_q;
         wire [127:0] write_word_data = v_shared_we ? mem_seq_wdata : s_ram_wdata;
-        wire [8:0] write_base = v_we ? 9'(V_BASE) : (u_ram_we ? 9'(WORDS) : 9'd0);
-        wire [8:0] read_base = rd_vec[1] ? 9'(V_BASE) : (rd_vec[0] ? 9'(WORDS) : 9'd0);
+        wire [1:0] write_region = v_we ? 2'd2 : {1'b0, u_ram_we};
+        wire [1:0] read_region = rd_vec[1] ? 2'd2 : {1'b0, rd_vec[0]};
         wire [127:0] host_data;
         wire host_valid;
         wire host_external_re = (s_ram_re || u_ram_re || mem_result_re) && rd_addr[8:1] < WORDS;
@@ -1433,7 +1440,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
         assign fold_encoded_word = host_data;
         assign fold_encoded_valid = host_valid;
         wire write_valid = s_ram_we || u_ram_we || v_we;
-        wire [8:0] write_addr = write_base + 9'(write_word);
+        wire [8:0] write_addr = host_row(write_region, write_word);
         wire [127:0] write_data =
             write_word == WORDS-1 ? {123'd0, write_word_data[4:0]} : write_word_data;
         wire ram_we;
@@ -1472,10 +1479,10 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
         assign ram_wdata = write_data;
 `endif
 
-        hqc_vec128_bram #(.MASK_LAST(0), .WORDS(3*WORDS)) u_host_result (
+        hqc_vec128_bram #(.MASK_LAST(0), .WORDS(512)) u_host_result (
             .clk, .rst(!rst_n), .we(ram_we), .waddr(ram_waddr), .wdata(ram_wdata),
             .re(host_external_re || fold_re),
-            .raddr(fold_re ? 9'(V_BASE) + 9'(dense_issue_q) : read_base + 9'(rd_addr[8:1])),
+            .raddr(fold_re ? host_row(2'd2, dense_issue_q) : host_row(read_region, rd_addr[8:1])),
             .rdata(host_data), .rvalid(host_valid)
         );
 

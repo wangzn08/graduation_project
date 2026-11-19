@@ -217,3 +217,12 @@ The SLOT2 original-ciphertext exception is unchanged, including the
 noncanonical upper bits tested by FO rejection. Ten valid and ten
 reject cases pass without changing any stage cycle count. The default
 bridge build still applies the tail mask before the core register.
+
+`enc5000hostrow10` removes base-plus-index adders from the two ports
+of packed host result RAM. Each S/U/V result has an aligned 128-word
+prefix; its worst-case 11-word tail occupies a separate 16-word
+slice in prefix 3. All 417 logical addresses were checked for
+collisions (maximum physical address 426). The physical depth is
+512, preserving the intended two RAMB36 width split. The host and
+internal folded-error reads both use the same map.
+Ten C cases and ten FO rejects pass with the same cycle maxima.
