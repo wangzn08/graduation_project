@@ -226,3 +226,12 @@ collisions (maximum physical address 426). The physical depth is
 512, preserving the intended two RAMB36 width split. The host and
 internal folded-error reads both use the same map.
 Ten C cases and ten FO rejects pass with the same cycle maxima.
+
+`enc5000pages10` uses the same no-adder layout principle for the
+canonical vector rows. Seven 16-row pages hold the bulk storage and
+rows 112 through 125 hold the two tail rows for each slot. Exhaustive
+address enumeration covers 126 unique rows per bank. The scalar,
+auxiliary and eight multiplier readers share this mapping, and
+simulation asserts that all issued accesses are in range. The bank
+ID is unchanged (low three word bits). Ten full KEM cases and ten
+FO rejects pass; no cycle changes or extra vector copies.

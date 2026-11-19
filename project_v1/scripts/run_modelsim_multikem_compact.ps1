@@ -273,7 +273,7 @@ try {
     if ($StreamFoV) { $variantDefines += '+define+HQC_STREAM_FO_V' }
     if ($ResidualQueue) { $variantDefines += '+define+HQC_RESIDUAL_QUEUE' }
     if ($HostWritePipe) { $variantDefines += '+define+HQC_HOST_WRITE_PIPE' }
-    if ($EntropyReplay) { $variantDefines += @('+define+HQC_HOST_TAIL_PIPE','+define+HQC_VECTOR_TAIL_PIPE') }
+    if ($EntropyReplay) { $variantDefines += @('+define+HQC_HOST_TAIL_PIPE','+define+HQC_VECTOR_TAIL_PIPE','+define+HQC_VECTOR_PAGE_LAYOUT') }
     if ($DenseSupport) { $variantDefines += '+define+HQC_DENSE_SUPPORT' }
     if ($FoldDenseError) { $variantDefines += '+define+HQC_FOLD_DENSE_ERROR' }
     if ($BitmapLookahead) { $variantDefines += '+define+HQC_BITMAP_LOOKAHEAD' }

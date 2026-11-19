@@ -103,6 +103,14 @@ module hqc_kem_mem128 #(parameter bit IMMUTABLE_V_DUAL_READ = 0) (
     assign key_stream_ready = (owner == OWN_LOAD) && !ct_stream_valid;
 
 `ifdef HQC_SDP_VECTORS
+`ifdef HQC_VECTOR_PAGE_LAYOUT
+    function automatic logic [6:0] physical_row(input vec_slot_e slot,
+                                                input logic [5:0] row);
+        // Seven 16-row pages and one page interleaving the two tail
+        // rows from each slot. The bank index remains the low word bits.
+        return row[4] ? {3'd7, slot, row[0]} : {slot, row[3:0]};
+    endfunction
+`else
     function automatic logic [6:0] slot_base(input vec_slot_e slot);
         case (slot)
             SLOT0: slot_base = 7'd0;
@@ -114,20 +122,31 @@ module hqc_kem_mem128 #(parameter bit IMMUTABLE_V_DUAL_READ = 0) (
             default: slot_base = 7'd108;
         endcase
     endfunction
+`endif
 
     wire [6:0] mul_phys_row [0:7];
+`ifndef HQC_VECTOR_PAGE_LAYOUT
     wire [6:0] mul_base = slot_base(mul_slot_q);
+`endif
     wire mask_last = seq_addr == 8'd138 && seq_slot != SLOT2;
 `ifndef HQC_VECTOR_TAIL_PIPE
     wire [127:0] masked_wdata = mask_last ? {123'd0, seq_wdata[4:0]} : seq_wdata;
 `endif
     for (genvar b = 0; b < 8; b++)
+`ifdef HQC_VECTOR_PAGE_LAYOUT
+        assign mul_phys_row[b] = physical_row(mul_slot_q, mul_bank_row[b]);
+    wire [6:0] scalar_phys_row = physical_row(seq_slot, {1'b0, seq_addr[7:3]});
+    wire [6:0] compare_phys_row = physical_row(compare_slot, {1'b0, compare_addr[7:3]});
+`else
         assign mul_phys_row[b] = mul_base + {1'b0, mul_bank_row[b]};
+    wire [6:0] scalar_phys_row = slot_base(seq_slot) + {2'b0, seq_addr[7:3]};
+    wire [6:0] compare_phys_row = slot_base(compare_slot) + {2'b0, compare_addr[7:3]};
+`endif
     // Host readback is handled by the separate packed result store.
     hqc_vec128_sdp_bridge u_vectors (
         .clk, .clk_fast, .rst, .rst_fast,
         .scalar_bank(seq_addr[2:0]),
-        .scalar_row(slot_base(seq_slot) + {2'b0, seq_addr[7:3]}),
+        .scalar_row(scalar_phys_row),
         .scalar_we(seq_allowed && seq_we), .scalar_re(seq_accept),
 `ifdef HQC_VECTOR_TAIL_PIPE
         .scalar_wdata(seq_wdata), .scalar_tail(mask_last),
@@ -137,7 +156,7 @@ module hqc_kem_mem128 #(parameter bit IMMUTABLE_V_DUAL_READ = 0) (
         .scalar_data(store_scalar_rdata),
         .scalar_valid(store_scalar_rvalid),
         .aux_bank(compare_addr[2:0]),
-        .aux_row(slot_base(compare_slot) + {2'b0, compare_addr[7:3]}),
+        .aux_row(compare_phys_row),
         .aux_re(compare_accept), .aux_data(store_aux_rdata), .aux_valid(store_aux_rvalid),
         .mul_re(store_mul_re), .mul_row(mul_phys_row),
         .mul_data(mul_bank_rdata), .mul_valid(mul_bank_rvalid)
@@ -221,6 +240,16 @@ module hqc_kem_mem128 #(parameter bit IMMUTABLE_V_DUAL_READ = 0) (
         if (!rst) begin
 `ifdef HQC_SDP_VECTORS
             assert (!result_re) else $fatal(1, "SDP requires packed host readback");
+`ifdef HQC_VECTOR_PAGE_LAYOUT
+            assert ((!seq_accept && !(seq_we && seq_allowed)) ||
+                    (seq_slot <= SLOT6 && seq_addr < WORDS))
+                else $fatal(1, "Scalar page request out of range");
+            assert (!compare_accept || (compare_slot <= SLOT6 && compare_addr < WORDS))
+                else $fatal(1, "Aux page request out of range");
+            for (int b = 0; b < 8; b++)
+                assert (!store_mul_re[b] || (mul_slot_q <= SLOT6 && mul_bank_row[b] < 18))
+                    else $fatal(1, "Multiply page request out of range");
+`endif
 `endif
             if (owner == OWN_SEQ_MUL) begin
                 assert (!mul_prepare && !compare_re && !result_re)
