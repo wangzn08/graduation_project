@@ -1,0 +1,56 @@
+param(
+    [ValidateSet('compact','compact_lut','compact_lut_pair','hybrid')][string]$Variant='compact',
+    [switch]$SimOnly
+)
+$ErrorActionPreference='Stop'
+$root=(Resolve-Path (Join-Path $PSScriptRoot '..')).Path
+$list=if($Variant -eq 'hybrid') {'codec_aligned_hybrid_sources.f'} else {'codec_decode_compact_sources.f'}
+$defines=@('+define+HQC_RANK_BUDGET','+define+HQC_DIRECT_RECOVERY','+define+HQC_DECODE_ONLY_TEST')
+if($Variant -ne 'hybrid') { $defines += '+define+HQC_QUOTIENT_FACTORED' }
+$sources=@(foreach($entry in Get-Content (Join-Path $PSScriptRoot $list)) {
+    if($Variant -like 'compact_lut*' -and $entry -eq 'core/gf256_mul_rom_pair.sv') { $entry='core/gf256_mul_pair_lut_ff.sv' }
+    if($Variant -eq 'compact_lut_pair' -and $entry -eq 'codec/hqc_rm_prefix_rom8_compact.sv') { $entry='codec/hqc_rm_prefix_pair8_decode_exp.sv' }
+    Join-Path $root "src/rtl/$entry"
+})
+$sources+=Join-Path $root 'src/rtl/codec/hqc_decode_only.sv'
+$out=Join-Path $root "reports/codec_decode_${Variant}_v1"
+$work=Join-Path $root "sim/decode_only_${Variant}_work"
+$tb=Join-Path $root 'sim/tb_codec_aligned.sv'
+$rom=Join-Path $root 'reports/wb_anchor_vectors'
+$inputs=@($sources)+@($tb,$PSCommandPath,(Join-Path $PSScriptRoot $list),
+    (Join-Path $PSScriptRoot 'synth_codec_decode_only.tcl'))
+$inputs+=@(Get-ChildItem $rom -File -Filter '*.mem' | Where-Object Name -in @(
+    'anchor_matrix.mem','point_metadata.mem','anchor_polynomial.mem','output_metadata.mem',
+    'codec_bounded_message.mem','codec_bounded_status.mem','codec_raw_c_message.mem') | ForEach-Object FullName)
+$fixtures=@(Get-ChildItem (Join-Path $root 'sim/module_vectors/codec') -File -Filter '*_codec_received.mem')
+if($fixtures.Count -ne 100 -or $inputs.Count -ne ($sources.Count+11)) {
+    throw 'Missing frozen codec vectors or ROMs; generate with run_modelsim_codec_aligned.ps1 first'
+}
+$inputs+=@($fixtures.FullName)
+New-Item -ItemType Directory -Force $out,$work | Out-Null
+Get-FileHash -LiteralPath $inputs | Select-Object Path,Hash | Export-Csv (Join-Path $out inputs_sha256.csv) -NoTypeInformation
+$env:LM_LICENSE_FILE='E:/modelsim/LICENSE.TXT'; $env:MGLS_LICENSE_FILE=$env:LM_LICENSE_FILE
+Push-Location $work
+try {
+    if(!(Test-Path work)) { & E:/modelsim/win64/vlib.exe work; if($LASTEXITCODE) { throw 'vlib failed' } }
+    & E:/modelsim/win64/vlog.exe -sv -svinputport=compat -work work @defines @sources $tb
+    if($LASTEXITCODE) { throw 'Decode-only compilation failed' }
+    $log=Join-Path $out 'modelsim.log'
+    & E:/modelsim/win64/vsim.exe -c -quiet work.tb_codec_aligned -do 'run -all; quit -f' -l $log
+    if($LASTEXITCODE) { throw 'Decode-only simulation failed' }
+    $result=Get-Content -Raw $log
+    if($result -notmatch 'DECODE ONLY: 100 bounded decode cases PASSED' -or
+        $result -notmatch '# Errors: 0,' -or $result -match '\*\* Fatal:') {
+        throw 'Incomplete decode-only regression'
+    }
+} finally { Pop-Location }
+if(!$SimOnly) {
+    & E:/vivado/Vivado/2022.2/bin/vivado.bat -mode batch -source (Join-Path $PSScriptRoot 'synth_codec_decode_only.tcl') `
+        -log (Join-Path $out 'implementation.log') -journal (Join-Path $out 'implementation.jou') -tclargs $Variant
+    if($LASTEXITCODE) { throw 'Decode-only implementation failed' }
+}
+foreach($record in Import-Csv (Join-Path $out inputs_sha256.csv)) {
+    if((Get-FileHash -LiteralPath $record.Path).Hash -ne $record.Hash) { throw "Input drift: $($record.Path)" }
+}
+Get-ChildItem $out -File | Where-Object Name -ne 'reports_sha256.csv' | Get-FileHash |
+    Select-Object Path,Hash | Export-Csv (Join-Path $out reports_sha256.csv) -NoTypeInformation

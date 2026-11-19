@@ -2,7 +2,8 @@
 // Eight credits bound every launched-but-not-retired symbol, including in flight.
 module hqc_codec_aligned #(
     parameter MATRIX_FILE="",METADATA_FILE="",POLYNOMIAL_FILE="",OUTPUT_METADATA_FILE="",
-    parameter GAO_MATRIX_FILE="",GAO_MODULUS_FILE="",parameter bit PIPELINED_DIVISION=1
+    parameter GAO_MATRIX_FILE="",GAO_MODULUS_FILE="",parameter bit PIPELINED_DIVISION=1,
+    parameter bit DECODE_ONLY=0
 ) (
     input logic clk,rst_n,start,decode,
     input logic [127:0] in_word,
@@ -17,7 +18,8 @@ module hqc_codec_aligned #(
 );
     typedef enum logic [1:0] {IDLE,DECODE,OUTPUT_WORD,FINISH} state_t;
     state_t state;
-    logic decode_q;
+    logic decode_selected_q;
+    wire decode_q=DECODE_ONLY || decode_selected_q;
     logic [1:0] word_count_q;
     logic [5:0] launched_q,retired_q;
     logic [127:0] staging_q[0:1];
@@ -48,10 +50,16 @@ module hqc_codec_aligned #(
     assign busy=decode_q ? state!=IDLE:encode_busy;
     assign done=decode_q ? state==FINISH:encode_done;
     assign uncorrectable=decode_q && out_valid && rs_bad;
+    if (!DECODE_ONLY) begin : g_encode
     hqc_codec_encode_only u_encoder(.clk,.rst_n,.start(start && !decode),.in_word,.in_keep,
         .in_valid(in_valid && !decode_q),.in_last,.in_ready(encode_ready),
         .out_word(encode_word),.out_keep(encode_keep),.out_valid(encode_valid),.out_last(encode_last),
         .out_ready(out_ready && !decode_q),.busy(encode_busy),.done(encode_done));
+    end else begin : g_decode_only
+        assign {encode_ready,encode_valid,encode_last,encode_busy,encode_done}=0;
+        assign encode_word=0;
+        assign encode_keep=0;
+    end
     hqc_rm_stream8_table u_rm(.clk,.rst_n,.init(state==IDLE && start && decode),.start(launch),.rm_word_in(rm_frame),.ready(rm_ready),.symbol_out(rm_symbol),.done(rm_done));
     hqc_rs_aligned #(.MATRIX_FILE(MATRIX_FILE),.METADATA_FILE(METADATA_FILE),
         .POLYNOMIAL_FILE(POLYNOMIAL_FILE),.OUTPUT_METADATA_FILE(OUTPUT_METADATA_FILE),
@@ -65,7 +73,7 @@ module hqc_codec_aligned #(
         if(enqueue && state==DECODE) symbol_fifo[write_q]<=rm_symbol;
     end
     always_ff @(posedge clk or negedge rst_n) begin
-        if(!rst_n) begin state<=IDLE; decode_q<=0; word_count_q<=0; launched_q<=0; retired_q<=0; read_q<=0; write_q<=0; occupancy_q<=0; end
+        if(!rst_n) begin state<=IDLE; decode_selected_q<=0; word_count_q<=0; launched_q<=0; retired_q<=0; read_q<=0; write_q<=0; occupancy_q<=0; end
         else begin
             if(state==DECODE) begin
                 if(in_valid && in_ready) word_count_q<=word_count_q+1'b1;
@@ -82,7 +90,7 @@ module hqc_codec_aligned #(
             end
             case(state)
                 IDLE: if(start) begin
-                    decode_q<=decode; word_count_q<=0; launched_q<=0; retired_q<=0;
+                    decode_selected_q<=decode; word_count_q<=0; launched_q<=0; retired_q<=0;
                     read_q<=0; write_q<=0; occupancy_q<=0;
                     if(decode) state<=DECODE;
                 end

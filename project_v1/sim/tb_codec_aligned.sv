@@ -14,16 +14,38 @@ module tb_codec_aligned #(parameter bit PIPELINED_DIVISION=1);
     int max_encode=0,max_decode=0,rejects=0,payload_differences=0;
     always #5 clk=~clk;
     always @(posedge clk) cycles<=cycles+1;
+`ifdef HQC_DECODE_ONLY_TEST
+    longint first_word, last_word, first_valid;
+    int max_from_first=0, max_from_last=0;
+    int accepted_words=0;
+    always @(posedge clk) begin
+        if(!rst_n || start) begin
+            accepted_words=0; first_word=-1; last_word=-1; first_valid=-1;
+        end else begin
+            if(in_valid && in_ready) begin
+                if(accepted_words==0) first_word=cycles;
+                accepted_words++;
+                last_word=cycles;
+            end
+            if(out_valid && first_valid<0) first_valid=cycles;
+        end
+    end
+    hqc_decode_only #(.MATRIX_FILE({DIR,"/anchor_matrix.mem"}),.METADATA_FILE({DIR,"/point_metadata.mem"}),
+        .POLYNOMIAL_FILE({DIR,"/anchor_polynomial.mem"}),.OUTPUT_METADATA_FILE({DIR,"/output_metadata.mem"})) dut(.*);
+`else
     hqc_codec_aligned #(.MATRIX_FILE({DIR,"/anchor_matrix.mem"}),.METADATA_FILE({DIR,"/point_metadata.mem"}),
         .GAO_MATRIX_FILE({DIR,"/gao_matrix.mem"}),.GAO_MODULUS_FILE({DIR,"/gao_modulus.mem"}),
         .POLYNOMIAL_FILE({DIR,"/anchor_polynomial.mem"}),.OUTPUT_METADATA_FILE({DIR,"/output_metadata.mem"}),
         .PIPELINED_DIVISION(PIPELINED_DIVISION)) dut(.*);
+`endif
     task automatic load_case(input int frame);
         string prefix;
         begin
             prefix=$sformatf("../module_vectors/codec/case_%0d%0d%0d",frame/100,(frame/10)%10,frame%10);
+`ifndef HQC_DECODE_ONLY_TEST
             $readmemh({prefix,"_message.mem"},message);
             $readmemh({prefix,"_codec_expected.mem"},encoded);
+`endif
             $readmemh({prefix,"_codec_received.mem"},received);
         end
     endtask
@@ -83,6 +105,7 @@ module tb_codec_aligned #(parameter bit PIPELINED_DIVISION=1);
         $readmemh({DIR,"/codec_raw_c_message.mem"},raw_c);
         repeat(4) @(negedge clk); rst_n=1;
         abort_decode();
+`ifndef HQC_DECODE_ONLY_TEST
         for(int frame=0;frame<100;frame++) begin
             longint first;
             load_case(frame); first=cycles; begin_frame(0);
@@ -93,6 +116,7 @@ module tb_codec_aligned #(parameter bit PIPELINED_DIVISION=1);
             if(cycles-first>max_encode) max_encode=int'(cycles-first);
             if(uncorrectable) $fatal(1,"encoder failure flag");
         end
+`endif
         for(int frame=0;frame<100;frame++) begin
             longint first;
             load_case(frame); first=cycles; begin_frame(1);
@@ -105,8 +129,18 @@ module tb_codec_aligned #(parameter bit PIPELINED_DIVISION=1);
             receive(bounded[frame],16'hffff,1,frame);
             while(!done) @(negedge clk);
             if(cycles-first>max_decode) max_decode=int'(cycles-first);
+`ifdef HQC_DECODE_ONLY_TEST
+            if(accepted_words!=138 || first_word<0 || last_word<first_word || first_valid<last_word)
+                $fatal(1,"invalid decode-only measurement boundary");
+            if(first_valid-first_word>max_from_first) max_from_first=int'(first_valid-first_word);
+            if(first_valid-last_word>max_from_last) max_from_last=int'(first_valid-last_word);
+`endif
         end
-`ifdef HQC_GAO_CONTROL
+`ifdef HQC_DECODE_ONLY_TEST
+        $display("DECODE ONLY: 100 bounded decode cases PASSED");
+        $display("DECODE ONLY MAX: bench_to_done=%0d first_input_to_valid=%0d last_input_to_valid=%0d",
+                 max_decode,max_from_first,max_from_last);
+`elsif HQC_GAO_CONTROL
         $display("CODEC GAO CONTROL: 100 encode / 100 bounded decode cases PASSED");
 `else
         $display("CODEC ALIGNED EXPERIMENT: 100 encode / 100 bounded decode cases PASSED");
