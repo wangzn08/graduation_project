@@ -76,6 +76,41 @@ module tb_hqc_kem;
     integer profile_mask;
     bit profile_active = 0;
     string profile_path;
+`ifdef HQC_MEM_TRACE
+    integer memory_trace_fd;
+    string memory_trace_path;
+    logic [14:0] committed_indices [0:127];
+    logic [127:0] committed_valid;
+    integer commit_checks;
+    initial begin
+        if (!$value$plusargs("MEMORY_TRACE_CSV=%s", memory_trace_path))
+            $fatal(1, "HQC_MEM_TRACE requires MEMORY_TRACE_CSV");
+        memory_trace_fd = $fopen(memory_trace_path, "w");
+        if (!memory_trace_fd) $fatal(1, "cannot open memory trace");
+        $fwrite(memory_trace_fd, "%s", {"job,mode,cycle,state,mul_busy,mul_bank_mask,",
+            "scalar_rd,scalar_wr,aux_rd,compare_req,compare_owner_block,",
+            "compare_slot_block,copy_state,copy_reads,copy_writes,",
+            "replay_blocks_encoder,h_write_blocks_replay\n"});
+    end
+    // Compare finalized sampler commits with the existing copy, never raw S2 writes.
+    always @(posedge clk) begin
+        if (!rst_n || `SEQ.samp_start_q) committed_valid <= '0;
+        else if (`SEQ.u_sampler.bitmap_accept && `SEQ.u_sampler.sample_we) begin
+            committed_indices[`SEQ.u_sampler.sample_waddr] <= `SEQ.u_sampler.sample_wdata;
+            committed_valid[`SEQ.u_sampler.sample_waddr] <= 1'b1;
+        end
+        if (!rst_n || `SEQ.start_accept) commit_checks = 0;
+        else begin
+            for (int lane=0; lane<4; lane++) if (`SEQ.y_idx_we[lane]) begin
+                if (committed_valid[`SEQ.y_idx_waddr[lane]] !== 1'b1 ||
+                    committed_indices[`SEQ.y_idx_waddr[lane]] !== `SEQ.y_idx_wdata[lane])
+                    $fatal(1, "Finalized sampler index differs from copy at address %0d",
+                        `SEQ.y_idx_waddr[lane]);
+                commit_checks++;
+            end
+        end
+    end
+`endif
     initial begin
         if (!$value$plusargs("PROFILE_CSV=%s", profile_path))
             $fatal(1, "HQC_PROFILE requires PROFILE_CSV");
@@ -107,6 +142,23 @@ module tb_hqc_kem;
             profile_dec_input_stall = 0;
         end else if (profile_active) begin
             profile_cycles++;
+`ifdef HQC_MEM_TRACE
+            $fwrite(memory_trace_fd, "%0d,%0d,%0d,%0d,%0d,%02h,%0d,%0d,%0d,%0d,%0d,%0d,%0d,%0d,%0d,%0d,%0d\n",
+                profile_job, profile_mode, profile_cycles, `SEQ.state_q,
+                `SEQ.mul_busy, `SEQ.u_mem.store_mul_re, `SEQ.u_mem.seq_accept,
+                `SEQ.u_mem.seq_allowed && `SEQ.mem_seq_we, `SEQ.u_mem.compare_accept,
+                `SEQ.mem_compare_re, `SEQ.mem_compare_re && !`SEQ.u_mem.compare_allowed,
+                `SEQ.mem_compare_re && `SEQ.u_mem.compare_allowed && `SEQ.u_mem.compare_collision,
+                `SEQ.copy_state, `SEQ.copy_state ? $countones(`SEQ.samp_idx_re) : 0,
+                $countones(`SEQ.y_idx_we),
+                `SEQ.rng_mem_re && `SEQ.codec_out_valid && !`SEQ.codec_out_ready &&
+                    (`SEQ.state_q == `SEQ.EC_R2_SAMPLE || `SEQ.state_q == `SEQ.EC_H_RUN),
+                `SEQ.rng_replay_enable && !`SEQ.rng_scalar_ready);
+            if (done) begin
+                $fflush(memory_trace_fd);
+                $display("SIM COVERAGE: FINALIZED INDEX SHADOW %0d", commit_checks);
+            end
+`endif
             profile_states[`SEQ.state_q]++;
             profile_state_sq[`SEQ.state_q] += int'(`SEQ.sp_sq_valid && `SEQ.sp_sq_ready);
             profile_state_random[`SEQ.state_q] += int'(`SEQ.samp_rand_valid && `SEQ.samp_rand_ready);

@@ -29,6 +29,7 @@ param(
     [switch]$SharedNibbleRom,
     [switch]$SplitGfMsb,
     [switch]$QualifiedDecoder,
+    [switch]$MemoryTrace,
     [switch]$VendorRam,
     [ValidatePattern('^[a-z0-9_]*$')][string]$RunTag = ''
 )
@@ -38,6 +39,9 @@ if ($EntropyReplay -and (!$VendorRam -or !$EarlyGroup -or !$FactoredQuotient -or
 if ($RecoveryRowDecode -and !$RunTag) { throw 'Use a separate RunTag with RecoveryRowDecode' }
 if ($QualifiedDecoder -and (!$EntropyReplay -or $SharedNibbleRom -or $SplitGfMsb)) {
     throw 'QualifiedDecoder requires the named entropy replay control and its own GF implementation'
+}
+if ($MemoryTrace -and (!$Profile -or !$QualifiedDecoder)) {
+    throw 'MemoryTrace requires Profile and QualifiedDecoder'
 }
 if ($FactoredQuotient -and (!$RunTag -or $RecoveryRowDecode)) { throw 'Isolate FactoredQuotient from RecoveryRowDecode and name the run' }
 if ($SharedNibbleRom -and (!$EarlyGroup -or !$FactoredQuotient)) { throw 'SharedNibbleRom requires the factored early-group control' }
@@ -221,6 +225,7 @@ $summaryLines = @(
     "HASH_MUL_OVERLAP=$([int][bool]$HashMulOverlap)"
     "RS_RECOVERY_ROW_DECODE=$([int][bool]$RecoveryRowDecode)"
     "QUALIFIED_DECODER=$([int][bool]$QualifiedDecoder)"
+    "MEMORY_TRACE=$([int][bool]$MemoryTrace)"
     "L8_EARLY_GROUP=$([int][bool]$EarlyGroup)"
     "RS_QUOTIENT_FACTORED=$([int][bool]$FactoredQuotient)"
     "ENTROPY_REPLAY=$([int][bool]$EntropyReplay)"
@@ -282,6 +287,7 @@ try {
         if ($LASTEXITCODE -ne 0) { throw 'LUT6 model compile failed' }
     }
     if ($Profile) { $variantDefines += '+define+HQC_PROFILE' }
+    if ($MemoryTrace) { $variantDefines += '+define+HQC_MEM_TRACE' }
     if ($SharedFunnel) { $variantDefines += '+define+HQC_SHARED_FUNNEL' }
     if ($RsConst) { $variantDefines += '+define+HQC_RS_CONST' }
     if ($VectorPipeline) { $variantDefines += '+define+HQC_VECTOR_PIPELINE' }
@@ -328,6 +334,9 @@ try {
         $profileArgs = @()
         if ($Profile) {
             $profileArgs += "+PROFILE_CSV=$($LogDir.Replace('\','/'))/profile_$caseName.csv"
+        }
+        if ($MemoryTrace) {
+            $profileArgs += "+MEMORY_TRACE_CSV=$($LogDir.Replace('\','/'))/memory_$caseName.csv"
         }
         & vsim -c -quiet -L $Library "$Library.tb_hqc_kem" @simExtra "+VEC_DIR=$caseDir" "+RUN_REJECT" "+USE_SERIALIZED_CT" @profileArgs -do "run -all; quit -f" -l $caseLog
         if ($LASTEXITCODE -ne 0) { throw "vsim failed for $caseName" }
