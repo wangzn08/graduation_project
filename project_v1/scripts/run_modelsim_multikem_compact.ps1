@@ -31,6 +31,7 @@ param(
     [switch]$QualifiedDecoder,
     [switch]$MemoryTrace,
     [switch]$DirectIndex,
+    [switch]$SingleIndexScan,
     [switch]$VendorRam,
     [ValidatePattern('^[a-z0-9_]*$')][string]$RunTag = ''
 )
@@ -47,6 +48,7 @@ if ($MemoryTrace -and (!$Profile -or !$QualifiedDecoder)) {
 if ($DirectIndex -and (!$QualifiedDecoder -or !$Bitmap -or $MemoryTrace)) {
     throw 'DirectIndex requires QualifiedDecoder and Bitmap, with the copy-control MemoryTrace disabled'
 }
+if ($SingleIndexScan -and !$DirectIndex) { throw 'SingleIndexScan requires DirectIndex' }
 if ($FactoredQuotient -and (!$RunTag -or $RecoveryRowDecode)) { throw 'Isolate FactoredQuotient from RecoveryRowDecode and name the run' }
 if ($SharedNibbleRom -and (!$EarlyGroup -or !$FactoredQuotient)) { throw 'SharedNibbleRom requires the factored early-group control' }
 if ($SplitGfMsb -and (!$EarlyGroup -or !$FactoredQuotient -or $SharedNibbleRom)) { throw 'Use SplitGfMsb by itself on the factored early-group control' }
@@ -231,6 +233,7 @@ $summaryLines = @(
     "QUALIFIED_DECODER=$([int][bool]$QualifiedDecoder)"
     "MEMORY_TRACE=$([int][bool]$MemoryTrace)"
     "DIRECT_INDEX=$([int][bool]$DirectIndex)"
+    "SINGLE_INDEX_SCAN=$([int][bool]$SingleIndexScan)"
     "L8_EARLY_GROUP=$([int][bool]$EarlyGroup)"
     "RS_QUOTIENT_FACTORED=$([int][bool]$FactoredQuotient)"
     "ENTROPY_REPLAY=$([int][bool]$EntropyReplay)"
@@ -294,6 +297,7 @@ try {
     if ($Profile) { $variantDefines += '+define+HQC_PROFILE' }
     if ($MemoryTrace) { $variantDefines += '+define+HQC_MEM_TRACE' }
     if ($DirectIndex) { $variantDefines += '+define+HQC_KEM_DIRECT_INDEX' }
+    if ($SingleIndexScan) { $variantDefines += '+define+HQC_KEM_SINGLE_INDEX_SCAN' }
     if ($SharedFunnel) { $variantDefines += '+define+HQC_SHARED_FUNNEL' }
     if ($RsConst) { $variantDefines += '+define+HQC_RS_CONST' }
     if ($VectorPipeline) { $variantDefines += '+define+HQC_VECTOR_PIPELINE' }
@@ -357,6 +361,9 @@ try {
             if ($logText -notmatch 'DIRECT INDEX WRITES ACTIVE' -or ($handoffs -join ',') -ne '66,75,66,75,66,75') {
                 throw "$caseName did not complete all six direct index handoffs"
             }
+        }
+        if ($SingleIndexScan -and $logText -notmatch 'SINGLE SAMPLER INDEX SCAN ACTIVE') {
+            throw "$caseName did not instantiate the single scan reader"
         }
         if ($RecoveryRowDecode -and $logText -notmatch 'RS RECOVERY ROW DECODE ACTIVE') {
             throw "$caseName did not instantiate the row-decode recovery logic"

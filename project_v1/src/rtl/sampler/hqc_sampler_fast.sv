@@ -28,6 +28,7 @@ module hqc_sampler_fast import hqc_kem_pkg::*; #(
 `else
     parameter bit BITMAP = 0
 `endif
+    ,parameter bit SINGLE_INDEX_SCAN = 0
 ) (
     input  logic                 clk,
     input  logic                 rst_n,
@@ -132,7 +133,7 @@ module hqc_sampler_fast import hqc_kem_pkg::*; #(
     logic scan_duplicate_q;
     logic scan_stop_q;
     logic [6:0] scan_base_q;
-    localparam int SCAN_LANES = BITMAP ? 4 : 14;
+    localparam int SCAN_LANES = BITMAP ? (SINGLE_INDEX_SCAN ? 1 : 4) : 14;
     logic [LOGN-1:0] scan_rdata [0:SCAN_LANES-1];
     logic scan_re;
     logic [6:0] scan_raddr [0:SCAN_LANES-1];
@@ -370,7 +371,7 @@ module hqc_sampler_fast import hqc_kem_pkg::*; #(
             scan_raddr[lane] = '0;
         if (!busy && idx_re != 0) begin
             scan_re = 1'b1;
-            for (int lane = 0; lane < 4; lane++)
+            for (int lane = 0; lane < 4 && lane < SCAN_LANES; lane++)
                 scan_raddr[lane] = idx_raddr_flat[lane*7 +: 7];
         end else if (BITMAP_LOOKAHEAD && state_q == SA_BM_COMMIT &&
                      !bitmap_support1_q && fix_i_q != 0) begin
@@ -412,15 +413,27 @@ module hqc_sampler_fast import hqc_kem_pkg::*; #(
         end
     endgenerate
 
-    always_comb for (int lane = 0; lane < 4; lane++)
-        idx_rdata_flat[lane*LOGN +: LOGN] = scan_rdata[lane];
+    if (SINGLE_INDEX_SCAN) begin : g_single_scan
+        assign idx_rdata_flat = {{3*LOGN{1'b0}},scan_rdata[0]};
+`ifndef SYNTHESIS
+        initial begin
+            assert (BITMAP) else $fatal(1, "Single index scan requires bitmap sampling");
+            $display("SINGLE SAMPLER INDEX SCAN ACTIVE");
+        end
+        always @(posedge clk) if (rst_n)
+            assert (idx_re[3:1] == 0) else $fatal(1, "Removed sampler index lane requested");
+`endif
+    end else begin : g_scan_outputs
+        always_comb for (int lane = 0; lane < 4; lane++)
+            idx_rdata_flat[lane*LOGN +: LOGN] = scan_rdata[lane];
+    end
 
     always_ff @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
             idx_rvalid <= '0;
             mem_we_q <= 1'b0;
         end else begin
-            idx_rvalid <= idx_re & {4{!busy}};
+            idx_rvalid <= idx_re & {4{!busy}} & (SINGLE_INDEX_SCAN ? 4'b0001 : 4'b1111);
             mem_we_q <= sample_we;
         end
     end

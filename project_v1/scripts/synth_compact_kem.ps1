@@ -25,6 +25,7 @@ param(
     [switch]$SplitGfMsb,
     [switch]$QualifiedDecoder,
     [switch]$DirectIndex,
+    [switch]$SingleIndexScan,
     [switch]$PreserveHierarchy,
     [switch]$AreaOptimized,
     [ValidatePattern('^[a-z0-9_]*$')][string]$RunTag = ''
@@ -39,6 +40,7 @@ if ($QualifiedDecoder -and (!$EntropyReplay -or $SharedNibbleRom -or $SplitGfMsb
 if ($DirectIndex -and (!$QualifiedDecoder -or !$Bitmap)) {
     throw 'DirectIndex requires QualifiedDecoder and Bitmap'
 }
+if ($SingleIndexScan -and !$DirectIndex) { throw 'SingleIndexScan requires DirectIndex' }
 if ($FactoredQuotient -and (!$RunTag -or $RecoveryRowDecode)) { throw 'Isolate FactoredQuotient from RecoveryRowDecode and name the run' }
 if ($SharedNibbleRom -and (!$EarlyGroup -or !$FactoredQuotient)) { throw 'SharedNibbleRom requires the factored early-group control' }
 if ($SplitGfMsb -and (!$EarlyGroup -or !$FactoredQuotient -or $SharedNibbleRom)) { throw 'Use SplitGfMsb by itself on the factored early-group control' }
@@ -135,6 +137,7 @@ $env:HQC_GF_SHARED_NIBBLE = if ($SharedNibbleRom) { '1' } else { '0' }
 $env:HQC_GF_SPLIT_MSB = if ($SplitGfMsb) { '1' } else { '0' }
 $env:HQC_KEM_QUALIFIED_DECODER = if ($QualifiedDecoder) { '1' } else { '0' }
 $env:HQC_KEM_DIRECT_INDEX = if ($DirectIndex) { '1' } else { '0' }
+$env:HQC_KEM_SINGLE_INDEX_SCAN = if ($SingleIndexScan) { '1' } else { '0' }
 $env:HQC_PRESERVE_HIERARCHY = if ($PreserveHierarchy) { '1' } else { '0' }
 $env:HQC_AREA_OPTIMIZED = if ($AreaOptimized) { '1' } else { '0' }
 $env:HQC_SYNTH_TAG = $RunTag

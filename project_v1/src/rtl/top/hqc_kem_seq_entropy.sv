@@ -583,6 +583,9 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
 `else
         .RANGE_PIPELINE(0)
 `endif
+`ifdef HQC_KEM_SINGLE_INDEX_SCAN
+        ,.SINGLE_INDEX_SCAN(1)
+`endif
     ) u_sampler (
         .clk, .rst_n, .start(samp_start_q), .stype(sampler_type),
         .weight(sampler_weight), .rand_data(samp_rand_data),

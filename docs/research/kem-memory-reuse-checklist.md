@@ -9,7 +9,7 @@ C/FO cases, with the same clock constraints and measurement endpoints.
 - [x] Trace actual requests and memory bank occupancy; distinguish idle capacity,
   present-but-denied requests, and known producer backpressure. Measure copy
   residence, requests and committed words independently.
-- [ ] Implement direct committed index writes. The simulation shadow has already
+- [x] Implement direct committed index writes. The simulation shadow has already
   checked the finalized events against the copier. Establish the last-writer and
   last-reader lifetimes for Y/R2 across later sampler jobs. Prototype a direct
   write only for finalized indices, keeping the old copy path as the control.
@@ -97,3 +97,31 @@ and `$cfg.DirectIndex = $true`. Run the same ten-case ModelSim and
 synthesis commands. The per-case cycle comparison is in the named
 ModelSim run's `cycle_compare.csv`. Leave the flag off to reproduce
 the qualified copy control.
+
+### Routed acceptance
+
+With direct writes in place, bitmap correction only requires sampler
+read lane 0. The `-SingleIndexScan` option explicitly instantiates one
+RAM instead of four. A simulation assertion rejects any request to
+removed lanes. The multiplier's separate eight-bank index store is
+unchanged. All ten C/FO cases pass, with all ten engine profile files
+byte-identical to the direct-write-only run.
+
+| Variant | Routed LUT | FF | BRAM36 equivalents | WNS / WHS (ns) | 125 MHz |
+| --- | ---: | ---: | ---: | --- | --- |
+| Qualified copy control, postopt | 26357 | 15638 | 26.5 | 0.000 / +0.072 | Pass |
+| Direct write only, first route | 26622 | 15639 | 26.5 | -0.158 / +0.058 | Fail |
+| Direct write plus one scan lane, postopt | 26366 | 15642 | 25 | +0.030 / +0.068 | Pass |
+
+The accepted combination saves three RAMB18 and the measured 17/19/36
+cycles, at a cost of nine routed LUT and four FF versus the qualified
+control. It retains DSP0, no latches, and zero routed errors and
+error/critical DRC. It is an OOC result, not board timing. The
+direct-write-only build is retained as an ablation, not the new baseline.
+
+For the accepted combination, add `$cfg.SingleIndexScan = $true` and
+set `$cfg.RunTag = 'idxonescan'`. Route at 8 ns with tag `idxscan8`;
+then set `HQC_ROUTE_FROM=idxscan8` and use tag `idxscan8post`.
+The named synthesis directory contains both route reports and
+`index_acceptance_sha256.csv`; the named simulation run contains
+the baseline comparison in `cycle_compare.csv`.
