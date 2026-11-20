@@ -133,9 +133,10 @@ routed LUT, 25 BRAM36 equivalents, DSP0, clean 125 MHz OOC, and
 maximum cycles 2724/4960/7760/7760. Preserve eight 128-bit lanes.
 
 - [x] Measure the existing windows and compare all ten cycle profiles.
-- [ ] Isolate a bank-local datapath optimization and prove bit equivalence.
-- [ ] Compare standalone products and full C/FO regression, then route
-  and apply the joint whole-design acceptance limits.
+- [x] Isolate bank-local datapath candidates and check bit equivalence.
+- [x] Compare standalone products and full C/FO regression and route
+  candidates against the joint whole-design acceptance limits.
+- [ ] Produce a candidate that passes every joint acceptance limit.
 
 `multracebank` covers 90 invocations across the ten C/FO cases.
 All ten existing per-engine profiles are byte-identical to
@@ -245,3 +246,104 @@ qualified baseline. The next structural screen should account for
 alignment/update phase slots before trying to share datapaths across
 logical lanes; the measured two idle tail clocks are not a general
 budget for bank turnaround.
+
+### Four physical funnels at 2x
+
+Use adjacent fixed pairs (0/1, 2/3, 4/5, 6/7), retaining all eight
+logical operand and accumulator banks. No new BRAM port, clock or
+timing exception is required. For inputs launched at the core edge,
+the shared pipeline captures one bank at +2 ns and the other at
++6 ns. Coarse (16-bit steps) and fine shifts complete at +10/+14 ns.
+The core accumulator can use them at +16 ns instead of +8 ns. The
+late half consequently has a real +14-to-+16 ns return path.
+
+The delay-only probe fails at bank 0, word 0, cycle 18: the last
+update hits its own retire edge. The correction forwards an update
+with an exact matching word address into the retiring XOR instead
+of writing the entry that is being invalidated. A delayed hit to an
+already retired word or alias of a still-live slot remains illegal.
+The group handoff check includes a final update on its own edge.
+No retirement, prefetch, operand request or external service edge is
+rescheduled.
+
+The delay-plus-forward probe and the real four-funnel RTL each pass
+120 C-reference products, including reset/abort and directed boundary
+cases, plus ten C/FO KEM cases at maxima of 2724/4960/7760/7760
+cycles. The standalone weight-66/75 services are 1388/1541 clocks.
+Both runs have the same 270 input file hashes and all ten per-engine
+profile hashes as `idxonescan`. The actual funnel also compares
+its valid bit, address and data against the original implementation
+delayed by one cycle, on every bank and core edge. These results do
+not establish 250 MHz datapath timing.
+
+To reproduce, start with the `idxonescan` options:
+
+- Delay probe: add `-WindowDelayProbe` to the standalone script
+  options; add `-WindowRetireForward` to demonstrate forwarding
+  (integrated run tag `muldelayforward`).
+- Physical funnel: use `-Fold4Funnel` instead of the two probe flags,
+  for standalone, profiled compact simulation and compact synthesis
+  (integrated run tag `mulfold4`). Use the same 8 ns OOC constraints
+  as the routed control.
+
+Default synthesis is 26513 LUT / 18438 FF (multiplier 10057 LUT),
+versus 27565 LUT and a 9321-LUT multiplier for the default control.
+The 8 ns route `mulfold4/route_fold4_8` uses 26177 LUT / 18464 FF
+(multiplier 9906 LUT), only 189 fewer whole-design LUT than the
+qualified control. BRAM36 equivalents remain 25, with zero DSP,
+latches, route errors, or error/critical DRC. Internal coverage
+passes. Setup WNS is -3.524 ns, hold WHS +0.058 ns. The worst path
+starts at the late fast-domain valid bit, passes through core
+write accounting and group control, and ends at a lane base clock
+enable (2.000 ns requirement, 5.095 ns data delay). Do not adopt.
+Any revision should decouple raw admission counting from the late
+fast-domain datapath, and separately audit the data return.
+
+### Packed two-read accumulation windows
+
+`-PackedWindowRam` uses one RAM32M per four data bits. Independent
+retire reads use A/B and the update-address reads use C/D, with
+matching data written to both copies. Word count, ports, valid bits,
+and all scheduling edges remain unchanged. No new BRAM or clocks.
+This candidate is isolated from four-funnel and forwarding changes.
+
+The vendor-model simulation passes 120 official C products and all
+ten C/FO KEM cases. The 270 vector files and ten engine profiles
+are byte-identical to the qualified control. Use `-PackedWindowRam`
+on the same standalone and profiled compact options, tag
+`mulpackedram`. The area synthesis tag is `mulpackedramarea`.
+
+The default-strategy memory result is 1024 distributed RAM LUT in
+the multiplier instead of 2048. Its logic rises to 10550 from 7273,
+so multiplier total rises from 9321 to 11574 and KEM from 27565
+to 28501. The primitive packing result is genuine, but alone it
+does not predict the logic mapping or whole-design resource result.
+
+| Synthesis strategy | Window | Whole LUT | Multiplier logic / LUTRAM / total LUT |
+| --- | --- | ---: | --- |
+| Default | Inferred | 27565 | 7273 / 2048 / 9321 |
+| Default | Packed | 28501 | 10550 / 1024 / 11574 |
+| AreaOptimized_high | Inferred | 26426 | 8719 / 2048 / 10767 |
+| AreaOptimized_high | Packed | 25632 | 8744 / 1024 / 9768 |
+
+The default 8 ns route (`route_packedram8`) uses 28354 LUT, of
+which 11636 are in the multiplier. It fails setup at -0.203 ns;
+hold is +0.051 ns. The worst setup path is from sponge lane select
+to the sampler range pipeline, not within the packed windows.
+
+The area-strategy 8 ns route (`route_packedarea8`) uses 25881 LUT,
+of which 10071 are in the multiplier, and 25 BRAM36 equivalents.
+It is 15 LUT over the target. Setup WNS is -0.899 ns, hold WHS
++0.062 ns. Coverage passes with zero DSP, latches, route errors
+and error/critical DRC. The worst setup is in the RS basis controller
+to the shared GF ROM falling-edge pipeline: 4.817 ns of data delay,
+3.700 ns in routing, for a 4 ns requirement.
+
+Post-route physical optimization (`route_packedarea8post`)
+improves WNS to -0.677 ns but increases LUT to 25898. Its timing
+and utilization reports exist; the run then failed to write the
+scope sidecar at the long Windows path, so it has no gate receipt.
+Use a short tag such as `pa8p` to reproduce the optional postopt.
+Neither packed route qualifies. The named area synthesis directory
+contains `experiment_sha256.csv` for the compared reports and
+checkpoints. Keep `5cdf4dc` as the baseline.

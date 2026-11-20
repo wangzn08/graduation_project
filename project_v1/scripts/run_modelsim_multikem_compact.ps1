@@ -34,6 +34,10 @@ param(
     [switch]$PackedWindowXor,
     [switch]$NarrowFunnel,
     [switch]$BinaryFunnel,
+    [switch]$WindowDelayProbe,
+    [switch]$WindowRetireForward,
+    [switch]$Fold4Funnel,
+    [switch]$PackedWindowRam,
     [switch]$DirectIndex,
     [switch]$SingleIndexScan,
     [switch]$VendorRam,
@@ -55,6 +59,16 @@ if ($DirectIndex -and (!$QualifiedDecoder -or !$Bitmap -or $MemoryTrace)) {
 if ($SingleIndexScan -and !$DirectIndex) { throw 'SingleIndexScan requires DirectIndex' }
 if ($MultiplierTrace -and (!$Profile -or !$SingleIndexScan)) {
     throw 'MultiplierTrace requires Profile and SingleIndexScan'
+}
+if ($WindowDelayProbe -and (!$EarlyGroup -or !$SingleIndexScan -or !$Profile -or $MultiplierTrace)) {
+    throw 'Use WindowDelayProbe on the profiled early-group single-scan control without raw multiplier tracing'
+}
+if ($WindowRetireForward -and !$WindowDelayProbe) { throw 'WindowRetireForward requires WindowDelayProbe' }
+if ($PackedWindowRam -and (!$SingleIndexScan -or !$EarlyGroup -or !$SharedFunnel -or !$Profile -or $MultiplierTrace -or $Fold4Funnel -or $WindowDelayProbe -or $PackedWindowXor -or $NarrowFunnel -or $BinaryFunnel)) {
+    throw 'Isolate PackedWindowRam on the profiled shared early-group single-scan control'
+}
+if ($Fold4Funnel -and (!$SingleIndexScan -or !$EarlyGroup -or !$SharedFunnel -or !$Profile -or $MultiplierTrace -or $WindowDelayProbe -or $PackedWindowXor -or $NarrowFunnel -or $BinaryFunnel)) {
+    throw 'Isolate Fold4Funnel on the profiled shared early-group single-scan control'
 }
 if ($PackedWindowXor -and !$SingleIndexScan) { throw 'PackedWindowXor requires SingleIndexScan' }
 if ($NarrowFunnel -and (!$SharedFunnel -or !$SingleIndexScan -or $PackedWindowXor)) {
@@ -311,6 +325,14 @@ try {
     if ($Profile) { $variantDefines += '+define+HQC_PROFILE' }
     if ($MemoryTrace) { $variantDefines += '+define+HQC_MEM_TRACE' }
     if ($MultiplierTrace) { $variantDefines += '+define+HQC_MUL_TRACE' }
+    if ($WindowDelayProbe) { $variantDefines += '+define+HQC_WINDOW_DELAY_PROBE' }
+    if ($WindowRetireForward) { $variantDefines += '+define+HQC_WINDOW_RETIRE_FORWARD' }
+    if ($Fold4Funnel) { $variantDefines += '+define+HQC_FOLD4_FUNNEL','+define+HQC_WINDOW_RETIRE_FORWARD' }
+    if ($PackedWindowRam) {
+        $variantDefines += '+define+HQC_PACKED_WINDOW_RAM'
+        & vlog -work $Library 'E:/vivado/Vivado/2022.2/data/verilog/src/unisims/RAM32M.v'
+        if ($LASTEXITCODE -ne 0) { throw 'RAM32M model compile failed' }
+    }
     if ($PackedWindowXor) { $variantDefines += '+define+HQC_PACKED_WINDOW_XOR' }
     if ($NarrowFunnel) { $variantDefines += '+define+HQC_NARROW_FUNNEL' }
     if ($BinaryFunnel) { $variantDefines += '+define+HQC_BINARY_FUNNEL' }

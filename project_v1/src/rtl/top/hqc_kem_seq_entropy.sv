@@ -1044,7 +1044,9 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
 `endif
     ) u_mul (
         .clk, .rst_n, .start(mul_start_q),
-`ifdef HQC_SINGLE_READ_WINDOW
+`ifdef HQC_FOLD4_FUNNEL
+        .clk_fast, .rst_fast,
+`elsif HQC_SINGLE_READ_WINDOW
         .clk_fast, .rst_fast,
 `endif
         .weight(sampler_weight),

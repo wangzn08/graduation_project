@@ -23,6 +23,9 @@ module hqc_sparse_mul_b128_l8 #(
 ) (
     input  logic clk,
     input  logic rst_n,
+`ifdef HQC_FOLD4_FUNNEL
+    input  logic clk_fast, rst_fast,
+`endif
     input  logic start,
     input  logic [6:0] weight,
     output logic idx_re,
@@ -355,6 +358,61 @@ module hqc_sparse_mul_b128_l8 #(
 `endif
         end
     endfunction
+
+`ifdef HQC_FOLD4_FUNNEL
+    wire [BANKS-1:0] folded_valid;
+    wire [7:0] folded_addr [0:BANKS-1];
+    wire [B-1:0] folded_data [0:BANKS-1];
+    logic funnel_phase_q;
+    always_ff @(posedge clk_fast)
+        funnel_phase_q <= rst_fast ? 1'b0 : !funnel_phase_q;
+
+    // At +2/+6 ns capture the two fixed banks. The shared coarse and
+    // fine stages complete at +10/+14 ns, for writeback at +16 ns.
+    for (genvar pair = 0; pair < BANKS/2; pair++) begin : g_fold4
+        localparam int LO = 2*pair;
+        localparam int HI = LO+1;
+        logic [2*B-1:0] joined_q;
+        logic [6:0] shift_q;
+        logic [B+14:0] coarse_q;
+        logic [3:0] fine_q;
+        logic [1:0] valid_pipe_q, half_pipe_q;
+        logic [7:0] addr0_q, addr1_q;
+        logic [1:0] valid_q;
+        logic [7:0] addr_q [0:1];
+        logic [B-1:0] data_q [0:1];
+        wire [B-1:0] fine = coarse_q >> fine_q;
+
+        always_ff @(posedge clk_fast) begin
+            if (rst_fast) begin
+                valid_pipe_q <= '0;
+                valid_q <= '0;
+            end else begin
+                valid_pipe_q <= {valid_pipe_q[0], funnel_phase_q ?
+                    contribution_valid[HI] : contribution_valid[LO]};
+                half_pipe_q <= {half_pipe_q[0], funnel_phase_q};
+                valid_q[half_pipe_q[1]] <= valid_pipe_q[1];
+            end
+            joined_q <= funnel_phase_q ?
+                {response_logical_data[HI], response_token[HI].low_logical} :
+                {response_logical_data[LO], response_token[LO].low_logical};
+            shift_q <= funnel_phase_q ? response_token[HI].fine : response_token[LO].fine;
+            addr0_q <= funnel_phase_q ? contribution_addr[HI] : contribution_addr[LO];
+            coarse_q <= joined_q >> {shift_q[6:4], 4'b0};
+            fine_q <= shift_q[3:0];
+            addr1_q <= addr0_q;
+            if (valid_pipe_q[1]) begin
+                addr_q[half_pipe_q[1]] <= addr1_q;
+                data_q[half_pipe_q[1]] <= addr1_q == WORDS-1 ? fine & LAST_MASK : fine;
+            end
+        end
+        assign {folded_valid[HI], folded_valid[LO]} = valid_q;
+        assign folded_addr[LO] = addr_q[0];
+        assign folded_addr[HI] = addr_q[1];
+        assign folded_data[LO] = data_q[0];
+        assign folded_data[HI] = data_q[1];
+    end
+`endif
 
     always_comb begin
         idx_re = 1'b0;
@@ -873,21 +931,71 @@ module hqc_sparse_mul_b128_l8 #(
             // Two asynchronous reads (RMW and retirement), one write.
             // This is intentionally small distributed RAM, not a BRAM
             // incorrectly pretending to provide three independent ports.
-            (* ram_style = "distributed" *) logic [B-1:0] mem [0:WINDOW_SLOTS-1];
             logic [WINDOW_SLOTS-1:0] valid_q;
-            wire [WINDOW_ADDR_W-1:0] write_slot = contribution_addr[bank][WINDOW_ADDR_W-1:0];
+            wire update_valid;
+            wire [7:0] update_addr;
+            wire [B-1:0] update_data;
+`ifdef HQC_FOLD4_FUNNEL
+            assign update_valid = folded_valid[bank];
+            assign update_addr = folded_addr[bank];
+            assign update_data = folded_data[bank];
+`ifndef SYNTHESIS
+            logic ref_valid_q;
+            logic [7:0] ref_addr_q;
+            logic [B-1:0] ref_data_q;
+            always_ff @(posedge clk)
+                if (rst_n && !rst_fast) begin
+                    assert (update_valid === ref_valid_q &&
+                        (!ref_valid_q || (update_addr === ref_addr_q && update_data === ref_data_q)))
+                        else $fatal(1, "Fold4 mismatch bank=%0d", bank);
+                    ref_valid_q <= contribution_valid[bank];
+                    ref_addr_q <= contribution_addr[bank];
+                    ref_data_q <= contribution_data[bank];
+                end else ref_valid_q <= 1'b0;
+`endif
+`elsif HQC_WINDOW_DELAY_PROBE
+            // Simulation model of one additional core cycle before writeback.
+            logic delayed_valid_q;
+            logic [7:0] delayed_addr_q;
+            logic [B-1:0] delayed_data_q;
+            always_ff @(posedge clk or negedge rst_n)
+                if (!rst_n) delayed_valid_q <= 1'b0;
+                else delayed_valid_q <= contribution_valid[bank];
+            always_ff @(posedge clk)
+                if (contribution_valid[bank]) begin
+                    delayed_addr_q <= contribution_addr[bank];
+                    delayed_data_q <= contribution_data[bank];
+                end
+            assign update_valid = delayed_valid_q;
+            assign update_addr = delayed_addr_q;
+            assign update_data = delayed_data_q;
+`else
+            assign update_valid = contribution_valid[bank];
+            assign update_addr = contribution_addr[bank];
+            assign update_data = contribution_data[bank];
+`endif
+            wire [WINDOW_ADDR_W-1:0] write_slot = update_addr[WINDOW_ADDR_W-1:0];
             wire [WINDOW_ADDR_W-1:0] retire_slot = window_retire_addr[WINDOW_ADDR_W-1:0];
-            assign retiring_data[bank] = valid_q[retire_slot] ?
-                                         mem[retire_slot] : '0;
-            assign partial_write_event[bank] = contribution_valid[bank];
+`ifdef HQC_WINDOW_RETIRE_FORWARD
+            wire forward_retire = update_valid && window_retire &&
+                                  update_addr == window_retire_addr;
+`else
+            wire forward_retire = 1'b0;
+`endif
+            wire store_update = update_valid && !forward_retire;
+            wire [B-1:0] prior_value, retire_value;
+            assign retiring_data[bank] = (valid_q[retire_slot] ?
+                                         retire_value : '0) ^
+                                         (forward_retire ? update_data : '0);
+            assign partial_write_event[bank] = update_valid;
             assign src_row[bank] = selected_source_word[bank][7:3];
             assign merge_rdata[bank] = bank == 0 ? result_raw_q : '0;
             assign merge_rvalid[bank] = merge_valid_q;
 
-`ifdef HQC_PACKED_WINDOW_XOR
-            wire [B-1:0] contribution = contribution_data[bank];
-            wire [B-1:0] previous = mem[write_slot];
             wire [B-1:0] next_value;
+`ifdef HQC_PACKED_WINDOW_XOR
+            wire [B-1:0] contribution = update_data;
+            wire [B-1:0] previous = prior_value;
             for (genvar bit_id = 0; bit_id < B; bit_id += 2) begin : g_xor_pair
                 // Each output is incoming XOR (valid AND old); I5 selects O6's upper table.
                 (* DONT_TOUCH = "yes" *) LUT6_2 #(.INIT(64'h55aaff006c6c6c6c)) u_xor (
@@ -896,19 +1004,34 @@ module hqc_sparse_mul_b128_l8 #(
                     .O5(next_value[bit_id]), .O6(next_value[bit_id+1])
                 );
             end
-            always_ff @(posedge clk)
-                if (contribution_valid[bank]) mem[write_slot] <= next_value;
 `ifndef SYNTHESIS
-            always @(posedge clk) if (rst_n && contribution_valid[bank])
+            always @(posedge clk) if (rst_n && store_update)
                 assert (next_value === (contribution ^ (valid_q[write_slot] ? previous : '0)))
                     else $fatal(1, "Packed window update differs at bank %0d", bank);
 `endif
 `else
-            always_ff @(posedge clk) begin
-                if (contribution_valid[bank])
-                    mem[write_slot] <= contribution_data[bank] ^
-                        (valid_q[write_slot] ? mem[write_slot] : '0);
+            assign next_value = update_data ^ (valid_q[write_slot] ? prior_value : '0);
+`endif
+`ifdef HQC_PACKED_WINDOW_RAM
+            // Each SLICEM stores four bits twice, with the RMW read using
+            // the write address. RAM32X1D inference needs two LUTs per bit.
+            for (genvar n = 0; n < B; n += 4) begin : g_ram_word
+                RAM32M u_ram (
+                    .ADDRA({1'b0, retire_slot}), .ADDRB({1'b0, retire_slot}),
+                    .ADDRC({1'b0, write_slot}), .ADDRD({1'b0, write_slot}),
+                    .DIA(next_value[n+:2]), .DIB(next_value[n+2+:2]),
+                    .DIC(next_value[n+:2]), .DID(next_value[n+2+:2]),
+                    .DOA(retire_value[n+:2]), .DOB(retire_value[n+2+:2]),
+                    .DOC(prior_value[n+:2]), .DOD(prior_value[n+2+:2]),
+                    .WCLK(clk), .WE(store_update)
+                );
             end
+`else
+            (* ram_style = "distributed" *) logic [B-1:0] mem [0:WINDOW_SLOTS-1];
+            assign prior_value = mem[write_slot];
+            assign retire_value = mem[retire_slot];
+            always_ff @(posedge clk)
+                if (store_update) mem[write_slot] <= next_value;
 `endif
             always_ff @(posedge clk or negedge rst_n) begin
                 if (!rst_n)
@@ -918,22 +1041,22 @@ module hqc_sparse_mul_b128_l8 #(
                 else begin
                     if (window_retire)
                         valid_q[retire_slot] <= 1'b0;
-                    if (contribution_valid[bank])
+                    if (store_update)
                         valid_q[write_slot] <= 1'b1;
                 end
             end
 `ifndef SYNTHESIS
             logic [7:0] debug_addr [0:WINDOW_SLOTS-1];
             always_ff @(posedge clk) begin
-                if (rst_n && contribution_valid[bank]) begin
+                if (rst_n && update_valid) begin
                     assert (!valid_q[write_slot] ||
-                            debug_addr[write_slot] == contribution_addr[bank])
+                            debug_addr[write_slot] == update_addr)
                         else $fatal(1, "window overwrites live word bank=%0d", bank);
                     assert ((!early_tail && window_cycle_q < RETIRE_DELAY) ||
-                            contribution_addr[bank] > window_retire_addr)
+                            update_addr > window_retire_addr || forward_retire)
                         else $fatal(1, "late contribution bank=%0d word=%0d cycle=%0d",
-                                    bank, contribution_addr[bank], window_cycle_q);
-                    debug_addr[write_slot] <= contribution_addr[bank];
+                                    bank, update_addr, window_cycle_q);
+                    debug_addr[write_slot] <= update_addr;
                 end
                 if (rst_n && window_retire && valid_q[retire_slot])
                     assert (debug_addr[retire_slot] == window_retire_addr)
@@ -1153,8 +1276,13 @@ module hqc_sparse_mul_b128_l8 #(
         end
         if (rst_n && state == ST_RUN && early_tail &&
             window_cycle_q == OLD_TAIL-1)
+`ifdef HQC_WINDOW_RETIRE_FORWARD
+            assert (partial_write_count_q + partial_write_increment ==
+                    expected_contributions_q)
+`else
             assert (partial_write_count_q == expected_contributions_q &&
                     partial_write_increment == 0)
+`endif
                 else $fatal(1, "Old group contributions did not drain at handoff");
         if (rst_n && state == ST_RUN && !early_tail &&
             group_q + 1'b1 < group_count_q &&

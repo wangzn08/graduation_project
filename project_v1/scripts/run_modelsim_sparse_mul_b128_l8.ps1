@@ -9,6 +9,10 @@ param(
     [switch]$SdpOperand,
     [switch]$FastStage,
     [switch]$EarlyGroup,
+    [switch]$WindowDelayProbe,
+    [switch]$WindowRetireForward,
+    [switch]$Fold4Funnel,
+    [switch]$PackedWindowRam,
     [switch]$PackedWindowXor,
     [ValidateRange(1,10000)][int]$RandomCases = 100
 )
@@ -43,7 +47,27 @@ if ($EarlyGroup) {
     if (!$FastStage -or !$SdpOperand) { throw 'EarlyGroup requires FastStage and SdpOperand' }
     $variant += '_earlygroup'
 }
+if ($WindowDelayProbe) {
+    if (!$EarlyGroup) { throw 'WindowDelayProbe requires EarlyGroup' }
+    $variant += '_delay_probe'
+}
+if ($WindowRetireForward) {
+    if (!$WindowDelayProbe) { throw 'WindowRetireForward requires WindowDelayProbe' }
+    $variant += '_forward'
+}
+if ($Fold4Funnel) {
+    if (!$EarlyGroup -or !$SharedFunnel -or $WindowDelayProbe -or $PackedWindowXor -or $NarrowFunnel -or $BinaryFunnel) {
+        throw 'Isolate Fold4Funnel on the shared early-group SDP configuration'
+    }
+    $variant += '_fold4'
+}
 $windowValue = if ($Window) { 1 } else { 0 }
+if ($PackedWindowRam) {
+    if (!$EarlyGroup -or $Fold4Funnel -or $WindowDelayProbe -or $PackedWindowXor -or $NarrowFunnel -or $BinaryFunnel) {
+        throw 'Isolate PackedWindowRam on the early-group SDP configuration'
+    }
+    $variant += '_packedram'
+}
 if ($PackedWindowXor) {
     if (!$Window -or $BramAccum) { throw 'PackedWindowXor requires the distributed window' }
     $variant += '_packedxor'
@@ -59,6 +83,11 @@ try {
     if (-not (Test-Path work)) { & 'E:\modelsim\win64\vlib.exe' work }
     & 'E:\modelsim\win64\vmap.exe' work work
     $defines = @()
+    if ($PackedWindowRam) {
+        $defines += '+define+HQC_PACKED_WINDOW_RAM'
+        & 'E:\modelsim\win64\vlog.exe' -work work 'E:/vivado/Vivado/2022.2/data/verilog/src/unisims/RAM32M.v'
+        if ($LASTEXITCODE) { throw 'RAM32M model compile failed' }
+    }
     if ($PackedWindowXor) {
         $defines += '+define+HQC_PACKED_WINDOW_XOR'
         & 'E:\modelsim\win64\vlog.exe' -work work 'E:/vivado/Vivado/2022.2/data/verilog/src/unisims/LUT6_2.v'
@@ -76,6 +105,9 @@ try {
     if ($NarrowFunnel) { $defines += '+define+HQC_NARROW_FUNNEL' }
     if ($BinaryFunnel) { $defines += '+define+HQC_BINARY_FUNNEL' }
     if ($EarlyGroup) { $defines += '+define+HQC_L8_EARLY_GROUP' }
+    if ($WindowDelayProbe) { $defines += '+define+HQC_WINDOW_DELAY_PROBE' }
+    if ($WindowRetireForward) { $defines += '+define+HQC_WINDOW_RETIRE_FORWARD' }
+    if ($Fold4Funnel) { $defines += '+define+HQC_FOLD4_FUNNEL','+define+HQC_WINDOW_RETIRE_FORWARD' }
     $operandSources = @()
     if ($SdpOperand) {
         $operandSources = @('hqc_bram_sdpram.sv','hqc_vec128_sdp_phase.sv','hqc_l8_sdp_operand.sv') |

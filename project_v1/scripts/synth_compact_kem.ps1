@@ -29,6 +29,8 @@ param(
     [switch]$PackedWindowXor,
     [switch]$NarrowFunnel,
     [switch]$BinaryFunnel,
+    [switch]$Fold4Funnel,
+    [switch]$PackedWindowRam,
     [switch]$PreserveHierarchy,
     [switch]$AreaOptimized,
     [ValidatePattern('^[a-z0-9_]*$')][string]$RunTag = ''
@@ -50,6 +52,12 @@ if ($NarrowFunnel -and (!$SharedFunnel -or !$SingleIndexScan -or $PackedWindowXo
 }
 if ($BinaryFunnel -and (!$SharedFunnel -or !$SingleIndexScan -or $PackedWindowXor -or $NarrowFunnel)) {
     throw 'BinaryFunnel requires the shared-funnel single-scan control and no other funnel/window experiment'
+}
+if ($Fold4Funnel -and (!$SingleIndexScan -or !$EarlyGroup -or !$SharedFunnel -or $PackedWindowXor -or $NarrowFunnel -or $BinaryFunnel)) {
+    throw 'Isolate Fold4Funnel on the shared early-group single-scan control'
+}
+if ($PackedWindowRam -and (!$SingleIndexScan -or !$EarlyGroup -or !$SharedFunnel -or $Fold4Funnel -or $PackedWindowXor -or $NarrowFunnel -or $BinaryFunnel)) {
+    throw 'Isolate PackedWindowRam on the shared early-group single-scan control'
 }
 if ($FactoredQuotient -and (!$RunTag -or $RecoveryRowDecode)) { throw 'Isolate FactoredQuotient from RecoveryRowDecode and name the run' }
 if ($SharedNibbleRom -and (!$EarlyGroup -or !$FactoredQuotient)) { throw 'SharedNibbleRom requires the factored early-group control' }
@@ -151,6 +159,8 @@ $env:HQC_KEM_SINGLE_INDEX_SCAN = if ($SingleIndexScan) { '1' } else { '0' }
 $env:HQC_PACKED_WINDOW_XOR = if ($PackedWindowXor) { '1' } else { '0' }
 $env:HQC_NARROW_FUNNEL = if ($NarrowFunnel) { '1' } else { '0' }
 $env:HQC_BINARY_FUNNEL = if ($BinaryFunnel) { '1' } else { '0' }
+$env:HQC_FOLD4_FUNNEL = if ($Fold4Funnel) { '1' } else { '0' }
+$env:HQC_PACKED_WINDOW_RAM = if ($PackedWindowRam) { '1' } else { '0' }
 $env:HQC_PRESERVE_HIERARCHY = if ($PreserveHierarchy) { '1' } else { '0' }
 $env:HQC_AREA_OPTIMIZED = if ($AreaOptimized) { '1' } else { '0' }
 $env:HQC_SYNTH_TAG = $RunTag

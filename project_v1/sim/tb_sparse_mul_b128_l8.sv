@@ -152,6 +152,9 @@ module tb_sparse_mul_b128_l8 #(
                              .READ_AHEAD(READ_AHEAD)) u_dut (
         .clk,
         .rst_n,
+`ifdef HQC_FOLD4_FUNNEL
+        .clk_fast, .rst_fast(!rst_n || !phase_started),
+`endif
         .start,
         .weight,
         .idx_re(idx_group_re),
