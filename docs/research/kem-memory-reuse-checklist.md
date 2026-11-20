@@ -125,3 +125,46 @@ then set `HQC_ROUTE_FROM=idxscan8` and use tag `idxscan8post`.
 The named synthesis directory contains both route reports and
 `index_acceptance_sha256.csv`; the named simulation run contains
 the baseline comparison in `cycle_compare.csv`.
+
+## Multiplier area campaign
+
+Control: `5cdf4dc`, 26366 routed LUT. Joint goal: at most 25866
+routed LUT, 25 BRAM36 equivalents, DSP0, clean 125 MHz OOC, and
+maximum cycles 2724/4960/7760/7760. Preserve eight 128-bit lanes.
+
+- [x] Measure the existing windows and compare all ten cycle profiles.
+- [ ] Isolate a bank-local datapath optimization and prove bit equivalence.
+- [ ] Compare standalone products and full C/FO regression, then route
+  and apply the joint whole-design acceptance limits.
+
+`multracebank` covers 90 invocations across the ten C/FO cases.
+All ten existing per-engine profiles are byte-identical to
+`idxonescan`. The cycle counter includes the command edge, unlike
+the existing multiplier-busy profile. Reads, alignment, updates and
+retirement can overlap, so their event counts are not additive cycles.
+
+| Indices | Invocations | Trace clocks each | Window updates each | Same-bank RMW range | Retired words each |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 66 | 30 | 1389 | 9174 | 2559--3419 | 1251 |
+| 75 | 60 | 1542 | 10425 | 3126--3811 | 1390 |
+
+Observed maximum same-cycle output-address span is 13. A representative
+66-index multiply emits 9174 updates but 6480 distinct per-cycle output
+words; the corresponding 75-index counts are 10425 and 7945.
+That gap is a possible combining opportunity, not a cycle saving.
+The old/new-group overlap is already active, with only two sampled
+tail clocks per invocation showing no read, update, or retirement.
+Do not remove the RMW port: valid slots are genuinely revisited.
+`RawOutputValid` is an internal stage indication, not accepted
+consumer throughput; it is not a functional output-count check.
+
+Next experiment: pack the window's conditional XOR locally, two bits
+per shared-valid Boolean cell, without changing address ownership or the
+update edge. Check actual routed mapping before accepting a predicted
+cell saving. Wide address-based combining remains a separate experiment.
+
+Use the accepted `idxonescan` configuration, change RunTag to
+`multracebank`, and add `-MultiplierTrace -Profile` to the ten-case
+ModelSim run. Pass that run directory and `run_idxonescan` to
+`project_v1/scripts/report_kem_multiplier_trace.ps1`. Its output
+is `multiply_summary.csv`. This experiment changes no synthesizable RTL.

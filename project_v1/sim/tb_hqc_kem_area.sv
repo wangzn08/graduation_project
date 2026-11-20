@@ -76,6 +76,62 @@ module tb_hqc_kem;
     integer profile_mask;
     bit profile_active = 0;
     string profile_path;
+`ifdef HQC_MUL_TRACE
+    `define MUL `SEQ.u_mul
+    integer multiplier_trace_fd;
+    integer multiplier_ordinal = -1;
+    integer multiplier_trace_cycle = 0;
+    wire [7:0] multiplier_rmw;
+    for (genvar bank=0; bank<8; bank++) begin : g_multiplier_trace
+        assign multiplier_rmw[bank] = `MUL.contribution_valid[bank] &&
+            `MUL.g_window.g_bank[bank].valid_q[`MUL.g_window.g_bank[bank].write_slot];
+    end
+    string multiplier_trace_path;
+    initial begin
+        if (!$value$plusargs("MULTIPLIER_TRACE_CSV=%s", multiplier_trace_path))
+            $fatal(1, "HQC_MUL_TRACE requires MULTIPLIER_TRACE_CSV");
+        multiplier_trace_fd = $fopen(multiplier_trace_path, "w");
+        if (!multiplier_trace_fd) $fatal(1, "cannot open multiplier trace");
+        $fwrite(multiplier_trace_fd, "%s", {"job,operation,cycle,state,group,read_mask,",
+            "aligned,updates,rmw,unique_words,word_span,retire,output,early_tail,group_issue\n"});
+    end
+    always @(posedge clk) begin
+        if (!rst_n || `SEQ.start_accept) begin
+            multiplier_ordinal = -1;
+            multiplier_trace_cycle = 0;
+        end else begin
+          multiplier_trace_cycle++;
+          if (`MUL.busy || `MUL.start) begin
+            int aligned,unique_words,low_word,high_word;
+            if (`MUL.start && !`MUL.busy) multiplier_ordinal++;
+            aligned=0; unique_words=0; low_word=139; high_word=0;
+            for (int bank=0; bank<8; bank++) begin
+                bit first_address;
+                int word_index;
+                aligned+=int'(`MUL.response_logical_valid[bank]);
+                first_address=`MUL.contribution_valid[bank];
+                word_index=int'(`MUL.contribution_addr[bank]);
+                if (first_address) begin
+                    if (word_index<low_word) low_word=word_index;
+                    if (word_index>high_word) high_word=word_index;
+                    for (int prev=0; prev<bank; prev++)
+                        if (`MUL.contribution_valid[prev] &&
+                            `MUL.contribution_addr[prev]==`MUL.contribution_addr[bank])
+                            first_address=0;
+                end
+                unique_words+=int'(first_address);
+            end
+            $fwrite(multiplier_trace_fd, "%0d,%0d,%0d,%0d,%0d,%02h,%0d,%0d,%0d,%0d,%0d,%0d,%0d,%0d,%0d\n",
+                profile_job,multiplier_ordinal,multiplier_trace_cycle,`MUL.state,
+                `MUL.group_q,`MUL.src_re,aligned,`MUL.partial_write_increment,
+                $countones(multiplier_rmw),unique_words,unique_words==0 ? 0:high_word-low_word,
+                `MUL.window_retire,`MUL.window_output_valid,`MUL.early_tail,`MUL.early_issue);
+          end
+        end
+        if (done) $fflush(multiplier_trace_fd);
+    end
+    `undef MUL
+`endif
 `ifdef HQC_MEM_TRACE
     integer memory_trace_fd;
     string memory_trace_path;

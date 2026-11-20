@@ -30,6 +30,7 @@ param(
     [switch]$SplitGfMsb,
     [switch]$QualifiedDecoder,
     [switch]$MemoryTrace,
+    [switch]$MultiplierTrace,
     [switch]$DirectIndex,
     [switch]$SingleIndexScan,
     [switch]$VendorRam,
@@ -49,6 +50,9 @@ if ($DirectIndex -and (!$QualifiedDecoder -or !$Bitmap -or $MemoryTrace)) {
     throw 'DirectIndex requires QualifiedDecoder and Bitmap, with the copy-control MemoryTrace disabled'
 }
 if ($SingleIndexScan -and !$DirectIndex) { throw 'SingleIndexScan requires DirectIndex' }
+if ($MultiplierTrace -and (!$Profile -or !$SingleIndexScan)) {
+    throw 'MultiplierTrace requires Profile and SingleIndexScan'
+}
 if ($FactoredQuotient -and (!$RunTag -or $RecoveryRowDecode)) { throw 'Isolate FactoredQuotient from RecoveryRowDecode and name the run' }
 if ($SharedNibbleRom -and (!$EarlyGroup -or !$FactoredQuotient)) { throw 'SharedNibbleRom requires the factored early-group control' }
 if ($SplitGfMsb -and (!$EarlyGroup -or !$FactoredQuotient -or $SharedNibbleRom)) { throw 'Use SplitGfMsb by itself on the factored early-group control' }
@@ -296,6 +300,7 @@ try {
     }
     if ($Profile) { $variantDefines += '+define+HQC_PROFILE' }
     if ($MemoryTrace) { $variantDefines += '+define+HQC_MEM_TRACE' }
+    if ($MultiplierTrace) { $variantDefines += '+define+HQC_MUL_TRACE' }
     if ($DirectIndex) { $variantDefines += '+define+HQC_KEM_DIRECT_INDEX' }
     if ($SingleIndexScan) { $variantDefines += '+define+HQC_KEM_SINGLE_INDEX_SCAN' }
     if ($SharedFunnel) { $variantDefines += '+define+HQC_SHARED_FUNNEL' }
@@ -347,6 +352,9 @@ try {
         }
         if ($MemoryTrace) {
             $profileArgs += "+MEMORY_TRACE_CSV=$($LogDir.Replace('\','/'))/memory_$caseName.csv"
+        }
+        if ($MultiplierTrace) {
+            $profileArgs += "+MULTIPLIER_TRACE_CSV=$($LogDir.Replace('\','/'))/multiply_$caseName.csv"
         }
         & vsim -c -quiet -L $Library "$Library.tb_hqc_kem" @simExtra "+VEC_DIR=$caseDir" "+RUN_REJECT" "+USE_SERIALIZED_CT" @profileArgs -do "run -all; quit -f" -l $caseLog
         if ($LASTEXITCODE -ne 0) { throw "vsim failed for $caseName" }
