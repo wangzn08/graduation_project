@@ -300,14 +300,32 @@ module hqc_sparse_mul_b128_l8 #(
         input logic [6:0] shift
     );
         logic [2*B-1:0] joined_words;
-`ifdef HQC_NARROW_FUNNEL
+`ifdef HQC_BINARY_FUNNEL
+        logic [B+62:0] step_64;
+        logic [B+30:0] step_32;
+        logic [B+14:0] step_16;
+        logic [B+6:0] step_8;
+        logic [B+2:0] step_4;
+        logic [B+0:0] step_2;
+        logic [B-1:0] step_1;
+`elsif HQC_NARROW_FUNNEL
         logic [B+31:0] coarse;
         logic [B+7:0] middle;
         logic [B+1:0] fine;
 `endif
         begin
             joined_words = {high_word, low_word};
-`ifdef HQC_NARROW_FUNNEL
+`ifdef HQC_BINARY_FUNNEL
+            // After each coarse shift, retain only the bits reachable by finer shifts.
+            step_64 = shift[6] ? joined_words[64 +: B+63] : joined_words[0 +: B+63];
+            step_32 = shift[5] ? step_64[32 +: B+31] : step_64[0 +: B+31];
+            step_16 = shift[4] ? step_32[16 +: B+15] : step_32[0 +: B+15];
+            step_8 = shift[3] ? step_16[8 +: B+7] : step_16[0 +: B+7];
+            step_4 = shift[2] ? step_8[4 +: B+3] : step_8[0 +: B+3];
+            step_2 = shift[1] ? step_4[2 +: B+1] : step_4[0 +: B+1];
+            step_1 = shift[0] ? step_2[1 +: B] : step_2[0 +: B];
+            funnel_shift = step_1;
+`elsif HQC_NARROW_FUNNEL
             // Consume the largest offset first; only keep bits that a
             // remaining offset can still move into the B-bit result.
             case (shift[6:5])

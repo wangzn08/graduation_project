@@ -71,6 +71,7 @@ set direct_index [expr {[info exists ::env(HQC_KEM_DIRECT_INDEX)] && $::env(HQC_
 set single_index_scan [expr {[info exists ::env(HQC_KEM_SINGLE_INDEX_SCAN)] && $::env(HQC_KEM_SINGLE_INDEX_SCAN)}]
 set packed_window_xor [expr {[info exists ::env(HQC_PACKED_WINDOW_XOR)] && $::env(HQC_PACKED_WINDOW_XOR)}]
 set narrow_funnel [expr {[info exists ::env(HQC_NARROW_FUNNEL)] && $::env(HQC_NARROW_FUNNEL)}]
+set binary_funnel [expr {[info exists ::env(HQC_BINARY_FUNNEL)] && $::env(HQC_BINARY_FUNNEL)}]
 set filelist_name [expr {$entropy_replay ? "modelsim_filelist_kem_entropy.f" : "modelsim_filelist_kem_compact.f"}]
 set filelist [open [file join $root sim $filelist_name] r]
 set source_lines [split [read $filelist] \n]
@@ -96,6 +97,7 @@ if {$direct_index} {lappend defines HQC_KEM_DIRECT_INDEX}
 if {$single_index_scan} {lappend defines HQC_KEM_SINGLE_INDEX_SCAN}
 if {$packed_window_xor} {lappend defines HQC_PACKED_WINDOW_XOR}
 if {$narrow_funnel} {lappend defines HQC_NARROW_FUNNEL}
+if {$binary_funnel} {lappend defines HQC_BINARY_FUNNEL}
 if {$qualified_decoder} {
     set decoder_manifest [open [file join $root scripts kem_qualified_decoder_defines.txt] r]
     lappend defines {*}[split [string trim [read $decoder_manifest]]]
@@ -165,6 +167,7 @@ puts $fp "DIRECT_INDEX=$direct_index"
 puts $fp "SINGLE_INDEX_SCAN=$single_index_scan"
 puts $fp "PACKED_WINDOW_XOR=$packed_window_xor"
 puts $fp "NARROW_FUNNEL=$narrow_funnel"
+puts $fp "BINARY_FUNNEL=$binary_funnel"
 puts $fp "TOP=hqc_kem_top\nP=2\nWINDOW_MODE=$window_mode\nPERIOD_NS=$synthesis_period"
 puts $fp "RANGE_PIPELINE=$range_pipeline"
 puts $fp "FO_PIPELINE=$fo_pipeline"

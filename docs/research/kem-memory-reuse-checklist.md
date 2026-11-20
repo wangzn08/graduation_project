@@ -207,3 +207,41 @@ hierarchy and resource totals. The next funnel experiment should
 compare inferred binary MUX stages ordered and truncated explicitly
 against the original variable shift, instead of assuming that the
 prior wide case expressions will map to native 4:1 muxes in the KEM.
+
+### Binary narrowed funnel (rejected)
+
+`-BinaryFunnel` uses inferred 2:1 selects in descending shift order
+(64, 32, 16, 8, 4, 2, 1), retaining only the bits needed at each
+stage. It changes neither the pipeline edges nor the RAM schedule.
+The standalone test passed 120 C-reference products plus reset and
+boundary checks. The integrated run passed all ten C/FO cases; all
+270 C input memory files and all ten per-engine cycle profiles match
+`idxonescan`. Maximum cycles remain 2724/4960/7760/7760.
+
+| Synthesis strategy | Funnel | Run tag | Whole LUT | Multiplier LUT | BRAM36 equivalents |
+| --- | --- | --- | ---: | ---: | ---: |
+| Default | Original | idxonescan | 27565 | 9321 | 25 |
+| Default | Binary | mulbinary | 27952 | 9291 | 25 |
+| Area optimized | Original | mulshiftarea | 26426 | 10767 | 25 |
+| Area optimized | Binary | mulbinaryarea | 26425 | 10771 | 25 |
+
+The matched area-strategy control shows no useful synthesis saving
+from the binary funnel. The area-optimized binary route
+(`mulbinaryarea/route_binary8`) uses 25470 LUT, including 10034 in the
+multiplier hierarchy, versus 26366 and 8415 in the qualified routed
+control. It has 25 BRAM36 equivalents, no DSP or latches, no route
+errors, no error/critical DRC, and passes internal timing coverage.
+At 125 MHz it fails setup: WNS -0.607 ns, TNS -189.033 ns across 965
+endpoints; hold passes at +0.038 ns. The worst setup path is from the
+sequencer into the falling-edge RS recovery cache read. The area
+target alone does not qualify this route.
+
+Reproduce from the `idxonescan` switches: add `-BinaryFunnel` on the
+standalone and compact ModelSim runs and the compact synthesis run.
+Add `-AreaOptimized` on compact synthesis for the two area-strategy
+runs, omitting `-BinaryFunnel` on `mulshiftarea`. Route the binary
+area synthesis at 8 ns with tag `binary8`. Keep `5cdf4dc` as the
+qualified baseline. The next structural screen should account for
+alignment/update phase slots before trying to share datapaths across
+logical lanes; the measured two idle tail clocks are not a general
+budget for bank turnaround.

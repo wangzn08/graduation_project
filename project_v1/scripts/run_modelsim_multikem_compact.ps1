@@ -33,6 +33,7 @@ param(
     [switch]$MultiplierTrace,
     [switch]$PackedWindowXor,
     [switch]$NarrowFunnel,
+    [switch]$BinaryFunnel,
     [switch]$DirectIndex,
     [switch]$SingleIndexScan,
     [switch]$VendorRam,
@@ -58,6 +59,9 @@ if ($MultiplierTrace -and (!$Profile -or !$SingleIndexScan)) {
 if ($PackedWindowXor -and !$SingleIndexScan) { throw 'PackedWindowXor requires SingleIndexScan' }
 if ($NarrowFunnel -and (!$SharedFunnel -or !$SingleIndexScan -or $PackedWindowXor)) {
     throw 'NarrowFunnel requires the shared-funnel single-scan control without PackedWindowXor'
+}
+if ($BinaryFunnel -and (!$SharedFunnel -or !$SingleIndexScan -or $PackedWindowXor -or $NarrowFunnel)) {
+    throw 'BinaryFunnel requires the shared-funnel single-scan control and no other funnel/window experiment'
 }
 if ($FactoredQuotient -and (!$RunTag -or $RecoveryRowDecode)) { throw 'Isolate FactoredQuotient from RecoveryRowDecode and name the run' }
 if ($SharedNibbleRom -and (!$EarlyGroup -or !$FactoredQuotient)) { throw 'SharedNibbleRom requires the factored early-group control' }
@@ -309,6 +313,7 @@ try {
     if ($MultiplierTrace) { $variantDefines += '+define+HQC_MUL_TRACE' }
     if ($PackedWindowXor) { $variantDefines += '+define+HQC_PACKED_WINDOW_XOR' }
     if ($NarrowFunnel) { $variantDefines += '+define+HQC_NARROW_FUNNEL' }
+    if ($BinaryFunnel) { $variantDefines += '+define+HQC_BINARY_FUNNEL' }
     if ($DirectIndex) { $variantDefines += '+define+HQC_KEM_DIRECT_INDEX' }
     if ($SingleIndexScan) { $variantDefines += '+define+HQC_KEM_SINGLE_INDEX_SCAN' }
     if ($SharedFunnel) { $variantDefines += '+define+HQC_SHARED_FUNNEL' }

@@ -28,6 +28,7 @@ param(
     [switch]$SingleIndexScan,
     [switch]$PackedWindowXor,
     [switch]$NarrowFunnel,
+    [switch]$BinaryFunnel,
     [switch]$PreserveHierarchy,
     [switch]$AreaOptimized,
     [ValidatePattern('^[a-z0-9_]*$')][string]$RunTag = ''
@@ -46,6 +47,9 @@ if ($SingleIndexScan -and !$DirectIndex) { throw 'SingleIndexScan requires Direc
 if ($PackedWindowXor -and !$SingleIndexScan) { throw 'PackedWindowXor requires SingleIndexScan' }
 if ($NarrowFunnel -and (!$SharedFunnel -or !$SingleIndexScan -or $PackedWindowXor)) {
     throw 'NarrowFunnel requires the shared-funnel single-scan control without PackedWindowXor'
+}
+if ($BinaryFunnel -and (!$SharedFunnel -or !$SingleIndexScan -or $PackedWindowXor -or $NarrowFunnel)) {
+    throw 'BinaryFunnel requires the shared-funnel single-scan control and no other funnel/window experiment'
 }
 if ($FactoredQuotient -and (!$RunTag -or $RecoveryRowDecode)) { throw 'Isolate FactoredQuotient from RecoveryRowDecode and name the run' }
 if ($SharedNibbleRom -and (!$EarlyGroup -or !$FactoredQuotient)) { throw 'SharedNibbleRom requires the factored early-group control' }
@@ -146,6 +150,7 @@ $env:HQC_KEM_DIRECT_INDEX = if ($DirectIndex) { '1' } else { '0' }
 $env:HQC_KEM_SINGLE_INDEX_SCAN = if ($SingleIndexScan) { '1' } else { '0' }
 $env:HQC_PACKED_WINDOW_XOR = if ($PackedWindowXor) { '1' } else { '0' }
 $env:HQC_NARROW_FUNNEL = if ($NarrowFunnel) { '1' } else { '0' }
+$env:HQC_BINARY_FUNNEL = if ($BinaryFunnel) { '1' } else { '0' }
 $env:HQC_PRESERVE_HIERARCHY = if ($PreserveHierarchy) { '1' } else { '0' }
 $env:HQC_AREA_OPTIMIZED = if ($AreaOptimized) { '1' } else { '0' }
 $env:HQC_SYNTH_TAG = $RunTag

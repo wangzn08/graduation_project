@@ -2,6 +2,7 @@ param(
     [switch]$Window,
     [switch]$SharedFunnel,
     [switch]$NarrowFunnel,
+    [switch]$BinaryFunnel,
     [switch]$BramAccum,
     [switch]$VendorRam,
     [switch]$ReadAhead,
@@ -18,6 +19,10 @@ if ($SharedFunnel) { $variant += '_shared' }
 if ($NarrowFunnel) {
     if (!$SharedFunnel) { throw 'NarrowFunnel requires SharedFunnel' }
     $variant += '_narrow'
+}
+if ($BinaryFunnel) {
+    if (!$SharedFunnel -or $NarrowFunnel -or $PackedWindowXor) { throw 'Isolate BinaryFunnel on the shared-funnel control' }
+    $variant += '_binary'
 }
 if ($BramAccum) { $variant += '_bramacc' }
 if ($VendorRam) { $variant += '_vendor' }
@@ -69,6 +74,7 @@ try {
     }
     if ($SharedFunnel) { $defines += '+define+HQC_SHARED_FUNNEL' }
     if ($NarrowFunnel) { $defines += '+define+HQC_NARROW_FUNNEL' }
+    if ($BinaryFunnel) { $defines += '+define+HQC_BINARY_FUNNEL' }
     if ($EarlyGroup) { $defines += '+define+HQC_L8_EARLY_GROUP' }
     $operandSources = @()
     if ($SdpOperand) {
