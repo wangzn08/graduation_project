@@ -168,3 +168,19 @@ Use the accepted `idxonescan` configuration, change RunTag to
 ModelSim run. Pass that run directory and `run_idxonescan` to
 `project_v1/scripts/report_kem_multiplier_trace.ps1`. Its output
 is `multiply_summary.csv`. This experiment changes no synthesizable RTL.
+
+### Packed window update (rejected)
+
+`-PackedWindowXor` maps each pair of data bits to a LUT6_2 sharing
+the slot-valid input, with the original update and retirement edges.
+Vendor-model assertions check the exact original write equation.
+The dedicated L8 test and official C checker pass 120 cases, including
+reset and boundary cases. All ten integrated C/FO tests and cycle
+profiles match `idxonescan`.
+
+Synthesis rejects the area hypothesis: whole KEM 28462 vs 27565 LUT;
+multiplier hierarchy 11374 vs 9321 LUT before place and route.
+Vivado expands the dual-output cells in the netlist and the explicit
+cells inhibit useful cross-boundary mapping. BRAM stays at 25 tiles.
+Do not route or adopt this point. The next comparison uses the existing
+inferred progressively narrowed funnel, isolated from the packed XOR.

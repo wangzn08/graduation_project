@@ -866,11 +866,32 @@ module hqc_sparse_mul_b128_l8 #(
             assign merge_rdata[bank] = bank == 0 ? result_raw_q : '0;
             assign merge_rvalid[bank] = merge_valid_q;
 
+`ifdef HQC_PACKED_WINDOW_XOR
+            wire [B-1:0] contribution = contribution_data[bank];
+            wire [B-1:0] previous = mem[write_slot];
+            wire [B-1:0] next_value;
+            for (genvar bit_id = 0; bit_id < B; bit_id += 2) begin : g_xor_pair
+                // Each output is incoming XOR (valid AND old); I5 selects O6's upper table.
+                (* DONT_TOUCH = "yes" *) LUT6_2 #(.INIT(64'h55aaff006c6c6c6c)) u_xor (
+                    .I0(valid_q[write_slot]), .I1(contribution[bit_id]), .I2(previous[bit_id]),
+                    .I3(contribution[bit_id+1]), .I4(previous[bit_id+1]), .I5(1'b1),
+                    .O5(next_value[bit_id]), .O6(next_value[bit_id+1])
+                );
+            end
+            always_ff @(posedge clk)
+                if (contribution_valid[bank]) mem[write_slot] <= next_value;
+`ifndef SYNTHESIS
+            always @(posedge clk) if (rst_n && contribution_valid[bank])
+                assert (next_value === (contribution ^ (valid_q[write_slot] ? previous : '0)))
+                    else $fatal(1, "Packed window update differs at bank %0d", bank);
+`endif
+`else
             always_ff @(posedge clk) begin
                 if (contribution_valid[bank])
                     mem[write_slot] <= contribution_data[bank] ^
                         (valid_q[write_slot] ? mem[write_slot] : '0);
             end
+`endif
             always_ff @(posedge clk or negedge rst_n) begin
                 if (!rst_n)
                     valid_q <= '0;

@@ -8,6 +8,7 @@ param(
     [switch]$SdpOperand,
     [switch]$FastStage,
     [switch]$EarlyGroup,
+    [switch]$PackedWindowXor,
     [ValidateRange(1,10000)][int]$RandomCases = 100
 )
 $ErrorActionPreference = 'Stop'
@@ -38,6 +39,10 @@ if ($EarlyGroup) {
     $variant += '_earlygroup'
 }
 $windowValue = if ($Window) { 1 } else { 0 }
+if ($PackedWindowXor) {
+    if (!$Window -or $BramAccum) { throw 'PackedWindowXor requires the distributed window' }
+    $variant += '_packedxor'
+}
 $sim = Join-Path $root "sim\${variant}_work"
 $report = Join-Path $root 'reports\modelsim'
 New-Item -ItemType Directory -Force -Path $sim,$report | Out-Null
@@ -49,6 +54,11 @@ try {
     if (-not (Test-Path work)) { & 'E:\modelsim\win64\vlib.exe' work }
     & 'E:\modelsim\win64\vmap.exe' work work
     $defines = @()
+    if ($PackedWindowXor) {
+        $defines += '+define+HQC_PACKED_WINDOW_XOR'
+        & 'E:\modelsim\win64\vlog.exe' -work work 'E:/vivado/Vivado/2022.2/data/verilog/src/unisims/LUT6_2.v'
+        if ($LASTEXITCODE) { throw 'LUT6_2 model compile failed' }
+    }
     if ($VendorRam) {
         if (!$BramAccum -and !$SdpOperand) { throw 'VendorRam requires BramAccum or SdpOperand' }
         $defines += '+define+HQC_VIVADO'
