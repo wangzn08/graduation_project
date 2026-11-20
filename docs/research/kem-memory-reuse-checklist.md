@@ -184,3 +184,26 @@ Vivado expands the dual-output cells in the netlist and the explicit
 cells inhibit useful cross-boundary mapping. BRAM stays at 25 tiles.
 Do not route or adopt this point. The next comparison uses the existing
 inferred progressively narrowed funnel, isolated from the packed XOR.
+
+### Progressive funnel in the current KEM (rejected)
+
+`-NarrowFunnel` selects the prior 4:1 case-based funnel without
+window XOR packing. It passes 120 standalone products against the
+official C reference and all 10 current KEM/FO pairs, with byte-identical
+C inputs and all ten cycle profiles unchanged. The prior isolated
+SDP harness result does not predict this full-design mapping:
+
+| Identical KEM synthesis profile | Whole LUT | Multiplier hierarchy LUT | BRAM36 equivalents |
+| --- | ---: | ---: | ---: |
+| Qualified control (`idxonescan`) | 27565 | 9321 | 25 |
+| Packed window XOR (`packedxor`) | 28462 | 11374 | 25 |
+| 4:1 narrowed funnel (`mulnarrow`) | 33451 | 14955 | 25 |
+
+Keep the qualified routed baseline. Neither experiment reaches the
+area screen for implementation. These are synthesis counts, not
+post-route estimates. Registers and bank update timing are unchanged
+at the interface; the preserved synthesis reports carry the exact
+hierarchy and resource totals. The next funnel experiment should
+compare inferred binary MUX stages ordered and truncated explicitly
+against the original variable shift, instead of assuming that the
+prior wide case expressions will map to native 4:1 muxes in the KEM.

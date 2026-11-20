@@ -32,6 +32,7 @@ param(
     [switch]$MemoryTrace,
     [switch]$MultiplierTrace,
     [switch]$PackedWindowXor,
+    [switch]$NarrowFunnel,
     [switch]$DirectIndex,
     [switch]$SingleIndexScan,
     [switch]$VendorRam,
@@ -55,6 +56,9 @@ if ($MultiplierTrace -and (!$Profile -or !$SingleIndexScan)) {
     throw 'MultiplierTrace requires Profile and SingleIndexScan'
 }
 if ($PackedWindowXor -and !$SingleIndexScan) { throw 'PackedWindowXor requires SingleIndexScan' }
+if ($NarrowFunnel -and (!$SharedFunnel -or !$SingleIndexScan -or $PackedWindowXor)) {
+    throw 'NarrowFunnel requires the shared-funnel single-scan control without PackedWindowXor'
+}
 if ($FactoredQuotient -and (!$RunTag -or $RecoveryRowDecode)) { throw 'Isolate FactoredQuotient from RecoveryRowDecode and name the run' }
 if ($SharedNibbleRom -and (!$EarlyGroup -or !$FactoredQuotient)) { throw 'SharedNibbleRom requires the factored early-group control' }
 if ($SplitGfMsb -and (!$EarlyGroup -or !$FactoredQuotient -or $SharedNibbleRom)) { throw 'Use SplitGfMsb by itself on the factored early-group control' }
@@ -304,6 +308,7 @@ try {
     if ($MemoryTrace) { $variantDefines += '+define+HQC_MEM_TRACE' }
     if ($MultiplierTrace) { $variantDefines += '+define+HQC_MUL_TRACE' }
     if ($PackedWindowXor) { $variantDefines += '+define+HQC_PACKED_WINDOW_XOR' }
+    if ($NarrowFunnel) { $variantDefines += '+define+HQC_NARROW_FUNNEL' }
     if ($DirectIndex) { $variantDefines += '+define+HQC_KEM_DIRECT_INDEX' }
     if ($SingleIndexScan) { $variantDefines += '+define+HQC_KEM_SINGLE_INDEX_SCAN' }
     if ($SharedFunnel) { $variantDefines += '+define+HQC_SHARED_FUNNEL' }
