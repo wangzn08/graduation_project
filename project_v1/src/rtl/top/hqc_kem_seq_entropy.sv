@@ -830,7 +830,8 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
     vec_slot_e mem_seq_slot, mem_result_slot, mem_mul_slot;
     logic [7:0] mem_seq_addr, mem_result_addr;
     logic mem_seq_we, mem_seq_re, mem_result_re, mem_mul_prepare, mem_mul_ready;
-    logic [127:0] mem_seq_wdata, mem_seq_rdata, mem_result_rdata;
+    logic [127:0] mem_seq_wdata, mem_seq_wdata_legacy, mem_seq_rdata, mem_result_rdata;
+    logic [11:0] mem_seq_write_source;
     logic mem_seq_rvalid, mem_result_rvalid;
     vec_slot_e mem_compare_slot;
     logic [7:0] mem_compare_addr;
@@ -1224,7 +1225,8 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
         mem_seq_addr = '0;
         mem_seq_we = 1'b0;
         mem_seq_re = 1'b0;
-        mem_seq_wdata = '0;
+        mem_seq_wdata_legacy = '0;
+        mem_seq_write_source = '0;
         mem_result_slot = SLOT6;
         mem_result_addr = rd_addr[8:1];
         mem_result_re = host_read_idle &&
@@ -1238,41 +1240,48 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                 mem_seq_slot = SLOT2;
                 mem_seq_addr = ct_count_q[8:1];
                 mem_seq_we = 1'b1;
-                mem_seq_wdata = {ct_data, ct_low_q};
+                mem_seq_wdata_legacy = {ct_data, ct_low_q};
+                mem_seq_write_source[0] = 1'b1;
             end else if (ct_count_q == 10'd276) begin
                 mem_seq_slot = SLOT2;
                 mem_seq_addr = 8'd138;
                 mem_seq_we = 1'b1;
-                mem_seq_wdata = {120'd0, ct_data[7:0]};
+                mem_seq_wdata_legacy = {120'd0, ct_data[7:0]};
+                mem_seq_write_source[1] = 1'b1;
             end else if (ct_count_q >= 10'd278 && ct_count_q <= 10'd552 &&
                          !ct_count_q[0]) begin
                 mem_seq_slot = SLOT3;
                 mem_seq_addr = (ct_count_q-10'd278) >> 1;
                 mem_seq_we = 1'b1;
-                mem_seq_wdata = {{ct_data[7:0], ct_carry_q}, ct_v_low_q};
+                mem_seq_wdata_legacy = {{ct_data[7:0], ct_carry_q}, ct_v_low_q};
+                mem_seq_write_source[2] = 1'b1;
             end
         end else if (key_fire) begin
             if (key_count_q[0]) begin
                 mem_seq_slot = SLOT4;
                 mem_seq_addr = key_count_q[8:1];
                 mem_seq_we = 1'b1;
-                mem_seq_wdata = {key_data, key_low_q};
+                mem_seq_wdata_legacy = {key_data, key_low_q};
+                mem_seq_write_source[3] = 1'b1;
             end else if (key_count_q == 9'd276) begin
                 mem_seq_slot = SLOT4;
                 mem_seq_addr = 8'd138;
                 mem_seq_we = 1'b1;
-                mem_seq_wdata = {120'd0, key_data[7:0]};
+                mem_seq_wdata_legacy = {120'd0, key_data[7:0]};
+                mem_seq_write_source[4] = 1'b1;
             end
         end else if (state_q == ST_H_RUN && sp_sq_valid && sp_sq_ready) begin
             mem_seq_slot = SLOT0;
             if (hash_lane_q[0]) begin
                 mem_seq_we = 1'b1;
                 mem_seq_addr = hash_lane_q[8:1];
-                mem_seq_wdata = {sp_sq_data, hash_low_q};
+                mem_seq_wdata_legacy = {sp_sq_data, hash_low_q};
+                mem_seq_write_source[5] = 1'b1;
             end else if (hash_lane_q == 9'd276) begin
                 mem_seq_we = 1'b1;
                 mem_seq_addr = 8'd138;
-                mem_seq_wdata = {123'd0, sp_sq_data[4:0]};
+                mem_seq_wdata_legacy = {123'd0, sp_sq_data[4:0]};
+                mem_seq_write_source[6] = 1'b1;
                 mem_mul_prepare = 1'b1;
             end
         end else if (rng_mem_we || rng_mem_re) begin
@@ -1280,12 +1289,14 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
             mem_seq_addr = {2'd0,rng_mem_addr};
             mem_seq_we = rng_mem_we;
             mem_seq_re = rng_mem_re;
-            mem_seq_wdata = rng_mem_wdata;
+            mem_seq_wdata_legacy = rng_mem_wdata;
+            mem_seq_write_source[7] = 1'b1;
         end else if (dense_support_valid) begin
             mem_seq_slot = fold_error ? SLOT6 : (state_q == EC_E_SCAT_MEM ? SLOT5 : SLOT1);
             mem_seq_addr = dense_addr_q;
             mem_seq_we = 1'b1;
-            mem_seq_wdata = fold_error ? dense_support_data ^ fold_encoded_word : dense_support_data;
+            mem_seq_wdata_legacy = fold_error ? dense_support_data ^ fold_encoded_word : dense_support_data;
+            mem_seq_write_source[8] = 1'b1;
         end else if (!DENSE_SUPPORT && state_q == ST_PREP_CLEAR) begin
             mem_seq_slot = SLOT1;
             mem_seq_addr = clear_addr_q;
@@ -1298,7 +1309,8 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
             mem_seq_slot = SLOT1;
             mem_seq_addr = scatter_value_q[LOGN-1:7];
             mem_seq_we = 1'b1;
-            mem_seq_wdata = mem_seq_rdata | scatter_mask;
+            mem_seq_wdata_legacy = mem_seq_rdata | scatter_mask;
+            mem_seq_write_source[9] = 1'b1;
         end else if (state_q == ST_XOR_READ ||
                      (state_q == ST_XOR_WRITE && xor_issue_addr_q < WORDS)) begin
             mem_seq_slot = SLOT1;
@@ -1325,11 +1337,13 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
             if (hash_lane_q[0]) begin
                 mem_seq_we = 1'b1;
                 mem_seq_addr = hash_lane_q[8:1];
-                mem_seq_wdata = {sp_sq_data, hash_low_q};
+                mem_seq_wdata_legacy = {sp_sq_data, hash_low_q};
+                mem_seq_write_source[5] = 1'b1;
             end else if (hash_lane_q == 9'd276) begin
                 mem_seq_we = 1'b1;
                 mem_seq_addr = 8'd138;
-                mem_seq_wdata = {123'd0, sp_sq_data[4:0]};
+                mem_seq_wdata_legacy = {123'd0, sp_sq_data[4:0]};
+                mem_seq_write_source[6] = 1'b1;
                 mem_mul_prepare = 1'b1;
             end
         end else if ((state_q == EC_R2_SAMPLE || state_q == EC_R2_COPY ||
@@ -1339,7 +1353,8 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
             mem_seq_slot = SLOT6;
             mem_seq_addr = codec_addr_q;
             mem_seq_we = 1'b1;
-            mem_seq_wdata = codec_out_word;
+            mem_seq_wdata_legacy = codec_out_word;
+            mem_seq_write_source[10] = 1'b1;
         end else if (!DENSE_SUPPORT && (state_q == EC_E_CLEAR || state_q == EC_R1_CLEAR)) begin
             mem_seq_slot = (state_q == EC_E_CLEAR) ? SLOT5 : SLOT1;
             mem_seq_addr = clear_addr_q;
@@ -1354,7 +1369,8 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
             mem_seq_slot = (state_q == EC_E_SCAT_MEM) ? SLOT5 : SLOT1;
             mem_seq_addr = scatter_value_q[LOGN-1:7];
             mem_seq_we = 1'b1;
-            mem_seq_wdata = mem_seq_rdata | scatter_mask;
+            mem_seq_wdata_legacy = mem_seq_rdata | scatter_mask;
+            mem_seq_write_source[9] = 1'b1;
         end else if (pk_stream_issue) begin
             mem_seq_slot = SLOT1;
             mem_seq_addr = mul_preview_addr;
@@ -1381,7 +1397,8 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
             mem_seq_slot = SLOT6;
             mem_seq_addr = xor_addr_q;
             mem_seq_we = 1'b1;
-            mem_seq_wdata = vector_read_data ^ result_ram_rdata;
+            mem_seq_wdata_legacy = vector_read_data ^ result_ram_rdata;
+            mem_seq_write_source[11] = 1'b1;
         end else if (state_q == DC_EM_READ && !vector_aux_pass) begin
             mem_seq_slot = SLOT3;
             mem_seq_addr = xor_addr_q;
@@ -1390,7 +1407,8 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
             mem_seq_slot = SLOT6;
             mem_seq_addr = xor_addr_q;
             mem_seq_we = 1'b1;
-            mem_seq_wdata = vector_read_data ^ result_ram_rdata;
+            mem_seq_wdata_legacy = vector_read_data ^ result_ram_rdata;
+            mem_seq_write_source[11] = 1'b1;
         end else if (state_q == DC_CODEC_FEED && !dc_hj_codec_q && dec_codec_can_issue &&
                      dec_codec_read_addr_q < 8'd138) begin
             mem_seq_slot = SLOT6;
@@ -1398,6 +1416,30 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
             mem_seq_re = 1'b1;
         end
     end
+
+`ifdef HQC_VECTOR_WRITE_ONEHOT
+    // Decode the existing priority once, then gate only the selected payload.
+    assign mem_seq_wdata =
+        ({128{mem_seq_write_source[0]}} & ({ct_data, ct_low_q})) |
+        ({128{mem_seq_write_source[1]}} & ({120'd0, ct_data[7:0]})) |
+        ({128{mem_seq_write_source[2]}} & ({{ct_data[7:0], ct_carry_q}, ct_v_low_q})) |
+        ({128{mem_seq_write_source[3]}} & ({key_data, key_low_q})) |
+        ({128{mem_seq_write_source[4]}} & ({120'd0, key_data[7:0]})) |
+        ({128{mem_seq_write_source[5]}} & ({sp_sq_data, hash_low_q})) |
+        ({128{mem_seq_write_source[6]}} & ({123'd0, sp_sq_data[4:0]})) |
+        ({128{mem_seq_write_source[7]}} & (rng_mem_wdata)) |
+        ({128{mem_seq_write_source[8]}} & (fold_error ? dense_support_data ^ fold_encoded_word : dense_support_data)) |
+        ({128{mem_seq_write_source[9]}} & (mem_seq_rdata | scatter_mask)) |
+        ({128{mem_seq_write_source[10]}} & (codec_out_word)) |
+        ({128{mem_seq_write_source[11]}} & (vector_read_data ^ result_ram_rdata));
+`ifndef SYNTHESIS
+    always @(posedge clk) if (rst_n && mem_seq_we)
+        assert ($onehot0(mem_seq_write_source) && mem_seq_wdata === mem_seq_wdata_legacy)
+            else $fatal(1, "Vector write payload selector changed the selected word");
+`endif
+`else
+    assign mem_seq_wdata = mem_seq_wdata_legacy;
+`endif
 
     always_comb begin
         mem_compare_slot = SLOT2;

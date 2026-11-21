@@ -95,6 +95,10 @@ foreach line $source_lines {
     read_verilog -sv $path
 }
 set defines {HQC_VIVADO HQC_CODEC_HYBRID HQC_RANK_BUDGET HQC_DIRECT_RECOVERY}
+if {[info exists ::env(HQC_VECTOR_WRITE_ONEHOT)] && $::env(HQC_VECTOR_WRITE_ONEHOT)} {
+    if {!$entropy_replay} {error "Vector write one-hot requires EntropyReplay"}
+    lappend defines HQC_VECTOR_WRITE_ONEHOT
+}
 if {$direct_index} {lappend defines HQC_KEM_DIRECT_INDEX}
 if {$single_index_scan} {lappend defines HQC_KEM_SINGLE_INDEX_SCAN}
 if {[info exists ::env(HQC_KEM_INDEX_COMMIT_PIPE)] && $::env(HQC_KEM_INDEX_COMMIT_PIPE)} {
@@ -138,6 +142,10 @@ if {$sdp_vectors} {
 }
 if {$window_mode} { lappend defines HQC_L8_WINDOW }
 if {$range_pipeline} { lappend defines HQC_RANGE_PIPELINE }
+if {[info exists ::env(HQC_RANGE_CSA)] && $::env(HQC_RANGE_CSA)} {
+    if {!$range_pipeline} { error "Range CSA requires RangePipeline" }
+    lappend defines HQC_RANGE_CSA
+}
 if {$fo_pipeline} { lappend defines HQC_FO_PIPELINE }
 if {$shared_funnel} { lappend defines HQC_SHARED_FUNNEL }
 if {$rs_const} { lappend defines HQC_RS_CONST }

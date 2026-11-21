@@ -396,3 +396,62 @@ decode into vector write data, so check that group independently
 when rerouting; reducing a single path is not timing closure.
 Report/checkpoint and regression hashes are recorded in
 `timing_recovery_sha256.csv` under the `pkpipe` synthesis directory.
+
+### Carry-save range and one-hot vector write
+
+`pkcsa` adds `-RangeCsa` to `pkpipe`. The range unit compresses the
+shifted terms for both products to sum/carry pairs before its first
+register, resolves each pair at the second register and retains the
+third-stage subtract and add. There is no carry-propagating addition
+before the first register. It retains all 47 product bits, so the
+low-word borrow into the output is unchanged.
+
+`pkone` also adds `-VectorWriteOnehot`. The original vector command
+priority emits payload select flags, and the full-width operands use
+a masked OR rather than a priority data cascade. The address,
+write-enable, owner and clock edge are unchanged. A write-edge
+assertion compares the selected word to the original expression.
+
+Both variants pass the ten C/FO cases, with all 270 C vector files
+and ten complete profiles identical to the qualified control.
+Maximum cycles stay 2724/4960/7760/7760. Run
+`run_modelsim_fast_range_const.ps1 -RangeCsa` for the standalone
+comparison. Both the original and CSA cases pass 10000 C candidate
+vectors and independent checks on both full products, with the
+same three-stage valid pipeline, reset cancellation and bubbles.
+Run both KEM candidates with the `pkpipe` options and
+`-AreaOptimized` for synthesis. Use 8 ns route tags `pc8` and `po8`.
+
+A separate module-only prototype, `-RangeDirectProduct` on
+`run_modelsim_fast_range_const.ps1`, registers the raw random word
+and coefficient before any product logic. It uses
+`17669-i = (1<<14) + (1<<10) + (261-i)` for 7-bit indices and
+compresses `(i<<32)` into the same carry-save product. One final
+addition gives the full corrected product, with no separate wide
+subtraction. It passes the same 10000 C cases and the 47-bit
+corrected-product check at the original latency and II. At this
+point there is no compact KEM switch or physical result for this
+third architecture.
+
+| 8 ns variant | Synth LUT | Routed LUT | Routed multiplier LUT | WNS / TNS / WHS (ns) |
+| --- | ---: | ---: | ---: | --- |
+| `pkpipe/pp8` | 25276 | 25140 | 9803 | -1.018 / -268.708 / +0.054 |
+| `pkcsa/pc8` | 25384 | 25498 | 9803 | -0.519 / -111.431 / +0.062 |
+| `pkone/po8` | 25010 | 25203 | 9758 | -0.597 / -183.080 / +0.062 |
+
+Both candidates use 25 BRAM36 equivalents, DSP0 and no latches,
+with zero route errors and error/critical DRC and full internal
+timing coverage. Setup fails at 8 ns. For `pc8`, the leading path
+is packed-output tail capture (8.507 ns data, 6.646 ns routing).
+For `po8`, it is sequencer state to the falling-edge RS recovery
+cache (4.359 ns data, 3.241 ns routing, 4 ns requirement). Neither
+leading endpoint is the old first-stage range product.
+
+The physical `pkone` snapshot predates relocating the guarded
+continuous assignment below the operand declarations for ModelSim;
+the gating expression is unchanged. Both synthesis snapshots also
+predate the standalone-only direct-product branch. Preserve their
+original source manifests and do not treat them as proof of
+byte-identical signoff on the later checkout. The `pkone` directory
+holds `range_timing_sha256.csv` for reports and regression evidence.
+Keep `5cdf4dc` as the qualified baseline.

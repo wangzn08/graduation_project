@@ -15,11 +15,27 @@ module tb_fast_range_const;
     logic [6:0] vector_index;
     logic [14:0] vector_expected;
     logic [2:0] expected_valid = '0;
+    logic [46:0] n_first, i_first, n_second, i_second;
+    logic [46:0] fix_first, fix_second;
     hqc_fast_range_const u_dut (.*);
 
     always @(posedge clk) begin
         expected_valid = rst_n ? {expected_valid[1:0], in_valid} : 3'b0;
+        n_second = n_first;
+        i_second = i_first;
+        fix_second = fix_first;
+        n_first = 47'(random_word) * 47'd17669;
+        i_first = 47'(random_word) * 47'(index);
+        fix_first = {8'd0, index, 32'd0};
         #1;
+`ifdef HQC_RANGE_DIRECT_PRODUCT
+        if (expected_valid[1] && u_dut.full_product !== n_second - i_second + fix_second)
+            $fatal(1, "range corrected full product mismatch");
+`else
+        if (expected_valid[1] &&
+            (u_dut.n_product_q !== n_second || u_dut.i_product_q !== i_second))
+            $fatal(1, "range full product mismatch");
+`endif
         if (out_valid !== expected_valid[2])
             $fatal(1, "range valid latency mismatch");
         if (rst_n && out_valid) begin

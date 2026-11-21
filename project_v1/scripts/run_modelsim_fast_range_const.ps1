@@ -1,7 +1,11 @@
 # Compare the pipelined range unit with generated exact C arithmetic vectors.
+param([switch]$RangeCsa,[switch]$RangeDirectProduct)
 $ErrorActionPreference = 'Stop'
 $root = Resolve-Path (Join-Path $PSScriptRoot '..')
-$sim = Join-Path $root 'sim/fast_range_const_work'
+if ($RangeCsa -and $RangeDirectProduct) { throw 'Select one range experiment' }
+$variant = if ($RangeDirectProduct) { 'fast_range_direct' } elseif ($RangeCsa) { 'fast_range_const_csa' } else { 'fast_range_const' }
+$defines = @(if ($RangeDirectProduct) { '+define+HQC_RANGE_DIRECT_PRODUCT' } elseif ($RangeCsa) { '+define+HQC_RANGE_CSA' })
+$sim = Join-Path $root "sim/${variant}_work"
 $report = Join-Path $root 'reports/modelsim'
 New-Item -ItemType Directory -Force -Path $sim,$report | Out-Null
 $env:LM_LICENSE_FILE = 'E:/modelsim/LICENSE.TXT'
@@ -17,11 +21,11 @@ Push-Location $sim
 try {
     if (-not (Test-Path work)) { & 'E:/modelsim/win64/vlib.exe' work }
     & 'E:/modelsim/win64/vmap.exe' work work
-    & 'E:/modelsim/win64/vlog.exe' -sv -work work `
+    & 'E:/modelsim/win64/vlog.exe' -sv -work work @defines `
         (Join-Path $root 'src/rtl/sampler/hqc_fast_range_const.sv') `
         (Join-Path $root 'sim/tb_fast_range_const.sv')
     if ($LASTEXITCODE -ne 0) { throw 'Range RTL compilation failed' }
-    $log = Join-Path $report 'fast_range_const.log'
+    $log = Join-Path $report "$variant.log"
     & 'E:/modelsim/win64/vsim.exe' -c -quiet work.tb_fast_range_const `
         -do 'run -all; quit -f' -l $log
     if ($LASTEXITCODE -ne 0) { throw 'Range simulation failed' }

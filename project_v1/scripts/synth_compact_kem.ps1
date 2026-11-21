@@ -33,6 +33,8 @@ param(
     [switch]$PackedWindowRam,
     [switch]$RsBasisFlatOperands,
     [switch]$IndexCommitPipe,
+    [switch]$RangeCsa,
+    [switch]$VectorWriteOnehot,
     [switch]$PreserveHierarchy,
     [switch]$AreaOptimized,
     [ValidatePattern('^[a-z0-9_]*$')][string]$RunTag = ''
@@ -165,6 +167,8 @@ $env:HQC_FOLD4_FUNNEL = if ($Fold4Funnel) { '1' } else { '0' }
 $env:HQC_PACKED_WINDOW_RAM = if ($PackedWindowRam) { '1' } else { '0' }
 $env:HQC_RS_BASIS_FLAT_OPERANDS = if ($RsBasisFlatOperands) { '1' } else { '0' }
 $env:HQC_KEM_INDEX_COMMIT_PIPE = if ($IndexCommitPipe) { '1' } else { '0' }
+$env:HQC_RANGE_CSA = if ($RangeCsa) { '1' } else { '0' }
+$env:HQC_VECTOR_WRITE_ONEHOT = if ($VectorWriteOnehot) { '1' } else { '0' }
 $env:HQC_PRESERVE_HIERARCHY = if ($PreserveHierarchy) { '1' } else { '0' }
 $env:HQC_AREA_OPTIMIZED = if ($AreaOptimized) { '1' } else { '0' }
 $env:HQC_SYNTH_TAG = $RunTag
