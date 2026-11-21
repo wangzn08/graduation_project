@@ -97,11 +97,19 @@ foreach line $source_lines {
 set defines {HQC_VIVADO HQC_CODEC_HYBRID HQC_RANK_BUDGET HQC_DIRECT_RECOVERY}
 if {$direct_index} {lappend defines HQC_KEM_DIRECT_INDEX}
 if {$single_index_scan} {lappend defines HQC_KEM_SINGLE_INDEX_SCAN}
+if {[info exists ::env(HQC_KEM_INDEX_COMMIT_PIPE)] && $::env(HQC_KEM_INDEX_COMMIT_PIPE)} {
+    if {!$single_index_scan} {error "Index commit pipe requires single-index scan"}
+    lappend defines HQC_KEM_INDEX_COMMIT_PIPE
+}
 if {$packed_window_xor} {lappend defines HQC_PACKED_WINDOW_XOR}
 if {$narrow_funnel} {lappend defines HQC_NARROW_FUNNEL}
 if {$binary_funnel} {lappend defines HQC_BINARY_FUNNEL}
 if {$fold4_funnel} {lappend defines HQC_FOLD4_FUNNEL HQC_WINDOW_RETIRE_FORWARD}
 if {$packed_window_ram} {lappend defines HQC_PACKED_WINDOW_RAM}
+if {[info exists ::env(HQC_RS_BASIS_FLAT_OPERANDS)] && $::env(HQC_RS_BASIS_FLAT_OPERANDS)} {
+    if {!$qualified_decoder} {error "RS basis flat operands require the qualified decoder"}
+    lappend defines HQC_RS_BASIS_FLAT_OPERANDS
+}
 if {$qualified_decoder} {
     set decoder_manifest [open [file join $root scripts kem_qualified_decoder_defines.txt] r]
     lappend defines {*}[split [string trim [read $decoder_manifest]]]

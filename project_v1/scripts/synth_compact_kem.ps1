@@ -31,6 +31,8 @@ param(
     [switch]$BinaryFunnel,
     [switch]$Fold4Funnel,
     [switch]$PackedWindowRam,
+    [switch]$RsBasisFlatOperands,
+    [switch]$IndexCommitPipe,
     [switch]$PreserveHierarchy,
     [switch]$AreaOptimized,
     [ValidatePattern('^[a-z0-9_]*$')][string]$RunTag = ''
@@ -161,6 +163,8 @@ $env:HQC_NARROW_FUNNEL = if ($NarrowFunnel) { '1' } else { '0' }
 $env:HQC_BINARY_FUNNEL = if ($BinaryFunnel) { '1' } else { '0' }
 $env:HQC_FOLD4_FUNNEL = if ($Fold4Funnel) { '1' } else { '0' }
 $env:HQC_PACKED_WINDOW_RAM = if ($PackedWindowRam) { '1' } else { '0' }
+$env:HQC_RS_BASIS_FLAT_OPERANDS = if ($RsBasisFlatOperands) { '1' } else { '0' }
+$env:HQC_KEM_INDEX_COMMIT_PIPE = if ($IndexCommitPipe) { '1' } else { '0' }
 $env:HQC_PRESERVE_HIERARCHY = if ($PreserveHierarchy) { '1' } else { '0' }
 $env:HQC_AREA_OPTIMIZED = if ($AreaOptimized) { '1' } else { '0' }
 $env:HQC_SYNTH_TAG = $RunTag

@@ -724,22 +724,39 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
     localparam bit DIRECT_INDEX = 1;
     wire direct_index_owner = state_q == ST_Y_SAMPLE || state_q == DC_Y_SAMPLE ||
         state_q == EC_R2_SAMPLE || (rng_use_replay && state_q == EC_H_RUN);
-    wire direct_index_we = direct_index_owner && final_idx_valid;
+    wire direct_index_issue = direct_index_owner && final_idx_valid;
+`ifdef HQC_KEM_INDEX_COMMIT_PIPE
+    logic direct_index_we;
+    logic [6:0] direct_index_waddr;
+    logic [LOGN-1:0] direct_index_wdata;
+    // The existing copy-state edge can retire the last queued commit.
+    always_ff @(posedge clk) begin
+        direct_index_we <= rst_n && direct_index_issue;
+        if (direct_index_issue) begin
+            direct_index_waddr <= final_idx_addr;
+            direct_index_wdata <= final_idx_data;
+        end
+    end
+`else
+    wire direct_index_we = direct_index_issue;
+    wire [6:0] direct_index_waddr = final_idx_addr;
+    wire [LOGN-1:0] direct_index_wdata = final_idx_data;
+`endif
 `ifndef SYNTHESIS
     logic [OMEGA_R-1:0] direct_seen_q;
     initial $display("DIRECT INDEX WRITES ACTIVE");
     always @(posedge clk) begin
         if (!rst_n || samp_start_q) direct_seen_q <= '0;
         else if (direct_index_we) begin
-            assert (final_idx_addr < sampler_weight && !direct_seen_q[final_idx_addr] &&
+            assert (direct_index_waddr < sampler_weight && !direct_seen_q[direct_index_waddr] &&
                 !mul_idx_re) else $fatal(1, "Illegal finalized index write addr=%0d weight=%0d overlap=%b",
-                    final_idx_addr, sampler_weight, mul_idx_re);
-            direct_seen_q[final_idx_addr] <= 1'b1;
+                    direct_index_waddr, sampler_weight, mul_idx_re);
+            direct_seen_q[direct_index_waddr] <= 1'b1;
         end
         if (rst_n && copy_state) begin
-            assert ($countones(direct_seen_q) == int'(sampler_weight))
+            assert ($countones(direct_seen_q) + int'(direct_index_we) == int'(sampler_weight))
                 else $fatal(1, "Direct index handoff has missing or extra indices");
-            $display("DIRECT INDEX HANDOFF %0d", $countones(direct_seen_q));
+            $display("DIRECT INDEX HANDOFF %0d", $countones(direct_seen_q) + int'(direct_index_we));
         end
     end
 `endif
@@ -749,9 +766,9 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
     always_comb begin
         for (int lane = 0; lane < 4; lane++) begin
 `ifdef HQC_KEM_DIRECT_INDEX
-            y_idx_we[lane] = direct_index_we && final_idx_addr[1:0] == 2'(lane);
-            y_idx_waddr[lane] = final_idx_addr;
-            y_idx_wdata[lane] = final_idx_data;
+            y_idx_we[lane] = direct_index_we && direct_index_waddr[1:0] == 2'(lane);
+            y_idx_waddr[lane] = direct_index_waddr;
+            y_idx_wdata[lane] = direct_index_wdata;
 `else
             y_idx_we[lane] = copy_state && samp_idx_rvalid[lane];
             y_idx_waddr[lane] = copy_rsp_q + lane;

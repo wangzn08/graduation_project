@@ -347,3 +347,52 @@ Use a short tag such as `pa8p` to reproduce the optional postopt.
 Neither packed route qualifies. The named area synthesis directory
 contains `experiment_sha256.csv` for the compared reports and
 checkpoints. Keep `5cdf4dc` as the baseline.
+
+### Timing recovery on packed windows
+
+The first packed area route had one worst setup path from the RS
+basis FSM into the falling-edge shared GF product and 17 of its
+first 20 reported setup paths from the sampler bitmap BRAM.
+The bitmap paths feed the direct finalized Y/R2 index write
+enable, not the sample candidate compute pipeline.
+
+- `pkflat` adds `-RsBasisFlatOperands`: mutually exclusive local
+  masks select the two upper GF operands, replacing the nested
+  phase/row selector. The original expression remains a simulation
+  assertion at the consuming falling edge.
+- `pkpipe` adds `-IndexCommitPipe` on top: register the final index
+  commit's valid/address/data as a bundle. The existing copy-state
+  handoff can accept the last queued write before multiplier reads.
+  Assertions still check address range, uniqueness, cardinality and
+  read/write exclusion on the actual write edge.
+
+Both use the previous `-PackedWindowRam` configuration and
+`-AreaOptimized` synthesis. Both pass ten C/FO pairs with the same
+270 input vector file hashes and ten complete profile hashes as
+`idxonescan`. Maximum cycles remain 2724/4960/7760/7760. The
+standalone multiplier RTL is unchanged from the 120-product
+packed-window check. Route at 8 ns under tags `pf8` and `pp8`.
+
+| 8 ns variant | Synth LUT | Routed LUT | Routed multiplier LUT | WNS / TNS / WHS (ns) |
+| --- | ---: | ---: | ---: | --- |
+| Packed area control | 25632 | 25881 | 10071 | -0.899 / -416.138 / +0.062 |
+| `pkflat/pf8` | 25589 | 25841 | 10034 | -0.504 / -158.510 / +0.055 |
+| `pkflat/pf8p`, postopt | 25589 | 25864 | 10034 | -0.407 / -147.610 / +0.055 |
+| `pkpipe/pp8` | 25276 | 25140 | 9803 | -1.018 / -268.708 / +0.054 |
+
+Both new routes meet the area limit with 25 BRAM36 equivalents,
+zero DSP, latches, route errors and error/critical DRC, and full
+internal clock coverage. Neither meets setup. Their worst path is
+the same: sponge squeeze-lane select to sampler range stage-1
+`i_low_q[35]`. Data delay is 8.567 ns for `pf8` and 9.038 ns for
+`pp8`, of which 5.943 and 6.694 ns are routing, respectively.
+The earlier RS or bitmap path ranking is no longer the main
+problem. The next structural candidate should use carry-save
+compression for the first-stage index products, combining them
+within the existing three-stage range latency; verify all low
+32 bits used by the subtraction borrow, not only the high product.
+The `pf8p` checkpoint moves the leading path to sequencer state
+decode into vector write data, so check that group independently
+when rerouting; reducing a single path is not timing closure.
+Report/checkpoint and regression hashes are recorded in
+`timing_recovery_sha256.csv` under the `pkpipe` synthesis directory.

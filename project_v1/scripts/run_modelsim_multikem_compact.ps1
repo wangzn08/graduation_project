@@ -38,6 +38,8 @@ param(
     [switch]$WindowRetireForward,
     [switch]$Fold4Funnel,
     [switch]$PackedWindowRam,
+    [switch]$RsBasisFlatOperands,
+    [switch]$IndexCommitPipe,
     [switch]$DirectIndex,
     [switch]$SingleIndexScan,
     [switch]$VendorRam,
@@ -57,6 +59,8 @@ if ($DirectIndex -and (!$QualifiedDecoder -or !$Bitmap -or $MemoryTrace)) {
     throw 'DirectIndex requires QualifiedDecoder and Bitmap, with the copy-control MemoryTrace disabled'
 }
 if ($SingleIndexScan -and !$DirectIndex) { throw 'SingleIndexScan requires DirectIndex' }
+if ($IndexCommitPipe -and !$SingleIndexScan) { throw 'IndexCommitPipe requires SingleIndexScan' }
+if ($RsBasisFlatOperands -and !$QualifiedDecoder) { throw 'RsBasisFlatOperands requires QualifiedDecoder' }
 if ($MultiplierTrace -and (!$Profile -or !$SingleIndexScan)) {
     throw 'MultiplierTrace requires Profile and SingleIndexScan'
 }
@@ -323,6 +327,8 @@ try {
         if ($LASTEXITCODE -ne 0) { throw 'LUT6 model compile failed' }
     }
     if ($Profile) { $variantDefines += '+define+HQC_PROFILE' }
+    if ($RsBasisFlatOperands) { $variantDefines += '+define+HQC_RS_BASIS_FLAT_OPERANDS' }
+    if ($IndexCommitPipe) { $variantDefines += '+define+HQC_KEM_INDEX_COMMIT_PIPE' }
     if ($MemoryTrace) { $variantDefines += '+define+HQC_MEM_TRACE' }
     if ($MultiplierTrace) { $variantDefines += '+define+HQC_MUL_TRACE' }
     if ($WindowDelayProbe) { $variantDefines += '+define+HQC_WINDOW_DELAY_PROBE' }

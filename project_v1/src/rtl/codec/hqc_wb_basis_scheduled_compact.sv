@@ -87,10 +87,39 @@ module hqc_wb_basis_scheduled #(parameter bit EXTERNAL_ARITH=0,
         end
 `endif
     end
+`ifdef HQC_RS_BASIS_FLAT_OPERANDS
+    wire high_update = state==UPDATE && !zero_ratio_q;
+    wire high_acc = (state==UPDATE || state==DRAIN) && zero_ratio_q;
+    wire high_eval = state==EVAL_RUN && eval_product_active[1];
+    wire [1:0] high_row = {pivot_q, !pivot_q};
+`endif
     for(genvar b=0;b<4;b++) begin : g_product
         assign peek_data[8*b +:8]=read_data[b];
+`ifdef HQC_RS_BASIS_FLAT_OPERANDS
+        if (b>=2 && EXTERNAL_ARITH) begin : g_flat
+            localparam int COL=b-2;
+            wire [7:0] a_flat, b_flat;
+            assign a_flat =
+                (high_q[COL] & {8{high_update && high_row[0]}}) |
+                (high_q[COL+2] & {8{high_update && high_row[1]}}) |
+                (acc_q[COL] & {8{high_acc && high_row[0]}}) |
+                (acc_q[COL+2] & {8{(high_acc && high_row[1]) || high_eval}});
+            assign b_flat = (ratio_q & {8{high_update}}) |
+                            (next_a_q & {8{high_acc || high_eval}});
+            assign shared_mul_a[8*b +:8]=a_flat;
+            assign shared_mul_b[8*b +:8]=b_flat;
+`ifndef SYNTHESIS
+            always @(negedge clk) if(rst_n)
+                assert({a_flat,b_flat} === {gf_a[b],gf_b[b]})
+                    else $fatal(1,"RS basis operand mismatch lane=%0d",b);
+`endif
+        end else begin : g_original
+`endif
         assign shared_mul_a[8*b +:8]=gf_a[b];
         assign shared_mul_b[8*b +:8]=gf_b[b];
+`ifdef HQC_RS_BASIS_FLAT_OPERANDS
+        end
+`endif
         if(EXTERNAL_ARITH) assign product[b]=shared_mul_product[8*b +:8];
         else gf256_mul u_mul(.a(gf_a[b]),.b(gf_b[b]),.p(product[b]));
     end
