@@ -136,7 +136,7 @@ maximum cycles 2724/4960/7760/7760. Preserve eight 128-bit lanes.
 - [x] Isolate bank-local datapath candidates and check bit equivalence.
 - [x] Compare standalone products and full C/FO regression and route
   candidates against the joint whole-design acceptance limits.
-- [ ] Produce a candidate that passes every joint acceptance limit.
+- [x] Produce a candidate that passes every joint acceptance limit.
 
 `multracebank` covers 90 invocations across the ten C/FO cases.
 All ten existing per-engine profiles are byte-identical to
@@ -455,3 +455,82 @@ original source manifests and do not treat them as proof of
 byte-identical signoff on the later checkout. The `pkone` directory
 holds `range_timing_sha256.csv` for reports and regression evidence.
 Keep `5cdf4dc` as the qualified baseline.
+
+### Packed tail and recovery cache timing
+
+These configurations retain the packed accumulator, CSA range,
+one-hot vector writes and the previous RS/index switches.
+
+- `pktail` adds `-HostTailPredecode`: compare the independent
+  host write word sources with the last-word constant before
+  selecting the flag. No host write/commit edge is moved.
+- `pkrow` also adds `-RecoveryRowDecode` with the factored quotient.
+  Num/quot/rem/Horner requests drive row selects in parallel. The
+  per-bank assertion compares request and selected data at the
+  same falling edge as the original cache.
+- `pkanc` also adds `-RecoveryAnchorPrefetch`: bank 2, row 3 may
+  be read throughout the recovery anchor-wait state. The public
+  anchor request and state advance still wait for the original
+  handshake. The first Horner edge checks the prefetched value.
+
+Use `-AreaOptimized` for synthesis and `r8` for the 8 ns OOC run.
+`compare_compact_kem_profiles.ps1 -Candidate <tag>` validates the
+ten C and FO pass signatures, all 270 C vector hashes, all ten
+complete cycle profiles and the four maximum operation cycles.
+
+| 125 MHz OOC variant | Routed LUT | Multiplier LUT | WNS / TNS / WHS (ns) | Gate |
+| --- | ---: | ---: | --- | --- |
+| `5cdf4dc` / idxscan8post | 26366 | 8415 | +0.030 / 0 / +0.068 | Baseline |
+| `pktail/r8` | 25275 | 9619 | -0.631 / -145.953 / +0.055 | Setup fail |
+| `pkrow/r8` | 25467 | 9668 | -0.182 / -0.985 / +0.036 | Setup fail |
+| `pkrow/r8p` | 25479 | 9669 | +0.001 / 0 / +0.036 | Pass |
+| `pkanc/r8` | 25314 | 9531 | -0.069 / -0.182 / +0.071 | Setup fail |
+| **`pkanc/r8p`** | **25315** | **9531** | **+0.011 / 0 / +0.071** | **Selected** |
+
+`pkanc/r8p` saves 1051 LUT (3.99%) in the complete KEM. It uses
+15935 FF, 25 BRAM36 equivalents, no DSP or latches, no setup/hold
+failing endpoints, no internal timing coverage exceptions, and
+no route errors or error/critical DRC. Margin is only 11 ps: this
+is an OOC internal-clock result, not board I/O signoff.
+
+The eight-bank 128-bit architecture is unchanged. The isolated
+packing comparison halves synthesized multiplier window LUTRAM
+(2048 to 1024); routed window LUTRAM is 1168 to 1024 versus
+`5cdf4dc`. The routed multiplier total itself increases by 1116
+LUT versus `5cdf4dc`. The 1051-LUT reduction is a whole-KEM
+result, not a multiplier total area reduction.
+
+The standalone packed multiplier again passed all 120 official C
+products and reset/boundary checks. All ten KEM and FO cases pass;
+all 270 C vector files and ten complete profiles match the control
+by SHA256. The separate `pkanctr` run additionally matches all ten
+raw multiplier traces byte-for-byte over 90 invocations: read,
+alignment, partial sums, retirement and group handoff match.
+Maxima remain 2724/4960/7760/7760. The synthesis RTL manifest matches
+the current files, and both route checkpoint links were verified
+against the recorded Git blob IDs.
+
+Reproduce from the qualified decoder integration `$cfg`:
+
+```powershell
+'DirectIndex','SingleIndexScan','PackedWindowRam','RsBasisFlatOperands',
+'IndexCommitPipe','RangeCsa','VectorWriteOnehot','HostTailPredecode',
+'RecoveryRowDecode','RecoveryAnchorPrefetch' | ForEach-Object { $cfg[$_] = $true }
+$cfg.RunTag = 'pkanc'
+& ./project_v1/scripts/run_modelsim_multikem_compact.ps1 @cfg -VendorRam -Profile -Cases 10
+& ./project_v1/scripts/compare_compact_kem_profiles.ps1 -Candidate pkanc
+& ./project_v1/scripts/synth_compact_kem.ps1 @cfg -AreaOptimized
+$d = Get-ChildItem project_v1/reports/l8_window -Directory -Filter '*_pkanc'
+Remove-Item Env:HQC_ROUTE_FROM -ErrorAction SilentlyContinue
+& ./project_v1/scripts/route_l8_window.ps1 -Variant $d.Name.Substring(4) -PeriodNs 8 -RunTag r8
+$env:HQC_ROUTE_FROM = 'r8'
+try {
+    & ./project_v1/scripts/route_l8_window.ps1 -Variant $d.Name.Substring(4) -PeriodNs 8 -RunTag r8p
+} finally { Remove-Item Env:HQC_ROUTE_FROM }
+```
+
+Use the same simulation switches with `RunTag='pkanctr'` and
+`-MultiplierTrace` for the cycle ledger. The selected synthesis
+directory contains `accepted_pkanc_sha256.csv` binding the archived
+checkpoints, timing/resource reports, regression evidence and vectors.
+Retain `5cdf4dc` as the original reference.

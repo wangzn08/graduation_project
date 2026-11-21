@@ -95,6 +95,9 @@ foreach line $source_lines {
     read_verilog -sv $path
 }
 set defines {HQC_VIVADO HQC_CODEC_HYBRID HQC_RANK_BUDGET HQC_DIRECT_RECOVERY}
+if {[info exists ::env(HQC_HOST_TAIL_PREDECODE)] && $::env(HQC_HOST_TAIL_PREDECODE)} {
+    lappend defines HQC_HOST_TAIL_PREDECODE
+}
 if {[info exists ::env(HQC_VECTOR_WRITE_ONEHOT)] && $::env(HQC_VECTOR_WRITE_ONEHOT)} {
     if {!$entropy_replay} {error "Vector write one-hot requires EntropyReplay"}
     lappend defines HQC_VECTOR_WRITE_ONEHOT
@@ -133,6 +136,9 @@ if {[info exists ::env(HQC_L8_EARLY_GROUP)] && $::env(HQC_L8_EARLY_GROUP)} {
 }
 if {[info exists ::env(HQC_RS_RECOVERY_ROW_DECODE)] && $::env(HQC_RS_RECOVERY_ROW_DECODE)} {
     lappend defines HQC_RS_RECOVERY_ROW_DECODE
+}
+if {[info exists ::env(HQC_RS_RECOVERY_ANCHOR_PREFETCH)] && $::env(HQC_RS_RECOVERY_ANCHOR_PREFETCH)} {
+    lappend defines HQC_RS_RECOVERY_ANCHOR_PREFETCH
 }
 if {$sdp_vectors} {
     lappend defines HQC_SDP_VECTORS

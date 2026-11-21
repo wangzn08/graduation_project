@@ -42,6 +42,8 @@ param(
     [switch]$IndexCommitPipe,
     [switch]$RangeCsa,
     [switch]$VectorWriteOnehot,
+    [switch]$HostTailPredecode,
+    [switch]$RecoveryAnchorPrefetch,
     [switch]$DirectIndex,
     [switch]$SingleIndexScan,
     [switch]$VendorRam,
@@ -51,6 +53,7 @@ if ($EntropyReplay -and (!$VendorRam -or !$EarlyGroup -or !$FactoredQuotient -or
     throw 'EntropyReplay requires a named vendor SDP early-group run with dense folded support and packed results'
 }
 if ($RecoveryRowDecode -and !$RunTag) { throw 'Use a separate RunTag with RecoveryRowDecode' }
+if ($RecoveryAnchorPrefetch -and (!$RecoveryRowDecode -or !$QualifiedDecoder)) { throw 'RecoveryAnchorPrefetch requires qualified row decode' }
 if ($QualifiedDecoder -and (!$EntropyReplay -or $SharedNibbleRom -or $SplitGfMsb)) {
     throw 'QualifiedDecoder requires the named entropy replay control and its own GF implementation'
 }
@@ -64,6 +67,7 @@ if ($SingleIndexScan -and !$DirectIndex) { throw 'SingleIndexScan requires Direc
 if ($IndexCommitPipe -and !$SingleIndexScan) { throw 'IndexCommitPipe requires SingleIndexScan' }
 if ($RangeCsa -and !$RangePipeline) { throw 'RangeCsa requires RangePipeline' }
 if ($VectorWriteOnehot -and !$EntropyReplay) { throw 'VectorWriteOnehot requires EntropyReplay' }
+if ($HostTailPredecode -and (!$EntropyReplay -or !$PackResults -or !$HostWritePipe)) { throw 'HostTailPredecode requires replay and pipelined packed results' }
 if ($RsBasisFlatOperands -and !$QualifiedDecoder) { throw 'RsBasisFlatOperands requires QualifiedDecoder' }
 if ($MultiplierTrace -and (!$Profile -or !$SingleIndexScan)) {
     throw 'MultiplierTrace requires Profile and SingleIndexScan'
@@ -72,7 +76,7 @@ if ($WindowDelayProbe -and (!$EarlyGroup -or !$SingleIndexScan -or !$Profile -or
     throw 'Use WindowDelayProbe on the profiled early-group single-scan control without raw multiplier tracing'
 }
 if ($WindowRetireForward -and !$WindowDelayProbe) { throw 'WindowRetireForward requires WindowDelayProbe' }
-if ($PackedWindowRam -and (!$SingleIndexScan -or !$EarlyGroup -or !$SharedFunnel -or !$Profile -or $MultiplierTrace -or $Fold4Funnel -or $WindowDelayProbe -or $PackedWindowXor -or $NarrowFunnel -or $BinaryFunnel)) {
+if ($PackedWindowRam -and (!$SingleIndexScan -or !$EarlyGroup -or !$SharedFunnel -or !$Profile -or $Fold4Funnel -or $WindowDelayProbe -or $PackedWindowXor -or $NarrowFunnel -or $BinaryFunnel)) {
     throw 'Isolate PackedWindowRam on the profiled shared early-group single-scan control'
 }
 if ($Fold4Funnel -and (!$SingleIndexScan -or !$EarlyGroup -or !$SharedFunnel -or !$Profile -or $MultiplierTrace -or $WindowDelayProbe -or $PackedWindowXor -or $NarrowFunnel -or $BinaryFunnel)) {
@@ -85,7 +89,7 @@ if ($NarrowFunnel -and (!$SharedFunnel -or !$SingleIndexScan -or $PackedWindowXo
 if ($BinaryFunnel -and (!$SharedFunnel -or !$SingleIndexScan -or $PackedWindowXor -or $NarrowFunnel)) {
     throw 'BinaryFunnel requires the shared-funnel single-scan control and no other funnel/window experiment'
 }
-if ($FactoredQuotient -and (!$RunTag -or $RecoveryRowDecode)) { throw 'Isolate FactoredQuotient from RecoveryRowDecode and name the run' }
+if ($FactoredQuotient -and (!$RunTag -or ($RecoveryRowDecode -and !$QualifiedDecoder))) { throw 'Name the factored run; combine row decode only on the qualified decoder' }
 if ($SharedNibbleRom -and (!$EarlyGroup -or !$FactoredQuotient)) { throw 'SharedNibbleRom requires the factored early-group control' }
 if ($SplitGfMsb -and (!$EarlyGroup -or !$FactoredQuotient -or $SharedNibbleRom)) { throw 'Use SplitGfMsb by itself on the factored early-group control' }
 if ($EarlyGroup -and (!$RunTag -or !$VendorRam -or !$Window -or !$SdpVectors -or $BramAccum)) {
@@ -316,6 +320,7 @@ try {
         if ($LASTEXITCODE -ne 0) { throw 'RAMB18E1 model compile failed' }
     }
     if ($RecoveryRowDecode) { $variantDefines += '+define+HQC_RS_RECOVERY_ROW_DECODE' }
+    if ($RecoveryAnchorPrefetch) { $variantDefines += '+define+HQC_RS_RECOVERY_ANCHOR_PREFETCH' }
     if ($EarlyGroup) { $variantDefines += '+define+HQC_L8_EARLY_GROUP' }
     if ($FactoredQuotient) { $variantDefines += '+define+HQC_QUOTIENT_FACTORED' }
     if ($SharedNibbleRom) { $variantDefines += '+define+HQC_GF_SHARED_NIBBLE' }
@@ -335,6 +340,7 @@ try {
     if ($IndexCommitPipe) { $variantDefines += '+define+HQC_KEM_INDEX_COMMIT_PIPE' }
     if ($RangeCsa) { $variantDefines += '+define+HQC_RANGE_CSA' }
     if ($VectorWriteOnehot) { $variantDefines += '+define+HQC_VECTOR_WRITE_ONEHOT' }
+    if ($HostTailPredecode) { $variantDefines += '+define+HQC_HOST_TAIL_PREDECODE' }
     if ($MemoryTrace) { $variantDefines += '+define+HQC_MEM_TRACE' }
     if ($MultiplierTrace) { $variantDefines += '+define+HQC_MUL_TRACE' }
     if ($WindowDelayProbe) { $variantDefines += '+define+HQC_WINDOW_DELAY_PROBE' }

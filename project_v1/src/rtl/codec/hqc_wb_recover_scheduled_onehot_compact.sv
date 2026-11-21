@@ -185,6 +185,13 @@ module hqc_wb_recover_scheduled #(
             // address and then decoding it on the half-cycle read path.
             wire [3:0] row_select;
             wire [7:0] row_data[0:3];
+`ifdef HQC_RS_RECOVERY_ANCHOR_PREFETCH
+            // Only the handshake advances Horner. While it waits, this
+            // read-only cache may repeatedly fetch the fixed first row.
+            wire anchor_cache_request=state[10];
+`else
+            wire anchor_cache_request=anchor_read;
+`endif
             for(genvar row=0;row<4;row++) begin : g_row
                 localparam logic [1:0] ROW=2'(row);
                 localparam logic [3:0] NEXT_HORNER=4'(4*row+bank+1);
@@ -193,7 +200,7 @@ module hqc_wb_recover_scheduled #(
                         (num_request && num_word[28+bank] && num_word[20+2*bank+:2]==ROW) ||
                         (quot_request && quot_word[28+bank] && quot_word[20+2*bank+:2]==ROW) ||
                         (rem_request && rem_request_job[2+bank] && rem_word[12+2*bank+:2]==ROW) ||
-                        (bank==2 && row==3 && anchor_read) ||
+                        (bank==2 && row==3 && anchor_cache_request) ||
                         (state[11] && horner_q!=0 && horner_q==NEXT_HORNER);
                 end else begin : g_e
                     assign row_select[row]=
@@ -209,12 +216,20 @@ module hqc_wb_recover_scheduled #(
                 initial $display("RS RECOVERY ROW DECODE ACTIVE");
             end
             always @(negedge clk) if(rst_n) begin
-                assert(row_select === (re ? (4'b0001 << ra) : 4'b0000))
+                assert(row_select === (re ? (4'b0001 << ra) :
+                    ((kind==0 && bank==2 && anchor_cache_request) ? 4'b1000 : 4'b0000)))
                     else $fatal(1,"Recovery row mismatch kind=%0d bank=%0d select=%b re=%b ra=%d",
                                 kind,bank,row_select,re,ra);
                 if(re) assert(selected_data === memory[ra])
                     else $fatal(1,"Recovery read mismatch kind=%0d bank=%0d",kind,bank);
             end
+`ifdef HQC_RS_RECOVERY_ANCHOR_PREFETCH
+            if(kind==0 && bank==2) begin : g_anchor_data_check
+                always @(posedge clk) if(rst_n && state[11] && horner_q==14)
+                    assert(read_q === memory[3])
+                        else $fatal(1,"Recovery anchor row 3 not ready on consumption");
+            end
+`endif
 `endif
 `else
             always_ff @(negedge clk) if(re) read_q<=memory[ra];

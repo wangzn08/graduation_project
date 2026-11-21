@@ -1532,6 +1532,12 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
         wire v_we = v_shared_we || (fo_v_stream && state_q == EC_V_XOR_WRITE &&
                                     fo_compare_fire);
         wire [7:0] write_word = v_shared_we ? mem_seq_addr : xor_addr_q;
+`ifdef HQC_HOST_TAIL_PREDECODE
+        wire write_tail = (v_shared_we && mem_seq_addr == WORDS-1) ||
+                          (!v_shared_we && xor_addr_q == WORDS-1);
+`else
+        wire write_tail = write_word == WORDS-1;
+`endif
         wire [127:0] write_word_data = v_shared_we ? mem_seq_wdata : s_ram_wdata;
         wire [1:0] write_region = v_we ? 2'd2 : {1'b0, u_ram_we};
         wire [1:0] read_region = rd_vec[1] ? 2'd2 : {1'b0, rd_vec[0]};
@@ -1544,9 +1550,16 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
         assign fold_encoded_word = host_data;
         assign fold_encoded_valid = host_valid;
         wire write_valid = s_ram_we || u_ram_we || v_we;
+`ifdef HQC_HOST_TAIL_PREDECODE
+`ifndef SYNTHESIS
+        always @(posedge clk) if (rst_n && write_valid)
+            assert (write_tail === (write_word == WORDS-1))
+                else $fatal(1, "Host tail predecode mismatch");
+`endif
+`endif
         wire [8:0] write_addr = host_row(write_region, write_word);
         wire [127:0] write_data =
-            write_word == WORDS-1 ? {123'd0, write_word_data[4:0]} : write_word_data;
+            write_tail ? {123'd0, write_word_data[4:0]} : write_word_data;
         wire ram_we;
         wire [8:0] ram_waddr;
         wire [127:0] ram_wdata;
@@ -1563,7 +1576,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
             write_addr_q <= write_addr;
 `ifdef HQC_HOST_TAIL_PIPE
             write_data_q <= write_word_data;
-            write_tail_q <= write_word == WORDS-1;
+            write_tail_q <= write_tail;
 `else
             write_data_q <= write_data;
 `endif

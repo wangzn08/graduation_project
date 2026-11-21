@@ -35,6 +35,8 @@ param(
     [switch]$IndexCommitPipe,
     [switch]$RangeCsa,
     [switch]$VectorWriteOnehot,
+    [switch]$HostTailPredecode,
+    [switch]$RecoveryAnchorPrefetch,
     [switch]$PreserveHierarchy,
     [switch]$AreaOptimized,
     [ValidatePattern('^[a-z0-9_]*$')][string]$RunTag = ''
@@ -43,6 +45,7 @@ if ($EntropyReplay -and (!$EarlyGroup -or !$FactoredQuotient -or !$DenseSupport 
     throw 'EntropyReplay requires a named SDP early-group run with dense folded support and packed results'
 }
 if ($RecoveryRowDecode -and !$RunTag) { throw 'Use a separate RunTag with RecoveryRowDecode' }
+if ($RecoveryAnchorPrefetch -and (!$RecoveryRowDecode -or !$QualifiedDecoder)) { throw 'RecoveryAnchorPrefetch requires qualified row decode' }
 if ($QualifiedDecoder -and (!$EntropyReplay -or $SharedNibbleRom -or $SplitGfMsb)) {
     throw 'QualifiedDecoder requires the named entropy replay control and its own GF implementation'
 }
@@ -63,7 +66,8 @@ if ($Fold4Funnel -and (!$SingleIndexScan -or !$EarlyGroup -or !$SharedFunnel -or
 if ($PackedWindowRam -and (!$SingleIndexScan -or !$EarlyGroup -or !$SharedFunnel -or $Fold4Funnel -or $PackedWindowXor -or $NarrowFunnel -or $BinaryFunnel)) {
     throw 'Isolate PackedWindowRam on the shared early-group single-scan control'
 }
-if ($FactoredQuotient -and (!$RunTag -or $RecoveryRowDecode)) { throw 'Isolate FactoredQuotient from RecoveryRowDecode and name the run' }
+if ($FactoredQuotient -and (!$RunTag -or ($RecoveryRowDecode -and !$QualifiedDecoder))) { throw 'Name the factored run; combine row decode only on the qualified decoder' }
+if ($HostTailPredecode -and (!$EntropyReplay -or !$PackResults -or !$HostWritePipe)) { throw 'HostTailPredecode requires replay and pipelined packed results' }
 if ($SharedNibbleRom -and (!$EarlyGroup -or !$FactoredQuotient)) { throw 'SharedNibbleRom requires the factored early-group control' }
 if ($SplitGfMsb -and (!$EarlyGroup -or !$FactoredQuotient -or $SharedNibbleRom)) { throw 'Use SplitGfMsb by itself on the factored early-group control' }
 if ($EarlyGroup -and (!$RunTag -or !$Window -or !$SdpVectors -or $BramAccum)) {
@@ -152,6 +156,7 @@ $env:HQC_DEC_H_OVERLAP = if ($DecHOverlap) { '1' } else { '0' }
 $env:HQC_BRAM_ACCUM = if ($BramAccum) { '1' } else { '0' }
 $env:HQC_HASH_MUL_OVERLAP = if ($HashMulOverlap) { '1' } else { '0' }
 $env:HQC_RS_RECOVERY_ROW_DECODE = if ($RecoveryRowDecode) { '1' } else { '0' }
+$env:HQC_RS_RECOVERY_ANCHOR_PREFETCH = if ($RecoveryAnchorPrefetch) { '1' } else { '0' }
 $env:HQC_L8_EARLY_GROUP = if ($EarlyGroup) { '1' } else { '0' }
 $env:HQC_QUOTIENT_FACTORED = if ($FactoredQuotient) { '1' } else { '0' }
 $env:HQC_ENTROPY_REPLAY = if ($EntropyReplay) { '1' } else { '0' }
@@ -169,6 +174,7 @@ $env:HQC_RS_BASIS_FLAT_OPERANDS = if ($RsBasisFlatOperands) { '1' } else { '0' }
 $env:HQC_KEM_INDEX_COMMIT_PIPE = if ($IndexCommitPipe) { '1' } else { '0' }
 $env:HQC_RANGE_CSA = if ($RangeCsa) { '1' } else { '0' }
 $env:HQC_VECTOR_WRITE_ONEHOT = if ($VectorWriteOnehot) { '1' } else { '0' }
+$env:HQC_HOST_TAIL_PREDECODE = if ($HostTailPredecode) { '1' } else { '0' }
 $env:HQC_PRESERVE_HIERARCHY = if ($PreserveHierarchy) { '1' } else { '0' }
 $env:HQC_AREA_OPTIMIZED = if ($AreaOptimized) { '1' } else { '0' }
 $env:HQC_SYNTH_TAG = $RunTag
