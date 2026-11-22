@@ -1,0 +1,102 @@
+# HQC-1 Thesis Execution And Evidence Gates
+
+The frozen v5.0 engineering control is Git `4e2ab7b`, route
+`pkanc/r8p`, in the original worktree. It is an 8-lane, 128-bit,
+125 MHz OOC result. Preserve its C source, vectors, configurations,
+and reports. It is not evidence of v5.1 conformance.
+
+## Milestone 1: Specification And Reference
+
+The [HQC team resources](https://pqc-hqc.org/resources.html) list
+[v5.1, revised 2026-11-09](https://pqc-hqc.org/doc/hqc_specifications_v5.1.pdf).
+The [official C repository](https://gitlab.com/pqc-hqc/hqc) tag
+`v5.1.0` resolves to `06567ccbad10580d78dd7863b15d23f41076d57f`.
+Keep the official source unmodified; put deterministic RTL stimulus
+and any test-only hooks outside it.
+
+The pinned portable HQC-1 drivers pass 100 published KEM KAT cases
+and the official intermediate-value transcript, both byte for byte.
+SHA-256:
+
+| File | SHA-256 |
+| --- | --- |
+| PQCkemKAT_32.rsp | c3f6ce304a00685e3aa356ef7cd81dbb35d985a1ff7123610bed9582e3638c1e |
+| intermediates_values | 03be64cc6b556347b982ba6f3e52aebb694a2b12def4c8856ac86d9b433b449c |
+
+On a POSIX host with a C11 compiler, Git and OpenSSL development
+files, reproduce from the worktree root:
+
+```sh
+git clone --depth 1 --branch v5.1.0 https://gitlab.com/pqc-hqc/hqc.git project_v1/reports/thesis_v51/upstream
+sh project_v1/scripts/verify_hqc51_reference.sh \
+  project_v1/reports/thesis_v51/upstream project_v1/reports/thesis_v51/kat_ref
+```
+
+The current run used Alpine WSL, GCC, Alpine OpenSSL headers and
+`libcrypto.so.3`. The script supports `CC`, `OPENSSL_INCLUDE_DIR`,
+`OPENSSL_CRYPTO_LIB`, and Windows Git under WSL via `GIT` and
+`HQC_GIT_CHECKOUT`. The run receipt is `kat_ref/reference_gate.txt`.
+
+## Milestone 2: Conforming RTL Baseline
+
+The old C uses weights 66/75/75 and GF polynomial `0x11d`;
+v5.1 uses 67/76/76 and `0x11b`. The dimensions n=17669, n1=46,
+n2=384 stay unchanged. The upstream release also changes the
+sampling flow, XOF domain separation and RM generator mapping.
+The KEM API sizes are ek=2241, dk=32, ct=4433, K=32 bytes.
+
+1. Reproduce official intermediate checkpoints in a separate vector
+   adapter: seed derivation, support outputs/order, RM/RS words,
+   ciphertext, success key and distinct rejection key. Use the
+   official C calls as the expected side, not an RTL transcription.
+2. Audit storage depths, weight termination, sampler order and
+   multiplier group handling for the new weights. Regenerate field
+   constants and coefficient/schedule tables under the pinned
+   representation; never change only the GF reduction polynomial.
+3. Define the public v5.1 operation boundary. The old RTL accepts
+   expanded inputs (including `seed_dk_in` and `sigma_in`). The
+   v5.1 32-byte dk requires re-deriving those values and regenerating
+   the PKE public key. A diagnostic expanded-key mode, if retained,
+   is reported separately and cannot be used for thesis KEM timing.
+4. Run KAT-derived RTL tests and FO mutations, then build the v5.1
+   control without new experimental architecture changes. Record
+   full core latency (including seed-based reconstruction), public
+   input/output load time separately, timing and hierarchy resources.
+
+Only the software reference gate is passed at this revision.
+
+## Milestone 3: Two Independent Contributions
+
+| Line | Candidate requirement |
+| --- | --- |
+| Eight-lane sparse multiply | One canonical dense polynomial with low-bit bank interleaving. Prove request/write ownership, tail wrap and safe accumulation retirement. <=7000 routed multiplier LUT, no same-version service-cycle regression. Compare 1/2/4/8 lanes and isolate alignment, accumulation and bank costs. |
+| Streaming RS-RM decode | Quantify RM pair-peak reduction and RS bounded-row updates/direct recovery separately, with shared GF resources counted. <=2200 routed LUT, <=2.5 BRAM36 equivalents, DSP0, 175 MHz with nonnegative setup/hold, first-/last-accepted word to message <=1100/450 cycles at matched input cadence. |
+
+Run directed wrap/reset and randomized multiplier tests, and
+RM tie, RS bounded correction, beyond-bound diagnostics and KEM
+FO regression. Record intermediate invalid outputs separately from
+end-to-end FO behavior. Cycle regularity is not a power/EM claim.
+
+## Milestone 4: Complete KEM And Thesis Evidence
+
+Run four matched v5.1 implementations: control, multiplier only,
+decoder only, and combined. Use one common part, interface,
+clock definitions, Vivado version and measurement boundary.
+On one complete Artix-7 `xc7a200tfbg484-3` checkpoint require:
+
+- <=20000 LUT, <=13000 FF, <=20 BRAM36 equivalents, and DSP0.
+- 175 MHz OOC, nonnegative setup and hold slack, zero violating
+  endpoints, no internal timing coverage gaps or routing errors.
+- KeyGen/Encaps/Decaps/FO rejection <=3000/5100/8000/8000 cycles.
+- <=700 eSlice-ms for the sum of the three successful operations;
+  report eSlice weights and all raw resources as well.
+
+Each experiment must retain Git provenance, input/output hashes,
+cycle profiles and utilization/timing reports. The thesis should
+include architecture diagrams, schedule and storage invariants,
+ablation tables and discrepancy/limitation analysis. Compare
+complete KEMs with complete KEMs; standalone tables are separate.
+Label different specification revisions, compression modes, FPGA
+parts, transport overhead and unverified clock claims explicitly.
+These are technical evidence gates, not a guarantee of institutional
+graduation approval.
