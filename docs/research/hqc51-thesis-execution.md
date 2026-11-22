@@ -63,7 +63,31 @@ The KEM API sizes are ek=2241, dk=32, ct=4433, K=32 bytes.
    full core latency (including seed-based reconstruction), public
    input/output load time separately, timing and hierarchy resources.
 
-Only the software reference gate is passed at this revision.
+### RTL Stimulus Corpus
+
+The reference command also compiles the out-of-tree test adapter
+`project_v1/sim/export_hqc51_vectors.c` against the same pinned C
+source. It consumes the official KAT response and checks KeyGen,
+Encaps and valid Decaps byte for byte before export. The test
+randomness (`m` and `salt`) is replayed with the official NIST RNG;
+the decapsulation input is the official 32-byte KEM seed.
+
+Under `kat_ref/rtl_vectors`, each `case_NNN_FIELD.mem` is one
+hex byte per address in serialization order, first byte at zero.
+The fields are `dk`, `m`, `salt`, `ek`, `ct`, `key`,
+`reject_ct`, `reject_key`, `seed_pke` and `sigma`. Only the
+seed-format `dk` and ciphertext are external decapsulation inputs;
+`seed_pke` and `sigma` serve as internal checkpoints.
+
+Each of the 100 cases has one ciphertext mutation across the
+U body/tail, V start/end, and salt start/end. The adapter confirms
+the public decapsulation output equals upstream `hash_j` computed
+via its own parsing, seed expansion and hashing calls, and differs
+from the valid key. The mutation ledger and all vector file hashes
+are in `fo_mutations.csv` and `vectors_sha256.txt`.
+
+The software reference and vector-corpus gates pass. The v5.1
+RTL baseline, including seed-format decapsulation, is still open.
 
 ## Milestone 3: Two Independent Contributions
 

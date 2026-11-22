@@ -1,0 +1,120 @@
+/* Test-only HQC-1 vector exporter. Algorithm operations are upstream C calls. */
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "hqc-kem.h"
+#include "parameters.h"
+#include "parsing.h"
+#include "rng.h"
+#include "symmetric.h"
+
+static void check(int ok, const char *message) {
+    if (!ok) { fprintf(stderr, "%s\n", message); exit(EXIT_FAILURE); }
+}
+
+static unsigned nibble(char c) {
+    if (c >= '0' && c <= '9') return (unsigned)(c - '0');
+    if (c >= 'A' && c <= 'F') return (unsigned)(c - 'A' + 10);
+    if (c >= 'a' && c <= 'f') return (unsigned)(c - 'a' + 10);
+    check(0, "Invalid KAT hex");
+    return 0;
+}
+
+static void read_value(FILE *rsp, const char *prefix, uint8_t *x, size_t len) {
+    char line[2 * CRYPTO_CIPHERTEXTBYTES + 32];
+    const size_t off = strlen(prefix);
+    check(fgets(line, sizeof line, rsp) != NULL, "Truncated KAT response");
+    check(!strncmp(line, prefix, off) && strcspn(line, "\r\n") == off + 2 * len, "Invalid KAT field");
+    for (size_t j = 0; j < len; ++j)
+        x[j] = (uint8_t)((nibble(line[off + 2*j]) << 4) | nibble(line[off + 2*j + 1]));
+}
+
+/* One byte per address: serialized byte zero is the first .mem line. */
+static void emit(FILE *f, const uint8_t *x, size_t len) {
+    for (size_t i = 0; i < len; ++i)
+        check(fprintf(f, "%02x\n", x[i]) == 3, "Vector write failed");
+    check(fclose(f) == 0, "Vector close failed");
+}
+
+static void field(unsigned i, const char *name, const uint8_t *x, size_t len) {
+    char path[80];
+    snprintf(path, sizeof path, "case_%03u_%s.mem", i, name);
+    FILE *f = fopen(path, "w");
+    check(f != NULL, "Cannot create vector file");
+    emit(f, x, len);
+}
+
+int main(int argc, char **argv) {
+    check(argc == 2, "usage: export_hqc51_vectors OFFICIAL_RSP");
+    FILE *rsp = fopen(argv[1], "r");
+    FILE *fo = fopen("fo_mutations.csv", "w");
+    check(rsp && fo, "Cannot open response or mutation manifest");
+    fprintf(fo, "case,byte,mask\n");
+    const size_t u_bytes = VEC_N_SIZE_BYTES, v_bytes = VEC_N1N2_SIZE_BYTES;
+    const size_t positions[] = {0, u_bytes-1, u_bytes, u_bytes+v_bytes-1,
+                                u_bytes+v_bytes, CRYPTO_CIPHERTEXTBYTES-1};
+    const uint8_t masks[] = {1, 0x80, 2, 0x80, 1, 0x80};
+    char line[128];
+    for (unsigned i = 0; i < 100; ++i) {
+        do {
+            check(fgets(line, sizeof line, rsp) != NULL, "Missing KAT count");
+        } while (line[0] == '#' || line[0] == '\n' || line[0] == '\r');
+        unsigned count;
+        char extra;
+        check(sscanf(line, "count = %u %c", &count, &extra) == 1 && count == i, "Unexpected KAT count");
+        uint8_t seed[48], pk[CRYPTO_PUBLICKEYBYTES], dk[CRYPTO_SECRETKEYBYTES];
+        uint8_t ct[CRYPTO_CIPHERTEXTBYTES], ss[CRYPTO_BYTES];
+        read_value(rsp, "seed = ", seed, sizeof seed);
+        read_value(rsp, "pk = ", pk, sizeof pk);
+        read_value(rsp, "sk = ", dk, sizeof dk);
+        read_value(rsp, "ct = ", ct, sizeof ct);
+        read_value(rsp, "ss = ", ss, sizeof ss);
+
+        uint8_t generated_pk[sizeof pk], generated_dk[sizeof dk], generated_ct[sizeof ct], key[sizeof ss];
+        randombytes_init(seed, NULL, 256);
+        check(!hqc_kem_keygen(generated_pk, generated_dk), "KeyGen failed");
+        check(!memcmp(pk, generated_pk, sizeof pk) && !memcmp(dk, generated_dk, sizeof dk), "KAT KeyGen mismatch");
+        check(!hqc_kem_encaps(key, generated_ct, pk), "Encaps failed");
+        check(!memcmp(ct, generated_ct, sizeof ct) && !memcmp(ss, key, sizeof ss), "KAT Encaps mismatch");
+        check(!hqc_kem_decaps(key, dk, ct) && !memcmp(ss, key, sizeof ss), "KAT Decaps mismatch");
+
+        uint8_t seed_kem[sizeof dk], m[PARAM_K], salt[SALT_BYTES];
+        randombytes_init(seed, NULL, 256);
+        check(!randombytes(seed_kem, sizeof seed_kem) && !randombytes(m, sizeof m) &&
+              !randombytes(salt, sizeof salt), "KAT randomness replay failed");
+        check(!memcmp(seed_kem, dk, sizeof dk) &&
+              !memcmp(salt, ct + sizeof ct - sizeof salt, sizeof salt), "KAT randomness layout mismatch");
+        field(i, "dk", dk, sizeof dk);
+        field(i, "m", m, sizeof m);
+        field(i, "salt", salt, sizeof salt);
+        field(i, "ek", pk, sizeof pk);
+        field(i, "ct", ct, sizeof ct);
+        field(i, "key", ss, sizeof ss);
+
+        const unsigned mutation = i % (sizeof masks / sizeof masks[0]);
+        ct[positions[mutation]] ^= masks[mutation];
+        uint64_t u[VEC_N_PKE_WORDS] = {0}, v[VEC_N1N2_PKE_WORDS] = {0};
+        uint8_t pke_seed[SEED_BYTES], sigma[PARAM_K], ek_hash[SEED_BYTES], k_bar[CRYPTO_BYTES];
+        shake256_xof_ctx xof = {0};
+        xof_init_dom_sep(&xof, dk, sizeof dk, PARAM_K);
+        xof_get_bytes(&xof, pke_seed, sizeof pke_seed);
+        xof_get_bytes(&xof, sigma, sizeof sigma);
+        hqc_c_kem_from_string(u, v, salt, ct);
+        hash_h(ek_hash, pk);
+        hash_j(k_bar, ek_hash, sigma, u, v, salt);
+        check(!hqc_kem_decaps(key, dk, ct) && !memcmp(key, k_bar, sizeof key) &&
+              memcmp(key, ss, sizeof key), "Mutation did not select official fallback key");
+        field(i, "reject_ct", ct, sizeof ct);
+        field(i, "reject_key", key, sizeof key);
+        field(i, "seed_pke", pke_seed, sizeof pke_seed);
+        field(i, "sigma", sigma, sizeof sigma);
+        fprintf(fo, "%u,%zu,%02x\n", i, positions[mutation], masks[mutation]);
+    }
+    while (fgets(line, sizeof line, rsp))
+        check(line[0] == '\r' || line[0] == '\n', "Unexpected trailing KAT records");
+    check(!ferror(rsp) && fclose(rsp) == 0 && fclose(fo) == 0, "Vector IO failed");
+    puts("PASS: 100 official HQC-1 KATs and 100 confirmed implicit-rejection cases");
+    return 0;
+}

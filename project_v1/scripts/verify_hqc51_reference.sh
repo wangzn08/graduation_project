@@ -7,6 +7,7 @@ if [ "$#" -ne 2 ]; then
     exit 2
 fi
 upstream=$(cd "$1" && pwd -P)
+project=$(cd "$(dirname "$0")/.." && pwd -P)
 mkdir -p "$2"
 output=$(cd "$2" && pwd -P)
 revision=06567ccbad10580d78dd7863b15d23f41076d57f
@@ -19,20 +20,20 @@ case "$output/" in "$upstream/"*) echo "Use an out-of-tree output directory" >&2
 cd "$upstream"
 crypto=${OPENSSL_CRYPTO_LIB:--lcrypto}
 inc=${OPENSSL_INCLUDE_DIR:-/usr/include}
-gold=$upstream/kats/ref/hqc-1
-
 build_driver() {
     driver=$1
-    shift
+    source=$2
+    shift 2
     "${CC:-cc}" -std=c11 -O2 -DREF_MODE "$@" \
         -I"$inc" -Itests/kats -Isrc/common -Isrc/common/hqc-1 \
         -Isrc/ref -Isrc/ref/hqc-1 -Ilib/fips202 -Ilib/nist-rng \
-        "tests/kats/$driver.c" src/common/*.c src/ref/*.c \
+        "$source" src/common/*.c src/ref/*.c \
         lib/fips202/fips202.c lib/nist-rng/rng.c "$crypto" -o "$output/$driver"
 }
 
-build_driver test_kat
-build_driver test_intermediates_values -DVERBOSE
+build_driver test_kat tests/kats/test_kat.c
+build_driver test_intermediates_values tests/kats/test_intermediates_values.c -DVERBOSE
+build_driver export_hqc51_vectors "$project/sim/export_hqc51_vectors.c"
 cd "$output"
 ./test_kat
 ./test_intermediates_values > intermediates_values
@@ -45,9 +46,13 @@ cmp expected_kat.rsp PQCkemKAT_32.rsp
 cmp expected_intermediates_values intermediates_values
 count=$(grep -c '^count = ' PQCkemKAT_32.rsp)
 test "$count" -eq 100
+mkdir -p rtl_vectors
+(cd rtl_vectors && ../export_hqc51_vectors ../expected_kat.rsp &&
+    sha256sum case_*.mem fo_mutations.csv > vectors_sha256.txt)
 {
     printf 'UPSTREAM_REVISION=%s\n' "$revision"
     printf 'KEM_KAT_CASES=%s\n' "$count"
+    printf 'RTL_STIMULUS_CASES=%s\nFO_REJECTION_ORACLE_CASES=%s\n' "$count" "$count"
     sha256sum PQCkemKAT_32.rsp intermediates_values
     printf 'STATUS=PASS\n'
 } | tee reference_gate.txt
