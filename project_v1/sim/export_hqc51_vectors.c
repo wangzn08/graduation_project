@@ -110,6 +110,11 @@ int main(int argc, char **argv) {
         field(i, "reject_key", key, sizeof key);
         field(i, "seed_pke", pke_seed, sizeof pke_seed);
         field(i, "sigma", sigma, sizeof sigma);
+        uint8_t pke_seeds[2 * SEED_BYTES];
+        hash_i(pke_seeds, pke_seed);
+        check(!memcmp(pke_seeds + SEED_BYTES, pk, SEED_BYTES), "PKE seed_ek mismatch");
+        field(i, "seed_dk", pke_seeds, SEED_BYTES);
+        field(i, "seed_ek", pke_seeds + SEED_BYTES, SEED_BYTES);
         fprintf(fo, "%u,%zu,%02x\n", i, positions[mutation], masks[mutation]);
     }
     while (fgets(line, sizeof line, rsp))

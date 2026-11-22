@@ -75,7 +75,8 @@ the decapsulation input is the official 32-byte KEM seed.
 Under `kat_ref/rtl_vectors`, each `case_NNN_FIELD.mem` is one
 hex byte per address in serialization order, first byte at zero.
 The fields are `dk`, `m`, `salt`, `ek`, `ct`, `key`,
-`reject_ct`, `reject_key`, `seed_pke` and `sigma`. Only the
+`reject_ct`, `reject_key`, `seed_pke`, `sigma`, `seed_dk`
+and `seed_ek`. Only the
 seed-format `dk` and ciphertext are external decapsulation inputs;
 `seed_pke` and `sigma` serve as internal checkpoints.
 
@@ -86,8 +87,29 @@ via its own parsing, seed expansion and hashing calls, and differs
 from the valid key. The mutation ledger and all vector file hashes
 are in `fo_mutations.csv` and `vectors_sha256.txt`.
 
-The software reference and vector-corpus gates pass. The v5.1
-RTL baseline, including seed-format decapsulation, is still open.
+### Seed Expansion RTL Gate
+
+`hqc51_seed_expand` is a client for the existing shared 64-bit
+`hqc_sponge_fast`, not another Keccak datapath. It sends two
+33-byte messages, `seed_kem || 0x10` to SHAKE256 and
+`seed_pke || 0x02` to SHA3-512. Byte zero travels in the low
+eight bits. The 48-byte SHAKE result is split into the 32-byte
+PKE seed and the 16-byte rejection seed; SHA3-512 supplies
+`seed_dk` and `seed_ek` in that order. The surrounding sequencer
+must grant an idle sponge and retain ownership through `done`.
+
+Run `project_v1/scripts/run_modelsim_hqc51_seed.ps1` after the
+software/vector gate. The actual packed-update sponge and UNISIM
+LUT models pass 100 official C cases, including patterned input
+and output stalls, reset during an operation, a changed input
+after latching, and completion pulse checks. All fixture bytes are
+checked for X before use. The reported window is 80 clocks from
+the accepted start to done without stalls, up to 97 in this test's
+stall pattern. See `reports/thesis_v51/modelsim_seed/seed.log`.
+
+The software reference, vector corpus and seed-expansion module
+gates pass. This module is not yet connected to the KEM sequencer.
+No v5.1 KeyGen/Decaps/FO or routed area/latency claim is made.
 
 ## Milestone 3: Two Independent Contributions
 
