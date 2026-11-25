@@ -17,6 +17,7 @@ param(
     [switch]$RetireMask,
     [switch]$FixedHandoff,
     [switch]$WrapDecode,
+    [switch]$PairFunnel,
     [switch]$AllWeights,
     [ValidateRange(1,10000)][int]$RandomCases = 100
 )
@@ -88,6 +89,12 @@ if ($WrapDecode) {
     if (!$ReadAhead) { throw 'WrapDecode requires ReadAhead' }
     $variant += '_wrapdecode'
 }
+if ($PairFunnel) {
+    if (!$SharedFunnel -or $BinaryFunnel -or $NarrowFunnel -or $Fold4Funnel) {
+        throw 'PairFunnel requires SharedFunnel and excludes other funnel implementations'
+    }
+    $variant += '_pairfunnel'
+}
 if ($AllWeights) { $variant += '_allweights' }
 $caseCount = $RandomCases + 22 + $(if ($AllWeights) { 76 } else { 0 })
 $sim = Join-Path $root "sim\${variant}_work"
@@ -106,11 +113,12 @@ try {
         & 'E:\modelsim\win64\vlog.exe' -work work 'E:/vivado/Vivado/2022.2/data/verilog/src/unisims/RAM32M.v'
         if ($LASTEXITCODE) { throw 'RAM32M model compile failed' }
     }
-    if ($PackedWindowXor) {
-        $defines += '+define+HQC_PACKED_WINDOW_XOR'
+    if ($PackedWindowXor -or $PairFunnel) {
         & 'E:\modelsim\win64\vlog.exe' -work work 'E:/vivado/Vivado/2022.2/data/verilog/src/unisims/LUT6_2.v'
         if ($LASTEXITCODE) { throw 'LUT6_2 model compile failed' }
     }
+    if ($PackedWindowXor) { $defines += '+define+HQC_PACKED_WINDOW_XOR' }
+    if ($PairFunnel) { $defines += '+define+HQC_MUL_PAIR_FUNNEL' }
     if ($VendorRam) {
         if (!$BramAccum -and !$SdpOperand) { throw 'VendorRam requires BramAccum or SdpOperand' }
         $defines += '+define+HQC_VIVADO'

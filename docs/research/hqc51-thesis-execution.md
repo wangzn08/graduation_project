@@ -646,6 +646,63 @@ actual KEM critical schedule.
 
 ## Milestone 3: Two Independent Contributions
 
+### Packed Funnel Mapping Experiment
+
+`pairfunnel` replaces only the bank-local shared funnel on
+`bitmapfast`. Each of seven binary stages discards unused upper
+bits and maps two 2:1 muxes with a common select to one LUT6_2
+where possible. No memory or schedule changes are enabled. The
+shadow compares every valid funnel contribution to the original
+256-bit shift before the final sparse word mask.
+
+Use `-PairFunnel` in the KEM runner or the standalone packed
+shared-funnel runner. For the standalone test also select
+`-FixedHandoff -WrapDecode -AllWeights`. Against the same control,
+all 198 products and three reset test lines match, including
+weights 67 and 76 at 1388 and 1541 clocks. The case file SHA-256
+matches the fixed-handoff control above and checks against pinned
+v5.1 C. Six valid and six rejected KEM decapsulations pass at
+9767 clocks. This is an integration screen, not another 100-case KAT.
+
+Vivado `-tclargs pairfunnel` on the same part and configuration
+uses 28306 LUT, 16921 FF, 26 BRAM36 equivalents and DSP0, versus
+28657 LUT and 16917 FF for `bitmapfast`. The multiplier itself
+uses **10703 LUT** rather than **10652 LUT**, with both at 1024
+LUTRAM sites. Manual packing did not improve the target hierarchy.
+Do not promote this build or claim routed savings; no route was run.
+
+### Physical Rephasing Model
+
+For origin `b` and output word `j`, the physical bit address is
+`(b + 128*j) mod 17669`. Before wrap, the alignment is
+`b mod 128`. After wrap, it is `(b - 5) mod 128`, because the
+last physical word has five valid bits. This replaces the current
+whole wrapped segment's 128-bit logical-word rebuild with a
+change of alignment, plus special handling at the tail itself.
+
+Run `python project_v1/scripts/check_l8_physical_rephase.py` from
+the worktree root. It checks 2455991 output windows, all possible
+origins, against a circular rotation of one deterministic polynomial.
+There are 17530 crossing windows, of which 16836 require three
+physical words. Every non-crossing window needs at most two words.
+The script also checks the available physical rows on the existing
+read calendar. For fine shifts below five, 49340 windows can use
+an earlier response; the first eligible word can issue on the
+physical tail event and subsequent words on their earlier raw
+response. No new bank read is assumed.
+
+Including all possible injection skews and the existing response
+latency, modeled contribution phase minus output word is 4 to 17.
+Thus a modeled write follows the previous occupant of the same
+16-entry slot (retired at offset 2) and precedes its own retirement
+(offset 18). A new group's earliest write is at phase 4; the
+previous group retires its last four words at phases 0 through 3.
+Validate these bounds against the integrated RTL alongside the raw
+carry across no-read hops, then compare routed area and service
+clocks. The model alone does not prove RTL behavior or mapped savings.
+
+### Contribution Gates
+
 | Line | Candidate requirement |
 | --- | --- |
 | Eight-lane sparse multiply | One canonical dense polynomial with low-bit bank interleaving. Prove request/write ownership, tail wrap and safe accumulation retirement. <=7000 routed multiplier LUT, no same-version service-cycle regression. Compare 1/2/4/8 lanes and isolate alignment, accumulation and bank costs. |

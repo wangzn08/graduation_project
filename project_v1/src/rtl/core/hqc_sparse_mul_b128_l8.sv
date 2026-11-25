@@ -456,6 +456,39 @@ module hqc_sparse_mul_b128_l8 #(
     end
 `endif
 
+`ifdef HQC_MUL_PAIR_FUNNEL
+    wire [B-1:0] paired_funnel [0:BANKS-1];
+    for (genvar b = 0; b < BANKS; b++) begin : g_pair_funnel
+        wire [B+126:0] joined = {response_logical_data[b][B-2:0],
+                                response_token[b].low_logical};
+        for (genvar stage = 0; stage < 7; stage++) begin : g_stage
+            localparam int DIST = 64 >> stage;
+            localparam int WIDTH = B + DIST - 1;
+            wire [WIDTH+DIST-1:0] source_word;
+            wire [WIDTH-1:0] out;
+            wire select_shift = response_token[b].fine[6-stage];
+            if (stage == 0) assign source_word = joined;
+            else assign source_word = g_stage[stage-1].out;
+            for (genvar bit_id = 0; bit_id + 1 < WIDTH; bit_id += 2) begin : g_pair
+                // Both muxes share I0. I5=1 selects O6's upper truth table.
+                (* DONT_TOUCH = "yes" *) LUT6_2 #(.INIT(64'hffaa5500e4e4e4e4)) u_mux (
+                    .I0(select_shift), .I1(source_word[bit_id]), .I2(source_word[bit_id+DIST]),
+                    .I3(source_word[bit_id+1]), .I4(source_word[bit_id+1+DIST]), .I5(1'b1),
+                    .O5(out[bit_id]), .O6(out[bit_id+1]));
+            end
+            if (WIDTH % 2) assign out[WIDTH-1] =
+                select_shift ? source_word[WIDTH-1+DIST] : source_word[WIDTH-1];
+        end
+        assign paired_funnel[b] = g_stage[6].out;
+`ifndef SYNTHESIS
+        always @(posedge clk) if (rst_n && contribution_valid[b])
+            assert (paired_funnel[b] === funnel_shift(response_token[b].low_logical,
+                        response_logical_data[b], response_token[b].fine))
+                else $fatal(1,"Paired funnel mismatch bank=%0d", b);
+`endif
+    end
+`endif
+
     always_comb begin
         idx_re = 1'b0;
         idx_group = group_q;
@@ -548,10 +581,14 @@ module hqc_sparse_mul_b128_l8 #(
                 // independent seven-level 128-bit selection networks per bank.
                 // The window write enable already guards invalid payloads.
                 if (SHARED_FUNNEL && (RETIRE_MASK || contribution_valid[bank]))
+`ifdef HQC_MUL_PAIR_FUNNEL
+                    contribution_data[bank] = paired_funnel[bank];
+`else
                     contribution_data[bank] = funnel_shift(
                         response_token[bank].low_logical,
                         response_logical_data[bank],
                         response_token[bank].fine);
+`endif
 
                 if (!RETIRE_MASK && contribution_addr[bank] == WORDS-1)
                     contribution_data[bank] =
