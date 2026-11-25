@@ -76,7 +76,7 @@ Under `kat_ref/rtl_vectors`, each `case_NNN_FIELD.mem` is one
 hex byte per address in serialization order, first byte at zero.
 The fields are `dk`, `m`, `salt`, `ek`, `ct`, `key`,
 `reject_ct`, `reject_key`, `seed_pke`, `sigma`, `seed_dk`, `seed_ek`,
-`support_stream`, `r2`, `e` and `r1`. Only the
+`hash_ek`, `theta`, `support_stream`, `r2`, `e`, `r1` and `em`. Only the
 seed-format `dk` and ciphertext are external decapsulation inputs;
 `seed_pke` and `sigma` serve as internal checkpoints.
 
@@ -115,6 +115,7 @@ pinned reference vectors:
 ```powershell
 powershell -ExecutionPolicy Bypass -File project_v1/scripts/run_modelsim_hqc51_keygen.ps1
 powershell -ExecutionPolicy Bypass -File project_v1/scripts/run_modelsim_hqc51_support.ps1
+powershell -ExecutionPolicy Bypass -File project_v1/scripts/run_modelsim_hqc51_encode.ps1
 ```
 
 The experimental `HQC51_KEYGEN` sequencer configuration uses the
@@ -133,6 +134,22 @@ clocks per set in this bench. The test checks ordered indices and
 word count, not the integrated Encaps stream or hash schedule.
 Logs are `reports/thesis_v51/modelsim_keygen/keygen_100.log` and
 the support replay log under `reports/thesis_v51/modelsim_support`.
+
+The `HQC51=1` streaming encoder uses the pinned `0x11b` field and
+generator, and maps RM coordinate `j` to `j xor 7`. It matches all
+220800 bytes emitted by upstream `code_encode` for the 100 KAT
+messages under input delays and output stalls. The internal stream
+has 138 codeword beats followed by a separate zero padding beat;
+the latter is not part of the codeword. See
+`reports/thesis_v51/modelsim_encode/encode.log`.
+
+For decoder migration, a candidate field map sends the old `0x02`
+to the new `0x03`. Substituting this root in the old polynomial
+defines the linear map with columns `01 03 05 0f 11 33 55 ff`.
+It maps all 31 generator coefficients to the official v5.1 ones.
+Evaluate the existing bounded decoder with this boundary map and
+RM input permutation before replacing its internal field tables.
+The map does not imply agreement beyond the correction bound.
 
 Next baseline gates are v5.1 Encaps against the complete ciphertext
 and shared key, then Decaps with the 32-byte public dk and FO

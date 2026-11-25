@@ -4,6 +4,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "code.h"
 #include "hqc-kem.h"
 #include "parameters.h"
 #include "parsing.h"
@@ -93,6 +94,12 @@ int main(int argc, char **argv) {
         field(i, "ek", pk, sizeof pk);
         field(i, "ct", ct, sizeof ct);
         field(i, "key", ss, sizeof ss);
+        uint64_t m_words[(PARAM_K + 7)/8] = {0}, em[VEC_N1N2_SIZE_64] = {0};
+        for (size_t j = 0; j < sizeof m; ++j) m_words[j/8] |= (uint64_t)m[j] << (8*(j%8));
+        code_encode(em, m_words);
+        uint8_t em_bytes[VEC_N1N2_SIZE_BYTES];
+        for (size_t j = 0; j < sizeof em_bytes; ++j) em_bytes[j] = (uint8_t)(em[j/8] >> (8*(j%8)));
+        field(i, "em", em_bytes, sizeof em_bytes);
 
         uint8_t hpk[SEED_BYTES], k_theta[CRYPTO_BYTES + SEED_BYTES];
         uint8_t support_stream[4 * (2*PARAM_OMEGA_R + PARAM_OMEGA_E)];
@@ -100,6 +107,8 @@ int main(int argc, char **argv) {
         hash_h(hpk, pk);
         hash_g(k_theta, hpk, m, salt);
         check(!memcmp(k_theta, ss, sizeof ss), "KAT hash_g key mismatch");
+        field(i, "hash_ek", hpk, sizeof hpk);
+        field(i, "theta", k_theta + CRYPTO_BYTES, SEED_BYTES);
         xof_init(&encrypt_xof, k_theta + CRYPTO_BYTES, SEED_BYTES);
         xof_get_bytes(&encrypt_xof, support_stream, sizeof support_stream);
         field(i, "support_stream", support_stream, sizeof support_stream);

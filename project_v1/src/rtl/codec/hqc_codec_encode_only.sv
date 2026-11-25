@@ -1,6 +1,8 @@
 // HQC-128 systematic RS(46,16), then three repeated RM(1,7) words per byte.
 // Dedicated encoding path: no decoder FSM, FHT or decoder coefficient RAM.
-module hqc_codec_encode_only (
+module hqc_codec_encode_only #(
+    parameter bit HQC51 = 0
+) (
     input logic clk,rst_n,start,
     input logic [127:0] in_word,
     input logic [15:0] in_keep,
@@ -12,9 +14,15 @@ module hqc_codec_encode_only (
     input logic out_ready,
     output wire busy,done
 );
-    localparam logic [7:0] GENERATOR[0:29]='{
+    localparam logic [7:0] GENERATOR_50[0:29]='{
         89,69,153,116,176,117,111,75,73,233,242,233,65,210,21,
         139,103,173,67,118,105,210,174,110,74,69,228,82,255,181};
+    localparam logic [7:0] GENERATOR_51[0:29]='{
+        74,81,224,114,221,115,110,88,91,151,139,151,84,184,21,
+        242,97,199,87,113,104,184,197,111,89,81,156,71,128,217};
+    localparam logic [7:0] REDUCTION=HQC51 ? 8'h1b : 8'h1d;
+    // v5.1 complements the first three RM coordinate functions.
+    localparam logic [6:0] RM_COORD_XOR=HQC51 ? 7'h07 : 7'h00;
     typedef enum logic [2:0] {IDLE,INPUT_WORD,PARITY,STREAM,TAIL,FINISH} state_t;
     state_t state;
     logic [127:0] message_q;
@@ -31,13 +39,13 @@ module hqc_codec_encode_only (
             column=c;
             for(int i=0;i<8;i++) begin
                 mask[i]=column[bit_id];
-                column={column[6:0],1'b0}^(8'h1d & {8{column[7]}});
+                column={column[6:0],1'b0}^(REDUCTION & {8{column[7]}});
             end
         end
     endfunction
     for(genvar c=0;c<30;c++) begin : g_constant
         for(genvar b=0;b<8;b++) begin : g_bit
-            localparam logic [7:0] M=mask(GENERATOR[c],b);
+            localparam logic [7:0] M=mask(HQC51 ? GENERATOR_51[c] : GENERATOR_50[c],b);
             assign product[c][b]=^(operand&M);
         end
     end
@@ -45,7 +53,7 @@ module hqc_codec_encode_only (
         out_word=0;
         if(state==STREAM)
             for(int bit_id=0;bit_id<128;bit_id++)
-                out_word[bit_id]=encoded_symbol[7] ^ ^(encoded_symbol[6:0]&7'(bit_id));
+                out_word[bit_id]=encoded_symbol[7] ^ ^(encoded_symbol[6:0] & (7'(bit_id) ^ RM_COORD_XOR));
     end
     assign in_ready=state==INPUT_WORD;
     assign out_valid=state==STREAM || state==TAIL;
