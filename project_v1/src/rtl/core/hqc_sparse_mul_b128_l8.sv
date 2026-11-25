@@ -146,6 +146,11 @@ module hqc_sparse_mul_b128_l8 #(
 `else
     localparam bit EARLY_GROUP = 0;
 `endif
+`ifdef HQC_MUL_FIXED_HANDOFF
+    localparam bit FIXED_HANDOFF = EARLY_GROUP && RETIRE_WINDOW;
+`else
+    localparam bit FIXED_HANDOFF = 0;
+`endif
     localparam int GROUP_STRIDE = 153;
     localparam int OLD_TAIL = WORDS + RETIRE_DELAY - GROUP_STRIDE;
     logic [7:0] window_cycle_q;
@@ -162,6 +167,13 @@ module hqc_sparse_mul_b128_l8 #(
         8'(GROUP_STRIDE - RETIRE_DELAY) + {6'd0, window_cycle_q[1:0]} :
         window_cycle_q - RETIRE_DELAY;
     wire window_group_done = window_cycle_q >= WORDS + RETIRE_DELAY + 2;
+    wire counted_group_done = expected_contributions_q != 0 &&
+                              (!RETIRE_WINDOW || window_group_done) &&
+                              partial_write_count_q + partial_write_increment ==
+                              expected_contributions_q;
+    // Early windows overlap the old tail. The final window drains at a
+    // known phase; no same-edge write popcount feeds the lane enables.
+    wire group_handoff = early_issue || (FIXED_HANDOFF ? window_group_done : counted_group_done);
     // Align a C3 scalar read with the resident result stage, before
     // the optional registered result_we/wdata observer.
     localparam int PREVIEW_START = RETIRE_DELAY - 3;
@@ -1206,10 +1218,7 @@ module hqc_sparse_mul_b128_l8 #(
                         prefetch_valid_q <= 1'b1;
                     end
 
-                    if (early_issue || (expected_contributions_q != 0 &&
-                        (!RETIRE_WINDOW || window_group_done) &&
-                        partial_write_count_q + partial_write_increment ==
-                        expected_contributions_q)) begin
+                    if (group_handoff) begin
                         if (group_q + 1'b1 < group_count_q) begin
                             for (int lane = 0; lane < BANKS; lane++) begin
                                 lane_active_q[lane] <=
@@ -1264,6 +1273,11 @@ module hqc_sparse_mul_b128_l8 #(
 `ifndef SYNTHESIS
     always_ff @(posedge clk) begin
         if (rst_n && state == ST_RUN) begin
+            if (FIXED_HANDOFF)
+                assert (group_handoff === (early_issue || counted_group_done) &&
+                        (!window_group_done || group_q + 1'b1 == group_count_q))
+                    else $fatal(1, "Fixed handoff diverged from counted schedule group=%0d phase=%0d",
+                                group_q, window_cycle_q);
             assert (!request_collision)
                 else $fatal(1, "L8 cross-bank schedule generated a collision");
             for (int bank = 0; bank < BANKS; bank++) begin

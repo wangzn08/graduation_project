@@ -370,6 +370,58 @@ popcount and sum comparison. Check any fixed-phase replacement
 against the counted handoff on every boundary before routing.
 See `vivado_writelocal/route_target175` under `reports/thesis_v51`.
 
+### Fixed-Phase Multiplier Handoff
+
+`handoff` changes only group completion on top of `writelocal`.
+Intermediate groups still issue at the 153-clock stride, including
+the old four-word retirement tail; the final window changes state
+after the existing drain phase. The counted decision remains a
+simulation shadow and must equal the new decision on every active
+clock. Separate assertions retain the old-tail write count,
+prefetch, tagged row retirement and collision checks. The generic
+non-early branch still uses counted completion. Vivado confirms
+that the three runtime contribution counters are removed in the
+fixed-phase build.
+
+Use `-FixedHandoff` in the KEM runner, `-tclargs handoff` for
+synthesis and `-Variant handoff` for route. Standalone use
+the packed shared-funnel switches above plus `-AllWeights`, and
+repeat with `-FixedHandoff` to compare all weights from 1 to 76
+under the same random and boundary cases. Both standalone runs
+pass 198 products; their ordered cycle lines match, and both
+case files match pinned v5.1 `vect_mul` and have SHA-256
+`b3484be6dd5fa4fdd4132f6ee26557c003c30a3f6230b67389db752be7055480`.
+The integrated check
+passes ten KeyGen, ten Encaps, ten valid and ten rejected Decaps;
+the sampled operation clocks are 2761/5215/10031/10031, identical
+to `writelocal` on the same fixtures.
+
+The separate `handoffretire` option adds the earlier shared tail
+mask with `-FixedHandoff -MulRetire` and `-tclargs handoffretire`.
+It passes three KeyGen and Encaps cases and six each of valid and
+rejected Decaps, with unchanged measured cycles. This joint
+option should not be used to attribute an effect to handoff alone.
+
+| Synthesis screen | KEM LUT | Multiplier LUT | FF | BRAM36 eq. | DSP |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Write-local control | 29241 | 11608 | 16624 | 26 | 0 |
+| Fixed handoff | 29163 | 11523 | 16597 | 26 | 0 |
+| Fixed handoff plus shared tail mask | 27709 | 10936 | 16574 | 26 | 0 |
+
+At the same 175 MHz OOC route point, `handoff` improves WNS from
+-1.800 to -1.335 ns and TNS from -9676.792 to -5352.361 ns
+(12589 failing setup endpoints). Hold passes at +0.058 ns, timing
+coverage passes, and there are no routing errors or error/critical
+DRC violations. Routed area is 29594 LUT, 16662 FF, 26 BRAM36
+equivalents and DSP0; the multiplier hierarchy is 11673 LUT.
+The worst path has moved to the RM peak reduction from `winner_q`
+to `best_q`: three serial carry comparators and 4.543 ns of routing
+in a 6.957 ns data path. The new path suggests retiming the peak
+tournament and checking tie order and final-symbol latency against
+the existing decoder corpus. 175 MHz remains unqualified, and
+`handoffretire` has not been routed. Results are under
+`reports/thesis_v51/vivado_handoff/route_target175`.
+
 ## Milestone 3: Two Independent Contributions
 
 | Line | Candidate requirement |

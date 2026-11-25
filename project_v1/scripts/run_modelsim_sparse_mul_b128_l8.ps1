@@ -15,6 +15,8 @@ param(
     [switch]$PackedWindowRam,
     [switch]$PackedWindowXor,
     [switch]$RetireMask,
+    [switch]$FixedHandoff,
+    [switch]$AllWeights,
     [ValidateRange(1,10000)][int]$RandomCases = 100
 )
 $ErrorActionPreference = 'Stop'
@@ -77,6 +79,12 @@ if ($RetireMask) {
     if (!$PackedWindowRam -or !$SharedFunnel) { throw 'RetireMask requires the packed shared-funnel control' }
     $variant += '_retiremask'
 }
+if ($FixedHandoff) {
+    if (!$EarlyGroup) { throw 'FixedHandoff requires EarlyGroup' }
+    $variant += '_fixedhandoff'
+}
+if ($AllWeights) { $variant += '_allweights' }
+$caseCount = $RandomCases + 22 + $(if ($AllWeights) { 76 } else { 0 })
 $sim = Join-Path $root "sim\${variant}_work"
 $report = Join-Path $root 'reports\modelsim'
 New-Item -ItemType Directory -Force -Path $sim,$report | Out-Null
@@ -108,6 +116,7 @@ try {
     }
     if ($SharedFunnel) { $defines += '+define+HQC_SHARED_FUNNEL' }
     if ($RetireMask) { $defines += '+define+HQC_MUL_RETIRE_MASK' }
+    if ($FixedHandoff) { $defines += '+define+HQC_MUL_FIXED_HANDOFF' }
     if ($NarrowFunnel) { $defines += '+define+HQC_NARROW_FUNNEL' }
     if ($BinaryFunnel) { $defines += '+define+HQC_BINARY_FUNNEL' }
     if ($EarlyGroup) { $defines += '+define+HQC_L8_EARLY_GROUP' }
@@ -132,6 +141,7 @@ try {
         "-gWINDOW_MODE=$windowValue" "-gBRAM_ACCUM=$([int][bool]$BramAccum)" "-gRANDOM_CASES=$RandomCases" `
         "-gREAD_AHEAD=$readLatency" `
         "-gSDP_OPERAND=$([int][bool]$SdpOperand)" `
+        "-gALL_WEIGHTS=$([int][bool]$AllWeights)" `
         -do 'run -all; quit -f' -l $simLog
     if ($LASTEXITCODE -ne 0) { throw 'L8 sparse multiplier simulation failed' }
     $simText = Get-Content -Raw $simLog
@@ -144,7 +154,7 @@ try {
     $checkerExe = Join-Path $sim 'check_sparse_mul_b128_l8.exe'
     $cRef = Join-Path $root 'golden\hqc_c_ref\src'
     & 'C:\msys64\mingw64\bin\gcc.exe' -O2 `
-        "-DEXPECTED_CASES=$($RandomCases + 22)" `
+        "-DEXPECTED_CASES=$caseCount" `
         "-I$(Join-Path $cRef 'ref')" `
         "-I$(Join-Path $cRef 'ref\hqc-1')" `
         "-I$(Join-Path $cRef 'common\hqc-1')" `

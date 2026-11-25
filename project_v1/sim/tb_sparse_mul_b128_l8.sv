@@ -5,7 +5,8 @@ module tb_sparse_mul_b128_l8 #(
     parameter bit BRAM_ACCUM = 0,
     parameter int READ_AHEAD = 0,
     parameter bit SDP_OPERAND = 0,
-    parameter int RANDOM_CASES = 100
+    parameter int RANDOM_CASES = 100,
+    parameter bit ALL_WEIGHTS = 0
 );
     localparam int N = 17669;
     localparam int WORDS = 139;
@@ -494,6 +495,10 @@ module tb_sparse_mul_b128_l8 #(
         run_case(66, 4, 0, 1, "same-bank-residue-weight-66");
         run_case(75, 4, 0, 1, "same-bank-residue-weight-75");
 
+        if (ALL_WEIGHTS)
+            for (int w = 1; w <= MAX_W; w++)
+                run_case(w, 4, 0, w % 2, $sformatf("all-weights-%0d", w));
+
         for (int i = 0; i < RANDOM_CASES; i++) begin
             case (i % 3)
                 0: run_case(1, 4, i % 5, 0, $sformatf("random-%03d", i));
@@ -503,7 +508,7 @@ module tb_sparse_mul_b128_l8 #(
         end
 
         $fclose(case_file);
-        if (failures == 0 && tests_run == RANDOM_CASES + 22) begin
+        if (failures == 0 && tests_run == RANDOM_CASES + 22 + (ALL_WEIGHTS ? MAX_W : 0)) begin
             if (WINDOW_MODE && !BRAM_ACCUM) begin
                 $display("WINDOW MAX PHASE OFFSET: %0d", maximum_phase_offset);
                 for (int bank = 0; bank < BANKS; bank++)
