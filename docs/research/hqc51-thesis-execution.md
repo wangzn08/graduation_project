@@ -422,6 +422,50 @@ the existing decoder corpus. 175 MHz remains unqualified, and
 `handoffretire` has not been routed. Results are under
 `reports/thesis_v51/vivado_handoff/route_target175`.
 
+### RM Peak Reduction Pipeline
+
+`rmpeak` adds one register between the four-winner batch tournament
+and the comparison against the running maximum. The batch carries
+its phase in the existing winner index, and initialization flushes
+the valid bit. Comparisons remain strict on magnitude: ties retain
+the earlier coefficient, even when the signs differ. The launch
+interval is still 16 clocks and first-result latency is 24 instead
+of 23. This stage is a timing experiment, not a decode speedup.
+
+Run `run_modelsim_hqc51_decode.ps1 -PeakPipe` for the official
+400-frame RS-RM corpus and the independent RM gate. The latter
+passes 100804 cases including four explicit ties, 24 reset positions,
+and a 64-frame burst with gaps. The decoder's maximum first/last
+accepted input to output-valid times are 1291/569 clocks (both
+increase by one), still above the 1100/450 targets.
+
+Run `run_modelsim_hqc51_keygen.ps1 -PeakPipe -Decaps -Cases 10` for
+the integration screen. The physical comparison is `handoff` versus
+`rmpeak` (synthesis `-tclargs rmpeak`, route `-Variant rmpeak`), so
+the multiplier tail-mask experiment is excluded from this comparison.
+
+All ten valid and ten rejected integration cases pass at 10031
+clocks, equal to the `handoff` run on the same cases. Post-synthesis
+whole-KEM utilization is 29250 LUT, 16617 FF, 26 BRAM36 equivalents
+and DSP0; the RM hierarchy rises from 756 to 937 LUT. The standalone
+decoder profile places 319 clocks before RS front completion and
+250 after. At the observed 722-clock first-to-last input span,
+the 1100-clock first-word bound actually limits the tail to 378,
+tighter than the independent 450-clock bound. Both the streaming
+schedule and recovery require attention; fixing setup alone cannot
+close that cycle gap.
+
+The 175 MHz OOC route is a negative result. Relative to `handoff`,
+WNS worsens from -1.335 to -1.603 ns and TNS from -5352.361 to
+-6645.927 ns (12596 failing endpoints). Hold passes at +0.073 ns,
+with no routing errors or error/critical DRC. Routed utilization
+is 29688 LUT, 16696 FF, 26 BRAM36 equivalents and DSP0. The worst
+path moves from the RM tournament to the multiplier's logical-word
+metadata driving the bank-local LUTRAM update (6.910 ns data delay,
+5.696 ns routing). Keep `handoff` as the timing control; do not adopt
+`rmpeak` into the main candidate. Reports are under
+`reports/thesis_v51/vivado_rmpeak/route_target175`.
+
 ## Milestone 3: Two Independent Contributions
 
 | Line | Candidate requirement |

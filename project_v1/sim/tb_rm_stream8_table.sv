@@ -9,6 +9,12 @@ module tb_rm_stream8_table;
     logic burst_active=0;
     logic [7:0] burst_expected[0:63];
     int burst_received=0;
+    time burst_launch;
+`ifdef HQC_DECODE_RM_PEAK_PIPE
+    localparam int RM_CYCLES=24;
+`else
+    localparam int RM_CYCLES=23;
+`endif
     always #5 clk=~clk;
     always @(negedge clk) if(burst_active && done) begin
         if(burst_received>=64 || symbol!==burst_expected[burst_received])
@@ -81,13 +87,35 @@ module tb_rm_stream8_table;
         // Change the source immediately: all 384 input bits must be consumed.
         for(int i=0;i<3;i++) words[i]='x;
         while(!done && ticks<80) begin @(negedge clk); ticks++; end
-        if(!done || symbol!==expected || ticks!=23)
+        if(!done || symbol!==expected || ticks!=RM_CYCLES)
             $fatal(1,"modular RM case=%0d got=%h expected=%h ticks=%0d",cases,symbol,expected,ticks);
         cases++;
         @(negedge clk);
     endtask
+`ifdef HQC_DECODE_RM_PEAK_PIPE
+    task automatic check_tie(input logic [7:0] lower, upper);
+        int changed;
+        changed=0;
+        for(int j=0;j<3;j++) for(int b=0;b<128;b++) begin
+            logic a,z;
+            a=lower[7] ^ ^(lower[6:0] & 7'(b));
+            z=upper[7] ^ ^(upper[6:0] & 7'(b));
+            words[j][b]=a;
+            if(a!=z && changed<96) begin words[j][b]=z; changed++; end
+        end
+        if(changed!=96 || reference_symbol()!==lower) $fatal(1,"Invalid RM tie fixture");
+        check();
+    endtask
+`endif
     initial begin
         repeat(4) @(negedge clk); rst_n=1;
+`ifdef HQC_DECODE_RM_PEAK_PIPE
+        check_tie(8'h01,8'h02);
+        check_tie(8'h81,8'h02);
+        check_tie(8'h87,8'h08);
+        check_tie(8'h08,8'h7f);
+        $display("RM PEAK TIES: 4 directed cases PASSED");
+`endif
         for(int pattern=0;pattern<8;pattern++) begin
             for(int j=0;j<3;j++) words[j]={128{1'(pattern>>j)}};
             check();
@@ -106,13 +134,16 @@ module tb_rm_stream8_table;
         for(int frame=0;frame<64;frame++) begin
             if(frame%7==0) repeat(17) @(negedge clk);
             while(!ready) @(negedge clk);
+            if(frame%7!=0 && $time-burst_launch!=160ns)
+                $fatal(1,"RM burst launch interval changed at frame=%0d",frame);
+            burst_launch=$time;
             for(int j=0;j<3;j++) words[j]={$random,$random,$random,$random};
             burst_expected[frame]=reference_symbol(); start=1;
             @(negedge clk); start=0;
         end
         while(burst_received!=64) @(negedge clk);
         burst_active=0;
-        for(int abort_at=0;abort_at<23;abort_at++) begin
+        for(int abort_at=0;abort_at<RM_CYCLES;abort_at++) begin
             for(int j=0;j<3;j++) words[j]=0;
             while(!ready) @(negedge clk);
             start=1;
@@ -123,7 +154,7 @@ module tb_rm_stream8_table;
             for(int j=0;j<3;j++) words[j]=0;
             check();
         end
-        $display("RM STREAM8 TABLE: %0d cases PASSED; reset positions=23",cases);
+        $display("RM STREAM8 TABLE: %0d cases PASSED; reset positions=%0d",cases,RM_CYCLES);
         $display("RM STREAM8 TABLE BURST: 64 ordered frames including idle gaps PASSED");
         $finish;
     end

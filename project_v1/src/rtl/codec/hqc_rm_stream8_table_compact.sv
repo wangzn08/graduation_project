@@ -43,7 +43,23 @@ module hqc_rm_stream8_table
     logic peak_valid_q;
     logic [3:0] peak_phase_q;
     wire [16:0] batch=pick(pick(winner_q[0],winner_q[1]),pick(winner_q[2],winner_q[3]));
-    wire [16:0] next_best=peak_phase_q==0 ? batch:pick(best_q,batch);
+`ifdef HQC_DECODE_RM_PEAK_PIPE
+    logic [16:0] batch_q;
+    logic batch_valid_q;
+    always_ff @(posedge clk) if (peak_valid_q) batch_q<=batch;
+    always_ff @(posedge clk or negedge rst_n)
+        if (!rst_n) batch_valid_q<=0;
+        else batch_valid_q<=!init && peak_valid_q;
+    // The batch carries its own phase; the strict comparison keeps the first tie.
+    wire [16:0] reduce_item=batch_q;
+    wire reduce_valid=batch_valid_q;
+    wire [3:0] reduce_phase=batch_q[6:3];
+`else
+    wire [16:0] reduce_item=batch;
+    wire reduce_valid=peak_valid_q;
+    wire [3:0] reduce_phase=peak_phase_q;
+`endif
+    wire [16:0] next_best=reduce_phase==0 ? reduce_item:pick(best_q,reduce_item);
     assign ready=!running_q || phase_q==0;
     function automatic [16:0] pick(input logic [16:0] a,b);
         pick=b[16:8]>a[16:8] ? b:a;
@@ -185,9 +201,9 @@ module hqc_rm_stream8_table
             if(tick) begin phase_q<=phase_q+1'b1; if(phase_q==0) frame_q<=accept; end
             valid_pipe<={valid_pipe[5:0],tick && real_beat};
             peak_valid_q<=valid_pipe[6]; peak_phase_q<=phase_pipe[6]; done<=0;
-            if(peak_valid_q) begin
+            if(reduce_valid) begin
                 best_q<=next_best;
-                if(peak_phase_q==15) begin symbol_out<=next_best[7:0]; done<=1; end
+                if(reduce_phase==15) begin symbol_out<=next_best[7:0]; done<=1; end
             end
         end
     end

@@ -1,4 +1,4 @@
-param([ValidateRange(1,100)][int]$Cases=100, [string]$ReferenceDir)
+param([ValidateRange(1,100)][int]$Cases=100, [string]$ReferenceDir, [switch]$PeakPipe)
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot
 if (!$ReferenceDir) { $ReferenceDir=Join-Path $root 'reports/thesis_v51/kat_ref' }
@@ -13,12 +13,18 @@ foreach ($name in 'anchor_matrix.mem','point_metadata.mem','anchor_polynomial.me
     }
 }
 $out=Join-Path $root 'reports/thesis_v51/modelsim_decode'
+$library='hqc51dec'
+if ($PeakPipe) {
+    $out=Join-Path $root 'reports/thesis_v51/modelsim_decode_rmpeak'
+    $library='hqc51rmpeak'
+}
 New-Item -ItemType Directory -Force $out | Out-Null
 $env:LM_LICENSE_FILE='E:/modelsim/LICENSE.TXT'
 $env:MGLS_LICENSE_FILE=$env:LM_LICENSE_FILE
 $tools='E:/modelsim/win64'
 $models='E:/vivado/Vivado/2022.2/data/verilog/src'
 $defines=@('HQC_RANK_BUDGET','HQC_DIRECT_RECOVERY') + @(Get-Content (Join-Path $PSScriptRoot 'kem_qualified_decoder_defines.txt'))
+if ($PeakPipe) { $defines+=@(Get-Content (Join-Path $PSScriptRoot 'hqc51_rmpeak_defines.txt')) }
 $defines=$defines | ForEach-Object { "+define+$_" }
 $files=foreach ($line in Get-Content (Join-Path $root 'sim/modelsim_filelist_kem_entropy.f')) {
     if ($line -match '^\.\./\.\./project_v1/(src/rtl/(codec/.*|core/gf256.*|mem/hqc_rs_coeff_rf)\.sv)$') {
@@ -29,18 +35,30 @@ $lib=Join-Path $out work
 Push-Location (Join-Path $root sim)
 try {
     if (!(Test-Path $lib)) { & "$tools/vlib.exe" $lib }
-    & "$tools/vmap.exe" hqc51dec $lib
+    & "$tools/vmap.exe" $library $lib
     if ($LASTEXITCODE) { throw 'vmap failed' }
-    & "$tools/vlog.exe" -work hqc51dec "$models/glbl.v" "$models/unisims/RAMB18E1.v"
+    & "$tools/vlog.exe" -work $library "$models/glbl.v" "$models/unisims/RAMB18E1.v"
     if ($LASTEXITCODE) { throw 'RAM model compile failed' }
-    & "$tools/vlog.exe" -sv -work hqc51dec @defines @files 'tb_hqc51_decode.sv'
+    & "$tools/vlog.exe" -sv -work $library @defines @files 'tb_hqc51_decode.sv' 'tb_rm_stream8_table.sv'
     if ($LASTEXITCODE) { throw 'Decoder RTL compile failed' }
     $log=Join-Path $out "decode_$Cases.log"
-    & "$tools/vsim.exe" -c -quiet -L hqc51dec hqc51dec.tb_hqc51_decode hqc51dec.glbl `
+    & "$tools/vsim.exe" -c -quiet -L $library "$library.tb_hqc51_decode" "$library.glbl" `
         "+vectors=$vectors" "+cases=$Cases" -do 'run -all; quit -f' -l $log
     $result=Get-Content $log -Raw
     if ($LASTEXITCODE -or $result -notmatch "HQC51 DECODE PASS: cases=$Cases " -or
         $result -match 'Failed to open readmem|\*\* Fatal:' -or $result -notmatch '# Errors: 0,') {
         throw 'HQC v5.1 decoder regression failed'
+    }
+    if ($PeakPipe) {
+        $rmLog=Join-Path $out 'rm_peak.log'
+        & "$tools/vsim.exe" -c -quiet -L $library "$library.tb_rm_stream8_table" `
+            -do 'run -all; quit -f' -l $rmLog
+        $rmResult=Get-Content $rmLog -Raw
+        if ($LASTEXITCODE -or $rmResult -notmatch '# Errors: 0,' -or
+            $rmResult -notmatch '100804 cases PASSED; reset positions=24' -or
+            $rmResult -notmatch 'RM PEAK TIES: 4 directed cases PASSED' -or
+            $rmResult -notmatch '64 ordered frames including idle gaps PASSED') {
+            throw 'RM peak pipeline regression failed'
+        }
     }
 } finally { Pop-Location }
