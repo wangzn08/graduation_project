@@ -1,7 +1,8 @@
 param([ValidateRange(1,100)][int]$Cases = 100, [switch]$Encaps, [switch]$Decaps,
       [switch]$Profile, [switch]$Stream, [switch]$Overlap, [switch]$WriteLocal, [switch]$MulRetire,
       [switch]$FixedHandoff, [switch]$PeakPipe, [switch]$WrapDecode, [switch]$SplitCapture,
-      [switch]$BitmapLocal, [switch]$BitmapFast, [switch]$BitmapMask, [switch]$PairFunnel)
+      [switch]$BitmapLocal, [switch]$BitmapFast, [switch]$BitmapMask, [switch]$PairFunnel,
+      [switch]$Rephase, [switch]$TailCarry, [switch]$RawHigh)
 $ErrorActionPreference = 'Stop'
 if ($Encaps -and $Decaps) { throw 'Select only one operation' }
 if ($Profile -and !($Decaps -or $Encaps)) { throw 'Phase profiling requires Encaps or Decaps' }
@@ -13,8 +14,12 @@ if ((Get-Content (Join-Path $raw 'reference_gate.txt') -Raw) -notmatch '(?m)^STA
 $vectors = (Resolve-Path (Join-Path $raw 'rtl_vectors')).Path -replace '\\','/'
 $out = Join-Path $root 'reports/thesis_v51/modelsim_keygen'
 if ($PeakPipe -and $MulRetire) { throw 'Isolate the peak pipeline from multiplier tail masking' }
-if ($BitmapMask -and $PairFunnel) { throw 'Isolate PairFunnel on the BitmapFast control' }
-if ($BitmapMask -or $PairFunnel) { $BitmapFast = $true }
+if ($TailCarry -and $RawHigh) { throw 'Isolate TailCarry from RawHigh' }
+if ($TailCarry -or $RawHigh) { $Rephase = $true }
+if (($BitmapMask -and ($PairFunnel -or $Rephase)) -or ($PairFunnel -and $Rephase)) {
+    throw 'Select only one variant on the BitmapFast control'
+}
+if ($BitmapMask -or $PairFunnel -or $Rephase) { $BitmapFast = $true }
 if ($BitmapFast) { $BitmapLocal = $true }
 if ($BitmapLocal) { $SplitCapture = $true }
 if ($SplitCapture) { $WrapDecode = $true }
@@ -38,8 +43,14 @@ if ($BitmapLocal) { $out = Join-Path $root 'reports/thesis_v51/modelsim_bitmaplo
 if ($BitmapFast) { $out = Join-Path $root 'reports/thesis_v51/modelsim_bitmapfast' }
 if ($BitmapMask) { $out = Join-Path $root 'reports/thesis_v51/modelsim_bitmapmask' }
 if ($PairFunnel) { $out = Join-Path $root 'reports/thesis_v51/modelsim_pairfunnel' }
+if ($Rephase) { $out = Join-Path $root 'reports/thesis_v51/modelsim_rephase' }
+if ($TailCarry) { $out = Join-Path $root 'reports/thesis_v51/modelsim_tailcarry' }
+if ($RawHigh) { $out = Join-Path $root 'reports/thesis_v51/modelsim_rawhigh' }
 $library = if ($Profile) { 'hqc51profile' } else { 'hqc51kg' }
-if ($PairFunnel) { $library += 'pairfunnel' }
+if ($RawHigh) { $library += 'rawhigh' }
+elseif ($TailCarry) { $library += 'tailcarry' }
+elseif ($Rephase) { $library += 'rephase' }
+elseif ($PairFunnel) { $library += 'pairfunnel' }
 elseif ($BitmapMask) { $library += 'bitmapmask' }
 elseif ($BitmapFast) { $library += 'bitmapfast' }
 elseif ($BitmapLocal) { $library += 'bitmaplocal' }
@@ -69,6 +80,9 @@ if ($BitmapLocal) { $defines += @(Get-Content (Join-Path $PSScriptRoot 'hqc51_bi
 if ($BitmapFast) { $defines += @(Get-Content (Join-Path $PSScriptRoot 'hqc51_bitmapfast_defines.txt')) }
 if ($BitmapMask) { $defines += @(Get-Content (Join-Path $PSScriptRoot 'hqc51_bitmapmask_defines.txt')) }
 if ($PairFunnel) { $defines += @(Get-Content (Join-Path $PSScriptRoot 'hqc51_pairfunnel_defines.txt')) }
+if ($Rephase) { $defines += @(Get-Content (Join-Path $PSScriptRoot 'hqc51_rephase_defines.txt')) }
+if ($TailCarry) { $defines += @(Get-Content (Join-Path $PSScriptRoot 'hqc51_tailcarry_defines.txt')) }
+if ($RawHigh) { $defines += @(Get-Content (Join-Path $PSScriptRoot 'hqc51_rawhigh_defines.txt')) }
 $defines = $defines | ForEach-Object { "+define+$_" }
 $files = foreach ($line in Get-Content (Join-Path $root 'sim/modelsim_filelist_kem_entropy.f')) {
     if ($line -match '^\.\./\.\./project_v1/src/(.+)$') {

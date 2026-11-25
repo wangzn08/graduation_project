@@ -6,7 +6,8 @@ module tb_sparse_mul_b128_l8 #(
     parameter int READ_AHEAD = 0,
     parameter bit SDP_OPERAND = 0,
     parameter int RANDOM_CASES = 100,
-    parameter bit ALL_WEIGHTS = 0
+    parameter bit ALL_WEIGHTS = 0,
+    parameter bit SEAM_SWEEP = 0
 );
     localparam int N = 17669;
     localparam int WORDS = 139;
@@ -388,13 +389,16 @@ module tb_sparse_mul_b128_l8 #(
         input int pattern,
         input int boundary_sel,
         input bit force_same_residue,
-        input string label
+        input string label,
+        input int origin = -1
     );
         int cycles;
         begin
             clear_case();
             set_pattern(pattern);
             set_indices(test_weight, boundary_sel, force_same_residue);
+            if (origin >= 0)
+                idx_mem[0] = (N - origin) % N;
             build_expected(test_weight);
             load_operand();
             load_indices(test_weight);
@@ -506,9 +510,13 @@ module tb_sparse_mul_b128_l8 #(
                 2: run_case(75, 4, 0, 0, $sformatf("random-%03d", i));
             endcase
         end
+        if (SEAM_SWEEP)
+            for (int origin = (WORDS-2)*128; origin < N; origin++)
+                run_case(1, 4, 0, 0, $sformatf("seam-origin-%0d", origin), origin);
 
         $fclose(case_file);
-        if (failures == 0 && tests_run == RANDOM_CASES + 22 + (ALL_WEIGHTS ? MAX_W : 0)) begin
+        if (failures == 0 && tests_run == RANDOM_CASES + 22 + (ALL_WEIGHTS ? MAX_W : 0) +
+                                          (SEAM_SWEEP ? N - (WORDS-2)*128 : 0)) begin
             if (WINDOW_MODE && !BRAM_ACCUM) begin
                 $display("WINDOW MAX PHASE OFFSET: %0d", maximum_phase_offset);
                 for (int bank = 0; bank < BANKS; bank++)

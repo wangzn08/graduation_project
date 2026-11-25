@@ -18,7 +18,11 @@ param(
     [switch]$FixedHandoff,
     [switch]$WrapDecode,
     [switch]$PairFunnel,
+    [switch]$Rephase,
+    [switch]$TailCarry,
+    [switch]$RawHigh,
     [switch]$AllWeights,
+    [switch]$SeamSweep,
     [ValidateRange(1,10000)][int]$RandomCases = 100
 )
 $ErrorActionPreference = 'Stop'
@@ -95,8 +99,20 @@ if ($PairFunnel) {
     }
     $variant += '_pairfunnel'
 }
+if ($TailCarry -and $RawHigh) { throw 'Isolate TailCarry from RawHigh' }
+if ($TailCarry -or $RawHigh) { $Rephase = $true }
+if ($Rephase) {
+    if (!$SharedFunnel -or !$PackedWindowRam -or !$FixedHandoff -or $PairFunnel) {
+        throw 'Rephase requires the fixed packed shared window and excludes PairFunnel'
+    }
+    $variant += '_rephase'
+}
+if ($TailCarry) { $variant += '_tailcarry' }
+if ($RawHigh) { $variant += '_rawhigh' }
 if ($AllWeights) { $variant += '_allweights' }
-$caseCount = $RandomCases + 22 + $(if ($AllWeights) { 76 } else { 0 })
+if ($SeamSweep) { $variant += '_seamsweep' }
+$caseCount = $RandomCases + 22 + $(if ($AllWeights) { 76 } else { 0 }) +
+    $(if ($SeamSweep) { 133 } else { 0 })
 $sim = Join-Path $root "sim\${variant}_work"
 $report = Join-Path $root 'reports\modelsim'
 New-Item -ItemType Directory -Force -Path $sim,$report | Out-Null
@@ -119,6 +135,9 @@ try {
     }
     if ($PackedWindowXor) { $defines += '+define+HQC_PACKED_WINDOW_XOR' }
     if ($PairFunnel) { $defines += '+define+HQC_MUL_PAIR_FUNNEL' }
+    if ($Rephase) { $defines += '+define+HQC_MUL_PHYSICAL_REPHASE' }
+    if ($TailCarry) { $defines += '+define+HQC_MUL_REPHASE_TAIL_CARRY' }
+    if ($RawHigh) { $defines += '+define+HQC_MUL_REPHASE_RAW_HIGH' }
     if ($VendorRam) {
         if (!$BramAccum -and !$SdpOperand) { throw 'VendorRam requires BramAccum or SdpOperand' }
         $defines += '+define+HQC_VIVADO'
@@ -156,6 +175,7 @@ try {
         "-gREAD_AHEAD=$readLatency" `
         "-gSDP_OPERAND=$([int][bool]$SdpOperand)" `
         "-gALL_WEIGHTS=$([int][bool]$AllWeights)" `
+        "-gSEAM_SWEEP=$([int][bool]$SeamSweep)" `
         -do 'run -all; quit -f' -l $simLog
     if ($LASTEXITCODE -ne 0) { throw 'L8 sparse multiplier simulation failed' }
     $simText = Get-Content -Raw $simLog

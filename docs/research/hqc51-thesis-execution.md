@@ -701,6 +701,87 @@ Validate these bounds against the integrated RTL alongside the raw
 carry across no-read hops, then compare routed area and service
 clocks. The model alone does not prove RTL behavior or mapped savings.
 
+### Physical Rephasing RTL
+
+`rephase` leaves the 8-bank read calendar unchanged. The carry
+register retains the raw previous physical word. The alignment
+phase is corrected once in the response metadata, and the head
+response uses the five cached tail bits to form its low operand.
+For fine shifts 0 through 4, the physical tail can supply the
+first crossing-adjacent output before the head arrives. Subsequent
+wrapped outputs on that token use the earlier aligned physical
+word. The default schedule, memory depth, and product protocol
+are unchanged. `tailcarry` moves the one exceptional splice
+from the head response to the tail carry register; it changes
+no addresses or service cycles relative to `rephase`.
+`rawhigh` instead drops the wide zero selection on the high
+operand: all real contributions fit before or on the last
+physical read. It uses the unmodified head splice, with no
+tailcarry changes. The model checks this response availability
+for every origin and RTL asserts that a synthetic response
+never owns a contribution.
+
+In the standalone packed shared-funnel runner, add either
+`-Rephase`, `-TailCarry` or `-RawHigh` together with
+`-FixedHandoff -WrapDecode`.
+The 198-case `-AllWeights` rephase run matches the control's
+198 products and three reset test lines, with the same case file
+SHA-256 and a successful pinned v5.1 C check. `-SeamSweep` covers
+all 128 starts in the penultimate physical word and all five
+starts in the last physical word. Both tailcarry and rawhigh
+pass 331 cases, with identical case file SHA-256
+`84b1e342a7742b79767707b8d37cb86973acfe28c5daa74ee1efc5c38fe9e3bf`.
+No read collision, slot alias, late write, bad retirement tag,
+or early-group drain assertion fires.
+
+Use the same switches in the KEM runner and `-tclargs rephase`,
+`-tclargs tailcarry` or `-tclargs rawhigh` in synthesis.
+Six-case integration screens pass for all three variants
+at 2761/4958/9767/9767 clocks. Module service clocks
+remain 1388 and 1541 at weights 67 and 76.
+
+| Matched synth variant | KEM LUT | Multiplier LUT | FF | BRAM36 eq. | DSP |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| bitmapfast | 28657 | 10652 | 16917 | 26 | 0 |
+| rephase | 28434 | 8393 | 17078 | 26 | 0 |
+| tailcarry | 27510 | 8511 | 16994 | 26 | 0 |
+| rawhigh | 27267 | 8183 | 17037 | 26 | 0 |
+
+The largest isolated LUT saving is 2469 (23.2%) in the
+multiplier. This is not a 2469-LUT whole-KEM saving: Vivado's
+reconstructed hierarchy attributes more logic to the sequencer
+and its memory boundary in these runs. Compare checkpoints at
+equal clock constraints using `route_hqc51.ps1 -Variant rephase`,
+`-Variant tailcarry` and `-Variant rawhigh`.
+
+Only `rephase` also has the 100-case integration run per operation.
+All comparisons pass at 2761..2769, 4958, 9767..9775 and
+9767..9775 clocks for KeyGen, Encaps, Decaps and FO respectively.
+The maxima are unchanged against the bitmapmask full-corpus logs;
+the synthesis and route controls remain `bitmapfast` because its
+sampler flags match the rephase family.
+
+| 175 MHz OOC | KEM LUT | Multiplier LUT | FF | WNS / TNS (ns) | WHS (ns) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| bitmapfast | 29381 | 10924 | 16995 | -1.532 / -5963.885 | +0.052 |
+| rephase | 28808 | 8466 | 17099 | -1.688 / -4685.847 | +0.037 |
+| tailcarry | 28267 | 8861 | 17096 | -1.685 / -5096.556 | +0.077 |
+| rawhigh | 28043 | 8770 | 17146 | -2.081 / -9734.388 | +0.070 |
+
+Rephase saves 2458 routed multiplier LUT (22.5%) and 573 KEM LUT
+without a service-cycle regression. Its setup limit moves to the
+sequencer-to-vector write-data path. The tailcarry bottleneck is
+instead a rising-to-falling-edge path from the RS basis controller
+to a shared GF product register (2.857 ns requirement). Neither
+path is evidence of qualified 175 MHz operation. Rawhigh has the
+lowest total LUT at this route point but worsens WNS by 0.549 ns
+against bitmapfast, with the same vector-write bottleneck as
+rephase. All three candidates retain 26 BRAM36 equivalents and
+DSP0; hold, routing completeness and critical/error DRC checks
+pass. Keep rephase as the matched multiplier area candidate
+(1466 LUT above its gate), and rawhigh as a separate area-only
+comparison, not a timing or AT winner.
+
 ### Contribution Gates
 
 | Line | Candidate requirement |
@@ -726,6 +807,20 @@ On one complete Artix-7 `xc7a200tfbg484-3` checkpoint require:
 - KeyGen/Encaps/Decaps/FO rejection <=3000/5100/8000/8000 cycles.
 - <=700 eSlice-ms for the sum of the three successful operations;
   report eSlice weights and all raw resources as well.
+
+Run `project_v1/scripts/check_hqc51_thesis_point.ps1 -Variant rephase`
+from the worktree to summarize these whole-KEM gates as JSON. It requires
+all four 100-case operations, verifies the route's input
+checkpoint blob, and uses routed utilization, actual setup and
+hold endpoint counts, and worst observed cycles. It leaves AT
+null for a non-timing-closed point. The script does not replace
+independent contribution checks, matching source manifests or
+board signoff.
+The proxy is `max((LUT+848*BRAM36)/4,(FF+548*BRAM36)/8)`.
+At 175 MHz, 20000 LUT and 20 BRAM36 already consume 9240 proxy
+slices, allowing only 13257 total successful-operation clocks
+at AT 700. The separate cycle caps sum to 16100; simply reaching
+all resource and cycle caps independently does not pass AT.
 
 Each experiment must retain Git provenance, input/output hashes,
 cycle profiles and utilization/timing reports. The thesis should

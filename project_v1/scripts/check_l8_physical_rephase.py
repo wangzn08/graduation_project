@@ -72,6 +72,8 @@ def main():
                 earlier += 1
             if age <= previous_age:
                 raise AssertionError(f"Multiple outputs on one token edge at {origin}:{j}")
+            if age > HEAD_AGE + TAIL_ROW:
+                raise AssertionError(f"Output needs a synthetic final response at {origin}:{j}")
             previous_age = age
             if age < TAIL_ROW:
                 available = {age - 1, age}

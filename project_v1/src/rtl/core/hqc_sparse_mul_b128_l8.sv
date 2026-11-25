@@ -192,6 +192,9 @@ module hqc_sparse_mul_b128_l8 #(
     endfunction
     wire [4:0] response_wrap [0:BANKS-1];
 `endif
+`ifdef HQC_MUL_PHYSICAL_REPHASE
+    wire [6:0] response_phase [0:BANKS-1];
+`endif
 
     for (genvar b = 0; b < BANKS; b++) begin : g_response
         if (READ_AHEAD) begin : g_ahead
@@ -202,6 +205,17 @@ module hqc_sparse_mul_b128_l8 #(
             logic [READ_AHEAD-1:0] valid_q;
             logic [B-1:0] low_q;
             logic [4:0] tail_q, top_q;
+`ifdef HQC_MUL_PHYSICAL_REPHASE
+            logic [6:0] phase_q [0:READ_AHEAD-1];
+            always_ff @(posedge clk) begin
+                if (payload_valid_q[b])
+                    phase_q[0] <= payload_q[b].fine -
+                        (payload_q[b].logical_word >= 138 && !payload_q[b].tail_read ? 7'd5 : 7'd0);
+                for (int d = 1; d < READ_AHEAD; d++)
+                    if (valid_q[d-1]) phase_q[d] <= phase_q[d-1];
+            end
+            assign response_phase[b] = phase_q[READ_AHEAD-1];
+`endif
 `ifdef HQC_MUL_WRAP_DECODE
             logic [4:0] wrap_q [0:READ_AHEAD-1];
             always_ff @(posedge clk) begin
@@ -236,6 +250,12 @@ module hqc_sparse_mul_b128_l8 #(
                         low_q <= response_logical_data[PREV];
                         top_q <= src_rdata[PREV][127:123];
                     end else begin
+`ifdef HQC_MUL_REPHASE_TAIL_CARRY
+                        if (response_token[PREV].tail_read && src_rvalid[PREV])
+                            low_q <= {src_rdata[PREV][4:0],
+                                      response_token[PREV].low_logical[B-1:5]};
+                        else
+`endif
                         low_q <= response_token[PREV].low_logical;
                         top_q <= response_token[PREV].previous_top5;
                     end
@@ -529,6 +549,43 @@ module hqc_sparse_mul_b128_l8 #(
             // Convert each original-word response into a transient logical
             // word. The doubled stream is never written to memory.
             for (int bank = 0; bank < BANKS; bank++) begin
+`ifdef HQC_MUL_PHYSICAL_REPHASE
+                logic early, tail, real_word, emit;
+                logic [B-1:0] low_word, high_word;
+                early = response_token[bank].fine < 5;
+                tail = response_token[bank].tail_read;
+                real_word = response_valid[bank] && response_token[bank].read && src_rvalid[bank];
+                response_logical_valid[bank] = real_word && !tail;
+                response_logical_data[bank] = src_rdata[bank];
+                low_word = response_token[bank].low_logical;
+`ifdef HQC_MUL_REPHASE_RAW_HIGH
+                high_word = src_rdata[bank];
+`else
+                high_word = response_token[bank].read ? src_rdata[bank] : '0;
+`endif
+                emit = 1'b0;
+                if (real_word && !tail && early && response_token[bank].logical_word >= 138) begin
+                    emit = response_token[bank].stream_count < WORDS;
+                    contribution_addr[bank] = response_token[bank].stream_count;
+                end else begin
+                    emit = response_token[bank].stream_count != 0 &&
+`ifdef HQC_MUL_REPHASE_RAW_HIGH
+                        real_word && (!tail || early);
+`else
+                        ((real_word && (!tail || early)) ||
+                         (response_valid[bank] && response_token[bank].synth && !early));
+`endif
+                    contribution_addr[bank] = response_token[bank].stream_count - 1'b1;
+                end
+                // At the head response, add the cached five tail bits above
+                // the previous body. For fine < 5 only these top bits are used.
+`ifndef HQC_MUL_REPHASE_TAIL_CARRY
+                if (response_token[bank].logical_word == 138 && !tail)
+                    low_word = {response_token[bank].tail5, low_word[B-1:5]};
+`endif
+                contribution_valid[bank] = emit;
+                contribution_data[bank] = funnel_shift(low_word, high_word, response_phase[bank]);
+`else
                 logic direct_word, shifted_word, shifted_body, first_wrap, later_wrap;
                 response_logical_valid[bank] = src_rvalid[bank] &&
                     response_valid[bank] && response_token[bank].read &&
@@ -588,6 +645,7 @@ module hqc_sparse_mul_b128_l8 #(
                         response_token[bank].low_logical,
                         response_logical_data[bank],
                         response_token[bank].fine);
+`endif
 `endif
 
                 if (!RETIRE_MASK && contribution_addr[bank] == WORDS-1)
@@ -1354,6 +1412,12 @@ module hqc_sparse_mul_b128_l8 #(
                 if (READ_AHEAD && response_valid[bank] && response_token[bank].read)
                     assert (src_rvalid[bank])
                         else $fatal(1, "read-ahead operand response missed its slot");
+`ifdef HQC_MUL_REPHASE_RAW_HIGH
+                if (response_valid[bank] && response_token[bank].synth)
+                    assert (response_token[bank].stream_count == 0 ||
+                            response_token[bank].fine < 5)
+                        else $fatal(1, "Synthetic response still owns a contribution");
+`endif
                 if (selected_valid[bank] && selected_read[bank]) begin
                     assert (selected_source_word[bank] < WORDS)
                         else $fatal(1, "original source word is out of range");
@@ -1383,6 +1447,10 @@ module hqc_sparse_mul_b128_l8 #(
 `endif
 
     initial begin
+`ifdef HQC_MUL_PHYSICAL_REPHASE
+        if (!SHARED_FUNNEL || !EARLY_GROUP || !FIXED_HANDOFF || READ_AHEAD != 2)
+            $error("Physical rephase requires the fixed early-group shared window");
+`endif
         if (READ_AHEAD < 0 || READ_AHEAD > 2)
             $error("READ_AHEAD must be 0, 1 or 2");
         if (READ_AHEAD && !RETIRE_WINDOW)
