@@ -77,7 +77,8 @@ hex byte per address in serialization order, first byte at zero.
 The fields are `dk`, `m`, `salt`, `ek`, `ct`, `key`,
 `reject_ct`, `reject_key`, `seed_pke`, `sigma`, `seed_dk`, `seed_ek`,
 `hash_ek`, `theta`, `support_stream`, `r2`, `e`, `r1`, `em`, `residual`,
-`rm_symbols`, `reject_residual` and `reject_rm_symbols`. Only the
+`rm_symbols`, `reject_residual`, `reject_rm_symbols`, and
+`rs15_` / `rs16_` versions of the residual and RM symbol records. Only the
 seed-format `dk` and ciphertext are external decapsulation inputs;
 `seed_pke` and `sigma` serve as internal checkpoints.
 
@@ -168,20 +169,45 @@ has 138 codeword beats followed by a separate zero padding beat;
 the latter is not part of the codeword. See
 `reports/thesis_v51/modelsim_encode/encode.log`.
 
-For decoder migration, a candidate field map sends the old `0x02`
-to the new `0x03`. Substituting this root in the old polynomial
-defines the linear map with columns `01 03 05 0f 11 33 55 ff`.
-It maps all 31 generator coefficients to the official v5.1 ones.
-Evaluate the existing bounded decoder with this boundary map and
-RM input permutation before replacing its internal field tables.
-The map does not imply agreement beyond the correction bound.
+### Streaming Decoder Migration Gate
+
+`hqc_codec_aligned.HQC51=1` permutes the incoming RM positions by
+`j xor 7`, then maps the decoded RS symbols into the old polynomial
+basis. The substitution `x -> x+1` takes `0x11d` to `0x11b`, sends
+the old primitive element `0x02` to `0x03`, maps all 31 generator
+coefficients, and is its own inverse on byte coefficients. Thus the
+internal arithmetic and ROMs are unchanged; messages are converted
+back to the official basis. This is a compatibility mechanism, not
+the architectural contribution or a claim beyond bounded decoding.
+
+After generating the pinned reference vectors, run from the root:
+
+```powershell
+$env:HQC_WB_EXPORT_DIR = Join-Path (Get-Location).Path 'project_v1/reports/wb_anchor_vectors'
+New-Item -ItemType Directory -Force $env:HQC_WB_EXPORT_DIR | Out-Null
+powershell -ExecutionPolicy Bypass -File project_v1/scripts/run_rs_gao_model.ps1 -Online
+powershell -ExecutionPolicy Bypass -File project_v1/scripts/run_modelsim_hqc51_decode.ps1
+```
+
+The Gao script generates the frozen internal tables, not the v5.1
+expected outputs. The fixture generator uses upstream C to inject
+15 or 16 distinct RS symbol substitutions before RM encoding. The
+400-frame RTL run matches all 18400 RM symbols. All 100 valid and
+100 fifteen-error messages match; all 100 tested sixteen-error
+frames report uncorrectable. The 100 mutated ciphertext residuals
+do not report uncorrectable, which does not imply FO acceptance:
+the decoder does not authenticate ciphertexts. Simulation reports
+1290/568 clocks from first/last accepted input to output valid with
+continuous offered input. The tail is 318 clocks to RS front
+completion and 250 more to message valid; the targets (1100/450)
+remain unmet. See `reports/thesis_v51/modelsim_decode/decode_100.log`.
 
 The next baseline gate is Decaps with the standardized 32-byte KEM
 secret key and FO rejection vectors. Preserve preloaded U and V
 during PKE-key reconstruction, and reuse the reconstructed Y, H and
 S where lifetimes and RAM ownership permit. No v5.1 full KEM,
-decoder equivalence or routed area/latency claim is made at this
-checkpoint.
+out-of-bound message equivalence or routed area/latency claim is
+made at this checkpoint.
 
 ## Milestone 3: Two Independent Contributions
 

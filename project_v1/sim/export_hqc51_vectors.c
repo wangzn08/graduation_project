@@ -12,6 +12,7 @@
 #include "parsing.h"
 #include "rng.h"
 #include "reed_muller.h"
+#include "reed_solomon.h"
 #include "symmetric.h"
 #include "vector.h"
 
@@ -80,6 +81,26 @@ static void decode_fields(unsigned i, const uint8_t *ct, const uint8_t *dk_pke, 
     }
 }
 
+static void rs_boundary_fields(unsigned i, const uint64_t *m) {
+    uint64_t symbols[VEC_N1_SIZE_64] = {0}, em[VEC_N1N2_SIZE_64] = {0};
+    reed_solomon_encode(symbols, m);
+    for (unsigned e = 0; e <= PARAM_T; ++e) {
+        // Stride three visits distinct locations modulo 46; sweep parity and data bytes.
+        const unsigned pos = (i + 45 + 3*e) % PARAM_N1;
+        const uint64_t delta = 1 + (17*i + 13*e) % 255;
+        symbols[pos/8] ^= delta << (8*(pos%8));
+        if (e + 1 < PARAM_T) continue;
+        reed_muller_encode(em, symbols);
+        if (e + 1 == PARAM_T) {
+            uint64_t decoded[(PARAM_K+7)/8] = {0};
+            code_decode(decoded, em);
+            check(!memcmp(decoded, m, PARAM_K), "Official decoder failed at correction bound");
+        }
+        word_field(i, e + 1 == PARAM_T ? "rs15_residual" : "rs16_residual", em, VEC_N1N2_SIZE_BYTES);
+        word_field(i, e + 1 == PARAM_T ? "rs15_rm_symbols" : "rs16_rm_symbols", symbols, VEC_N1_SIZE_BYTES);
+    }
+}
+
 int main(int argc, char **argv) {
     check(argc == 2, "usage: export_hqc51_vectors OFFICIAL_RSP");
     FILE *rsp = fopen(argv[1], "r");
@@ -130,6 +151,7 @@ int main(int argc, char **argv) {
         for (size_t j = 0; j < sizeof m; ++j) m_words[j/8] |= (uint64_t)m[j] << (8*(j%8));
         code_encode(em, m_words);
         word_field(i, "em", em, VEC_N1N2_SIZE_BYTES);
+        rs_boundary_fields(i, m_words);
 
         uint8_t hpk[SEED_BYTES], k_theta[CRYPTO_BYTES + SEED_BYTES];
         uint8_t support_stream[4 * (2*PARAM_OMEGA_R + PARAM_OMEGA_E)];

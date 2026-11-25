@@ -3,7 +3,8 @@
 module hqc_codec_aligned #(
     parameter MATRIX_FILE="",METADATA_FILE="",POLYNOMIAL_FILE="",OUTPUT_METADATA_FILE="",
     parameter GAO_MATRIX_FILE="",GAO_MODULUS_FILE="",parameter bit PIPELINED_DIVISION=1,
-    parameter bit DECODE_ONLY=0
+    parameter bit DECODE_ONLY=0,
+    parameter bit HQC51=0
 ) (
     input logic clk,rst_n,start,decode,
     input logic [127:0] in_word,
@@ -32,18 +33,32 @@ module hqc_codec_aligned #(
     wire rm_ready,rm_done;
     wire [7:0] rm_symbol;
     wire rs_ready,rs_valid,rs_bad,rs_done,rs_busy;
-    wire [127:0] rs_message;
+    wire [127:0] rs_message, native_message;
     wire [127:0] rm_frame[0:2];
+    wire [127:0] incoming_rm;
+    // New RM coordinate j is old coordinate j xor 7, a wire-only permutation.
+    for(genvar b=0;b<128;b++) begin : g_rm_coordinate
+        assign incoming_rm[b]=in_word[HQC51 ? (b ^ 7) : b];
+    end
     assign rm_frame[0]=staging_q[0];
     assign rm_frame[1]=staging_q[1];
-    assign rm_frame[2]=in_word;
+    assign rm_frame[2]=incoming_rm;
+    // Substitution x -> x+1 maps polynomial-basis bytes in either direction.
+    function automatic logic [7:0] change_basis(input logic [7:0] v);
+        return {v[7], ^(v & 8'hc0), ^(v & 8'ha0), ^(v & 8'hf0),
+                ^(v & 8'h88), ^(v & 8'hcc), ^(v & 8'haa), ^v};
+    endfunction
+    wire [7:0] symbol_to_rs=occupancy_q!=0 ? symbol_fifo[read_q]:rm_symbol;
+    for(genvar b=0;b<16;b++) begin : g_rs_output_basis
+        assign native_message[8*b +:8]=HQC51 ? change_basis(rs_message[8*b +:8]) : rs_message[8*b +:8];
+    end
     wire launch=state==DECODE && (word_count_q==2 && in_valid && in_ready) && launched_q<46 && rm_ready && launched_q-retired_q<8;
     wire pop=state==DECODE && occupancy_q!=0 && rs_ready;
     wire direct=state==DECODE && occupancy_q==0 && rm_done && rs_ready;
     wire enqueue=rm_done && !direct;
     wire retire=pop || direct;
     assign in_ready=decode_q ? state==DECODE && launched_q<46 && (word_count_q<2 || (word_count_q==2 && rm_ready && launched_q-retired_q<8)):encode_ready;
-    assign out_word=decode_q ? rs_message:encode_word;
+    assign out_word=decode_q ? native_message:encode_word;
     assign out_keep=decode_q ? 16'hffff:encode_keep;
     assign out_valid=decode_q ? state==OUTPUT_WORD && rs_valid:encode_valid;
     assign out_last=decode_q ? out_valid:encode_last;
@@ -51,7 +66,7 @@ module hqc_codec_aligned #(
     assign done=decode_q ? state==FINISH:encode_done;
     assign uncorrectable=decode_q && out_valid && rs_bad;
     if (!DECODE_ONLY) begin : g_encode
-    hqc_codec_encode_only u_encoder(.clk,.rst_n,.start(start && !decode),.in_word,.in_keep,
+    hqc_codec_encode_only #(.HQC51(HQC51)) u_encoder(.clk,.rst_n,.start(start && !decode),.in_word,.in_keep,
         .in_valid(in_valid && !decode_q),.in_last,.in_ready(encode_ready),
         .out_word(encode_word),.out_keep(encode_keep),.out_valid(encode_valid),.out_last(encode_last),
         .out_ready(out_ready && !decode_q),.busy(encode_busy),.done(encode_done));
@@ -89,11 +104,11 @@ module hqc_codec_aligned #(
         .shared_prefix_address,.shared_prefix_enable,.shared_prefix_real,.shared_prefix_coefficient,
 `endif
         .clk,.rst_n,.start(state==IDLE && start && decode),
-        .in_symbol(occupancy_q!=0 ? symbol_fifo[read_q]:rm_symbol),.in_valid(state==DECODE && (occupancy_q!=0 || rm_done)),
+        .in_symbol(HQC51 ? change_basis(symbol_to_rs) : symbol_to_rs),.in_valid(state==DECODE && (occupancy_q!=0 || rm_done)),
         .in_ready(rs_ready),.busy(rs_busy),.message(rs_message),.out_valid(rs_valid),
         .out_ready(out_ready && state==OUTPUT_WORD),.uncorrectable(rs_bad),.done(rs_done));
     always_ff @(posedge clk) begin
-        if(state==DECODE && in_valid && in_ready && word_count_q<2) staging_q[word_count_q]<=in_word;
+        if(state==DECODE && in_valid && in_ready && word_count_q<2) staging_q[word_count_q]<=incoming_rm;
         if(enqueue && state==DECODE) symbol_fifo[write_q]<=rm_symbol;
     end
     always_ff @(posedge clk or negedge rst_n) begin
