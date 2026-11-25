@@ -538,6 +538,59 @@ not the packed output register. `handoff` still has better WNS
 closes 175 MHz; retain both as distinct comparison points. Reports
 are in `reports/thesis_v51/vivado_splitcapture/route_target175`.
 
+### Sampler Local Write And Index Lookahead
+
+`bitmaplocal` isolates the two bitmap BRAM writeback cones on
+`splitcapture`. A committed high-row write can only set a
+previously clear bit in the queried half. A Support1 duplicate is
+discarded, and a Support2 duplicate is replaced with the seven-bit
+`fix_i`, which always belongs to the low register bitmap. Hence
+each high bank can update its own read word without the global
+cross-bank mux. Assertions compare both local enables, addresses
+and payloads against the original logic at each commit.
+
+`bitmapfast` adds the existing index lookahead path to
+`bitmaplocal`; the two changes can be measured separately.
+The standalone `run_modelsim_hqc51_support.ps1 -BitmapLocal` run
+passes 300 reference supports, 22800 indices, and all 41700
+dense readback rows including padding. This auxiliary harness
+uses the existing range CSA and is not a KEM cycle measurement.
+
+Use `-BitmapLocal` or `-BitmapFast` in the KEM runner and
+`-tclargs bitmaplocal` or `-tclargs bitmapfast` in synthesis.
+Six matched KeyGen/Encaps/valid Decaps/FO cases pass. The local
+write alone remains at 2761/5215/10031/10031 clocks; the faster
+lookahead schedule measures 2761/4958/9767/9767 clocks. The
+Encaps profile shows that U can now be emitted during the first
+multiply rather than in a separate 142-clock write phase. The
+second multiply still runs, and the 291-clock prefill is unchanged.
+
+The 100-case official Encaps regression passes at exactly 4958
+clocks for every case, including ciphertext, shared key and
+random-stream checks. This clears the cycle target by 142 clocks,
+not the 175 MHz timing target. The Decaps/FO cycle result remains
+a six-case screen and is 1767 clocks above its target.
+
+| Variant | Synth KEM LUT | Synth sampler LUT | FF | BRAM36 eq. | DSP |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Split capture | 28751 | 2313 | 16933 | 26 | 0 |
+| Bitmap local | 29001 | 2351 | 16936 | 26 | 0 |
+| Bitmap lookahead plus local | 28657 | 2622 | 16917 | 26 | 0 |
+
+At 175 MHz OOC, `bitmapfast` routes to 29381 LUT, 16995 FF, 26
+BRAM36 equivalents and DSP0. The multiplier/sampler hierarchies
+use 10924/2767 LUT. WNS/TNS are -1.532/-5963.885 ns, compared
+with -1.463/-3304.392 ns for `splitcapture`; 13984 setup endpoints
+fail. Hold slack is +0.052 ns, internal coverage passes, and there
+are no routing errors or error/critical DRC violations. The new
+worst path goes from the high bitmap BRAM to the low repair
+bitmap register instead of to the other high BRAM. Predecoding
+the normal and repair masks before the duplicate decision is the
+next timing hypothesis. The local-only variant was synthesized,
+not routed. Retain `bitmapfast` as a cycle candidate; it is not
+an improvement to the timing control or a joint target pass.
+Reports are in `reports/thesis_v51/vivado_bitmapfast/route_target175`.
+
 ## Milestone 3: Two Independent Contributions
 
 | Line | Candidate requirement |

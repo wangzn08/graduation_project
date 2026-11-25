@@ -204,15 +204,40 @@ module hqc_sampler_fast import hqc_kem_pkg::*; #(
                 wire [8:0] dense_tag = {dense_addr, HALF};
                 assign bank_data[b] = rdata_q;
                 assign dense_half[b] = row_valid_q ? rdata_q : 64'd0;
+`ifdef HQC_BITMAP_LOCAL_WRITE
+                // A duplicate never writes a high row: Support1 discards it,
+                // and Support2 repairs it to its seven-bit fix_i.
+                wire local_we = state_q == SA_BM_COMMIT && !bitmap_low &&
+                                bitmap_target_q[6] == HALF &&
+                                !(bitmap_word_valid_q && rdata_q[bitmap_target_q[5:0]]);
+                wire [63:0] local_word = (bitmap_word_valid_q ? rdata_q : 64'd0) |
+                                         (64'd1 << bitmap_target_q[5:0]);
+`ifndef SYNTHESIS
+                always @(posedge clk) if (rst_n) begin
+                    assert (local_we === (bitmap_high_write && bitmap_chosen[6] == HALF))
+                        else $fatal(1,"Bitmap local write changed the bank enable");
+                    if (local_we)
+                        assert (query_half_q == HALF &&
+                                bitmap_chosen == bitmap_target_q &&
+                                local_word === ((bitmap_word_valid_q ? bitmap_rdata : 64'd0) |
+                                               (64'd1 << bitmap_chosen[5:0])))
+                            else $fatal(1,"Bitmap local write changed the address or data");
+                end
+`endif
+`endif
                 always_ff @(posedge clk) begin
                     if (dense_re || (query && bitmap_query_target[6] == HALF))
                         rdata_q <= words[dense_re ? dense_addr : bitmap_query_target[LOGN-1:7]];
                     if (dense_re)
                         row_valid_q <= dense_tag < BITMAP_WORDS && bitmap_valid_q[dense_tag];
+`ifdef HQC_BITMAP_LOCAL_WRITE
+                    if (local_we) words[bitmap_target_q[LOGN-1:7]] <= local_word;
+`else
                     if (bitmap_high_write && bitmap_chosen[6] == HALF)
                         words[bitmap_chosen[LOGN-1:7]] <=
                             (bitmap_word_valid_q ? bitmap_rdata : 64'd0) |
                             (64'd1 << bitmap_chosen[5:0]);
+`endif
                 end
             end
 `else

@@ -15,6 +15,12 @@ module tb_hqc51_support_replay;
     wire [6:0] final_idx_addr;
     wire [14:0] final_idx_data;
     wire [15:0] rand_bytes_used;
+`ifdef HQC_DENSE_SUPPORT
+    logic dense_re = 0;
+    logic [7:0] dense_addr;
+    wire [127:0] dense_data;
+    wire dense_valid;
+`endif
     hqc_rand_replay128 #(.RAW_WORDS(114)) replay (
         .clk, .rst_n, .capture_start, .capture_data, .capture_valid, .capture_ready,
         .capture_done, .replay_enable(busy), .replay_data, .replay_valid, .replay_ready,
@@ -30,6 +36,9 @@ module tb_hqc51_support_replay;
         .rand_data(replay_data), .rand_valid(replay_valid), .rand_last(1'b0), .rand_ready(replay_ready),
         .idx_re('0), .idx_raddr_flat('0), .idx_rdata_flat(), .idx_rvalid(),
         .rand_bytes_used, .busy, .done, .final_idx_valid, .final_idx_addr, .final_idx_data
+`ifdef HQC_DENSE_SUPPORT
+        ,.dense_re,.dense_addr,.dense_data,.dense_valid
+`endif
     );
 
     logic [7:0] raw[0:911], expected[0:151];
@@ -70,6 +79,9 @@ module tb_hqc51_support_replay;
             for (int job=0;job<3;job++) begin
                 int elapsed;
                 string suffix;
+`ifdef HQC_DENSE_SUPPORT
+                bit [139*128-1:0] expected_bitmap;
+`endif
                 suffix = job==0 ? "_r2.mem" : job==1 ? "_e.mem" : "_r1.mem";
                 foreach(expected[j]) expected[j] = 'x;
                 $readmemh({base,suffix},expected);
@@ -85,6 +97,19 @@ module tb_hqc51_support_replay;
                 if (elapsed < minimum) minimum = elapsed;
                 if (elapsed > maximum) maximum = elapsed;
                 @(negedge clk);
+`ifdef HQC_DENSE_SUPPORT
+                expected_bitmap = '0;
+                for (int j=0; j<76; j++)
+                    expected_bitmap[int'({expected[2*j+1],expected[2*j]})] = 1'b1;
+                dense_re = 1;
+                for (int row=0; row<139; row++) begin
+                    dense_addr = 8'(row);
+                    @(negedge clk);
+                    if (!dense_valid || dense_data !== expected_bitmap[128*row+:128])
+                        $fatal(1,"Support2 bitmap mismatch: case=%0d job=%0d row=%0d",c,job,row);
+                end
+                dense_re = 0;
+`endif
             end
         end
         $display("HQC51 SUPPORT REPLAY PASS: 300 sets, 22800 indices, cycles=%0d..%0d",minimum,maximum);

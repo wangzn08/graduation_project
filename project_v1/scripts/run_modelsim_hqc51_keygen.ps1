@@ -1,6 +1,7 @@
 param([ValidateRange(1,100)][int]$Cases = 100, [switch]$Encaps, [switch]$Decaps,
       [switch]$Profile, [switch]$Stream, [switch]$Overlap, [switch]$WriteLocal, [switch]$MulRetire,
-      [switch]$FixedHandoff, [switch]$PeakPipe, [switch]$WrapDecode, [switch]$SplitCapture)
+      [switch]$FixedHandoff, [switch]$PeakPipe, [switch]$WrapDecode, [switch]$SplitCapture,
+      [switch]$BitmapLocal, [switch]$BitmapFast)
 $ErrorActionPreference = 'Stop'
 if ($Encaps -and $Decaps) { throw 'Select only one operation' }
 if ($Profile -and !($Decaps -or $Encaps)) { throw 'Phase profiling requires Encaps or Decaps' }
@@ -12,6 +13,8 @@ if ((Get-Content (Join-Path $raw 'reference_gate.txt') -Raw) -notmatch '(?m)^STA
 $vectors = (Resolve-Path (Join-Path $raw 'rtl_vectors')).Path -replace '\\','/'
 $out = Join-Path $root 'reports/thesis_v51/modelsim_keygen'
 if ($PeakPipe -and $MulRetire) { throw 'Isolate the peak pipeline from multiplier tail masking' }
+if ($BitmapFast) { $BitmapLocal = $true }
+if ($BitmapLocal) { $SplitCapture = $true }
 if ($SplitCapture) { $WrapDecode = $true }
 if ($WrapDecode -and ($PeakPipe -or $MulRetire)) { throw 'Isolate WrapDecode on the handoff control' }
 if ($WrapDecode) { $FixedHandoff = $true }
@@ -29,8 +32,12 @@ if ($FixedHandoff -and $MulRetire) { $out = Join-Path $root 'reports/thesis_v51/
 if ($PeakPipe) { $out = Join-Path $root 'reports/thesis_v51/modelsim_rmpeak' }
 if ($WrapDecode) { $out = Join-Path $root 'reports/thesis_v51/modelsim_wrapdecode' }
 if ($SplitCapture) { $out = Join-Path $root 'reports/thesis_v51/modelsim_splitcapture' }
+if ($BitmapLocal) { $out = Join-Path $root 'reports/thesis_v51/modelsim_bitmaplocal' }
+if ($BitmapFast) { $out = Join-Path $root 'reports/thesis_v51/modelsim_bitmapfast' }
 $library = if ($Profile) { 'hqc51profile' } else { 'hqc51kg' }
-if ($SplitCapture) { $library += 'splitcapture' }
+if ($BitmapFast) { $library += 'bitmapfast' }
+elseif ($BitmapLocal) { $library += 'bitmaplocal' }
+elseif ($SplitCapture) { $library += 'splitcapture' }
 elseif ($WrapDecode) { $library += 'wrapdecode' }
 elseif ($PeakPipe) { $library += 'rmpeak' }
 elseif ($FixedHandoff -and $MulRetire) { $library += 'handoffretire' }
@@ -52,6 +59,8 @@ if ($FixedHandoff) { $defines += @(Get-Content (Join-Path $PSScriptRoot 'hqc51_h
 if ($PeakPipe) { $defines += @(Get-Content (Join-Path $PSScriptRoot 'hqc51_rmpeak_defines.txt')) }
 if ($WrapDecode) { $defines += @(Get-Content (Join-Path $PSScriptRoot 'hqc51_wrapdecode_defines.txt')) }
 if ($SplitCapture) { $defines += @(Get-Content (Join-Path $PSScriptRoot 'hqc51_splitcapture_defines.txt')) }
+if ($BitmapLocal) { $defines += @(Get-Content (Join-Path $PSScriptRoot 'hqc51_bitmaplocal_defines.txt')) }
+if ($BitmapFast) { $defines += @(Get-Content (Join-Path $PSScriptRoot 'hqc51_bitmapfast_defines.txt')) }
 $defines = $defines | ForEach-Object { "+define+$_" }
 $files = foreach ($line in Get-Content (Join-Path $root 'sim/modelsim_filelist_kem_entropy.f')) {
     if ($line -match '^\.\./\.\./project_v1/src/(.+)$') {

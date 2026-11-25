@@ -1,9 +1,11 @@
 set root [file normalize [file join [file dirname [info script]] ..]]
 set variant [expr {$argc == 0 ? "baseline" : [lindex $argv 0]}]
-if {$argc > 1 || $variant ni {baseline stream overlap writelocal mulretire handoff handoffretire rmpeak wrapdecode splitcapture}} {
+if {$argc > 1 || $variant ni {baseline stream overlap writelocal mulretire handoff handoffretire rmpeak wrapdecode splitcapture bitmaplocal bitmapfast}} {
     error "Unsupported HQC v5.1 synthesis variant: $variant"
 }
 set reports [file join $root reports thesis_v51 vivado_$variant]
+set requested_variant $variant
+if {$variant in {bitmaplocal bitmapfast}} { set variant splitcapture }
 file mkdir $reports
 set part xc7a200tfbg484-3
 set generics {P=2 OMEGA=67 OMEGA_R=76 OMEGA_E=76 MAX_W=76}
@@ -18,6 +20,8 @@ if {$variant in {handoff handoffretire rmpeak wrapdecode splitcapture}} { lappen
 if {$variant eq "rmpeak"} { lappend manifests hqc51_rmpeak_defines.txt }
 if {$variant in {wrapdecode splitcapture}} { lappend manifests hqc51_wrapdecode_defines.txt }
 if {$variant eq "splitcapture"} { lappend manifests hqc51_splitcapture_defines.txt }
+if {$requested_variant in {bitmaplocal bitmapfast}} { lappend manifests hqc51_bitmaplocal_defines.txt }
+if {$requested_variant eq "bitmapfast"} { lappend manifests hqc51_bitmapfast_defines.txt }
 foreach name $manifests {
     set input [open [file join $root scripts $name] r]
     lappend defines {*}[split [string trim [read $input]] \n]
