@@ -259,6 +259,65 @@ memory 1187. Reports and the revision/dirty receipt are in
 `reports/thesis_v51/vivado_baseline`. This is a pre-commit synthesis
 snapshot, not a routed timing result or the final four-way ablation.
 
+### Decaps Schedule Experiments
+
+The control above remains available with no extra switches. `-Stream`
+keeps the decrypt product resident, streams the residual into a
+four-credit decoder queue while hash J uses the other vector port,
+and pipelines the FO comparisons. `-Overlap` adds an independent
+schedule change: the U multiplier starts as soon as reconstruction
+has finished producing S. The scalar port copies S to slot 4 while
+the multiplier reads immutable U through the bank port. H(public
+key) starts only after the last S copy response. U and V are never
+written and no multiplier or BRAM is replicated.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File project_v1/scripts/run_modelsim_hqc51_keygen.ps1 -Stream -Decaps
+powershell -ExecutionPolicy Bypass -File project_v1/scripts/run_modelsim_hqc51_keygen.ps1 -Overlap -Decaps
+powershell -ExecutionPolicy Bypass -File project_v1/scripts/route_hqc51.ps1 -Variant overlap
+```
+
+Before the route command, run the Vivado synthesis command above
+from `project_v1` with `-tclargs overlap` at the end. Use `stream`
+instead to reproduce the stream-only synthesis. Simulations save
+independent logs under `modelsim_stream` and `modelsim_overlap`.
+
+| Schedule | Decaps and FO clocks (100 cases each) | Synth LUT | Synth FF | BRAM36 eq. | DSP |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Control | 11298..11306 | 29424 | 16720 | 26 | 0 |
+| Stream | 10171..10179 | 29743 | 16623 | 26 | 0 |
+| Overlap | 10031..10039 | 29456 | 16595 | 26 | 0 |
+
+Case 000 decomposition: direct residual removes 142 clocks from the
+pre-codec phase, the queued feed/join removes another 437, and the
+V compare falls from 691 to 143 clocks, for 1127 clocks total.
+The copy overlap removes 140 more clocks in case 000. The full
+valid and reject corpora pass in both candidates, with a 1267-clock
+reduction in the maximum versus the control (11.2%). The small area
+differences are tool mapping effects on
+full designs, not a proven multiplier or decoder area reduction.
+
+For the fixed eight-lane schedule, Decaps makes four ring products
+with weights 67, 67, 76 and 76. An idealized fixed-group issue count
+is `139 * (9 + 9 + 10 + 10) = 5282` clocks before boundary, setup
+and drain costs. This leaves only 2718 clocks at the target for
+those costs plus all non-overlapped hashing, sampling and decoding.
+Optimizing the V compare alone cannot make the 8000-clock gate.
+
+The first 175 MHz OOC route of `overlap` completes with zero routing
+errors and zero error/critical DRC violations, but fails setup:
+WNS -2.016 ns, TNS -6888.683 ns and 12282 failing endpoints. Hold
+passes at +0.048 ns with no failing endpoints; internal timing
+coverage passes. Routed resources are 29876 LUT, 16659 FF, 26 BRAM36
+equivalents and DSP0; multiplier hierarchy is 11838 LUT. The worst
+path is sequencer state to a packed-output write register (7.512 ns
+data delay, 5.619 ns routing); the next is into the scalar vector
+write payload. This points to write-source decode/fanout as a first
+timing target. It does not explain the full multiplier area gap.
+See `vivado_overlap/route_target175/{route_gate.txt,timing_route.rpt}`
+under `reports/thesis_v51`. These are schedule comparisons, not the
+four architectural ablations or a 175 MHz latency/AT result.
+
 ## Milestone 3: Two Independent Contributions
 
 | Line | Candidate requirement |

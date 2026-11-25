@@ -140,6 +140,11 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
     assign hash_state = dec_h_run_q ? EC_H_RUN : (dc_hj_codec_q ? DC_HJ_RUN : state_q);
     mode_e op_mode_q;
     logic rebuild_q;
+`ifdef HQC51_COPY_MUL_OVERLAP
+    localparam bit COPY_MUL_OVERLAP = HQC51_BASELINE && !HASH_MUL_OVERLAP;
+`else
+    localparam bit COPY_MUL_OVERLAP = 0;
+`endif
     wire kg_flow = op_mode_q == KEYGEN || (HQC51_BASELINE && rebuild_q);
     wire rebuild_copy;
     logic [7:0] rebuild_req_q, rebuild_rsp_q;
@@ -1307,6 +1312,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
             mem_owner = OWN_SEQ_MUL;
         if (dc_hj_codec_q) mem_owner = OWN_HASH;
         if (pk_stream_run) mem_owner = OWN_SEQ_MUL;
+        if (COPY_MUL_OVERLAP && rebuild_copy) mem_owner = OWN_SEQ_MUL;
 
         mem_seq_slot = SLOT0;
         mem_seq_addr = '0;
@@ -2242,6 +2248,11 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                 end
                 ST_V51_COPY_S: begin
                     if (rebuild_read) rebuild_req_q <= rebuild_req_q + 1'b1;
+                    if (COPY_MUL_OVERLAP && rebuild_read && rebuild_req_q == 0) begin
+                        product_valid_q <= 1'b0;
+                        mul_start_q <= 1'b1;
+                        slot_owner_q[SLOT2] <= OWN_MUL;
+                    end
                     if (rebuild_valid) begin
                         if (rebuild_rsp_q == WORDS-1) begin
                             key_tail_byte_q <= rebuild_word[7:0];
@@ -2250,7 +2261,14 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                             rebuild_q <= 1'b0;
                             r2_valid_q <= 1'b1;
                             product_valid_q <= 1'b0;
-                            state_q <= DC_Y_PREP;
+                            if (COPY_MUL_OVERLAP) begin
+                                slot_owner_q[SLOT2] <= OWN_HASH_MUL;
+                                slot_owner_q[SLOT4] <= OWN_HASH;
+                                enc_msg_beat_q <= '0;
+                                hash_lane_q <= '0;
+                                sp_start_q <= 1'b1;
+                                state_q <= DC_HH_RUN;
+                            end else state_q <= DC_Y_PREP;
                         end else rebuild_rsp_q <= rebuild_rsp_q + 1'b1;
                     end
                 end
@@ -2368,7 +2386,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                         pc_q <= 3'd6;
 `ifdef HQC51_KEYGEN
                         kg_early_mul_q <= 1'b0;
-                        state_q <= rebuild_q ? ST_V51_COPY_S : ST_DONE;
+                        state_q <= !rebuild_q ? ST_DONE : COPY_MUL_OVERLAP ? DC_Y_PREP : ST_V51_COPY_S;
 `else
                         state_q <= ST_DONE;
 `endif
@@ -2394,7 +2412,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                         pc_q <= 3'd6;
 `ifdef HQC51_KEYGEN
                         kg_early_mul_q <= 1'b0;
-                        state_q <= rebuild_q ? ST_V51_COPY_S : ST_DONE;
+                        state_q <= !rebuild_q ? ST_DONE : COPY_MUL_OVERLAP ? DC_Y_PREP : ST_V51_COPY_S;
 `else
                         state_q <= ST_DONE;
 `endif
@@ -2716,7 +2734,14 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                     end else hash_lane_q <= hash_lane_q + 1'b1;
                 end
 
-                DC_Y_PREP: state_q <= HQC51_BASELINE ? DC_MUL_ISSUE : DC_Y_SAMPLE;
+                DC_Y_PREP: begin
+`ifdef HQC51_KEYGEN
+                    if (COPY_MUL_OVERLAP && rebuild_q) state_q <= ST_V51_COPY_S;
+                    else state_q <= DC_MUL_ISSUE;
+`else
+                    state_q <= DC_Y_SAMPLE;
+`endif
+                end
                 DC_Y_SAMPLE: if (samp_done) begin
                     y_rand_bytes_used_q <= samp_rand_bytes_used;
                     copy_req_q <= '0;
@@ -2878,6 +2903,12 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
 `ifndef SYNTHESIS
     always_ff @(posedge clk) begin
         if (rst_n) begin
+            if (COPY_MUL_OVERLAP && rebuild_read && rebuild_req_q == 0)
+                assert (mem_mul_ready && !mul_busy && !mul_outstanding_q)
+                    else $fatal(1,"U source not ready at the start of the S copy overlap");
+            if (COPY_MUL_OVERLAP && rebuild_valid)
+                assert (mem_seq_we && mem_seq_slot == SLOT4 && !mem_seq_re)
+                    else $fatal(1,"Rebuilt S response lost its scalar write port");
             if (HQC51_BASELINE && rng_use_replay && (state_q == EC_E_SCAT_REQ || state_q == EC_E_SCAT_MEM))
                 assert (DENSE_SUPPORT && FOLD_DENSE_ERROR)
                     else $fatal(1,"Error vector would overwrite unread r1 entropy in SLOT5");

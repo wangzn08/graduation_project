@@ -1,7 +1,13 @@
 set root [file normalize [file join [file dirname [info script]] ..]]
-set variant $::env(HQC_ROUTE_VARIANT)
-if {![regexp {^window(_[a-z0-9]+)*$} $variant]} { error "Unsupported route variant" }
-set reports [file join $root reports l8_window kem_$variant]
+if {[info exists ::env(HQC_ROUTE_V51_VARIANT)] && $::env(HQC_ROUTE_V51_VARIANT) ne ""} {
+    set variant $::env(HQC_ROUTE_V51_VARIANT)
+    if {$variant ni {baseline stream overlap}} { error "Unsupported v5.1 route variant" }
+    set reports [file join $root reports thesis_v51 vivado_$variant]
+} else {
+    set variant $::env(HQC_ROUTE_VARIANT)
+    if {![regexp {^window(_[a-z0-9]+)*$} $variant]} { error "Unsupported route variant" }
+    set reports [file join $root reports l8_window kem_$variant]
+}
 set postopt 0
 if {[info exists ::env(HQC_ROUTE_FROM)] && $::env(HQC_ROUTE_FROM) ne ""} {
     set from $::env(HQC_ROUTE_FROM)
