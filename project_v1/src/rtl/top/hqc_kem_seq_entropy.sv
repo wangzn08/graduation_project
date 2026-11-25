@@ -1641,8 +1641,31 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
 `else
         wire write_tail = write_word == WORDS-1;
 `endif
+`ifdef HQC51_HOST_LOCAL_WRITE
+        // SLOT6 only receives the encoder, folded error, and vector XOR.
+        // Do not cascade the scalar write mux into the host packet capture.
+        wire host_encode = mem_seq_write_source[10];
+        wire host_fold = mem_seq_write_source[8] && fold_error;
+        wire host_xor = mem_seq_write_source[11];
+        wire host_direct_xor = s_ram_we || u_ram_we || (v_we && !v_shared_we);
+        wire [127:0] write_word_data =
+            ({128{host_encode}} & codec_out_word) |
+            ({128{host_fold}} & (dense_support_data ^ fold_encoded_word)) |
+            ({128{host_xor}} & (vector_read_data ^ result_ram_rdata)) |
+            ({128{host_direct_xor}} & s_ram_wdata);
+        wire [1:0] write_region = {v_we, u_ram_we};
+`ifndef SYNTHESIS
+        always @(posedge clk) if (rst_n && (s_ram_we || u_ram_we || v_we)) begin
+            assert ($onehot({host_encode,host_fold,host_xor,host_direct_xor}) &&
+                    write_word_data === (v_shared_we ? mem_seq_wdata : s_ram_wdata) &&
+                    write_region === (v_we ? 2'd2 : {1'b0,u_ram_we}))
+                else $fatal(1,"Host local source changed the write packet");
+        end
+`endif
+`else
         wire [127:0] write_word_data = v_shared_we ? mem_seq_wdata : s_ram_wdata;
         wire [1:0] write_region = v_we ? 2'd2 : {1'b0, u_ram_we};
+`endif
         wire [1:0] read_region = rd_vec[1] ? 2'd2 : {1'b0, rd_vec[0]};
         wire [127:0] host_data;
         wire host_valid;

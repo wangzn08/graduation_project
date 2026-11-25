@@ -10,7 +10,7 @@
 #ifndef EXPECTED_CASES
 #define EXPECTED_CASES 120
 #endif
-#define MAX_WEIGHT 75
+#define MAX_WEIGHT 76
 
 static int read_u64(FILE *fp, uint64_t *value) {
     char token[32];

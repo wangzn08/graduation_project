@@ -10,7 +10,7 @@ module tb_sparse_mul_b128_l8 #(
     localparam int N = 17669;
     localparam int WORDS = 139;
     localparam int LOGN = 15;
-    localparam int MAX_W = 75;
+    localparam int MAX_W = 76;
     localparam int BANKS = 8;
     localparam int MAX_CYCLES = WINDOW_MODE ? 1800 : 1700;
 
@@ -486,6 +486,8 @@ module tb_sparse_mul_b128_l8 #(
         run_case(66, 2, 0, 0, "all-one-weight-66");
         run_case(66, 3, 0, 0, "alternating-weight-66");
         run_case(75, 0, 0, 0, "zero-weight-75");
+        run_case(67, 3, 0, 0, "alternating-weight-67");
+        run_case(76, 2, 0, 1, "all-one-weight-76");
         run_case(75, 1, 0, 0, "single-bit-weight-75");
         run_case(75, 2, 0, 0, "all-one-weight-75");
         run_case(75, 3, 0, 0, "alternating-weight-75");
@@ -501,7 +503,7 @@ module tb_sparse_mul_b128_l8 #(
         end
 
         $fclose(case_file);
-        if (failures == 0 && tests_run == RANDOM_CASES + 20) begin
+        if (failures == 0 && tests_run == RANDOM_CASES + 22) begin
             if (WINDOW_MODE && !BRAM_ACCUM) begin
                 $display("WINDOW MAX PHASE OFFSET: %0d", maximum_phase_offset);
                 for (int bank = 0; bank < BANKS; bank++)

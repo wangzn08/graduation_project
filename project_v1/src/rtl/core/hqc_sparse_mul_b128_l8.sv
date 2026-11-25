@@ -52,6 +52,11 @@ module hqc_sparse_mul_b128_l8 #(
 );
     localparam logic [B-1:0] LAST_MASK = {{(B-5){1'b0}}, 5'b11111};
     localparam bit RETIRE_WINDOW = WINDOW_MODE && !BRAM_ACCUM;
+`ifdef HQC_MUL_RETIRE_MASK
+    localparam bit RETIRE_MASK = RETIRE_WINDOW && SHARED_FUNNEL;
+`else
+    localparam bit RETIRE_MASK = 0;
+`endif
 
     typedef enum logic [3:0] {
         ST_IDLE,
@@ -499,13 +504,14 @@ module hqc_sparse_mul_b128_l8 #(
                 // Share the funnel across real and synthetic responses. Moving
                 // the narrow branch decision before the shifter avoids two
                 // independent seven-level 128-bit selection networks per bank.
-                if (SHARED_FUNNEL && contribution_valid[bank])
+                // The window write enable already guards invalid payloads.
+                if (SHARED_FUNNEL && (RETIRE_MASK || contribution_valid[bank]))
                     contribution_data[bank] = funnel_shift(
                         response_token[bank].low_logical,
                         response_logical_data[bank],
                         response_token[bank].fine);
 
-                if (contribution_addr[bank] == WORDS-1)
+                if (!RETIRE_MASK && contribution_addr[bank] == WORDS-1)
                     contribution_data[bank] =
                         contribution_data[bank] & LAST_MASK;
                 contribution_valid_vec[bank] =
@@ -911,7 +917,9 @@ module hqc_sparse_mul_b128_l8 #(
                     result_stage_first_q <= early_tail ? group_q == 1 : group_q == 0;
                     result_stage_old_q <= early_tail;
                     result_stage_addr_q <= window_retire_addr;
-                    result_stage_data_q <= retiring_xor;
+                    // Mask after bank reduction: masking commutes with XOR.
+                    result_stage_data_q <= RETIRE_MASK && window_retire_addr == WORDS-1 ?
+                                           retiring_xor & LAST_MASK : retiring_xor;
                 end
             end
         end

@@ -1,6 +1,8 @@
 set root [file normalize [file join [file dirname [info script]] ..]]
 set variant [expr {$argc == 0 ? "baseline" : [lindex $argv 0]}]
-if {$argc > 1 || $variant ni {baseline stream overlap}} { error "Use baseline, stream or overlap" }
+if {$argc > 1 || $variant ni {baseline stream overlap writelocal mulretire}} {
+    error "Use baseline, stream, overlap, writelocal or mulretire"
+}
 set reports [file join $root reports thesis_v51 vivado_$variant]
 file mkdir $reports
 set part xc7a200tfbg484-3
@@ -9,7 +11,9 @@ set period 8.0
 set defines {}
 set manifests {hqc51_baseline_defines.txt kem_qualified_decoder_defines.txt}
 if {$variant ne "baseline"} { lappend manifests hqc51_stream_defines.txt }
-if {$variant eq "overlap"} { lappend manifests hqc51_overlap_defines.txt }
+if {$variant in {overlap writelocal mulretire}} { lappend manifests hqc51_overlap_defines.txt }
+if {$variant eq "writelocal"} { lappend manifests hqc51_writelocal_defines.txt }
+if {$variant eq "mulretire"} { lappend manifests hqc51_mulretire_defines.txt }
 foreach name $manifests {
     set input [open [file join $root scripts $name] r]
     lappend defines {*}[split [string trim [read $input]] \n]

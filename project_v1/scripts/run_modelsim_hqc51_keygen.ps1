@@ -1,5 +1,5 @@
 param([ValidateRange(1,100)][int]$Cases = 100, [switch]$Encaps, [switch]$Decaps,
-      [switch]$Profile, [switch]$Stream, [switch]$Overlap)
+      [switch]$Profile, [switch]$Stream, [switch]$Overlap, [switch]$WriteLocal, [switch]$MulRetire)
 $ErrorActionPreference = 'Stop'
 if ($Encaps -and $Decaps) { throw 'Select only one operation' }
 if ($Profile -and !$Decaps) { throw 'Phase profiling is available for Decaps' }
@@ -10,11 +10,16 @@ if ((Get-Content (Join-Path $raw 'reference_gate.txt') -Raw) -notmatch '(?m)^STA
 }
 $vectors = (Resolve-Path (Join-Path $raw 'rtl_vectors')).Path -replace '\\','/'
 $out = Join-Path $root 'reports/thesis_v51/modelsim_keygen'
+if ($WriteLocal -and $MulRetire) { throw 'Isolate WriteLocal and MulRetire' }
+if ($WriteLocal -or $MulRetire) { $Overlap = $true }
 if ($Overlap) { $Stream = $true }
 if ($Stream) { $out = Join-Path $root 'reports/thesis_v51/modelsim_stream' }
 if ($Overlap) { $out = Join-Path $root 'reports/thesis_v51/modelsim_overlap' }
+if ($WriteLocal) { $out = Join-Path $root 'reports/thesis_v51/modelsim_writelocal' }
+if ($MulRetire) { $out = Join-Path $root 'reports/thesis_v51/modelsim_mulretire' }
 $library = if ($Profile) { 'hqc51profile' } else { 'hqc51kg' }
-if ($Overlap) { $library += 'overlap' } elseif ($Stream) { $library += 'stream' }
+if ($WriteLocal) { $library += 'writelocal' } elseif ($MulRetire) { $library += 'mulretire' }
+elseif ($Overlap) { $library += 'overlap' } elseif ($Stream) { $library += 'stream' }
 New-Item -ItemType Directory -Force $out | Out-Null
 $env:LM_LICENSE_FILE = 'E:/modelsim/LICENSE.TXT'
 $env:MGLS_LICENSE_FILE = $env:LM_LICENSE_FILE
@@ -24,6 +29,8 @@ $defines = @(Get-Content (Join-Path $PSScriptRoot 'hqc51_baseline_defines.txt'))
              @(Get-Content (Join-Path $PSScriptRoot 'kem_qualified_decoder_defines.txt'))
 if ($Stream) { $defines += @(Get-Content (Join-Path $PSScriptRoot 'hqc51_stream_defines.txt')) }
 if ($Overlap) { $defines += @(Get-Content (Join-Path $PSScriptRoot 'hqc51_overlap_defines.txt')) }
+if ($WriteLocal) { $defines += @(Get-Content (Join-Path $PSScriptRoot 'hqc51_writelocal_defines.txt')) }
+if ($MulRetire) { $defines += @(Get-Content (Join-Path $PSScriptRoot 'hqc51_mulretire_defines.txt')) }
 $defines = $defines | ForEach-Object { "+define+$_" }
 $files = foreach ($line in Get-Content (Join-Path $root 'sim/modelsim_filelist_kem_entropy.f')) {
     if ($line -match '^\.\./\.\./project_v1/src/(.+)$') {

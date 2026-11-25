@@ -318,6 +318,58 @@ See `vivado_overlap/route_target175/{route_gate.txt,timing_route.rpt}`
 under `reports/thesis_v51`. These are schedule comparisons, not the
 four architectural ablations or a 175 MHz latency/AT result.
 
+### Write-Path And Multiplier Resource Screens
+
+Both screens are isolated changes on `overlap`, not a joint build.
+`writelocal` separates the host result payload selector from the
+scalar vector write selector. Slot 6 contributions have only three
+sources (encoder, folded error, XOR); those are selected locally
+alongside the direct S/U/FO result, with the scalar port using the
+one-hot source decode. No packet stage is added. Assertions compare
+the local data and region with the original write expressions on
+every accepted write. Ten cases per operation and ten FO mutants
+pass, with unchanged cycle counts on the tested cases.
+
+`mulretire` moves tail masking from each update to the one shared
+retirement stage. Masking is linear under GF(2) XOR; padded bits in
+the last row cannot contribute to a different output word. Write
+enable, instead of a wide data mask, guards invalid payload cycles.
+Both builds pass 122 standalone products, including weights 67/76,
+and the case files and per-case cycle ledgers are identical. The
+case files were also checked against pinned v5.1 `vect_mul`.
+Weight 67/76 directed service times are 1388/1541 clocks in that
+testbench. Ten KeyGen, ten Encaps, and six each of valid and rejected
+Decaps match the official outputs. Decaps remains at 10031 cycles
+on those cases. No route has qualified this multiplier candidate.
+
+| Synthesis screen | KEM LUT | Multiplier LUT | FF | BRAM36 eq. | DSP |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Overlap control | 29456 | 11709 | 16595 | 26 | 0 |
+| Write local | 29241 | 11608 | 16624 | 26 | 0 |
+| Multiplier retirement mask | 28216 | 11044 | 16605 | 26 | 0 |
+
+Select `-WriteLocal` or `-MulRetire` in the KEM runner, and
+`-tclargs writelocal` or `-tclargs mulretire` in synthesis. For the
+standalone test, run `run_modelsim_sparse_mul_b128_l8.ps1` with
+`-Window -SharedFunnel -VendorRam -ReadAhead -SdpOperand -FastStage
+-EarlyGroup -PackedWindowRam`, then repeat with `-RetireMask`.
+Compare both logs' `CASE PASS` lines in order and the case file
+hashes. The 122-case data file SHA-256 is
+`328ee5674f0c2b854836f54642f8ce12975de9a76e724ce4aabc5f47956e34e6`.
+
+The `writelocal` 175 MHz OOC route uses 29756 LUT, 16668 FF,
+26 BRAM36 equivalents and DSP0. WNS improves from -2.016 to
+-1.800 ns, but TNS worsens to -9676.792 ns (16827 failing setup
+endpoints). Hold WNS is +0.073 ns and there are zero routing errors.
+The new limiting path is multiplier response metadata into the
+next-group lane-active enable. It crosses three CARRY4 cells; the
+path is 7.267 ns (5.026 ns routing). Thus localized writes alone
+do not qualify a timing improvement. For the next candidate,
+isolate the group-handoff dependence on same-cycle contribution
+popcount and sum comparison. Check any fixed-phase replacement
+against the counted handoff on every boundary before routing.
+See `vivado_writelocal/route_target175` under `reports/thesis_v51`.
+
 ## Milestone 3: Two Independent Contributions
 
 | Line | Candidate requirement |
