@@ -15,6 +15,9 @@ static int re_export_selected;
 static int re_export_all;
 static unsigned re_export_cases;
 #include "rs_wb_direct_recover.h"
+#ifdef HQC_WB_ROOT_GRID
+#include "rs_wb_root_grid.h"
+#endif
 #ifdef HQC_WB_DIRECT_SCHEDULE
 #include "rs_wb_direct_schedule.h"
 #endif
@@ -280,6 +283,9 @@ static void re_compare(const uint8_t *received,const uint8_t *baseline,int basel
 #ifdef HQC_WB_DIRECT_SCHEDULE
         phase=-1; ds_compare(message,ok); phase=saved_phase;
 #endif
+#ifdef HQC_WB_ROOT_GRID
+        phase=-1; rg_compare(received,message,ok); phase=saved_phase;
+#endif
     }
     if(ok!=baseline_ok || (ok && memcmp(message,baseline,K))) {
         fprintf(stderr,"REENCODED WB disagreement case=%u\n",re_trials); exit(3);
@@ -345,6 +351,10 @@ static void re_report(void) {
     }
     printf("REENCODED WB: %u/%u bounded-decision comparisons PASSED accepted=%u prefix_checks=%u\n",
            re_trials,re_trials,re_accepted,re_checks);
+#ifdef HQC_WB_ROOT_GRID
+    printf("ROOT GRID: %u bounded-decision comparisons PASSED accepted=%u max_systematic_roots=%u\n",
+           rg_cases,rg_accepted,rg_max_systematic_roots);
+#endif
     printf("DIRECT RECOVERY SCREEN: %u comparisons PASSED accepted=%u N_jobs=%u Q_jobs=%u factor_jobs=16 R_jobs=%u output_jobs=64 nominal_GF_slots=228\n",
            direct_cases,direct_accepts,direct_num_jobs,direct_quotient_jobs,direct_remainder_jobs);
     puts("DIRECT RECOVERY: exact recurrence and public job counts only; synchronous ports, bypass, control cycles and RTL area remain unverified");

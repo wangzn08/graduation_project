@@ -1,9 +1,11 @@
 # Software feasibility only. Links the existing reference without edits.
 param([switch]$Schedule, [switch]$Algebra, [switch]$CertificateSchedule, [switch]$PublicWindow,
-      [switch]$Online, [switch]$OnlineSchedule,[switch]$DirectSchedule)
+      [switch]$Online, [switch]$OnlineSchedule,[switch]$DirectSchedule,[switch]$RootGrid)
 $ErrorActionPreference = 'Stop'
 if ($OnlineSchedule) { $Online = $true }
 if ($DirectSchedule) {$Online=$true}
+if ($RootGrid) {$Online=$true}
+if ($RootGrid -and ($DirectSchedule -or $OnlineSchedule)) {throw 'Run the root grid screen separately'}
 if ($DirectSchedule -and $OnlineSchedule) {throw 'Run direct and retire calendars separately'}
 if ($PublicWindow) { $CertificateSchedule = $true }
 if ($CertificateSchedule) { $Schedule = $true }
@@ -20,6 +22,7 @@ if ($PublicWindow) { $exe = Join-Path $out 'check_rs_gao_public_window.exe' }
 if ($Online) { $exe = Join-Path $out 'check_rs_wb_online.exe' }
 if ($OnlineSchedule) { $exe = Join-Path $out 'check_rs_wb_retire.exe' }
 if ($DirectSchedule) {$exe=Join-Path $out 'check_rs_wb_direct.exe'}
+if ($RootGrid) {$exe=Join-Path $out 'check_rs_wb_root_grid.exe'}
 if ($Algebra -and $Schedule) { throw 'Run algebra and scheduling experiments separately' }
 if ($Online -and ($Algebra -or $Schedule)) { throw 'Run online interpolation separately' }
 $arguments = @('-std=c11','-O2','-Wall','-Wextra','-Werror',
@@ -34,6 +37,7 @@ if ($Online) { $arguments += '-DHQC_WB_ONLINE' }
 if ($Online) { $arguments += "$c/ref/reed_muller.c" }
 if ($OnlineSchedule) { $arguments += '-DHQC_WB_RETIRE_SCHEDULE' }
 if ($DirectSchedule) {$arguments+='-DHQC_WB_DIRECT_SCHEDULE'}
+if ($RootGrid) {$arguments+='-DHQC_WB_ROOT_GRID'}
 & C:/msys64/mingw64/bin/gcc.exe @arguments
 if ($LASTEXITCODE) { throw 'Gao model compilation failed' }
 $result = & $exe
@@ -45,6 +49,7 @@ if ($PublicWindow) { $reportName = 'rs_gao_public_window.txt' }
 if ($Online) { $reportName = 'rs_wb_online.txt' }
 if ($OnlineSchedule) { $reportName = 'rs_wb_retire_schedule.txt' }
 if ($DirectSchedule) {$reportName='rs_wb_direct_schedule.txt'}
+if ($RootGrid) {$reportName='rs_wb_root_grid.txt'}
 $result | Tee-Object -FilePath (Join-Path $reports $reportName)
 if (($result -join [Environment]::NewLine) -notmatch 'GAO MODEL: 4900 cases PASSED') {
     throw 'Gao model did not finish all tests'
@@ -68,6 +73,10 @@ if ($Online -and ($result -join [Environment]::NewLine) -notmatch
 if ($Online -and ($result -join [Environment]::NewLine) -notmatch
     'REENCODED WB: 4900/4900 bounded-decision comparisons PASSED') {
     throw 'Re-encoded online interpolation did not finish the differential screen'
+}
+if ($RootGrid -and ($result -join [Environment]::NewLine) -notmatch
+    'ROOT GRID: 4900 bounded-decision comparisons PASSED') {
+    throw 'Root-grid comparison did not finish'
 }
 if ($OnlineSchedule -and ($result -join [Environment]::NewLine) -notmatch
     'WB RETIRE: 4900/4900 bounded-decision comparisons PASSED') {
