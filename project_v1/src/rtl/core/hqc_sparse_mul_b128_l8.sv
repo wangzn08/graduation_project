@@ -185,6 +185,14 @@ module hqc_sparse_mul_b128_l8 #(
     wire [7:0] window_output_addr;
     wire [B-1:0] window_output_data;
 
+`ifdef HQC_MUL_WRAP_DECODE
+    function automatic logic [4:0] wrap_class(input logic [8:0] word);
+        return {word < 138, word >= 138, word >= 138 && word < 276,
+                word == 138, word > 138};
+    endfunction
+    wire [4:0] response_wrap [0:BANKS-1];
+`endif
+
     for (genvar b = 0; b < BANKS; b++) begin : g_response
         if (READ_AHEAD) begin : g_ahead
             // Issue metadata is ahead by the operand bridge delay. Response data
@@ -194,6 +202,20 @@ module hqc_sparse_mul_b128_l8 #(
             logic [READ_AHEAD-1:0] valid_q;
             logic [B-1:0] low_q;
             logic [4:0] tail_q, top_q;
+`ifdef HQC_MUL_WRAP_DECODE
+            logic [4:0] wrap_q [0:READ_AHEAD-1];
+            always_ff @(posedge clk) begin
+                if (payload_valid_q[b]) wrap_q[0] <= wrap_class(payload_q[b].logical_word);
+                for (int d = 1; d < READ_AHEAD; d++)
+                    if (valid_q[d-1]) wrap_q[d] <= wrap_q[d-1];
+            end
+            assign response_wrap[b] = wrap_q[READ_AHEAD-1];
+`ifndef SYNTHESIS
+            always @(posedge clk) if (rst_n && response_valid[b])
+                assert (response_wrap[b] === wrap_class(response_token[b].logical_word))
+                    else $fatal(1,"Wrap class lost token alignment, bank=%0d", b);
+`endif
+`endif
             always_ff @(posedge clk or negedge rst_n)
                 if (!rst_n) valid_q <= '0;
                 else begin
@@ -227,6 +249,9 @@ module hqc_sparse_mul_b128_l8 #(
             end
             assign response_valid[b] = valid_q[READ_AHEAD-1];
         end else begin : g_direct
+`ifdef HQC_MUL_WRAP_DECODE
+            assign response_wrap[b] = wrap_class(response_token[b].logical_word);
+`endif
             assign response_token[b] = payload_q[b];
             assign response_valid[b] = payload_valid_q[b];
         end
@@ -476,6 +501,10 @@ module hqc_sparse_mul_b128_l8 #(
                     response_valid[bank] && response_token[bank].read &&
                     !response_token[bank].tail_read;
                 // Decode the wrap boundaries before the wide data paths.
+`ifdef HQC_MUL_WRAP_DECODE
+                {direct_word, shifted_word, shifted_body, first_wrap, later_wrap} =
+                    response_wrap[bank] & {5{response_logical_valid[bank]}};
+`else
                 direct_word = response_logical_valid[bank] &&
                     response_token[bank].logical_word < 138;
                 shifted_word = response_logical_valid[bank] &&
@@ -483,6 +512,7 @@ module hqc_sparse_mul_b128_l8 #(
                 shifted_body = shifted_word && response_token[bank].logical_word < 276;
                 first_wrap = shifted_word && response_token[bank].logical_word == 138;
                 later_wrap = shifted_word && response_token[bank].logical_word > 138;
+`endif
                 response_logical_data[bank] = (src_rdata[bank] & {B{direct_word}}) |
                     {(src_rdata[bank][122:5] & {118{shifted_body}}),
                      (src_rdata[bank][4:0] & {5{shifted_word}}),

@@ -466,6 +466,39 @@ metadata driving the bank-local LUTRAM update (6.910 ns data delay,
 `rmpeak` into the main candidate. Reports are under
 `reports/thesis_v51/vivado_rmpeak/route_target175`.
 
+### Multiplier Wrap Predecode
+
+`wrapdecode` adds one isolated change to `handoff`: classify the
+logical word during the first existing read-metadata stage, then
+carry five bits alongside the token. The response still gates the
+classification with its original data-valid condition. There is
+no extra pipeline stage, new port, or change to request/retire timing.
+The RTL assertion checks bit-for-bit equivalence on each valid
+token, including first wrap (138) and end of wrapped body (276).
+
+Use `-WrapDecode` on the standalone packed shared-funnel regression
+with `-FixedHandoff -AllWeights`. All 198 products pass the pinned
+v5.1 C check; the ordered cycle ledger and case file SHA-256 match
+the handoff control. Use the KEM runner with `-WrapDecode -Cases 6`
+for KeyGen, `-Encaps`, and `-Decaps` (which also tests FO). All four
+six-case screens pass at 2761/5215/10031/10031 cycles, respectively.
+Synthesis `-tclargs wrapdecode` reports 28946 LUT, 16536 FF, 26
+BRAM36 equivalents and DSP0. The multiplier subtotal falls from
+11523 to 10622 LUT in the matched synthesis comparison.
+
+At the matched 175 MHz OOC point, route with `-Variant wrapdecode`.
+The multiplier falls from 11673 to 10992 routed LUT, a 681 LUT
+reduction (5.8%). Whole-KEM area is 29491 LUT, 16623 FF, 26 BRAM36
+equivalents and DSP0. The WNS/TNS are -2.041/-5873.230 ns (11668
+failing setup endpoints), worse than `handoff` at -1.335/-5352.361.
+Hold passes at +0.062 ns, with zero routing errors and no critical
+or error DRC violations. The worst path starts in the sequencer
+and ends at the packed output write-data capture; it has 15 logic
+levels and 5.889 ns of routing out of 7.685 ns total data delay.
+Retain the candidate for multiplier area experiments, but do not
+promote it over `handoff` for timing. Reports are under
+`reports/thesis_v51/vivado_wrapdecode/route_target175`.
+
 ## Milestone 3: Two Independent Contributions
 
 | Line | Candidate requirement |

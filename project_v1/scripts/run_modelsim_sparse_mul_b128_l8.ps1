@@ -16,6 +16,7 @@ param(
     [switch]$PackedWindowXor,
     [switch]$RetireMask,
     [switch]$FixedHandoff,
+    [switch]$WrapDecode,
     [switch]$AllWeights,
     [ValidateRange(1,10000)][int]$RandomCases = 100
 )
@@ -83,6 +84,10 @@ if ($FixedHandoff) {
     if (!$EarlyGroup) { throw 'FixedHandoff requires EarlyGroup' }
     $variant += '_fixedhandoff'
 }
+if ($WrapDecode) {
+    if (!$ReadAhead) { throw 'WrapDecode requires ReadAhead' }
+    $variant += '_wrapdecode'
+}
 if ($AllWeights) { $variant += '_allweights' }
 $caseCount = $RandomCases + 22 + $(if ($AllWeights) { 76 } else { 0 })
 $sim = Join-Path $root "sim\${variant}_work"
@@ -117,6 +122,7 @@ try {
     if ($SharedFunnel) { $defines += '+define+HQC_SHARED_FUNNEL' }
     if ($RetireMask) { $defines += '+define+HQC_MUL_RETIRE_MASK' }
     if ($FixedHandoff) { $defines += '+define+HQC_MUL_FIXED_HANDOFF' }
+    if ($WrapDecode) { $defines += '+define+HQC_MUL_WRAP_DECODE' }
     if ($NarrowFunnel) { $defines += '+define+HQC_NARROW_FUNNEL' }
     if ($BinaryFunnel) { $defines += '+define+HQC_BINARY_FUNNEL' }
     if ($EarlyGroup) { $defines += '+define+HQC_L8_EARLY_GROUP' }
