@@ -1,6 +1,6 @@
 set root [file normalize [file join [file dirname [info script]] ..]]
 set variant [expr {$argc == 0 ? "baseline" : [lindex $argv 0]}]
-if {$argc > 1 || $variant ni {baseline stream overlap writelocal mulretire handoff handoffretire rmpeak wrapdecode}} {
+if {$argc > 1 || $variant ni {baseline stream overlap writelocal mulretire handoff handoffretire rmpeak wrapdecode splitcapture}} {
     error "Unsupported HQC v5.1 synthesis variant: $variant"
 }
 set reports [file join $root reports thesis_v51 vivado_$variant]
@@ -12,11 +12,12 @@ set defines {}
 set manifests {hqc51_baseline_defines.txt kem_qualified_decoder_defines.txt}
 if {$variant ne "baseline"} { lappend manifests hqc51_stream_defines.txt }
 if {$variant ni {baseline stream}} { lappend manifests hqc51_overlap_defines.txt }
-if {$variant in {writelocal handoff handoffretire rmpeak wrapdecode}} { lappend manifests hqc51_writelocal_defines.txt }
+if {$variant in {writelocal handoff handoffretire rmpeak wrapdecode splitcapture}} { lappend manifests hqc51_writelocal_defines.txt }
 if {$variant in {mulretire handoffretire}} { lappend manifests hqc51_mulretire_defines.txt }
-if {$variant in {handoff handoffretire rmpeak wrapdecode}} { lappend manifests hqc51_handoff_defines.txt }
+if {$variant in {handoff handoffretire rmpeak wrapdecode splitcapture}} { lappend manifests hqc51_handoff_defines.txt }
 if {$variant eq "rmpeak"} { lappend manifests hqc51_rmpeak_defines.txt }
-if {$variant eq "wrapdecode"} { lappend manifests hqc51_wrapdecode_defines.txt }
+if {$variant in {wrapdecode splitcapture}} { lappend manifests hqc51_wrapdecode_defines.txt }
+if {$variant eq "splitcapture"} { lappend manifests hqc51_splitcapture_defines.txt }
 foreach name $manifests {
     set input [open [file join $root scripts $name] r]
     lappend defines {*}[split [string trim [read $input]] \n]

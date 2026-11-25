@@ -20,11 +20,25 @@ module tb_hqc51_encaps;
     logic [7:0] pk[2241], ct[4433], m[16], salt[16], key[32], hh[32], theta[32];
     logic [7:0] random_bytes[912], r2[152];
     int raw_words, committed;
+    int mul_clocks, sample_clocks, overlap_clocks;
+    int prefill_clocks, u_write_clocks, v_write_clocks;
+    bit profile;
     string vectors, base;
     int count, minimum=10000, maximum=0;
     `define SEQ dut.u_fast_core.u_seq
     always @(posedge clk) begin
-        if (start) begin raw_words=0; committed=0; end
+        if (start) begin
+            raw_words=0; committed=0;
+            mul_clocks=0; sample_clocks=0; overlap_clocks=0;
+            prefill_clocks=0; u_write_clocks=0; v_write_clocks=0;
+        end else if (profile && busy) begin
+            if (`SEQ.mul_busy) mul_clocks++;
+            if (`SEQ.samp_busy) sample_clocks++;
+            if (`SEQ.mul_busy && `SEQ.samp_busy) overlap_clocks++;
+            if (`SEQ.state_q == `SEQ.EC_RNG_PREFILL) prefill_clocks++;
+            if (`SEQ.state_q == `SEQ.EC_U_XOR_WRITE) u_write_clocks++;
+            if (`SEQ.state_q == `SEQ.EC_V_XOR_WRITE) v_write_clocks++;
+        end
         if (`SEQ.raw_random_fire) begin
             if (raw_words>=114) $fatal(1,"Unexpected replay word %0d",raw_words);
             for (int b=0;b<8;b++)
@@ -42,6 +56,7 @@ module tb_hqc51_encaps;
     end
     `undef SEQ
     initial begin
+        profile=$test$plusargs("profile");
         if (!$value$plusargs("vectors=%s",vectors)) $fatal(1,"Missing vectors");
         if (!$value$plusargs("cases=%d",count)) count=100;
         if (count<1 || count>100) $fatal(1,"Invalid test count");
@@ -93,6 +108,11 @@ module tb_hqc51_encaps;
             cycles=0;
             while (!done && cycles<12000) begin @(negedge clk); cycles++; end
             if (!done) $fatal(1,"Encaps timeout case=%0d state=%0d",i,dut.u_fast_core.u_seq.state_q);
+            if (profile)
+                $display("ENC_PROFILE case=%0d total=%0d hash=%0d support=%0d mul_state=%0d other=%0d mul_busy=%0d sample_busy=%0d overlap=%0d prefill=%0d u_write=%0d v_write=%0d",
+                    i,cycles,dut.u_fast_core.u_seq.enc_hash_cycles_q,dut.u_fast_core.u_seq.enc_support_cycles_q,
+                    dut.u_fast_core.u_seq.enc_mul_cycles_q,dut.u_fast_core.u_seq.enc_vector_cycles_q,
+                    mul_clocks,sample_clocks,overlap_clocks,prefill_clocks,u_write_clocks,v_write_clocks);
             if (raw_words!=114 || committed!=76) $fatal(1,"Missing replay words or r2 indices");
             if (cycles<minimum) minimum=cycles;
             if (cycles>maximum) maximum=cycles;

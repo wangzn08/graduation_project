@@ -1692,7 +1692,32 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
 `ifdef HQC_HOST_WRITE_PIPE
         logic write_valid_q;
         logic [8:0] write_addr_q;
+`ifdef HQC51_HOST_SPLIT_CAPTURE
+        // Keep late arbitration out of the wide producer capture.
+        logic [3:0] capture_source_q;
+        logic [127:0] capture_encode_q, capture_fold_q, capture_xor_q, capture_direct_q;
+        always_ff @(posedge clk) begin
+            capture_source_q <= {host_encode,host_fold,host_xor,host_direct_xor};
+            capture_encode_q <= codec_out_word;
+            capture_fold_q <= dense_support_data ^ fold_encoded_word;
+            capture_xor_q <= vector_read_data ^ result_ram_rdata;
+            capture_direct_q <= s_ram_wdata;
+        end
+        wire [127:0] write_data_q =
+            ({128{capture_source_q[3]}} & capture_encode_q) |
+            ({128{capture_source_q[2]}} & capture_fold_q) |
+            ({128{capture_source_q[1]}} & capture_xor_q) |
+            ({128{capture_source_q[0]}} & capture_direct_q);
+`ifndef SYNTHESIS
+        logic [127:0] shadow_data_q;
+        always_ff @(posedge clk) shadow_data_q <= write_data;
+        always @(posedge clk) if (rst_n && ram_we)
+            assert (ram_wdata === shadow_data_q)
+                else $fatal(1,"Split host capture changed the stored payload");
+`endif
+`else
         logic [127:0] write_data_q;
+`endif
 `ifdef HQC_HOST_TAIL_PIPE
         logic write_tail_q;
 `endif
@@ -1701,7 +1726,9 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
             write_valid_q <= rst_n && write_valid;
             write_addr_q <= write_addr;
 `ifdef HQC_HOST_TAIL_PIPE
+`ifndef HQC51_HOST_SPLIT_CAPTURE
             write_data_q <= write_word_data;
+`endif
             write_tail_q <= write_tail;
 `else
             write_data_q <= write_data;

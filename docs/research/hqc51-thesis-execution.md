@@ -499,6 +499,45 @@ Retain the candidate for multiplier area experiments, but do not
 promote it over `handoff` for timing. Reports are under
 `reports/thesis_v51/vivado_wrapdecode/route_target175`.
 
+### Packed Output Split Capture
+
+`splitcapture` isolates one change on `wrapdecode`: capture the
+four producer payloads and their one-hot tag in the existing
+write-packet stage, then mux at RAM writeback. The valid, address
+and tail registers keep their original edges. A simulation shadow
+compares the effective RAM payload on each enabled write. No extra
+write stage or BRAM port is introduced.
+
+Use `-SplitCapture -Cases 6` for KeyGen, `-Encaps` and `-Decaps`.
+All six-case screens pass, including rejected Decaps, at
+2761/5215/10031/10031 cycles. Synthesis (`-tclargs splitcapture`)
+reports 28751 LUT, 16933 FF, 26 BRAM36 equivalents and DSP0
+(195 fewer LUT and 397 more FF than `wrapdecode` before routing).
+This is a timing experiment, not evidence of lower switching power.
+
+`-Encaps -Profile -Cases 2` produces a matched phase ledger for
+both variants. Of the 5215 cycles, controller states attribute
+1434 to hash, 1657 to support, 1545 to multiply and 578 to other
+work; the remaining clock is at the transaction boundary. The
+miscellaneous states include 291 prefill, 142 U-write and 141
+V-write clocks. The multiplier and sampler are busy for 3082 and
+2062 clocks respectively, overlapping for 1371; those activity
+counters are not additive with the state counts. The prefill and
+writeback windows are large enough to investigate for the
+115-clock gap to the Encaps target.
+
+Route with `-Variant splitcapture` at the same 175 MHz OOC point.
+WNS improves from -2.041 to -1.463 ns versus `wrapdecode`, and TNS
+from -5873.230 to -3304.392 ns. There are 9309 failing setup
+endpoints, +0.044 ns hold slack, zero routing errors, and no
+critical or error DRC violations. Routed utilization is 29290 LUT,
+16964 FF, 26 BRAM36 equivalents, DSP0, and 11068 multiplier LUT.
+The worst path is now between the two sampler bitmap BRAM halves,
+not the packed output register. `handoff` still has better WNS
+(-1.335 ns), although `splitcapture` has better TNS. Neither
+closes 175 MHz; retain both as distinct comparison points. Reports
+are in `reports/thesis_v51/vivado_splitcapture/route_target175`.
+
 ## Milestone 3: Two Independent Contributions
 
 | Line | Candidate requirement |

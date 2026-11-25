@@ -1,7 +1,7 @@
 set root [file normalize [file join [file dirname [info script]] ..]]
 if {[info exists ::env(HQC_ROUTE_V51_VARIANT)] && $::env(HQC_ROUTE_V51_VARIANT) ne ""} {
     set variant $::env(HQC_ROUTE_V51_VARIANT)
-    if {$variant ni {baseline stream overlap writelocal handoff handoffretire rmpeak wrapdecode}} { error "Unsupported v5.1 route variant" }
+    if {$variant ni {baseline stream overlap writelocal handoff handoffretire rmpeak wrapdecode splitcapture}} { error "Unsupported v5.1 route variant" }
     set reports [file join $root reports thesis_v51 vivado_$variant]
 } else {
     set variant $::env(HQC_ROUTE_VARIANT)
