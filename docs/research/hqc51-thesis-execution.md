@@ -123,6 +123,7 @@ pinned reference vectors:
 ```powershell
 powershell -ExecutionPolicy Bypass -File project_v1/scripts/run_modelsim_hqc51_keygen.ps1
 powershell -ExecutionPolicy Bypass -File project_v1/scripts/run_modelsim_hqc51_keygen.ps1 -Encaps
+powershell -ExecutionPolicy Bypass -File project_v1/scripts/run_modelsim_hqc51_keygen.ps1 -Decaps
 powershell -ExecutionPolicy Bypass -File project_v1/scripts/run_modelsim_hqc51_support.ps1
 powershell -ExecutionPolicy Bypass -File project_v1/scripts/run_modelsim_hqc51_encode.ps1
 ```
@@ -202,12 +203,61 @@ continuous offered input. The tail is 318 clocks to RS front
 completion and 250 more to message valid; the targets (1100/450)
 remain unmet. See `reports/thesis_v51/modelsim_decode/decode_100.log`.
 
-The next baseline gate is Decaps with the standardized 32-byte KEM
-secret key and FO rejection vectors. Preserve preloaded U and V
-during PKE-key reconstruction, and reuse the reconstructed Y, H and
-S where lifetimes and RAM ownership permit. No v5.1 full KEM,
-out-of-bound message equivalence or routed area/latency claim is
-made at this checkpoint.
+### Seed-Format Decaps RTL Gate
+
+The experimental v5.1 top accepts the official 32-byte KEM secret
+key on `seed` for Decaps, after ingesting the 4433-byte ciphertext.
+It does not read the expanded-key input ports or require a host
+public-key load. The shared KeyGen engine reconstructs `seed_ek`,
+`seed_dk`, H, Y and S, holding received U/V in immutable slots 2/3.
+The regenerated S streams from the existing packed result store
+to slot 4. The decrypt multiplier reuses the Y index buffer;
+FO re-encryption reuses H from slot 0. No vector RAM is added in
+this change. The internal seed output ports remain legacy debug
+ports, not a standardized KEM serialization interface.
+
+The Decaps check compares the reconstructed seeds and public-key
+hash, all residual beats for canonical U, the FO compare result,
+and all 32 bytes of the valid or rejected key. A noncanonical U
+tail is unconditionally marked as a mismatch, but its untouched
+serialized tail byte is still absorbed by hash J. The arithmetic
+path ignores the three out-of-ring bits, so its residual does not
+necessarily match upstream C for that malformed input. This does
+not bypass re-encryption or shorten the schedule.
+
+ModelSim passes 100 valid and 100 rejected Decaps operations,
+including the six mutation locations. Both classes take 11298..11306
+cycles from accepted start to observed done, including compressed-key
+reconstruction; ciphertext input transport is excluded. Logs are in
+`reports/thesis_v51/modelsim_keygen/decaps_100.log`. KeyGen and Encaps
+also pass three-case post-integration smoke reruns at 2761 and 5215
+clocks. The earlier 100-case KeyGen and Encaps results are retained.
+
+`-Decaps -Cases 1 -Profile` records phase-entry edges. For case 000,
+reconstruction (including S copy) takes about 2902 clocks, the
+decrypt multiplication/H phase 1534, residual/decoder/J 1797, and
+FO re-encryption and selection about 5066. The serialized V compare
+alone takes 691 clocks in this control. Retaining H removes an XOF
+operation but saves only one clock in this configuration because its
+previous execution overlapped r2 sampling. The 8000-cycle target
+requires changes beyond the V compare and residual handoff.
+
+### First v5.1 Synthesis Snapshot
+
+From `project_v1`, after generating the internal codec tables:
+
+```powershell
+& E:/vivado/Vivado/2022.2/bin/vivado.bat -mode batch -source scripts/synth_hqc51_baseline.tcl
+```
+
+The script consumes the same two define manifests as ModelSim and
+fixes P=2 and weights 67/76/76. The first 8 ns OOC synthesis
+produced 29424 LUT, 16720 FF, 26 BRAM36-equivalent tiles, zero DSP
+and zero latches. Hierarchically the multiplier uses 11788 LUT,
+the encode/decode pair 3397, the sponge 4807, and the shared vector
+memory 1187. Reports and the revision/dirty receipt are in
+`reports/thesis_v51/vivado_baseline`. This is a pre-commit synthesis
+snapshot, not a routed timing result or the final four-way ablation.
 
 ## Milestone 3: Two Independent Contributions
 

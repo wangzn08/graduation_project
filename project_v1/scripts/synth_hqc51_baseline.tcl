@@ -1,0 +1,45 @@
+set root [file normalize [file join [file dirname [info script]] ..]]
+set reports [file join $root reports thesis_v51 vivado_baseline]
+file mkdir $reports
+set part xc7a200tfbg484-3
+set generics {P=2 OMEGA=67 OMEGA_R=76 OMEGA_E=76 MAX_W=76}
+set period 8.0
+set defines {}
+foreach name {hqc51_baseline_defines.txt kem_qualified_decoder_defines.txt} {
+    set input [open [file join $root scripts $name] r]
+    lappend defines {*}[split [string trim [read $input]] \n]
+    close $input
+}
+set rtl {}
+set input [open [file join $root sim modelsim_filelist_kem_entropy.f] r]
+foreach line [split [read $input] \n] {
+    if {![regexp {^\.\./\.\./project_v1/(src/rtl/.+\.sv)$} [string trim $line] _ path]} { continue }
+    if {[file tail $path] eq "gf256_mul_rom_pair.sv"} {
+        set path src/rtl/core/gf256_mul_decode_bilinear_exp.sv
+    }
+    lappend rtl [file join $root $path]
+}
+close $input
+foreach path {hash/hqc51_seed_expand mem/hqc_bram_sdpram mem/hqc_sdp_clock
+              mem/hqc_vec128_sdp_phase mem/hqc_vec128_sdp_bridge} {
+    lappend rtl [file join $root src rtl $path.sv]
+}
+set revision [exec git -C $root rev-parse HEAD]
+set dirty [expr {[exec git -C $root status --porcelain] ne ""}]
+cd [file join $root sim]
+read_verilog -sv $rtl
+set_property verilog_define $defines [current_fileset]
+synth_design -top hqc_kem_top -part $part -mode out_of_context -generic $generics -max_dsp 0
+create_clock -name clk -period $period [get_ports clk]
+report_utilization -file [file join $reports utilization.rpt]
+report_utilization -hierarchical -file [file join $reports hierarchy.rpt]
+report_ram_utilization -file [file join $reports ram.rpt]
+report_timing_summary -delay_type min_max -file [file join $reports timing.rpt]
+set dsps [llength [get_cells -quiet -hierarchical -filter {REF_NAME =~ DSP48*}]]
+set latches [llength [get_cells -quiet -hierarchical -filter {REF_NAME =~ LD*}]]
+set receipt [open [file join $reports configuration.txt] w]
+puts $receipt "REVISION=$revision\nDIRTY=$dirty\nPART=$part\nGENERICS=$generics\nDEFINES=$defines"
+puts $receipt "PERIOD_NS=$period\nDSP_COUNT=$dsps\nLATCH_COUNT=$latches\nSTATE=POST_SYNTH_ONLY_NOT_ROUTED"
+close $receipt
+if {$dsps || $latches} { error "Synthesized $dsps DSP cells and $latches latches" }
+write_checkpoint -force [file join $reports post_synth.dcp]

@@ -1,0 +1,114 @@
+`timescale 1ns/1ps
+module tb_hqc51_decaps;
+    import hqc_kem_pkg::*;
+    logic clk=0, rst_n=0, start=0, ct_valid=0, ct_last=0;
+    always #4 clk=~clk;
+    logic [255:0] seed;
+    logic [63:0] ct_data;
+    wire [255:0] k_out, seed_ek, seed_dk;
+    wire ct_ready,busy,done;
+    hqc_kem_top #(.P(2),.OMEGA(67),.OMEGA_R(76),.OMEGA_E(76),.MAX_W(76)) dut(
+        .clk,.rst_n,.start,.mode(DECAPS),.seed,.seed_ek_in('0),.m_in('0),.salt_in('0),
+        .seed_dk_in('0),.sigma_in('0),.key_data('0),.key_valid(1'b0),.key_ready(),.key_last(1'b0),
+        .ct_data,.ct_valid,.ct_ready,.ct_last,.seed_ek,.seed_dk,
+        .rd_vec('0),.rd_addr('1),.rd_data(),.rd_valid(),.k_out,.busy,.done);
+    `define SEQ dut.u_fast_core.u_seq
+    logic [7:0] ct[4433], dk[32], expected[32], hh[32], dk_pke[32], pk[2241], residual[2208];
+    string vectors,base,prefix;
+    int count, frames, minimum[2]='{20000,20000}, maximum[2]='{0,0};
+    bit noncanonical_u;
+    bit profile=$test$plusargs("profile");
+    int phase_cycle=0, phase_start=0;
+    logic [6:0] prior_state;
+    always @(posedge clk) begin
+        phase_cycle++;
+        if (`SEQ.start_accept) phase_start=phase_cycle;
+        if (profile && rst_n && `SEQ.state_q != prior_state &&
+            (`SEQ.state_q != `SEQ.EC_V_XOR_READ || `SEQ.xor_addr_q == 0))
+            case (`SEQ.state_q)
+                `SEQ.ST_V51_COPY_S, `SEQ.DC_Y_PREP, `SEQ.DC_CODEC_START, `SEQ.DC_G_START,
+                `SEQ.EC_RNG_PREFILL, `SEQ.EC_R2_COPY, `SEQ.EC_U_XOR_READ,
+                `SEQ.EC_S_PREP, `SEQ.EC_V_XOR_READ, `SEQ.ST_DONE:
+                    $display("DECAPS PROFILE %s cycle=%0d %s",prefix,phase_cycle-phase_start,`SEQ.state_q.name());
+                default: ;
+            endcase
+        prior_state=`SEQ.state_q;
+        if (start) frames=0;
+        if (rst_n && `SEQ.dec_codec_payload_valid && `SEQ.codec_in_ready &&
+            `SEQ.state_q == `SEQ.DC_CODEC_FEED) begin
+            if (frames>=138) $fatal(1,"Extra residual beat");
+            for(int b=0;b<16;b++)
+                if (!noncanonical_u && `SEQ.dec_codec_payload[8*b +:8] !== residual[16*frames+b])
+                    $fatal(1,"Residual mismatch %s word=%0d byte=%0d actual=%h expected=%h",
+                           prefix,frames,b,`SEQ.dec_codec_payload[8*b +:8],residual[16*frames+b]);
+            frames++;
+        end
+    end
+
+    initial begin
+        if (!$value$plusargs("vectors=%s",vectors)) $fatal(1,"Missing vectors");
+        if (!$value$plusargs("cases=%d",count)) count=100;
+        if (count<1 || count>100) $fatal(1,"Invalid test count");
+        repeat(16) @(negedge clk);
+        rst_n=1;
+        wait(`SEQ.vectors_ready);
+        @(negedge clk);
+        for(int i=0;i<count;i++) for(int reject=0;reject<2;reject++) begin
+            int cycles;
+            base=$sformatf("%s/case_%0d%0d%0d",vectors,i/100,i/10%10,i%10);
+            prefix=reject ? {base,"_reject_"} : {base,"_"};
+            foreach(ct[j]) ct[j]='x;
+            foreach(dk[j]) begin dk[j]='x; expected[j]='x; hh[j]='x; dk_pke[j]='x; end
+            foreach(pk[j]) pk[j]='x;
+            foreach(residual[j]) residual[j]='x;
+            $readmemh({prefix,"ct.mem"},ct);
+            $readmemh({prefix,"key.mem"},expected);
+            $readmemh({prefix,"residual.mem"},residual);
+            $readmemh({base,"_dk.mem"},dk);
+            $readmemh({base,"_hash_ek.mem"},hh);
+            $readmemh({base,"_ek.mem"},pk);
+            $readmemh({base,"_seed_dk.mem"},dk_pke);
+            foreach(dk[j]) begin
+                if ($isunknown({dk[j],expected[j],dk_pke[j],hh[j],pk[j]})) $fatal(1,"Missing key fixture");
+                seed[8*j +:8]=dk[j];
+            end
+            foreach(ct[j]) if ($isunknown(ct[j])) $fatal(1,"Missing ct fixture byte");
+            noncanonical_u=|ct[2208][7:5];
+            if (noncanonical_u && !reject) $fatal(1,"Valid fixture has noncanonical U");
+            foreach(residual[j]) if ($isunknown(residual[j])) $fatal(1,"Missing residual fixture byte");
+            for(int w=0;w<555;w++) begin
+                ct_data='0;
+                for(int b=0;b<8;b++) if (8*w+b<4433) ct_data[8*b +:8]=ct[8*w+b];
+                ct_last=w==554;
+                ct_valid=1;
+                do @(posedge clk); while (!ct_ready);
+                @(negedge clk);
+            end
+            ct_valid=0; ct_last=0; start=1;
+            @(negedge clk);
+            start=0;
+            if (!busy) $fatal(1,"Decaps rejected the loaded ciphertext");
+            cycles=0;
+            while (!done && cycles<20000) begin @(negedge clk); cycles++; end
+            if (!done) $fatal(1,"Decaps timeout %s state=%0d",prefix,`SEQ.state_q);
+            if (frames!=138) $fatal(1,"Missing residual beats %s got=%0d",prefix,frames);
+            if (`SEQ.fo_mismatch_q !== (reject!=0)) $fatal(1,"Unexpected FO comparison result %s",prefix);
+            foreach(dk[j]) begin
+                if (seed_ek[8*j +:8] !== pk[j] || seed_dk[8*j +:8] !== dk_pke[j])
+                    $fatal(1,"PKE seed mismatch case=%0d byte=%0d",i,j);
+                if (`SEQ.hash_ek_q[8*j +:8] !== hh[j]) $fatal(1,"Rebuilt public key hash mismatch case=%0d byte=%0d",i,j);
+                if (k_out[8*j +:8] !== expected[j])
+                    $fatal(1,"Decaps key mismatch %s byte=%0d got=%h expected=%h FO mismatch=%b",
+                           prefix,j,k_out[8*j +:8],expected[j],`SEQ.fo_mismatch_q);
+            end
+            if (cycles<minimum[reject]) minimum[reject]=cycles;
+            if (cycles>maximum[reject]) maximum[reject]=cycles;
+            @(negedge clk);
+        end
+        $display("HQC51 DECAPS PASS: cases=%0d valid=%0d..%0d reject=%0d..%0d cycles",
+                 count,minimum[0],maximum[0],minimum[1],maximum[1]);
+        $finish;
+    end
+    initial begin #40000000; $fatal(1,"Testbench timeout"); end
+    `undef SEQ
+endmodule

@@ -1,5 +1,5 @@
 // KEM adapter for the independently verified bounded codec. Run tools in sim/.
-module hqc_codec_hybrid_kem (
+module hqc_codec_hybrid_kem #(parameter bit HQC51=0) (
     input logic clk,rst_n,start,decode,
     input logic [127:0] in_word,
     input logic [15:0] in_keep,
@@ -11,7 +11,7 @@ module hqc_codec_hybrid_kem (
     input logic out_ready,
     output wire uncorrectable,busy,done
 );
-    hqc_codec_aligned #(
+    hqc_codec_aligned #(.HQC51(HQC51),
         .MATRIX_FILE("../reports/wb_anchor_vectors/anchor_matrix.mem"),
         .METADATA_FILE("../reports/wb_anchor_vectors/point_metadata.mem"),
         .POLYNOMIAL_FILE("../reports/wb_anchor_vectors/anchor_polynomial.mem"),
