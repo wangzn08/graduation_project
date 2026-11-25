@@ -9,6 +9,7 @@
 #include "parsing.h"
 #include "rng.h"
 #include "symmetric.h"
+#include "vector.h"
 
 static void check(int ok, const char *message) {
     if (!ok) { fprintf(stderr, "%s\n", message); exit(EXIT_FAILURE); }
@@ -92,6 +93,29 @@ int main(int argc, char **argv) {
         field(i, "ek", pk, sizeof pk);
         field(i, "ct", ct, sizeof ct);
         field(i, "key", ss, sizeof ss);
+
+        uint8_t hpk[SEED_BYTES], k_theta[CRYPTO_BYTES + SEED_BYTES];
+        uint8_t support_stream[4 * (2*PARAM_OMEGA_R + PARAM_OMEGA_E)];
+        shake256_xof_ctx encrypt_xof = {0};
+        hash_h(hpk, pk);
+        hash_g(k_theta, hpk, m, salt);
+        check(!memcmp(k_theta, ss, sizeof ss), "KAT hash_g key mismatch");
+        xof_init(&encrypt_xof, k_theta + CRYPTO_BYTES, SEED_BYTES);
+        xof_get_bytes(&encrypt_xof, support_stream, sizeof support_stream);
+        field(i, "support_stream", support_stream, sizeof support_stream);
+        xof_init(&encrypt_xof, k_theta + CRYPTO_BYTES, SEED_BYTES);
+        uint32_t indices[PARAM_OMEGA_R];
+        uint8_t index_bytes[2*PARAM_OMEGA_R];
+        static const char *names[] = {"r2", "e", "r1"};
+        static const unsigned weights[] = {PARAM_OMEGA_R, PARAM_OMEGA_E, PARAM_OMEGA_R};
+        for (unsigned job = 0; job < 3; ++job) {
+            vect_generate_random_support2(&encrypt_xof, indices, weights[job]);
+            for (unsigned j = 0; j < weights[job]; ++j) {
+                index_bytes[2*j] = (uint8_t)indices[j];
+                index_bytes[2*j+1] = (uint8_t)(indices[j] >> 8);
+            }
+            field(i, names[job], index_bytes, 2*weights[job]);
+        }
 
         const unsigned mutation = i % (sizeof masks / sizeof masks[0]);
         ct[positions[mutation]] ^= masks[mutation];

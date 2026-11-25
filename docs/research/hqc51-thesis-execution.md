@@ -75,8 +75,8 @@ the decapsulation input is the official 32-byte KEM seed.
 Under `kat_ref/rtl_vectors`, each `case_NNN_FIELD.mem` is one
 hex byte per address in serialization order, first byte at zero.
 The fields are `dk`, `m`, `salt`, `ek`, `ct`, `key`,
-`reject_ct`, `reject_key`, `seed_pke`, `sigma`, `seed_dk`
-and `seed_ek`. Only the
+`reject_ct`, `reject_key`, `seed_pke`, `sigma`, `seed_dk`, `seed_ek`,
+`support_stream`, `r2`, `e` and `r1`. Only the
 seed-format `dk` and ciphertext are external decapsulation inputs;
 `seed_pke` and `sigma` serve as internal checkpoints.
 
@@ -107,9 +107,37 @@ checked for X before use. The reported window is 80 clocks from
 the accepted start to done without stalls, up to 97 in this test's
 stall pattern. See `reports/thesis_v51/modelsim_seed/seed.log`.
 
-The software reference, vector corpus and seed-expansion module
-gates pass. This module is not yet connected to the KEM sequencer.
-No v5.1 KeyGen/Decaps/FO or routed area/latency claim is made.
+### KeyGen And Support Replay RTL Gates
+
+Run the following from the repository root after generating the
+pinned reference vectors:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File project_v1/scripts/run_modelsim_hqc51_keygen.ps1
+powershell -ExecutionPolicy Bypass -File project_v1/scripts/run_modelsim_hqc51_support.ps1
+```
+
+The experimental `HQC51_KEYGEN` sequencer configuration uses the
+shared sponge for seed expansion and the v5.1 KeyGen XOF flow.
+ModelSim passes all 100 fixtures: the entire 2241-byte encapsulation
+key (`seed_ek` and `s`) and the internal `seed_dk` match the official
+C reference. Accepted start to done is 2761..2769 clocks; readout
+is excluded. This configuration covers KeyGen only. The test does
+not exercise a public dk serialization interface or validate a
+routed clock frequency.
+
+The standalone support replay test matches 300 ordered sets
+(`r2`, `e`, `r1` across 100 cases; 22800 indices). Each set consumes
+38 64-bit words from the official random stream, with 459..461
+clocks per set in this bench. The test checks ordered indices and
+word count, not the integrated Encaps stream or hash schedule.
+Logs are `reports/thesis_v51/modelsim_keygen/keygen_100.log` and
+the support replay log under `reports/thesis_v51/modelsim_support`.
+
+Next baseline gates are v5.1 Encaps against the complete ciphertext
+and shared key, then Decaps with the 32-byte public dk and FO
+rejection vectors. No v5.1 full KEM, decoder equivalence or routed
+area/latency claim is made at this checkpoint.
 
 ## Milestone 3: Two Independent Contributions
 

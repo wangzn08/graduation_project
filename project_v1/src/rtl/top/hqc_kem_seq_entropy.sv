@@ -34,6 +34,9 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
     output logic         done
 );
     localparam int WORDS = VEC128_WORDS;
+    localparam int MAX_SUPPORT_WEIGHT = OMEGA > OMEGA_R ? OMEGA : OMEGA_R;
+    localparam int SUPPORT_RAW_WORDS = (2*OMEGA_R + OMEGA_E + 1)/2;
+    localparam bit SUPPORT_HALF_WORD = (OMEGA_R % 2) != 0;
 `ifdef HQC_HASH_MUL_OVERLAP
     localparam bit HASH_MUL_OVERLAP = 1'b1;
 `else
@@ -49,7 +52,11 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
     localparam bit VECTOR_PIPELINE = 1'b0;
 `endif
 
+`ifdef HQC51_KEYGEN
+    typedef enum logic [6:0] {
+`else
     typedef enum logic [5:0] {
+`endif
         ST_IDLE,
         ST_HI_RUN,
         ST_Y_SAMPLE,
@@ -114,6 +121,9 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
         DC_HJ_RUN,
         DC_G_START,
         EC_RNG_PREFILL
+`ifdef HQC51_KEYGEN
+        , ST_V51_SEED
+`endif
     } state_e;
 
     state_e state_q;
@@ -151,7 +161,11 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                 3'd1: begin
                     d.op = OP_SAMPLE;
                     d.hash_domain = X_SHAKE;
+`ifdef HQC51_KEYGEN
+                    d.length = 16'd32;
+`else
                     d.length = 16'd33;
+`endif
                     d.weight = OMEGA[6:0];
                 end
                 3'd2: begin
@@ -162,7 +176,11 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                 3'd3: begin
                     d.op = OP_HASH;
                     d.hash_domain = X_SHAKE;
+`ifdef HQC51_KEYGEN
+                    d.length = 16'd32;
+`else
                     d.length = 16'd33;
+`endif
                 end
                 3'd4: begin
                     d.op = OP_MUL;
@@ -250,10 +268,14 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
     logic [127:0] ct_salt_q;
     logic ct_loaded_q;
 
+`ifdef HQC51_KEYGEN
+    assign start_accept = vectors_ready && (state_q == ST_IDLE) && start && mode == KEYGEN;
+`else
     assign start_accept = vectors_ready && (state_q == ST_IDLE) && start &&
                           ((mode == KEYGEN) ||
                            (mode == ENCAPS && key_loaded_q) ||
                            (mode == DECAPS && key_loaded_q && ct_loaded_q));
+`endif
     assign ct_ready = vectors_ready && (state_q == ST_IDLE) && !start_accept;
     assign key_ready = vectors_ready && (state_q == ST_IDLE) && !start_accept && !ct_valid;
     assign key_fire = key_valid && key_ready;
@@ -464,6 +486,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
     end
 
     logic sp_start_q;
+    wire sp_launch;
     logic [15:0] sp_sq_len;
     logic [63:0] sp_sq_data;
     logic sp_sq_valid, sp_sq_ready, sp_busy, sp_done;
@@ -513,14 +536,52 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                          (state_q == EC_RNG_PREFILL && rng_capture_done) ||
                          (state_q == DC_Y_STOP)) && sp_busy;
 
+`ifdef HQC51_KEYGEN
+    wire seed_owner = state_q == ST_V51_SEED;
+    wire seed_start, seed_done, seed_msg_valid, seed_msg_last, seed_sq_ready;
+    wire sponge_msg_ready, sponge_sq_valid;
+    wire [15:0] seed_msg_len, seed_sq_len;
+    wire [63:0] seed_msg_data;
+    wire [7:0] seed_msg_keep;
+    wire [255:0] seed_new_dk, seed_new_ek;
+    hdom_e seed_domain;
+    hqc51_seed_expand u_seed (
+        .clk, .rst_n, .start(start_accept), .seed_kem(seed), .busy(), .done(seed_done),
+        .seed_pke(), .seed_dk(seed_new_dk), .seed_ek(seed_new_ek), .sigma(),
+        .sp_start(seed_start), .sp_domain(seed_domain),
+        .sp_msg_len(seed_msg_len), .sp_sq_len(seed_sq_len),
+        .sp_msg_data(seed_msg_data), .sp_msg_keep(seed_msg_keep),
+        .sp_msg_valid(seed_msg_valid), .sp_msg_last(seed_msg_last),
+        .sp_msg_ready(seed_owner && sponge_msg_ready), .sp_sq_data,
+        .sp_sq_valid(seed_owner && sponge_sq_valid), .sp_sq_ready(seed_sq_ready)
+    );
+    assign msg_ready = !seed_owner && sponge_msg_ready;
+    assign sp_sq_valid = !seed_owner && sponge_sq_valid;
+    assign sp_launch = seed_owner ? seed_start : sp_start_q;
     hqc_sponge_fast u_sponge (
-        .clk, .rst_n, .start(sp_start_q), .domain(active_desc.hash_domain),
+        .clk, .rst_n, .start(sp_launch),
+        .domain(seed_owner ? seed_domain : active_desc.hash_domain),
+        .msg_len_bytes(seed_owner ? seed_msg_len : active_desc.length),
+        .sq_len_bytes(seed_owner ? seed_sq_len : sp_sq_len),
+        .sq_continuous(!seed_owner && sp_sq_continuous), .sq_stop(!seed_owner && sp_sq_stop),
+        .msg_data(seed_owner ? seed_msg_data : msg_data),
+        .msg_keep(seed_owner ? seed_msg_keep : msg_keep),
+        .msg_valid(seed_owner ? seed_msg_valid : msg_valid),
+        .msg_last(seed_owner ? seed_msg_last : msg_last), .msg_ready(sponge_msg_ready),
+        .sq_data(sp_sq_data), .sq_valid(sponge_sq_valid),
+        .sq_ready(seed_owner ? seed_sq_ready : sp_sq_ready), .busy(sp_busy), .done(sp_done)
+    );
+`else
+    assign sp_launch = sp_start_q;
+    hqc_sponge_fast u_sponge (
+        .clk, .rst_n, .start(sp_launch), .domain(active_desc.hash_domain),
         .msg_len_bytes(active_desc.length), .sq_len_bytes(sp_sq_len),
         .sq_continuous(sp_sq_continuous), .sq_stop(sp_sq_stop),
         .msg_data, .msg_keep, .msg_valid, .msg_last, .msg_ready,
         .sq_data(sp_sq_data), .sq_valid(sp_sq_valid), .sq_ready(sp_sq_ready),
         .busy(sp_busy), .done(sp_done)
     );
+`endif
 
     logic samp_start_q;
     logic [63:0] samp_rand_data;
@@ -577,7 +638,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
 `ifdef HQC_RANGE_PIPELINE
     (* keep_hierarchy = "yes" *)
 `endif
-    hqc_sampler_fast #(.N(N), .LOGN(LOGN), .MAX_W(75),
+    hqc_sampler_fast #(.N(N), .LOGN(LOGN), .MAX_W(MAX_SUPPORT_WEIGHT),
 `ifdef HQC_RANGE_PIPELINE
         .RANGE_PIPELINE(1)
 `else
@@ -662,7 +723,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                 sp_sq_ready = samp_rand_ready;
             end
             EC_E_CLEAR, EC_E_SAMPLE: begin
-                samp_rand_data = {sp_sq_data[31:0], support_raw_hi_q};
+                samp_rand_data = SUPPORT_HALF_WORD ? {sp_sq_data[31:0], support_raw_hi_q} : sp_sq_data;
                 samp_rand_valid = sp_sq_valid;
                 sp_sq_ready = samp_rand_ready;
             end
@@ -687,7 +748,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
         if (rng_replay_enable) begin
             sp_sq_ready = state_q == EC_H_RUN;
             if (!(rng_r1_phase && support_replay_word_q)) begin
-                samp_rand_data = rng_e_phase ?
+                samp_rand_data = rng_e_phase && SUPPORT_HALF_WORD ?
                     {rng_replay_data[31:0], support_raw_hi_q} : rng_replay_data;
                 samp_rand_valid = rng_replay_valid;
             end
@@ -910,7 +971,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
 
     // H commits a 128-bit word every second squeeze beat. Replay takes
     // idle scalar slots, never the multiplier's B-port return network.
-    hqc_rand_replay128 u_rng_replay (
+    hqc_rand_replay128 #(.RAW_WORDS(SUPPORT_RAW_WORDS)) u_rng_replay (
         .clk,.rst_n,.capture_start(rng_capture_q),.capture_data(sp_sq_data),
         .capture_valid(state_q == EC_RNG_PREFILL && sp_sq_valid),
         .capture_ready(rng_capture_ready),.capture_done(rng_capture_done),
@@ -1052,7 +1113,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
 
     hqc_sparse_mul_b128_l8 #(
         .N(N), .B(128), .WORDS(WORDS), .LOGN(LOGN),
-        .MAX_W(75), .BANKS(8), .READ_AHEAD(VECTOR_READ_AHEAD),
+        .MAX_W(MAX_SUPPORT_WEIGHT), .BANKS(8), .READ_AHEAD(VECTOR_READ_AHEAD),
         .RESIDENT_PRODUCT(RESIDENT_PRODUCT),
         .STREAM_RESULT_PORT(1'b1),
 `ifdef HQC_L8_WINDOW
@@ -1829,7 +1890,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                 rd_vec_q <= rd_vec;
                 rd_half_q <= rd_addr[0];
             end
-            if (sp_start_q) sponge_outstanding_q <= 1'b1;
+            if (sp_launch) sponge_outstanding_q <= 1'b1;
             else if (sp_done) sponge_outstanding_q <= 1'b0;
             if (samp_start_q) sampler_outstanding_q <= 1'b1;
             else if (samp_done) sampler_outstanding_q <= 1'b0;
@@ -2056,9 +2117,13 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                         slot_valid_q <= '0;
                         hi_lane_q <= '0;
                         y_tail_replayed_q <= 1'b0;
+`ifdef HQC51_KEYGEN
+                        state_q <= ST_V51_SEED;
+`else
                         msg_start_q <= 1'b1;
                         sp_start_q <= 1'b1;
                         state_q <= ST_HI_RUN;
+`endif
                     end else if (mode == ENCAPS) begin
                         slot_valid_q <= 7'b0010000;
                         key_loaded_q <= 1'b0;
@@ -2104,6 +2169,18 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                     end
                 end
 
+`ifdef HQC51_KEYGEN
+                ST_V51_SEED: if (seed_done) begin
+                    seed_dk <= seed_new_dk;
+                    seed_ek <= seed_new_ek;
+                    pc_q <= 3'd3;
+                    hash_lane_q <= '0;
+                    msg_start_q <= 1'b1;
+                    sp_start_q <= 1'b1;
+                    slot_owner_q[SLOT0] <= OWN_HASH;
+                    state_q <= ST_H_RUN;
+                end
+`endif
                 ST_HI_RUN: if (sp_sq_valid && sp_sq_ready) begin
                     if (hi_lane_q < 4) seed_dk[64*hi_lane_q +: 64] <= sp_sq_data;
                     else seed_ek[64*(hi_lane_q-4) +: 64] <= sp_sq_data;
@@ -2352,7 +2429,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                     if (samp_done) support_sample_done_q <= 1'b1;
                     if (DENSE_SUPPORT || clear_addr_q == WORDS-1) begin
                         if (support_sample_done_q || samp_done) begin
-                            support_replay_word_q <= 1'b1;
+                            support_replay_word_q <= SUPPORT_HALF_WORD;
                             scatter_index_q <= '0;
                             state_q <= EC_E_SCAT_REQ;
                         end else state_q <= EC_E_SAMPLE;
@@ -2361,7 +2438,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
 
                 EC_E_SAMPLE: if (samp_done) begin
                     support_sample_done_q <= 1'b1;
-                    support_replay_word_q <= 1'b1;
+                    support_replay_word_q <= SUPPORT_HALF_WORD;
                     scatter_index_q <= '0;
                     state_q <= EC_E_SCAT_REQ;
                 end
@@ -2766,7 +2843,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                           mem_compare_addr == mem_seq_addr))
                     else $error("Vector XOR in-place read/write collision");
             end
-            assert (!(sp_start_q && sponge_outstanding_q && !sp_done))
+            assert (!(sp_launch && sponge_outstanding_q && !sp_done))
                 else $error("Fast KEM sponge double issue");
             assert (!(samp_start_q && sampler_outstanding_q && !samp_done))
                 else $error("Fast KEM sampler double issue");
@@ -2814,8 +2891,8 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                     else $error("Decaps em XOR bypassed issue predicate");
 
             if (sampler_type == S_SUPPORT2 && samp_done)
-                assert (samp_rand_bytes_used == 16'd300)
-                    else $error("SUPPORT2 did not consume exactly 300 bytes");
+                assert (samp_rand_bytes_used == 16'(4*sampler_weight))
+                    else $error("SUPPORT2 byte consumption differs from weight");
             if ((state_q == EC_R1_CLEAR || state_q == EC_R1_SAMPLE) &&
                 support_replay_word_q &&
                 samp_rand_valid && samp_rand_ready)
