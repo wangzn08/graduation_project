@@ -1,0 +1,122 @@
+`timescale 1ns/1ps
+module tb_hqc51_encaps;
+    import hqc_kem_pkg::*;
+    logic clk=0, rst_n=0, start=0, key_valid=0, key_last=0;
+    always #4 clk=~clk;
+    logic [255:0] seed_ek_in;
+    logic [127:0] m_in, salt_in;
+    logic [63:0] key_data;
+    logic [9:0] rd_addr='1;
+    logic [1:0] rd_vec=1;
+    wire [255:0] k_out;
+    wire [63:0] rd_data;
+    wire key_ready, rd_valid, busy, done;
+    hqc_kem_top #(.P(2),.OMEGA(67),.OMEGA_R(76),.OMEGA_E(76),.MAX_W(76)) dut(
+        .clk,.rst_n,.start,.mode(ENCAPS),.seed('0),.seed_ek_in,.m_in,.salt_in,
+        .seed_dk_in('0),.sigma_in('0),.key_data,.key_valid,.key_ready,.key_last,
+        .ct_data('0),.ct_valid(1'b0),.ct_ready(),.ct_last(1'b0),.seed_ek(),.seed_dk(),
+        .rd_vec,.rd_addr,.rd_data,.rd_valid,.k_out,.busy,.done);
+
+    logic [7:0] pk[2241], ct[4433], m[16], salt[16], key[32], hh[32], theta[32];
+    logic [7:0] random_bytes[912], r2[152];
+    int raw_words, committed;
+    string vectors, base;
+    int count, minimum=10000, maximum=0;
+    `define SEQ dut.u_fast_core.u_seq
+    always @(posedge clk) begin
+        if (start) begin raw_words=0; committed=0; end
+        if (`SEQ.raw_random_fire) begin
+            if (raw_words>=114) $fatal(1,"Unexpected replay word %0d",raw_words);
+            for (int b=0;b<8;b++)
+                if (`SEQ.raw_random_word[8*b +:8] !== random_bytes[8*raw_words+b])
+                    $fatal(1,"Random replay mismatch word=%0d byte=%0d",raw_words,b);
+            raw_words++;
+        end
+        if (`SEQ.direct_index_we) begin
+            int a;
+            a=int'(`SEQ.direct_index_waddr);
+            if (a>=76 || 16'(`SEQ.direct_index_wdata) !== {r2[2*a+1],r2[2*a]})
+                $fatal(1,"r2 index mismatch addr=%0d got=%0d exp=%0d",a,`SEQ.direct_index_wdata,{r2[2*a+1],r2[2*a]});
+            committed++;
+        end
+    end
+    `undef SEQ
+    initial begin
+        if (!$value$plusargs("vectors=%s",vectors)) $fatal(1,"Missing vectors");
+        if (!$value$plusargs("cases=%d",count)) count=100;
+        if (count<1 || count>100) $fatal(1,"Invalid test count");
+        repeat (5) @(negedge clk);
+        rst_n=1;
+        wait (dut.u_fast_core.u_seq.vectors_ready);
+        @(negedge clk);
+        for (int i=0;i<count;i++) begin
+            int cycles;
+            logic [63:0] expected;
+            base=$sformatf("%s/case_%0d%0d%0d",vectors,i/100,i/10%10,i%10);
+            foreach (pk[j]) pk[j]='x;
+            foreach (ct[j]) ct[j]='x;
+            foreach (m[j]) begin m[j]='x; salt[j]='x; end
+            foreach (key[j]) begin key[j]='x; hh[j]='x; theta[j]='x; end
+            foreach (random_bytes[j]) random_bytes[j]='x;
+            foreach (r2[j]) r2[j]='x;
+            $readmemh({base,"_ek.mem"},pk);
+            $readmemh({base,"_ct.mem"},ct);
+            $readmemh({base,"_m.mem"},m);
+            $readmemh({base,"_salt.mem"},salt);
+            $readmemh({base,"_key.mem"},key);
+            $readmemh({base,"_hash_ek.mem"},hh);
+            $readmemh({base,"_theta.mem"},theta);
+            $readmemh({base,"_support_stream.mem"},random_bytes);
+            $readmemh({base,"_r2.mem"},r2);
+            foreach (pk[j]) if ($isunknown(pk[j])) $fatal(1,"Missing public key byte");
+            foreach (ct[j]) if ($isunknown(ct[j])) $fatal(1,"Missing ciphertext byte");
+            foreach (m[j]) begin
+                if ($isunknown({m[j],salt[j]}) || ct[4417+j] !== salt[j]) $fatal(1,"Bad message/salt fixture");
+                m_in[8*j +:8]=m[j]; salt_in[8*j +:8]=salt[j];
+            end
+            foreach (key[j]) begin
+                if ($isunknown({key[j],hh[j],theta[j]})) $fatal(1,"Missing encaps hash fixture");
+                seed_ek_in[8*j +:8]=pk[j];
+            end
+            for (int w=0;w<277;w++) begin
+                key_data='0;
+                for (int b=0;b<8;b++) if (8*w+b<2209) key_data[8*b +:8]=pk[32+8*w+b];
+                key_last=w==276;
+                key_valid=1;
+                do @(posedge clk); while (!key_ready);
+                @(negedge clk);
+            end
+            key_valid=0; key_last=0; start=1;
+            @(negedge clk);
+            start=0;
+            if (!busy) $fatal(1,"Encaps not accepted case=%0d",i);
+            cycles=0;
+            while (!done && cycles<12000) begin @(negedge clk); cycles++; end
+            if (!done) $fatal(1,"Encaps timeout case=%0d state=%0d",i,dut.u_fast_core.u_seq.state_q);
+            if (raw_words!=114 || committed!=76) $fatal(1,"Missing replay words or r2 indices");
+            if (cycles<minimum) minimum=cycles;
+            if (cycles>maximum) maximum=cycles;
+            foreach (key[j]) begin
+                if (dut.u_fast_core.u_seq.hash_ek_q[8*j +:8] !== hh[j] ||
+                    dut.u_fast_core.u_seq.k_theta_q[256+8*j +:8] !== theta[j] ||
+                    k_out[8*j +:8] !== key[j]) $fatal(1,"Encaps hash/key mismatch case=%0d byte=%0d",i,j);
+            end
+            for (int vector=1;vector<=2;vector++) begin
+                rd_vec=2'(vector);
+                for (int w=0;w<(vector==1 ? 277 : 276);w++) begin
+                    expected='0;
+                    for (int b=0;b<8;b++) if (8*w+b<(vector==1 ? 2209 : 2208))
+                        expected[8*b +:8]=ct[(vector==1 ? 0 : 2209)+8*w+b];
+                    rd_addr=10'(w);
+                    @(negedge clk);
+                    if (rd_valid !== 1'b1 || rd_data !== expected)
+                        $fatal(1,"Encaps mismatch case=%0d vector=%0d word=%0d got=%h expected=%h",i,vector,w,rd_data,expected);
+                end
+            end
+            rd_addr='1;
+        end
+        $display("HQC51 ENCAPS PASS: cases=%0d cycles=%0d..%0d",count,minimum,maximum);
+        $finish;
+    end
+    initial begin #16000000; $fatal(1,"Testbench timeout"); end
+endmodule

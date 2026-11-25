@@ -53,8 +53,10 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
 `endif
 
 `ifdef HQC51_KEYGEN
+    localparam bit HQC51_BASELINE = 1;
     typedef enum logic [6:0] {
 `else
+    localparam bit HQC51_BASELINE = 0;
     typedef enum logic [5:0] {
 `endif
         ST_IDLE,
@@ -218,7 +220,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                     active_desc.hash_domain = H_G;
                     active_desc.length = 16'd65;
                 end
-                EC_H_RUN: active_desc.length = 16'd33;
+                EC_H_RUN: active_desc.length = HQC51_BASELINE ? 16'd32 : 16'd33;
                 DC_HH_RUN: begin
                     active_desc.hash_domain = H_H;
                     active_desc.length = 16'd2242;
@@ -227,7 +229,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                     active_desc.hash_domain = H_J;
                     active_desc.length = 16'd4482;
                 end
-                default: active_desc.length = 16'd33;
+                default: active_desc.length = HQC51_BASELINE ? 16'd32 : 16'd33;
             endcase
         end
     end
@@ -269,7 +271,8 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
     logic ct_loaded_q;
 
 `ifdef HQC51_KEYGEN
-    assign start_accept = vectors_ready && (state_q == ST_IDLE) && start && mode == KEYGEN;
+    assign start_accept = vectors_ready && (state_q == ST_IDLE) && start &&
+                          (mode == KEYGEN || (mode == ENCAPS && key_loaded_q));
 `else
     assign start_accept = vectors_ready && (state_q == ST_IDLE) && start &&
                           ((mode == KEYGEN) ||
@@ -372,9 +375,11 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                 end
             end
             EC_H_RUN: begin
-                enc_msg_valid = !dec_h_ready_q && (enc_msg_beat_q < 5);
-                if (enc_msg_beat_q < 4)
+                enc_msg_valid = !dec_h_ready_q && (enc_msg_beat_q < (HQC51_BASELINE ? 4 : 5));
+                if (enc_msg_beat_q < 4) begin
                     enc_msg_data = enc_seed_ek_q[64*enc_msg_beat_q +: 64];
+                    enc_msg_last = HQC51_BASELINE && enc_msg_beat_q == 3;
+                end
                 else begin
                     enc_msg_data = 64'h01;
                     enc_msg_keep = 8'h01;
@@ -382,9 +387,12 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                 end
             end
             EC_R2_SAMPLE, EC_RNG_PREFILL: begin
-                enc_msg_valid = (hash_state != EC_R2_SAMPLE || !rng_use_replay) && (enc_msg_beat_q < 5);
-                if (enc_msg_beat_q < 4)
+                enc_msg_valid = (hash_state != EC_R2_SAMPLE || !rng_use_replay) &&
+                                (enc_msg_beat_q < (HQC51_BASELINE ? 4 : 5));
+                if (enc_msg_beat_q < 4) begin
                     enc_msg_data = k_theta_q[256 + 64*enc_msg_beat_q +: 64];
+                    enc_msg_last = HQC51_BASELINE && enc_msg_beat_q == 3;
+                end
                 else begin
                     enc_msg_data = 64'h01;
                     enc_msg_keep = 8'h01;
@@ -546,7 +554,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
     wire [255:0] seed_new_dk, seed_new_ek;
     hdom_e seed_domain;
     hqc51_seed_expand u_seed (
-        .clk, .rst_n, .start(start_accept), .seed_kem(seed), .busy(), .done(seed_done),
+        .clk, .rst_n, .start(start_accept && mode == KEYGEN), .seed_kem(seed), .busy(), .done(seed_done),
         .seed_pke(), .seed_dk(seed_new_dk), .seed_ek(seed_new_ek), .sigma(),
         .sp_start(seed_start), .sp_domain(seed_domain),
         .sp_msg_len(seed_msg_len), .sp_sq_len(seed_sq_len),
@@ -856,6 +864,16 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
     wire [127:0] dec_codec_payload;
     wire dec_codec_payload_valid, dec_codec_payload_last, dec_codec_can_issue;
 
+`ifdef HQC51_KEYGEN
+    hqc_codec_encode_only #(.HQC51(1)) u_codec (
+        .clk, .rst_n, .start(codec_start_q),
+        .in_word(enc_m_q), .in_keep(16'hffff), .in_valid(codec_input_pending_q),
+        .in_last(1'b1), .in_ready(codec_in_ready),
+        .out_word(codec_out_word), .out_keep(codec_out_keep),
+        .out_valid(codec_out_valid), .out_last(codec_out_last),
+        .out_ready(codec_out_ready), .busy(codec_busy), .done(codec_done)
+    );
+`else
 `ifdef HQC_CODEC_HYBRID
     hqc_codec_hybrid_kem u_codec (
 `else
@@ -874,6 +892,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
         .out_ready(codec_out_ready), .uncorrectable(),
         .busy(codec_busy), .done(codec_done)
     );
+`endif
 
     always_comb begin
         codec_out_ready = 1'b0;
@@ -2794,6 +2813,9 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
 `ifndef SYNTHESIS
     always_ff @(posedge clk) begin
         if (rst_n) begin
+            if (HQC51_BASELINE && rng_use_replay && (state_q == EC_E_SCAT_REQ || state_q == EC_E_SCAT_MEM))
+                assert (DENSE_SUPPORT && FOLD_DENSE_ERROR)
+                    else $fatal(1,"Error vector would overwrite unread r1 entropy in SLOT5");
             if (rng_capture_done)
                 assert (sp_sq_stop && state_q == EC_RNG_PREFILL && !sp_sq_valid)
                     else $fatal(1,"Entropy prefill did not stop the continuous squeeze");

@@ -76,7 +76,8 @@ Under `kat_ref/rtl_vectors`, each `case_NNN_FIELD.mem` is one
 hex byte per address in serialization order, first byte at zero.
 The fields are `dk`, `m`, `salt`, `ek`, `ct`, `key`,
 `reject_ct`, `reject_key`, `seed_pke`, `sigma`, `seed_dk`, `seed_ek`,
-`hash_ek`, `theta`, `support_stream`, `r2`, `e`, `r1` and `em`. Only the
+`hash_ek`, `theta`, `support_stream`, `r2`, `e`, `r1`, `em`, `residual`,
+`rm_symbols`, `reject_residual` and `reject_rm_symbols`. Only the
 seed-format `dk` and ciphertext are external decapsulation inputs;
 `seed_pke` and `sigma` serve as internal checkpoints.
 
@@ -86,6 +87,12 @@ the public decapsulation output equals upstream `hash_j` computed
 via its own parsing, seed expansion and hashing calls, and differs
 from the valid key. The mutation ledger and all vector file hashes
 are in `fo_mutations.csv` and `vectors_sha256.txt`.
+
+The 2208-byte residual and 46-byte ordered RM output are computed
+with upstream vector, key parsing and RM functions for the valid
+and mutated ciphertexts. All 100 valid residuals also decode back
+to the original message with upstream `code_decode`. Mutated RM
+outputs are diagnostic; the rejection key remains the KEM oracle.
 
 ### Seed Expansion RTL Gate
 
@@ -107,25 +114,43 @@ checked for X before use. The reported window is 80 clocks from
 the accepted start to done without stalls, up to 97 in this test's
 stall pattern. See `reports/thesis_v51/modelsim_seed/seed.log`.
 
-### KeyGen And Support Replay RTL Gates
+### KeyGen, Encaps And Component RTL Gates
 
 Run the following from the repository root after generating the
 pinned reference vectors:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File project_v1/scripts/run_modelsim_hqc51_keygen.ps1
+powershell -ExecutionPolicy Bypass -File project_v1/scripts/run_modelsim_hqc51_keygen.ps1 -Encaps
 powershell -ExecutionPolicy Bypass -File project_v1/scripts/run_modelsim_hqc51_support.ps1
 powershell -ExecutionPolicy Bypass -File project_v1/scripts/run_modelsim_hqc51_encode.ps1
 ```
 
-The experimental `HQC51_KEYGEN` sequencer configuration uses the
-shared sponge for seed expansion and the v5.1 KeyGen XOF flow.
+The experimental sequencer configuration (build switch
+`HQC51_KEYGEN`) uses the shared sponge for seed expansion and the
+v5.1 KeyGen XOF flow. Both top-level tests use weights 67/76/76.
 ModelSim passes all 100 fixtures: the entire 2241-byte encapsulation
 key (`seed_ek` and `s`) and the internal `seed_dk` match the official
 C reference. Accepted start to done is 2761..2769 clocks; readout
-is excluded. This configuration covers KeyGen only. The test does
-not exercise a public dk serialization interface or validate a
-routed clock frequency.
+is excluded. The test does not exercise a public dk serialization
+interface or validate a routed clock frequency.
+
+The same build passes 100 Encaps cases: all 2209 U bytes, 2208 V
+bytes, 32 key bytes, internal `hash_ek` and `theta`, all 114
+replayed words and all 76 ordered r2 indices per case match the
+upstream corpus. Salt is supplied by the test as encapsulation
+randomness; the fixture confirms it is the serialized ciphertext
+suffix. The top uses separate U/V result ports, not a contiguous
+ciphertext serializer. Each case takes 5215 clocks from accepted
+start to done, excluding key load and output readback. This is
+115 clocks above the 5100-clock goal. See
+`reports/thesis_v51/modelsim_keygen/encaps_100.log`.
+
+Enable dense error folding in this build: the packed entropy replay
+shares SLOT5 with the standalone E vector, and writing E there
+before r1 is sampled corrupts the unread entropy. Folding E into
+the encoded vector in SLOT6 keeps SLOT5 immutable until the last
+replay word; the simulator checks this configuration dependency.
 
 The standalone support replay test matches 300 ordered sets
 (`r2`, `e`, `r1` across 100 cases; 22800 indices). Each set consumes
@@ -151,10 +176,12 @@ Evaluate the existing bounded decoder with this boundary map and
 RM input permutation before replacing its internal field tables.
 The map does not imply agreement beyond the correction bound.
 
-Next baseline gates are v5.1 Encaps against the complete ciphertext
-and shared key, then Decaps with the 32-byte public dk and FO
-rejection vectors. No v5.1 full KEM, decoder equivalence or routed
-area/latency claim is made at this checkpoint.
+The next baseline gate is Decaps with the standardized 32-byte KEM
+secret key and FO rejection vectors. Preserve preloaded U and V
+during PKE-key reconstruction, and reuse the reconstructed Y, H and
+S where lifetimes and RAM ownership permit. No v5.1 full KEM,
+decoder equivalence or routed area/latency claim is made at this
+checkpoint.
 
 ## Milestone 3: Two Independent Contributions
 

@@ -5,10 +5,13 @@
 #include <string.h>
 
 #include "code.h"
+#include "gf2x.h"
 #include "hqc-kem.h"
+#include "hqc.h"
 #include "parameters.h"
 #include "parsing.h"
 #include "rng.h"
+#include "reed_muller.h"
 #include "symmetric.h"
 #include "vector.h"
 
@@ -46,6 +49,35 @@ static void field(unsigned i, const char *name, const uint8_t *x, size_t len) {
     FILE *f = fopen(path, "w");
     check(f != NULL, "Cannot create vector file");
     emit(f, x, len);
+}
+
+static void word_field(unsigned i, const char *name, const uint64_t *words, size_t len) {
+    uint8_t bytes[VEC_N1N2_SIZE_BYTES];
+    check(len <= sizeof bytes, "Invalid word vector length");
+    for (size_t j = 0; j < len; ++j) bytes[j] = (uint8_t)(words[j/8] >> (8*(j%8)));
+    field(i, name, bytes, len);
+}
+
+static void decode_fields(unsigned i, const uint8_t *ct, const uint8_t *dk_pke, const uint8_t *m,
+                          const char *residual_name, const char *symbols_name) {
+    uint64_t u[VEC_N_PKE_WORDS] = {0}, v[VEC_N1N2_PKE_WORDS] = {0};
+    uint64_t y[VEC_N_SIZE_64] = {0}, residual[VEC_N_SIZE_64] = {0};
+    uint64_t symbols[VEC_N1_SIZE_64] = {0};
+    uint8_t salt[SALT_BYTES];
+    hqc_c_kem_from_string(u, v, salt, ct);
+    hqc_dk_pke_from_string(y, dk_pke);
+    vect_mul(residual, y, u);
+    vect_truncate(residual);
+    vect_add(residual, v, residual, VEC_N1N2_SIZE_64);
+    word_field(i, residual_name, residual, VEC_N1N2_SIZE_BYTES);
+    reed_muller_decode(symbols, residual);
+    word_field(i, symbols_name, symbols, VEC_N1_SIZE_BYTES);
+    if (m != NULL) {
+        uint64_t decoded[(PARAM_K + 7)/8] = {0};
+        code_decode(decoded, residual);
+        for (size_t j = 0; j < PARAM_K; ++j)
+            check((uint8_t)(decoded[j/8] >> (8*(j%8))) == m[j], "Valid residual does not decode to m");
+    }
 }
 
 int main(int argc, char **argv) {
@@ -97,9 +129,7 @@ int main(int argc, char **argv) {
         uint64_t m_words[(PARAM_K + 7)/8] = {0}, em[VEC_N1N2_SIZE_64] = {0};
         for (size_t j = 0; j < sizeof m; ++j) m_words[j/8] |= (uint64_t)m[j] << (8*(j%8));
         code_encode(em, m_words);
-        uint8_t em_bytes[VEC_N1N2_SIZE_BYTES];
-        for (size_t j = 0; j < sizeof em_bytes; ++j) em_bytes[j] = (uint8_t)(em[j/8] >> (8*(j%8)));
-        field(i, "em", em_bytes, sizeof em_bytes);
+        word_field(i, "em", em, VEC_N1N2_SIZE_BYTES);
 
         uint8_t hpk[SEED_BYTES], k_theta[CRYPTO_BYTES + SEED_BYTES];
         uint8_t support_stream[4 * (2*PARAM_OMEGA_R + PARAM_OMEGA_E)];
@@ -126,14 +156,19 @@ int main(int argc, char **argv) {
             field(i, names[job], index_bytes, 2*weights[job]);
         }
 
-        const unsigned mutation = i % (sizeof masks / sizeof masks[0]);
-        ct[positions[mutation]] ^= masks[mutation];
         uint64_t u[VEC_N_PKE_WORDS] = {0}, v[VEC_N1N2_PKE_WORDS] = {0};
         uint8_t pke_seed[SEED_BYTES], sigma[PARAM_K], ek_hash[SEED_BYTES], k_bar[CRYPTO_BYTES];
         shake256_xof_ctx xof = {0};
         xof_init_dom_sep(&xof, dk, sizeof dk, PARAM_K);
         xof_get_bytes(&xof, pke_seed, sizeof pke_seed);
         xof_get_bytes(&xof, sigma, sizeof sigma);
+        uint8_t pke_ek[PUBLIC_KEY_BYTES_PKE], pke_dk[SECRET_KEY_BYTES_PKE];
+        hqc_pke_keygen(pke_ek, pke_dk, pke_seed);
+        check(sizeof pke_ek == sizeof pk && !memcmp(pke_ek, pk, sizeof pk), "PKE public key reconstruction mismatch");
+        decode_fields(i, ct, pke_dk, m, "residual", "rm_symbols");
+        const unsigned mutation = i % (sizeof masks / sizeof masks[0]);
+        ct[positions[mutation]] ^= masks[mutation];
+        decode_fields(i, ct, pke_dk, NULL, "reject_residual", "reject_rm_symbols");
         hqc_c_kem_from_string(u, v, salt, ct);
         hash_h(ek_hash, pk);
         hash_j(k_bar, ek_hash, sigma, u, v, salt);
