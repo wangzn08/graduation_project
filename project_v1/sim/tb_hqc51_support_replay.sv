@@ -44,6 +44,16 @@ module tb_hqc51_support_replay;
     logic [7:0] raw[0:911], expected[0:151];
     bit [75:0] seen;
     int words = 0, minimum = 10000, maximum = 0;
+`ifdef HQC_BITMAP_LOW_MASK
+    int low_inserts, low_repairs, high_repairs;
+    always @(posedge clk) if (rst_n) begin
+        if (sampler.g_bitmap.low_insert) low_inserts++;
+        if (sampler.g_bitmap.low_repair) begin
+            if (sampler.bitmap_low) low_repairs++;
+            else high_repairs++;
+        end
+    end
+`endif
     string vectors;
     always @(posedge clk) if (rst_n) begin
         if (replay_valid && replay_ready) words = words + 1;
@@ -112,6 +122,12 @@ module tb_hqc51_support_replay;
 `endif
             end
         end
+`ifdef HQC_BITMAP_LOW_MASK
+        if (low_inserts==0 || high_repairs==0)
+            $fatal(1,"Missing low insert or high-to-low repair coverage");
+        $display("BITMAP MASK COVERAGE: low insert=%0d low repair=%0d high repair=%0d",
+                 low_inserts,low_repairs,high_repairs);
+`endif
         $display("HQC51 SUPPORT REPLAY PASS: 300 sets, 22800 indices, cycles=%0d..%0d",minimum,maximum);
         $finish;
     end

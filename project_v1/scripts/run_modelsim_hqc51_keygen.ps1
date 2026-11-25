@@ -1,7 +1,7 @@
 param([ValidateRange(1,100)][int]$Cases = 100, [switch]$Encaps, [switch]$Decaps,
       [switch]$Profile, [switch]$Stream, [switch]$Overlap, [switch]$WriteLocal, [switch]$MulRetire,
       [switch]$FixedHandoff, [switch]$PeakPipe, [switch]$WrapDecode, [switch]$SplitCapture,
-      [switch]$BitmapLocal, [switch]$BitmapFast)
+      [switch]$BitmapLocal, [switch]$BitmapFast, [switch]$BitmapMask)
 $ErrorActionPreference = 'Stop'
 if ($Encaps -and $Decaps) { throw 'Select only one operation' }
 if ($Profile -and !($Decaps -or $Encaps)) { throw 'Phase profiling requires Encaps or Decaps' }
@@ -13,6 +13,7 @@ if ((Get-Content (Join-Path $raw 'reference_gate.txt') -Raw) -notmatch '(?m)^STA
 $vectors = (Resolve-Path (Join-Path $raw 'rtl_vectors')).Path -replace '\\','/'
 $out = Join-Path $root 'reports/thesis_v51/modelsim_keygen'
 if ($PeakPipe -and $MulRetire) { throw 'Isolate the peak pipeline from multiplier tail masking' }
+if ($BitmapMask) { $BitmapFast = $true }
 if ($BitmapFast) { $BitmapLocal = $true }
 if ($BitmapLocal) { $SplitCapture = $true }
 if ($SplitCapture) { $WrapDecode = $true }
@@ -34,8 +35,10 @@ if ($WrapDecode) { $out = Join-Path $root 'reports/thesis_v51/modelsim_wrapdecod
 if ($SplitCapture) { $out = Join-Path $root 'reports/thesis_v51/modelsim_splitcapture' }
 if ($BitmapLocal) { $out = Join-Path $root 'reports/thesis_v51/modelsim_bitmaplocal' }
 if ($BitmapFast) { $out = Join-Path $root 'reports/thesis_v51/modelsim_bitmapfast' }
+if ($BitmapMask) { $out = Join-Path $root 'reports/thesis_v51/modelsim_bitmapmask' }
 $library = if ($Profile) { 'hqc51profile' } else { 'hqc51kg' }
-if ($BitmapFast) { $library += 'bitmapfast' }
+if ($BitmapMask) { $library += 'bitmapmask' }
+elseif ($BitmapFast) { $library += 'bitmapfast' }
 elseif ($BitmapLocal) { $library += 'bitmaplocal' }
 elseif ($SplitCapture) { $library += 'splitcapture' }
 elseif ($WrapDecode) { $library += 'wrapdecode' }
@@ -61,6 +64,7 @@ if ($WrapDecode) { $defines += @(Get-Content (Join-Path $PSScriptRoot 'hqc51_wra
 if ($SplitCapture) { $defines += @(Get-Content (Join-Path $PSScriptRoot 'hqc51_splitcapture_defines.txt')) }
 if ($BitmapLocal) { $defines += @(Get-Content (Join-Path $PSScriptRoot 'hqc51_bitmaplocal_defines.txt')) }
 if ($BitmapFast) { $defines += @(Get-Content (Join-Path $PSScriptRoot 'hqc51_bitmapfast_defines.txt')) }
+if ($BitmapMask) { $defines += @(Get-Content (Join-Path $PSScriptRoot 'hqc51_bitmapmask_defines.txt')) }
 $defines = $defines | ForEach-Object { "+define+$_" }
 $files = foreach ($line in Get-Content (Join-Path $root 'sim/modelsim_filelist_kem_entropy.f')) {
     if ($line -match '^\.\./\.\./project_v1/src/(.+)$') {

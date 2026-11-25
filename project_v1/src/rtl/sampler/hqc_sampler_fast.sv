@@ -178,6 +178,21 @@ module hqc_sampler_fast import hqc_kem_pkg::*; #(
 
     generate
         if (BITMAP) begin : g_bitmap
+`ifdef HQC_BITMAP_LOW_MASK
+            // Decode both possible destinations independently of the BRAM hit.
+            wire [127:0] target_mask = 128'd1 << bitmap_target_q[6:0];
+            wire [127:0] repair_mask = 128'd1 << fix_i_q;
+            wire low_insert = state_q == SA_BM_COMMIT && bitmap_low && !bitmap_hit;
+            wire low_repair = state_q == SA_BM_COMMIT && !bitmap_support1_q && bitmap_hit;
+            wire [127:0] low_set = (target_mask & {128{low_insert}}) |
+                                   (repair_mask & {128{low_repair}});
+`ifndef SYNTHESIS
+            always @(posedge clk) if (rst_n && state_q == SA_BM_COMMIT)
+                assert (low_set === ((bitmap_accept && bitmap_chosen < 128) ?
+                                     (128'd1 << bitmap_chosen[6:0]) : 128'd0))
+                    else $fatal(1,"Bitmap low mask changed the committed bit");
+`endif
+`endif
 `ifdef HQC_DENSE_SUPPORT
             localparam int ROWS = (N + 127)/128;
             wire query = bitmap_query && bitmap_query_high;
@@ -262,8 +277,12 @@ module hqc_sampler_fast import hqc_kem_pkg::*; #(
                 end else begin
                     if (bitmap_query)
                         bitmap_word_valid_q <= bitmap_valid_q[bitmap_query_target[LOGN-1:6]];
+`ifdef HQC_BITMAP_LOW_MASK
+                    bitmap_low_q <= bitmap_low_q | low_set;
+`else
                     if (bitmap_accept && bitmap_chosen < 128)
                         bitmap_low_q[bitmap_chosen[6:0]] <= 1'b1;
+`endif
                     if (bitmap_high_write)
                         bitmap_valid_q[bitmap_chosen[LOGN-1:6]] <= 1'b1;
                 end

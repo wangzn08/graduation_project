@@ -591,6 +591,59 @@ not routed. Retain `bitmapfast` as a cycle candidate; it is not
 an improvement to the timing control or a joint target pass.
 Reports are in `reports/thesis_v51/vivado_bitmapfast/route_target175`.
 
+### Low Bitmap Mask: Timing Experiment And Full-Corpus Gate
+
+`bitmapmask` decodes the low target and repair bit masks separately
+before the high bitmap hit is available. At commit, two enable bits
+select the mask to OR into the low register bitmap. A simulation
+assertion checks bit-for-bit equality with the old committed mask,
+including commits for which the low bitmap must stay unchanged. The
+change adds no sampler state, cycle, or memory port.
+
+Use `-BitmapMask` in the KEM and support runners, `-tclargs bitmapmask`
+in synthesis and `-Variant bitmapmask` in the route wrapper. The
+support replay checks 300 sets, 22800 ordered indices and 41700
+dense rows; it exercises 116 low inserts, one low duplicate repair
+and 55 high-to-low repairs. The full KAT-derived KeyGen and Encaps
+corpora pass at 2761 to 2769 and exactly 4958 clocks, respectively,
+over 100 cases each. The 100 valid and 100 mutated Decaps
+cases pass, including C-derived rejection keys and the FO result.
+Both observed Decaps cycle ranges are 9767 to 9775. The earlier
+six-case screen missed the upper end; use 9775 when computing
+the gap to the 8000-cycle gate. Equal observed ranges do not prove
+constant time or equal valid/reject latency per case.
+The matching 8-clock spread is already present in KeyGen, so the
+Decaps spread cannot be attributed to FO from these aggregate
+ranges. The full run logs are under `modelsim_bitmapmask`:
+`keygen_100.log`, `encaps_100_profile.log`, and `decaps_100.log`.
+
+| 175 MHz OOC comparison | KEM LUT | Sampler LUT | FF | BRAM36 eq. | DSP | WNS / TNS (ns) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| bitmapfast | 29381 | 2767 | 16995 | 26 | 0 | -1.532 / -5963.885 |
+| bitmapmask | 29671 | 2556 | 16989 | 26 | 0 | -1.302 / -3138.651 |
+
+Before routing, the new design uses 29013 KEM LUT and 2517 sampler
+LUT. After routing, the sampler saves 211 LUT but total LUT use
+increases by 290. Hold slack is +0.075 ns, with no hold violations,
+routing errors, latches or critical/error DRC; 10061 setup endpoints
+fail. The new worst path goes from the sequencer state register to
+vector RAM write-data capture, with 5.543 ns routing in 6.854 ns.
+Keep the experiment separate: it improves measured setup slack at
+this route point, but passes neither the KEM area nor the timing gate.
+See `vivado_bitmapmask/route_target175` (input checkpoint blob
+`4bb0a33a29bc47f0a09eeeaef9fe3a3dc1cd96f4`).
+
+The `-BitmapMask -Decaps -Profile -Cases 2` screen gives the same
+phase markers for both valid and rejected cases: cycle 2762 at
+public-key reconstruction handoff, 4154 at decoder start, 5514 at
+the post-decode hash start, and 9768 at the done state (9767 measured
+transaction clocks). The decoder gate alone cannot remove the
+1775-clock worst-case gap. Compare multiplication service time plus
+FO stream/copy time separately from decoder first/last-word latency.
+In particular, don't add the savings from a standalone decoder
+schedule and overlapped integration phases without measuring the
+actual KEM critical schedule.
+
 ## Milestone 3: Two Independent Contributions
 
 | Line | Candidate requirement |
