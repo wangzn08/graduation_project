@@ -3,7 +3,7 @@ param([ValidateRange(1,100)][int]$Cases = 100, [switch]$Encaps, [switch]$Decaps,
       [switch]$FixedHandoff, [switch]$PeakPipe, [switch]$WrapDecode, [switch]$SplitCapture,
       [switch]$BitmapLocal, [switch]$BitmapFast, [switch]$BitmapMask, [switch]$PairFunnel,
       [switch]$Rephase, [switch]$TailCarry, [switch]$RawHigh, [switch]$RephaseRetire,
-      [switch]$RootGrid)
+      [switch]$RootGrid, [switch]$EarlyRejectHash)
 $ErrorActionPreference = 'Stop'
 if ($Encaps -and $Decaps) { throw 'Select only one operation' }
 if ($Profile -and !($Decaps -or $Encaps)) { throw 'Phase profiling requires Encaps or Decaps' }
@@ -72,6 +72,11 @@ if ($RootGrid) {
     $out += '_root_grid'
     $library += 'rootgrid'
 }
+if ($EarlyRejectHash) {
+    if (!$Overlap) { throw 'EarlyRejectHash requires the v5.1 copy-overlap path' }
+    $out += '_early_reject'
+    $library += 'earlyreject'
+}
 New-Item -ItemType Directory -Force $out | Out-Null
 $env:LM_LICENSE_FILE = 'E:/modelsim/LICENSE.TXT'
 $env:MGLS_LICENSE_FILE = $env:LM_LICENSE_FILE
@@ -96,6 +101,7 @@ if ($TailCarry) { $defines += @(Get-Content (Join-Path $PSScriptRoot 'hqc51_tail
 if ($RawHigh) { $defines += @(Get-Content (Join-Path $PSScriptRoot 'hqc51_rawhigh_defines.txt')) }
 if ($RephaseRetire) { $defines += @(Get-Content (Join-Path $PSScriptRoot 'hqc51_mulretire_defines.txt')) }
 if ($RootGrid) { $defines += 'HQC_DECODE_ROOT_GRID' }
+if ($EarlyRejectHash) { $defines += 'HQC51_EARLY_REJECT_HASH' }
 $defines = $defines | ForEach-Object { "+define+$_" }
 $files = foreach ($line in Get-Content (Join-Path $root 'sim/modelsim_filelist_kem_entropy.f')) {
     if ($line -match '^\.\./\.\./project_v1/src/(.+)$') {

@@ -216,3 +216,30 @@ with direct recovery and 5429 with root grid). On this vector,
 the rejection hash, not the decoder, limits this part of the
 KEM schedule. These event traces cover one valid/mutated pair,
 not a maximum over the full corpus.
+
+## Early Rejection Hash Screen
+
+`-EarlyRejectHash` starts H_J after the last hash_ek beat
+instead of at codec start. H_J reads immutable U/V on the
+scalar port while the residual multiply finishes on the bank
+ports. The existing product-ready gate, residual queue and
+FO key selection are unchanged. This variant requires the
+v5.1 direct-residual and copy-overlap schedule.
+
+Run `run_modelsim_hqc51_keygen.ps1 -Rephase -Decaps -Cases 6
+-EarlyRejectHash` with and without `-RootGrid`. Each run passes
+six valid plus six FO rejected instances:
+
+| Recovery and hash schedule | Decaps / FO clocks |
+| --- | ---: |
+| Direct, original hash launch | 9767 |
+| Root grid, original hash launch | 9767 |
+| Direct, early hash launch | 9706 |
+| Root grid, early hash launch | 9682 |
+
+On the first joint profile, H_J completes at clock 4960,
+the decoder message arrives at 5427, and re-encryption
+starts at 5429. The launch change recovers 61 clocks on
+its own and exposes the decoder's 24-clock improvement.
+This opt-in schedule has not had full-corpus KEM or routed
+qualification. The 8000-clock Decaps/FO gate remains unmet.

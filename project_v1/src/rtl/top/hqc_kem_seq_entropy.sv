@@ -138,6 +138,11 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
 `endif
     logic dec_h_run_q, dec_h_ready_q;
     assign hash_state = dec_h_run_q ? EC_H_RUN : (dc_hj_codec_q ? DC_HJ_RUN : state_q);
+`ifdef HQC51_EARLY_REJECT_HASH
+    localparam bit EARLY_REJECT_HASH=1;
+`else
+    localparam bit EARLY_REJECT_HASH=0;
+`endif
     mode_e op_mode_q;
     logic rebuild_q;
 `ifdef HQC51_COPY_MUL_OVERLAP
@@ -940,6 +945,8 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
     localparam bit DIRECT_RESIDUAL = 0;
 `endif
     wire codec_mem_re = dc_hj_codec_q ? mem_compare_re : mem_seq_re;
+    initial if (EARLY_REJECT_HASH && (!COPY_MUL_OVERLAP || !DIRECT_RESIDUAL || HASH_MUL_OVERLAP))
+        $error("Early rejection hash requires the v5.1 direct residual copy-overlap schedule");
     wire codec_mem_rvalid = dc_hj_codec_q ? mem_compare_rvalid : mem_seq_rvalid;
     wire [127:0] codec_mem_rdata = dc_hj_codec_q ? mem_compare_rdata : mem_seq_rdata;
     logic [7:0] mem_mul_re, mem_mul_rvalid;
@@ -1310,7 +1317,9 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
         if ((enc_early_mul_q || kg_early_mul_q) && !product_valid_q &&
             state_q != EC_MUL_RUN && state_q != ST_MUL_RUN)
             mem_owner = OWN_SEQ_MUL;
-        if (dc_hj_codec_q) mem_owner = OWN_HASH;
+        if (dc_hj_codec_q)
+            mem_owner = EARLY_REJECT_HASH && state_q == DC_MUL_RUN ?
+                        OWN_HASH_MUL : OWN_HASH;
         if (pk_stream_run) mem_owner = OWN_SEQ_MUL;
         if (COPY_MUL_OVERLAP && rebuild_copy) mem_owner = OWN_SEQ_MUL;
 
@@ -2763,6 +2772,18 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                         if (!HASH_MUL_OVERLAP) begin
                             slot_owner_q[SLOT4] <= OWN_IDLE;
                             xor_addr_q <= '0;
+                            if (EARLY_REJECT_HASH) begin
+                                dc_hj_codec_q <= 1'b1;
+                                dc_hj_done_q <= 1'b0;
+                                enc_msg_beat_q <= '0;
+                                hash_lane_q <= '0;
+                                hh_buf_valid_q <= 1'b0;
+                                hh_next_valid_q <= 1'b0;
+                                hh_read_pending_q <= 1'b0;
+                                hh_issue_count_q <= '0;
+                                hj_v_prev_q <= '0;
+                                sp_start_q <= 1'b1;
+                            end
                             if (product_valid_q || mul_done) begin
                                 slot_owner_q[SLOT2] <= OWN_IDLE;
                                 state_q <= DC_EM_ISSUE;
@@ -2865,7 +2886,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                         dec_codec_input_pending_q <= 1'b0;
                         codec_done_q <= 1'b0;
                         codec_start_q <= 1'b1;
-                        if (!HASH_MUL_OVERLAP) begin
+                        if (!HASH_MUL_OVERLAP && !EARLY_REJECT_HASH) begin
                             dc_hj_codec_q <= 1'b1;
                             dc_hj_done_q <= 1'b0;
                             enc_msg_beat_q <= '0;
@@ -2975,7 +2996,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                 assert (fold_encoded_valid && !host_read_idle && dense_addr_q < 138)
                     else $fatal(1, "encoded V and dense error response mismatch");
             if (dc_hj_codec_q) begin
-                assert (!mul_busy && !mul_start_q &&
+                assert ((!mul_busy || (EARLY_REJECT_HASH && state_q == DC_MUL_RUN)) && !mul_start_q &&
                         (!mem_seq_we || (dec_h_run_q && mem_seq_slot == SLOT0)))
                     else $error("HJ/codec overlap used an occupied or writing memory port");
                 if (mem_seq_re)
