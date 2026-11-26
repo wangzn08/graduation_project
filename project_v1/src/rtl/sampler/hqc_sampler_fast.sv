@@ -162,7 +162,8 @@ module hqc_sampler_fast import hqc_kem_pkg::*; #(
     wire bitmap_query = state_q == SA_BM_QUERY || fix_query;
     wire [LOGN-1:0] bitmap_query_target = fix_query ? scan_rdata[0] : bitmap_target_q;
     wire bitmap_query_high = bitmap_query_target >= 128;
-    wire bitmap_hit = bitmap_low ? bitmap_low_q[bitmap_target_q[6:0]] :
+    wire bitmap_low_hit;
+    wire bitmap_hit = bitmap_low ? bitmap_low_hit :
         (bitmap_word_valid_q && bitmap_rdata[bitmap_target_q[5:0]]);
     wire bitmap_accept = state_q == SA_BM_COMMIT &&
                           (!bitmap_support1_q || !bitmap_hit);
@@ -176,9 +177,48 @@ module hqc_sampler_fast import hqc_kem_pkg::*; #(
                                    LOGN'(fix_i_q) : bitmap_target_q;
     wire bitmap_high_write = bitmap_accept && bitmap_chosen >= 128;
 
+`ifdef HQC_BITMAP_LOW_QUERY_PIPE
+    logic [7:0] bitmap_low_hit_rows_q;
+    for (genvar row = 0; row < 8; row++) begin : g_low_query
+        wire [15:0] bits_in_row = bitmap_low_q[row*16 +: 16];
+        always_ff @(posedge clk)
+            if (bitmap_query)
+                bitmap_low_hit_rows_q[row] <= bits_in_row[bitmap_query_target[3:0]];
+    end
+    assign bitmap_low_hit = bitmap_low_hit_rows_q[bitmap_target_q[6:4]];
+`ifndef SYNTHESIS
+    always @(posedge clk)
+        if (rst_n && BITMAP && state_q == SA_BM_COMMIT && bitmap_low)
+            assert (bitmap_low_hit === bitmap_low_q[bitmap_target_q[6:0]])
+                else $fatal(1, "Pipelined bitmap read lost a committed index");
+`endif
+`else
+    assign bitmap_low_hit = bitmap_low_q[bitmap_target_q[6:0]];
+`endif
+
     generate
         if (BITMAP) begin : g_bitmap
-`ifdef HQC_BITMAP_LOW_MASK
+`ifdef HQC_BITMAP_LOW_QUERY_PIPE
+            // Select the insert or repair row separately from the bit within it.
+            wire [7:0] target_row = 8'd1 << bitmap_target_q[6:4];
+            wire [7:0] repair_row = 8'd1 << fix_i_q[6:4];
+            wire [15:0] target_bit = 16'd1 << bitmap_target_q[3:0];
+            wire [15:0] repair_bit = 16'd1 << fix_i_q[3:0];
+            wire low_insert = state_q == SA_BM_COMMIT && bitmap_low && !bitmap_hit;
+            wire low_repair = state_q == SA_BM_COMMIT && !bitmap_support1_q && bitmap_hit;
+            wire [127:0] low_set;
+            for (genvar row = 0; row < 8; row++) begin : g_write_row
+                assign low_set[row*16 +: 16] =
+                    (target_bit & {16{target_row[row] && low_insert}}) |
+                    (repair_bit & {16{repair_row[row] && low_repair}});
+            end
+`ifndef SYNTHESIS
+            always @(posedge clk) if (rst_n && state_q == SA_BM_COMMIT)
+                assert (low_set === ((bitmap_accept && bitmap_chosen < 128) ?
+                                     (128'd1 << bitmap_chosen[6:0]) : 128'd0))
+                    else $fatal(1, "Pipelined bitmap write changed the committed bit");
+`endif
+`elsif HQC_BITMAP_LOW_MASK
             // Decode both possible destinations independently of the BRAM hit.
             wire [127:0] target_mask = 128'd1 << bitmap_target_q[6:0];
             wire [127:0] repair_mask = 128'd1 << fix_i_q;
@@ -277,7 +317,9 @@ module hqc_sampler_fast import hqc_kem_pkg::*; #(
                 end else begin
                     if (bitmap_query)
                         bitmap_word_valid_q <= bitmap_valid_q[bitmap_query_target[LOGN-1:6]];
-`ifdef HQC_BITMAP_LOW_MASK
+`ifdef HQC_BITMAP_LOW_QUERY_PIPE
+                    bitmap_low_q <= bitmap_low_q | low_set;
+`elsif HQC_BITMAP_LOW_MASK
                     bitmap_low_q <= bitmap_low_q | low_set;
 `else
                     if (bitmap_accept && bitmap_chosen < 128)

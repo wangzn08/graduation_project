@@ -1,14 +1,14 @@
 set root [file normalize [file join [file dirname [info script]] ..]]
 set variant [expr {$argc == 0 ? "baseline" : [lindex $argv 0]}]
-set ablation [expr {$variant in {ablation_control ablation_mul ablation_decode ablation_joint}}]
+set ablation [expr {$variant in {ablation_control ablation_mul ablation_decode ablation_joint ablation_joint_lowpipe}}]
 if {$argc > 1 || (!$ablation && $variant ni {baseline stream overlap writelocal mulretire handoff handoffretire rmpeak wrapdecode splitcapture bitmaplocal bitmapfast bitmapmask pairfunnel rephase tailcarry rawhigh rephaseretire})} {
     error "Unsupported HQC v5.1 synthesis variant: $variant"
 }
 set reports [file join $root reports thesis_v51 vivado_$variant]
 set report_variant $variant
-set root_grid [expr {$variant in {ablation_decode ablation_joint}}]
+set root_grid [expr {$variant in {ablation_decode ablation_joint ablation_joint_lowpipe}}]
 if {$ablation} {
-    set variant [expr {$variant in {ablation_mul ablation_joint} ? "rephase" : "bitmapfast"}]
+    set variant [expr {$variant in {ablation_mul ablation_joint ablation_joint_lowpipe} ? "rephase" : "bitmapfast"}]
 }
 set requested_variant $variant
 if {$variant in {bitmaplocal bitmapfast bitmapmask pairfunnel rephase tailcarry rawhigh rephaseretire}} { set variant splitcapture }
@@ -41,6 +41,7 @@ foreach name $manifests {
 }
 if {$ablation} { lappend defines HQC_DECODE_LOCAL_PREFIX HQC51_EARLY_REJECT_HASH }
 if {$root_grid} { lappend defines HQC_DECODE_ROOT_GRID }
+if {$report_variant eq "ablation_joint_lowpipe"} { lappend defines HQC_BITMAP_LOW_QUERY_PIPE }
 set rtl {}
 set input [open [file join $root sim modelsim_filelist_kem_entropy.f] r]
 foreach line [split [read $input] \n] {
