@@ -1,6 +1,6 @@
 set root [file normalize [file join [file dirname [info script]] ..]]
-if {$argc != 1 || [lindex $argv 0] ni {local_prefix root_grid root_grid_peak_rank root_grid_live root_grid_rank_full_gf}} {
-    error "Specify local_prefix, root_grid, root_grid_peak_rank, root_grid_live or root_grid_rank_full_gf"
+if {$argc != 1 || [lindex $argv 0] ni {local_prefix root_grid root_grid_peak_rank root_grid_live root_grid_rank_full_gf root_grid_drain_prefetch}} {
+    error "Unsupported recovery OOC preset"
 }
 set variant [lindex $argv 0]
 set out [file join $root reports thesis_v51 vivado_decode_ooc_$variant]
@@ -14,6 +14,7 @@ if {$root_grid} { lappend defines HQC_DECODE_ROOT_GRID }
 if {$variant in {root_grid_peak_rank root_grid_rank_full_gf}} { lappend defines HQC_DECODE_RM_PEAK_RANK }
 if {$variant eq "root_grid_live"} { lappend defines HQC_DECODE_ROOT_GRID_LIVE }
 if {$variant eq "root_grid_rank_full_gf"} { lappend defines HQC_DECODE_GF_FULL_CYCLE }
+if {$variant eq "root_grid_drain_prefetch"} { lappend defines HQC_DECODE_WB_DRAIN_PREFETCH }
 set sources {}
 set fd [open [file join $root sim modelsim_filelist_kem_entropy.f] r]
 foreach line [split [read $fd] \n] {

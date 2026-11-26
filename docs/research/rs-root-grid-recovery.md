@@ -318,3 +318,11 @@ For the other routes substitute `root_grid_live` or
 `project_v1/reports/thesis_v51/vivado_decode_ooc_<variant>`.
 These are independent complete-decode OOC screens, not whole-KEM
 integration or board signoff.
+
+An isolated basis drain-prefetch variant (`-DrainPrefetch`) issues
+the leading Horner read on the last writeback cycle. A same-address
+nonpivot constant at step zero bypasses the RAM read; a simulation
+assertion checks the bypass condition against the actual ports.
+The 400-frame C regression passes at 1243/521 first/last clocks,
+down 23 each. This is a functional screen only; the optional
+`root_grid_drain_prefetch` route has not been qualified.

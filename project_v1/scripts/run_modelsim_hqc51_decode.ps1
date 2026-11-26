@@ -1,6 +1,11 @@
 param([ValidateRange(1,100)][int]$Cases=100, [string]$ReferenceDir, [switch]$PeakPipe,
-      [switch]$RootGrid, [switch]$LocalPrefix, [switch]$PeakRank, [switch]$LiveRecovery, [switch]$FullCycleGF)
+      [switch]$RootGrid, [switch]$LocalPrefix, [switch]$PeakRank, [switch]$LiveRecovery,
+      [switch]$FullCycleGF, [switch]$DrainPrefetch)
 $ErrorActionPreference='Stop'
+if ($DrainPrefetch -and ($PeakRank -or $LiveRecovery -or $FullCycleGF -or $PeakPipe)) {
+    throw 'Isolate basis drain prefetch from the other decoder screens'
+}
+if ($DrainPrefetch) { $RootGrid=$true }
 if ($FullCycleGF) { $PeakRank=$true }
 if ($PeakRank -and $LiveRecovery) { throw 'Isolate peak rank from live recovery' }
 if ($PeakRank -or $LiveRecovery) { $RootGrid=$true }
@@ -24,7 +29,7 @@ if ($PeakPipe) {
 }
 if (($RootGrid -or $LocalPrefix) -and $PeakPipe) { throw 'Isolate recovery/prefix variants from PeakPipe' }
 if ($RootGrid -or $LocalPrefix) {
-    $tag=if ($FullCycleGF) { 'root_grid_rank_full_gf' } elseif ($PeakRank) { 'root_grid_peak_rank' } elseif ($LiveRecovery) { 'root_grid_live' } elseif ($RootGrid) { 'root_grid' } else { 'local_prefix' }
+    $tag=if ($DrainPrefetch) { 'root_grid_drain_prefetch' } elseif ($FullCycleGF) { 'root_grid_rank_full_gf' } elseif ($PeakRank) { 'root_grid_peak_rank' } elseif ($LiveRecovery) { 'root_grid_live' } elseif ($RootGrid) { 'root_grid' } else { 'local_prefix' }
     $out=Join-Path $root "reports/thesis_v51/modelsim_decode_$tag"
     $library="hqc51_$tag"
 }
@@ -39,6 +44,7 @@ if ($RootGrid) { $defines+='HQC_DECODE_ROOT_GRID' }
 if ($PeakRank) { $defines+='HQC_DECODE_RM_PEAK_RANK' }
 if ($LiveRecovery) { $defines+='HQC_DECODE_ROOT_GRID_LIVE' }
 if ($FullCycleGF) { $defines+='HQC_DECODE_GF_FULL_CYCLE' }
+if ($DrainPrefetch) { $defines+='HQC_DECODE_WB_DRAIN_PREFETCH' }
 if ($PeakPipe) { $defines+=@(Get-Content (Join-Path $PSScriptRoot 'hqc51_rmpeak_defines.txt')) }
 $defines=$defines | ForEach-Object { "+define+$_" }
 $files=foreach ($line in Get-Content (Join-Path $root 'sim/modelsim_filelist_kem_entropy.f')) {

@@ -22,6 +22,13 @@ module hqc_wb_basis_scheduled #(parameter bit EXTERNAL_ARITH=0,
     (* fsm_encoding="one_hot" *) state_t state;
     logic initialized,pivot_q,zero_ratio_q,first_q;
     logic [5:0] index_q,age_q;
+`ifdef HQC_DECODE_WB_DRAIN_PREFETCH
+    localparam logic [5:0] SERVICE_AGE=7;
+    wire lead_read=state==DRAIN;
+`else
+    localparam logic [5:0] SERVICE_AGE=8;
+    wire lead_read=state==EVAL_READ;
+`endif
     logic [6:0] rank_q[0:1];
     wire [4:0] bound[0:1];
     assign bound[0]=(rank_q[0]-7'd2)>>1;
@@ -64,15 +71,21 @@ module hqc_wb_basis_scheduled #(parameter bit EXTERNAL_ARITH=0,
         (* ram_style="distributed" *) logic [15:0] memory[0:31];
         logic [15:0] read_q;
         logic read_zero_q;
-        wire evaluating=state==EVAL_READ || state==EVAL_INIT || state==EVAL_RUN;
+        wire evaluating=lead_read || state==EVAL_INIT || state==EVAL_RUN;
         wire [5:0] live_bound={1'b0,bound[row_id]}+(evaluating && pivot_q==row_id ? 6'd1:6'd0);
         wire we=initialize || write_enable_q[2*row_id];
         wire [4:0] wa=initialize ? 5'd0:write_address_q;
         wire [15:0] wd=initialize ? (row_id==0 ? 16'h0001:16'h0100):
             {write_data_q[2*row_id+1],write_data_q[2*row_id]};
+`ifdef HQC_DECODE_WB_DRAIN_PREFETCH
+        // The only same-address access is the nonpivot constant at step zero.
+        wire lead_forward=lead_read && index_q==0 && !zero_ratio_q && row_id!=pivot_q;
+`else
+        wire lead_forward=1'b0;
+`endif
         always_ff @(posedge clk) begin
             if(read_enable[2*row_id]) begin
-                read_q<=memory[read_address[2*row_id]];
+                read_q<=lead_forward ? wd : memory[read_address[2*row_id]];
                 read_zero_q<=read_address[2*row_id]>live_bound;
             end
             if(we) memory[wa]<=wd;
@@ -84,6 +97,11 @@ module hqc_wb_basis_scheduled #(parameter bit EXTERNAL_ARITH=0,
             assert(read_enable[2*row_id]==read_enable[2*row_id+1]) else $fatal(1,"Q/E read enables differ");
             if(read_enable[2*row_id]) assert(read_address[2*row_id]==read_address[2*row_id+1]) else $fatal(1,"Q/E read addresses differ");
             assert(write_enable_q[2*row_id]==write_enable_q[2*row_id+1]) else $fatal(1,"Q/E write enables differ");
+`ifdef HQC_DECODE_WB_DRAIN_PREFETCH
+            if(lead_read && read_enable[2*row_id])
+                assert(lead_forward==(we && wa==read_address[2*row_id]))
+                    else $fatal(1,"WB drain prefetch forwarding mismatch");
+`endif
         end
 `endif
     end
@@ -131,7 +149,7 @@ module hqc_wb_basis_scheduled #(parameter bit EXTERNAL_ARITH=0,
             if(state==RECIPROCAL) begin read_enable[b]=1; read_address[b]=bound[choose_pivot]; end
             if(state==RATIO && bound[pivot_q]!=0) begin read_enable[b]=1; read_address[b]=bound[pivot_q]-1'b1; end
             if(state==UPDATE && k_q>=2) begin read_enable[b]=1; read_address[b]=k_q-2; end
-            if(state==EVAL_READ && (!zero_ratio_q || b/2!=pivot_q)) begin
+            if(lead_read && (!zero_ratio_q || b/2!=pivot_q)) begin
                 read_enable[b]=1; read_address[b]=bound[b/2]+(b/2==pivot_q ? 5'd1 : 5'd0);
             end
             if(state==EVAL_INIT && (!zero_ratio_q || b/2!=pivot_q) &&
@@ -208,7 +226,11 @@ module hqc_wb_basis_scheduled #(parameter bit EXTERNAL_ARITH=0,
                 end
                 DRAIN: begin
                     if(zero_ratio_q) for(int c=0;c<2;c++) cache_q[2*pivot_q+c]<=product[2+c]^write_data_q[2*pivot_q+c];
+`ifdef HQC_DECODE_WB_DRAIN_PREFETCH
+                    state<=EVAL_INIT;
+`else
                     state<=EVAL_READ;
+`endif
                 end
                 EVAL_READ: state<=EVAL_INIT;
                 EVAL_INIT: begin
@@ -234,7 +256,7 @@ module hqc_wb_basis_scheduled #(parameter bit EXTERNAL_ARITH=0,
                 default: state<=IDLE;
             endcase
             if((state==PAD || (state==EVAL_RUN && remaining_q[0]<=1 && remaining_q[1]<=1)) &&
-                age_q>=index_q+8) begin
+                age_q>=index_q+SERVICE_AGE) begin
                 rank_q[pivot_q]<=rank_q[pivot_q]+2;
                 index_q<=index_q+1'b1; step_done<=1; state<=IDLE;
             end
@@ -254,6 +276,10 @@ module hqc_wb_basis_scheduled #(parameter bit EXTERNAL_ARITH=0,
                 assert(bound[choose_pivot]<=bound[!choose_pivot]) else $fatal(1,"ranked pivot bound");
         end
         if(state!=IDLE) assert(age_q<=index_q+10) else $fatal(1,"ranked deadline overrun");
+`ifdef HQC_DECODE_WB_DRAIN_PREFETCH
+        if(state!=IDLE) assert(age_q<=index_q+SERVICE_AGE)
+            else $fatal(1,"WB drain-prefetch calendar missed");
+`endif
         if(init) assert(state==IDLE) else $fatal(1,"ranked init while busy");
     end
 `endif
