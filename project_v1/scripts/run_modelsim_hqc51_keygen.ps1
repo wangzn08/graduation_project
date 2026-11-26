@@ -4,7 +4,7 @@ param([ValidateRange(1,100)][int]$Cases = 100, [switch]$Encaps, [switch]$Decaps,
       [switch]$BitmapLocal, [switch]$BitmapFast, [switch]$BitmapMask, [switch]$PairFunnel,
       [switch]$Rephase, [switch]$TailCarry, [switch]$RawHigh, [switch]$RephaseRetire,
       [switch]$RootGrid, [switch]$EarlyRejectHash,
-      [ValidateSet('control','mul','decode','joint','joint_lowpipe')][string]$Ablation)
+      [ValidateSet('control','mul','decode','joint','joint_lowpipe','joint_output_isolation')][string]$Ablation)
 $ErrorActionPreference = 'Stop'
 if ($Encaps -and $Decaps) { throw 'Select only one operation' }
 if ($Profile -and !($Decaps -or $Encaps)) { throw 'Phase profiling requires Encaps or Decaps' }
@@ -24,8 +24,8 @@ if ($Ablation) {
     }
     $BitmapFast = $true
     $EarlyRejectHash = $true
-    $Rephase = $Ablation -in 'mul','joint','joint_lowpipe'
-    $RootGrid = $Ablation -in 'decode','joint','joint_lowpipe'
+    $Rephase = $Ablation -in 'mul','joint','joint_lowpipe','joint_output_isolation'
+    $RootGrid = $Ablation -in 'decode','joint','joint_lowpipe','joint_output_isolation'
 }
 if ($PeakPipe -and $MulRetire) { throw 'Isolate the peak pipeline from multiplier tail masking' }
 if ($TailCarry -and $RawHigh) { throw 'Isolate TailCarry from RawHigh' }
@@ -125,6 +125,7 @@ if ($RootGrid) { $defines += 'HQC_DECODE_ROOT_GRID' }
 if ($EarlyRejectHash) { $defines += 'HQC51_EARLY_REJECT_HASH' }
 if ($Ablation) { $defines += 'HQC_DECODE_LOCAL_PREFIX' }
 if ($Ablation -eq 'joint_lowpipe') { $defines += 'HQC_BITMAP_LOW_QUERY_PIPE' }
+if ($Ablation -eq 'joint_output_isolation') { $defines += 'HQC51_OUTPUT_ISOLATION' }
 $defines = $defines | ForEach-Object { "+define+$_" }
 $files = foreach ($line in Get-Content (Join-Path $root 'sim/modelsim_filelist_kem_entropy.f')) {
     if ($line -match '^\.\./\.\./project_v1/src/(.+)$') {

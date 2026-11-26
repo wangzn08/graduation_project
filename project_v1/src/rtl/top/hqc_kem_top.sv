@@ -45,6 +45,22 @@ module hqc_kem_top import hqc_kem_pkg::*; #(
     output logic         busy,
     output logic         done
 );
+`ifdef HQC51_OUTPUT_ISOLATION
+    wire [255:0] seed_ek_raw,seed_dk_raw,k_out_raw;
+    wire [63:0] rd_data_raw;
+    wire rd_valid_raw;
+    wire result_visible=rst_n && (!busy || done);
+    assign seed_ek=result_visible ? seed_ek_raw : '0;
+    assign seed_dk=result_visible ? seed_dk_raw : '0;
+    assign k_out=result_visible ? k_out_raw : '0;
+    assign rd_valid=result_visible && rd_valid_raw;
+    assign rd_data=rd_valid ? rd_data_raw : '0;
+`ifndef SYNTHESIS
+    always @(negedge clk) if (rst_n && busy && !done)
+        assert ({seed_ek,seed_dk,k_out,rd_data,rd_valid,key_ready,ct_ready} === '0)
+            else $fatal(1,"KEM result/control became visible before completion");
+`endif
+`endif
     hqc_kem_fast_core #(
         .VARIANT(VARIANT), .N(N), .NWORDS(NWORDS), .MAX_W(MAX_W),
         .LOGN(LOGN), .W(W), .OMEGA(OMEGA), .N1(N1), .K(K), .N2(N2),
@@ -53,7 +69,12 @@ module hqc_kem_top import hqc_kem_pkg::*; #(
     ) u_fast_core (
         .clk, .rst_n, .start, .mode, .seed, .seed_ek_in, .m_in, .salt_in,
         .seed_dk_in, .sigma_in, .key_data, .key_valid, .key_ready, .key_last,
-        .ct_data, .ct_valid, .ct_ready, .ct_last, .seed_ek, .seed_dk,
-        .rd_vec, .rd_addr, .rd_data, .rd_valid, .k_out, .busy, .done
+        .ct_data, .ct_valid, .ct_ready, .ct_last, .rd_vec, .rd_addr, .busy, .done,
+`ifdef HQC51_OUTPUT_ISOLATION
+        .seed_ek(seed_ek_raw), .seed_dk(seed_dk_raw), .k_out(k_out_raw),
+        .rd_data(rd_data_raw), .rd_valid(rd_valid_raw)
+`else
+        .seed_ek, .seed_dk, .k_out, .rd_data, .rd_valid
+`endif
     );
 endmodule

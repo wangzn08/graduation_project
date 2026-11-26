@@ -65,7 +65,7 @@ module tb_hqc51_encaps;
         wait (dut.u_fast_core.u_seq.vectors_ready);
         @(negedge clk);
         for (int i=0;i<count;i++) begin
-            int cycles;
+            int cycles, first_visible_key;
             logic [63:0] expected;
             base=$sformatf("%s/case_%0d%0d%0d",vectors,i/100,i/10%10,i%10);
             foreach (pk[j]) pk[j]='x;
@@ -106,13 +106,22 @@ module tb_hqc51_encaps;
             start=0;
             if (!busy) $fatal(1,"Encaps not accepted case=%0d",i);
             cycles=0;
-            while (!done && cycles<12000) begin @(negedge clk); cycles++; end
+            first_visible_key=-1;
+            while (!done && cycles<12000) begin
+                if (profile && first_visible_key<0 && !$isunknown(k_out) && k_out!='0)
+                    first_visible_key=cycles;
+                @(negedge clk);
+                cycles++;
+            end
             if (!done) $fatal(1,"Encaps timeout case=%0d state=%0d",i,dut.u_fast_core.u_seq.state_q);
-            if (profile)
+            if (profile) begin
+                $display("ENC_PORT_PROFILE case=%0d early_nonzero_key_cycle=%0d done_cycle=%0d",
+                         i,first_visible_key,cycles);
                 $display("ENC_PROFILE case=%0d total=%0d hash=%0d support=%0d mul_state=%0d other=%0d mul_busy=%0d sample_busy=%0d overlap=%0d prefill=%0d u_write=%0d v_write=%0d",
                     i,cycles,dut.u_fast_core.u_seq.enc_hash_cycles_q,dut.u_fast_core.u_seq.enc_support_cycles_q,
                     dut.u_fast_core.u_seq.enc_mul_cycles_q,dut.u_fast_core.u_seq.enc_vector_cycles_q,
                     mul_clocks,sample_clocks,overlap_clocks,prefill_clocks,u_write_clocks,v_write_clocks);
+            end
             if (raw_words!=114 || committed!=76) $fatal(1,"Missing replay words or r2 indices");
             if (cycles<minimum) minimum=cycles;
             if (cycles>maximum) maximum=cycles;
