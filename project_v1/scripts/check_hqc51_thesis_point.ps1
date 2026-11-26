@@ -1,6 +1,8 @@
 param(
     [Parameter(Mandatory)][ValidatePattern('^[a-z0-9_]+$')][string]$Variant,
-    [ValidatePattern('^[a-z0-9_]+$')][string]$RouteTag = 'target175'
+    [ValidatePattern('^[a-z0-9_]+$')][string]$RouteTag = 'target175',
+    [ValidateRange(1,100)][int]$Cases = 100,
+    [switch]$ReportOnly
 )
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot
@@ -9,11 +11,20 @@ $synth = Join-Path $reports "vivado_$Variant"
 $route = Join-Path $synth "route_$RouteTag"
 $sim = Join-Path $reports $(if ($Variant -eq 'baseline') { 'modelsim_keygen' } else { "modelsim_$Variant" })
 $invariant = [Globalization.CultureInfo]::InvariantCulture
+$referencePath = Join-Path $reports 'kat_ref/reference_gate.txt'
+$ablation = $Variant -match '^ablation_(control|mul|decode|joint)$'
+if ($ablation) {
+    $synthConfig = ConvertFrom-StringData (Get-Content -Raw -LiteralPath (Join-Path $synth 'configuration.txt'))
+    if ($synthConfig.VARIANT -ne $Variant -or $synthConfig.PART -ne 'xc7a200tfbg484-3' -or
+        $synthConfig.GENERICS -ne 'P=2 OMEGA=67 OMEGA_R=76 OMEGA_E=76 MAX_W=76') {
+        throw 'Ablation synthesis configuration mismatch'
+    }
+}
 
 function Read-Log([string]$Operation, [string]$Pattern) {
-    $path = Join-Path $sim "${Operation}_100.log"
+    $path = Join-Path $sim "${Operation}_$Cases.log"
     if (!(Test-Path -LiteralPath $path -PathType Leaf)) {
-        $path = Join-Path $sim "${Operation}_100_profile.log"
+        $path = Join-Path $sim "${Operation}_${Cases}_profile.log"
     }
     $value = Get-Content -Raw -LiteralPath $path
     if ($value -match '(?m)^#\s+\*\*\s+(Fatal|Error):' -or
@@ -21,7 +32,17 @@ function Read-Log([string]$Operation, [string]$Pattern) {
         throw "Simulation errors in $path"
     }
     $matches = [regex]::Matches($value, $Pattern)
-    if ($matches.Count -ne 1) { throw "Missing unique 100-case PASS marker in $path" }
+    if ($matches.Count -ne 1) { throw "Missing unique $Cases-case PASS marker in $path" }
+    if ($ablation) {
+        $config = Get-Content -Raw -LiteralPath "$path.json" | ConvertFrom-Json
+        if ($config.variant -ne $Variant -or $config.revision -ne $synthConfig.REVISION -or
+            $config.dirty -ne 0 -or $config.cases -ne $Cases -or $config.operation -ne $Operation -or
+            $config.log_sha256 -ne (Get-FileHash -LiteralPath $path).Hash -or
+            $config.reference_sha256 -ne (Get-FileHash -LiteralPath $referencePath).Hash -or
+            (Compare-Object -ReferenceObject @($synthConfig.DEFINES -split '\s+') -DifferenceObject @($config.defines))) {
+            throw "Ablation simulation provenance mismatch in $path"
+        }
+    }
     $matches[0]
 }
 
@@ -32,11 +53,11 @@ function Resource([string]$Label) {
     [double]::Parse($match.Groups[1].Value, $invariant)
 }
 
-$reference = Get-Content -Raw -LiteralPath (Join-Path $reports 'kat_ref/reference_gate.txt')
+$reference = Get-Content -Raw -LiteralPath $referencePath
 if ($reference -notmatch '(?m)^STATUS=PASS\r?$') { throw 'Pinned C/reference gate is missing or failed' }
-$kg = Read-Log 'keygen' '(?m)^# HQC51 KEYGEN PASS: cases=100 cycles=\d+\.\.(\d+)\r?$'
-$enc = Read-Log 'encaps' '(?m)^# HQC51 ENCAPS PASS: cases=100 cycles=\d+\.\.(\d+)\r?$'
-$dec = Read-Log 'decaps' '(?m)^# HQC51 DECAPS PASS: cases=100 valid=\d+\.\.(\d+) reject=\d+\.\.(\d+) cycles\r?$'
+$kg = Read-Log 'keygen' "(?m)^# HQC51 KEYGEN PASS: cases=$Cases cycles=\d+\.\.(\d+)\r?$"
+$enc = Read-Log 'encaps' "(?m)^# HQC51 ENCAPS PASS: cases=$Cases cycles=\d+\.\.(\d+)\r?$"
+$dec = Read-Log 'decaps' "(?m)^# HQC51 DECAPS PASS: cases=$Cases valid=\d+\.\.(\d+) reject=\d+\.\.(\d+) cycles\r?$"
 $keygen = [int]$kg.Groups[1].Value
 $encaps = [int]$enc.Groups[1].Value
 $decaps = [int]$dec.Groups[1].Value
@@ -80,12 +101,12 @@ $timed = $gate.TIMING_GATE -eq 'PASS' -and $wns -ge 0 -and $whs -ge 0 -and
 $targetClock = $period -gt 0 -and $period -le (1000.0 / 175.0 + 1e-8)
 $areaProxy = [Math]::Max(($lut + 848*$bram)/4, ($ff + 548*$bram)/8)
 $at = $null
-if ($timed) { $at = $areaProxy * ($keygen + $encaps + $decaps) * $period / 1e6 }
+if ($timed -and $Cases -eq 100) { $at = $areaProxy * ($keygen + $encaps + $decaps) * $period / 1e6 }
 $areas = $lut -le 20000 -and $ff -le 13000 -and $bram -le 20 -and $dsp -eq 0
 $cycles = $keygen -le 3000 -and $encaps -le 5100 -and $decaps -le 8000 -and $reject -le 8000
-$pass = $areas -and $cycles -and $targetClock -and $timed -and $null -ne $at -and $at -le 700
+$pass = $Cases -eq 100 -and $areas -and $cycles -and $targetClock -and $timed -and $null -ne $at -and $at -le 700
 [pscustomobject][ordered]@{
-    Variant = $Variant; RouteTag = $RouteTag; CorpusCountPerOperation = 100
+    Variant = $Variant; RouteTag = $RouteTag; CorpusCountPerOperation = $Cases
     Lut = $lut; Ff = $ff; Bram36 = $bram; Dsp = $dsp
     KeyGenMax = $keygen; EncapsMax = $encaps; DecapsMax = $decaps; FoRejectMax = $reject
     PeriodNs = $period; WnsNs = $wns; WhsNs = $whs; TnsNs = $tns; ThsNs = $ths
@@ -94,4 +115,4 @@ $pass = $areas -and $cycles -and $targetClock -and $timed -and $null -ne $at -an
     AreaPass = $areas; CyclePass = $cycles; TargetClock = $targetClock; RoutedTimingPass = $timed
     WholeKemPointPass = $pass
 } | ConvertTo-Json
-if (!$pass) { exit 1 }
+if (!$pass -and !$ReportOnly) { exit 1 }

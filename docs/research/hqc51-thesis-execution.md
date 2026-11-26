@@ -828,6 +828,10 @@ end-to-end FO behavior. Cycle regularity is not a power/EM claim.
 
 ## Milestone 4: Complete KEM And Thesis Evidence
 
+The matched early-hash four-way ablation, full-corpus receipts
+and same-device routed comparison are documented in
+[HQC v5.1 whole-KEM ablation](hqc51-kem-ablation.md).
+
 Run four matched v5.1 implementations: control, multiplier only,
 decoder only, and combined. Use one common part, interface,
 clock definitions, Vivado version and measurement boundary.

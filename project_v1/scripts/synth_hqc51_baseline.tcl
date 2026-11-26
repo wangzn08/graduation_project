@@ -57,7 +57,7 @@ foreach path {hash/hqc51_seed_expand mem/hqc_bram_sdpram mem/hqc_sdp_clock
     lappend rtl [file join $root src rtl $path.sv]
 }
 set revision [exec git -C $root rev-parse HEAD]
-set dirty [expr {[exec git -C $root status --porcelain] ne ""}]
+set dirty [expr {[exec git -C $root status --porcelain --untracked-files=no] ne ""}]
 cd [file join $root sim]
 read_verilog -sv $rtl
 set_property verilog_define $defines [current_fileset]
