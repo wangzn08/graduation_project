@@ -1,5 +1,6 @@
-param([switch]$BitmapLocal, [switch]$BitmapMask)
-if ($BitmapMask) { $BitmapLocal = $true }
+param([switch]$BitmapLocal, [switch]$BitmapMask, [switch]$BitmapLowPipe)
+if ($BitmapMask -and $BitmapLowPipe) { throw 'Select one low bitmap implementation' }
+if ($BitmapMask -or $BitmapLowPipe) { $BitmapLocal = $true }
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot
 $vectors = (Resolve-Path (Join-Path $root 'reports/thesis_v51/kat_ref/rtl_vectors')).Path -replace '\\','/'
@@ -10,6 +11,10 @@ if ($BitmapLocal) { $defines += @('+define+HQC_DENSE_SUPPORT','+define+HQC_BITMA
 if ($BitmapMask) {
     $defines += '+define+HQC_BITMAP_LOW_MASK'
     $out = Join-Path $root 'reports/thesis_v51/modelsim_support_bitmapmask'
+}
+if ($BitmapLowPipe) {
+    $defines += '+define+HQC_BITMAP_LOW_QUERY_PIPE'
+    $out = Join-Path $root 'reports/thesis_v51/modelsim_support_bitmaplowpipe'
 }
 New-Item -ItemType Directory -Force $out | Out-Null
 $env:LM_LICENSE_FILE = 'E:/modelsim/LICENSE.TXT'

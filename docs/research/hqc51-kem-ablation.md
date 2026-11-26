@@ -106,3 +106,85 @@ which gives a total budget of 13,257 whole clocks for AT 700.
 For example, KeyGen 2769 and Encaps 4958 would leave only
 5530 cycles for Decaps at that area and frequency. This is
 a budget calculation, not AT measured at an unconverged point.
+
+## Phase Ledger For The Next Architecture Screen
+
+The separate `ablation_joint_lowpipe` preset does not change
+the four-way ablation. It moves the first half of the 128-bit
+bitmap lookup to the existing query edge and groups low bitmap
+insertion into eight 16-bit rows. A COMMIT-time assertion compares
+the staged query against the current bitmap; a second compares
+the proposed write mask against the original chosen index.
+An immediately preceding COMMIT is already visible before the
+following query edge; the FSM does not query and commit the
+same candidate on one edge.
+
+The synthesis receipts differ by one functional macro,
+`HQC_BITMAP_LOW_QUERY_PIPE`. RTL differences between the two
+synthesis revisions are limited to the sampler. Run the same
+synthesis/route flow documented above with variant
+`ablation_joint_lowpipe` to reproduce this additional screen.
+
+At 175 MHz OOC, low-pipe routes to 29300 LUT, 17884 FF,
+24 BRAM36 equivalents, and DSP0. WNS/TNS are
+-1.544/-4675.490 ns (11535 setup endpoints); WHS is +0.077 ns
+with no failing hold endpoints. Internal coverage, routing
+integrity, and critical/error DRC pass. Against the joint
+control, this costs 206 LUT and loses 0.210 ns of worst setup
+slack. The worst setup path is now from the RM winner register
+to the best register, consistent with the isolated decoder
+bottleneck. Keep low-pipe as a rejected experiment, not the
+default. See `vivado_ablation_joint_lowpipe/route_target175`;
+the input checkpoint blob is `9ca89334f8cf897533e44b1e4b8bccadc6ace39f`.
+
+The support replay independently passes 300 support sets and
+22,800 ordered indices at 459..461 clocks, identical in range to
+the local-bitmap control. Six C-reference vectors per operation pass at
+2761/4958/9682/9682 clocks. The two-vector phase profile, including
+each paired FO reject, has these identical boundaries in both
+the low-pipe preset and the unmodified joint preset:
+
+| Phase boundary | Clock difference |
+| --- | ---: |
+| Start to reconstructed S copy entry | 2763 |
+| S copy entry to residual codec entry, with overlap | 1391 |
+| Codec entry to decoded message | 1273 |
+| Decoded message to re-encryption R2 copy entry | 879 |
+| R2 copy entry to U compare | 1545 |
+| U compare to S multiply preparation | 143 |
+| S multiply preparation to V compare | 1546 |
+| V compare to ST_DONE marker | 143 |
+
+The boundary ledger sums to the ST_DONE marker (9683); the
+testbench's reported latency is 9682. The intervals include
+their named handoffs, so they are not per-unit busy time.
+Generate the ledger with:
+
+```powershell
+./project_v1/scripts/run_modelsim_hqc51_support.ps1 -BitmapLowPipe
+./project_v1/scripts/run_modelsim_hqc51_keygen.ps1 -Ablation joint -Decaps -Cases 2 -Profile
+./project_v1/scripts/run_modelsim_hqc51_keygen.ps1 -Ablation joint_lowpipe -Decaps -Cases 2 -Profile
+./project_v1/scripts/report_hqc51_decaps_profile.ps1 -LogPath project_v1/reports/thesis_v51/modelsim_ablation_joint_lowpipe/decaps_2_profile.log
+```
+
+The 1682-clock Decaps gap cannot be closed by removing the two
+143-clock compare intervals alone. Rejection H_J already completes
+467 clocks before the decoded message in these profiles. Keep
+seed-format reconstruction and FO work in the measured interval.
+With the current single-engine service measurements of 1388
+and 1541 clocks at weights 67 and 76, two products of each
+weight consume 5858 engine clocks if they remain separate
+transactions. That alone exceeds the example 5530-clock AT
+allocation above, before exposed decoder and hash work. This is
+a bound for the existing engine and budget, not a lower bound
+on HQC: either area must fall further, or aggregate service
+time must fall as well. Removing interface handoffs alone is
+not sufficient at that resource point.
+The next schedule screen should account for four serial products
+and test streamed last-group retirement into both residual input
+and FO compare, against bank/address ownership and tail wrap.
+Do not count an overlap until the consumer's first accepted word
+moves and the producer's service clocks remain intact. In parallel,
+the full decoder still needs lower-LUT RM reduction and earlier
+RS work, with first/last-word latency and correction boundaries
+measured in its own harness independently of the KEM.
