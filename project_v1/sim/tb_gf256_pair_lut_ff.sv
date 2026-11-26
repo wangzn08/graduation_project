@@ -18,12 +18,18 @@ module tb_gf256_pair_lut_ff;
         for(integer pair=0;pair<65536;pair=pair+1) begin
             @(posedge clk);
             a=8'(pair>>8); b=8'(pair);
+`ifndef HQC_DECODE_GF_FULL_CYCLE
             @(negedge clk);
+`endif
             #0.2;
             assert(p===reference_product(a,b))
                 else $fatal(1,"GF product mismatch a=%h b=%h p=%h",a,b,p);
         end
+`ifdef HQC_DECODE_GF_FULL_CYCLE
+        $display("SIM RESULT: 65536 GF combinational products PASSED");
+`else
         $display("SIM RESULT: 65536 GF falling-edge products PASSED");
+`endif
         $finish;
     end
 endmodule

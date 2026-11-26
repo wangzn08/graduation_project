@@ -1,4 +1,4 @@
-// Direct reduced bilinear map. Keep the decoder's falling-edge product contract.
+// Direct reduced bilinear map for positive-edge decoder consumers.
 module gf256_mul_rom_pair (
     input wire clk,
     input wire [7:0] a, b,
@@ -22,11 +22,15 @@ module gf256_mul_rom_pair (
             localparam logic [7:0] MASK=coefficient_mask(bit_id,i);
             assign terms[i]=a[i] & ^(b & MASK);
         end
+`ifdef HQC_DECODE_GF_FULL_CYCLE
+        assign p[bit_id]=^terms;
+`else
         logic low_q, high_q;
         always_ff @(negedge clk) begin
             low_q<=^terms[3:0];
             high_q<=^terms[7:4];
         end
         assign p[bit_id]=low_q ^ high_q;
+`endif
     end
 endmodule

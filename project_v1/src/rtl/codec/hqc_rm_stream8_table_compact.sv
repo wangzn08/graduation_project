@@ -39,9 +39,38 @@ module hqc_rm_stream8_table
 `endif
     logic [6:0] valid_pipe;
     logic [3:0] phase_pipe[0:6];
-    logic [16:0] winner_q[0:3],best_q;
+    logic [16:0] best_q;
     logic peak_valid_q;
     logic [3:0] peak_phase_q;
+`ifdef HQC_DECODE_RM_PEAK_RANK
+    logic [16:0] half_q[0:1];
+    for(genvar h=0;h<2;h++) begin : g_half_rank
+        wire [16:0] left={1'b0,pair_peak_q[2*h][9:1],phase_pipe[6],2'(2*h),pair_peak_q[2*h][0]};
+        wire [16:0] right={1'b0,pair_peak_q[2*h+1][9:1],phase_pipe[6],2'(2*h+1),pair_peak_q[2*h+1][0]};
+        always_ff @(posedge clk) if(valid_pipe[6]) half_q[h]<=pick(left,right);
+    end
+    // Compare the two half winners and incumbent in parallel. Earlier
+    // candidates win ties: incumbent, low half, then high half.
+    wire first=peak_phase_q==0;
+    wire low_gt=half_q[0][16:8]>best_q[16:8];
+    wire high_gt=half_q[1][16:8]>best_q[16:8];
+    wire high_over_low=half_q[1][16:8]>half_q[0][16:8];
+    wire keep_best=!first && !low_gt && !high_gt;
+    wire take_low=!high_over_low && (first || low_gt);
+    wire take_high=high_over_low && (first || high_gt);
+    wire [16:0] next_best=({17{keep_best}} & best_q) |
+        ({17{take_low}} & half_q[0]) | ({17{take_high}} & half_q[1]);
+    wire reduce_valid=peak_valid_q;
+    wire [3:0] reduce_phase=peak_phase_q;
+`ifndef SYNTHESIS
+    always @(posedge clk) if(rst_n && !init && reduce_valid)
+        assert($onehot({keep_best,take_low,take_high}) &&
+               next_best === (first ? pick(half_q[0],half_q[1]):
+                                     pick(best_q,pick(half_q[0],half_q[1]))))
+            else $fatal(1,"RM parallel rank disagrees with ordered reduction");
+`endif
+`else
+    logic [16:0] winner_q[0:3];
     wire [16:0] batch=pick(pick(winner_q[0],winner_q[1]),pick(winner_q[2],winner_q[3]));
 `ifdef HQC_DECODE_RM_PEAK_PIPE
     logic [16:0] batch_q;
@@ -60,6 +89,7 @@ module hqc_rm_stream8_table
     wire [3:0] reduce_phase=peak_phase_q;
 `endif
     wire [16:0] next_best=reduce_phase==0 ? reduce_item:pick(best_q,reduce_item);
+`endif
     assign ready=!running_q || phase_q==0;
     function automatic [16:0] pick(input logic [16:0] a,b);
         pick=b[16:8]>a[16:8] ? b:a;
@@ -178,6 +208,7 @@ module hqc_rm_stream8_table
 `else
             if(tick && phase_q[3:2]==0) source_q[i][quarter]<=accept ? rm_word_in[i][32*quarter+8 +:24]:source_q[i][quarter]>>8;
 `endif
+`ifndef HQC_DECODE_RM_PEAK_RANK
         if(valid_pipe[6]) begin
             for(int i=0;i<4;i++) begin
 `ifdef HQC_DECODE_RM_PAIR_PEAK
@@ -190,6 +221,7 @@ module hqc_rm_stream8_table
 `endif
             end
         end
+`endif
     end
     always_ff @(posedge clk or negedge rst_n) begin
         if(!rst_n) begin running_q<=0; tick_q<=0; phase_q<=0; frame_slot_q<=0; frame_q<=0; valid_pipe<=0; peak_valid_q<=0; peak_phase_q<=0; best_q<=0; done<=0; symbol_out<=0; end

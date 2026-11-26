@@ -1,6 +1,6 @@
 set root [file normalize [file join [file dirname [info script]] ..]]
-if {$argc != 1 || [lindex $argv 0] ni {local_prefix root_grid}} {
-    error "Specify local_prefix or root_grid"
+if {$argc != 1 || [lindex $argv 0] ni {local_prefix root_grid root_grid_peak_rank root_grid_live root_grid_rank_full_gf}} {
+    error "Specify local_prefix, root_grid, root_grid_peak_rank, root_grid_live or root_grid_rank_full_gf"
 }
 set variant [lindex $argv 0]
 set out [file join $root reports thesis_v51 vivado_decode_ooc_$variant]
@@ -9,7 +9,11 @@ set fd [open [file join $root scripts kem_qualified_decoder_defines.txt] r]
 set defines [split [string trim [read $fd]]]
 close $fd
 lappend defines HQC_VIVADO HQC_RANK_BUDGET HQC_DIRECT_RECOVERY HQC_DECODE_LOCAL_PREFIX
-if {$variant eq "root_grid"} { lappend defines HQC_DECODE_ROOT_GRID }
+set root_grid [expr {$variant ne "local_prefix"}]
+if {$root_grid} { lappend defines HQC_DECODE_ROOT_GRID }
+if {$variant in {root_grid_peak_rank root_grid_rank_full_gf}} { lappend defines HQC_DECODE_RM_PEAK_RANK }
+if {$variant eq "root_grid_live"} { lappend defines HQC_DECODE_ROOT_GRID_LIVE }
+if {$variant eq "root_grid_rank_full_gf"} { lappend defines HQC_DECODE_GF_FULL_CYCLE }
 set sources {}
 set fd [open [file join $root sim modelsim_filelist_kem_entropy.f] r]
 foreach line [split [read $fd] \n] {
@@ -18,7 +22,7 @@ foreach line [split [read $fd] \n] {
     lappend sources [file join $root $path]
 }
 close $fd
-if {$variant eq "root_grid"} { lappend sources [file join $root src rtl codec hqc_wb_recover_root_grid.sv] }
+if {$root_grid} { lappend sources [file join $root src rtl codec hqc_wb_recover_root_grid.sv] }
 lappend sources [file join $root sim hqc_decode_v51_ooc.sv]
 cd [file join $root sim]
 set_property verilog_define $defines [current_fileset]

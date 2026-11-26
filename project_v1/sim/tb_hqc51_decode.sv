@@ -18,12 +18,19 @@ module tb_hqc51_decode;
     logic [7:0] residual[2208], rm_symbols[46], m[16];
     string vectors, base, prefix;
     int count, cycle=0, seen, first, last, front_done, max_first=0, max_last=0;
+    int last_retire, last_pop;
+    int max_to_retire=0, max_to_pop=0, max_after_pop=0;
     int max_front_tail=0, max_recover=0;
     int mutated_bad=0, beyond_bad=0;
     always @(posedge clk) begin
         cycle++;
-        if (start) begin seen=0; first=-1; last=-1; front_done=-1; end
+        if (start) begin
+            seen=0; first=-1; last=-1; front_done=-1;
+            last_retire=-1; last_pop=-1;
+        end
         if (rst_n && dut.u_rs.front_done) front_done=cycle;
+        if (rst_n && dut.retire && dut.retired_q==45) last_retire=cycle;
+        if (rst_n && dut.u_rs.u_front.pop && dut.u_rs.u_front.consumed_q==45) last_pop=cycle;
         if (rst_n && in_valid && in_ready) begin
             if (first<0) first=cycle;
             if (in_last) last=cycle;
@@ -73,7 +80,8 @@ module tb_hqc51_decode;
             in_valid=0; in_last=0;
             while (!out_valid) @(negedge clk);
             to_first=cycle-first; to_last=cycle-last;
-            if (seen!=46 || last<0 || front_done<last || !out_last || out_keep!==16'hffff || $isunknown(out_word))
+            if (seen!=46 || last<0 || last_retire<last || last_pop<last_retire ||
+                front_done<last_pop || !out_last || out_keep!==16'hffff || $isunknown(out_word))
                 $fatal(1,"Invalid decoder result %s",prefix);
             if (kind==0 || kind==2) begin
                 if (uncorrectable !== 1'b0) $fatal(1,"Correctable residual flagged uncorrectable %s",prefix);
@@ -85,6 +93,9 @@ module tb_hqc51_decode;
             end
             if (to_first>max_first) max_first=to_first;
             if (to_last>max_last) max_last=to_last;
+            if (last_retire-last>max_to_retire) max_to_retire=last_retire-last;
+            if (last_pop-last_retire>max_to_pop) max_to_pop=last_pop-last_retire;
+            if (front_done-last_pop>max_after_pop) max_after_pop=front_done-last_pop;
             if (front_done-last>max_front_tail) max_front_tail=front_done-last;
             if (cycle-front_done>max_recover) max_recover=cycle-front_done;
             out_ready=1;
@@ -97,6 +108,8 @@ module tb_hqc51_decode;
             count,max_first,max_last,mutated_bad,beyond_bad);
         $display("Decoder tail breakdown: last to front done=%0d, front done to message=%0d (maxima)",
             max_front_tail,max_recover);
+        $display("Decoder front breakdown: last word to last retire=%0d, last retire to last pop=%0d, last pop to front done=%0d (maxima)",
+            max_to_retire,max_to_pop,max_after_pop);
         $finish;
     end
     initial begin #10000000; $fatal(1,"Decode timeout"); end

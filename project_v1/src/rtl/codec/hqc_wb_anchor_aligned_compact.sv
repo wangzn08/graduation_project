@@ -73,7 +73,13 @@ module hqc_wb_anchor_aligned #(
         wire [1:0] bank=read_offset_q+2'(lane);
         assign read_data[8*lane +:8]=read_mask_q[lane] ? bank_data[lane] : 8'd0;
     end
+`ifdef HQC_DECODE_GF_FULL_CYCLE
+    // The MAC now consumes the old matrix row on the same rising edge
+    // that installs the next row.
+    always_ff @(posedge clk) begin
+`else
     always_ff @(negedge clk) begin
+`endif
         if(matrix_re) matrix_q<=matrix[matrix_address];
     end
     always_ff @(posedge clk or negedge rst_n) begin

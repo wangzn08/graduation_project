@@ -12,8 +12,13 @@ module tb_rm_stream8_table;
     time burst_launch;
 `ifdef HQC_DECODE_RM_PEAK_PIPE
     localparam int RM_CYCLES=24;
+    localparam bit CHECK_TIES=1;
+`elsif HQC_DECODE_RM_PEAK_RANK
+    localparam int RM_CYCLES=23;
+    localparam bit CHECK_TIES=1;
 `else
     localparam int RM_CYCLES=23;
+    localparam bit CHECK_TIES=0;
 `endif
     always #5 clk=~clk;
     always @(negedge clk) if(burst_active && done) begin
@@ -92,7 +97,6 @@ module tb_rm_stream8_table;
         cases++;
         @(negedge clk);
     endtask
-`ifdef HQC_DECODE_RM_PEAK_PIPE
     task automatic check_tie(input logic [7:0] lower, upper);
         int changed;
         changed=0;
@@ -106,16 +110,15 @@ module tb_rm_stream8_table;
         if(changed!=96 || reference_symbol()!==lower) $fatal(1,"Invalid RM tie fixture");
         check();
     endtask
-`endif
     initial begin
         repeat(4) @(negedge clk); rst_n=1;
-`ifdef HQC_DECODE_RM_PEAK_PIPE
-        check_tie(8'h01,8'h02);
-        check_tie(8'h81,8'h02);
-        check_tie(8'h87,8'h08);
-        check_tie(8'h08,8'h7f);
-        $display("RM PEAK TIES: 4 directed cases PASSED");
-`endif
+        if(CHECK_TIES) begin
+            check_tie(8'h01,8'h02);
+            check_tie(8'h81,8'h02);
+            check_tie(8'h87,8'h08);
+            check_tie(8'h08,8'h7f);
+            $display("RM PEAK TIES: 4 directed cases PASSED");
+        end
         for(int pattern=0;pattern<8;pattern++) begin
             for(int j=0;j<3;j++) words[j]={128{1'(pattern>>j)}};
             check();

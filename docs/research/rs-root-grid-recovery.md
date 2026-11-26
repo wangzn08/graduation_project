@@ -243,3 +243,78 @@ starts at 5429. The launch change recovers 61 clocks on
 its own and exposes the decoder's 24-clock improvement.
 This opt-in schedule has not had full-corpus KEM or routed
 qualification. The 8000-clock Decaps/FO gate remains unmet.
+
+## RM Rank And RS Edge Retiming
+
+`root_grid_peak_rank` finds the two four-lane winners in the
+existing winner stage. In the following stage three parallel
+magnitude comparisons select the incumbent or one of the half
+winners. The select is one-hot; strict comparisons prioritize the
+incumbent, lower half, then upper half on a tie. The index and sign
+travel with the magnitude. There is no new register stage and both
+the 23-clock RM response boundary and 16-clock launch interval hold.
+The full-C decoder regression passes 100 vectors in each of the
+four existing classes. The RM harness passes 100803 cases, including
+four directed ties and 23 reset-abort positions, and a separately
+checked burst of 64 ordered frames including idle gaps.
+
+`root_grid_live` changes only recovery operand retention from the
+root-grid control. The front end owns both 128-bit banks until the
+output handshake. Recovery may read those frozen banks without
+capturing them a second time; an assertion checks stability throughout
+the entire recovery transaction. The independent recovery harness
+keeps its original capture contract (the option defaults off).
+
+`root_grid_rank_full_gf` changes the shared GF product from the peak
+rank point. The same reduced bilinear terms are XORed combinationally
+and sampled by the existing rising-edge consumers. The anchor matrix
+ROM updates at the next rising edge, so each MAC still sees its own
+row. Point metadata prefetch follows the accepted symbol pop, including
+reinitialization to point zero. Removing only the product registers
+without retiming those ROMs failed the first valid fixture. The
+coordinated version passes the independent oracle's 65536 field
+products, the RM harness, and the 400-frame decoder regression.
+
+| Routed preset, 175 MHz OOC | LUT | FF | BRAM36 eq. | WNS / TNS (ns) | WHS (ns) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Root-grid control | 2996 | 2892 | 1.5 | -1.189 / -69.868 | +0.060 |
+| Peak rank | 2989 | 2893 | 1.5 | -1.026 / -52.861 | +0.072 |
+| Live recovery inputs | 2999 | 2637 | 1.5 | -1.231 / -67.370 | +0.069 |
+| Peak rank + full-cycle GF | 3256 | 2749 | 1.5 | -0.341 / -4.758 | +0.074 |
+
+All four have DSP0 and zero routing errors. Peak rank shifts the
+worst path from RM to the recovery-control-to-GF half-cycle path.
+Full-cycle GF improves worst setup slack by another 0.685 ns, but
+costs 267 LUT relative to peak rank and still has 66 failing setup
+endpoints. Its worst path now ends in the root counter at a rising
+edge. Keep it as timing evidence, not as the area candidate. None
+passes the joint decoder area, timing and cycle gates.
+
+All three screens retain 1266/544 clocks (first/last input to message).
+The added testbench probes measure 24 clocks from the last input
+word to the final RM-to-RS transfer, 254 from that transfer to the
+RS front-end pop, 40 from the pop to basis completion, and 226 for
+recovery. These are maxima for the current full-speed input driver.
+The significant queue wait makes basis throughput the next latency
+target. With the current 722-clock first-to-last boundary, the 1100
+first-word limit requires a tail of <=378, not merely <=450.
+The two limits must be checked on the same input schedule and point.
+Reducing queue capacity alone merely changes the last acceptance
+edge and is not a latency improvement. Compare the basis per-step
+service calendar and total first-word latency before crediting any
+tail reduction.
+
+From the worktree root, run:
+
+```powershell
+./project_v1/scripts/run_modelsim_hqc51_decode.ps1 -PeakRank
+./project_v1/scripts/run_modelsim_hqc51_decode.ps1 -LiveRecovery
+./project_v1/scripts/run_modelsim_hqc51_decode.ps1 -FullCycleGF
+& E:/vivado/Vivado/2022.2/bin/vivado.bat -mode batch -source project_v1/scripts/route_decoder_recovery_ooc.tcl -tclargs root_grid_peak_rank
+```
+
+For the other routes substitute `root_grid_live` or
+`root_grid_rank_full_gf`. Reports are retained under
+`project_v1/reports/thesis_v51/vivado_decode_ooc_<variant>`.
+These are independent complete-decode OOC screens, not whole-KEM
+integration or board signoff.

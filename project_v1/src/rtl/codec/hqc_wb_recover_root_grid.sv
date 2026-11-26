@@ -1,6 +1,7 @@
 // Fixed-calendar bounded recovery, in the decoder's internal 0x11d field.
 module hqc_wb_recover_root_grid #(
-    parameter PAIR_FILE="", parameter QUAD_FILE=""
+    parameter PAIR_FILE="", parameter QUAD_FILE="",
+    parameter bit LIVE_INPUTS=0
 ) (
     input logic clk, rst_n, start,
     input logic [127:0] anchor_values, received_symbols,
@@ -32,7 +33,8 @@ module hqc_wb_recover_root_grid #(
     logic e_nonzero_q, u_nonzero_q, singular_q;
     logic [5:0] roots_q;
     logic [15:0] root_mask_q;
-    logic [127:0] h_q, received_q, result_q;
+    wire [127:0] h_data, received_data;
+    logic [127:0] result_q;
     logic [31:0] pairs[0:22], pair_data_q;
     logic [95:0] quads[0:3], quad_data_q;
     initial begin
@@ -48,6 +50,29 @@ module hqc_wb_recover_root_grid #(
     assign uncorrectable=!e_nonzero_q || (u_nonzero_q && u_degree_q>=e_degree_q) ||
                          roots_q!={2'b0,e_degree_q} || singular_q;
     assign message=uncorrectable ? 128'b0 : result_q;
+    if (LIVE_INPUTS) begin : g_live
+        assign h_data=anchor_values;
+        assign received_data=received_symbols;
+    end else begin : g_capture
+        logic [127:0] h_q, received_q;
+        always_ff @(posedge clk) if (rst_n && state_q==IDLE && start) begin
+            h_q<=anchor_values;
+            received_q<=received_symbols;
+        end
+        assign h_data=h_q;
+        assign received_data=received_q;
+    end
+`ifndef SYNTHESIS
+    if (LIVE_INPUTS) begin : g_check_live
+        logic [255:0] snapshot_q;
+        always @(posedge clk) if (rst_n) begin
+            if (state_q==IDLE && start) snapshot_q<={anchor_values,received_symbols};
+            if (state_q!=IDLE)
+                assert ({anchor_values,received_symbols} === snapshot_q)
+                    else $fatal(1,"Root-grid input changed during recovery");
+        end
+    end
+`endif
     wire [1:0] merge_row=pair_q[2:1];
     wire [1:0] merge_bank={pair_q[0],1'b0};
     wire [2:0] merge_coefficient=3'd5-pair_q[4:3];
@@ -120,8 +145,6 @@ module hqc_wb_recover_root_grid #(
             end
             case (state_q)
                 IDLE: if (start) begin
-                    h_q<=anchor_values;
-                    received_q<=received_symbols;
                     request_q<=0; response_q<=0; pair_q<=0; step_q<=0; row_q<=0;
                     roots_q<=0; inverse_index_q<=0; singular_q<=0;
                     e_nonzero_q<=0; u_nonzero_q<=0; e_degree_q<=0; u_degree_q<=0;
@@ -187,10 +210,10 @@ module hqc_wb_recover_root_grid #(
                 CORRECT: begin
                     for (int lane=0; lane<4; lane++) begin
                         if (step_q<2) active_u[lane]<=mul_product[8*lane+:8];
-                        if (step_q==1) active_h[lane]<=h_q[32*row_q+8*lane+:8];
+                        if (step_q==1) active_h[lane]<=h_data[32*row_q+8*lane+:8];
                         if (step_q==2) begin
                             result_q[32*row_q+8*lane+:8]<=root_mask_q[4*row_q+lane] ?
-                                mul_product[8*lane+:8]^active_u[lane] : received_q[32*row_q+8*lane+:8];
+                                mul_product[8*lane+:8]^active_u[lane] : received_data[32*row_q+8*lane+:8];
                             active_u[lane]<=u[lane][next_row];
                             active_inverse[lane]<=inverse_cache[4*next_row+lane];
                         end

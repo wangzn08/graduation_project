@@ -125,10 +125,19 @@ module hqc_wb_front_aligned #(
         .peek_done(coefficient_valid),.peek_data(coefficient_data),
         .shared_mul_a(basis_a),.shared_mul_b(basis_b),.shared_mul_product(product),
         .shared_inverse_a(inverse_a),.shared_inverse_value(inverse_value));
+`ifdef HQC_DECODE_GF_FULL_CYCLE
+    wire [5:0] metadata_prefetch=initialize ? 6'd0 :
+                                 (pop ? (consumed_q<45 ? consumed_q+1'b1 : 6'd0) : metadata_address);
+    always_ff @(posedge clk) begin
+        metadata_q<=metadata[metadata_prefetch];
+        metadata_tag_q<=metadata_prefetch;
+    end
+`else
     always_ff @(negedge clk) begin
         metadata_q<=metadata[metadata_address];
         metadata_tag_q<=metadata_address;
     end
+`endif
     wire [3:0] next_read_pointer=read_pointer_q+(pop ? 4'd1:4'd0);
     always_ff @(posedge clk) begin
         if(push) queue[write_pointer_q]<=in_symbol;

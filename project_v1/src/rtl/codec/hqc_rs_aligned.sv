@@ -60,6 +60,9 @@ module hqc_rs_aligned #(
     assign done=root_done_q;
     assign coefficient_address[4]=0;
     hqc_wb_recover_root_grid #(
+`ifdef HQC_DECODE_ROOT_GRID_LIVE
+        .LIVE_INPUTS(1'b1),
+`endif
         .PAIR_FILE("../reports/thesis_v51/root_grid_vectors/root_grid_pairs.mem"),
         .QUAD_FILE("../reports/thesis_v51/root_grid_vectors/root_grid_quads.mem")
     ) u_recover(
