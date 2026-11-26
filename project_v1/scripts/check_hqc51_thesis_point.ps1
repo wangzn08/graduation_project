@@ -12,7 +12,7 @@ $route = Join-Path $synth "route_$RouteTag"
 $sim = Join-Path $reports $(if ($Variant -eq 'baseline') { 'modelsim_keygen' } else { "modelsim_$Variant" })
 $invariant = [Globalization.CultureInfo]::InvariantCulture
 $referencePath = Join-Path $reports 'kat_ref/reference_gate.txt'
-$ablation = $Variant -match '^ablation_(control|mul|decode|joint)$'
+$ablation = $Variant -match '^ablation_(control|mul|decode|joint|joint_public_r2)$'
 if ($ablation) {
     $synthConfig = ConvertFrom-StringData (Get-Content -Raw -LiteralPath (Join-Path $synth 'configuration.txt'))
     if ($synthConfig.VARIANT -ne $Variant -or $synthConfig.PART -ne 'xc7a200tfbg484-3' -or

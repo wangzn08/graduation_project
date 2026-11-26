@@ -670,6 +670,53 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                           S_SUPPORT2 : S_SUPPORT1;
     assign sampler_weight = (sampler_type == S_SUPPORT2) ? OMEGA_R[6:0] : OMEGA[6:0];
 
+`ifdef HQC51_PUBLIC_R2
+    wire public_r2_owner = rng_use_replay && rng_r2_phase;
+    logic r2_high_pending_q;
+    logic [31:0] r2_high_q;
+    wire r2_ready,r2_busy,r2_done,r2_idx_valid;
+    wire [6:0] r2_idx_addr,bitmap_idx_addr;
+    wire [14:0] r2_idx_data;
+    wire [LOGN-1:0] bitmap_idx_data;
+    wire bitmap_ready,bitmap_busy,bitmap_done,bitmap_idx_valid;
+    wire [15:0] bitmap_bytes_used;
+    wire r2_take_low=public_r2_owner && !r2_high_pending_q && samp_rand_valid && r2_ready;
+    always_ff @(posedge clk) begin
+        if (!rst_n || !public_r2_owner) r2_high_pending_q<=0;
+        else if (r2_take_low) begin
+            r2_high_pending_q<=1;
+            r2_high_q<=samp_rand_data[63:32];
+        end else if (r2_high_pending_q && r2_ready) r2_high_pending_q<=0;
+    end
+    hqc_support2_public_scan #(.WEIGHT(OMEGA_R),.STREAM_RETIRE(1),.SINGLE_PREFETCH(1)) u_public_r2(
+        .clk,.rst_n,.start(public_r2_owner && samp_start_q),
+        .rand_word(r2_high_pending_q ? r2_high_q : samp_rand_data[31:0]),
+        .rand_valid(public_r2_owner && (r2_high_pending_q || samp_rand_valid)),
+        .rand_ready(r2_ready),.busy(r2_busy),.done(r2_done),
+        .idx_valid(r2_idx_valid),.idx_addr(r2_idx_addr),.idx_data(r2_idx_data));
+    assign samp_rand_ready=public_r2_owner ? (r2_ready && !r2_high_pending_q) : bitmap_ready;
+    assign samp_busy=public_r2_owner ? r2_busy : bitmap_busy;
+    assign samp_done=public_r2_owner ? r2_done : bitmap_done;
+    assign samp_rand_bytes_used=public_r2_owner ? 16'(4*OMEGA_R) : bitmap_bytes_used;
+    assign final_idx_valid=public_r2_owner ? r2_idx_valid : bitmap_idx_valid;
+    assign final_idx_addr=public_r2_owner ? r2_idx_addr : bitmap_idx_addr;
+    assign final_idx_data=public_r2_owner ? LOGN'(r2_idx_data) : bitmap_idx_data;
+`ifndef SYNTHESIS
+    initial assert (N==17669 && OMEGA_R==76 && LOGN==15)
+        else $fatal(1,"Public r2 replacement requires HQC v5.1 HQC-1");
+    logic [6:0] r2_replay_count_q;
+    always @(posedge clk) begin
+        if (!rst_n || (public_r2_owner && samp_start_q)) r2_replay_count_q<=0;
+        else if (r2_take_low) r2_replay_count_q<=r2_replay_count_q+1'b1;
+        if (rst_n && r2_done) begin
+            assert (public_r2_owner && !r2_high_pending_q && r2_replay_count_q==7'd38)
+                else $fatal(1,"Public r2 replay word boundary changed");
+            $display("HQC51 PUBLIC R2 HANDOFF: 38 words");
+        end
+    end
+`endif
+`endif
+
 `ifdef HQC_RANGE_PIPELINE
     (* keep_hierarchy = "yes" *)
 `endif
@@ -683,15 +730,22 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
         ,.SINGLE_INDEX_SCAN(1)
 `endif
     ) u_sampler (
-        .clk, .rst_n, .start(samp_start_q), .stype(sampler_type),
-        .weight(sampler_weight), .rand_data(samp_rand_data),
-        .rand_valid(samp_rand_valid), .rand_last(1'b0), .rand_ready(samp_rand_ready),
+        .clk, .rst_n, .stype(sampler_type), .weight(sampler_weight),
+        .rand_data(samp_rand_data), .rand_last(1'b0),
         .idx_re(samp_idx_re), .idx_raddr_flat(samp_idx_raddr_flat),
+`ifdef HQC51_PUBLIC_R2
+        .start(!public_r2_owner && samp_start_q),
+        .rand_valid(!public_r2_owner && samp_rand_valid), .rand_ready(bitmap_ready),
+        .final_idx_valid(bitmap_idx_valid), .final_idx_addr(bitmap_idx_addr), .final_idx_data(bitmap_idx_data),
+        .rand_bytes_used(bitmap_bytes_used), .busy(bitmap_busy), .done(bitmap_done),
+`else
+        .start(samp_start_q), .rand_valid(samp_rand_valid), .rand_ready(samp_rand_ready),
 `ifdef HQC_KEM_DIRECT_INDEX
         .final_idx_valid, .final_idx_addr, .final_idx_data,
 `endif
-        .idx_rdata_flat(samp_idx_rdata_flat), .idx_rvalid(samp_idx_rvalid),
-        .rand_bytes_used(samp_rand_bytes_used), .busy(samp_busy), .done(samp_done)
+        .rand_bytes_used(samp_rand_bytes_used), .busy(samp_busy), .done(samp_done),
+`endif
+        .idx_rdata_flat(samp_idx_rdata_flat), .idx_rvalid(samp_idx_rvalid)
 `ifdef HQC_DENSE_SUPPORT
         , .dense_re, .dense_addr(dense_issue_q),
         .dense_data(dense_support_data), .dense_valid(dense_support_valid)
