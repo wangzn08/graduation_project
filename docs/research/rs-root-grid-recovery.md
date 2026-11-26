@@ -111,3 +111,50 @@ not v5.1 KEM vectors.
 
 Lane zero occupies the low bits. The export rejects a polynomial
 that would be truncated by the 16-word coefficient interface.
+
+## Standalone RTL Screen
+
+`hqc_wb_recover_root_grid` accepts the two systematic vectors at
+start and requests 16 coefficient pairs in order. A coefficient
+source with one clock of latency and no bubbles gives 226 clocks
+from accepted start to `out_valid`. The controller retains the
+odd U coefficients, advances U derivatives during the root merge,
+and writes one state word per bank per edge. The inverse slots
+are fixed by the scan index. Degree and root failure select a
+zero result with `uncorrectable`; they do not shorten the frame.
+
+From the worktree root, regenerate the full fixture set before
+running the standalone regression:
+
+```powershell
+$env:HQC_WB_EXPORT_DIR = Join-Path $PWD 'project_v1/reports/thesis_v51/root_grid_vectors'
+$env:HQC_WB_EXPORT_ALL = '1'
+New-Item -ItemType Directory -Force $env:HQC_WB_EXPORT_DIR | Out-Null
+./project_v1/scripts/run_rs_gao_model.ps1 -RootGrid
+./project_v1/scripts/run_modelsim_root_grid.ps1
+& E:/vivado/Vivado/2022.2/bin/vivado.bat -mode batch -source project_v1/scripts/route_root_grid_ooc.tcl
+```
+
+ModelSim checks bit-exact messages and status across 4900 frames
+(1700 accepted), the exact output edge, sequential coefficient
+requests, output backpressure, and reset during pending inverse
+work. The OOC wrapper charges all four existing GF products and
+one inverse, but excludes the WB front end, RM, and live anchor
+cache. Its resource report is not the complete RS-RM area.
+
+Vivado 2022.2 on xc7a200tfbg484-3 reports 1196 LUT, 832 FF,
+zero BRAM and zero DSP after routing at the 175 MHz constraint.
+Setup does not close: WNS -0.655 ns, TNS -29.976 ns over 67
+endpoints. Hold slack is +0.117 ns, and routing errors are zero.
+The critical path is from the recovery row selector to a
+falling-edge GF product register (3.406 ns data delay, including
+2.677 ns routing). These are internal OOC results without board
+I/O constraints. Reports are in `vivado_root_grid_ooc`.
+
+Next compare one-hot / local row selection on the GF operand
+path before adding the live front end. Then feed the existing
+winner coefficient port and capture H plus received systematic
+bytes at the basis-consumption boundary. Keep the direct
+recovery build as a matched control; verify the decoder and
+FO rejection with official v5.1 KEM fixtures before promoting
+the candidate.
