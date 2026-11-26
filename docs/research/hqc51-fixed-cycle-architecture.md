@@ -254,3 +254,65 @@ does not justify building the full tree unchanged.
 ./project_v1/scripts/run_modelsim_hqc51_dense_shared_tile.ps1 -Width 128
 & E:/vivado/Vivado/2022.2/bin/vivado.bat -mode batch -source project_v1/scripts/route_hqc51_dense_shared_tile.tcl -tclargs 128
 ```
+
+## Public-Address Support2
+
+This independent HQC-1 index engine implements the same range map
+and reverse duplicate repair as the pinned C. It replaces
+secret-position bitmap probes with a broadcast comparison against
+the stationary raw candidates. Receive and retire addresses are
+input-count and reverse-index counters; equality changes only stored
+data. A tagged valid bit is not an index-dependent address lookup.
+
+For each pending slot i, its flag equals the OR of comparisons of
+raw[i] with all retired corrected outputs. Processing i selects raw[i]
+if the flag is clear, and i otherwise. This exactly follows the
+reverse correction; every later corrected output j is >=j, so
+i cannot conflict with a later element. In the one-cycle retirement
+schedule the current commit is not yet reflected in the flag for
+i-1. A comparison with the prefetched raw[i-1] explicitly forwards
+that missing term. The remaining read addresses advance by public
+one/two-index lookahead. Retired flags may still update; they are
+never consulted again.
+
+All variants match 300 pinned Support2 sets and three directed
+sets, including a replacement chain, all distinct low positions
+and many repeats of the top position. The test also aborts during
+range mapping and restarts, and compares the control/address
+trace of twin instances receiving different words at identical
+public valid edges, including a fixed seven-cycle gap test.
+
+| Architecture | Retire interval | Clocks | Routed LUT | FF | WNS / WHS (ns) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Staged decode, select, commit | 3 | 307 | 1373 | 1593 | +0.699 / +0.153 |
+| Combined decode/select | 2 | 231 | 1347 | 1576 | +0.631 / +0.126 |
+| Prefetch + current-commit forwarding | 1 | 157 | 2146 | 1605 | +0.463 / +0.037 |
+| Single prefetch port + current-commit forwarding | 1 | 157 | 1371 | 1596 | +0.536 / +0.104 |
+
+Clocks are accepted start to done at continuous 32-bit valid.
+All four Vivado 2022.2 Artix-7 OOC routes pass setup and hold at
+175 MHz with zero routing errors, DSP0 and BRAM0. They include
+the same registered source wrapper. The single read port saves
+775 routed LUT relative to the multiple-read streaming variant,
+without changing its functional or timing boundaries.
+
+The single-port variant carries a separate public descending
+prefetch counter, verified against the expected current, next
+or following index at each read. All states now use one raw
+array read expression; there is no data-dependent address
+arbitration. The first candidate has no prior corrected outputs,
+so it needs no separate duplicate flag read.
+
+These are sampler-local cycles, not KEM cycles. The existing
+replay/bitmap test has a different input boundary, 64-bit replay
+and optional dense-vector readback. The new engine does not
+perform dense scatter or replace the sampler in the baseline.
+Integration must handle all three public jobs r2/e/r1, the source
+cadence and the dense consumers under the same leakage contract.
+The result does not change the uncapped Support1 issue or provide
+power/EM protection.
+
+```powershell
+./project_v1/scripts/run_modelsim_hqc51_support2_public.ps1 -SinglePrefetch
+& E:/vivado/Vivado/2022.2/bin/vivado.bat -mode batch -source project_v1/scripts/route_hqc51_support2_public.tcl -tclargs 3
+```
