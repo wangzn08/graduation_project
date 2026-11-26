@@ -25,6 +25,7 @@ module hqc_wb_recover_root_grid #(
     logic [1:0] row_q;
     logic [7:0] e[0:15], odd_u[0:6];
     logic [7:0] accum[0:3], u[0:3][0:3];
+    logic [7:0] active_u[0:3], active_inverse[0:3], active_h[0:3];
     logic [7:0] inverse_cache[0:15], pending_odd[0:1];
     logic [3:0] inverse_index_q, e_degree_q, u_degree_q;
     logic [1:0] inverse_left_q;
@@ -53,6 +54,7 @@ module hqc_wb_recover_root_grid #(
     wire [7:0] root0=accum[0]^mul_product[7:0];
     wire [7:0] root1=accum[2]^mul_product[15:8];
     wire last_drain=step_q==(row_q==3 ? 3'd3 : 3'd2);
+    wire [1:0] next_row=row_q+1'b1;
 
     always_comb begin
         mul_a='0;
@@ -71,20 +73,20 @@ module hqc_wb_recover_root_grid #(
                     mul_b[8*lane+:8]=quad_data_q[24*((merge_bank+lane-2)&3)+16+:8];
                 end
                 DRAIN: begin
-                    mul_a[8*lane+:8]=u[lane][row_q];
+                    mul_a[8*lane+:8]=active_u[lane];
                     mul_b[8*lane+:8]=quad_data_q[24*lane+16+:8];
                 end
                 CORRECT: case (step_q)
                     0: begin
-                        mul_a[8*lane+:8]=u[lane][row_q];
-                        mul_b[8*lane+:8]=inverse_cache[4*row_q+lane];
+                        mul_a[8*lane+:8]=active_u[lane];
+                        mul_b[8*lane+:8]=active_inverse[lane];
                     end
                     1: begin
-                        mul_a[8*lane+:8]=u[lane][row_q];
+                        mul_a[8*lane+:8]=active_u[lane];
                         mul_b[8*lane+:8]=quad_data_q[24*lane+8+:8];
                     end
                     default: begin
-                        mul_a[8*lane+:8]=h_q[32*row_q+8*lane+:8];
+                        mul_a[8*lane+:8]=active_h[lane];
                         mul_b[8*lane+:8]=quad_data_q[24*lane+:8];
                     end
                 endcase
@@ -161,24 +163,39 @@ module hqc_wb_recover_root_grid #(
                     step_q<=0;
                     pair_q<=pair_q+1'b1;
                     state_q<=pair_q==22 ? DRAIN : HORNER;
+                    if (pair_q==22)
+                        for (int lane=0; lane<4; lane++) active_u[lane]<=u[lane][0];
                 end
                 DRAIN: begin
-                    for (int lane=0; lane<4; lane++)
+                    for (int lane=0; lane<4; lane++) begin
+                        logic [7:0] advanced;
+                        advanced=active_u[lane];
                         if (step_q<3 || lane>=2)
-                            u[lane][row_q]<=mul_product[8*lane+:8]^
+                            advanced=mul_product[8*lane+:8]^
                                 odd_u[(row_q==3 && lane>=2 ? 3 : 2)-int'(step_q)];
+                        if (last_drain) begin
+                            u[lane][row_q]<=advanced;
+                            active_u[lane]<=u[lane][next_row];
+                        end else active_u[lane]<=advanced;
+                        if (last_drain && row_q==3) active_inverse[lane]<=inverse_cache[lane];
+                    end
                     if (last_drain) begin
                         step_q<=0; row_q<=row_q+1'b1;
                         if (row_q==3) state_q<=CORRECT;
                     end else step_q<=step_q+1'b1;
                 end
                 CORRECT: begin
-                    if (step_q<2)
-                        for (int lane=0; lane<4; lane++) u[lane][row_q]<=mul_product[8*lane+:8];
-                    else begin
-                        for (int lane=0; lane<4; lane++)
+                    for (int lane=0; lane<4; lane++) begin
+                        if (step_q<2) active_u[lane]<=mul_product[8*lane+:8];
+                        if (step_q==1) active_h[lane]<=h_q[32*row_q+8*lane+:8];
+                        if (step_q==2) begin
                             result_q[32*row_q+8*lane+:8]<=root_mask_q[4*row_q+lane] ?
-                                mul_product[8*lane+:8]^u[lane][row_q] : received_q[32*row_q+8*lane+:8];
+                                mul_product[8*lane+:8]^active_u[lane] : received_q[32*row_q+8*lane+:8];
+                            active_u[lane]<=u[lane][next_row];
+                            active_inverse[lane]<=inverse_cache[4*next_row+lane];
+                        end
+                    end
+                    if (step_q==2) begin
                         row_q<=row_q+1'b1;
                         if (row_q==3) state_q<=OUTPUT_WORD;
                     end

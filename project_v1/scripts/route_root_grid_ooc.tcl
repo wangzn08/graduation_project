@@ -1,6 +1,8 @@
 set root [file normalize [file join [file dirname [info script]] ..]]
 set dir [file join $root reports thesis_v51 root_grid_vectors]
-set out [file join $root reports thesis_v51 vivado_root_grid_ooc]
+set tag [expr {$argc ? [lindex $argv 0] : "baseline"}]
+if {$argc > 1 || ![regexp {^[a-z0-9_]+$} $tag]} { error "Invalid root-grid OOC report tag" }
+set out [file join $root reports thesis_v51 [expr {$tag eq "baseline" ? "vivado_root_grid_ooc" : "vivado_root_grid_ooc_$tag"}]]
 file mkdir $out
 cd $dir
 foreach source {src/rtl/core/gf256_mul_decode_bilinear_exp.sv src/rtl/core/gf256_inv.sv

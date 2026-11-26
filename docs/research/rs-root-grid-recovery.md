@@ -151,10 +151,68 @@ falling-edge GF product register (3.406 ns data delay, including
 2.677 ns routing). These are internal OOC results without board
 I/O constraints. Reports are in `vivado_root_grid_ooc`.
 
-Next compare one-hot / local row selection on the GF operand
-path before adding the live front end. Then feed the existing
-winner coefficient port and capture H plus received systematic
-bytes at the basis-consumption boundary. Keep the direct
-recovery build as a matched control; verify the decoder and
-FO rejection with official v5.1 KEM fixtures before promoting
-the candidate.
+## Prefetch And Streamed Decoder Integration
+
+The active derivative row now remains in per-lane registers.
+The next U row and reciprocals are loaded at the previous row
+boundary, and H is captured one edge before correction. All 4900
+standalone tests still pass at 226 clocks. With same OOC settings
+(`route_root_grid_ooc.tcl -tclargs prefetch`), the result uses
+1180 LUT, 1075 FF, zero BRAM and zero DSP. WNS improves to
+-0.464 ns and TNS to -14.560 ns (65 failing endpoints, hold
++0.132 ns). The limiting path moves from the binary row selector
+to the pair selector in the MERGE operand path; 175 MHz remains
+unqualified. The original OOC source is Git `3f0a693`.
+
+The integrated option caches 16 H responses and corresponding
+received systematic bytes at live WB basis consumption. It reads
+the winning E/U coefficient pair from the original synchronous
+basis port and shares the four GF lanes and inverse with the
+front end. It does not alter the field conversion or the RM
+decoder. Since root-grid recovery has no shared prefix/quotient
+ROM, both sides of the recovery ablation use the local RM prefix
+ROM. The old shared-ROM production build remains unchanged when
+neither experiment flag is set.
+
+From the worktree root:
+
+```powershell
+./project_v1/scripts/run_modelsim_hqc51_decode.ps1 -LocalPrefix
+./project_v1/scripts/run_modelsim_hqc51_decode.ps1 -RootGrid
+& E:/vivado/Vivado/2022.2/bin/vivado.bat -mode batch -source project_v1/scripts/route_decoder_recovery_ooc.tcl -tclargs local_prefix
+& E:/vivado/Vivado/2022.2/bin/vivado.bat -mode batch -source project_v1/scripts/route_decoder_recovery_ooc.tcl -tclargs root_grid
+```
+
+Each decode run passes 100 frames in each of the valid, mutated
+ciphertext residual, 15-symbol-error, and 16-symbol-error
+classes of the pinned C fixture pack. First/last-word to message
+changes from 1290/568 to 1266/544 clocks. Last word to basis
+completion is 318 clocks in both cases; recovery changes from
+250 to 226. Neither result passes the 1100/450 latency caps.
+
+The matched complete-decoder OOC routes use the same
+xc7a200tfbg484-3 and 175 MHz constraint:
+
+| Recovery | LUT | FF | BRAM36 eq. | DSP | WNS / TNS (ns) | WHS (ns) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Direct, local prefix | 2803 | 2182 | 3.5 | 0 | -0.965 / -118.159 | +0.073 |
+| Root grid, local prefix | 2996 | 2892 | 1.5 | 0 | -1.189 / -69.868 | +0.060 |
+
+Both routes have zero routing errors. Root grid saves two
+BRAM36 equivalents but adds 193 LUT and 710 FF. The root-grid
+worst path is now in the RM winner-to-best comparator. The
+complete root-grid decoder passes the BRAM/DSP targets but
+misses the LUT, timing and latency targets. In particular, the
+standalone recovery's 1180 LUT is not the full decoder area.
+
+The joint rephase/root-grid KEM smoke check
+(`run_modelsim_hqc51_keygen.ps1 -Rephase -RootGrid -Decaps -Cases 6`)
+passes six valid cases and six FO rejects at 9767 clocks. This
+is not the complete KEM gate. The one-case profile sees message
+acceptance move from cycle 5451 to 5427; the re-encryption
+`DC_G_START` remains at 5514 and total latency does not change.
+Both traces wait in `DC_HJ_RUN` until that edge (from 5453
+with direct recovery and 5429 with root grid). On this vector,
+the rejection hash, not the decoder, limits this part of the
+KEM schedule. These event traces cover one valid/mutated pair,
+not a maximum over the full corpus.

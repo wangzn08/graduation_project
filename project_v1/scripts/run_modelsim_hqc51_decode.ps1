@@ -1,4 +1,5 @@
-param([ValidateRange(1,100)][int]$Cases=100, [string]$ReferenceDir, [switch]$PeakPipe)
+param([ValidateRange(1,100)][int]$Cases=100, [string]$ReferenceDir, [switch]$PeakPipe,
+      [switch]$RootGrid, [switch]$LocalPrefix)
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot
 if (!$ReferenceDir) { $ReferenceDir=Join-Path $root 'reports/thesis_v51/kat_ref' }
@@ -18,12 +19,20 @@ if ($PeakPipe) {
     $out=Join-Path $root 'reports/thesis_v51/modelsim_decode_rmpeak'
     $library='hqc51rmpeak'
 }
+if (($RootGrid -or $LocalPrefix) -and $PeakPipe) { throw 'Isolate recovery/prefix variants from PeakPipe' }
+if ($RootGrid -or $LocalPrefix) {
+    $tag=if ($RootGrid) { 'root_grid' } else { 'local_prefix' }
+    $out=Join-Path $root "reports/thesis_v51/modelsim_decode_$tag"
+    $library="hqc51_$tag"
+}
 New-Item -ItemType Directory -Force $out | Out-Null
 $env:LM_LICENSE_FILE='E:/modelsim/LICENSE.TXT'
 $env:MGLS_LICENSE_FILE=$env:LM_LICENSE_FILE
 $tools='E:/modelsim/win64'
 $models='E:/vivado/Vivado/2022.2/data/verilog/src'
 $defines=@('HQC_RANK_BUDGET','HQC_DIRECT_RECOVERY') + @(Get-Content (Join-Path $PSScriptRoot 'kem_qualified_decoder_defines.txt'))
+if ($RootGrid -or $LocalPrefix) { $defines+='HQC_DECODE_LOCAL_PREFIX' }
+if ($RootGrid) { $defines+='HQC_DECODE_ROOT_GRID' }
 if ($PeakPipe) { $defines+=@(Get-Content (Join-Path $PSScriptRoot 'hqc51_rmpeak_defines.txt')) }
 $defines=$defines | ForEach-Object { "+define+$_" }
 $files=foreach ($line in Get-Content (Join-Path $root 'sim/modelsim_filelist_kem_entropy.f')) {
@@ -31,6 +40,7 @@ $files=foreach ($line in Get-Content (Join-Path $root 'sim/modelsim_filelist_kem
         Join-Path $root ($Matches[1] -replace '/gf256_mul_rom_pair\.sv$','/gf256_mul_decode_bilinear_exp.sv')
     }
 }
+if ($RootGrid) { $files+=Join-Path $root 'src/rtl/codec/hqc_wb_recover_root_grid.sv' }
 $lib=Join-Path $out work
 Push-Location (Join-Path $root sim)
 try {

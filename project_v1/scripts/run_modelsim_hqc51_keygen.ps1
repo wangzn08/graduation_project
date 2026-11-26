@@ -2,7 +2,8 @@ param([ValidateRange(1,100)][int]$Cases = 100, [switch]$Encaps, [switch]$Decaps,
       [switch]$Profile, [switch]$Stream, [switch]$Overlap, [switch]$WriteLocal, [switch]$MulRetire,
       [switch]$FixedHandoff, [switch]$PeakPipe, [switch]$WrapDecode, [switch]$SplitCapture,
       [switch]$BitmapLocal, [switch]$BitmapFast, [switch]$BitmapMask, [switch]$PairFunnel,
-      [switch]$Rephase, [switch]$TailCarry, [switch]$RawHigh, [switch]$RephaseRetire)
+      [switch]$Rephase, [switch]$TailCarry, [switch]$RawHigh, [switch]$RephaseRetire,
+      [switch]$RootGrid)
 $ErrorActionPreference = 'Stop'
 if ($Encaps -and $Decaps) { throw 'Select only one operation' }
 if ($Profile -and !($Decaps -or $Encaps)) { throw 'Phase profiling requires Encaps or Decaps' }
@@ -66,6 +67,11 @@ elseif ($FixedHandoff -and $MulRetire) { $library += 'handoffretire' }
 elseif ($FixedHandoff) { $library += 'handoff' }
 elseif ($WriteLocal) { $library += 'writelocal' } elseif ($MulRetire) { $library += 'mulretire' }
 elseif ($Overlap) { $library += 'overlap' } elseif ($Stream) { $library += 'stream' }
+if ($RootGrid) {
+    if ($PeakPipe) { throw 'Isolate RootGrid from PeakPipe' }
+    $out += '_root_grid'
+    $library += 'rootgrid'
+}
 New-Item -ItemType Directory -Force $out | Out-Null
 $env:LM_LICENSE_FILE = 'E:/modelsim/LICENSE.TXT'
 $env:MGLS_LICENSE_FILE = $env:LM_LICENSE_FILE
@@ -89,12 +95,14 @@ if ($Rephase) { $defines += @(Get-Content (Join-Path $PSScriptRoot 'hqc51_rephas
 if ($TailCarry) { $defines += @(Get-Content (Join-Path $PSScriptRoot 'hqc51_tailcarry_defines.txt')) }
 if ($RawHigh) { $defines += @(Get-Content (Join-Path $PSScriptRoot 'hqc51_rawhigh_defines.txt')) }
 if ($RephaseRetire) { $defines += @(Get-Content (Join-Path $PSScriptRoot 'hqc51_mulretire_defines.txt')) }
+if ($RootGrid) { $defines += 'HQC_DECODE_ROOT_GRID' }
 $defines = $defines | ForEach-Object { "+define+$_" }
 $files = foreach ($line in Get-Content (Join-Path $root 'sim/modelsim_filelist_kem_entropy.f')) {
     if ($line -match '^\.\./\.\./project_v1/src/(.+)$') {
         Join-Path $root ("src/$($Matches[1])" -replace '/gf256_mul_rom_pair\.sv$','/gf256_mul_decode_bilinear_exp.sv')
     }
 }
+if ($RootGrid) { $files += Join-Path $root 'src/rtl/codec/hqc_wb_recover_root_grid.sv' }
 $extra = @('src/rtl/hash/hqc51_seed_expand.sv','src/rtl/mem/hqc_bram_sdpram.sv',
            'src/rtl/mem/hqc_sdp_clock.sv','src/rtl/mem/hqc_vec128_sdp_phase.sv',
            'src/rtl/mem/hqc_vec128_sdp_bridge.sv','sim/tb_hqc51_keygen.sv','sim/tb_hqc51_encaps.sv',

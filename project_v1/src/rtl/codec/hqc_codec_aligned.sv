@@ -76,6 +76,11 @@ module hqc_codec_aligned #(
         assign encode_keep=0;
     end
 `ifdef HQC_DECODE_SHARE_PREFIX_ROM
+`ifdef HQC_DECODE_LOCAL_PREFIX
+    localparam bit USE_SHARED_PREFIX=0;
+`elsif HQC_DECODE_ROOT_GRID
+    localparam bit USE_SHARED_PREFIX=0;
+`else
 `ifdef HQC_KEM_QUALIFIED_DECODER
     localparam bit USE_SHARED_PREFIX=1;
 `ifndef SYNTHESIS
@@ -83,6 +88,7 @@ module hqc_codec_aligned #(
 `endif
 `else
     localparam bit USE_SHARED_PREFIX=DECODE_ONLY;
+`endif
 `endif
     wire [31:0] shared_prefix_address;
     wire [63:0] shared_prefix_coefficient;

@@ -22,6 +22,9 @@ module hqc_wb_front_aligned #(
     input wire [31:0] shared_mul_product,
     output wire [7:0] shared_inverse_a,
     input wire [7:0] shared_inverse_value
+`ifdef HQC_DECODE_ROOT_GRID
+    ,output logic [127:0] root_grid_h, root_grid_received
+`endif
 );
     typedef enum logic [1:0] {IDLE,ANCHORS,BASIS,FINISHED} state_t;
     state_t state;
@@ -72,6 +75,25 @@ module hqc_wb_front_aligned #(
     assign anchor_ready=state==FINISHED && h_read_ready && !start;
     assign anchor_valid=state==FINISHED && h_read_valid;
     assign anchor_data=h_read_data;
+`ifdef HQC_DECODE_ROOT_GRID
+    logic [3:0] root_slot_q;
+    logic root_pending_q;
+    always_ff @(posedge clk) begin
+        if (!rst_n) root_pending_q<=0;
+        else begin
+            root_pending_q<=basis_accept && consumed_q>=30;
+            if (basis_accept && consumed_q>=30) begin
+                root_slot_q<=4'(consumed_q-30);
+                root_grid_received[8*4'(consumed_q-30)+:8]<=head;
+            end
+            if (root_pending_q) root_grid_h[8*root_slot_q+:8]<=h_read_data[7:0];
+        end
+    end
+`ifndef SYNTHESIS
+    always @(posedge clk) if (rst_n && root_pending_q)
+        assert(h_read_valid) else $fatal(1,"root-grid anchor response missing");
+`endif
+`endif
     assign shared_mul_a=operand_a; assign shared_mul_b=operand_b;
     assign shared_inverse_a=inverse_a;
     if(EXTERNAL_ARITH) begin : g_external

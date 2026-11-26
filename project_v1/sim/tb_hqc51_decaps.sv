@@ -20,19 +20,30 @@ module tb_hqc51_decaps;
     bit profile=$test$plusargs("profile");
     int phase_cycle=0, phase_start=0;
     logic [6:0] prior_state;
+    logic prior_hj_done, prior_h_ready;
     always @(posedge clk) begin
         phase_cycle++;
         if (`SEQ.start_accept) phase_start=phase_cycle;
         if (profile && rst_n && `SEQ.state_q != prior_state &&
             (`SEQ.state_q != `SEQ.EC_V_XOR_READ || `SEQ.xor_addr_q == 0))
             case (`SEQ.state_q)
-                `SEQ.ST_V51_COPY_S, `SEQ.DC_Y_PREP, `SEQ.DC_CODEC_START, `SEQ.DC_G_START,
+                `SEQ.ST_V51_COPY_S, `SEQ.DC_Y_PREP, `SEQ.DC_CODEC_START, `SEQ.DC_HJ_RUN, `SEQ.DC_G_START,
                 `SEQ.EC_RNG_PREFILL, `SEQ.EC_R2_COPY, `SEQ.EC_U_XOR_READ,
                 `SEQ.EC_S_PREP, `SEQ.EC_V_XOR_READ, `SEQ.ST_DONE:
                     $display("DECAPS PROFILE %s cycle=%0d %s",prefix,phase_cycle-phase_start,`SEQ.state_q.name());
                 default: ;
             endcase
         prior_state=`SEQ.state_q;
+        if (profile && rst_n && `SEQ.state_q == `SEQ.DC_CODEC_FEED) begin
+            if (`SEQ.codec_out_valid && `SEQ.codec_out_ready)
+                $display("DECAPS EVENT %s cycle=%0d codec_message",prefix,phase_cycle-phase_start);
+            if (`SEQ.dc_hj_done_q && !prior_hj_done)
+                $display("DECAPS EVENT %s cycle=%0d rejection_hash_done",prefix,phase_cycle-phase_start);
+            if (`SEQ.dec_h_ready_q && !prior_h_ready)
+                $display("DECAPS EVENT %s cycle=%0d reencrypt_h_ready",prefix,phase_cycle-phase_start);
+        end
+        prior_hj_done=`SEQ.dc_hj_done_q;
+        prior_h_ready=`SEQ.dec_h_ready_q;
         if (start) frames=0;
         if (rst_n && `SEQ.dec_codec_payload_valid && `SEQ.codec_in_ready &&
             `SEQ.state_q == `SEQ.DC_CODEC_FEED) begin

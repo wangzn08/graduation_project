@@ -29,6 +29,9 @@ module hqc_rs_aligned #(
     wire anchor_read,anchor_ready,anchor_valid;
     wire [31:0] front_a,front_b,recover_a,recover_b,products;
     wire [7:0] front_inverse_a,recover_inverse_a,inverse_value;
+`ifdef HQC_DECODE_ROOT_GRID
+    wire [127:0] root_grid_h, root_grid_received;
+`endif
     wire [31:0] operand_a=recover_a | front_a;
     wire [31:0] operand_b=recover_b | front_b;
     assign busy=active_q;
@@ -41,7 +44,32 @@ module hqc_rs_aligned #(
         .coefficient_read,.coefficient_address,.coefficient_ready,.coefficient_valid,.coefficient_data,.winner_row,
         .anchor_read,.anchor_base,.anchor_ready,.anchor_valid,.anchor_data,.queued_symbols(queue_count),
         .shared_mul_a(front_a),.shared_mul_b(front_b),.shared_mul_product(products),
-        .shared_inverse_a(front_inverse_a),.shared_inverse_value(inverse_value));
+        .shared_inverse_a(front_inverse_a),.shared_inverse_value(inverse_value)
+`ifdef HQC_DECODE_ROOT_GRID
+        ,.root_grid_h,.root_grid_received
+`endif
+    );
+`ifdef HQC_DECODE_ROOT_GRID
+    assign anchor_read=0;
+    assign anchor_base=0;
+`ifdef HQC_DECODE_SHARE_PREFIX_ROM
+    assign shared_prefix_coefficient=0;
+`endif
+    logic root_done_q;
+    always_ff @(posedge clk) root_done_q<=rst_n && out_valid && out_ready;
+    assign done=root_done_q;
+    assign coefficient_address[4]=0;
+    hqc_wb_recover_root_grid #(
+        .PAIR_FILE("../reports/thesis_v51/root_grid_vectors/root_grid_pairs.mem"),
+        .QUAD_FILE("../reports/thesis_v51/root_grid_vectors/root_grid_quads.mem")
+    ) u_recover(
+        .clk,.rst_n,.start(front_done),.anchor_values(root_grid_h),.received_symbols(root_grid_received),
+        .ready(recover_ready),.coefficient_read,.coefficient_address(coefficient_address[3:0]),
+        .coefficient_valid,.coefficient_data(winner_row ? coefficient_data[31:16] : coefficient_data[15:0]),
+        .mul_a(recover_a),.mul_b(recover_b),.mul_product(products),.inverse_a(recover_inverse_a),
+        .inverse_value,.message,.out_valid,.out_ready,.uncorrectable
+    );
+`else
 `ifdef HQC_DIRECT_RECOVERY
     hqc_wb_recover_scheduled #(.POLYNOMIAL_FILE(POLYNOMIAL_FILE),.OUTPUT_METADATA_FILE(OUTPUT_METADATA_FILE)
 `ifdef HQC_DECODE_SHARE_PREFIX_ROM
@@ -61,6 +89,7 @@ module hqc_rs_aligned #(
         .anchor_read,.anchor_base,.anchor_ready,.anchor_valid,.anchor_data,
         .mul_a(recover_a),.mul_b(recover_b),.mul_product(products),
         .inverse_a(recover_inverse_a),.inverse_value,.message,.out_valid,.out_ready,.uncorrectable,.done,.ready(recover_ready));
+`endif
     always_ff @(posedge clk or negedge rst_n) begin
         if(!rst_n) begin active_q<=0; recover_phase_q<=0; end
         else begin
