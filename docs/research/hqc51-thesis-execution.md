@@ -782,6 +782,38 @@ pass. Keep rephase as the matched multiplier area candidate
 (1466 LUT above its gate), and rawhigh as a separate area-only
 comparison, not a timing or AT winner.
 
+### Rephase With Shared Last-Word Mask
+
+`rephaseretire` changes only the mask placement relative to
+`rephase`: apply the five-bit tail mask once at retirement
+after the bank XOR, instead of once per contributing bank.
+The same write enable, address and group timing are used.
+For any contributions to the final word, bitwise masking
+distributes over their XOR, including across group accumulation.
+
+Run the KEM smoke test with `-RephaseRetire -Cases 6` for all
+operations, and synthesize with `-tclargs rephaseretire`.
+For the standalone 331-case run, use the rephase switches above
+with `-RetireMask -AllWeights -SeamSweep -PinnedV51 -RandomCases 100`.
+The 331 products pass pinned v5.1 C, match the tailcarry/rawhigh
+fixture SHA-256 above, and retain 1388/1541 clocks at weights
+67/76. Six KEM vectors per operation pass at
+2761/4958/9767/9767 clocks; this is not a 100-case integration run.
+
+The matched synthesis uses 26892 KEM LUT, 9127 multiplier LUT,
+17037 FF, 26 BRAM36 equivalents and DSP0. Relative to rephase,
+whole-KEM LUT decreases by 1542 but multiplier LUT increases
+by 734. At 175 MHz OOC (`route_hqc51.ps1 -Variant rephaseretire`),
+whole-KEM LUT is 27636, multiplier LUT 9670, FF 17084, BRAM36
+equivalents 26 and DSP0. Compared with rephase, the routed KEM
+saves 1172 LUT but the multiplier uses 1204 more. WNS/TNS are
+-1.670/-6125.451 ns (13755 setup endpoints); WHS is +0.077 ns.
+Routing errors and critical/error DRC are both zero.
+The longest setup violation runs from the sequencer into the
+RS recovery cache on the falling edge. Keep this as an area-only
+comparison, not a 175 MHz or multiplier-area winner. The main
+multiplier candidate remains rephase.
+
 ### Contribution Gates
 
 | Line | Candidate requirement |

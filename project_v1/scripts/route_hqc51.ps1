@@ -1,5 +1,5 @@
 param(
-    [ValidateSet('baseline','stream','overlap','writelocal','handoff','handoffretire','rmpeak','wrapdecode','splitcapture','bitmaplocal','bitmapfast','bitmapmask','rephase','tailcarry','rawhigh')][string]$Variant='overlap',
+    [ValidateSet('baseline','stream','overlap','writelocal','handoff','handoffretire','rmpeak','wrapdecode','splitcapture','bitmaplocal','bitmapfast','bitmapmask','rephase','tailcarry','rawhigh','rephaseretire')][string]$Variant='overlap',
     [ValidateRange(4,100)][double]$PeriodNs=(1000.0/175.0),
     [ValidatePattern('^[a-z0-9_]+$')][string]$RunTag='target175'
 )

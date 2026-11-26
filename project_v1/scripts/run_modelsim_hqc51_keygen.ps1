@@ -2,7 +2,7 @@ param([ValidateRange(1,100)][int]$Cases = 100, [switch]$Encaps, [switch]$Decaps,
       [switch]$Profile, [switch]$Stream, [switch]$Overlap, [switch]$WriteLocal, [switch]$MulRetire,
       [switch]$FixedHandoff, [switch]$PeakPipe, [switch]$WrapDecode, [switch]$SplitCapture,
       [switch]$BitmapLocal, [switch]$BitmapFast, [switch]$BitmapMask, [switch]$PairFunnel,
-      [switch]$Rephase, [switch]$TailCarry, [switch]$RawHigh)
+      [switch]$Rephase, [switch]$TailCarry, [switch]$RawHigh, [switch]$RephaseRetire)
 $ErrorActionPreference = 'Stop'
 if ($Encaps -and $Decaps) { throw 'Select only one operation' }
 if ($Profile -and !($Decaps -or $Encaps)) { throw 'Phase profiling requires Encaps or Decaps' }
@@ -15,7 +15,10 @@ $vectors = (Resolve-Path (Join-Path $raw 'rtl_vectors')).Path -replace '\\','/'
 $out = Join-Path $root 'reports/thesis_v51/modelsim_keygen'
 if ($PeakPipe -and $MulRetire) { throw 'Isolate the peak pipeline from multiplier tail masking' }
 if ($TailCarry -and $RawHigh) { throw 'Isolate TailCarry from RawHigh' }
-if ($TailCarry -or $RawHigh) { $Rephase = $true }
+if ($RephaseRetire -and ($TailCarry -or $RawHigh -or $MulRetire)) {
+    throw 'Select only one rephase extension'
+}
+if ($TailCarry -or $RawHigh -or $RephaseRetire) { $Rephase = $true }
 if (($BitmapMask -and ($PairFunnel -or $Rephase)) -or ($PairFunnel -and $Rephase)) {
     throw 'Select only one variant on the BitmapFast control'
 }
@@ -46,8 +49,10 @@ if ($PairFunnel) { $out = Join-Path $root 'reports/thesis_v51/modelsim_pairfunne
 if ($Rephase) { $out = Join-Path $root 'reports/thesis_v51/modelsim_rephase' }
 if ($TailCarry) { $out = Join-Path $root 'reports/thesis_v51/modelsim_tailcarry' }
 if ($RawHigh) { $out = Join-Path $root 'reports/thesis_v51/modelsim_rawhigh' }
+if ($RephaseRetire) { $out = Join-Path $root 'reports/thesis_v51/modelsim_rephaseretire' }
 $library = if ($Profile) { 'hqc51profile' } else { 'hqc51kg' }
-if ($RawHigh) { $library += 'rawhigh' }
+if ($RephaseRetire) { $library += 'rephaseretire' }
+elseif ($RawHigh) { $library += 'rawhigh' }
 elseif ($TailCarry) { $library += 'tailcarry' }
 elseif ($Rephase) { $library += 'rephase' }
 elseif ($PairFunnel) { $library += 'pairfunnel' }
@@ -83,6 +88,7 @@ if ($PairFunnel) { $defines += @(Get-Content (Join-Path $PSScriptRoot 'hqc51_pai
 if ($Rephase) { $defines += @(Get-Content (Join-Path $PSScriptRoot 'hqc51_rephase_defines.txt')) }
 if ($TailCarry) { $defines += @(Get-Content (Join-Path $PSScriptRoot 'hqc51_tailcarry_defines.txt')) }
 if ($RawHigh) { $defines += @(Get-Content (Join-Path $PSScriptRoot 'hqc51_rawhigh_defines.txt')) }
+if ($RephaseRetire) { $defines += @(Get-Content (Join-Path $PSScriptRoot 'hqc51_mulretire_defines.txt')) }
 $defines = $defines | ForEach-Object { "+define+$_" }
 $files = foreach ($line in Get-Content (Join-Path $root 'sim/modelsim_filelist_kem_entropy.f')) {
     if ($line -match '^\.\./\.\./project_v1/src/(.+)$') {

@@ -23,10 +23,24 @@ param(
     [switch]$RawHigh,
     [switch]$AllWeights,
     [switch]$SeamSweep,
+    [switch]$PinnedV51,
     [ValidateRange(1,10000)][int]$RandomCases = 100
 )
 $ErrorActionPreference = 'Stop'
 $root = Resolve-Path (Join-Path $PSScriptRoot '..')
+$cRef = Join-Path $root 'golden/hqc_c_ref/src'
+if ($PinnedV51) {
+    $upstream = Join-Path $root 'reports/thesis_v51/upstream'
+    $revision = & git -C $upstream rev-parse HEAD
+    if ($LASTEXITCODE -or $revision -ne '06567ccbad10580d78dd7863b15d23f41076d57f') {
+        throw 'Run the pinned HQC v5.1 reference setup first'
+    }
+    if (& git -C $upstream status --porcelain -- src/ref src/common) {
+        throw 'Pinned HQC v5.1 C sources are modified'
+    }
+    if ($LASTEXITCODE) { throw 'Cannot verify the pinned HQC v5.1 C sources' }
+    $cRef = Join-Path $upstream 'src'
+}
 $variant = if ($Window) { 'sparse_mul_b128_l8_window' } else { 'sparse_mul_b128_l8' }
 if ($SharedFunnel) { $variant += '_shared' }
 if ($NarrowFunnel) {
@@ -186,7 +200,6 @@ try {
 
     $checker = Join-Path $root 'sim\check_sparse_mul_b128_l8.c'
     $checkerExe = Join-Path $sim 'check_sparse_mul_b128_l8.exe'
-    $cRef = Join-Path $root 'golden\hqc_c_ref\src'
     & 'C:\msys64\mingw64\bin\gcc.exe' -O2 `
         "-DEXPECTED_CASES=$caseCount" `
         "-I$(Join-Path $cRef 'ref')" `
