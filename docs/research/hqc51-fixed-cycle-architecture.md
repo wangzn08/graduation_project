@@ -165,3 +165,92 @@ For reproducibility use simulation switches `-Toom3` and
 `16 96 binary`. The next schedule needs explicit scratchpad
 ports and live ranges before its issue-rate projection can be
 credited to the ring multiplier.
+
+### Complete Ring Model And Shared Tile
+
+The executable memory schedule computes the full
+`GF(2)[X]/(X^17669-1)` product. It allocates input, output and
+recursive scratch spans in a public order, visits one subtree at
+a time, and reuses dead spans. The root writes directly to its
+unreduced output; the final fold handles the five-bit partial word.
+Results are checked against a direct polynomial calculation and
+the pinned official C `vect_mul`. The byte contents of the
+operands are not part of the address decisions. Each configuration
+records a hash of every scratchpad read/write address and direction,
+and compares the hash across its corner and randomized vectors.
+This is evidence about the *modeled memory path*, not noninterference
+of physical switching, C checker execution or the KEM.
+
+With no tile fusion, each recursive XOR evaluation uses its own
+workspace. The resident variant reads a small subtree's operands
+once and retains its intermediate data locally. Fusing those
+inputs avoids writing terminal XOR operands to scratch. First-touch
+then removes the zero-fill write and the first read for each
+accumulator word. The first-touch tag is determined by planned
+addresses, never by whether the data bits happen to be zero.
+
+| Hybrid word size / optimization | Peak scratch bits | 8-bank port floor | 16-bank port floor |
+| --- | ---: | ---: | ---: |
+| 128, one word resident | 140544 | 6654 | 3431 |
+| 128, four words resident | 139520 | 3121 | 1567 |
+| 128, four words + fused input | 138752 | 2898 | 1474 |
+| 128, four words + fusion + first-touch | 138752 | 2435 | 1243 |
+| 256, four words + fusion + first-touch | 135168 | 779 | 404 |
+
+Each floor is for one ring multiply: the worst per-bank
+read/write count with word addresses striped by bank, 1R+1W per
+bank per clock, and arbitrary service order. The table excludes
+initial operand placement (including it gives the same numbers),
+as well as arithmetic issue, crossbar stalls, response
+distance, dependency ordering, and local tile storage. 16
+independent 128-bit banks do not fit a 20-BRAM36 KEM if each bank
+uses the existing two-tile width mapping. Hypothetical two-phase
+service on eight banks gives ceil(2435/2)=1218 core clocks for
+one 128-bit multiply before other costs. This floor alone is
+above the example 1175-clock per-product allocation from 6700
+minus 2000 nonmultiply clocks, divided over four products.
+Neither bank-count multiplication nor two-phase service is an
+implemented clock or storage proof.
+
+The shared ternary tile separates the arithmetic question from
+that port question. It issues the six GF(4) interpolation products
+using two physical leaf lanes over three deterministic phases.
+One accepted 3-word pair yields one full polynomial product with
+no data-dependent early completion. The 32-bit and 128-bit chunk
+variants each pass 1024 directed/random products with periodic
+input gaps, an exact initiation interval of three in a burst,
+and five/seven stages respectively. The module does not implement
+the four-word tile branch, scratchpad arbitration, or a ring
+reduction. Local state is not included in the table of scratch bits.
+
+| Chunk bits (3 chunks/input) | II | LUT | FF | WNS (ns) | WHS (ns) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 32 | 3 | 1049 | 1149 | +0.522 | +0.088 |
+| 128 | 3 | 8823 | 7423 | +0.142 | +0.079 |
+
+The two 175 MHz routes include a one-entry launch register,
+DSP0/BRAM0, no setup/hold violations and zero routing errors.
+Tests also reset in flight at each pre-result offset and check
+that the aborted tile never publishes a result. At 32 bits
+the lower area per tile comes with lower throughput: three shared
+tiles would use an extrapolated 3147 LUT at the full 2936-LUT tile's
+issue rate, even before an inter-tile scheduler. At 128 bits the
+whole ring has not been routed; the 8823 LUT is just the arithmetic
+tile and launch interface.
+
+At 128 bits the four-word resident model issues 420 three-word
+and 33 four-word tiles per ring product. The total is 2817
+128-bit leaf products, so even two one-issue-per-cycle leaves
+cannot do that work in fewer than 1409 clocks. With four ring
+products and the illustrative 2000 nonmultiply clocks, the
+arithmetic floor for the modeled engine is 7636 clocks. That
+leaves only 364 clocks under the hard 8000 cap, before proving
+the overlap of memory, transforms and leaf issue. This screen
+does not justify building the full tree unchanged.
+
+```powershell
+./project_v1/scripts/run_hqc51_dense_calendar.ps1 -Width 128 -FuseTileInput -FirstTouch
+./project_v1/scripts/run_hqc51_dense_calendar.ps1 -Width 256 -FuseTileInput -FirstTouch
+./project_v1/scripts/run_modelsim_hqc51_dense_shared_tile.ps1 -Width 128
+& E:/vivado/Vivado/2022.2/bin/vivado.bat -mode batch -source project_v1/scripts/route_hqc51_dense_shared_tile.tcl -tclargs 128
+```
