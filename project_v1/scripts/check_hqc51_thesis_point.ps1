@@ -55,13 +55,23 @@ function Resource([string]$Label) {
 
 $reference = Get-Content -Raw -LiteralPath $referencePath
 if ($reference -notmatch '(?m)^STATUS=PASS\r?$') { throw 'Pinned C/reference gate is missing or failed' }
-$kg = Read-Log 'keygen' "(?m)^# HQC51 KEYGEN PASS: cases=$Cases cycles=\d+\.\.(\d+)\r?$"
-$enc = Read-Log 'encaps' "(?m)^# HQC51 ENCAPS PASS: cases=$Cases cycles=\d+\.\.(\d+)\r?$"
-$dec = Read-Log 'decaps' "(?m)^# HQC51 DECAPS PASS: cases=$Cases valid=\d+\.\.(\d+) reject=\d+\.\.(\d+) cycles\r?$"
-$keygen = [int]$kg.Groups[1].Value
-$encaps = [int]$enc.Groups[1].Value
-$decaps = [int]$dec.Groups[1].Value
-$reject = [int]$dec.Groups[2].Value
+$kg = Read-Log 'keygen' "(?m)^# HQC51 KEYGEN PASS: cases=$Cases cycles=(\d+)\.\.(\d+)\r?$"
+$enc = Read-Log 'encaps' "(?m)^# HQC51 ENCAPS PASS: cases=$Cases cycles=(\d+)\.\.(\d+)\r?$"
+$dec = Read-Log 'decaps' "(?m)^# HQC51 DECAPS PASS: cases=$Cases valid=(\d+)\.\.(\d+) reject=(\d+)\.\.(\d+) cycles\r?$"
+$keygenMin = [int]$kg.Groups[1].Value
+$keygen = [int]$kg.Groups[2].Value
+$encapsMin = [int]$enc.Groups[1].Value
+$encaps = [int]$enc.Groups[2].Value
+$decapsMin = [int]$dec.Groups[1].Value
+$decaps = [int]$dec.Groups[2].Value
+$rejectMin = [int]$dec.Groups[3].Value
+$reject = [int]$dec.Groups[4].Value
+if ($keygenMin -le 0 -or $encapsMin -le 0 -or $decapsMin -le 0 -or $rejectMin -le 0 -or
+    $keygenMin -gt $keygen -or $encapsMin -gt $encaps -or $decapsMin -gt $decaps -or $rejectMin -gt $reject) {
+    throw 'Invalid measured cycle intervals'
+}
+$observedFixed = $keygenMin -eq $keygen -and $encapsMin -eq $encaps -and
+    $decapsMin -eq $decaps -and $rejectMin -eq $reject -and $decaps -eq $reject
 
 $gate = ConvertFrom-StringData (Get-Content -Raw -LiteralPath (Join-Path $route 'route_gate.txt'))
 if ($gate.VARIANT -ne $Variant -or $gate.SCOPE -ne 'OOC_REFERENCE_CLOCK_NOT_BOARD_SIGNOFF') {
@@ -101,18 +111,26 @@ $timed = $gate.TIMING_GATE -eq 'PASS' -and $wns -ge 0 -and $whs -ge 0 -and
 $targetClock = $period -gt 0 -and $period -le (1000.0 / 175.0 + 1e-8)
 $areaProxy = [Math]::Max(($lut + 848*$bram)/4, ($ff + 548*$bram)/8)
 $at = $null
-if ($timed -and $Cases -eq 100) { $at = $areaProxy * ($keygen + $encaps + $decaps) * $period / 1e6 }
+if ($timed -and $Cases -eq 100 -and $observedFixed) {
+    $at = $areaProxy * ($keygen + $encaps + $decaps) * $period / 1e6
+}
 $areas = $lut -le 20000 -and $ff -le 13000 -and $bram -le 20 -and $dsp -eq 0
-$cycles = $keygen -le 3000 -and $encaps -le 5100 -and $decaps -le 8000 -and $reject -le 8000
-$pass = $Cases -eq 100 -and $areas -and $cycles -and $targetClock -and $timed -and $null -ne $at -and $at -le 700
+$caps = $keygen -le 3000 -and $encaps -le 5100 -and $decaps -le 8000 -and $reject -le 8000
+$cycles = $caps -and $observedFixed
+$screenPass = $Cases -eq 100 -and $areas -and $cycles -and $targetClock -and $timed -and $null -ne $at -and $at -le 700
+# No design-level noninterference/deadline proof is verified by this KAT reporter.
+$pass = $false
 [pscustomobject][ordered]@{
     Variant = $Variant; RouteTag = $RouteTag; CorpusCountPerOperation = $Cases
     Lut = $lut; Ff = $ff; Bram36 = $bram; Dsp = $dsp
+    KeyGenMin = $keygenMin; EncapsMin = $encapsMin; DecapsMin = $decapsMin; FoRejectMin = $rejectMin
     KeyGenMax = $keygen; EncapsMax = $encaps; DecapsMax = $decaps; FoRejectMax = $reject
     PeriodNs = $period; WnsNs = $wns; WhsNs = $whs; TnsNs = $tns; ThsNs = $ths
     FailingSetupEndpoints = $failedSetup; FailingHoldEndpoints = $failedHold
     ESliceProxy = $areaProxy; AT_ESlice_ms = $at
-    AreaPass = $areas; CyclePass = $cycles; TargetClock = $targetClock; RoutedTimingPass = $timed
+    AreaPass = $areas; CycleCapsPass = $caps; CyclePass = $cycles
+    ObservedFixedCyclesPass = $observedFixed; FixedCycleProof = 'NOT_VERIFIED'
+    TargetClock = $targetClock; RoutedTimingPass = $timed; EmpiricalPointPass = $screenPass
     WholeKemPointPass = $pass
 } | ConvertTo-Json
 if (!$pass -and !$ReportOnly) { exit 1 }
