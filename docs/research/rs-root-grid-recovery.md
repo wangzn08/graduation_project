@@ -324,5 +324,9 @@ the leading Horner read on the last writeback cycle. A same-address
 nonpivot constant at step zero bypasses the RAM read; a simulation
 assertion checks the bypass condition against the actual ports.
 The 400-frame C regression passes at 1243/521 first/last clocks,
-down 23 each. This is a functional screen only; the optional
-`root_grid_drain_prefetch` route has not been qualified.
+down 23 each. The optional `root_grid_drain_prefetch` route at
+175 MHz OOC uses 3052 LUT, 2882 FF, 1.5 BRAM36 equivalents and DSP0,
+with WNS/TNS -1.103/-57.896 ns and WHS +0.033 ns. It has 144
+violating setup endpoints, zero hold violations and zero routing
+errors. Relative to root grid this gains 23 cycles and 0.086 ns WNS
+at the cost of 56 LUT. It is not the joint-gate point.
