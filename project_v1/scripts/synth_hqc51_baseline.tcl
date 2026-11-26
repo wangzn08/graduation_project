@@ -1,9 +1,15 @@
 set root [file normalize [file join [file dirname [info script]] ..]]
 set variant [expr {$argc == 0 ? "baseline" : [lindex $argv 0]}]
-if {$argc > 1 || $variant ni {baseline stream overlap writelocal mulretire handoff handoffretire rmpeak wrapdecode splitcapture bitmaplocal bitmapfast bitmapmask pairfunnel rephase tailcarry rawhigh rephaseretire}} {
+set ablation [expr {$variant in {ablation_control ablation_mul ablation_decode ablation_joint}}]
+if {$argc > 1 || (!$ablation && $variant ni {baseline stream overlap writelocal mulretire handoff handoffretire rmpeak wrapdecode splitcapture bitmaplocal bitmapfast bitmapmask pairfunnel rephase tailcarry rawhigh rephaseretire})} {
     error "Unsupported HQC v5.1 synthesis variant: $variant"
 }
 set reports [file join $root reports thesis_v51 vivado_$variant]
+set report_variant $variant
+set root_grid [expr {$variant in {ablation_decode ablation_joint}}]
+if {$ablation} {
+    set variant [expr {$variant in {ablation_mul ablation_joint} ? "rephase" : "bitmapfast"}]
+}
 set requested_variant $variant
 if {$variant in {bitmaplocal bitmapfast bitmapmask pairfunnel rephase tailcarry rawhigh rephaseretire}} { set variant splitcapture }
 file mkdir $reports
@@ -33,6 +39,8 @@ foreach name $manifests {
     lappend defines {*}[split [string trim [read $input]] \n]
     close $input
 }
+if {$ablation} { lappend defines HQC_DECODE_LOCAL_PREFIX HQC51_EARLY_REJECT_HASH }
+if {$root_grid} { lappend defines HQC_DECODE_ROOT_GRID }
 set rtl {}
 set input [open [file join $root sim modelsim_filelist_kem_entropy.f] r]
 foreach line [split [read $input] \n] {
@@ -43,6 +51,7 @@ foreach line [split [read $input] \n] {
     lappend rtl [file join $root $path]
 }
 close $input
+if {$root_grid} { lappend rtl [file join $root src rtl codec hqc_wb_recover_root_grid.sv] }
 foreach path {hash/hqc51_seed_expand mem/hqc_bram_sdpram mem/hqc_sdp_clock
               mem/hqc_vec128_sdp_phase mem/hqc_vec128_sdp_bridge} {
     lappend rtl [file join $root src rtl $path.sv]
@@ -61,7 +70,7 @@ report_timing_summary -delay_type min_max -file [file join $reports timing.rpt]
 set dsps [llength [get_cells -quiet -hierarchical -filter {REF_NAME =~ DSP48*}]]
 set latches [llength [get_cells -quiet -hierarchical -filter {REF_NAME =~ LD*}]]
 set receipt [open [file join $reports configuration.txt] w]
-puts $receipt "REVISION=$revision\nDIRTY=$dirty\nPART=$part\nGENERICS=$generics\nDEFINES=$defines"
+puts $receipt "REVISION=$revision\nDIRTY=$dirty\nPART=$part\nGENERICS=$generics\nDEFINES=$defines\nVARIANT=$report_variant"
 puts $receipt "PERIOD_NS=$period\nDSP_COUNT=$dsps\nLATCH_COUNT=$latches\nSTATE=POST_SYNTH_ONLY_NOT_ROUTED"
 close $receipt
 if {$dsps || $latches} { error "Synthesized $dsps DSP cells and $latches latches" }

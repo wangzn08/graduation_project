@@ -3,7 +3,8 @@ param([ValidateRange(1,100)][int]$Cases = 100, [switch]$Encaps, [switch]$Decaps,
       [switch]$FixedHandoff, [switch]$PeakPipe, [switch]$WrapDecode, [switch]$SplitCapture,
       [switch]$BitmapLocal, [switch]$BitmapFast, [switch]$BitmapMask, [switch]$PairFunnel,
       [switch]$Rephase, [switch]$TailCarry, [switch]$RawHigh, [switch]$RephaseRetire,
-      [switch]$RootGrid, [switch]$EarlyRejectHash)
+      [switch]$RootGrid, [switch]$EarlyRejectHash,
+      [ValidateSet('control','mul','decode','joint')][string]$Ablation)
 $ErrorActionPreference = 'Stop'
 if ($Encaps -and $Decaps) { throw 'Select only one operation' }
 if ($Profile -and !($Decaps -or $Encaps)) { throw 'Phase profiling requires Encaps or Decaps' }
@@ -14,6 +15,18 @@ if ((Get-Content (Join-Path $raw 'reference_gate.txt') -Raw) -notmatch '(?m)^STA
 }
 $vectors = (Resolve-Path (Join-Path $raw 'rtl_vectors')).Path -replace '\\','/'
 $out = Join-Path $root 'reports/thesis_v51/modelsim_keygen'
+if ($Ablation) {
+    if ($Stream -or $Overlap -or $WriteLocal -or $MulRetire -or $FixedHandoff -or
+        $PeakPipe -or $WrapDecode -or $SplitCapture -or $BitmapLocal -or $BitmapFast -or
+        $BitmapMask -or $PairFunnel -or $Rephase -or $TailCarry -or $RawHigh -or
+        $RephaseRetire -or $RootGrid -or $EarlyRejectHash) {
+        throw 'Ablation presets cannot be combined with architecture overrides'
+    }
+    $BitmapFast = $true
+    $EarlyRejectHash = $true
+    $Rephase = $Ablation -in 'mul','joint'
+    $RootGrid = $Ablation -in 'decode','joint'
+}
 if ($PeakPipe -and $MulRetire) { throw 'Isolate the peak pipeline from multiplier tail masking' }
 if ($TailCarry -and $RawHigh) { throw 'Isolate TailCarry from RawHigh' }
 if ($RephaseRetire -and ($TailCarry -or $RawHigh -or $MulRetire)) {
@@ -77,6 +90,14 @@ if ($EarlyRejectHash) {
     $out += '_early_reject'
     $library += 'earlyreject'
 }
+if ($Ablation) {
+    $out = Join-Path $root "reports/thesis_v51/modelsim_ablation_$Ablation"
+    $library = "hqc51ablation$Ablation" + $(if ($Profile) { 'profile' })
+    $revision = & git -C $root rev-parse HEAD
+    if ($LASTEXITCODE) { throw 'Cannot identify the ablation RTL revision' }
+    $dirty = [int][bool](& git -C $root status --porcelain --untracked-files=no)
+    if ($LASTEXITCODE) { throw 'Cannot check the ablation RTL revision' }
+}
 New-Item -ItemType Directory -Force $out | Out-Null
 $env:LM_LICENSE_FILE = 'E:/modelsim/LICENSE.TXT'
 $env:MGLS_LICENSE_FILE = $env:LM_LICENSE_FILE
@@ -102,6 +123,7 @@ if ($RawHigh) { $defines += @(Get-Content (Join-Path $PSScriptRoot 'hqc51_rawhig
 if ($RephaseRetire) { $defines += @(Get-Content (Join-Path $PSScriptRoot 'hqc51_mulretire_defines.txt')) }
 if ($RootGrid) { $defines += 'HQC_DECODE_ROOT_GRID' }
 if ($EarlyRejectHash) { $defines += 'HQC51_EARLY_REJECT_HASH' }
+if ($Ablation) { $defines += 'HQC_DECODE_LOCAL_PREFIX' }
 $defines = $defines | ForEach-Object { "+define+$_" }
 $files = foreach ($line in Get-Content (Join-Path $root 'sim/modelsim_filelist_kem_entropy.f')) {
     if ($line -match '^\.\./\.\./project_v1/src/(.+)$') {
@@ -141,5 +163,15 @@ try {
     if ($LASTEXITCODE -or $result -notmatch "HQC51 $operation PASS: cases=$Cases " -or
         $result -match 'Failed to open readmem|\*\* Fatal:' -or $result -notmatch '# Errors: 0,') {
         throw "HQC v5.1 $operation regression failed"
+    }
+    if ($Ablation) {
+        $config = @{
+            variant = "ablation_$Ablation"; operation = $operation; cases = $Cases
+            revision = $revision; dirty = $dirty
+            defines = @($defines -replace '^\+define\+', '')
+            log_sha256 = (Get-FileHash -LiteralPath $log).Hash
+            reference_sha256 = (Get-FileHash -LiteralPath (Join-Path $raw 'reference_gate.txt')).Hash
+        }
+        $config | ConvertTo-Json | Set-Content -LiteralPath "$log.json" -Encoding ASCII
     }
 } finally { Pop-Location }
