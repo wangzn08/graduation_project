@@ -80,6 +80,25 @@ static void re_export_constants(void) {
     direct_export_num=re_export_open(directory,"expected_direct_n.mem");
     direct_export_quot=re_export_open(directory,"expected_direct_f.mem");
     direct_export_rem=re_export_open(directory,"expected_direct_r.mem");
+#ifdef HQC_WB_ROOT_GRID
+    rg_export_coefficients=re_export_open(directory,"root_grid_coefficients.mem");
+    rg_export_h=re_export_open(directory,"root_grid_h.mem");
+    rg_export_received=re_export_open(directory,"root_grid_received.mem");
+    FILE *root_pairs=re_export_open(directory,"root_grid_pairs.mem");
+    FILE *systematic_quads=re_export_open(directory,"root_grid_quads.mem");
+    for (int j=0;j<N;j+=2)
+        for (int lane=1;lane>=0;lane--) {
+            uint8_t x=points[j+lane];
+            fprintf(root_pairs,"%02x%02x%s",mul(x,x),x,lane ? "" : "\n");
+        }
+    for (int j=N-K;j<N;j+=4)
+        for (int lane=3;lane>=0;lane--) {
+            int p=j+lane;
+            uint8_t x=points[p],w=weights[p];
+            fprintf(systematic_quads,"%02x%02x%02x%s",mul(x,x),mul(w,eval(re_g,x)),w,lane ? "" : "\n");
+        }
+    fclose(root_pairs); fclose(systematic_quads);
+#endif
 }
 static void re_export_case(const uint8_t *received) {
     re_export_selected=0;
@@ -346,6 +365,9 @@ static void re_report(void) {
         fclose(re_export_interpolation);
         fclose(re_export_gao_row);
         fclose(direct_export_num); fclose(direct_export_quot); fclose(direct_export_rem);
+#ifdef HQC_WB_ROOT_GRID
+        fclose(rg_export_coefficients); fclose(rg_export_h); fclose(rg_export_received);
+#endif
         if(re_export_cases!=(re_export_all ? 4900u : 128u)) { fputs("WB export count mismatch\n",stderr); exit(3); }
         printf("WB CONSTANT/VECTOR EXPORT: %u selected C-checked frames\n",re_export_cases);
     }

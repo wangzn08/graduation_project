@@ -1,6 +1,21 @@
 // Bounded recovery with no numerator construction or polynomial division.
 static unsigned rg_cases, rg_accepted, rg_max_systematic_roots;
 #include "rs_wb_root_grid_schedule.h"
+static FILE *rg_export_coefficients, *rg_export_h, *rg_export_received;
+
+static void rg_export_frame(const uint8_t received[N]) {
+    if (degree(direct_e) > 15 || degree(direct_q) > 15) {
+        fputs("root-grid fixture exceeds packed coefficient capacity\n", stderr); exit(3);
+    }
+    for (int j = 0; j < 16; j++)
+        fprintf(rg_export_coefficients, "%02x%02x\n", direct_e.c[j], direct_q.c[j]);
+    for (int j = N-1; j >= N-K; j--) {
+        fprintf(rg_export_h, "%02x", eval(direct_h, points[j]));
+        fprintf(rg_export_received, "%02x", received[j]);
+    }
+    fputc('\n', rg_export_h);
+    fputc('\n', rg_export_received);
+}
 
 static void rg_compare(const uint8_t received[N], const uint8_t expected[K], int expected_ok) {
     const int de = degree(direct_e);
@@ -37,4 +52,5 @@ static void rg_compare(const uint8_t received[N], const uint8_t expected[K], int
     if (ok && systematic_roots > rg_max_systematic_roots)
         rg_max_systematic_roots = systematic_roots;
     rg_scheduled_check(received, expected, expected_ok);
+    if (re_export_selected && rg_export_coefficients) rg_export_frame(received);
 }

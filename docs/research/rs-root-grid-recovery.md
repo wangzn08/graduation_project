@@ -92,3 +92,22 @@ saving would not close the front-end portion of the full
 first-word latency gap. First measure mapped area after
 eliminating numerator, quotient and remainder stores; then
 verify v5.1 decoder/KEM vectors and FO behavior.
+
+## RTL Fixture Interface
+
+Set `HQC_WB_EXPORT_DIR` to a dedicated existing report directory
+and `HQC_WB_EXPORT_ALL=1`, then rerun `-RootGrid`. The model
+exports 4900 frames in the same order as `expected_message.mem`
+and `expected_status.mem`. These are internal-field fixtures,
+not v5.1 KEM vectors.
+
+| File | Layout |
+| --- | --- |
+| `root_grid_coefficients.mem` | 16 words per frame, one `{E[j],U[j]}` packed pair per line |
+| `root_grid_h.mem` | 128 bits of cached H values per frame |
+| `root_grid_received.mem` | 128 bits of received systematic symbols per frame |
+| `root_grid_pairs.mem` | 23 x 32-bit public ROM, two `{x^2,x}` lanes per row |
+| `root_grid_quads.mem` | 4 x 96-bit public ROM, four `{x^2,A(x)*w,w}` lanes per row |
+
+Lane zero occupies the low bits. The export rejects a polynomial
+that would be truncated by the 16-word coefficient interface.
