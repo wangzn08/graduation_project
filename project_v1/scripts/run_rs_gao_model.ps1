@@ -78,6 +78,10 @@ if ($RootGrid -and ($result -join [Environment]::NewLine) -notmatch
     'ROOT GRID: 4900 bounded-decision comparisons PASSED') {
     throw 'Root-grid comparison did not finish'
 }
+if ($RootGrid -and ($result -join [Environment]::NewLine) -notmatch
+    'ROOT GRID SCHEDULE: 4900 comparisons PASSED cycles=226 products=834 inverses=16') {
+    throw 'Root-grid fixed-issue schedule did not finish'
+}
 if ($OnlineSchedule -and ($result -join [Environment]::NewLine) -notmatch
     'WB RETIRE: 4900/4900 bounded-decision comparisons PASSED') {
     throw 'Online retire calendar did not finish differential checks'

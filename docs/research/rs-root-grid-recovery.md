@@ -52,15 +52,43 @@ fixed deadline must cover 15, with neutral operations on other
 positions. The software check intentionally skips work on
 nonroots and is not a constant-cycle implementation.
 
-The first hardware screen should cache `H(a)` when the frontend
-already produces it, precompute public powers and constants, and
-evaluate the root scan with two points across four GF lanes.
-With two eight-stage Horner halves per point, the root scan needs
-at least 184 slots in that specific paired schedule. The
-systematic derivative pass needs another 24 idealized four-lane
-slots before read latency, inverse scheduling and weighted
-correction. The existing division/recovery tail is 250 measured
-clocks; this leaves little overhead for a latency win. The first
-question is whether removing numerator, quotient and remainder
-storage lowers mapped area. Do not claim a speedup without a
-scheduled, routed comparison and v5.1 C/FO regression.
+## Fixed Four-Lane Issue Screen
+
+The same command now also runs a cycle-counted schedule on all
+4900 cases. It always issues 834 products through four logical
+lanes and 16 inversions through one logical reciprocal port.
+The product checks include rejected inputs; dummy inverse
+operands at zero keep the schedule defined.
+
+| Phase | Modeled clocks |
+| --- | ---: |
+| Sixteen packed coefficient reads and drain | 17 |
+| Scan 23 point pairs; advance two systematic derivatives in every combine edge | 184 |
+| Finish the systematic derivatives in four-point groups | 13 |
+| Four correction groups, three product phases each | 12 |
+| Total | 226 |
+
+The root merge uses only two product lanes, so 46 of the 96
+systematic derivative products occupy otherwise unused slots.
+The single inverse runs alongside the GF products, draining
+one of the two derivatives after each systematic pair.
+No schedule step depends on the received word or root count.
+
+The model stages the packed coefficient return and both public
+constant tables before use. It checks one update per `j mod 4`
+U state bank per edge and at most two distinct U coefficient
+reads during the drain. The 7-byte odd-U coefficient store must
+therefore expose two logical read ports; the two E coefficients
+are a single broadcast pair. It also checks that all 16
+reciprocals are ready before correction. The model assumes a
+registered product per lane per cycle; it does not validate RAM
+inference, physical path delay or integration with the live WB
+front end. Cache the 16 required `H(a)` values
+from the existing WB normalization rather than recomputing the
+Horner evaluation shown in the test oracle. The existing
+recovery tail is 250 measured clocks, leaving only 24 clocks
+for extra hardware overhead if this is to beat it. Even that
+saving would not close the front-end portion of the full
+first-word latency gap. First measure mapped area after
+eliminating numerator, quotient and remainder stores; then
+verify v5.1 decoder/KEM vectors and FO behavior.

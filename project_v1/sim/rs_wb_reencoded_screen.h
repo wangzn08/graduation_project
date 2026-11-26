@@ -354,6 +354,8 @@ static void re_report(void) {
 #ifdef HQC_WB_ROOT_GRID
     printf("ROOT GRID: %u bounded-decision comparisons PASSED accepted=%u max_systematic_roots=%u\n",
            rg_cases,rg_accepted,rg_max_systematic_roots);
+    printf("ROOT GRID SCHEDULE: %u comparisons PASSED cycles=226 products=834 inverses=16 LOGICAL_PORTS_ONLY\n",
+           rg_scheduled_cases);
 #endif
     printf("DIRECT RECOVERY SCREEN: %u comparisons PASSED accepted=%u N_jobs=%u Q_jobs=%u factor_jobs=16 R_jobs=%u output_jobs=64 nominal_GF_slots=228\n",
            direct_cases,direct_accepts,direct_num_jobs,direct_quotient_jobs,direct_remainder_jobs);

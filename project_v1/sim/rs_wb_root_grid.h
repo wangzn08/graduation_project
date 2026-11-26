@@ -1,5 +1,6 @@
 // Bounded recovery with no numerator construction or polynomial division.
 static unsigned rg_cases, rg_accepted, rg_max_systematic_roots;
+#include "rs_wb_root_grid_schedule.h"
 
 static void rg_compare(const uint8_t received[N], const uint8_t expected[K], int expected_ok) {
     const int de = degree(direct_e);
@@ -35,4 +36,5 @@ static void rg_compare(const uint8_t received[N], const uint8_t expected[K], int
     rg_accepted += ok;
     if (ok && systematic_roots > rg_max_systematic_roots)
         rg_max_systematic_roots = systematic_roots;
+    rg_scheduled_check(received, expected, expected_ok);
 }
