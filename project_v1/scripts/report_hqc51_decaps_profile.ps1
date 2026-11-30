@@ -1,4 +1,6 @@
-param([Parameter(Mandatory)][string]$LogPath)
+param([Parameter(Mandatory)][string]$LogPath,
+      [switch]$OverlapScreen,
+      [ValidateRange(1, [int]::MaxValue)][int]$TargetCycles = 8000)
 $ErrorActionPreference = 'Stop'
 $text = Get-Content -Raw -LiteralPath $LogPath
 $pass = [regex]::Match($text, 'HQC51 DECAPS PASS: cases=(\d+) valid=(\d+)\.\.(\d+) reject=(\d+)\.\.(\d+) cycles')
@@ -54,6 +56,24 @@ foreach ($kind in 'valid','reject') {
     if ($stats.Minimum -ne [int]$pass.Groups[$offset].Value -or
         $stats.Maximum -ne [int]$pass.Groups[$offset+1].Value) {
         throw "Profile cycle boundary disagrees with the $kind simulation receipt"
+    }
+}
+if ($OverlapScreen) {
+    $rows = foreach ($row in $rows) {
+        $measured = $row.done_marker - 1
+        # Deliberately optimistic: remove entire phases, including their
+        # control and join overhead. This is not a realizable schedule.
+        $codec = $row.codec_start_to_message
+        $compare = $row.u_compare_to_s_prepare + $row.v_compare_to_done_marker
+        $optimistic = $measured - $codec - $compare
+        [pscustomobject]@{
+            case = $row.case; kind = $row.kind
+            measured = $measured; target = $TargetCycles
+            required_savings = [Math]::Max(0, $measured - $TargetCycles)
+            codec_interval = $codec; compare_intervals = $compare
+            optimistic_no_codec_or_compare_intervals = $optimistic
+            residual_gap = [Math]::Max(0, $optimistic - $TargetCycles)
+        }
     }
 }
 ConvertTo-Json -InputObject @($rows) -Depth 3

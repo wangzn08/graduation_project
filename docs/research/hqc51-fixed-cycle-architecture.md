@@ -456,3 +456,57 @@ as a candidate for the 175 MHz KEM with this 2x memory clock.
 ./project_v1/scripts/run_modelsim_hqc51_keygen.ps1 -Ablation joint_public_support2 -Cases 6 -Encaps
 ./project_v1/scripts/run_modelsim_hqc51_keygen.ps1 -Ablation joint_public_support2 -Cases 6 -Decaps
 ```
+
+### Explicit Radix-4 Funnel
+
+`joint_radix4` keeps the eight-lane schedule and replaces each
+physical-rephase funnel with three truncated 4:1 stages and one
+paired 2:1 stage. The input/wrap logic and accumulator are
+unchanged. The LUT truth tables and bit selection passed all
+32768 single-bit input and shift combinations in an independent
+structural check. ModelSim asserts the result of each live funnel
+against a behavioral shift and passes six official fixtures per
+mode plus six paired FO rejections at 2761/4958/9682/9682 clocks.
+
+Matched Vivado 2022.2 OOC synthesis on the same source snapshot,
+the same part and 8.0 ns constraints (dirty experiment receipts):
+
+| Preset | KEM LUT | KEM FF | Mul LUT | BRAM36 eq. | Setup WNS (ns) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| joint | 28682 | 17784 | 8392 | 24 | -0.571 |
+| joint_radix4 | 28150 | 17730 | 9686 | 24 | -0.574 |
+
+Both use zero DSPs and latches. Whole-design LUTs drop 532
+(1.85%), but the hierarchical multiplier count rises 1294 and
+timing does not improve. Hierarchy attribution is not an
+independent multiplier synthesis. The candidate is an opt-in
+control and is not routed or promoted.
+
+```powershell
+$env:HQC51_SYNTH_REPORT_ROOT = Join-Path $PWD 'project_v1/reports/thesis_v51/radix4_comparison'
+foreach ($variant in 'ablation_joint','ablation_joint_radix4') {
+    & E:/vivado/Vivado/2022.2/bin/vivado.bat -mode batch -source project_v1/scripts/synth_hqc51_baseline.tcl -tclargs $variant
+}
+./project_v1/scripts/run_modelsim_hqc51_keygen.ps1 -Ablation joint_radix4 -Cases 6 -Decaps
+```
+
+### Decaps Critical-Path Budget
+
+The joint profile has 9682 clocks for each of two valid/reject
+pairs. The required saving is 1682 clocks. Even granting complete
+overlap of the observed codec-start-to-message interval (1273)
+and of both FO comparison intervals (286 including overhead),
+the remaining serial calendar is 8123 clocks. This optimistic
+subtraction is only a screen of these intervals on these traces,
+not a lower bound on all architectures or a feasible schedule.
+In particular, moving `u*y` before `g*y` could overlap decoding
+with key reconstruction, but it moves hash_ek later and requires
+the decoder's residual to survive reuse of the product store.
+Do not credit either saving before scheduling those dependencies.
+To close the gap, the redesign must also shorten the remaining
+product, reconstruction or sampling path; a codec-only change
+cannot meet this observed calendar target.
+
+```powershell
+./project_v1/scripts/report_hqc51_decaps_profile.ps1 -OverlapScreen -LogPath project_v1/reports/thesis_v51/modelsim_ablation_joint/decaps_2_profile.log
+```

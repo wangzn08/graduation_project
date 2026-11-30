@@ -421,6 +421,45 @@ module hqc_sparse_mul_b128_l8 #(
         end
     endfunction
 
+`ifdef HQC_MUL_RADIX4_FUNNEL
+    wire [B-1:0] radix4_funnel [0:BANKS-1];
+    logic [2*B-1:0] radix4_input [0:BANKS-1];
+    for (genvar bank = 0; bank < BANKS; bank++) begin : g_radix4_bank
+        for (genvar stage = 0; stage < 3; stage++) begin : g_stage
+            localparam int STRIDE = 32 >> (2*stage);
+            localparam int WIDTH = B + STRIDE;
+            wire [WIDTH-1:0] data;
+            wire [WIDTH+3*STRIDE-1:0] src;
+            wire [1:0] select = response_phase[bank][6-2*stage -: 2];
+            if (stage == 0) assign src = radix4_input[bank];
+            else assign src = g_stage[stage-1].data;
+            for (genvar i = 0; i < WIDTH; i++) begin : g_mux
+                // I5:I4 selects one of I3:I0 in one six-input LUT.
+                LUT6 #(.INIT(64'hff00f0f0ccccaaaa)) u_mux (
+                    .I0(src[i]), .I1(src[i+STRIDE]), .I2(src[i+2*STRIDE]),
+                    .I3(src[i+3*STRIDE]), .I4(select[0]), .I5(select[1]),
+                    .O(data[i])
+                );
+            end
+        end
+        wire [B+1:0] fine = g_stage[2].data;
+        wire select = response_phase[bank][0];
+        for (genvar i = 0; i < B; i += 2) begin : g_fine
+            LUT6_2 #(.INIT(64'hffaa5500e4e4e4e4)) u_mux (
+                .I0(select), .I1(fine[i]), .I2(fine[i+1]), .I3(fine[i+1]),
+                .I4(fine[i+2]), .I5(1'b1),
+                .O5(radix4_funnel[bank][i]), .O6(radix4_funnel[bank][i+1])
+            );
+        end
+`ifndef SYNTHESIS
+        always @(posedge clk)
+            if (rst_n && contribution_valid[bank])
+                assert (radix4_funnel[bank] === B'(radix4_input[bank] >> response_phase[bank]))
+                    else $fatal(1, "Radix-4 funnel mismatch bank=%0d", bank);
+`endif
+    end
+`endif
+
 `ifdef HQC_FOLD4_FUNNEL
     wire [BANKS-1:0] folded_valid;
     wire [7:0] folded_addr [0:BANKS-1];
@@ -540,6 +579,9 @@ module hqc_sparse_mul_b128_l8 #(
             contribution_addr[bank] = '0;
             contribution_data[bank] = '0;
             contribution_valid_vec[bank] = 1'b0;
+`ifdef HQC_MUL_RADIX4_FUNNEL
+            radix4_input[bank] = '0;
+`endif
         end
         for (int lane = 0; lane < BANKS; lane++)
             inject_fire[lane] = 1'b0;
@@ -584,7 +626,12 @@ module hqc_sparse_mul_b128_l8 #(
                     low_word = {response_token[bank].tail5, low_word[B-1:5]};
 `endif
                 contribution_valid[bank] = emit;
+`ifdef HQC_MUL_RADIX4_FUNNEL
+                radix4_input[bank] = {high_word, low_word};
+                contribution_data[bank] = radix4_funnel[bank];
+`else
                 contribution_data[bank] = funnel_shift(low_word, high_word, response_phase[bank]);
+`endif
 `else
                 logic direct_word, shifted_word, shifted_body, first_wrap, later_wrap;
                 response_logical_valid[bank] = src_rvalid[bank] &&
