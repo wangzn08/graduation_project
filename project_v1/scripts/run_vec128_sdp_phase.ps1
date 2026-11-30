@@ -1,12 +1,15 @@
-param([switch]$Route, [switch]$Bridge, [switch]$GeneratedClock)
+param([switch]$Route, [switch]$Bridge, [switch]$GeneratedClock, [switch]$SplitBram)
 $ErrorActionPreference = 'Stop'
 if ($GeneratedClock -and !$Bridge) { throw 'GeneratedClock requires Bridge' }
+if ($SplitBram -and $Bridge -and $Route) { throw 'Split BRAM standalone routing uses the phase harness' }
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $out = Join-Path $root $(if ($Bridge) { 'reports/sdp_bridge' } else { 'reports/sdp_phase_aux' })
 if ($GeneratedClock) { $out += '_clocked' }
+if ($SplitBram) { $out += '_split_bram' }
 $top = if ($Bridge) { 'tb_vec128_sdp_bridge' } else { 'tb_vec128_sdp_phase' }
 $pass = if ($Bridge) { 'SDP BRIDGE PASS' } else { 'SDP PHASE PASS' }
 $extra = @(if ($Bridge) { "$root/src/rtl/mem/hqc_vec128_sdp_bridge.sv" })
+if ($SplitBram) { $extra += '+define+HQC_VECTOR_SPLIT_BRAM' }
 $lib = Join-Path $out 'work'
 $model = 'E:/modelsim/win64'
 $vivado = 'E:/vivado/Vivado/2022.2'
@@ -43,8 +46,9 @@ try {
     if ($Route) {
         $env:HQC_SDP_CLOCKED = if ($GeneratedClock) { '1' } else { '0' }
         $script = if ($Bridge) { 'route_vec128_sdp_bridge.tcl' } else { 'synth_vec128_sdp_phase.tcl' }
+        $routeArgs = if ($SplitBram) { @('-tclargs','split350') } else { @() }
         & "$vivado/bin/vivado.bat" -mode batch -source "$PSScriptRoot/$script" `
-            -log "$out/implementation.log" -journal "$out/implementation.jou"
+            -log "$out/implementation.log" -journal "$out/implementation.jou" @routeArgs
         if ($LASTEXITCODE -ne 0) { throw 'SDP phase implementation gate failed' }
     }
 } finally { Pop-Location }

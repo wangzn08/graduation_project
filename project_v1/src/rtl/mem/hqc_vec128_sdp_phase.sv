@@ -36,13 +36,31 @@ module hqc_vec128_sdp_phase (
     wire single_issue = phase ? scalar_re : aux_re;
 
     for (genvar b = 0; b < 8; b++) begin : g_bank
+        wire bank_we=!rst && phase && we && write_bank == 3'(b);
+        wire [6:0] bank_raddr=phase ? scalar_row : (aux_re ? aux_row : mul_row[b]);
+`ifdef HQC_VECTOR_SPLIT_BRAM
+        hqc_bram_sdpram #(.DEPTH(128), .W(72)) u_lo (
+            .clk(clk_fast),.we(bank_we),.waddr(write_row),.wdata(write_data[71:0]),
+            .raddr(bank_raddr),.rdata(raw[b][71:0]));
+        hqc_bram_sdpram #(.DEPTH(128), .W(36)) u_mid (
+            .clk(clk_fast),.we(bank_we),.waddr(write_row),.wdata(write_data[107:72]),
+            .raddr(bank_raddr),.rdata(raw[b][107:72]));
+        (* ram_style="distributed" *) logic [19:0] high_mem[0:127];
+        logic [19:0] high_q;
+        always_ff @(posedge clk_fast) begin
+            if (bank_we) high_mem[write_row]<=write_data[127:108];
+            high_q<=high_mem[bank_raddr];
+        end
+        assign raw[b][127:108]=high_q;
+`else
         hqc_bram_sdpram #(.DEPTH(128), .W(128)) u_ram (
             .clk(clk_fast),
-            .we(!rst && phase && we && write_bank == 3'(b)),
+            .we(bank_we),
             .waddr(write_row), .wdata(write_data),
-            .raddr(phase ? scalar_row : (aux_re ? aux_row : mul_row[b])),
+            .raddr(bank_raddr),
             .rdata(raw[b])
         );
+`endif
         always_ff @(posedge clk_fast)
             if (mul_pending_q[b]) mul_data[b] <= raw[b];
     end

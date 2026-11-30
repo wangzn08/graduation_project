@@ -420,6 +420,37 @@ claimed. This preset does not enable the explicit LUT6 dense
 reduction; the two measured deltas must not be summed as if
 they came from a joint implementation.
 
+### Hybrid Vector Bank
+
+`joint_split_bram` applies one storage change to the archived
+joint architecture, not to the public Support2 presets. Each
+128x128 bank becomes 72-bit SDP BRAM36, 36-bit SDP BRAM18 and
+20-bit synchronous-read distributed RAM. The three slices share
+the original fast-clock address and write enables; the existing
+multiplier, scalar and auxiliary response registers are unchanged.
+The standalone phase scoreboard passes 2000 slots, including
+same-address read-first writes. Six official fixtures per mode
+and paired FO reject pass at 2761/4958/9682/9682, unchanged
+relative to the archived joint case subset.
+
+Whole-KEM synthesis (dirty receipt; not a same-revision A/B)
+reports 29134 LUT, 17952 FF, 15 RAMB36 plus 10 RAMB18, DSP0
+and no latches. The eight vector banks use 8 RAMB36 plus
+8 RAMB18 rather than 16 RAMB36. The whole KEM drops from 24 to
+20 BRAM36 equivalents; LUT increases by 587 versus the archived
+joint synthesis, including 448 added RAM64M LUTs. No post-route
+KEM metrics or fixed-latency claim follows from this screen.
+
+The standalone vector-bank route at 350 MHz reports setup WNS
+-0.229 ns and hold WHS +0.091 ns. The timing gate fails; retain
+this preset as a BRAM trade-off control, not as the default or
+as a candidate for the 175 MHz KEM with this 2x memory clock.
+
+```powershell
+./project_v1/scripts/run_vec128_sdp_phase.ps1 -SplitBram -Route
+./project_v1/scripts/run_modelsim_hqc51_keygen.ps1 -Ablation joint_split_bram -Cases 6 -Decaps
+```
+
 ```powershell
 ./project_v1/scripts/run_modelsim_hqc51_keygen.ps1 -Ablation joint_public_support2 -Cases 6
 ./project_v1/scripts/run_modelsim_hqc51_keygen.ps1 -Ablation joint_public_support2 -Cases 6 -Encaps
