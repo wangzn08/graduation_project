@@ -316,3 +316,63 @@ power/EM protection.
 ./project_v1/scripts/run_modelsim_hqc51_support2_public.ps1 -SinglePrefetch
 & E:/vivado/Vivado/2022.2/bin/vivado.bat -mode batch -source project_v1/scripts/route_hqc51_support2_public.tcl -tclargs 3
 ```
+
+### KEM R2 Integration
+
+The opt-in `joint_public_r2` variant at `f23709e` sends exactly
+38 replay words through a low-half/high-half adapter to the
+public-address engine. The existing grouped index store receives
+the descending commits. The legacy sampler continues to handle
+Support1, e and r1. One hundred pinned cases per operation pass:
+KeyGen 2761..2769, Encaps 4958, Decaps and matched FO rejection
+9358..9366 clocks. Decaps saves 324 clocks at both range endpoints
+against the archived joint control; Encaps retains its H overlap.
+The spread is still eight clocks and is not an exact deadline.
+
+Synthesis (not routing) reports 29866 LUT, 19378 FF, 24 BRAM36
+equivalents, DSP0 and no latches. The instance uses 1051 LUT;
+the archived joint synthesis at a different revision has 28547 LUT.
+The +1319 LUT comparison is against that archived result, not a
+same-revision physical A/B. Do not promote the additional sampler
+as the area-qualified configuration.
+
+### Public Dense Support Conversion
+
+Scan the 553 output 32-bit rows in public order. Stationary slot
+comparators match the upper bits to the row; a factored 4x8 one-hot
+decode sets the bits, rather than a scatter RAM at a secret address.
+The independent converter takes 630 clocks from start with
+continuous index valid and routes to 1564 LUT, 2054 FF and WNS
++0.907 ns at 175 MHz. The packer is tested separately in simulation:
+it returns 139 words, including the final zero-padded five-bit
+tail, at public addresses. It is not included in the OOC counts.
+
+Each chain passes 200 pinned e/r1 sets and the twin control/address
+check. The copied version stores the final index projections in
+the converter. Retained writeback replaces each raw index with its
+corrected value. The repair-flag variant instead freezes a slot's
+duplicate flag when the slot retires. For a repaired slot g the
+converter emits bit g at a public row; otherwise it emits the
+original raw position. A retire-time assertion checks the retained
+raw/flag pair decodes to the actual output. No data-conditioned
+RAM address is introduced by the dense expansion.
+
+| Chain OOC, 175 MHz | 32-bit completion clocks | LUT | FF | WNS / WHS (ns) |
+| --- | ---: | ---: | ---: | ---: |
+| Copied projections | 711 | 2883 | 3636 | +0.230 / +0.147 |
+| Retained with writeback | 712 | 4022 | 1952 | +0.523 / +0.153 |
+| Retained repair flags | 712 | 3456 | 1952 | +0.440 / +0.098 |
+
+All routes have zero setup/hold violations and routing errors,
+BRAM0 and DSP0. Repair flags save 566 LUT against retained
+writeback; against copied indices they save 1684 FF but add
+573 LUT. The chain is not integrated in the KEM. Feeding the
+128-bit consumer requires explicit valid/ready alignment with
+the encoded-word read during e folding; neither comparator
+address tests nor these OOC routes prove the complete KEM gate.
+
+```powershell
+./project_v1/scripts/run_modelsim_hqc51_keygen.ps1 -Ablation joint_public_r2 -Cases 100 -Decaps
+./project_v1/scripts/run_modelsim_hqc51_dense_support_public.ps1 -RepairFlags
+& E:/vivado/Vivado/2022.2/bin/vivado.bat -mode batch -source project_v1/scripts/route_hqc51_dense_support_public.tcl -tclargs flags
+```

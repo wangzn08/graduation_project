@@ -14,6 +14,10 @@ module hqc_support2_public_scan #(
     output wire idx_valid,
     output wire [6:0] idx_addr,
     output wire [14:0] idx_data
+`ifdef HQC_SUPPORT2_RETAIN_SLOTS
+    ,output wire [15*WEIGHT-1:0] retained_slots
+    ,output wire [WEIGHT-1:0] retained_repairs
+`endif
 );
     typedef enum logic [2:0] {IDLE, LOAD, READ_INDEX, SELECT_INDEX, COMMIT, FINISH} state_t;
     state_t state_q;
@@ -50,10 +54,27 @@ module hqc_support2_public_scan #(
 
     for (genvar g=0;g<WEIGHT;g++) begin : g_slot
         // Processed slots need not be masked: they are never read again.
+`ifdef HQC_SUPPORT2_RETAIN_SLOTS
+        assign retained_slots[15*g+:15]=raw_q[g];
+`ifdef HQC_SUPPORT2_RETAIN_FLAGS
+        assign retained_repairs[g]=duplicate_q[g];
+`else
+        assign retained_repairs[g]=0;
+`endif
+`endif
         always_ff @(posedge clk) begin
             if (state_q==LOAD && mapped_valid && stored_q==7'(g)) raw_q[g]<=mapped_value;
+`ifdef HQC_SUPPORT2_RETAIN_SLOTS
+`ifndef HQC_SUPPORT2_RETAIN_FLAGS
+            else if (state_q==COMMIT && read_index_q==7'(g)) raw_q[g]<=selected_q;
+`endif
+`endif
             if (!rst_n || (state_q==IDLE && start)) duplicate_q[g]<=0;
+`ifdef HQC_SUPPORT2_RETAIN_FLAGS
+            else if (state_q==COMMIT && read_index_q>7'(g))
+`else
             else if (state_q==COMMIT)
+`endif
                 duplicate_q[g]<=duplicate_q[g] || raw_q[g]==selected_q;
         end
     end
@@ -122,5 +143,10 @@ module hqc_support2_public_scan #(
     always @(posedge clk) if (rst_n && idx_valid)
         assert (idx_data>=15'(idx_addr) && idx_data<15'd17669)
             else $fatal(1,"Support2 produced an out-of-range position");
+`ifdef HQC_SUPPORT2_RETAIN_FLAGS
+    always @(posedge clk) if (rst_n && idx_valid)
+        assert (idx_data===(duplicate_q[idx_addr] ? 15'(idx_addr) : raw_q[idx_addr]))
+            else $fatal(1,"Retained Support2 repair bit disagrees with commit");
+`endif
 `endif
 endmodule
