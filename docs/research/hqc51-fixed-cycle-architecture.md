@@ -73,6 +73,35 @@ output and must not be routed to an untrusted interface. No glitch,
 power/EM or internal address noninterference claim follows from the
 port clamp. This preset has only simulation evidence.
 
+### Shared-Ciphertext Deadline Counterexample
+
+The pinned C exporter now mutates one V byte of KAT 0, keeping U
+canonical, and uses that same ciphertext with all 100 official
+secret seeds. Each output is checked against upstream Decaps and
+explicit `H_J`. To choose two test keys it replays portable
+SHAKE in three-byte steps until the complete C state matches
+the state left by the real Support1 call. No acceptance logic is
+reimplemented and the diagnostic search limit is not an RTL cap.
+The resulting pair is KAT secret seeds 0 and 21.
+
+ModelSim resets before each secret, applies the same ciphertext,
+and checks the C residual, key reconstruction and FO fallback.
+On `joint_fo_retire`, `y` consumption is 201 vs 204 bytes,
+`x` is 201 for both, and Decaps takes 9395 vs 9403 clocks.
+The eight-clock gap is already present at `ST_X_SAMPLE`
+(1373 vs 1381), before either product or the codec starts.
+Two functional passes therefore yield one deadline failure.
+
+```powershell
+./project_v1/scripts/run_modelsim_hqc51_keygen.ps1 -Ablation joint_fo_retire -Decaps -Cases 2 -Profile -SameCiphertext -RequireSameCycles
+```
+
+The command is expected to fail on this preset. Omit
+`-RequireSameCycles` for a functional run that retains the
+counterexample in its log and records the fixture hashes.
+Equality on this pair alone would not prove deadline
+noninterference for all inputs or address behavior.
+
 ## Replacement Multiplier Screen
 
 Secret support-indexed accesses of the sparse engine are not made
@@ -563,4 +592,40 @@ $env:HQC51_SYNTH_REPORT_ROOT = Join-Path $PWD 'project_v1/reports/thesis_v51/fo_
 foreach ($variant in 'ablation_joint','ablation_joint_fo_retire') {
     & E:/vivado/Vivado/2022.2/bin/vivado.bat -mode batch -source project_v1/scripts/synth_hqc51_baseline.tcl -tclargs $variant
 }
+```
+
+### FO Retirement Plus Public R2
+
+`joint_fo_retire_r2` composes the two existing RTL paths
+without changing the multiplier calendar. Six official cases
+per mode and six paired rejects pass at 2761/4958/9071/9071.
+In the shared-ciphertext check the two Decaps results are
+9071 and 9079 clocks: the R2 change saves 324 clocks on both
+secrets and leaves the Support1 gap intact.
+
+Vivado 2022.2 exploratory OOC synthesis reports 29927 LUT,
+19497 FF, 24 BRAM36 equivalents, DSP0 and no latches.
+Relative to the prior FO-only synthesis screen that is
++1251 LUT and +1549 FF. The RTL sources did not change between
+screens, but the reports are from different dirty receipts.
+At equal clock, using synthesis area and the sample sum of
+three mode latencies, the projected AT changes by +0.61%.
+Neither that projection nor the 8 ns post-synth WNS of
+-0.728 ns establishes routed AT. Retain as a speed ablation,
+not the thesis point.
+
+The shared-ciphertext profile measures 697 clocks for
+`H(ek)` (entry to `DC_HH_RUN` through entry to `DC_MUL_RUN`).
+The current schedule hides it under `u*y`. A simple reversal
+of `u*y` and `g*y` that exposes the whole hash interval would
+spend 697 of the at most 1273 clocks available from hiding
+the measured codec interval. This leaves a gap even from 9071.
+The redesigned schedule must also overlap public-key hashing
+or shorten another major stage, rather than simply reverse
+the products.
+
+```powershell
+./project_v1/scripts/run_modelsim_hqc51_keygen.ps1 -Ablation joint_fo_retire_r2 -Decaps -Cases 6
+./project_v1/scripts/run_modelsim_hqc51_keygen.ps1 -Ablation joint_fo_retire_r2 -Decaps -Cases 2 -Profile -SameCiphertext
+& E:/vivado/Vivado/2022.2/bin/vivado.bat -mode batch -source project_v1/scripts/synth_hqc51_baseline.tcl -tclargs ablation_joint_fo_retire_r2
 ```

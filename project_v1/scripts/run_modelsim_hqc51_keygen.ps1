@@ -1,17 +1,24 @@
 param([ValidateRange(1,100)][int]$Cases = 100, [switch]$Encaps, [switch]$Decaps,
-      [switch]$Profile, [switch]$Stream, [switch]$Overlap, [switch]$WriteLocal, [switch]$MulRetire,
+      [switch]$Profile, [switch]$SameCiphertext, [switch]$RequireSameCycles,
+      [switch]$Stream, [switch]$Overlap, [switch]$WriteLocal, [switch]$MulRetire,
       [switch]$FixedHandoff, [switch]$PeakPipe, [switch]$WrapDecode, [switch]$SplitCapture,
       [switch]$BitmapLocal, [switch]$BitmapFast, [switch]$BitmapMask, [switch]$PairFunnel,
       [switch]$Rephase, [switch]$TailCarry, [switch]$RawHigh, [switch]$RephaseRetire,
       [switch]$RootGrid, [switch]$EarlyRejectHash,
-      [ValidateSet('control','mul','decode','joint','joint_split_bram','joint_radix4','joint_fo_retire','joint_lowpipe','joint_output_isolation','joint_public_r2','joint_public_support2','joint_public_support2_trim')][string]$Ablation)
+      [ValidateSet('control','mul','decode','joint','joint_split_bram','joint_radix4','joint_fo_retire','joint_fo_retire_r2','joint_lowpipe','joint_output_isolation','joint_public_r2','joint_public_support2','joint_public_support2_trim')][string]$Ablation)
 $ErrorActionPreference = 'Stop'
 if ($Encaps -and $Decaps) { throw 'Select only one operation' }
 if ($Profile -and !($Decaps -or $Encaps)) { throw 'Phase profiling requires Encaps or Decaps' }
+if ($SameCiphertext -and (!$Decaps -or $Cases -ne 2)) { throw 'Use -Decaps -Cases 2 with -SameCiphertext' }
+if ($RequireSameCycles -and !$SameCiphertext) { throw 'Use -SameCiphertext with -RequireSameCycles' }
 $root = Split-Path $PSScriptRoot
 $raw = Join-Path $root 'reports/thesis_v51/kat_ref'
-if ((Get-Content (Join-Path $raw 'reference_gate.txt') -Raw) -notmatch '(?m)^STATUS=PASS\r?$') {
+$reference = Get-Content (Join-Path $raw 'reference_gate.txt') -Raw
+if ($reference -notmatch '(?m)^STATUS=PASS\r?$') {
     throw 'Run the pinned software/vector gate first'
+}
+if ($SameCiphertext -and $reference -notmatch '(?m)^SHARED_CIPHERTEXT_ORACLE_CASES=100\r?$') {
+    throw 'Regenerate the pinned vectors with the shared ciphertext oracle'
 }
 $vectors = (Resolve-Path (Join-Path $raw 'rtl_vectors')).Path -replace '\\','/'
 $out = Join-Path $root 'reports/thesis_v51/modelsim_keygen'
@@ -24,8 +31,8 @@ if ($Ablation) {
     }
     $BitmapFast = $true
     $EarlyRejectHash = $true
-    $Rephase = $Ablation -in 'mul','joint','joint_split_bram','joint_radix4','joint_fo_retire','joint_lowpipe','joint_output_isolation','joint_public_r2','joint_public_support2','joint_public_support2_trim'
-    $RootGrid = $Ablation -in 'decode','joint','joint_split_bram','joint_radix4','joint_fo_retire','joint_lowpipe','joint_output_isolation','joint_public_r2','joint_public_support2','joint_public_support2_trim'
+    $Rephase = $Ablation -in 'mul','joint','joint_split_bram','joint_radix4','joint_fo_retire','joint_fo_retire_r2','joint_lowpipe','joint_output_isolation','joint_public_r2','joint_public_support2','joint_public_support2_trim'
+    $RootGrid = $Ablation -in 'decode','joint','joint_split_bram','joint_radix4','joint_fo_retire','joint_fo_retire_r2','joint_lowpipe','joint_output_isolation','joint_public_r2','joint_public_support2','joint_public_support2_trim'
 }
 if ($PeakPipe -and $MulRetire) { throw 'Isolate the peak pipeline from multiplier tail masking' }
 if ($TailCarry -and $RawHigh) { throw 'Isolate TailCarry from RawHigh' }
@@ -126,14 +133,14 @@ if ($EarlyRejectHash) { $defines += 'HQC51_EARLY_REJECT_HASH' }
 if ($Ablation) { $defines += 'HQC_DECODE_LOCAL_PREFIX' }
 if ($Ablation -eq 'joint_lowpipe') { $defines += 'HQC_BITMAP_LOW_QUERY_PIPE' }
 if ($Ablation -eq 'joint_output_isolation') { $defines += 'HQC51_OUTPUT_ISOLATION' }
-if ($Ablation -in 'joint_public_r2','joint_public_support2','joint_public_support2_trim') { $defines += 'HQC51_PUBLIC_R2' }
+if ($Ablation -in 'joint_fo_retire_r2','joint_public_r2','joint_public_support2','joint_public_support2_trim') { $defines += 'HQC51_PUBLIC_R2' }
 if ($Ablation -in 'joint_public_support2','joint_public_support2_trim') {
     $defines += 'HQC51_PUBLIC_SUPPORT2','HQC_SUPPORT2_RETAIN_SLOTS','HQC_SUPPORT2_RETAIN_FLAGS'
 }
 if ($Ablation -eq 'joint_public_support2_trim') { $defines += 'HQC51_SUPPORT1_SPECIALIZE' }
 if ($Ablation -eq 'joint_split_bram') { $defines += 'HQC_VECTOR_SPLIT_BRAM' }
 if ($Ablation -eq 'joint_radix4') { $defines += 'HQC_MUL_RADIX4_FUNNEL' }
-if ($Ablation -eq 'joint_fo_retire') { $defines += 'HQC51_FO_RETIRE' }
+if ($Ablation -in 'joint_fo_retire','joint_fo_retire_r2') { $defines += 'HQC51_FO_RETIRE' }
 $defines = $defines | ForEach-Object { "+define+$_" }
 $files = foreach ($line in Get-Content (Join-Path $root 'sim/modelsim_filelist_kem_entropy.f')) {
     if ($line -match '^\.\./\.\./project_v1/src/(.+)$') {
@@ -141,7 +148,7 @@ $files = foreach ($line in Get-Content (Join-Path $root 'sim/modelsim_filelist_k
     }
 }
 if ($RootGrid) { $files += Join-Path $root 'src/rtl/codec/hqc_wb_recover_root_grid.sv' }
-if ($Ablation -in 'joint_public_r2','joint_public_support2','joint_public_support2_trim') {
+if ($Ablation -in 'joint_fo_retire_r2','joint_public_r2','joint_public_support2','joint_public_support2_trim') {
     $files += 'hqc_fast_range_const.sv','hqc_support2_public_scan.sv' |
         ForEach-Object { Join-Path $root "src/rtl/sampler/$_" }
 }
@@ -169,13 +176,16 @@ try {
     if ($LASTEXITCODE) { throw 'HQC v5.1 RTL compile failed' }
     $operation = if ($Encaps) { 'encaps' } elseif ($Decaps) { 'decaps' } else { 'keygen' }
     $suffix = if ($Profile) { '_profile' } else { '' }
+    if ($SameCiphertext) { $suffix += '_shared_ct' }
     $log = Join-Path $out "${operation}_${Cases}${suffix}.log"
     $plusargs = @("+vectors=$vectors", "+cases=$Cases")
     if ($Profile) { $plusargs += '+profile' }
+    if ($SameCiphertext) { $plusargs += '+shared_ct' }
     & "$tools/vsim.exe" -c -quiet -L $library "$library.tb_hqc51_$operation" "$library.glbl" `
         @plusargs -do 'run -all; quit -f' -l $log
     $result = Get-Content $log -Raw
-    if ($LASTEXITCODE -or $result -notmatch "HQC51 $operation PASS: cases=$Cases " -or
+    $pass = if ($SameCiphertext) { 'HQC51 SHARED_CT PASS: cases=2 deadline_equal=[01]' } else { "HQC51 $operation PASS: cases=$Cases " }
+    if ($LASTEXITCODE -or $result -notmatch $pass -or
         $result -match 'Failed to open readmem|\*\* Fatal:' -or $result -notmatch '# Errors: 0,') {
         throw "HQC v5.1 $operation regression failed"
     }
@@ -186,7 +196,14 @@ try {
             defines = @($defines -replace '^\+define\+', '')
             log_sha256 = (Get-FileHash -LiteralPath $log).Hash
             reference_sha256 = (Get-FileHash -LiteralPath (Join-Path $raw 'reference_gate.txt')).Hash
+            shared_ciphertext = [bool]$SameCiphertext
+            observed_deadline_equal = if ($SameCiphertext) { $result -match 'deadline_equal=1' } else { $null }
+            shared_ct_sha256 = if ($SameCiphertext) { (Get-FileHash (Join-Path $vectors 'cross_ct.mem')).Hash }
+            shared_pair_sha256 = if ($SameCiphertext) { (Get-FileHash (Join-Path $vectors 'cross_pair.mem')).Hash }
         }
         $config | ConvertTo-Json | Set-Content -LiteralPath "$log.json" -Encoding ASCII
+    }
+    if ($RequireSameCycles -and $result -notmatch 'deadline_equal=1') {
+        throw 'Fixed-cycle counterexample: same ciphertext, different secret seeds and completion cycles'
     }
 } finally { Pop-Location }

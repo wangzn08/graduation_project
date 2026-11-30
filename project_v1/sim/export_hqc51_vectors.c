@@ -101,6 +101,23 @@ static void rs_boundary_fields(unsigned i, const uint64_t *m) {
     }
 }
 
+/* Count the pinned portable SHAKE calls without duplicating acceptance rules.
+ * This search bound is for test selection only, not a sampler contract. */
+static unsigned support1_y_bytes(const uint8_t *seed_dk) {
+    shake256_xof_ctx sampled = {0}, replay;
+    uint32_t indices[PARAM_OMEGA];
+    uint8_t candidate[3];
+    xof_init(&sampled, seed_dk, SEED_BYTES);
+    replay = sampled;
+    vect_generate_random_support1(&sampled, indices, PARAM_OMEGA);
+    for (unsigned used = 3; used <= 4096; used += 3) {
+        xof_get_bytes(&replay, candidate, sizeof candidate);
+        if (!memcmp(&sampled, &replay, sizeof sampled)) return used;
+    }
+    check(0, "Support1 diagnostic replay did not converge");
+    return 0;
+}
+
 int main(int argc, char **argv) {
     check(argc == 2, "usage: export_hqc51_vectors OFFICIAL_RSP");
     FILE *rsp = fopen(argv[1], "r");
@@ -112,6 +129,8 @@ int main(int argc, char **argv) {
                                 u_bytes+v_bytes, CRYPTO_CIPHERTEXTBYTES-1};
     const uint8_t masks[] = {1, 0x80, 2, 0x80, 1, 0x80};
     char line[128];
+    uint8_t common_ct[CRYPTO_CIPHERTEXTBYTES], cross_pair[2] = {0, 0};
+    unsigned min_y = 4096, max_y = 0;
     for (unsigned i = 0; i < 100; ++i) {
         do {
             check(fgets(line, sizeof line, rsp) != NULL, "Missing KAT count");
@@ -126,6 +145,14 @@ int main(int argc, char **argv) {
         read_value(rsp, "sk = ", dk, sizeof dk);
         read_value(rsp, "ct = ", ct, sizeof ct);
         read_value(rsp, "ss = ", ss, sizeof ss);
+        if (i == 0) {
+            memcpy(common_ct, ct, sizeof ct);
+            // Mutate V and keep U's serialization canonical for the RTL residual check.
+            common_ct[u_bytes] ^= 2;
+            FILE *common = fopen("cross_ct.mem", "w");
+            check(common != NULL, "Cannot create shared ciphertext");
+            emit(common, common_ct, sizeof common_ct);
+        }
 
         uint8_t generated_pk[sizeof pk], generated_dk[sizeof dk], generated_ct[sizeof ct], key[sizeof ss];
         randombytes_init(seed, NULL, 256);
@@ -198,6 +225,15 @@ int main(int argc, char **argv) {
               memcmp(key, ss, sizeof key), "Mutation did not select official fallback key");
         field(i, "reject_ct", ct, sizeof ct);
         field(i, "reject_key", key, sizeof key);
+        hqc_c_kem_from_string(u, v, salt, common_ct);
+        hash_j(k_bar, ek_hash, sigma, u, v, salt);
+        check(!hqc_kem_decaps(key, dk, common_ct) && !memcmp(key, k_bar, sizeof key),
+              "Shared ciphertext did not select official fallback key");
+        field(i, "cross_key", key, sizeof key);
+        decode_fields(i, common_ct, pke_dk, NULL, "cross_residual", "cross_rm_symbols");
+        const unsigned y_bytes = support1_y_bytes(pke_dk);
+        if (y_bytes < min_y) { min_y = y_bytes; cross_pair[0] = (uint8_t)i; }
+        if (y_bytes > max_y) { max_y = y_bytes; cross_pair[1] = (uint8_t)i; }
         field(i, "seed_pke", pke_seed, sizeof pke_seed);
         field(i, "sigma", sigma, sizeof sigma);
         uint8_t pke_seeds[2 * SEED_BYTES];
@@ -210,6 +246,12 @@ int main(int argc, char **argv) {
     while (fgets(line, sizeof line, rsp))
         check(line[0] == '\r' || line[0] == '\n', "Unexpected trailing KAT records");
     check(!ferror(rsp) && fclose(rsp) == 0 && fclose(fo) == 0, "Vector IO failed");
-    puts("PASS: 100 official HQC-1 KATs and 100 confirmed implicit-rejection cases");
+    check(min_y < max_y, "No Support1 consumption contrast in KAT corpus");
+    FILE *pair = fopen("cross_pair.mem", "w");
+    check(pair != NULL, "Cannot create cross-secret pair");
+    emit(pair, cross_pair, sizeof cross_pair);
+    printf("Shared ciphertext pair: case %u uses %u y bytes; case %u uses %u y bytes\n",
+           cross_pair[0], min_y, cross_pair[1], max_y);
+    puts("PASS: 100 official HQC-1 KATs and 200 confirmed implicit-rejection cases");
     return 0;
 }

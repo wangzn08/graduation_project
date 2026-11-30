@@ -18,6 +18,9 @@ module tb_hqc51_decaps;
     int count, frames, minimum[2]='{20000,20000}, maximum[2]='{0,0};
     bit noncanonical_u;
     bit profile=$test$plusargs("profile");
+    bit shared_ct=$test$plusargs("shared_ct");
+    logic [7:0] cross_pair[2];
+    int cross_cycles[2];
     int phase_cycle=0, phase_start=0;
 `ifdef HQC51_FO_RETIRE
     int fo_words[2];
@@ -30,7 +33,8 @@ module tb_hqc51_decaps;
         if (profile && rst_n && `SEQ.state_q != prior_state &&
             (`SEQ.state_q != `SEQ.EC_V_XOR_READ || `SEQ.xor_addr_q == 0))
             case (`SEQ.state_q)
-                `SEQ.ST_V51_COPY_S, `SEQ.DC_Y_PREP, `SEQ.DC_CODEC_START, `SEQ.DC_HJ_RUN, `SEQ.DC_G_START,
+                `SEQ.ST_X_SAMPLE, `SEQ.ST_V51_COPY_S, `SEQ.DC_Y_PREP,
+                `SEQ.DC_HH_RUN, `SEQ.DC_MUL_RUN, `SEQ.DC_CODEC_START, `SEQ.DC_HJ_RUN, `SEQ.DC_G_START,
                 `SEQ.EC_RNG_PREFILL, `SEQ.EC_R2_COPY, `SEQ.EC_U_XOR_READ,
                 `SEQ.EC_S_PREP, `SEQ.EC_V_XOR_READ, `SEQ.ST_DONE:
                     $display("DECAPS PROFILE %s cycle=%0d %s",prefix,phase_cycle-phase_start,`SEQ.state_q.name());
@@ -84,19 +88,35 @@ module tb_hqc51_decaps;
         if (!$value$plusargs("vectors=%s",vectors)) $fatal(1,"Missing vectors");
         if (!$value$plusargs("cases=%d",count)) count=100;
         if (count<1 || count>100) $fatal(1,"Invalid test count");
+        if (shared_ct) begin
+            if (count!=2) $fatal(1,"Shared ciphertext test requires two secrets");
+            foreach(cross_pair[j]) cross_pair[j]='x;
+            $readmemh({vectors,"/cross_pair.mem"},cross_pair);
+            if ($isunknown({cross_pair[0],cross_pair[1]}) ||
+                cross_pair[0]>=100 || cross_pair[1]>=100 || cross_pair[0]==cross_pair[1])
+                $fatal(1,"Invalid shared ciphertext pair");
+        end
         repeat(16) @(negedge clk);
         rst_n=1;
         wait(`SEQ.vectors_ready);
         @(negedge clk);
-        for(int i=0;i<count;i++) for(int reject=0;reject<2;reject++) begin
-            int cycles;
+        for(int j=0;j<count;j++) for(int reject=int'(shared_ct);reject<2;reject++) begin
+            int cycles, i;
+            i=shared_ct ? int'(cross_pair[j]) : j;
+            if (shared_ct && j!=0) begin
+                rst_n=0;
+                repeat (16) @(negedge clk);
+                rst_n=1;
+                wait(`SEQ.vectors_ready);
+                @(negedge clk);
+            end
             base=$sformatf("%s/case_%0d%0d%0d",vectors,i/100,i/10%10,i%10);
-            prefix=reject ? {base,"_reject_"} : {base,"_"};
+            prefix=shared_ct ? {base,"_cross_"} : reject ? {base,"_reject_"} : {base,"_"};
             foreach(ct[j]) ct[j]='x;
             foreach(dk[j]) begin dk[j]='x; expected[j]='x; hh[j]='x; dk_pke[j]='x; end
             foreach(pk[j]) pk[j]='x;
             foreach(residual[j]) residual[j]='x;
-            $readmemh({prefix,"ct.mem"},ct);
+            $readmemh(shared_ct ? {vectors,"/cross_ct.mem"} : {prefix,"ct.mem"},ct);
             $readmemh({prefix,"key.mem"},expected);
             $readmemh({prefix,"residual.mem"},residual);
             $readmemh({base,"_dk.mem"},dk);
@@ -109,6 +129,7 @@ module tb_hqc51_decaps;
             end
             foreach(ct[j]) if ($isunknown(ct[j])) $fatal(1,"Missing ct fixture byte");
             noncanonical_u=|ct[2208][7:5];
+            if (shared_ct && noncanonical_u) $fatal(1,"Shared ciphertext must use canonical U");
             if (noncanonical_u && !reject) $fatal(1,"Valid fixture has noncanonical U");
             foreach(residual[j]) if ($isunknown(residual[j])) $fatal(1,"Missing residual fixture byte");
             for(int w=0;w<555;w++) begin
@@ -142,9 +163,16 @@ module tb_hqc51_decaps;
             end
             if (cycles<minimum[reject]) minimum[reject]=cycles;
             if (cycles>maximum[reject]) maximum[reject]=cycles;
+            if (shared_ct) begin
+                cross_cycles[j]=cycles;
+                $display("HQC51 SHARED_CT case=%0d cycles=%0d support1_y_bytes=%0d support1_x_bytes=%0d",
+                         i, cycles, `SEQ.y_rand_bytes_used_q, `SEQ.x_rand_bytes_used_q);
+            end
             @(negedge clk);
         end
-        $display("HQC51 DECAPS PASS: cases=%0d valid=%0d..%0d reject=%0d..%0d cycles",
+        if (shared_ct)
+            $display("HQC51 SHARED_CT PASS: cases=2 deadline_equal=%0d", cross_cycles[0]==cross_cycles[1]);
+        else $display("HQC51 DECAPS PASS: cases=%0d valid=%0d..%0d reject=%0d..%0d cycles",
                  count,minimum[0],maximum[0],minimum[1],maximum[1]);
         $finish;
     end
