@@ -653,7 +653,21 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
          state_q == EC_R1_SCAT_REQ || state_q == EC_R1_SCAT_MEM);
     wire fold_error = FOLD_DENSE_ERROR &&
                       (state_q == EC_E_SCAT_REQ || state_q == EC_E_SCAT_MEM);
-    wire dense_re = dense_active && dense_issue_q < (fold_error ? 8'd138 : 8'(WORDS));
+`ifdef HQC51_PUBLIC_SUPPORT2
+    wire public_dense_owner = rng_use_replay && dense_active &&
+        (state_q == EC_E_SCAT_REQ || state_q == EC_E_SCAT_MEM ||
+         state_q == EC_R1_SCAT_REQ || state_q == EC_R1_SCAT_MEM);
+    wire packed_valid, bitmap_dense_valid;
+    wire [7:0] packed_addr;
+    wire [127:0] packed_data, bitmap_dense_data;
+    logic public_dense_valid_q;
+    logic [127:0] public_dense_data_q;
+`endif
+    wire dense_re = dense_active && dense_issue_q < (fold_error ? 8'd138 : 8'(WORDS))
+`ifdef HQC51_PUBLIC_SUPPORT2
+        && (!public_dense_owner || packed_valid)
+`endif
+        ;
     wire dense_last = dense_support_valid && dense_addr_q == (fold_error ? 8'd137 : 8'(WORDS-1));
     always_ff @(posedge clk) begin
         if (!rst_n || !dense_active) dense_issue_q <= '0;
@@ -671,7 +685,11 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
     assign sampler_weight = (sampler_type == S_SUPPORT2) ? OMEGA_R[6:0] : OMEGA[6:0];
 
 `ifdef HQC51_PUBLIC_R2
-    wire public_r2_owner = rng_use_replay && rng_r2_phase;
+    wire public_r2_owner = rng_use_replay && (rng_r2_phase
+`ifdef HQC51_PUBLIC_SUPPORT2
+        || rng_e_phase || rng_r1_phase
+`endif
+        );
     logic r2_high_pending_q;
     logic [31:0] r2_high_q;
     wire r2_ready,r2_busy,r2_done,r2_idx_valid;
@@ -680,6 +698,32 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
     wire [LOGN-1:0] bitmap_idx_data;
     wire bitmap_ready,bitmap_busy,bitmap_done,bitmap_idx_valid;
     wire [15:0] bitmap_bytes_used;
+`ifdef HQC51_PUBLIC_SUPPORT2
+    wire [15*OMEGA_R-1:0] retained_slots;
+    wire [OMEGA_R-1:0] retained_repairs;
+    wire dense_word_valid;
+    wire [9:0] dense_word_addr;
+    wire [31:0] dense_word_data;
+    hqc51_dense_support_public #(.RETAINED(1)) u_public_dense (
+        .clk,.rst_n,.start(r2_idx_valid && r2_idx_addr==0 && (rng_e_phase || rng_r1_phase)),
+        .index_valid(1'b0),.index_data(15'd0),.retained_slots,.retained_repairs,
+        .index_ready(),.busy(),.word_valid(dense_word_valid),.done(),
+        .word_addr(dense_word_addr),.word_data(dense_word_data));
+    hqc51_dense_support_pack128 u_public_pack (
+        .clk,.rst_n,.word_valid(dense_word_valid),.word_addr(dense_word_addr),
+        .word_data(dense_word_data),.packed_valid,.packed_addr,.packed_data);
+    // Align with the synchronous encoded-word read used by e folding.
+    always_ff @(posedge clk) begin
+        public_dense_valid_q<=rst_n && public_dense_owner && dense_re;
+        if (public_dense_owner && dense_re) public_dense_data_q<=packed_data;
+    end
+    assign dense_support_valid=public_dense_owner ? public_dense_valid_q : bitmap_dense_valid;
+    assign dense_support_data=public_dense_owner ? public_dense_data_q : bitmap_dense_data;
+`ifndef SYNTHESIS
+    always @(posedge clk) if (rst_n && public_dense_owner && dense_re)
+        assert (packed_addr==dense_issue_q) else $fatal(1,"Public dense packet missing or out of order");
+`endif
+`endif
     wire r2_take_low=public_r2_owner && !r2_high_pending_q && samp_rand_valid && r2_ready;
     always_ff @(posedge clk) begin
         if (!rst_n || !public_r2_owner) r2_high_pending_q<=0;
@@ -693,7 +737,11 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
         .rand_word(r2_high_pending_q ? r2_high_q : samp_rand_data[31:0]),
         .rand_valid(public_r2_owner && (r2_high_pending_q || samp_rand_valid)),
         .rand_ready(r2_ready),.busy(r2_busy),.done(r2_done),
-        .idx_valid(r2_idx_valid),.idx_addr(r2_idx_addr),.idx_data(r2_idx_data));
+        .idx_valid(r2_idx_valid),.idx_addr(r2_idx_addr),.idx_data(r2_idx_data)
+`ifdef HQC51_PUBLIC_SUPPORT2
+        ,.retained_slots,.retained_repairs
+`endif
+    );
     assign samp_rand_ready=public_r2_owner ? (r2_ready && !r2_high_pending_q) : bitmap_ready;
     assign samp_busy=public_r2_owner ? r2_busy : bitmap_busy;
     assign samp_done=public_r2_owner ? r2_done : bitmap_done;
@@ -711,7 +759,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
         if (rst_n && r2_done) begin
             assert (public_r2_owner && !r2_high_pending_q && r2_replay_count_q==7'd38)
                 else $fatal(1,"Public r2 replay word boundary changed");
-            $display("HQC51 PUBLIC R2 HANDOFF: 38 words");
+            if (rng_r2_phase) $display("HQC51 PUBLIC R2 HANDOFF: 38 words");
         end
     end
 `endif
@@ -730,7 +778,12 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
         ,.SINGLE_INDEX_SCAN(1)
 `endif
     ) u_sampler (
-        .clk, .rst_n, .stype(sampler_type), .weight(sampler_weight),
+        .clk, .rst_n,
+`ifdef HQC51_PUBLIC_SUPPORT2
+        .stype(S_SUPPORT1), .weight(OMEGA[6:0]),
+`else
+        .stype(sampler_type), .weight(sampler_weight),
+`endif
         .rand_data(samp_rand_data), .rand_last(1'b0),
         .idx_re(samp_idx_re), .idx_raddr_flat(samp_idx_raddr_flat),
 `ifdef HQC51_PUBLIC_R2
@@ -747,8 +800,13 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
 `endif
         .idx_rdata_flat(samp_idx_rdata_flat), .idx_rvalid(samp_idx_rvalid)
 `ifdef HQC_DENSE_SUPPORT
+`ifdef HQC51_PUBLIC_SUPPORT2
+        , .dense_re(dense_re && !public_dense_owner), .dense_addr(dense_issue_q),
+        .dense_data(bitmap_dense_data), .dense_valid(bitmap_dense_valid)
+`else
         , .dense_re, .dense_addr(dense_issue_q),
         .dense_data(dense_support_data), .dense_valid(dense_support_valid)
+`endif
 `endif
     );
 `ifndef HQC_DENSE_SUPPORT

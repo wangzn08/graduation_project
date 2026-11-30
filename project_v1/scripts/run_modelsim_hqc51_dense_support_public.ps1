@@ -13,8 +13,8 @@ $out=Join-Path $reports $tag
 $tools='E:/modelsim/win64'
 $env:LM_LICENSE_FILE='E:/modelsim/LICENSE.TXT'
 $env:MGLS_LICENSE_FILE=$env:LM_LICENSE_FILE
-$files='hqc51_dense_support_public.sv','tb_hqc51_dense_support_public.sv' |
-    ForEach-Object { Join-Path $root "sim/$_" }
+$files=@((Join-Path $root 'src/rtl/sampler/hqc51_dense_support_public.sv'),
+         (Join-Path $root 'sim/tb_hqc51_dense_support_public.sv'))
 if ($Compose) {
     $files += 'hqc_fast_range_const.sv','hqc_support2_public_scan.sv' |
         ForEach-Object { Join-Path $root "src/rtl/sampler/$_" }

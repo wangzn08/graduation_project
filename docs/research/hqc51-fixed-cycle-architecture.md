@@ -366,13 +366,42 @@ RAM address is introduced by the dense expansion.
 All routes have zero setup/hold violations and routing errors,
 BRAM0 and DSP0. Repair flags save 566 LUT against retained
 writeback; against copied indices they save 1684 FF but add
-573 LUT. The chain is not integrated in the KEM. Feeding the
-128-bit consumer requires explicit valid/ready alignment with
-the encoded-word read during e folding; neither comparator
-address tests nor these OOC routes prove the complete KEM gate.
+573 LUT. These OOC routes do not prove the complete KEM gate.
 
 ```powershell
 ./project_v1/scripts/run_modelsim_hqc51_keygen.ps1 -Ablation joint_public_r2 -Cases 100 -Decaps
 ./project_v1/scripts/run_modelsim_hqc51_dense_support_public.ps1 -RepairFlags
 & E:/vivado/Vivado/2022.2/bin/vivado.bat -mode batch -source project_v1/scripts/route_hqc51_dense_support_public.tcl -tclargs flags
+```
+
+### Shared Support2 KEM Screen
+
+The opt-in `joint_public_support2` configuration extends the
+public sampler from r2 to all three Support2 jobs. The legacy
+sampler is tied to Support1. E and r1 retain raw candidates
+and repair flags, and scan those registers in public order.
+During e folding, each packed 128-bit packet issues the encoded-word
+read, and the packet is registered alongside its synchronous return.
+The fold-response and packed-address assertions check the handoff.
+The final packed row is consumed for r1 but not for truncated e.
+
+Six C-reference cases per mode pass, including six paired FO
+rejects, at 2761/5102/9358/9358 clocks. These are smoke results,
+not full-corpus maxima. Relative to the sampled joint public-r2
+point this adds 144 Encaps clocks and does not change Decaps.
+5102 exceeds the Encaps cap. This experiment neither proves
+a fixed KEM deadline nor changes the Support1 rejection process.
+
+Exploratory synthesis reports 32014 LUT, 20086 FF, 24 BRAM36
+equivalents, DSP0 and no latches. The synthesis receipt marks
+the experiment worktree dirty. The sampler and dense hierarchy
+still cost substantially more than the area budget allows even
+after forcing the legacy sampler's type. Retain the configuration
+for functional comparison; no whole-KEM route or area win is
+claimed. The synthesis numbers are not a matched physical A/B.
+
+```powershell
+./project_v1/scripts/run_modelsim_hqc51_keygen.ps1 -Ablation joint_public_support2 -Cases 6
+./project_v1/scripts/run_modelsim_hqc51_keygen.ps1 -Ablation joint_public_support2 -Cases 6 -Encaps
+./project_v1/scripts/run_modelsim_hqc51_keygen.ps1 -Ablation joint_public_support2 -Cases 6 -Decaps
 ```

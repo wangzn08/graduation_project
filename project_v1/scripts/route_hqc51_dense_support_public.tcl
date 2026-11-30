@@ -18,7 +18,7 @@ if {$argc == 1} {
     read_verilog -sv [file join $root sim hqc51_dense_support_chain_ooc.sv]
 }
 file mkdir $out
-read_verilog -sv [file join $root sim hqc51_dense_support_public.sv]
+read_verilog -sv [file join $root src rtl sampler hqc51_dense_support_public.sv]
 synth_design -top $top -part xc7a200tfbg484-3 -mode out_of_context -max_dsp 0
 create_clock -name clk -period [expr {1000.0/175.0}] [get_ports clk]
 set_property HD.CLK_SRC BUFGCTRL_X0Y0 [get_ports clk]
