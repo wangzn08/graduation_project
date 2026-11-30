@@ -2,10 +2,12 @@
 // RAM requests must be accepted in order and every read must return once.
 module hqc_rand_replay128 #(
     parameter int RAW_WORDS = 113,
+    parameter int BYPASS_WORDS = 0,
     localparam int ROWS = (RAW_WORDS+1)/2,
     localparam int RCW = $clog2(ROWS+1)
 ) (
     input logic clk, rst_n, capture_start,
+    input logic bypass_prefix,
     input logic [63:0] capture_data,
     input logic capture_valid,
     output wire capture_ready,
@@ -24,6 +26,7 @@ module hqc_rand_replay128 #(
     localparam int WCW = $clog2(RAW_WORDS+1);
     logic capturing_q, captured_q, pending_q, buffered_q;
     logic [WCW-1:0] fill_q, use_q;
+    logic bypass_q;
     logic [RCW-1:0] issue_q;
     logic [63:0] first_q;
     logic [127:0] response_q;
@@ -34,7 +37,8 @@ module hqc_rand_replay128 #(
 
     assign capture_ready = capturing_q;
     wire capture_fire = capture_valid && capture_ready;
-    assign mem_we = capture_fire && (fill_q[0] || last_capture);
+    wire store_word = BYPASS_WORDS == 0 || !bypass_q || fill_q >= WCW'(BYPASS_WORDS);
+    assign mem_we = capture_fire && store_word && (fill_q[0] || last_capture);
     assign mem_wdata = fill_q[0] ? {capture_data, first_q} : {64'd0, capture_data};
     assign mem_re = captured_q && replay_enable && mem_issue_ready && !pending_q &&
                     (!buffered_q || free_response) && issue_q < RCW'(ROWS);
@@ -54,6 +58,7 @@ module hqc_rand_replay128 #(
             pending_q <= 0;
             buffered_q <= 0;
             fill_q <= 0;
+            bypass_q <= 0;
             use_q <= 0;
             issue_q <= 0;
             capture_done <= 0;
@@ -65,8 +70,9 @@ module hqc_rand_replay128 #(
                 pending_q <= 0;
                 buffered_q <= 0;
                 fill_q <= 0;
-                use_q <= 0;
-                issue_q <= 0;
+                bypass_q <= BYPASS_WORDS != 0 && bypass_prefix;
+                use_q <= (BYPASS_WORDS != 0 && bypass_prefix) ? WCW'(BYPASS_WORDS) : '0;
+                issue_q <= (BYPASS_WORDS != 0 && bypass_prefix) ? RCW'(BYPASS_WORDS/2) : '0;
             end else begin
                 if (capture_fire) begin
                     fill_q <= fill_q + 1'b1;
@@ -94,6 +100,8 @@ module hqc_rand_replay128 #(
     end
 
 `ifndef SYNTHESIS
+    initial assert (BYPASS_WORDS >= 0 && BYPASS_WORDS < RAW_WORDS && BYPASS_WORDS % 2 == 0)
+        else $fatal(1,"Replay bypass must end at a full-row boundary");
     always @(posedge clk) if (rst_n) begin
         assert (!(mem_we && mem_re)) else $fatal(1,"Replay RAM port ownership");
         if (capture_start)

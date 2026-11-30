@@ -531,11 +531,29 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
     wire [127:0] rng_mem_wdata;
     wire [63:0] rng_replay_data;
     wire rng_replay_valid;
-    wire rng_r2_phase = state_q == EC_H_RUN || state_q == EC_R2_SAMPLE;
+`ifdef HQC51_R2_CAPTURE_TAP
+    // Decaps already holds H, so its first 38 squeeze words can enter R2
+    // directly while the capture engine counts (but does not write) them.
+    localparam int R2_CAPTURE_WORDS = OMEGA_R/2;
+    wire tap_r2 = retain_rebuilt_h;
+    logic [6:0] tap_words_q;
+    wire tap_prefill = tap_r2 && state_q == EC_RNG_PREFILL;
+    wire tap_feed = tap_prefill && tap_words_q < 7'(R2_CAPTURE_WORDS);
+    always_ff @(posedge clk) begin
+        if (!rst_n || rng_capture_q) tap_words_q <= '0;
+        else if (tap_feed && sp_sq_valid && sp_sq_ready) tap_words_q <= tap_words_q + 1'b1;
+    end
+`else
+    localparam int R2_CAPTURE_WORDS = 0;
+    wire tap_r2 = 1'b0;
+    wire tap_prefill = 1'b0;
+    wire tap_feed = 1'b0;
+`endif
+    wire rng_r2_phase = state_q == EC_H_RUN || state_q == EC_R2_SAMPLE || tap_prefill;
     wire rng_e_phase = state_q == EC_E_CLEAR || state_q == EC_E_SAMPLE;
     wire rng_r1_phase = state_q == EC_R1_CLEAR || state_q == EC_R1_SAMPLE;
     wire rng_replay_enable = rng_use_replay &&
-        ((rng_r2_phase && !rng_r2_done_q) || rng_e_phase || rng_r1_phase);
+        ((rng_r2_phase && !tap_r2 && !rng_r2_done_q) || rng_e_phase || rng_r1_phase);
     logic [8:0] hash_lane_q;
     wire rng_h_write = sp_sq_valid && (hash_lane_q[0] || hash_lane_q == 9'd276);
     wire rng_scalar_ready = state_q != EC_H_RUN || !rng_h_write;
@@ -869,8 +887,8 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
             end
             EC_R2_SAMPLE: begin
                 samp_rand_data = sp_sq_data;
-                samp_rand_valid = sp_sq_valid;
-                sp_sq_ready = samp_rand_ready;
+                samp_rand_valid = !tap_r2 && sp_sq_valid;
+                sp_sq_ready = !tap_r2 && samp_rand_ready;
             end
             EC_E_CLEAR, EC_E_SAMPLE: begin
                 samp_rand_data = SUPPORT_HALF_WORD ? {sp_sq_data[31:0], support_raw_hi_q} : sp_sq_data;
@@ -892,7 +910,10 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                 samp_rand_valid = sp_sq_valid;
                 sp_sq_ready = samp_rand_ready;
             end
-            EC_RNG_PREFILL: sp_sq_ready = rng_capture_ready;
+            EC_RNG_PREFILL: begin
+                sp_sq_ready = rng_capture_ready && (!tap_feed || samp_rand_ready);
+                samp_rand_valid = tap_feed && rng_capture_ready && sp_sq_valid;
+            end
             default: ;
         endcase
         if (rng_replay_enable) begin
@@ -934,7 +955,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
 `ifdef HQC_KEM_DIRECT_INDEX
     localparam bit DIRECT_INDEX = 1;
     wire direct_index_owner = state_q == ST_Y_SAMPLE || state_q == DC_Y_SAMPLE ||
-        state_q == EC_R2_SAMPLE || (rng_use_replay && state_q == EC_H_RUN);
+        state_q == EC_R2_SAMPLE || tap_prefill || (rng_use_replay && state_q == EC_H_RUN);
     wire direct_index_issue = direct_index_owner && final_idx_valid;
 `ifdef HQC_KEM_INDEX_COMMIT_PIPE
     logic direct_index_we;
@@ -1124,9 +1145,10 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
 
     // H commits a 128-bit word every second squeeze beat. Replay takes
     // idle scalar slots, never the multiplier's B-port return network.
-    hqc_rand_replay128 #(.RAW_WORDS(SUPPORT_RAW_WORDS)) u_rng_replay (
+    hqc_rand_replay128 #(.RAW_WORDS(SUPPORT_RAW_WORDS),.BYPASS_WORDS(R2_CAPTURE_WORDS)) u_rng_replay (
         .clk,.rst_n,.capture_start(rng_capture_q),.capture_data(sp_sq_data),
-        .capture_valid(state_q == EC_RNG_PREFILL && sp_sq_valid),
+        .bypass_prefix(tap_r2),
+        .capture_valid(state_q == EC_RNG_PREFILL && sp_sq_valid && (!tap_feed || samp_rand_ready)),
         .capture_ready(rng_capture_ready),.capture_done(rng_capture_done),
         .replay_enable(rng_replay_enable),.replay_data(rng_replay_data),
         .replay_valid(rng_replay_valid),
@@ -2678,6 +2700,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                         if (rng_normal || (dec_reenc_q && !dec_h_ready_q)) begin
                             rng_reenc_q <= !rng_normal;
                             rng_capture_q <= 1'b1;
+                            samp_start_q <= tap_r2;
                             rng_r2_done_q <= 1'b0;
                             codec_addr_q <= '0;
                             codec_done_q <= 1'b0;
@@ -2694,7 +2717,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                     hash_lane_q <= '0;
                     support_id_q <= 0;
                     sp_start_q <= !retain_rebuilt_h;
-                    samp_start_q <= 1'b1;
+                    samp_start_q <= !tap_r2;
                     state_q <= retain_rebuilt_h ? EC_R2_SAMPLE : EC_H_RUN;
                 end
 
@@ -2725,7 +2748,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                     end else hash_lane_q <= hash_lane_q + 1'b1;
                 end
 
-                EC_R2_SAMPLE: if (samp_done) begin
+                EC_R2_SAMPLE: if (samp_done || (tap_r2 && rng_r2_done_q)) begin
                     support_raw_hi_q <= previous_raw_q[63:32];
                     copy_req_q <= '0;
                     copy_rsp_q <= '0;
@@ -3172,6 +3195,11 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
             if (rng_capture_done)
                 assert (sp_sq_stop && state_q == EC_RNG_PREFILL && !sp_sq_valid)
                     else $fatal(1,"Entropy prefill did not stop the continuous squeeze");
+`ifdef HQC51_R2_CAPTURE_TAP
+            if (tap_prefill && rng_capture_done)
+                assert (tap_words_q == 7'(R2_CAPTURE_WORDS))
+                    else $fatal(1,"R2 capture tap missed its word boundary");
+`endif
             if (rng_mem_re)
                 assert (mem_seq_re && !mem_seq_we && mem_seq_slot == SLOT5)
                     else $fatal(1,"Replay scalar port conflict");

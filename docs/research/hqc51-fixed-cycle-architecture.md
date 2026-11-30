@@ -629,3 +629,48 @@ the products.
 ./project_v1/scripts/run_modelsim_hqc51_keygen.ps1 -Ablation joint_fo_retire_r2 -Decaps -Cases 2 -Profile -SameCiphertext
 & E:/vivado/Vivado/2022.2/bin/vivado.bat -mode batch -source project_v1/scripts/synth_hqc51_baseline.tcl -tclargs ablation_joint_fo_retire_r2
 ```
+
+### Stream R2 During Entropy Capture
+
+`joint_fo_tap` feeds the first 38 64-bit SHAKE words directly
+to the public-address R2 sampler while Decaps captures the same
+fixed-length entropy stream. The low/high adapter backpressures
+SHAKE until both halves have a destination. The replay store
+counts the prefix but suppresses its writes and starts replay
+at row 19, preserving the byte offset for e and r1. Encaps
+still uses the full replay path. R2 commits continue to use
+public positions; this does not change secret-indexed accesses
+in other units.
+
+The replay scoreboard alternates full and prefix-bypassed
+transactions with stalls and an odd final word. Six C-reference
+cases per KEM mode and six paired FO rejects pass at
+2761/4958/8890/8890. The shared-ciphertext contrast remains
+8890 vs 8898, 181 cycles faster at both endpoints than the
+untapped R2 preset. The observed prefill-to-R2-copy interval
+shrinks from 508 to 327 clocks; later intervals match.
+This is not a worst-case bound.
+
+Matched 8.0 ns Vivado 2022.2 synthesis, with only the tap
+define changed:
+
+| Preset | LUT | FF | BRAM36 eq. | Setup WNS (ns) |
+| --- | ---: | ---: | ---: | ---: |
+| joint_fo_retire_r2 | 29927 | 19497 | 24 | -0.728 |
+| joint_fo_tap | 29828 | 19515 | 24 | -0.423 |
+
+Both runs have no DSP or latch cells. The aggregate eSlice-times-
+cycles proxy improves 1.27%, using the same clock and the six-case
+latencies. No routed AT is claimed. Retain this as an opt-in
+performance experiment: the remaining area, 175 MHz route and
+exact deadline gates are not met.
+
+```powershell
+./project_v1/scripts/run_modelsim_rand_replay128.ps1
+./project_v1/scripts/run_modelsim_hqc51_keygen.ps1 -Ablation joint_fo_tap -Decaps -Cases 6 -Profile
+./project_v1/scripts/run_modelsim_hqc51_keygen.ps1 -Ablation joint_fo_tap -Decaps -Cases 2 -Profile -SameCiphertext
+$env:HQC51_SYNTH_REPORT_ROOT = Join-Path $PWD 'project_v1/reports/thesis_v51/r2_capture_tap'
+foreach ($variant in 'ablation_joint_fo_retire_r2','ablation_joint_fo_tap') {
+    & E:/vivado/Vivado/2022.2/bin/vivado.bat -mode batch -source project_v1/scripts/synth_hqc51_baseline.tcl -tclargs $variant
+}
+```

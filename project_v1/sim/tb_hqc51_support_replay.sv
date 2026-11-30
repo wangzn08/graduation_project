@@ -22,7 +22,7 @@ module tb_hqc51_support_replay;
     wire dense_valid;
 `endif
     hqc_rand_replay128 #(.RAW_WORDS(114)) replay (
-        .clk, .rst_n, .capture_start, .capture_data, .capture_valid, .capture_ready,
+        .clk, .rst_n, .capture_start, .bypass_prefix(1'b0), .capture_data, .capture_valid, .capture_ready,
         .capture_done, .replay_enable(busy), .replay_data, .replay_valid, .replay_ready,
         .mem_issue_ready(1'b1), .mem_we, .mem_re, .mem_addr, .mem_wdata, .mem_rvalid, .mem_rdata
     );
