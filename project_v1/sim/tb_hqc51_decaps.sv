@@ -19,6 +19,9 @@ module tb_hqc51_decaps;
     bit noncanonical_u;
     bit profile=$test$plusargs("profile");
     int phase_cycle=0, phase_start=0;
+`ifdef HQC51_FO_RETIRE
+    int fo_words[2];
+`endif
     logic [6:0] prior_state;
     logic prior_hj_done, prior_h_ready;
     always @(posedge clk) begin
@@ -45,6 +48,27 @@ module tb_hqc51_decaps;
         prior_hj_done=`SEQ.dc_hj_done_q;
         prior_h_ready=`SEQ.dec_h_ready_q;
         if (start) frames=0;
+`ifdef HQC51_FO_RETIRE
+        if (`SEQ.start_accept) begin
+            fo_words[0]=0;
+            fo_words[1]=0;
+        end
+        if (rst_n && `SEQ.fo_compare_fire) begin
+            int part, word, base_byte, length;
+            logic [127:0] original;
+            part=int'(`SEQ.fo_v_retire);
+            word=fo_words[part];
+            base_byte=part ? 2209 : 0;
+            length=part ? 2208 : 2209;
+            original='0;
+            for(int b=0;b<16;b++)
+                if (16*word+b<length) original[8*b +:8]=ct[base_byte+16*word+b];
+            if (!(`SEQ.fo_u_stream || `SEQ.fo_v_retire) ||
+                word != int'(`SEQ.xor_addr_q) || `SEQ.mem_seq_rdata !== original)
+                $fatal(1,"FO retirement original mismatch %s part=%0d word=%0d",prefix,part,word);
+            fo_words[part]++;
+        end
+`endif
         if (rst_n && `SEQ.dec_codec_payload_valid && `SEQ.codec_in_ready &&
             `SEQ.state_q == `SEQ.DC_CODEC_FEED) begin
             if (frames>=138) $fatal(1,"Extra residual beat");
@@ -103,6 +127,10 @@ module tb_hqc51_decaps;
             while (!done && cycles<20000) begin @(negedge clk); cycles++; end
             if (!done) $fatal(1,"Decaps timeout %s state=%0d",prefix,`SEQ.state_q);
             if (frames!=138) $fatal(1,"Missing residual beats %s got=%0d",prefix,frames);
+`ifdef HQC51_FO_RETIRE
+            if (fo_words[0]!=139 || fo_words[1]!=138)
+                $fatal(1,"FO retirement coverage %s u=%0d v=%0d",prefix,fo_words[0],fo_words[1]);
+`endif
             if (`SEQ.fo_mismatch_q !== (reject!=0)) $fatal(1,"Unexpected FO comparison result %s",prefix);
             foreach(dk[j]) begin
                 if (seed_ek[8*j +:8] !== pk[j] || seed_dk[8*j +:8] !== dk_pke[j])

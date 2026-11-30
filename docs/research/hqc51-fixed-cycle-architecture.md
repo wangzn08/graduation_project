@@ -510,3 +510,57 @@ cannot meet this observed calendar target.
 ```powershell
 ./project_v1/scripts/report_hqc51_decaps_profile.ps1 -OverlapScreen -LogPath project_v1/reports/thesis_v51/modelsim_ablation_joint/decaps_2_profile.log
 ```
+
+### FO Comparison During Product Retirement
+
+`joint_fo_retire` uses the idle host U region for dense `r1`; the
+host V region already contains the folded `encode(m) XOR e`.
+For each final-group result preview, the scalar vector port
+requests the original ciphertext word. The independent host
+RAM port requests the corresponding addend two clocks later;
+one data register aligns it with the scalar response and product.
+The same 128-bit XOR drives result writeback and the pipelined
+comparison. Each addend is overwritten only after consumption.
+Neither the multiplier calendar nor the host BRAM capacity changes.
+The host data port is held at zero when no external read is valid,
+so the new internal RAM requests do not expose temporary values.
+
+The Decaps scoreboard checks all 139 U and 138 V comparison
+events in order against the serialized original, including the
+unused high bits of the last U byte. The canonical and mutated
+fixtures also check the final FO decision and returned key.
+There is no early exit on a mismatching word. This change removes
+two sequential comparison passes, not the loop in Support1 or
+the multiplier's secret-indexed addresses.
+
+The final preset passed 6 KeyGen, 6 Encaps, 18 valid Decaps and
+18 matched FO rejects at 2761/4958/9395/9395 clocks. Mutation
+positions cover U, V, salt and the noncanonical U padding bits.
+The two same-snapshot control pairs both took 9682 clocks;
+retirement saves 287 clocks (2.96%) on those pairs. The remaining
+observed gap to 8000 is 1395 clocks. Even ideal overlap of the
+1273-clock decoder interval still leaves 122 clocks to remove.
+Consider placing the residual in the same host U region earlier
+in Decaps to free the sole product store for `g*y` while the
+decoder reads that residual. Price the delayed public-key hash
+and its contention with the fallback hash before crediting it.
+
+Matched post-synthesis comparison at an 8.0 ns clock:
+
+| Preset | KEM LUT | KEM FF | BRAM36 eq. | Setup WNS (ns) |
+| --- | ---: | ---: | ---: | ---: |
+| joint | 28726 | 17791 | 24 | -0.273 |
+| joint_fo_retire | 28676 | 17948 | 24 | -0.750 |
+
+Both runs have zero DSPs, latches and synthesis critical warnings.
+The new worst path ends at the host write-address register.
+Keep the preset opt-in: the cycle gain is real, but estimated
+setup is worse and no routed frequency or AT is claimed.
+
+```powershell
+./project_v1/scripts/run_modelsim_hqc51_keygen.ps1 -Ablation joint_fo_retire -Cases 18 -Decaps -Profile
+$env:HQC51_SYNTH_REPORT_ROOT = Join-Path $PWD 'project_v1/reports/thesis_v51/fo_retire_final'
+foreach ($variant in 'ablation_joint','ablation_joint_fo_retire') {
+    & E:/vivado/Vivado/2022.2/bin/vivado.bat -mode batch -source project_v1/scripts/synth_hqc51_baseline.tcl -tclargs $variant
+}
+```

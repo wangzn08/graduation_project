@@ -1171,7 +1171,28 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
     wire [7:0] mul_preview_addr;
     logic u_stream_seen_q, enc_mul_phase_q;
     wire kg_stream_run = state_q == ST_MUL_RUN;
-    wire u_stream_run = rng_normal && state_q == EC_MUL_RUN && !enc_mul_phase_q;
+`ifdef HQC51_FO_RETIRE
+    initial if (!DENSE_SUPPORT || !PACK_RESULTS || !FO_PIPELINE ||
+                !FOLD_DENSE_ERROR || VECTOR_READ_AHEAD != 2)
+        $error("FO retirement requires packed output, folded errors, pipelined FO and C3 reads");
+    // The host U and V regions hold r1 and encode(m)^e during Decaps.
+    // Final-group retirement compares and replaces each word once.
+    wire fo_u_stream = op_mode_q == DECAPS && dec_reenc_q &&
+                       state_q == EC_MUL_RUN && !enc_mul_phase_q;
+    wire fo_r1_save = op_mode_q == DECAPS && dec_reenc_q &&
+                      state_q == EC_R1_SCAT_MEM && dense_support_valid;
+    wire fo_v_retire = op_mode_q == DECAPS && dec_reenc_q &&
+                       state_q == EC_MUL_RUN && enc_mul_phase_q;
+`else
+    wire fo_u_stream = 1'b0;
+    wire fo_r1_save = 1'b0;
+    wire fo_v_retire = 1'b0;
+`endif
+    wire [127:0] fo_host_word;
+    wire fo_host_valid;
+    wire fo_v_issue = fo_v_retire && mul_preview_valid && mul_preview_addr < 8'd138;
+    wire u_stream_run = (rng_normal || fo_u_stream) &&
+                        state_q == EC_MUL_RUN && !enc_mul_phase_q;
     wire pk_stream_run = (kg_stream_run || u_stream_run) && !product_valid_q;
     wire pk_stream_issue = pk_stream_run && mul_preview_valid &&
                            (u_stream_seen_q || mul_preview_addr == 0);
@@ -1198,6 +1219,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
     logic [127:0] result_ram_rdata;
     logic result_ram_rvalid;
     wire pk_stream_write = pk_stream_run && u_stream_seen_q && result_ram_rvalid && mem_seq_rvalid;
+    wire fo_v_fire = fo_v_retire && fo_host_valid && result_ram_rvalid && mem_seq_rvalid;
     if (RESIDUAL_QUEUE) begin : g_residual_queue
         wire active = state_q == DC_CODEC_FEED;
         wire push = active && codec_mem_rvalid && result_ram_rvalid;
@@ -1289,7 +1311,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
         .result_we(mul_result_we), .result_waddr(mul_result_waddr),
         .result_wdata(mul_result_wdata),
         .result_preview_valid(mul_preview_valid), .result_preview_addr(mul_preview_addr),
-        .stream_result(pk_stream_run),
+        .stream_result(pk_stream_run || fo_v_retire),
 `ifdef HQC_RESIDENT_PRODUCT
         .product_re(product_read_en), .product_raddr(product_read_addr),
         .product_we(product_seq_we), .product_waddr(product_seq_waddr),
@@ -1303,9 +1325,13 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
         .busy(mul_busy), .done(mul_done)
     );
 
-    assign fo_compare_fire = (state_q == EC_U_XOR_WRITE || state_q == EC_V_XOR_WRITE) &&
+    assign fo_compare_fire = (fo_u_stream && pk_stream_write && fo_host_valid) || fo_v_fire ||
+                            ((state_q == EC_U_XOR_WRITE || state_q == EC_V_XOR_WRITE) &&
                              op_mode_q == DECAPS && dec_reenc_q &&
-                             mem_seq_rvalid && result_ram_rvalid && mem_compare_rvalid;
+                             mem_seq_rvalid && result_ram_rvalid && mem_compare_rvalid);
+    wire fo_retire_active = fo_u_stream || fo_v_retire;
+    wire [127:0] fo_compare_word = fo_retire_active ? mem_seq_rdata : mem_compare_rdata;
+    wire [127:0] xor_word = (fo_retire_active ? fo_host_word : mem_seq_rdata) ^ result_ram_rdata;
     generate
         if (FO_PIPELINE) begin : g_fo_pipeline
             logic pending_q;
@@ -1321,9 +1347,8 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                 // BRAM-to-sticky-flag 128-bit carry/reduction chain.
                 always_ff @(posedge clk)
                     if (fo_compare_fire)
-                        bad_q[chunk] <= |(mem_seq_rdata[16*chunk +: 16] ^
-                                         result_ram_rdata[16*chunk +: 16] ^
-                                         mem_compare_rdata[16*chunk +: 16]);
+                        bad_q[chunk] <= |(xor_word[16*chunk +: 16] ^
+                                         fo_compare_word[16*chunk +: 16]);
             end
         end else begin : g_fo_direct
             assign fo_pending_q = 1'b0;
@@ -1435,7 +1460,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
         if (dc_hj_codec_q)
             mem_owner = EARLY_REJECT_HASH && state_q == DC_MUL_RUN ?
                         OWN_HASH_MUL : OWN_HASH;
-        if (pk_stream_run) mem_owner = OWN_SEQ_MUL;
+        if (pk_stream_run || fo_v_retire) mem_owner = OWN_SEQ_MUL;
         if (COPY_MUL_OVERLAP && rebuild_copy) mem_owner = OWN_SEQ_MUL;
 
         mem_seq_slot = SLOT0;
@@ -1597,8 +1622,8 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
             mem_seq_we = 1'b1;
             mem_seq_wdata_legacy = mem_seq_rdata | scatter_mask;
             mem_seq_write_source[9] = 1'b1;
-        end else if (pk_stream_issue) begin
-            mem_seq_slot = SLOT1;
+        end else if (pk_stream_issue || fo_v_issue) begin
+            mem_seq_slot = fo_v_issue ? SLOT3 : fo_u_stream ? SLOT2 : SLOT1;
             mem_seq_addr = mul_preview_addr;
             mem_seq_re = 1'b1;
         end else if (state_q == EC_U_XOR_READ ||
@@ -1734,13 +1759,13 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
     assign s_ram_we = (kg_stream_run && pk_stream_write) ||
                       ((state_q == ST_XOR_WRITE) && mem_seq_rvalid && result_ram_rvalid);
     assign s_ram_waddr = xor_addr_q;
-    assign s_ram_wdata = mem_seq_rdata ^ result_ram_rdata;
+    assign s_ram_wdata = xor_word;
     assign s_ram_re = host_read_idle && (rd_vec == 2'd0);
 
     assign u_ram_we = (u_stream_run && pk_stream_write) ||
                       ((state_q == EC_U_XOR_WRITE) && mem_seq_rvalid && result_ram_rvalid);
     assign u_ram_waddr = xor_addr_q;
-    assign u_ram_wdata = s_ram_wdata;
+    assign u_ram_wdata = xor_word;
     assign u_ram_re = host_read_idle && (rd_vec == 2'd1);
 
     if (PACK_RESULTS) begin : g_packed_output
@@ -1756,12 +1781,13 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
         // one-core-edge read response. Only one producer is active.
         wire v_shared_we = mem_seq_we && mem_seq_slot == SLOT6;
         // Re-encryption's final v has no further internal consumer.
-        wire v_we = v_shared_we || (fo_v_stream && state_q == EC_V_XOR_WRITE &&
+        wire v_we = v_shared_we || fo_v_fire || (fo_v_stream && state_q == EC_V_XOR_WRITE &&
                                     fo_compare_fire);
-        wire [7:0] write_word = v_shared_we ? mem_seq_addr : xor_addr_q;
+        wire vec_write_addr = v_shared_we || fo_r1_save;
+        wire [7:0] write_word = vec_write_addr ? mem_seq_addr : xor_addr_q;
 `ifdef HQC_HOST_TAIL_PREDECODE
-        wire write_tail = (v_shared_we && mem_seq_addr == WORDS-1) ||
-                          (!v_shared_we && xor_addr_q == WORDS-1);
+        wire write_tail = (vec_write_addr && mem_seq_addr == WORDS-1) ||
+                          (!vec_write_addr && xor_addr_q == WORDS-1);
 `else
         wire write_tail = write_word == WORDS-1;
 `endif
@@ -1769,26 +1795,28 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
         // SLOT6 only receives the encoder, folded error, and vector XOR.
         // Do not cascade the scalar write mux into the host packet capture.
         wire host_encode = mem_seq_write_source[10];
-        wire host_fold = mem_seq_write_source[8] && fold_error;
+        wire host_fold = (mem_seq_write_source[8] && fold_error) || fo_r1_save;
+        wire [127:0] host_fold_data = dense_support_data ^
+                                     (fo_r1_save ? 128'd0 : fold_encoded_word);
         wire host_xor = mem_seq_write_source[11];
         wire host_direct_xor = s_ram_we || u_ram_we || (v_we && !v_shared_we);
         wire [127:0] write_word_data =
             ({128{host_encode}} & codec_out_word) |
-            ({128{host_fold}} & (dense_support_data ^ fold_encoded_word)) |
+            ({128{host_fold}} & host_fold_data) |
             ({128{host_xor}} & (vector_read_data ^ result_ram_rdata)) |
-            ({128{host_direct_xor}} & s_ram_wdata);
-        wire [1:0] write_region = {v_we, u_ram_we};
+            ({128{host_direct_xor}} & xor_word);
+        wire [1:0] write_region = {v_we, u_ram_we || fo_r1_save};
 `ifndef SYNTHESIS
-        always @(posedge clk) if (rst_n && (s_ram_we || u_ram_we || v_we)) begin
+        always @(posedge clk) if (rst_n && (s_ram_we || u_ram_we || v_we || fo_r1_save)) begin
             assert ($onehot({host_encode,host_fold,host_xor,host_direct_xor}) &&
-                    write_word_data === (v_shared_we ? mem_seq_wdata : s_ram_wdata) &&
-                    write_region === (v_we ? 2'd2 : {1'b0,u_ram_we}))
+                    write_word_data === (vec_write_addr ? mem_seq_wdata : xor_word) &&
+                    write_region === (v_we ? 2'd2 : {1'b0,u_ram_we || fo_r1_save}))
                 else $fatal(1,"Host local source changed the write packet");
         end
 `endif
 `else
-        wire [127:0] write_word_data = v_shared_we ? mem_seq_wdata : s_ram_wdata;
-        wire [1:0] write_region = v_we ? 2'd2 : {1'b0, u_ram_we};
+        wire [127:0] write_word_data = vec_write_addr ? mem_seq_wdata : xor_word;
+        wire [1:0] write_region = v_we ? 2'd2 : {1'b0, u_ram_we || fo_r1_save};
 `endif
         wire [1:0] read_region = rd_vec[1] ? 2'd2 : {1'b0, rd_vec[0]};
         wire [127:0] host_data;
@@ -1799,7 +1827,32 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
         always_ff @(posedge clk) external_read_q <= rst_n && host_external_re;
         assign fold_encoded_word = host_data;
         assign fold_encoded_valid = host_valid;
-        wire write_valid = s_ram_we || u_ram_we || v_we;
+        wire write_valid = s_ram_we || u_ram_we || v_we || fo_r1_save;
+        wire fo_host_preview = (fo_u_stream && pk_stream_issue) || fo_v_issue;
+        wire fo_host_read;
+        wire [8:0] fo_host_row;
+        if (VECTOR_READ_AHEAD == 2) begin : g_fo_host_read
+            // Delay the narrow command two clocks; register BRAM data once
+            // to meet the C3 scalar response and product retirement together.
+            logic [3:0] valid_q;
+            logic [8:0] row0_q, row1_q;
+            logic [127:0] host_word_q;
+            always_ff @(posedge clk) begin
+                valid_q <= rst_n ? {valid_q[2:0],fo_host_preview} : '0;
+                row0_q <= host_row(fo_v_issue ? 2'd2 : 2'd1, mul_preview_addr);
+                row1_q <= row0_q;
+                host_word_q <= host_data;
+            end
+            assign fo_host_read = valid_q[1];
+            assign fo_host_row = row1_q;
+            assign fo_host_word = host_word_q;
+            assign fo_host_valid = valid_q[3];
+        end else begin : g_no_fo_host_read
+            assign fo_host_read = 1'b0;
+            assign fo_host_row = '0;
+            assign fo_host_word = '0;
+            assign fo_host_valid = 1'b0;
+        end
 `ifdef HQC_HOST_TAIL_PREDECODE
 `ifndef SYNTHESIS
         always @(posedge clk) if (rst_n && write_valid)
@@ -1823,9 +1876,9 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
         always_ff @(posedge clk) begin
             capture_source_q <= {host_encode,host_fold,host_xor,host_direct_xor};
             capture_encode_q <= codec_out_word;
-            capture_fold_q <= dense_support_data ^ fold_encoded_word;
+            capture_fold_q <= host_fold_data;
             capture_xor_q <= vector_read_data ^ result_ram_rdata;
-            capture_direct_q <= s_ram_wdata;
+            capture_direct_q <= xor_word;
         end
         wire [127:0] write_data_q =
             ({128{capture_source_q[3]}} & capture_encode_q) |
@@ -1875,26 +1928,38 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
 
         hqc_vec128_bram #(.MASK_LAST(0), .WORDS(512)) u_host_result (
             .clk, .rst(!rst_n), .we(ram_we), .waddr(ram_waddr), .wdata(ram_wdata),
-            .re(host_external_re || fold_re || rebuild_read),
+            .re(host_external_re || fold_re || rebuild_read || fo_host_read),
             .raddr(rebuild_read ? host_row(2'd0, rebuild_req_q) :
-                   fold_re ? host_row(2'd2, dense_issue_q) : host_row(read_region, rd_addr[8:1])),
+                   fold_re ? host_row(2'd2, dense_issue_q) :
+                   fo_host_read ? fo_host_row :
+                   host_row(read_region, rd_addr[8:1])),
             .rdata(host_data), .rvalid(host_valid)
         );
         assign rebuild_word = host_data;
         assign rebuild_valid = rebuild_copy && host_valid;
 
+`ifdef HQC51_FO_RETIRE
+        assign rd_data = rd_valid ? (rd_half_q ? host_data[127:64] : host_data[63:0]) : '0;
+`else
         assign rd_data = rd_half_q ? host_data[127:64] : host_data[63:0];
+`endif
         assign rd_valid = host_valid && (!FOLD_DENSE_ERROR || external_read_q);
 `ifndef SYNTHESIS
         always @(posedge clk)
             if (rst_n) begin
-                assert ($onehot0({s_ram_we, u_ram_we, v_we}))
+                assert ($onehot0({s_ram_we, u_ram_we, v_we, fo_r1_save}))
                     else $fatal(1, "host output write producers overlap");
+                if (fo_host_read)
+                    assert (!host_external_re && !fold_re && !rebuild_read &&
+                            !(ram_we && ram_waddr == fo_host_row))
+                        else $fatal(1, "FO host RAM read conflict");
                 if (s_ram_we || u_ram_we || v_we)
                     assert (write_word < WORDS) else $fatal(1, "host output word out of range");
             end
 `endif
     end else begin : g_split_output
+    assign fo_host_word = '0;
+    assign fo_host_valid = 1'b0;
     assign host_write_pending = 1'b0;
     assign fold_encoded_word = '0;
     assign fold_encoded_valid = 1'b0;
@@ -2793,12 +2858,15 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                         enc_mul_phase_q <= 1'b1;
                         slot_owner_q[SLOT4] <= OWN_SEQ;
                         state_q <= EC_S_PREP;
+                    end else if (fo_v_retire) begin
+                        slot_owner_q[SLOT6] <= OWN_IDLE;
+                        state_q <= EC_FO_FINALIZE;
                     end else begin
                         xor_addr_q <= '0;
                         if (!enc_mul_phase_q) state_q <= EC_U_XOR_ISSUE;
                         else state_q <= FOLD_DENSE_ERROR ? EC_V_XOR_ISSUE : EC_PE_XOR_ISSUE;
                     end
-                end else if (pk_stream_write) xor_addr_q <= xor_addr_q + 1'b1;
+                end else if (pk_stream_write || fo_v_fire) xor_addr_q <= xor_addr_q + 1'b1;
 
                 EC_U_XOR_ISSUE: if (enc_u_issue_ready) begin
                     slot_owner_q[SLOT1] <= OWN_SEQ;
@@ -2826,7 +2894,10 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                     end else xor_addr_q <= xor_addr_q + 1'b1;
                 end
 
-                EC_S_PREP: state_q <= EC_S_PREP_WAIT;
+                EC_S_PREP: begin
+                    xor_addr_q <= '0;
+                    state_q <= EC_S_PREP_WAIT;
+                end
                 EC_S_PREP_WAIT: if (mem_mul_ready) begin
                     slot_owner_q[SLOT4] <= OWN_IDLE;
                     state_q <= EC_MUL_ISSUE;
@@ -3175,9 +3246,21 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                     assert (u_mul.window_output_addr == xor_addr_q)
                         else $fatal(1, "Encaps U stream address %0d expected %0d",
                                     u_mul.window_output_addr, xor_addr_q);
+                if (fo_u_stream)
+                    assert (fo_host_valid == pk_stream_write)
+                        else $fatal(1, "FO U r1 stream out of phase: r1=%0b pkt=%0b word=%0d",
+                                    fo_host_valid, pk_stream_write, xor_addr_q);
                 if (mul_done)
                     assert (xor_addr_q == WORDS)
                         else $fatal(1, "Encaps U stream incomplete: wrote %0d words", xor_addr_q);
+            end
+            if (fo_v_retire) begin
+                assert (fo_host_valid == mem_seq_rvalid &&
+                        (!fo_host_valid || (fo_v_fire && u_mul.window_output_addr == xor_addr_q)))
+                    else $fatal(1, "FO V stream response out of phase");
+                if (mul_done)
+                    assert (xor_addr_q == 8'd138)
+                        else $fatal(1, "FO V stream incomplete: compared %0d words", xor_addr_q);
             end
             if (state_q == EC_U_XOR_ISSUE && !enc_u_issue_ready)
                 assert (!xor_result_re && !mem_seq_re)
