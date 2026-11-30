@@ -362,11 +362,18 @@ RAM address is introduced by the dense expansion.
 | Copied projections | 711 | 2883 | 3636 | +0.230 / +0.147 |
 | Retained with writeback | 712 | 4022 | 1952 | +0.523 / +0.153 |
 | Retained repair flags | 712 | 3456 | 1952 | +0.440 / +0.098 |
+| Retained flags, explicit LUT6 reduction | 712 | 3185 | 1952 | +0.221 / +0.150 |
 
 All routes have zero setup/hold violations and routing errors,
 BRAM0 and DSP0. Repair flags save 566 LUT against retained
 writeback; against copied indices they save 1684 FF but add
 573 LUT. These OOC routes do not prove the complete KEM gate.
+The explicit Artix-7 LUT6 groups three gated slot contributions
+per primitive and saves a further 271 LUT without a cycle or FF
+change. The 200-case ModelSim run uses the UNISIM LUT6 model and
+checks dense and packed output, not an inferred simulation clone.
+Use `-Packed` in the dense support runner and `-tclargs packed`
+in the OOC driver.
 
 ```powershell
 ./project_v1/scripts/run_modelsim_hqc51_keygen.ps1 -Ablation joint_public_r2 -Cases 100 -Decaps
@@ -399,6 +406,19 @@ still cost substantially more than the area budget allows even
 after forcing the legacy sampler's type. Retain the configuration
 for functional comparison; no whole-KEM route or area win is
 claimed. The synthesis numbers are not a matched physical A/B.
+
+The `joint_public_support2_trim` preset explicitly specializes the
+legacy sampler for Support1. Fixing its mode internally allows
+pruning range-mapping and Support2 write logic; a tied top-level
+mode input alone did not remove that logic reliably. Six cases
+per operation plus paired FO preserve 2761/5102/9358/9358.
+The exploratory synthesis (dirty receipt) reports 31133 LUT,
+20001 FF, 24 BRAM36 equivalents, DSP0 and no latches. The sampler
+hierarchy is 1400 LUT versus 2596 in the earlier screen, and the
+whole-design difference is -881 LUT. No route or gate pass is
+claimed. This preset does not enable the explicit LUT6 dense
+reduction; the two measured deltas must not be summed as if
+they came from a joint implementation.
 
 ```powershell
 ./project_v1/scripts/run_modelsim_hqc51_keygen.ps1 -Ablation joint_public_support2 -Cases 6

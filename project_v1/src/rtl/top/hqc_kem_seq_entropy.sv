@@ -774,6 +774,9 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
 `else
         .RANGE_PIPELINE(0)
 `endif
+`ifdef HQC51_SUPPORT1_SPECIALIZE
+        ,.SUPPORT1_ONLY(1)
+`endif
 `ifdef HQC_KEM_SINGLE_INDEX_SCAN
         ,.SINGLE_INDEX_SCAN(1)
 `endif

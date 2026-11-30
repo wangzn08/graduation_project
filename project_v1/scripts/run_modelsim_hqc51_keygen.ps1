@@ -4,7 +4,7 @@ param([ValidateRange(1,100)][int]$Cases = 100, [switch]$Encaps, [switch]$Decaps,
       [switch]$BitmapLocal, [switch]$BitmapFast, [switch]$BitmapMask, [switch]$PairFunnel,
       [switch]$Rephase, [switch]$TailCarry, [switch]$RawHigh, [switch]$RephaseRetire,
       [switch]$RootGrid, [switch]$EarlyRejectHash,
-      [ValidateSet('control','mul','decode','joint','joint_lowpipe','joint_output_isolation','joint_public_r2','joint_public_support2')][string]$Ablation)
+      [ValidateSet('control','mul','decode','joint','joint_lowpipe','joint_output_isolation','joint_public_r2','joint_public_support2','joint_public_support2_trim')][string]$Ablation)
 $ErrorActionPreference = 'Stop'
 if ($Encaps -and $Decaps) { throw 'Select only one operation' }
 if ($Profile -and !($Decaps -or $Encaps)) { throw 'Phase profiling requires Encaps or Decaps' }
@@ -24,8 +24,8 @@ if ($Ablation) {
     }
     $BitmapFast = $true
     $EarlyRejectHash = $true
-    $Rephase = $Ablation -in 'mul','joint','joint_lowpipe','joint_output_isolation','joint_public_r2','joint_public_support2'
-    $RootGrid = $Ablation -in 'decode','joint','joint_lowpipe','joint_output_isolation','joint_public_r2','joint_public_support2'
+    $Rephase = $Ablation -in 'mul','joint','joint_lowpipe','joint_output_isolation','joint_public_r2','joint_public_support2','joint_public_support2_trim'
+    $RootGrid = $Ablation -in 'decode','joint','joint_lowpipe','joint_output_isolation','joint_public_r2','joint_public_support2','joint_public_support2_trim'
 }
 if ($PeakPipe -and $MulRetire) { throw 'Isolate the peak pipeline from multiplier tail masking' }
 if ($TailCarry -and $RawHigh) { throw 'Isolate TailCarry from RawHigh' }
@@ -126,10 +126,11 @@ if ($EarlyRejectHash) { $defines += 'HQC51_EARLY_REJECT_HASH' }
 if ($Ablation) { $defines += 'HQC_DECODE_LOCAL_PREFIX' }
 if ($Ablation -eq 'joint_lowpipe') { $defines += 'HQC_BITMAP_LOW_QUERY_PIPE' }
 if ($Ablation -eq 'joint_output_isolation') { $defines += 'HQC51_OUTPUT_ISOLATION' }
-if ($Ablation -in 'joint_public_r2','joint_public_support2') { $defines += 'HQC51_PUBLIC_R2' }
-if ($Ablation -eq 'joint_public_support2') {
+if ($Ablation -in 'joint_public_r2','joint_public_support2','joint_public_support2_trim') { $defines += 'HQC51_PUBLIC_R2' }
+if ($Ablation -in 'joint_public_support2','joint_public_support2_trim') {
     $defines += 'HQC51_PUBLIC_SUPPORT2','HQC_SUPPORT2_RETAIN_SLOTS','HQC_SUPPORT2_RETAIN_FLAGS'
 }
+if ($Ablation -eq 'joint_public_support2_trim') { $defines += 'HQC51_SUPPORT1_SPECIALIZE' }
 $defines = $defines | ForEach-Object { "+define+$_" }
 $files = foreach ($line in Get-Content (Join-Path $root 'sim/modelsim_filelist_kem_entropy.f')) {
     if ($line -match '^\.\./\.\./project_v1/src/(.+)$') {
@@ -137,11 +138,11 @@ $files = foreach ($line in Get-Content (Join-Path $root 'sim/modelsim_filelist_k
     }
 }
 if ($RootGrid) { $files += Join-Path $root 'src/rtl/codec/hqc_wb_recover_root_grid.sv' }
-if ($Ablation -in 'joint_public_r2','joint_public_support2') {
+if ($Ablation -in 'joint_public_r2','joint_public_support2','joint_public_support2_trim') {
     $files += 'hqc_fast_range_const.sv','hqc_support2_public_scan.sv' |
         ForEach-Object { Join-Path $root "src/rtl/sampler/$_" }
 }
-if ($Ablation -eq 'joint_public_support2') { $files += Join-Path $root 'src/rtl/sampler/hqc51_dense_support_public.sv' }
+if ($Ablation -in 'joint_public_support2','joint_public_support2_trim') { $files += Join-Path $root 'src/rtl/sampler/hqc51_dense_support_public.sv' }
 $extra = @('src/rtl/hash/hqc51_seed_expand.sv','src/rtl/mem/hqc_bram_sdpram.sv',
            'src/rtl/mem/hqc_sdp_clock.sv','src/rtl/mem/hqc_vec128_sdp_phase.sv',
            'src/rtl/mem/hqc_vec128_sdp_bridge.sv','sim/tb_hqc51_keygen.sv','sim/tb_hqc51_encaps.sv',

@@ -23,6 +23,7 @@ module hqc_sampler_fast import hqc_kem_pkg::*; #(
     parameter int LOGN = 15,
     parameter int MAX_W = 75,
     parameter bit RANGE_PIPELINE = 0,
+    parameter bit SUPPORT1_ONLY = 0,
 `ifdef HQC_SAMPLER_BITMAP
     parameter bit BITMAP = 1
 `else
@@ -112,7 +113,7 @@ module hqc_sampler_fast import hqc_kem_pkg::*; #(
     wire range_valid;
     wire [14:0] range_candidate;
     generate
-        if (RANGE_PIPELINE) begin : g_range_pipeline
+        if (RANGE_PIPELINE && !SUPPORT1_ONLY) begin : g_range_pipeline
             hqc_fast_range_const u_range (
                 .clk, .rst_n,
                 .in_valid(state_q == SA_S2_GET && (rand_word_valid_q || rand_fire)),
@@ -146,7 +147,8 @@ module hqc_sampler_fast import hqc_kem_pkg::*; #(
     logic [6:0] mem_waddr_q;
     logic [LOGN-1:0] mem_wdata_q;
     localparam int BITMAP_WORDS = (N + 63)/64;
-    logic bitmap_support1_q;
+    logic bitmap_support1_mode_q;
+    wire bitmap_support1_q=SUPPORT1_ONLY || bitmap_support1_mode_q;
     logic [LOGN-1:0] bitmap_target_q;
     logic [127:0] bitmap_low_q;
     logic [BITMAP_WORDS-1:0] bitmap_valid_q;
@@ -407,7 +409,7 @@ module hqc_sampler_fast import hqc_kem_pkg::*; #(
         mul_sum = mul_acc_q + mul_term;
         mul_final_sum = mul_acc_q + (mul_mcand_q << 2);
 
-        need_random = (state_q == SA_S1_GET) || (state_q == SA_S2_GET);
+        need_random = (state_q == SA_S1_GET) || (!SUPPORT1_ONLY && state_q == SA_S2_GET);
         rand_ready = need_random && !rand_word_valid_q && !rand_last_word_q;
     end
 
@@ -439,7 +441,7 @@ module hqc_sampler_fast import hqc_kem_pkg::*; #(
             sample_we = 1'b1;
             sample_waddr = accepted_count_q;
             sample_wdata = reduced_candidate_q;
-        end else if (state_q == SA_S2_MUL &&
+        end else if (!SUPPORT1_ONLY && state_q == SA_S2_MUL &&
                      (RANGE_PIPELINE ? range_valid : mul_step_q == 4'd3)) begin
             sample_we = 1'b1;
             sample_waddr = accepted_count_q;
@@ -561,7 +563,7 @@ module hqc_sampler_fast import hqc_kem_pkg::*; #(
             scan_duplicate_q <= 1'b0;
             scan_stop_q <= 1'b0;
             scan_base_q <= '0;
-            bitmap_support1_q <= 1'b0;
+            bitmap_support1_mode_q <= 1'b0;
             bitmap_target_q <= '0;
         end else begin
             if (rand_fire) begin
@@ -573,14 +575,14 @@ module hqc_sampler_fast import hqc_kem_pkg::*; #(
 
             unique case (state_q)
                 SA_IDLE: if (start) begin
-                    bitmap_support1_q <= (stype == S_SUPPORT1);
+                    bitmap_support1_mode_q <= (stype == S_SUPPORT1);
                     weight_q <= weight;
                     accepted_count_q <= '0;
                     rand_word_valid_q <= 1'b0;
                     rand_last_word_q <= 1'b0;
                     rand_bytes_used <= '0;
                     candidate_byte_q <= '0;
-                    state_q <= (stype == S_SUPPORT1) ? SA_S1_GET : SA_S2_GET;
+                    state_q <= (SUPPORT1_ONLY || stype == S_SUPPORT1) ? SA_S1_GET : SA_S2_GET;
                 end
 
                 SA_S1_GET: if (rand_word_valid_q) begin

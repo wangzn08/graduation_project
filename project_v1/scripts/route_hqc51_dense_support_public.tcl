@@ -1,5 +1,5 @@
-if {$argc > 1 || ($argc == 1 && [lindex $argv 0] ni {copied retained flags})} {
-    error "Select copied, retained or flags"
+if {$argc > 1 || ($argc == 1 && [lindex $argv 0] ni {copied retained flags packed})} {
+    error "Select copied, retained, flags or packed"
 }
 set root [file normalize [file join [file dirname [info script]] ..]]
 set out [file join $root reports thesis_v51 vivado_dense_support_public]
@@ -10,7 +10,8 @@ if {$argc == 1} {
     set top hqc51_dense_support_chain_ooc
     set defines {}
     if {$variant ne "copied"} { lappend defines HQC_SUPPORT2_RETAIN_SLOTS }
-    if {$variant eq "flags"} { lappend defines HQC_SUPPORT2_RETAIN_FLAGS }
+    if {$variant in {flags packed}} { lappend defines HQC_SUPPORT2_RETAIN_FLAGS }
+    if {$variant eq "packed"} { lappend defines HQC_DENSE_LUT6_REDUCE }
     if {[llength $defines]} { set_property verilog_define $defines [current_fileset] }
     foreach file {hqc_fast_range_const.sv hqc_support2_public_scan.sv} {
         read_verilog -sv [file join $root src rtl sampler $file]

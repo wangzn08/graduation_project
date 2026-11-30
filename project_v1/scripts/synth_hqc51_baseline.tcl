@@ -1,14 +1,14 @@
 set root [file normalize [file join [file dirname [info script]] ..]]
 set variant [expr {$argc == 0 ? "baseline" : [lindex $argv 0]}]
-set ablation [expr {$variant in {ablation_control ablation_mul ablation_decode ablation_joint ablation_joint_lowpipe ablation_joint_public_r2 ablation_joint_public_support2}}]
+set ablation [expr {$variant in {ablation_control ablation_mul ablation_decode ablation_joint ablation_joint_lowpipe ablation_joint_public_r2 ablation_joint_public_support2 ablation_joint_public_support2_trim}}]
 if {$argc > 1 || (!$ablation && $variant ni {baseline stream overlap writelocal mulretire handoff handoffretire rmpeak wrapdecode splitcapture bitmaplocal bitmapfast bitmapmask pairfunnel rephase tailcarry rawhigh rephaseretire})} {
     error "Unsupported HQC v5.1 synthesis variant: $variant"
 }
 set reports [file join $root reports thesis_v51 vivado_$variant]
 set report_variant $variant
-set root_grid [expr {$variant in {ablation_decode ablation_joint ablation_joint_lowpipe ablation_joint_public_r2 ablation_joint_public_support2}}]
+set root_grid [expr {$variant in {ablation_decode ablation_joint ablation_joint_lowpipe ablation_joint_public_r2 ablation_joint_public_support2 ablation_joint_public_support2_trim}}]
 if {$ablation} {
-    set variant [expr {$variant in {ablation_mul ablation_joint ablation_joint_lowpipe ablation_joint_public_r2 ablation_joint_public_support2} ? "rephase" : "bitmapfast"}]
+    set variant [expr {$variant in {ablation_mul ablation_joint ablation_joint_lowpipe ablation_joint_public_r2 ablation_joint_public_support2 ablation_joint_public_support2_trim} ? "rephase" : "bitmapfast"}]
 }
 set requested_variant $variant
 if {$variant in {bitmaplocal bitmapfast bitmapmask pairfunnel rephase tailcarry rawhigh rephaseretire}} { set variant splitcapture }
@@ -42,10 +42,11 @@ foreach name $manifests {
 if {$ablation} { lappend defines HQC_DECODE_LOCAL_PREFIX HQC51_EARLY_REJECT_HASH }
 if {$root_grid} { lappend defines HQC_DECODE_ROOT_GRID }
 if {$report_variant eq "ablation_joint_lowpipe"} { lappend defines HQC_BITMAP_LOW_QUERY_PIPE }
-if {$report_variant in {ablation_joint_public_r2 ablation_joint_public_support2}} { lappend defines HQC51_PUBLIC_R2 }
-if {$report_variant eq "ablation_joint_public_support2"} {
+if {$report_variant in {ablation_joint_public_r2 ablation_joint_public_support2 ablation_joint_public_support2_trim}} { lappend defines HQC51_PUBLIC_R2 }
+if {$report_variant in {ablation_joint_public_support2 ablation_joint_public_support2_trim}} {
     lappend defines HQC51_PUBLIC_SUPPORT2 HQC_SUPPORT2_RETAIN_SLOTS HQC_SUPPORT2_RETAIN_FLAGS
 }
+if {$report_variant eq "ablation_joint_public_support2_trim"} { lappend defines HQC51_SUPPORT1_SPECIALIZE }
 set rtl {}
 set input [open [file join $root sim modelsim_filelist_kem_entropy.f] r]
 foreach line [split [read $input] \n] {
@@ -57,12 +58,12 @@ foreach line [split [read $input] \n] {
 }
 close $input
 if {$root_grid} { lappend rtl [file join $root src rtl codec hqc_wb_recover_root_grid.sv] }
-if {$report_variant in {ablation_joint_public_r2 ablation_joint_public_support2}} {
+if {$report_variant in {ablation_joint_public_r2 ablation_joint_public_support2 ablation_joint_public_support2_trim}} {
     foreach file {hqc_fast_range_const.sv hqc_support2_public_scan.sv} {
         lappend rtl [file join $root src rtl sampler $file]
     }
 }
-if {$report_variant eq "ablation_joint_public_support2"} {
+if {$report_variant in {ablation_joint_public_support2 ablation_joint_public_support2_trim}} {
     lappend rtl [file join $root src rtl sampler hqc51_dense_support_public.sv]
 }
 foreach path {hash/hqc51_seed_expand mem/hqc_bram_sdpram mem/hqc_sdp_clock

@@ -42,10 +42,28 @@ module hqc51_dense_support_public #(parameter bit RETAINED=0) (
                 (!RETAINED || !retained_repairs[i])}};
     end
     for (genvar j=0;j<32;j++) begin : g_bit
+`ifdef HQC_DENSE_LUT6_REDUCE
+        localparam int GROUPS=(WEIGHT+2)/3;
+        wire [GROUPS-1:0] contributions;
+        for (genvar g=0;g<GROUPS;g++) begin : g_reduce
+            wire [5:0] inputs;
+            for (genvar t=0;t<3;t++) begin : g_slot_input
+                if (3*g+t<WEIGHT) begin : g_present
+                    assign inputs[2*t]=matched_group_q[3*g+t][j/8];
+                    assign inputs[2*t+1]=slot_bit[3*g+t][j%8];
+                end else assign inputs[2*t+:2]=0;
+            end
+            // One LUT implements (I0&I1) | (I2&I3) | (I4&I5).
+            LUT6 #(.INIT(64'hfffff888f888f888)) u_term(
+                .I0(inputs[0]),.I1(inputs[1]),.I2(inputs[2]),.I3(inputs[3]),
+                .I4(inputs[4]),.I5(inputs[5]),.O(contributions[g]));
+        end
+`else
         wire [WEIGHT-1:0] contributions;
         for (genvar i=0;i<WEIGHT;i++) begin : g_contrib
             assign contributions[i]=matched_group_q[i][j/8] && slot_bit[i][j%8];
         end
+`endif
         wire repaired;
         if (RETAINED) begin : g_repair
             wire [2:0] from_row;
