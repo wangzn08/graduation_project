@@ -1,5 +1,6 @@
-param([switch]$FixedService)
+param([switch]$FixedService,[switch]$FoldReduce)
 $ErrorActionPreference='Stop'
+if ($FoldReduce) { $FixedService=$true }
 $root=Split-Path $PSScriptRoot -Parent
 $out=Join-Path $root 'reports/thesis_v51/modelsim_support1_stream'
 $env:LM_LICENSE_FILE='E:/modelsim/LICENSE.TXT'
@@ -12,6 +13,11 @@ $defines=@('+define+HQC51_S1_WORD_ASSEMBLY','+define+HQC_S1_PRIME_RESIDUE',
 if ($FixedService) {
     $out += '_fixed'
     $defines += '+define+HQC51_S1_FIXED_SERVICE'
+}
+if ($FoldReduce) {
+    $out += '_fold'
+    $defines += '+define+HQC51_S1_FOLD_REDUCE'
+    $files += Join-Path $root 'sim/tb_hqc51_support1_fold_reduce.sv'
 }
 New-Item -ItemType Directory -Force $out | Out-Null
 Push-Location $out
@@ -26,4 +32,10 @@ try {
     $log=Get-Content support1.log -Raw
     if ($LASTEXITCODE -or $log -notmatch 'HQC51 SUPPORT1 STREAM PASS' -or
         $log -notmatch '# Errors: 0,') { throw 'Support1 stream regression failed' }
+    if ($FoldReduce) {
+        & E:/modelsim/win64/vsim.exe -c -quiet work.tb_hqc51_support1_fold_reduce -l fold.log -do 'run -all; quit -f'
+        $log=Get-Content fold.log -Raw
+        if ($LASTEXITCODE -or $log -notmatch 'HQC51 SUPPORT1 FOLD PASS: 16777216 candidates' -or
+            $log -notmatch '# Errors: 0,') { throw 'Folded remainder exhaustive regression failed' }
+    }
 } finally { Pop-Location }

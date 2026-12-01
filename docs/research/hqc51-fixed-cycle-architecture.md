@@ -823,6 +823,43 @@ the estimated setup WNS at 8 ns is -0.891 ns.
 ./project_v1/scripts/run_modelsim_hqc51_keygen.ps1 -Ablation joint_s1_fixed -Decaps -Cases 2 -SameCiphertext -Profile
 ```
 
+### Two-Cycle Support1 Residue Folding
+
+`joint_s1_fold` evaluates a 24-bit candidate written as
+`a*2^18 + b*2^12 + c` with six, six and twelve bits respectively.
+Two 64-entry constant tables hold the first two terms modulo
+17669. Their sum with c is at most 39431, below 3*17669 and
+within 16 bits. A second clock applies zero, one or two
+subtractions. This replaces the three radix-16 reduction
+clocks with two. Threshold rejection, dummy query, commit
+guard, stream position and uncapped continuation are unchanged.
+The resulting local schedule has four post-assembly clocks
+per candidate, independent of the rejection class.
+
+ModelSim checks all 16777216 inputs of the instantiated reducer
+against modulo, and verifies register hold when load is low.
+The two 22083-candidate stream tests also pass with six local
+service clocks at the longest candidate, including assembly.
+Six official cases per KEM operation and six paired FO rejects
+pass at 2584/4958/8713/8713 clocks.
+The same-ciphertext pair now takes 8713/8718 clocks (previously
+8777/8783), with unchanged 201/204 y bytes and 201 x bytes
+in both cases. Neither exhaustive test of the reducer nor
+bounded per-candidate service supplies an all-seed attempt
+bound for Support1.
+
+Exploratory 8 ns synthesis reports 29526 LUT, 19502 FF, 24
+BRAM36 equivalents, DSP0 and no latches; the reducer hierarchy
+itself uses 77 LUT and 16 FF. Setup WNS is -1.184 ns, with the
+reported worst path from sequencer state to packed host write
+address, not through the reducer. These are unrouted estimates.
+
+```powershell
+./project_v1/scripts/run_modelsim_hqc51_support1_stream.ps1 -FoldReduce
+./project_v1/scripts/run_modelsim_hqc51_keygen.ps1 -Ablation joint_s1_fold -Decaps -Cases 2 -SameCiphertext -Profile
+& E:/vivado/Vivado/2022.2/bin/vivado.bat -mode batch -source project_v1/scripts/synth_hqc51_baseline.tcl -tclargs ablation_joint_s1_fold
+```
+
 ```powershell
 python project_v1/scripts/model_hqc51_support1_deadline.py
 ./project_v1/scripts/run_modelsim_hqc51_support1_stream.ps1

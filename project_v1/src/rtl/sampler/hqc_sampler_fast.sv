@@ -18,6 +18,30 @@ module hqc_sampler_idx_ram #(
     end
 endmodule
 
+`ifdef HQC51_S1_FOLD_REDUCE
+module hqc51_support1_fold_reduce (
+    input logic clk, load,
+    input logic [23:0] candidate,
+    output wire [14:0] residue
+);
+    localparam int N = 17669;
+    (* rom_style = "distributed" *) logic [14:0] high_rom [0:63], mid_rom [0:63];
+    logic [15:0] sum_q;
+    initial for (int i=0; i<64; i++) begin
+        high_rom[i] = 15'((i << 18) % N);
+        mid_rom[i]  = 15'((i << 12) % N);
+    end
+    // The folded sum is below 3*N for every 24-bit input.
+    always_ff @(posedge clk) if (load)
+        sum_q <= {1'b0,high_rom[candidate[23:18]]} +
+                 {1'b0,mid_rom[candidate[17:12]]} + {4'b0,candidate[11:0]};
+    wire [16:0] minus_n  = {1'b0,sum_q} - 17'(N);
+    wire [16:0] minus_2n = {1'b0,sum_q} - 17'(2*N);
+    assign residue = !minus_2n[16] ? minus_2n[14:0] :
+                      !minus_n[16] ? minus_n[14:0] : sum_q[14:0];
+endmodule
+`endif
+
 module hqc_sampler_fast import hqc_kem_pkg::*; #(
     parameter int N = 17669,
     parameter int LOGN = 15,
@@ -99,6 +123,16 @@ module hqc_sampler_fast import hqc_kem_pkg::*; #(
     logic [2:0] reduce_group_q;
     logic [3:0] reduce_digits;
     logic [14:0] reduce_next;
+    wire [14:0] reduce_result;
+`ifdef HQC51_S1_FOLD_REDUCE
+    initial if (N!=17669 || LOGN!=15) $error("Folded Support1 reduction requires HQC-1");
+    hqc51_support1_fold_reduce u_fold_reduce (
+        .clk,.load(state_q==SA_S1_REDUCE && reduce_group_q==3'd4),
+        .candidate(candidate_q),.residue(reduce_result)
+    );
+`else
+    assign reduce_result = reduce_next;
+`endif
     logic [14:0] reduced_candidate_q;
     logic [23:0] completed_candidate;
     logic [3:0] bytes_next_pos;
@@ -643,7 +677,9 @@ module hqc_sampler_fast import hqc_kem_pkg::*; #(
 `else
                         if (completed_candidate < REJECTION_LIMIT) begin
 `endif
-`ifdef HQC_S1_PRIME_RESIDUE
+`ifdef HQC51_S1_FOLD_REDUCE
+                            reduce_group_q <= 3'd4;
+`elsif HQC_S1_PRIME_RESIDUE
                             if (N > 4095) begin
                                 // The first three radix-16 digits never
                                 // reach N, so load their remainder directly.
@@ -666,15 +702,17 @@ module hqc_sampler_fast import hqc_kem_pkg::*; #(
                 end
 
                 SA_S1_REDUCE: begin
+`ifndef HQC51_S1_FOLD_REDUCE
                     reduce_rem_q <= reduce_next;
                     candidate_q <= candidate_q << 4;
+`endif
                     if (reduce_group_q == 3'd5) begin
-                        reduced_candidate_q <= reduce_next;
+                        reduced_candidate_q <= reduce_result;
                         scan_base_q <= '0;
                         if (BITMAP) begin
                             // Rejected words take the same service, but only
                             // query dummy position zero and never commit.
-                            bitmap_target_q <= s1_rejected ? '0 : reduce_next;
+                            bitmap_target_q <= s1_rejected ? '0 : reduce_result;
                             state_q <= SA_BM_QUERY;
                         end else state_q <= SA_S1_SCAN_PRIME;
                     end else begin
