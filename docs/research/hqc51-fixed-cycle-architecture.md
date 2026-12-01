@@ -942,6 +942,48 @@ ablation, not an area-qualified or fixed-cycle implementation.
 & E:/vivado/Vivado/2022.2/bin/vivado.bat -mode batch -source project_v1/scripts/synth_hqc51_baseline.tcl -tclargs ablation_joint_parallel_h
 ```
 
+### Two-Lane Squeeze for Public H
+
+`joint_wide_h` enables two consecutive 64-bit lanes per
+auxiliary SHAKE beat when both lanes lie in the current rate
+block and at least 16 output bytes remain. The main sponge
+keeps its narrow interface behavior. The 17-lane SHAKE rate
+ends each full block with a singleton. The KEM packer carries
+the low half across a rate boundary and consumes at most one
+128-bit vector write per core clock, including the five-bit
+final vector word. It does not change HQC data or byte order.
+Sixteen full rate blocks take nine beats apiece and the
+final 33 bytes take three beats, for 147 rather than 277
+squeeze clocks at continuous acceptance. Round count and
+absorb schedule are unchanged.
+
+The packed vendor-logic wide/narrow scoreboard compares every
+byte at 12 lengths from 1 to 2209, with independent output
+backpressure. The narrow sponge separately passes 200 C vectors
+and the continuous-stop checks. Six official cases per KEM mode
+and six paired rejects pass at 2034/4958/8163/8163. Both
+same-ciphertext witnesses launch the first product at 646
+instead of 776 and finish at 8163, 130 clocks faster.
+The faster H path narrows the observed y overlap window.
+The injected late-y test finishes at 8410/8163 and still exposes a timing difference
+while preserving the C outputs. Neither test provides a
+seed-wide Support1 bound or establishes the 8000-clock gate.
+
+Two independent wide lane selectors initially mapped to 5211
+auxiliary-sponge LUT. Sharing an odd-lane selector and narrowing
+the even-lane selector preserves every test and maps the auxiliary
+sponge to 3615 LUT (versus 3502 in the earlier narrow-H synthesis).
+The final exploratory 8 ns synthesis reports 32941 LUT, 21168 FF,
+24 BRAM36 equivalents, DSP0, zero latches and -0.191 ns setup
+WNS. These are unrouted estimates, not a 175 MHz or AT result.
+
+```powershell
+./project_v1/scripts/run_modelsim_sponge_fast.ps1 -WideSqueeze -VendorLogic
+./project_v1/scripts/run_modelsim_hqc51_keygen.ps1 -Ablation joint_wide_h -Decaps -Cases 2 -SameCiphertext -SeedWitness -RequireSameCycles -Profile
+./project_v1/scripts/run_modelsim_hqc51_keygen.ps1 -Ablation joint_wide_h -Decaps -Cases 2 -SameCiphertext -SeedWitness -DelayY -Profile
+& E:/vivado/Vivado/2022.2/bin/vivado.bat -mode batch -source project_v1/scripts/synth_hqc51_baseline.tcl -tclargs ablation_joint_wide_h
+```
+
 ```powershell
 python project_v1/scripts/model_hqc51_support1_deadline.py
 ./project_v1/scripts/run_modelsim_hqc51_support1_stream.ps1

@@ -1,14 +1,20 @@
-param([switch]$VendorLogic)
+param([switch]$VendorLogic,[switch]$WideSqueeze)
 $ErrorActionPreference = 'Stop'
 $root = Resolve-Path (Join-Path $PSScriptRoot '..')
 $sim = Join-Path $root 'sim\sponge_fast_work'
 if ($VendorLogic) { $sim = Join-Path $root 'sim\sponge_fast_vendor_work' }
 $logName = if ($VendorLogic) { 'sponge_fast_vendor_simulation.log' } else { 'sponge_fast_simulation.log' }
+$top = if ($WideSqueeze) { 'tb_sponge_fast_wide' } else { 'tb_sponge_fast' }
+$pass = if ($WideSqueeze) { 'SPONGE WIDE: 12/12 PASSED' } else { 'SPONGE FAST: 200/200 PASSED' }
+if ($WideSqueeze) {
+    $sim = Join-Path $root "reports\modelsim\wide_sponge_$VendorLogic"
+    $logName = 'wide_' + $logName
+}
 $report = Join-Path $root 'reports\modelsim'
 $pkg = Join-Path $root 'src\rtl\common\hqc_kem_pkg.sv'
 $round = Join-Path $root 'src\rtl\hash\hqc_keccak_round.sv'
 $sponge = Join-Path $root 'src\rtl\hash\hqc_sponge_fast.sv'
-$tb = Join-Path $root 'sim\tb_sponge_fast.sv'
+$tb = Join-Path $root "sim\$top.sv"
 
 New-Item -ItemType Directory -Force -Path $sim,$report | Out-Null
 $env:LM_LICENSE_FILE = 'E:\modelsim\LICENSE.TXT'
@@ -34,10 +40,10 @@ try {
 
     $simLog = Join-Path $report $logName
     & 'E:\modelsim\win64\vsim.exe' -c -novopt -suppress 12110 -quiet -L work `
-        work.tb_sponge_fast -do 'run -all; quit -f' -l $simLog
+        "work.$top" -do 'run -all; quit -f' -l $simLog
     if ($LASTEXITCODE -ne 0) { throw 'Fast Sponge simulation failed' }
     $simText = Get-Content -Raw $simLog
-    if ($simText -notmatch 'SPONGE FAST: 200/200 PASSED' -or
+    if ($simText -notmatch $pass -or
         $simText -notmatch '# Errors: 0,') {
         throw 'Fast Sponge simulation did not complete cleanly'
     }

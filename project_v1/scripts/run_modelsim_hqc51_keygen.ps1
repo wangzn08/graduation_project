@@ -6,15 +6,15 @@ param([ValidateRange(1,100)][int]$Cases = 100, [switch]$Encaps, [switch]$Decaps,
       [switch]$BitmapLocal, [switch]$BitmapFast, [switch]$BitmapMask, [switch]$PairFunnel,
       [switch]$Rephase, [switch]$TailCarry, [switch]$RawHigh, [switch]$RephaseRetire,
       [switch]$RootGrid, [switch]$EarlyRejectHash,
-      [ValidateSet('control','mul','decode','joint','joint_split_bram','joint_radix4','joint_fo_retire','joint_fo_retire_r2','joint_fo_tap','joint_s1_word','joint_s1_fixed','joint_s1_fold','joint_parallel_h','joint_enc_deadline','joint_lowpipe','joint_output_isolation','joint_public_r2','joint_public_support2','joint_public_support2_trim')][string]$Ablation)
+      [ValidateSet('control','mul','decode','joint','joint_split_bram','joint_radix4','joint_fo_retire','joint_fo_retire_r2','joint_fo_tap','joint_s1_word','joint_s1_fixed','joint_s1_fold','joint_parallel_h','joint_wide_h','joint_enc_deadline','joint_lowpipe','joint_output_isolation','joint_public_r2','joint_public_support2','joint_public_support2_trim')][string]$Ablation)
 $ErrorActionPreference = 'Stop'
 if ($Encaps -and $Decaps) { throw 'Select only one operation' }
 if ($Profile -and !($Decaps -or $Encaps)) { throw 'Phase profiling requires Encaps or Decaps' }
 if ($SameCiphertext -and (!$Decaps -or $Cases -ne 2)) { throw 'Use -Decaps -Cases 2 with -SameCiphertext' }
 if ($RequireSameCycles -and !$SameCiphertext) { throw 'Use -SameCiphertext with -RequireSameCycles' }
 if ($SeedWitness -and !$SameCiphertext) { throw 'Use -SameCiphertext with -SeedWitness' }
-if ($DelayY -and (!$SameCiphertext -or $Ablation -ne 'joint_parallel_h' -or $RequireSameCycles)) {
-    throw 'Use -Decaps -Cases 2 -SameCiphertext -Ablation joint_parallel_h with -DelayY'
+if ($DelayY -and (!$SameCiphertext -or $Ablation -notin 'joint_parallel_h','joint_wide_h' -or $RequireSameCycles)) {
+    throw 'Use -Decaps -Cases 2 -SameCiphertext and a parallel H ablation with -DelayY'
 }
 if ($InjectLateCommit -and (!$Encaps -or $Cases -ne 1 -or $Ablation -ne 'joint_enc_deadline')) {
     throw 'Use -Encaps -Cases 1 -Ablation joint_enc_deadline with -InjectLateCommit'
@@ -49,8 +49,8 @@ if ($Ablation) {
     }
     $BitmapFast = $true
     $EarlyRejectHash = $true
-    $Rephase = $Ablation -in 'mul','joint','joint_split_bram','joint_radix4','joint_fo_retire','joint_fo_retire_r2','joint_fo_tap','joint_s1_word','joint_s1_fixed','joint_s1_fold','joint_parallel_h','joint_enc_deadline','joint_lowpipe','joint_output_isolation','joint_public_r2','joint_public_support2','joint_public_support2_trim'
-    $RootGrid = $Ablation -in 'decode','joint','joint_split_bram','joint_radix4','joint_fo_retire','joint_fo_retire_r2','joint_fo_tap','joint_s1_word','joint_s1_fixed','joint_s1_fold','joint_parallel_h','joint_enc_deadline','joint_lowpipe','joint_output_isolation','joint_public_r2','joint_public_support2','joint_public_support2_trim'
+    $Rephase = $Ablation -in 'mul','joint','joint_split_bram','joint_radix4','joint_fo_retire','joint_fo_retire_r2','joint_fo_tap','joint_s1_word','joint_s1_fixed','joint_s1_fold','joint_parallel_h','joint_wide_h','joint_enc_deadline','joint_lowpipe','joint_output_isolation','joint_public_r2','joint_public_support2','joint_public_support2_trim'
+    $RootGrid = $Ablation -in 'decode','joint','joint_split_bram','joint_radix4','joint_fo_retire','joint_fo_retire_r2','joint_fo_tap','joint_s1_word','joint_s1_fixed','joint_s1_fold','joint_parallel_h','joint_wide_h','joint_enc_deadline','joint_lowpipe','joint_output_isolation','joint_public_r2','joint_public_support2','joint_public_support2_trim'
 }
 if ($PeakPipe -and $MulRetire) { throw 'Isolate the peak pipeline from multiplier tail masking' }
 if ($TailCarry -and $RawHigh) { throw 'Isolate TailCarry from RawHigh' }
@@ -151,19 +151,20 @@ if ($EarlyRejectHash) { $defines += 'HQC51_EARLY_REJECT_HASH' }
 if ($Ablation) { $defines += 'HQC_DECODE_LOCAL_PREFIX' }
 if ($Ablation -eq 'joint_lowpipe') { $defines += 'HQC_BITMAP_LOW_QUERY_PIPE' }
 if ($Ablation -eq 'joint_output_isolation') { $defines += 'HQC51_OUTPUT_ISOLATION' }
-if ($Ablation -in 'joint_fo_retire_r2','joint_fo_tap','joint_s1_word','joint_s1_fixed','joint_s1_fold','joint_parallel_h','joint_public_r2','joint_public_support2','joint_public_support2_trim') { $defines += 'HQC51_PUBLIC_R2' }
+if ($Ablation -in 'joint_fo_retire_r2','joint_fo_tap','joint_s1_word','joint_s1_fixed','joint_s1_fold','joint_parallel_h','joint_wide_h','joint_public_r2','joint_public_support2','joint_public_support2_trim') { $defines += 'HQC51_PUBLIC_R2' }
 if ($Ablation -in 'joint_public_support2','joint_public_support2_trim') {
     $defines += 'HQC51_PUBLIC_SUPPORT2','HQC_SUPPORT2_RETAIN_SLOTS','HQC_SUPPORT2_RETAIN_FLAGS'
 }
 if ($Ablation -eq 'joint_public_support2_trim') { $defines += 'HQC51_SUPPORT1_SPECIALIZE' }
 if ($Ablation -eq 'joint_split_bram') { $defines += 'HQC_VECTOR_SPLIT_BRAM' }
 if ($Ablation -eq 'joint_radix4') { $defines += 'HQC_MUL_RADIX4_FUNNEL' }
-if ($Ablation -in 'joint_fo_retire','joint_fo_retire_r2','joint_fo_tap','joint_s1_word','joint_s1_fixed','joint_s1_fold','joint_parallel_h') { $defines += 'HQC51_FO_RETIRE' }
-if ($Ablation -in 'joint_fo_tap','joint_s1_word','joint_s1_fixed','joint_s1_fold','joint_parallel_h') { $defines += 'HQC51_R2_CAPTURE_TAP' }
-if ($Ablation -in 'joint_s1_word','joint_s1_fixed','joint_s1_fold','joint_parallel_h') { $defines += 'HQC51_S1_WORD_ASSEMBLY' }
-if ($Ablation -in 'joint_s1_fixed','joint_s1_fold','joint_parallel_h') { $defines += 'HQC51_S1_FIXED_SERVICE' }
-if ($Ablation -in 'joint_s1_fold','joint_parallel_h') { $defines += 'HQC51_S1_FOLD_REDUCE' }
-if ($Ablation -eq 'joint_parallel_h') { $defines += 'HQC51_PARALLEL_H' }
+if ($Ablation -in 'joint_fo_retire','joint_fo_retire_r2','joint_fo_tap','joint_s1_word','joint_s1_fixed','joint_s1_fold','joint_parallel_h','joint_wide_h') { $defines += 'HQC51_FO_RETIRE' }
+if ($Ablation -in 'joint_fo_tap','joint_s1_word','joint_s1_fixed','joint_s1_fold','joint_parallel_h','joint_wide_h') { $defines += 'HQC51_R2_CAPTURE_TAP' }
+if ($Ablation -in 'joint_s1_word','joint_s1_fixed','joint_s1_fold','joint_parallel_h','joint_wide_h') { $defines += 'HQC51_S1_WORD_ASSEMBLY' }
+if ($Ablation -in 'joint_s1_fixed','joint_s1_fold','joint_parallel_h','joint_wide_h') { $defines += 'HQC51_S1_FIXED_SERVICE' }
+if ($Ablation -in 'joint_s1_fold','joint_parallel_h','joint_wide_h') { $defines += 'HQC51_S1_FOLD_REDUCE' }
+if ($Ablation -in 'joint_parallel_h','joint_wide_h') { $defines += 'HQC51_PARALLEL_H' }
+if ($Ablation -eq 'joint_wide_h') { $defines += 'HQC51_WIDE_H' }
 if ($Ablation -eq 'joint_enc_deadline') { $defines += 'HQC51_ENCAPS_DEADLINE','HQC51_OUTPUT_ISOLATION' }
 $defines = $defines | ForEach-Object { "+define+$_" }
 $files = foreach ($line in Get-Content (Join-Path $root 'sim/modelsim_filelist_kem_entropy.f')) {
@@ -172,7 +173,7 @@ $files = foreach ($line in Get-Content (Join-Path $root 'sim/modelsim_filelist_k
     }
 }
 if ($RootGrid) { $files += Join-Path $root 'src/rtl/codec/hqc_wb_recover_root_grid.sv' }
-if ($Ablation -in 'joint_fo_retire_r2','joint_fo_tap','joint_s1_word','joint_s1_fixed','joint_s1_fold','joint_parallel_h','joint_public_r2','joint_public_support2','joint_public_support2_trim') {
+if ($Ablation -in 'joint_fo_retire_r2','joint_fo_tap','joint_s1_word','joint_s1_fixed','joint_s1_fold','joint_parallel_h','joint_wide_h','joint_public_r2','joint_public_support2','joint_public_support2_trim') {
     $files += 'hqc_fast_range_const.sv','hqc_support2_public_scan.sv' |
         ForEach-Object { Join-Path $root "src/rtl/sampler/$_" }
 }

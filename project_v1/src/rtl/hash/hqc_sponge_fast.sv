@@ -1,6 +1,8 @@
 // Streaming SHA3-256/SHA3-512/SHAKE256 sponge. Any HQC-specific domain byte
 // is part of the caller's message; domain selects the FIPS-202 rate and suffix.
-module hqc_sponge_fast import hqc_kem_pkg::*; (
+module hqc_sponge_fast import hqc_kem_pkg::*; #(
+    parameter bit WIDE_SQUEEZE=0
+) (
     input  logic        clk,
     input  logic        rst_n,
     input  logic        start,
@@ -16,6 +18,8 @@ module hqc_sponge_fast import hqc_kem_pkg::*; (
     output logic        msg_ready,
     output logic [63:0] sq_data,
     output logic        sq_valid,
+    output wire [63:0]  sq_data_hi,
+    output wire         sq_two,
     input  logic        sq_ready,
     output logic        busy,
     output logic        done
@@ -165,7 +169,29 @@ module hqc_sponge_fast import hqc_kem_pkg::*; (
                        (msg_remaining_q != 0);
     assign sq_valid = (sponge_state_q == SP_SQUEEZE) && !sq_stop &&
                       (sq_continuous_q || (sq_remaining_q != 0));
-    assign sq_data = state_lane_q[squeeze_lane_q];
+    wire [4:0] squeeze_next_lane = squeeze_lane_q+1'b1;
+    assign sq_two = WIDE_SQUEEZE && sq_valid && !sq_continuous_q &&
+                    sq_remaining_q>=16 && squeeze_next_lane<rate_lanes_q;
+    if (WIDE_SQUEEZE) begin : g_squeeze_pairs
+        wire [63:0] even_lanes[0:8], odd_lanes[0:7];
+        wire [3:0] pair_addr = squeeze_lane_q[4:1];
+        for (genvar i=0;i<9;i++) begin : g_even
+            assign even_lanes[i]=state_lane_q[2*i];
+            if (i<8) assign odd_lanes[i]=state_lane_q[2*i+1];
+        end
+        // Two-lane transfers start on even positions. An odd position
+        // can occur on a final short word or a narrow continuous stream.
+        assign sq_data_hi = odd_lanes[pair_addr[2:0]];
+        assign sq_data = squeeze_lane_q[0] ? sq_data_hi : even_lanes[pair_addr];
+`ifndef SYNTHESIS
+        always @(posedge clk) if (rst_n && sq_two)
+            assert (!squeeze_lane_q[0]) else $fatal(1,"Wide squeeze pair is not lane-aligned");
+`endif
+    end else begin : g_squeeze_single
+        assign sq_data = state_lane_q[squeeze_lane_q];
+        assign sq_data_hi = '0;
+    end
+    wire [15:0] squeeze_bytes = sq_two ? 16'd16 : 16'd8;
     assign busy = (sponge_state_q != SP_IDLE);
 
     always_ff @(posedge clk or negedge rst_n) begin
@@ -285,20 +311,20 @@ module hqc_sponge_fast import hqc_kem_pkg::*; (
                 end
 
                 SP_SQUEEZE: if (sq_fire) begin
-                    if (!sq_continuous_q && sq_remaining_q <= 8) begin
+                    if (!sq_continuous_q && sq_remaining_q <= squeeze_bytes) begin
                         sq_remaining_q <= '0;
                         sponge_state_q <= SP_IDLE;
                         done <= 1'b1;
                     end else begin
                         if (!sq_continuous_q)
-                            sq_remaining_q <= sq_remaining_q - 8;
-                        if (squeeze_lane_q == rate_lanes_q-1'b1) begin
+                            sq_remaining_q <= sq_remaining_q - squeeze_bytes;
+                        if ((sq_two ? squeeze_next_lane : squeeze_lane_q) == rate_lanes_q-1'b1) begin
                             squeeze_lane_q <= '0;
                             round_q <= '0;
                             perm_target_q <= PERM_TO_SQUEEZE;
                             sponge_state_q <= SP_PERMUTE;
                         end else begin
-                            squeeze_lane_q <= squeeze_lane_q + 1'b1;
+                            squeeze_lane_q <= squeeze_next_lane + {4'b0,sq_two};
                         end
                     end
                 end
