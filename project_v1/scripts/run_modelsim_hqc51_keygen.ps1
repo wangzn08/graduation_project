@@ -1,5 +1,6 @@
 param([ValidateRange(1,100)][int]$Cases = 100, [switch]$Encaps, [switch]$Decaps,
       [switch]$Profile, [switch]$SameCiphertext, [switch]$RequireSameCycles, [switch]$InjectLateCommit,
+      [switch]$SameEncapsKey,
       [switch]$Stream, [switch]$Overlap, [switch]$WriteLocal, [switch]$MulRetire,
       [switch]$FixedHandoff, [switch]$PeakPipe, [switch]$WrapDecode, [switch]$SplitCapture,
       [switch]$BitmapLocal, [switch]$BitmapFast, [switch]$BitmapMask, [switch]$PairFunnel,
@@ -14,6 +15,9 @@ if ($RequireSameCycles -and !$SameCiphertext) { throw 'Use -SameCiphertext with 
 if ($InjectLateCommit -and (!$Encaps -or $Cases -ne 1 -or $Ablation -ne 'joint_enc_deadline')) {
     throw 'Use -Encaps -Cases 1 -Ablation joint_enc_deadline with -InjectLateCommit'
 }
+if ($SameEncapsKey -and (!$Encaps -or $Cases -ne 2 -or $Ablation -ne 'joint_enc_deadline')) {
+    throw 'Use -Encaps -Cases 2 -Ablation joint_enc_deadline with -SameEncapsKey'
+}
 $root = Split-Path $PSScriptRoot
 $raw = Join-Path $root 'reports/thesis_v51/kat_ref'
 $reference = Get-Content (Join-Path $raw 'reference_gate.txt') -Raw
@@ -22,6 +26,9 @@ if ($reference -notmatch '(?m)^STATUS=PASS\r?$') {
 }
 if ($SameCiphertext -and $reference -notmatch '(?m)^SHARED_CIPHERTEXT_ORACLE_CASES=100\r?$') {
     throw 'Regenerate the pinned vectors with the shared ciphertext oracle'
+}
+if ($SameEncapsKey -and $reference -notmatch '(?m)^SHARED_PUBLIC_KEY_ENCAPS_CASES=2\r?$') {
+    throw 'Regenerate the pinned vectors with the twin Encaps oracle'
 }
 $vectors = (Resolve-Path (Join-Path $raw 'rtl_vectors')).Path -replace '\\','/'
 $out = Join-Path $root 'reports/thesis_v51/modelsim_keygen'
@@ -183,11 +190,13 @@ try {
     $suffix = if ($Profile) { '_profile' } else { '' }
     if ($SameCiphertext) { $suffix += '_shared_ct' }
     if ($InjectLateCommit) { $suffix += '_late_commit' }
+    if ($SameEncapsKey) { $suffix += '_same_key' }
     $log = Join-Path $out "${operation}_${Cases}${suffix}.log"
     $plusargs = @("+vectors=$vectors", "+cases=$Cases")
     if ($Profile) { $plusargs += '+profile' }
     if ($SameCiphertext) { $plusargs += '+shared_ct' }
     if ($InjectLateCommit) { $plusargs += '+late_commit' }
+    if ($SameEncapsKey) { $plusargs += '+same_public_key' }
     & "$tools/vsim.exe" -c -quiet -L $library "$library.tb_hqc51_$operation" "$library.glbl" `
         @plusargs -do 'run -all; quit -f' -l $log
     $result = Get-Content $log -Raw
@@ -206,6 +215,9 @@ try {
         $result -match 'Failed to open readmem|\*\* Fatal:' -or $result -notmatch '# Errors: 0,') {
         throw "HQC v5.1 $operation regression failed"
     }
+    if ($SameEncapsKey -and $result -notmatch '(?m)^# ENC_TWIN_TRACE control_equal=1 ') {
+        throw 'Missing twin Encaps trace result'
+    }
     if ($Ablation) {
         $config = @{
             variant = "ablation_$Ablation"; operation = $operation; cases = $Cases
@@ -214,6 +226,7 @@ try {
             log_sha256 = (Get-FileHash -LiteralPath $log).Hash
             reference_sha256 = (Get-FileHash -LiteralPath (Join-Path $raw 'reference_gate.txt')).Hash
             shared_ciphertext = [bool]$SameCiphertext
+            shared_encaps_key = [bool]$SameEncapsKey
             observed_deadline_equal = if ($SameCiphertext) { $result -match 'deadline_equal=1' } else { $null }
             shared_ct_sha256 = if ($SameCiphertext) { (Get-FileHash (Join-Path $vectors 'cross_ct.mem')).Hash }
             shared_pair_sha256 = if ($SameCiphertext) { (Get-FileHash (Join-Path $vectors 'cross_pair.mem')).Hash }

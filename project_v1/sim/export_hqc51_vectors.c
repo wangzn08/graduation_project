@@ -204,6 +204,38 @@ int main(int argc, char **argv) {
             }
             field(i, names[job], index_bytes, 2*weights[job]);
         }
+        if (i == 0) {
+            // Same loaded public key; change only the encapsulation randomness.
+            uint8_t twin_seed[sizeof seed], twin_m[PARAM_K], twin_salt[SALT_BYTES];
+            memcpy(twin_seed, seed, sizeof twin_seed);
+            twin_seed[0] ^= 1;
+            randombytes_init(twin_seed, NULL, 256);
+            check(!hqc_kem_encaps(key, generated_ct, pk), "Twin Encaps failed");
+            randombytes_init(twin_seed, NULL, 256);
+            check(!randombytes(twin_m, sizeof twin_m) && !randombytes(twin_salt, sizeof twin_salt),
+                  "Twin Encaps randomness replay failed");
+            check(memcmp(twin_m, m, sizeof twin_m) &&
+                  !memcmp(twin_salt, generated_ct + sizeof generated_ct - sizeof twin_salt, sizeof twin_salt),
+                  "Twin Encaps fixture did not vary message or reproduce salt");
+            hash_g(k_theta, hpk, twin_m, twin_salt);
+            check(!memcmp(k_theta, key, sizeof key), "Twin Encaps key mismatch");
+            field(0, "twin_m", twin_m, sizeof twin_m);
+            field(0, "twin_salt", twin_salt, sizeof twin_salt);
+            field(0, "twin_hash_ek", hpk, sizeof hpk);
+            field(0, "twin_theta", k_theta + CRYPTO_BYTES, SEED_BYTES);
+            field(0, "twin_ct", generated_ct, sizeof generated_ct);
+            field(0, "twin_key", key, sizeof key);
+            xof_init(&encrypt_xof, k_theta + CRYPTO_BYTES, SEED_BYTES);
+            xof_get_bytes(&encrypt_xof, support_stream, sizeof support_stream);
+            field(0, "twin_support_stream", support_stream, sizeof support_stream);
+            xof_init(&encrypt_xof, k_theta + CRYPTO_BYTES, SEED_BYTES);
+            vect_generate_random_support2(&encrypt_xof, indices, PARAM_OMEGA_R);
+            for (unsigned j = 0; j < PARAM_OMEGA_R; ++j) {
+                index_bytes[2*j] = (uint8_t)indices[j];
+                index_bytes[2*j+1] = (uint8_t)(indices[j] >> 8);
+            }
+            field(0, "twin_r2", index_bytes, sizeof index_bytes);
+        }
 
         uint64_t u[VEC_N_PKE_WORDS] = {0}, v[VEC_N1N2_PKE_WORDS] = {0};
         uint8_t pke_seed[SEED_BYTES], sigma[PARAM_K], ek_hash[SEED_BYTES], k_bar[CRYPTO_BYTES];

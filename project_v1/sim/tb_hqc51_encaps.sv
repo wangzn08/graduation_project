@@ -25,6 +25,9 @@ module tb_hqc51_encaps;
     bit profile;
 `ifdef HQC51_ENCAPS_DEADLINE
     bit late_commit=$test$plusargs("late_commit");
+    bit same_public_key=$test$plusargs("same_public_key");
+    logic [11:0] control_trace[0:4999];
+    logic [55:0] access_trace[0:4999];
 `endif
     string vectors, base;
     int count, minimum=10000, maximum=0;
@@ -57,12 +60,14 @@ module tb_hqc51_encaps;
             committed++;
         end
     end
-    `undef SEQ
     initial begin
         profile=$test$plusargs("profile");
         if (!$value$plusargs("vectors=%s",vectors)) $fatal(1,"Missing vectors");
         if (!$value$plusargs("cases=%d",count)) count=100;
         if (count<1 || count>100) $fatal(1,"Invalid test count");
+`ifdef HQC51_ENCAPS_DEADLINE
+        if (same_public_key && count!=2) $fatal(1,"Twin Encaps requires exactly two cases");
+`endif
         repeat (5) @(negedge clk);
         rst_n=1;
         wait (dut.u_fast_core.u_seq.vectors_ready);
@@ -70,17 +75,35 @@ module tb_hqc51_encaps;
         for (int i=0;i<count;i++) begin
             int cycles, first_visible_key;
 `ifdef HQC51_ENCAPS_DEADLINE
-            int commit_edge;
+            int commit_edge, first_access_difference;
+            logic [11:0] control_now;
+            logic [55:0] access_now;
+            string key_base;
 `endif
             logic [63:0] expected;
             base=$sformatf("%s/case_%0d%0d%0d",vectors,i/100,i/10%10,i%10);
+`ifdef HQC51_ENCAPS_DEADLINE
+            if (same_public_key && i==1) begin
+                rst_n=0;
+                repeat (5) @(negedge clk);
+                rst_n=1;
+                wait (`SEQ.vectors_ready);
+                @(negedge clk);
+            end
+            key_base=same_public_key ? {vectors,"/case_000"} : base;
+            if (same_public_key && i==1) base={key_base,"_twin"};
+`endif
             foreach (pk[j]) pk[j]='x;
             foreach (ct[j]) ct[j]='x;
             foreach (m[j]) begin m[j]='x; salt[j]='x; end
             foreach (key[j]) begin key[j]='x; hh[j]='x; theta[j]='x; end
             foreach (random_bytes[j]) random_bytes[j]='x;
             foreach (r2[j]) r2[j]='x;
+`ifdef HQC51_ENCAPS_DEADLINE
+            $readmemh({key_base,"_ek.mem"},pk);
+`else
             $readmemh({base,"_ek.mem"},pk);
+`endif
             $readmemh({base,"_ct.mem"},ct);
             $readmemh({base,"_m.mem"},m);
             $readmemh({base,"_salt.mem"},salt);
@@ -115,6 +138,7 @@ module tb_hqc51_encaps;
             first_visible_key=-1;
 `ifdef HQC51_ENCAPS_DEADLINE
             commit_edge=-1;
+            first_access_difference=-1;
             rd_vec=1;
             rd_addr=0;
 `endif
@@ -126,6 +150,24 @@ module tb_hqc51_encaps;
                 if (dut.u_fast_core.u_seq.state_q == dut.u_fast_core.u_seq.ST_DONE &&
                     !dut.u_fast_core.u_seq.host_write_pending && commit_edge<0)
                     commit_edge=cycles;
+                if (same_public_key && cycles<5000) begin
+                    control_now={`SEQ.state_q,`SEQ.sp_done,`SEQ.samp_done,`SEQ.mul_done,
+                                 `SEQ.codec_done,`SEQ.host_write_pending};
+                    access_now[55:48]=`SEQ.mem_mul_re;
+                    for (int bank=0;bank<8;bank++)
+                        access_now[6*bank+:6]=`SEQ.mem_mul_re[bank] ? `SEQ.mem_mul_row[bank] : 6'd0;
+                    if ($isunknown({control_now,access_now}))
+                        $fatal(1,"Unknown control or active address in twin Encaps trace");
+                    if (i==0) begin
+                        control_trace[cycles]=control_now;
+                        access_trace[cycles]=access_now;
+                    end else begin
+                        if (control_trace[cycles] !== control_now)
+                            $fatal(1,"Twin Encaps control divergence at cycle %0d",cycles);
+                        if (first_access_difference<0 && access_trace[cycles] !== access_now)
+                            first_access_difference=cycles;
+                    end
+                end
                 // Exercise the real read interface while the result is sealed.
                 rd_vec=cycles[0] ? 2'd1 : 2'd2;
                 rd_addr=10'(cycles % 276);
@@ -146,6 +188,9 @@ module tb_hqc51_encaps;
             if (late_commit || commit_edge<0)
                 $fatal(1,"Encaps release test missed its commit/release boundary");
             $display("ENC_DEADLINE_TEST case=%0d commit=%0d release=%0d",i,commit_edge,cycles);
+            if (same_public_key && i==1)
+                $display("ENC_TWIN_TRACE control_equal=1 first_mul_address_or_enable_difference=%0d",
+                         first_access_difference);
 `endif
             if (profile) begin
                 $display("ENC_PORT_PROFILE case=%0d early_nonzero_key_cycle=%0d done_cycle=%0d",
@@ -181,4 +226,5 @@ module tb_hqc51_encaps;
         $finish;
     end
     initial begin #16000000; $fatal(1,"Testbench timeout"); end
+    `undef SEQ
 endmodule

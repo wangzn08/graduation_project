@@ -152,10 +152,22 @@ Vivado 2022.2 synthesized the release preset to 28801 LUT,
 17814 FF, 24 BRAM36 equivalents, DSP0 and no latches.
 This is a synthesis result, not a routed point.
 
+The same-key Encaps test generates a second ciphertext with the
+pinned C implementation, reuses exactly the same loaded public
+key, and changes the message and salt draws. Both transactions
+commit at 4958 and release at 5000. The selected sequencer state,
+sponge/sampler/multiplier/codec done flags and host write-pending
+flag match cycle by cycle. Active multiplier source addresses
+or read enables first differ at cycle 1730. These are separate
+observations on a pair of fixtures: equal control is not proof
+of identical addresses, and neither test establishes all-input
+noninterference.
+
 ```powershell
 python project_v1/scripts/model_hqc51_support1_deadline.py
 ./project_v1/scripts/run_modelsim_hqc51_keygen.ps1 -Ablation joint_enc_deadline -Encaps -Cases 100 -Profile
 ./project_v1/scripts/run_modelsim_hqc51_keygen.ps1 -Ablation joint_enc_deadline -Encaps -Cases 1 -InjectLateCommit
+./project_v1/scripts/run_modelsim_hqc51_keygen.ps1 -Ablation joint_enc_deadline -Encaps -Cases 2 -SameEncapsKey -Profile
 ```
 
 ## Replacement Multiplier Screen
