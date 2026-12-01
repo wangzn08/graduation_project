@@ -902,6 +902,46 @@ After regenerating the pinned reference vectors:
 ./project_v1/scripts/run_modelsim_hqc51_keygen.ps1 -Ablation joint_s1_fold -Decaps -Cases 2 -SameCiphertext -SeedWitness -Profile
 ```
 
+### Parallel Public H Expansion and Support1 Y
+
+`joint_parallel_h` runs the fixed-length 2209-byte public
+polynomial expansion on an auxiliary SHAKE while the main
+sponge generates the unmodified Support1 stream. The direct
+index handoff waits for both y and H, including the vector
+store's multiply-ready signal. X continues from the same
+main sponge position as before and overlaps the first product.
+There is no Pad-then-release condition or deadline rejection.
+
+For the two harder seed witnesses, y retires into the copy
+state at 524 and 512 clocks, while the first multiply starts
+at 776 in both. Decaps finishes at 8293 in both, versus
+8735/8723 in the serial control; the earlier shared-ciphertext
+pair also takes 8293 in both. Six official KeyGen and Encaps
+cases and eight official Decaps/FO pairs pass at
+2164/4958/8293/8293. The Decaps latency is still over budget.
+
+Injecting 400 cycles of test-only backpressure on the first
+transaction's Y stream retains the golden key and residual
+but gives 8410/8293 clocks. The join masks only the variation
+that fits under H expansion. For full fixed latency one must
+prove that every permitted seed meets this join and later
+joins, not just check the observed margin (252/264 clocks
+from copy-state entry to multiplication on these witnesses).
+Secret-indexed address and enable behavior remains distinct.
+
+Exploratory Vivado synthesis at 8 ns reports 33339 LUT,
+21182 FF, 24 BRAM36 equivalents, DSP0 and no latches.
+The auxiliary sponge accounts for 3502 LUT and 1672 FF.
+Setup WNS is -0.889 ns before routing; neither a routed
+frequency nor an AT gain is established. This is a schedule
+ablation, not an area-qualified or fixed-cycle implementation.
+
+```powershell
+./project_v1/scripts/run_modelsim_hqc51_keygen.ps1 -Ablation joint_parallel_h -Decaps -Cases 2 -SameCiphertext -SeedWitness -RequireSameCycles -Profile
+./project_v1/scripts/run_modelsim_hqc51_keygen.ps1 -Ablation joint_parallel_h -Decaps -Cases 2 -SameCiphertext -SeedWitness -DelayY -Profile
+& E:/vivado/Vivado/2022.2/bin/vivado.bat -mode batch -source project_v1/scripts/synth_hqc51_baseline.tcl -tclargs ablation_joint_parallel_h
+```
+
 ```powershell
 python project_v1/scripts/model_hqc51_support1_deadline.py
 ./project_v1/scripts/run_modelsim_hqc51_support1_stream.ps1

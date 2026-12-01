@@ -19,6 +19,17 @@ module tb_hqc51_decaps;
     bit noncanonical_u;
     bit profile=$test$plusargs("profile");
     bit shared_ct=$test$plusargs("shared_ct");
+`ifdef HQC51_PARALLEL_H
+    bit delay_y=$test$plusargs("delay_y");
+    initial if (delay_y) begin
+        wait(rst_n && `SEQ.state_q==`SEQ.ST_Y_SAMPLE);
+        @(negedge clk);
+        force `SEQ.tb_stall_y=1'b1;
+        repeat (400) @(negedge clk);
+        release `SEQ.tb_stall_y;
+        $display("HQC51 TEST injected 400 clocks of Y source backpressure");
+    end
+`endif
     logic [7:0] cross_pair[2];
     int cross_cycles[2];
     int phase_cycle=0, phase_start=0;
@@ -33,7 +44,7 @@ module tb_hqc51_decaps;
         if (profile && rst_n && `SEQ.state_q != prior_state &&
             (`SEQ.state_q != `SEQ.EC_V_XOR_READ || `SEQ.xor_addr_q == 0))
             case (`SEQ.state_q)
-                `SEQ.ST_X_SAMPLE, `SEQ.ST_V51_COPY_S, `SEQ.DC_Y_PREP,
+                `SEQ.ST_Y_SAMPLE, `SEQ.ST_Y_COPY, `SEQ.ST_X_SAMPLE, `SEQ.ST_V51_COPY_S, `SEQ.DC_Y_PREP,
                 `SEQ.DC_HH_RUN, `SEQ.DC_MUL_RUN, `SEQ.DC_CODEC_START, `SEQ.DC_HJ_RUN, `SEQ.DC_G_START,
                 `SEQ.EC_RNG_PREFILL, `SEQ.EC_R2_COPY, `SEQ.EC_U_XOR_READ,
                 `SEQ.EC_S_PREP, `SEQ.EC_V_XOR_READ, `SEQ.ST_DONE:

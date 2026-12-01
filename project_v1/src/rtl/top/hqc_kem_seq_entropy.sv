@@ -547,6 +547,46 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
     logic [15:0] sp_sq_len;
     logic [63:0] sp_sq_data;
     logic sp_sq_valid, sp_sq_ready, sp_busy, sp_done;
+    logic [8:0] hash_lane_q;
+`ifdef HQC51_PARALLEL_H
+    localparam bit PARALLEL_H=1'b1;
+    logic [2:0] kg_h_msg_lane_q;
+    logic kg_h_ready_q;
+    wire kg_h_start=state_q==ST_Y_SAMPLE && sp_start_q;
+    wire kg_h_msg_ready,kg_h_sq_valid;
+    wire [63:0] kg_h_sq_data;
+    always_ff @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
+            kg_h_msg_lane_q <= '0;
+            kg_h_ready_q <= 1'b0;
+        end else if (kg_h_start) begin
+            kg_h_msg_lane_q <= '0;
+            kg_h_ready_q <= 1'b0;
+        end else begin
+            if (kg_h_msg_ready && kg_h_msg_lane_q<4)
+                kg_h_msg_lane_q <= kg_h_msg_lane_q+1'b1;
+            if (kg_h_sq_valid && hash_lane_q==9'd276) kg_h_ready_q <= 1'b1;
+        end
+    end
+    hqc_sponge_fast u_parallel_h (
+        .clk,.rst_n,.start(kg_h_start),.domain(X_SHAKE),
+        .msg_len_bytes(16'd32),.sq_len_bytes(16'd2209),
+        .sq_continuous(1'b0),.sq_stop(1'b0),
+        .msg_data(seed_ek[64*kg_h_msg_lane_q[1:0]+:64]),.msg_keep(8'hff),
+        .msg_valid(kg_h_msg_lane_q<4),.msg_last(kg_h_msg_lane_q==3),
+        .msg_ready(kg_h_msg_ready),.sq_data(kg_h_sq_data),.sq_valid(kg_h_sq_valid),
+        .sq_ready(1'b1),.busy(),.done()
+    );
+`else
+    localparam bit PARALLEL_H=1'b0;
+    wire kg_h_ready_q=1'b1, kg_h_sq_valid=1'b0;
+    wire [63:0] kg_h_sq_data='0;
+`endif
+    wire kg_h_word_fire=kg_h_sq_valid || (state_q==ST_H_RUN && sp_sq_valid && sp_sq_ready);
+    wire [63:0] kg_h_word=kg_h_sq_valid ? kg_h_sq_data : sp_sq_data;
+`ifndef SYNTHESIS
+    wire tb_stall_y=1'b0;
+`endif
     logic sp_sq_continuous, sp_sq_stop;
     logic rng_capture_q, rng_r2_done_q;
     wire rng_mem_re, rng_mem_we, rng_capture_ready, rng_capture_done;
@@ -577,7 +617,6 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
     wire rng_r1_phase = state_q == EC_R1_CLEAR || state_q == EC_R1_SAMPLE;
     wire rng_replay_enable = rng_use_replay &&
         ((rng_r2_phase && !tap_r2 && !rng_r2_done_q) || rng_e_phase || rng_r1_phase);
-    logic [8:0] hash_lane_q;
     wire rng_h_write = sp_sq_valid && (hash_lane_q[0] || hash_lane_q == 9'd276);
     wire rng_scalar_ready = state_q != EC_H_RUN || !rng_h_write;
 
@@ -948,6 +987,12 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
             end
         end
         if (dc_hj_codec_q) sp_sq_ready = 1'b1;
+`ifndef SYNTHESIS
+        if (tb_stall_y && state_q==ST_Y_SAMPLE) begin
+            samp_rand_valid=1'b0;
+            sp_sq_ready=1'b0;
+        end
+`endif
     end
 
     logic [3:0] y_idx_we;
@@ -1563,17 +1608,17 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
             mem_seq_we = 1'b1;
             mem_seq_wdata_legacy = rebuild_word;
             mem_seq_write_source[12] = 1'b1;
-        end else if (state_q == ST_H_RUN && sp_sq_valid && sp_sq_ready) begin
+        end else if (kg_h_word_fire) begin
             mem_seq_slot = SLOT0;
             if (hash_lane_q[0]) begin
                 mem_seq_we = 1'b1;
                 mem_seq_addr = hash_lane_q[8:1];
-                mem_seq_wdata_legacy = {sp_sq_data, hash_low_q};
+                mem_seq_wdata_legacy = {kg_h_word, hash_low_q};
                 mem_seq_write_source[5] = 1'b1;
             end else if (hash_lane_q == 9'd276) begin
                 mem_seq_we = 1'b1;
                 mem_seq_addr = 8'd138;
-                mem_seq_wdata_legacy = {123'd0, sp_sq_data[4:0]};
+                mem_seq_wdata_legacy = {123'd0, kg_h_word[4:0]};
                 mem_seq_write_source[6] = 1'b1;
                 mem_mul_prepare = 1'b1;
             end
@@ -1721,8 +1766,8 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
         ({128{mem_seq_write_source[2]}} & ({{ct_data[7:0], ct_carry_q}, ct_v_low_q})) |
         ({128{mem_seq_write_source[3]}} & ({key_data, key_low_q})) |
         ({128{mem_seq_write_source[4]}} & ({120'd0, key_data[7:0]})) |
-        ({128{mem_seq_write_source[5]}} & ({sp_sq_data, hash_low_q})) |
-        ({128{mem_seq_write_source[6]}} & ({123'd0, sp_sq_data[4:0]})) |
+        ({128{mem_seq_write_source[5]}} & ({kg_h_word, hash_low_q})) |
+        ({128{mem_seq_write_source[6]}} & ({123'd0, kg_h_word[4:0]})) |
         ({128{mem_seq_write_source[7]}} & (rng_mem_wdata)) |
         ({128{mem_seq_write_source[8]}} & (fold_error ? dense_support_data ^ fold_encoded_word : dense_support_data)) |
         ({128{mem_seq_write_source[9]}} & (mem_seq_rdata | scatter_mask)) |
@@ -2365,6 +2410,15 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
 
             if (state_q == ST_Y_SAMPLE && sp_sq_valid && sp_sq_ready)
                 previous_raw_q <= sp_sq_data;
+`ifdef HQC51_PARALLEL_H
+            if (kg_h_sq_valid) begin
+                if (!hash_lane_q[0] && hash_lane_q!=9'd276) hash_low_q <= kg_h_sq_data;
+                if (hash_lane_q==9'd276) begin
+                    slot_valid_q[SLOT0] <= 1'b1;
+                    slot_owner_q[SLOT0] <= OWN_IDLE;
+                end else hash_lane_q <= hash_lane_q+1'b1;
+            end
+`endif
             if (state_q == ST_X_SAMPLE && sp_sq_valid && sp_sq_ready) begin
                 previous_raw_q <= sp_sq_data;
                 if (y_byte_offset_q != 0) y_tail_replayed_q <= 1'b1;
@@ -2523,12 +2577,13 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                         enc_seed_ek_q <= seed_new_ek;
                         dec_sigma_q <= seed_new_sigma;
                     end
-                    pc_q <= 3'd3;
+                    pc_q <= PARALLEL_H ? 3'd1 : 3'd3;
                     hash_lane_q <= '0;
                     msg_start_q <= 1'b1;
                     sp_start_q <= 1'b1;
                     slot_owner_q[SLOT0] <= OWN_HASH;
-                    state_q <= ST_H_RUN;
+                    samp_start_q <= PARALLEL_H;
+                    state_q <= PARALLEL_H ? ST_Y_SAMPLE : ST_H_RUN;
                 end
                 ST_V51_COPY_S: begin
                     if (rebuild_read) rebuild_req_q <= rebuild_req_q + 1'b1;
@@ -2581,7 +2636,8 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                 ST_Y_COPY: begin
                     if (!DIRECT_INDEX && copy_req_q < OMEGA) copy_req_q <= copy_req_q + 3'd4;
                     if (DIRECT_INDEX || samp_idx_rvalid != 0) begin
-                        if (DIRECT_INDEX || copy_rsp_q + 3'd4 >= OMEGA) begin
+                        if ((DIRECT_INDEX || copy_rsp_q + 3'd4 >= OMEGA) &&
+                            kg_h_ready_q && (!PARALLEL_H || mem_mul_ready)) begin
                             pc_q <= 3'd2;
                             samp_start_q <= 1'b1;
                             kg_early_mul_q <= 1'b1;
@@ -3204,6 +3260,17 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
     end
 
 `ifndef SYNTHESIS
+`ifdef HQC51_PARALLEL_H
+    initial if (!HQC51_BASELINE || !DIRECT_INDEX)
+        $fatal(1,"Parallel H needs the v5.1 direct-index flow");
+    always @(posedge clk) if (rst_n && kg_h_sq_valid) begin
+        assert (state_q==ST_Y_SAMPLE || state_q==ST_Y_COPY)
+            else $fatal(1,"Parallel H outlived its vector port reservation");
+        if (hash_lane_q[0] || hash_lane_q==9'd276)
+            assert (mem_seq_we && mem_seq_slot==SLOT0)
+                else $fatal(1,"Parallel H dropped a vector write");
+    end
+`endif
 `ifdef HQC51_ENCAPS_DEADLINE
     always @(negedge clk) if (rst_n && enc_release_active_q &&
                               enc_release_age_q == ENC_AGE_W'(ENC_RELEASE_CLOCKS) &&
