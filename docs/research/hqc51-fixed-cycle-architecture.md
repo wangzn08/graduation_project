@@ -860,6 +860,48 @@ address, not through the reducer. These are unrouted estimates.
 & E:/vivado/Vivado/2022.2/bin/vivado.bat -mode batch -source project_v1/scripts/synth_hqc51_baseline.tcl -tclargs ablation_joint_s1_fold
 ```
 
+### Concrete Seed Counterexamples to Small Attempt Caps
+
+The standalone scan runs the pinned portable C Support1 twice
+after standard KEM seed expansion and hash I. It wraps
+`xof_get_bytes` only at link time and counts the real
+three-byte squeezes. For each new witness it independently
+replays the counted squeezes and matches the complete before/
+after XOF context. Seed ID is written little-endian into the
+first eight bytes of the 32-byte KEM seed; the rest is zero.
+The scan visits seed IDs 0 through 1048575 inclusive.
+
+| Witness ID | y candidates | x candidates | Combined |
+| ---: | ---: | ---: | ---: |
+| 19680 | 71 | 67 | 138 |
+| 370035 | 69 | 71 | 140 |
+
+These seeds disprove universal caps of 70 y attempts or 139
+combined attempts. The observed scan extremes are not upper
+bounds: this is a tiny, structured slice of the seed space.
+The reference gate also exports both witnesses against the
+same canonical ciphertext, with official FO fallback and
+decoder residual checked by the existing Decaps test.
+
+The two verified transactions take 8735 and 8723 clocks,
+with 213/201 and 207/213 y/x bytes respectively. The seed
+with fewer combined candidates finishes 12 clocks later
+because it has two more y candidates. The 12-clock difference
+is already present at `ST_X_SAMPLE` and persists through
+codec start and done. In this schedule a combined cap alone
+is not a tight timing model: x can be hidden by the first
+multiply, while y gates its launch.
+
+```sh
+sh project_v1/scripts/search_hqc51_support1.sh project_v1/reports/thesis_v51/upstream project_v1/reports/thesis_v51/support1_seed_scan 0 1048576
+```
+
+After regenerating the pinned reference vectors:
+
+```powershell
+./project_v1/scripts/run_modelsim_hqc51_keygen.ps1 -Ablation joint_s1_fold -Decaps -Cases 2 -SameCiphertext -SeedWitness -Profile
+```
+
 ```powershell
 python project_v1/scripts/model_hqc51_support1_deadline.py
 ./project_v1/scripts/run_modelsim_hqc51_support1_stream.ps1

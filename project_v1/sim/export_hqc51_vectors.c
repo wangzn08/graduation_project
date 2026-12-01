@@ -118,7 +118,52 @@ static unsigned support1_y_bytes(const uint8_t *seed_dk) {
     return 0;
 }
 
+static int export_deadline_witnesses(const char *source_ct) {
+    FILE *input=fopen(source_ct,"r");
+    uint8_t ct[CRYPTO_CIPHERTEXTBYTES];
+    check(input!=NULL,"Cannot read canonical shared ciphertext");
+    for (unsigned j=0;j<sizeof ct;++j) {
+        unsigned byte;
+        check(fscanf(input,"%2x",&byte)==1 && byte<=255,"Malformed shared ciphertext");
+        ct[j]=(uint8_t)byte;
+    }
+    check(fclose(input)==0,"Cannot close source ciphertext");
+    FILE *shared=fopen("cross_ct.mem","w");
+    FILE *pair=fopen("cross_pair.mem","w");
+    check(shared && pair,"Cannot create deadline witness manifests");
+    emit(shared,ct,sizeof ct);
+    const uint8_t ids[]={0,1};
+    emit(pair,ids,sizeof ids);
+    const uint64_t seed_ids[]={19680,370035};
+    for (unsigned i=0;i<2;++i) {
+        uint8_t seed[SEED_BYTES]={0}, pke_seed[SEED_BYTES], sigma[PARAM_K];
+        uint8_t pk[CRYPTO_PUBLICKEYBYTES], pke_dk[SECRET_KEY_BYTES_PKE], hash[SEED_BYTES];
+        uint8_t salt[SALT_BYTES], key[CRYPTO_BYTES], fallback[CRYPTO_BYTES];
+        uint64_t u[VEC_N_PKE_WORDS]={0}, v[VEC_N1N2_PKE_WORDS]={0};
+        shake256_xof_ctx kem={0};
+        for (unsigned j=0;j<8;++j) seed[j]=(uint8_t)(seed_ids[i]>>(8*j));
+        xof_init_dom_sep(&kem,seed,sizeof seed,PARAM_K);
+        xof_get_bytes(&kem,pke_seed,sizeof pke_seed);
+        xof_get_bytes(&kem,sigma,sizeof sigma);
+        hqc_pke_keygen(pk,pke_dk,pke_seed);
+        hash_h(hash,pk);
+        hqc_c_kem_from_string(u,v,salt,ct);
+        hash_j(fallback,hash,sigma,u,v,salt);
+        check(!hqc_kem_decaps(key,seed,ct) && !memcmp(key,fallback,sizeof key),
+              "Deadline witness did not take the official FO fallback path");
+        field(i,"dk",seed,sizeof seed);
+        field(i,"seed_dk",pke_dk,sizeof pke_dk);
+        field(i,"ek",pk,sizeof pk);
+        field(i,"hash_ek",hash,sizeof hash);
+        field(i,"cross_key",key,sizeof key);
+        decode_fields(i,ct,pke_dk,NULL,"cross_residual","cross_rm_symbols");
+    }
+    return EXIT_SUCCESS;
+}
+
 int main(int argc, char **argv) {
+    if (argc==3 && !strcmp(argv[1],"--deadline-witnesses"))
+        return export_deadline_witnesses(argv[2]);
     check(argc == 2, "usage: export_hqc51_vectors OFFICIAL_RSP");
     FILE *rsp = fopen(argv[1], "r");
     FILE *fo = fopen("fo_mutations.csv", "w");

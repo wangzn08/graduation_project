@@ -49,12 +49,16 @@ test "$count" -eq 100
 mkdir -p rtl_vectors
 (cd rtl_vectors && ../export_hqc51_vectors ../expected_kat.rsp &&
     sha256sum case_*.mem cross_ct.mem cross_pair.mem fo_mutations.csv > vectors_sha256.txt)
+mkdir -p support1_witness_vectors
+(cd support1_witness_vectors && ../export_hqc51_vectors --deadline-witnesses ../rtl_vectors/cross_ct.mem &&
+    sha256sum case_*.mem cross_ct.mem cross_pair.mem > vectors_sha256.txt)
 {
     printf 'UPSTREAM_REVISION=%s\n' "$revision"
     printf 'KEM_KAT_CASES=%s\n' "$count"
     printf 'RTL_STIMULUS_CASES=%s\nFO_REJECTION_ORACLE_CASES=%s\n' "$count" "$count"
     printf 'SHARED_CIPHERTEXT_ORACLE_CASES=%s\n' "$count"
     printf 'SHARED_PUBLIC_KEY_ENCAPS_CASES=2\n'
+    printf 'SUPPORT1_DEADLINE_WITNESS_CASES=2\n'
     sha256sum PQCkemKAT_32.rsp intermediates_values
     printf 'STATUS=PASS\n'
 } | tee reference_gate.txt

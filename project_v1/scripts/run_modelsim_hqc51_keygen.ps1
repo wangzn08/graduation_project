@@ -1,6 +1,6 @@
 param([ValidateRange(1,100)][int]$Cases = 100, [switch]$Encaps, [switch]$Decaps,
       [switch]$Profile, [switch]$SameCiphertext, [switch]$RequireSameCycles, [switch]$InjectLateCommit,
-      [switch]$SameEncapsKey,
+      [switch]$SameEncapsKey, [switch]$SeedWitness,
       [switch]$Stream, [switch]$Overlap, [switch]$WriteLocal, [switch]$MulRetire,
       [switch]$FixedHandoff, [switch]$PeakPipe, [switch]$WrapDecode, [switch]$SplitCapture,
       [switch]$BitmapLocal, [switch]$BitmapFast, [switch]$BitmapMask, [switch]$PairFunnel,
@@ -12,6 +12,7 @@ if ($Encaps -and $Decaps) { throw 'Select only one operation' }
 if ($Profile -and !($Decaps -or $Encaps)) { throw 'Phase profiling requires Encaps or Decaps' }
 if ($SameCiphertext -and (!$Decaps -or $Cases -ne 2)) { throw 'Use -Decaps -Cases 2 with -SameCiphertext' }
 if ($RequireSameCycles -and !$SameCiphertext) { throw 'Use -SameCiphertext with -RequireSameCycles' }
+if ($SeedWitness -and !$SameCiphertext) { throw 'Use -SameCiphertext with -SeedWitness' }
 if ($InjectLateCommit -and (!$Encaps -or $Cases -ne 1 -or $Ablation -ne 'joint_enc_deadline')) {
     throw 'Use -Encaps -Cases 1 -Ablation joint_enc_deadline with -InjectLateCommit'
 }
@@ -30,7 +31,11 @@ if ($SameCiphertext -and $reference -notmatch '(?m)^SHARED_CIPHERTEXT_ORACLE_CAS
 if ($SameEncapsKey -and $reference -notmatch '(?m)^SHARED_PUBLIC_KEY_ENCAPS_CASES=2\r?$') {
     throw 'Regenerate the pinned vectors with the twin Encaps oracle'
 }
-$vectors = (Resolve-Path (Join-Path $raw 'rtl_vectors')).Path -replace '\\','/'
+if ($SeedWitness -and $reference -notmatch '(?m)^SUPPORT1_DEADLINE_WITNESS_CASES=2\r?$') {
+    throw 'Regenerate pinned vectors with the Support1 deadline witnesses'
+}
+$fixture = if ($SeedWitness) { 'support1_witness_vectors' } else { 'rtl_vectors' }
+$vectors = (Resolve-Path (Join-Path $raw $fixture)).Path -replace '\\','/'
 $out = Join-Path $root 'reports/thesis_v51/modelsim_keygen'
 if ($Ablation) {
     if ($Stream -or $Overlap -or $WriteLocal -or $MulRetire -or $FixedHandoff -or
@@ -194,6 +199,7 @@ try {
     if ($SameCiphertext) { $suffix += '_shared_ct' }
     if ($InjectLateCommit) { $suffix += '_late_commit' }
     if ($SameEncapsKey) { $suffix += '_same_key' }
+    if ($SeedWitness) { $suffix += '_seed_witness' }
     $log = Join-Path $out "${operation}_${Cases}${suffix}.log"
     $plusargs = @("+vectors=$vectors", "+cases=$Cases")
     if ($Profile) { $plusargs += '+profile' }
@@ -230,6 +236,7 @@ try {
             reference_sha256 = (Get-FileHash -LiteralPath (Join-Path $raw 'reference_gate.txt')).Hash
             shared_ciphertext = [bool]$SameCiphertext
             shared_encaps_key = [bool]$SameEncapsKey
+            support1_seed_witness = [bool]$SeedWitness
             observed_deadline_equal = if ($SameCiphertext) { $result -match 'deadline_equal=1' } else { $null }
             shared_ct_sha256 = if ($SameCiphertext) { (Get-FileHash (Join-Path $vectors 'cross_ct.mem')).Hash }
             shared_pair_sha256 = if ($SameCiphertext) { (Get-FileHash (Join-Path $vectors 'cross_pair.mem')).Hash }
