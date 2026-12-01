@@ -40,18 +40,33 @@ def check_model():
             assert incomplete_prefixes(budget, jobs, 3, 2, 4) == misses
 
 
+def assembly_clocks(candidates):
+    """Count GET clocks, excluding word handshakes, for an aligned job."""
+    if candidates < 1:
+        return 0
+    interior_word_cuts = (3 * candidates - 1) // 8
+    coincident_cuts = (3 * candidates - 1) // 24
+    return candidates + interior_word_cuts - coincident_cuts
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("budgets", type=int, nargs="*", default=[134, 144, 160, 192, 256])
     parser.add_argument("--jobs", type=int, default=2)
     args = parser.parse_args()
     check_model()
+    for candidates in range(257):
+        assert assembly_clocks(candidates) == sum(
+            1 + (3 * i // 8 != (3 * i + 2) // 8) for i in range(candidates)
+        )
     print("MODEL=independent uniform 24-bit words; NOT an all-seed SHAKE proof")
     print("candidates,log2_p_incomplete")
     for budget in args.budgets:
         misses = incomplete_prefixes(budget, args.jobs)
         print(f"{budget},{log2(misses) - 24 * budget:.6f}")
     print("An all-zero prefix of any length accepts at most one position.")
+    print("Aligned 67-candidate assembly: "
+          f"{assembly_clocks(67)} GET clocks, excluding word handshakes")
 
 
 if __name__ == "__main__":

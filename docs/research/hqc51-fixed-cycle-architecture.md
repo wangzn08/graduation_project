@@ -742,3 +742,43 @@ foreach ($variant in 'ablation_joint_fo_retire_r2','ablation_joint_fo_tap') {
     & E:/vivado/Vivado/2022.2/bin/vivado.bat -mode batch -source project_v1/scripts/synth_hqc51_baseline.tcl -tclargs $variant
 }
 ```
+
+### Wordwise Support1 Candidate Assembly
+
+`joint_s1_word` keeps the exact candidate, rejection test,
+reduction and duplicate check. It consumes up to three bytes
+per GET edge and retains the low prefix when a candidate spans
+two 64-bit words. It never reads past the completed candidate
+in the sampler's byte count; the unchanged top-level alignment
+continues the next job immediately after the accepted index.
+Support2 is unchanged.
+
+For M > 0 candidates on a job aligned to a word boundary,
+the assembly count is M + floor((3M-1)/8) - floor((3M-1)/24):
+an interior word boundary adds an edge unless it coincides
+with a candidate boundary. This is 84 rather than 201 GET
+edges for 67 candidates. The model checks this count against a
+per-candidate enumeration. It excludes source stalls and word
+handshakes. The active bitmap and radix-16 configuration adds
+at most three reduction and two bitmap edges per candidate
+that reaches reduction. Bounding this service does not bound
+the total number of attempts.
+
+Six official cases per operation and six paired FO rejects
+pass at 2648/4958/8777/8777 clocks. With the same ciphertext
+and two distinct seeds the sampler retains the C contrast
+(201 vs 204 y bytes; 201 x bytes in both), and Decaps is
+8777 vs 8783 clocks. Against the untuned R2-tap measurements
+of 8890/8898 this saves 113/115 clocks but still falsifies the
+fixed deadline. No rejection cap or seed restriction is added.
+
+Exploratory Vivado 2022.2 synthesis (unrouted, dirty receipt)
+reports 29653 LUT, 19487 FF, 24 BRAM36 equivalents, DSP0 and
+zero latches. At an 8 ns constraint the estimated setup WNS
+is -0.890 ns. No routed frequency or AT is inferred.
+
+```powershell
+python project_v1/scripts/model_hqc51_support1_deadline.py
+./project_v1/scripts/run_modelsim_hqc51_keygen.ps1 -Ablation joint_s1_word -Decaps -Cases 2 -SameCiphertext -Profile
+& E:/vivado/Vivado/2022.2/bin/vivado.bat -mode batch -source project_v1/scripts/synth_hqc51_baseline.tcl -tclargs ablation_joint_s1_word
+```

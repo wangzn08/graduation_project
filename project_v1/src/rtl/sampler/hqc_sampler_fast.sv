@@ -101,6 +101,12 @@ module hqc_sampler_fast import hqc_kem_pkg::*; #(
     logic [14:0] reduce_next;
     logic [14:0] reduced_candidate_q;
     logic [23:0] completed_candidate;
+    logic [3:0] bytes_next_pos;
+    logic [1:0] bytes_take;
+    logic candidate_complete;
+`ifdef HQC51_S1_WORD_ASSEMBLY
+    logic [23:0] candidate_chunk;
+`endif
 
     logic [47:0] mul_acc_q;
     logic [47:0] mul_mcand_q;
@@ -401,7 +407,24 @@ module hqc_sampler_fast import hqc_kem_pkg::*; #(
 
         reduce_digits = candidate_q[23:20];
         reduce_next = reduce_radix4_two(reduce_rem_q, reduce_digits);
+`ifdef HQC51_S1_WORD_ASSEMBLY
+        // Consume only the bytes needed by this candidate; retain any
+        // partial prefix across the boundary between two SHAKE words.
+        candidate_chunk = 24'(rand_word_q >> (8 * rand_byte_pos_q[2:0]));
+        bytes_take = 2'd3 - candidate_byte_q;
+        if (rand_byte_pos_q == 4'd7) bytes_take = 2'd1;
+        else if (rand_byte_pos_q == 4'd6 && bytes_take == 2'd3) bytes_take = 2'd2;
+        case (candidate_byte_q)
+            2'd0: completed_candidate = candidate_chunk;
+            2'd1: completed_candidate = {candidate_chunk[15:0],candidate_q[7:0]};
+            default: completed_candidate = {candidate_chunk[7:0],candidate_q[15:0]};
+        endcase
+`else
+        bytes_take = 2'd1;
         completed_candidate = {stream_byte, candidate_q[15:0]};
+`endif
+        bytes_next_pos = rand_byte_pos_q + {2'b0,bytes_take};
+        candidate_complete = candidate_byte_q + bytes_take == 2'd3;
 
         selected_u32 = (rand_byte_pos_q == 0) ?
                        rand_word_q[31:0] : rand_word_q[63:32];
@@ -586,19 +609,23 @@ module hqc_sampler_fast import hqc_kem_pkg::*; #(
                 end
 
                 SA_S1_GET: if (rand_word_valid_q) begin
-                    rand_bytes_used <= rand_bytes_used + 1'b1;
-                    if (rand_byte_pos_q == 4'd7) begin
+                    rand_bytes_used <= rand_bytes_used + 16'(bytes_take);
+                    if (bytes_next_pos == 4'd8) begin
                         rand_byte_pos_q <= '0;
                         rand_word_valid_q <= 1'b0;
                     end else begin
-                        rand_byte_pos_q <= rand_byte_pos_q + 1'b1;
+                        rand_byte_pos_q <= bytes_next_pos;
                     end
+`ifdef HQC51_S1_WORD_ASSEMBLY
+                    candidate_q <= completed_candidate;
+`else
                     case (candidate_byte_q)
                         2'd0: candidate_q[7:0] <= stream_byte;
                         2'd1: candidate_q[15:8] <= stream_byte;
                         default: candidate_q[23:16] <= stream_byte;
                     endcase
-                    if (candidate_byte_q == 2'd2) begin
+`endif
+                    if (candidate_complete) begin
                         candidate_q <= completed_candidate;
                         candidate_byte_q <= '0;
                         if (completed_candidate < REJECTION_LIMIT) begin
@@ -619,9 +646,7 @@ module hqc_sampler_fast import hqc_kem_pkg::*; #(
 `endif
                             state_q <= SA_S1_REDUCE;
                         end
-                    end else begin
-                        candidate_byte_q <= candidate_byte_q + 1'b1;
-                    end
+                    end else candidate_byte_q <= candidate_byte_q + bytes_take;
                 end
 
                 SA_S1_REDUCE: begin
