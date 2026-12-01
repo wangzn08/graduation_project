@@ -102,6 +102,62 @@ counterexample in its log and records the fixture hashes.
 Equality on this pair alone would not prove deadline
 noninterference for all inputs or address behavior.
 
+### Encaps Release Slot and Support1 Bound
+
+`joint_enc_deadline` separates public release from internal
+completion for Encaps. On the accepted start edge the age is
+zero, and increments to 5000 regardless of internal progress.
+The sequencer retains its completed state through the release
+edge. `done` and host reads require both the public slot and a
+committed result. The output guard holds read data, valid and
+the key at zero while busy. On a late result the hardware keeps
+computing and releases it late; simulation flags a contract
+failure. No wrong key, timeout signal, or false completion
+is substituted. Only conditional release is guaranteed by
+construction: the datapath must still be shown to finish by
+the slot for every allowed input and reset/handshake contract.
+Internal address/enable traces are a separate audit.
+
+A fixed count can be assigned to the Support2 random draws
+used in Encaps. It cannot be imported into the Support1
+calls used by KeyGen and seed-format Decaps while preserving
+the official seed-to-key mapping. On an abstract Support1
+input stream any all-zero prefix leaves the sampler at one
+accepted index. Thus no finite prefix guarantees completion on
+all abstract streams. This does not exhibit a finite SHAKE seed
+with that prefix or prove a deadline on the actual seed space.
+
+The deadline model counts incomplete independent uniform
+24-bit prefixes exactly. At k accepted indices in the current
+67-index job, there are `floor(2^24 / 17669) * (17669-k)`
+progressing words. Across the two jobs, resets of the accepted
+count occur at the original stream boundary. For a 192-candidate
+combined prefix, log2 of the modeled miss probability is
+-342.793. A nonzero ideal-model tail is not an all-seed
+guarantee or evidence that the real SHAKE instantiation fails at
+that budget; translating candidate limits to clocks also
+requires verified service bounds. No cap is added to RTL.
+
+ModelSim passed all 100 original Encaps KATs at exactly cycle
+5000, with the key sealed until that edge. A follow-up regression
+drives valid U/V read addresses while busy and monitors the
+internal commit edge separately from publication: six cases
+commit at 4958 and release at 5000 with no early read response. Holding the
+write-pending flag high across the deadline is an intentional
+negative test: it must hit the missed-release assertion, not
+produce a PASS marker. KeyGen and the shared-ciphertext Decaps
+pair still execute; the latter still falsifies a fixed deadline.
+
+Vivado 2022.2 synthesized the release preset to 28801 LUT,
+17814 FF, 24 BRAM36 equivalents, DSP0 and no latches.
+This is a synthesis result, not a routed point.
+
+```powershell
+python project_v1/scripts/model_hqc51_support1_deadline.py
+./project_v1/scripts/run_modelsim_hqc51_keygen.ps1 -Ablation joint_enc_deadline -Encaps -Cases 100 -Profile
+./project_v1/scripts/run_modelsim_hqc51_keygen.ps1 -Ablation joint_enc_deadline -Encaps -Cases 1 -InjectLateCommit
+```
+
 ## Replacement Multiplier Screen
 
 Secret support-indexed accesses of the sparse engine are not made

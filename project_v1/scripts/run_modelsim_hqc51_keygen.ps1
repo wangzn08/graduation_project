@@ -1,16 +1,19 @@
 param([ValidateRange(1,100)][int]$Cases = 100, [switch]$Encaps, [switch]$Decaps,
-      [switch]$Profile, [switch]$SameCiphertext, [switch]$RequireSameCycles,
+      [switch]$Profile, [switch]$SameCiphertext, [switch]$RequireSameCycles, [switch]$InjectLateCommit,
       [switch]$Stream, [switch]$Overlap, [switch]$WriteLocal, [switch]$MulRetire,
       [switch]$FixedHandoff, [switch]$PeakPipe, [switch]$WrapDecode, [switch]$SplitCapture,
       [switch]$BitmapLocal, [switch]$BitmapFast, [switch]$BitmapMask, [switch]$PairFunnel,
       [switch]$Rephase, [switch]$TailCarry, [switch]$RawHigh, [switch]$RephaseRetire,
       [switch]$RootGrid, [switch]$EarlyRejectHash,
-      [ValidateSet('control','mul','decode','joint','joint_split_bram','joint_radix4','joint_fo_retire','joint_fo_retire_r2','joint_fo_tap','joint_lowpipe','joint_output_isolation','joint_public_r2','joint_public_support2','joint_public_support2_trim')][string]$Ablation)
+      [ValidateSet('control','mul','decode','joint','joint_split_bram','joint_radix4','joint_fo_retire','joint_fo_retire_r2','joint_fo_tap','joint_enc_deadline','joint_lowpipe','joint_output_isolation','joint_public_r2','joint_public_support2','joint_public_support2_trim')][string]$Ablation)
 $ErrorActionPreference = 'Stop'
 if ($Encaps -and $Decaps) { throw 'Select only one operation' }
 if ($Profile -and !($Decaps -or $Encaps)) { throw 'Phase profiling requires Encaps or Decaps' }
 if ($SameCiphertext -and (!$Decaps -or $Cases -ne 2)) { throw 'Use -Decaps -Cases 2 with -SameCiphertext' }
 if ($RequireSameCycles -and !$SameCiphertext) { throw 'Use -SameCiphertext with -RequireSameCycles' }
+if ($InjectLateCommit -and (!$Encaps -or $Cases -ne 1 -or $Ablation -ne 'joint_enc_deadline')) {
+    throw 'Use -Encaps -Cases 1 -Ablation joint_enc_deadline with -InjectLateCommit'
+}
 $root = Split-Path $PSScriptRoot
 $raw = Join-Path $root 'reports/thesis_v51/kat_ref'
 $reference = Get-Content (Join-Path $raw 'reference_gate.txt') -Raw
@@ -31,8 +34,8 @@ if ($Ablation) {
     }
     $BitmapFast = $true
     $EarlyRejectHash = $true
-    $Rephase = $Ablation -in 'mul','joint','joint_split_bram','joint_radix4','joint_fo_retire','joint_fo_retire_r2','joint_fo_tap','joint_lowpipe','joint_output_isolation','joint_public_r2','joint_public_support2','joint_public_support2_trim'
-    $RootGrid = $Ablation -in 'decode','joint','joint_split_bram','joint_radix4','joint_fo_retire','joint_fo_retire_r2','joint_fo_tap','joint_lowpipe','joint_output_isolation','joint_public_r2','joint_public_support2','joint_public_support2_trim'
+    $Rephase = $Ablation -in 'mul','joint','joint_split_bram','joint_radix4','joint_fo_retire','joint_fo_retire_r2','joint_fo_tap','joint_enc_deadline','joint_lowpipe','joint_output_isolation','joint_public_r2','joint_public_support2','joint_public_support2_trim'
+    $RootGrid = $Ablation -in 'decode','joint','joint_split_bram','joint_radix4','joint_fo_retire','joint_fo_retire_r2','joint_fo_tap','joint_enc_deadline','joint_lowpipe','joint_output_isolation','joint_public_r2','joint_public_support2','joint_public_support2_trim'
 }
 if ($PeakPipe -and $MulRetire) { throw 'Isolate the peak pipeline from multiplier tail masking' }
 if ($TailCarry -and $RawHigh) { throw 'Isolate TailCarry from RawHigh' }
@@ -142,6 +145,7 @@ if ($Ablation -eq 'joint_split_bram') { $defines += 'HQC_VECTOR_SPLIT_BRAM' }
 if ($Ablation -eq 'joint_radix4') { $defines += 'HQC_MUL_RADIX4_FUNNEL' }
 if ($Ablation -in 'joint_fo_retire','joint_fo_retire_r2','joint_fo_tap') { $defines += 'HQC51_FO_RETIRE' }
 if ($Ablation -eq 'joint_fo_tap') { $defines += 'HQC51_R2_CAPTURE_TAP' }
+if ($Ablation -eq 'joint_enc_deadline') { $defines += 'HQC51_ENCAPS_DEADLINE','HQC51_OUTPUT_ISOLATION' }
 $defines = $defines | ForEach-Object { "+define+$_" }
 $files = foreach ($line in Get-Content (Join-Path $root 'sim/modelsim_filelist_kem_entropy.f')) {
     if ($line -match '^\.\./\.\./project_v1/src/(.+)$') {
@@ -178,13 +182,25 @@ try {
     $operation = if ($Encaps) { 'encaps' } elseif ($Decaps) { 'decaps' } else { 'keygen' }
     $suffix = if ($Profile) { '_profile' } else { '' }
     if ($SameCiphertext) { $suffix += '_shared_ct' }
+    if ($InjectLateCommit) { $suffix += '_late_commit' }
     $log = Join-Path $out "${operation}_${Cases}${suffix}.log"
     $plusargs = @("+vectors=$vectors", "+cases=$Cases")
     if ($Profile) { $plusargs += '+profile' }
     if ($SameCiphertext) { $plusargs += '+shared_ct' }
+    if ($InjectLateCommit) { $plusargs += '+late_commit' }
     & "$tools/vsim.exe" -c -quiet -L $library "$library.tb_hqc51_$operation" "$library.glbl" `
         @plusargs -do 'run -all; quit -f' -l $log
     $result = Get-Content $log -Raw
+    if ($InjectLateCommit) {
+        if ($result -notmatch '(?m)^# ENC_DEADLINE_TEST injected pending write before release\r?$' -or
+            $result -notmatch '(?m)^# \*\* Fatal: Encaps missed the fixed release edge\r?$' -or
+            $result -match 'HQC51 ENCAPS PASS' -or
+            [regex]::Matches($result, '(?m)^# \*\* (?:Error|Fatal):').Count -ne 1) {
+            throw 'Late-commit test did not trigger exactly the intended deadline assertion'
+        }
+        Write-Output 'PASS: injected late commit was rejected by the deadline assertion'
+        return
+    }
     $pass = if ($SameCiphertext) { 'HQC51 SHARED_CT PASS: cases=2 deadline_equal=[01]' } else { "HQC51 $operation PASS: cases=$Cases " }
     if ($LASTEXITCODE -or $result -notmatch $pass -or
         $result -match 'Failed to open readmem|\*\* Fatal:' -or $result -notmatch '# Errors: 0,') {

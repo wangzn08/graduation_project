@@ -260,9 +260,32 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
 
     logic start_accept;
     wire host_write_pending;
+`ifdef HQC51_ENCAPS_DEADLINE
+    localparam int ENC_RELEASE_CLOCKS = 5000;
+    localparam int ENC_AGE_W = $clog2(ENC_RELEASE_CLOCKS + 1);
+    logic [ENC_AGE_W-1:0] enc_release_age_q;
+    logic enc_release_active_q;
+    wire enc_release_due = enc_release_age_q == ENC_AGE_W'(ENC_RELEASE_CLOCKS);
+    wire release_allowed = !enc_release_active_q || enc_release_due;
+    always_ff @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
+            enc_release_active_q <= 1'b0;
+            enc_release_age_q <= '0;
+        end else if (start_accept) begin
+            enc_release_active_q <= mode == ENCAPS;
+            enc_release_age_q <= '0;
+        end else if (enc_release_active_q && !enc_release_due) begin
+            enc_release_age_q <= enc_release_age_q + 1'b1;
+        end
+    end
+`else
+    wire release_allowed = 1'b1;
+`endif
+    // The public boundary never releases an uncommitted result. Missing
+    // the slot is a contract failure, not permission to drop computation.
+    wire release_result = state_q == ST_DONE && !host_write_pending && release_allowed;
     assign rebuild_read = rebuild_copy && rebuild_req_q < WORDS && !host_write_pending;
-    wire host_read_idle = (state_q == ST_IDLE) ||
-                          (state_q == ST_DONE && !host_write_pending);
+    wire host_read_idle = (state_q == ST_IDLE) || release_result;
 `ifdef HQC_SDP_VECTORS
 `ifdef HQC_VECTOR_QUAD
     localparam int VECTOR_READ_AHEAD = 3;
@@ -2019,7 +2042,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
     end
 
     assign busy = (rst_n && !vectors_ready) || !host_read_idle;
-    assign done = (state_q == ST_DONE) && !host_write_pending;
+    assign done = release_result;
     assign k_out = (op_mode_q == DECAPS) ? k_dec_q : k_theta_q[255:0];
 
     logic sponge_outstanding_q, sampler_outstanding_q, mul_outstanding_q;
@@ -3174,13 +3197,19 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                     state_q <= EC_G_RUN;
                 end
 
-                ST_DONE: if (!host_write_pending) state_q <= ST_IDLE;
+                ST_DONE: if (release_result) state_q <= ST_IDLE;
                 default: state_q <= ST_IDLE;
             endcase
         end
     end
 
 `ifndef SYNTHESIS
+`ifdef HQC51_ENCAPS_DEADLINE
+    always @(negedge clk) if (rst_n && enc_release_active_q &&
+                              enc_release_age_q == ENC_AGE_W'(ENC_RELEASE_CLOCKS) &&
+                              state_q != ST_IDLE)
+        assert (done) else $fatal(1,"Encaps missed the fixed release edge");
+`endif
     always_ff @(posedge clk) begin
         if (rst_n) begin
             if (COPY_MUL_OVERLAP && rebuild_read && rebuild_req_q == 0)

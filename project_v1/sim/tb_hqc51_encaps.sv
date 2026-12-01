@@ -10,11 +10,11 @@ module tb_hqc51_encaps;
     logic [1:0] rd_vec=1;
     wire [255:0] k_out;
     wire [63:0] rd_data;
-    wire key_ready, rd_valid, busy, done;
+    wire key_ready, ct_ready, rd_valid, busy, done;
     hqc_kem_top #(.P(2),.OMEGA(67),.OMEGA_R(76),.OMEGA_E(76),.MAX_W(76)) dut(
         .clk,.rst_n,.start,.mode(ENCAPS),.seed('0),.seed_ek_in,.m_in,.salt_in,
         .seed_dk_in('0),.sigma_in('0),.key_data,.key_valid,.key_ready,.key_last,
-        .ct_data('0),.ct_valid(1'b0),.ct_ready(),.ct_last(1'b0),.seed_ek(),.seed_dk(),
+        .ct_data('0),.ct_valid(1'b0),.ct_ready,.ct_last(1'b0),.seed_ek(),.seed_dk(),
         .rd_vec,.rd_addr,.rd_data,.rd_valid,.k_out,.busy,.done);
 
     logic [7:0] pk[2241], ct[4433], m[16], salt[16], key[32], hh[32], theta[32];
@@ -23,6 +23,9 @@ module tb_hqc51_encaps;
     int mul_clocks, sample_clocks, overlap_clocks;
     int prefill_clocks, u_write_clocks, v_write_clocks;
     bit profile;
+`ifdef HQC51_ENCAPS_DEADLINE
+    bit late_commit=$test$plusargs("late_commit");
+`endif
     string vectors, base;
     int count, minimum=10000, maximum=0;
     `define SEQ dut.u_fast_core.u_seq
@@ -66,6 +69,9 @@ module tb_hqc51_encaps;
         @(negedge clk);
         for (int i=0;i<count;i++) begin
             int cycles, first_visible_key;
+`ifdef HQC51_ENCAPS_DEADLINE
+            int commit_edge;
+`endif
             logic [63:0] expected;
             base=$sformatf("%s/case_%0d%0d%0d",vectors,i/100,i/10%10,i%10);
             foreach (pk[j]) pk[j]='x;
@@ -107,13 +113,40 @@ module tb_hqc51_encaps;
             if (!busy) $fatal(1,"Encaps not accepted case=%0d",i);
             cycles=0;
             first_visible_key=-1;
+`ifdef HQC51_ENCAPS_DEADLINE
+            commit_edge=-1;
+            rd_vec=1;
+            rd_addr=0;
+`endif
             while (!done && cycles<12000) begin
+`ifdef HQC51_ENCAPS_DEADLINE
+                if ({busy,key_ready,ct_ready,rd_valid,rd_data,k_out} !==
+                    {1'b1,3'b0,64'b0,256'b0})
+                    $fatal(1,"Encaps port trace changed before release at cycle %0d",cycles);
+                if (dut.u_fast_core.u_seq.state_q == dut.u_fast_core.u_seq.ST_DONE &&
+                    !dut.u_fast_core.u_seq.host_write_pending && commit_edge<0)
+                    commit_edge=cycles;
+                // Exercise the real read interface while the result is sealed.
+                rd_vec=cycles[0] ? 2'd1 : 2'd2;
+                rd_addr=10'(cycles % 276);
+                if (late_commit && cycles==4998) begin
+                    $display("ENC_DEADLINE_TEST injected pending write before release");
+                    force dut.u_fast_core.u_seq.host_write_pending=1'b1;
+                end
+`endif
                 if (profile && first_visible_key<0 && !$isunknown(k_out) && k_out!='0)
                     first_visible_key=cycles;
                 @(negedge clk);
                 cycles++;
             end
             if (!done) $fatal(1,"Encaps timeout case=%0d state=%0d",i,dut.u_fast_core.u_seq.state_q);
+`ifdef HQC51_ENCAPS_DEADLINE
+            if (cycles!=5000 || busy!==1'b0)
+                $fatal(1,"Encaps deadline mismatch case=%0d cycles=%0d",i,cycles);
+            if (late_commit || commit_edge<0)
+                $fatal(1,"Encaps release test missed its commit/release boundary");
+            $display("ENC_DEADLINE_TEST case=%0d commit=%0d release=%0d",i,commit_edge,cycles);
+`endif
             if (profile) begin
                 $display("ENC_PORT_PROFILE case=%0d early_nonzero_key_cycle=%0d done_cycle=%0d",
                          i,first_visible_key,cycles);
