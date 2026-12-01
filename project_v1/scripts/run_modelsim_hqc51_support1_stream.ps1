@@ -1,3 +1,4 @@
+param([switch]$FixedService)
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot -Parent
 $out=Join-Path $root 'reports/thesis_v51/modelsim_support1_stream'
@@ -8,6 +9,10 @@ $files=@('src/rtl/common/hqc_kem_pkg.sv', 'src/rtl/sampler/hqc_sampler_fast.sv',
 $defines=@('+define+HQC51_S1_WORD_ASSEMBLY','+define+HQC_S1_PRIME_RESIDUE',
            '+define+HQC_BITMAP_LOCAL_WRITE','+define+HQC_BITMAP_LOOKAHEAD',
            '+define+HQC_KEM_DIRECT_INDEX')
+if ($FixedService) {
+    $out += '_fixed'
+    $defines += '+define+HQC51_S1_FIXED_SERVICE'
+}
 New-Item -ItemType Directory -Force $out | Out-Null
 Push-Location $out
 try {

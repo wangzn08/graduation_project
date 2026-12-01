@@ -104,6 +104,13 @@ module hqc_sampler_fast import hqc_kem_pkg::*; #(
     logic [3:0] bytes_next_pos;
     logic [1:0] bytes_take;
     logic candidate_complete;
+`ifdef HQC51_S1_FIXED_SERVICE
+    logic s1_threshold_reject_q;
+    wire s1_rejected = s1_threshold_reject_q;
+    initial if (!BITMAP) $error("Fixed Support1 service requires bitmap duplicate checking");
+`else
+    wire s1_rejected = 1'b0;
+`endif
 `ifdef HQC51_S1_WORD_ASSEMBLY
     logic [23:0] candidate_chunk;
 `endif
@@ -174,7 +181,7 @@ module hqc_sampler_fast import hqc_kem_pkg::*; #(
     wire bitmap_hit = bitmap_low ? bitmap_low_hit :
         (bitmap_word_valid_q && bitmap_rdata[bitmap_target_q[5:0]]);
     wire bitmap_accept = state_q == SA_BM_COMMIT &&
-                          (!bitmap_support1_q || !bitmap_hit);
+                          (!bitmap_support1_q || (!bitmap_hit && !s1_rejected));
 `ifdef HQC_KEM_DIRECT_INDEX
     // Raw Support2 candidates are provisional until the bitmap correction.
     assign final_idx_valid = BITMAP && bitmap_accept;
@@ -573,6 +580,9 @@ module hqc_sampler_fast import hqc_kem_pkg::*; #(
             rand_bytes_used <= '0;
             candidate_q <= '0;
             candidate_byte_q <= '0;
+`ifdef HQC51_S1_FIXED_SERVICE
+            s1_threshold_reject_q <= 1'b0;
+`endif
             reduce_rem_q <= '0;
             reduce_group_q <= '0;
             reduced_candidate_q <= '0;
@@ -628,7 +638,11 @@ module hqc_sampler_fast import hqc_kem_pkg::*; #(
                     if (candidate_complete) begin
                         candidate_q <= completed_candidate;
                         candidate_byte_q <= '0;
+`ifdef HQC51_S1_FIXED_SERVICE
+                        s1_threshold_reject_q <= completed_candidate >= REJECTION_LIMIT;
+`else
                         if (completed_candidate < REJECTION_LIMIT) begin
+`endif
 `ifdef HQC_S1_PRIME_RESIDUE
                             if (N > 4095) begin
                                 // The first three radix-16 digits never
@@ -645,7 +659,9 @@ module hqc_sampler_fast import hqc_kem_pkg::*; #(
                             reduce_group_q <= '0;
 `endif
                             state_q <= SA_S1_REDUCE;
+`ifndef HQC51_S1_FIXED_SERVICE
                         end
+`endif
                     end else candidate_byte_q <= candidate_byte_q + bytes_take;
                 end
 
@@ -656,7 +672,9 @@ module hqc_sampler_fast import hqc_kem_pkg::*; #(
                         reduced_candidate_q <= reduce_next;
                         scan_base_q <= '0;
                         if (BITMAP) begin
-                            bitmap_target_q <= reduce_next;
+                            // Rejected words take the same service, but only
+                            // query dummy position zero and never commit.
+                            bitmap_target_q <= s1_rejected ? '0 : reduce_next;
                             state_q <= SA_BM_QUERY;
                         end else state_q <= SA_S1_SCAN_PRIME;
                     end else begin
@@ -785,7 +803,7 @@ module hqc_sampler_fast import hqc_kem_pkg::*; #(
                 SA_BM_QUERY: state_q <= SA_BM_COMMIT;
                 SA_BM_COMMIT: begin
                     if (bitmap_support1_q) begin
-                        if (bitmap_hit) state_q <= SA_S1_GET;
+                        if (bitmap_hit || s1_rejected) state_q <= SA_S1_GET;
                         else if (accepted_count_q == weight_q-1'b1) state_q <= SA_FLUSH;
                         else begin
                             accepted_count_q <= accepted_count_q + 1'b1;

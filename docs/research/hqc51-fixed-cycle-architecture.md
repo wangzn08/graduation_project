@@ -791,6 +791,38 @@ and the full independent attempt/index counts. This test
 does not model a particular SHAKE seed, and the observed gap
 is not a sponge-backpressure bound.
 
+### Equal Local Service for Support1
+
+`joint_s1_fixed` runs threshold-rejected candidates through
+the same local schedule as valid and duplicate candidates.
+The threshold result accompanies the candidate through three
+reduction clocks. The query selects dummy index zero when the
+flag is set, and the flag suppresses both bitmap insertion
+and index commit. The state machine spends one query and one
+commit clock in both cases. The original acceptance order,
+byte consumption and uncapped continuation are unchanged.
+
+For M > 0 candidates in one aligned job, the exact local
+service is 6M + floor((3M-1)/8) - floor((3M-1)/24) clocks,
+excluding word handshakes/waiting, start and finish. This
+follows from the three reduction, query and commit clocks
+plus the word assembly count above. The two 22083-attempt
+stress runs test this per candidate, including threshold-1
+and threshold. This does not make the bitmap address or the
+commit enable independent of input, and does not bound M.
+
+Six golden cases per KEM operation and paired FO rejects pass
+at 2648/4958/8777/8777. The fixed-ciphertext comparison still
+reports 8777 vs 8783, because candidate counts differ.
+Exploratory synthesis (dirty receipt, no route) reports 29543
+LUT, 19489 FF, 24 BRAM36 equivalents, DSP0 and no latches;
+the estimated setup WNS at 8 ns is -0.891 ns.
+
+```powershell
+./project_v1/scripts/run_modelsim_hqc51_support1_stream.ps1 -FixedService
+./project_v1/scripts/run_modelsim_hqc51_keygen.ps1 -Ablation joint_s1_fixed -Decaps -Cases 2 -SameCiphertext -Profile
+```
+
 ```powershell
 python project_v1/scripts/model_hqc51_support1_deadline.py
 ./project_v1/scripts/run_modelsim_hqc51_support1_stream.ps1

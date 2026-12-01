@@ -10,19 +10,22 @@ module tb_hqc51_support1_stream;
     wire [14:0] idx_data;
     wire [15:0] bytes_used;
     int trial, attempts, indices, service, max_service, assembly, max_gap;
-    int last_attempt, cycle;
+    int last_attempt, cycle, finish_slots, last_candidate_assembly;
     bit count_active;
     always #4 clk=~clk;
 
     function automatic int expected_index(input int index);
         if (index==0) return trial ? 1 : 129;
+        if (index==1) return N-1;
         return index[0] ? 2+index : 512+73*index;
     endfunction
 
     function automatic logic [23:0] candidate(input int index);
         if (index==0) return 24'(expected_index(0));
+        if (index==1) return 24'd16767881;
         if (index<=PREFIX)
             return index[0] ? 24'hffffff : 24'(expected_index(0)+N*(index%949));
+        if (index==PREFIX+1) return 24'd16767880;
         return 24'(expected_index(index-PREFIX)+N*(index%949));
     endfunction
 
@@ -45,6 +48,7 @@ module tb_hqc51_support1_stream;
                         $fatal(1,"Candidate differs at offset %0d",attempts);
                     if (attempts>0 && cycle-last_attempt>max_gap) max_gap=cycle-last_attempt;
                     last_attempt=cycle;
+                    last_candidate_assembly=1+(3*attempts/8!=(3*attempts+2)/8);
                     attempts++;
                 end
             end
@@ -52,10 +56,22 @@ module tb_hqc51_support1_stream;
             default: ;
         endcase
         if (service>max_service) max_service=service;
-        if ((dut.state_q==dut.SA_S1_GET && dut.rand_word_valid_q &&
+        if (
+`ifndef HQC51_S1_FIXED_SERVICE
+            (dut.state_q==dut.SA_S1_GET && dut.rand_word_valid_q &&
              dut.candidate_complete && dut.completed_candidate>=24'd16767881) ||
+`endif
              dut.state_q==dut.SA_BM_COMMIT) begin
             if (service>7) $fatal(1,"Support1 candidate exceeded local service bound");
+`ifdef HQC51_S1_FIXED_SERVICE
+            if (service != last_candidate_assembly+5)
+                $fatal(1,"Support1 candidate did not occupy its exact local service slot");
+            if (dut.s1_rejected !== (candidate(attempts-1)>=24'd16767881))
+                $fatal(1,"Support1 threshold decision was not preserved through service");
+            if (dut.s1_rejected && (idx_valid || dut.bitmap_target_q!=0))
+                $fatal(1,"Threshold rejection incorrectly accesses a real position or commits");
+`endif
+            finish_slots++;
             service=0;
         end
         if (idx_valid) begin
@@ -74,6 +90,7 @@ module tb_hqc51_support1_stream;
         for (trial=0;trial<2;trial++) begin
             attempts=0; indices=0; service=0; max_service=0;
             assembly=0; max_gap=0; cycle=0; last_attempt=0;
+            finish_slots=0; last_candidate_assembly=0;
             count_active=1;
             start=1;
             @(negedge clk);
@@ -94,7 +111,8 @@ module tb_hqc51_support1_stream;
             end
             wait(done);
             @(negedge clk);
-            if (assembly != ATTEMPTS+(3*ATTEMPTS-1)/8-(3*ATTEMPTS-1)/24)
+            if (assembly != ATTEMPTS+(3*ATTEMPTS-1)/8-(3*ATTEMPTS-1)/24 ||
+                finish_slots != ATTEMPTS)
                 $fatal(1,"Wordwise assembly schedule differs from its model");
             $display("SUPPORT1 STREAM trial=%0d attempts=%0d commits=%0d assembly=%0d max_local=%0d max_gap=%0d",
                      trial,attempts,indices,assembly,max_service,max_gap);
