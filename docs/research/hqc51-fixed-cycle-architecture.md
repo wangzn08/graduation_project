@@ -777,8 +777,23 @@ reports 29653 LUT, 19487 FF, 24 BRAM36 equivalents, DSP0 and
 zero latches. At an 8 ns constraint the estimated setup WNS
 is -0.890 ns. No routed frequency or AT is inferred.
 
+The standalone stream regression feeds two consecutive jobs
+without resetting the sampler. Each admits one index, sees
+22016 forced threshold/duplicate rejections, and then completes
+with 66 fresh indices. It checks all 22083 assembled candidates
+and all 67 index commits per job. Both jobs use 27604 assembly
+edges and peak at seven local service edges per candidate;
+the observed inter-candidate gap, including this driver's
+source delays, is eight clocks. Low and high bitmap paths are
+covered. The total absolute consumption (66249 bytes) exceeds
+the 16-bit telemetry count; the monitor checks the modulo count
+and the full independent attempt/index counts. This test
+does not model a particular SHAKE seed, and the observed gap
+is not a sponge-backpressure bound.
+
 ```powershell
 python project_v1/scripts/model_hqc51_support1_deadline.py
+./project_v1/scripts/run_modelsim_hqc51_support1_stream.ps1
 ./project_v1/scripts/run_modelsim_hqc51_keygen.ps1 -Ablation joint_s1_word -Decaps -Cases 2 -SameCiphertext -Profile
 & E:/vivado/Vivado/2022.2/bin/vivado.bat -mode batch -source project_v1/scripts/synth_hqc51_baseline.tcl -tclargs ablation_joint_s1_word
 ```
