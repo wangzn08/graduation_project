@@ -59,7 +59,7 @@ module tb_hqc51_decaps;
 `ifdef HQC51_PAIR_H
 `ifdef HQC51_DIRECT_X
 `ifdef HQC51_S1_COMMIT_OVERLAP
-    localparam int X_PROBE_LIMIT=551, X_PROBE_Y_ATTEMPTS=67;
+    localparam int X_PROBE_LIMIT=552, X_PROBE_Y_ATTEMPTS=67;
 `elsif HQC51_S1_LOOKAHEAD
     localparam int X_PROBE_LIMIT=382, X_PROBE_Y_ATTEMPTS=67;
 `else
@@ -125,6 +125,9 @@ module tb_hqc51_decaps;
     localparam int Y_PROBE_LIMIT=76, Y_PROBE_LATE_LAUNCH=558;
 `endif
     int y_probe_attempts=0, y_probe_word=0, x_probe_attempts=0, x_probe_word=0;
+`ifdef HQC51_S1_COMMIT_OVERLAP
+    bit x_probe_row_zero_seen;
+`endif
     bit x_probe_preview_seen;
     wire [63:0] y_probe_data=probe_word(y_probe_word,y_probe_attempts);
     wire [63:0] x_probe_data=probe_word(x_probe_word,x_probe_attempts);
@@ -200,6 +203,10 @@ module tb_hqc51_decaps;
     end
     always @(negedge clk) if (rst_n && x_probe_attempts!=0 && x_probe_preview_seen && `SEQ.state_q!=`SEQ.ST_X_SAMPLE) begin
         if (`SEQ.x_rand_bytes_used_q!==16'(3*x_probe_attempts)) $fatal(1,"X budget probe consumed the wrong byte count");
+`ifdef HQC51_S1_COMMIT_OVERLAP
+        if (x_probe_attempts==X_PROBE_LIMIT && !x_probe_row_zero_seen)
+            $fatal(1,"X budget probe did not observe the committed first bitmap row");
+`endif
         $display("HQC51 X BUDGET PROBE PASS: attempts=%0d",x_probe_attempts);
         $finish;
     end
@@ -322,12 +329,17 @@ module tb_hqc51_decaps;
 `endif
         end
 `ifdef HQC51_S1_LOOKAHEAD
-        if (profile && rst_n && x_probe_attempts!=0 && phase_cycle-phase_start==1800) begin
-            if (`SEQ.direct_r1_read !== (x_probe_attempts==X_PROBE_LIMIT
 `ifdef HQC51_S1_COMMIT_OVERLAP
-                                         || x_probe_attempts==X_PROBE_LIMIT+1
+        if (profile && rst_n && x_probe_attempts==X_PROBE_LIMIT && phase_cycle-phase_start==1801) begin
+            if (`SEQ.dense_support_valid !== 1'b1 ||
+                `SEQ.dense_support_data !== {61'b0,{67{1'b1}}})
+                $fatal(1,"Early X read omitted a committed bit in row zero");
+            x_probe_row_zero_seen=1;
+            $display("HQC51 X FIRST BITMAP ROW PASS: final committed bit=66");
+        end
 `endif
-                                        ))
+        if (profile && rst_n && x_probe_attempts!=0 && phase_cycle-phase_start==1800) begin
+            if (`SEQ.direct_r1_read !== (x_probe_attempts==X_PROBE_LIMIT))
                 $fatal(1,"Lookahead X did not match the physical bitmap read boundary");
             x_probe_preview_seen=1;
         end

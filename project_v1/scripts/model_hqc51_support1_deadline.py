@@ -222,7 +222,7 @@ def main():
     if args.x_join or args.x_profile or args.direct_x:
         # Dense X needs 144 clocks; direct X checks readiness at bitmap read.
         # The first h*y product preview is at 1798 in the on-time profile.
-        x_last_done = 1798 + (2 if args.direct_x else -144)
+        x_last_done = 1798 + (2 + int(args.commit_overlap) if args.direct_x else -144)
         y_launch_cap = next(y-1 for y in range(67, 256) if done_edge(y) > 554)
         budget, worst_y = min((next(x-1 for x in range(67, 640) if x_timing(y, x)[1] > x_last_done), y)
                               for y in range(67, y_launch_cap+1))
@@ -235,7 +235,8 @@ def main():
         release_margin = 8000 - 7981
         y_budget = next(y-1 for y in range(67, 256) if done_edge(y) > 554 + release_margin)
         x_budgets = [
-            (next(x-1 for x in range(67, 640) if x_timing(y, x)[1] > 1800 + max(0, done_edge(y)-554)), y)
+            (next(x-1 for x in range(67, 640)
+                  if x_timing(y, x)[1] > 1800 + int(args.commit_overlap) + max(0, done_edge(y)-554)), y)
             for y in range(67, y_budget+1)
         ]
         x_budget, worst_y = min(x_budgets)

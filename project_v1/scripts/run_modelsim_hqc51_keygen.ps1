@@ -47,7 +47,7 @@ if ($ProbeXAttempts -and (!$QueryFold -or $ProbeYAttempts)) {
     throw 'ProbeXAttempts requires -QueryFold without -ProbeYAttempts'
 }
 if ($ProbeXAttempts) {
-    $xLimit = if ($CommitOverlap) { 551 } elseif ($S1Lookahead) { 382 } elseif ($DirectX) { 341 } else { 301 }
+    $xLimit = if ($CommitOverlap) { 552 } elseif ($S1Lookahead) { 382 } elseif ($DirectX) { 341 } else { 301 }
     if ($ProbeXAttempts -notin $xLimit,($xLimit+1)) { throw "Probe X at $xLimit/$($xLimit+1)" }
 }
 if ($ProbeYAttempts) {

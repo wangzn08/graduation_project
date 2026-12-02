@@ -76,18 +76,18 @@ port clamp. This preset has only simulation evidence.
 ### Finite SHAKE Proof Obligation
 
 For the Decaps commit-overlap preset, the modeled rectangular
-budget of 202 Y attempts and 551 X attempts gives a sufficient
+budget of 202 Y attempts and 552 X attempts gives a sufficient
 prefix predicate over the actual seeded SHAKE stream. For each
-legal seed, decode the first 2259 bytes (`3 * (202 + 551)`) as
+legal seed, decode the first 2262 bytes (`3 * (202 + 552)`) as
 official Support1 candidates. Starting with an empty set, Y must
 reach weight 67 within 202 candidates; let `t` be its first
 completion index. Restart the accepted-position set for X, but
 start at candidate `t + 1`, not at candidate 203. X must reach
-weight 67 within its next 551 candidates. This reads at most 17
+weight 67 within its next 552 candidates. This reads at most 17
 SHAKE256 rate blocks; those blocks are a verification horizon,
 not a limit imposed on the running sampler.
 
-The model reports `X_BUDGET_MIN=551 X_BUDGET_MAX=551` across
+The model reports `X_BUDGET_MIN=552 X_BUDGET_MAX=552` across
 all modeled first Y completions from 67 through 202. Using Y's
 actual completion index to choose an X budget does not reduce the
 17-block proof horizon under this calendar.
