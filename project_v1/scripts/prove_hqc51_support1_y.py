@@ -48,20 +48,46 @@ def first_valid_positions(prefix):
             for i in range(len(raw))]
 
 
+def sorted_misses(prefix, bind):
+    invalid = z3.BitVecVal(32767, 15)
+    raw = [z3.Concat(prefix[i+2], prefix[i+1], prefix[i]) for i in range(0, len(prefix), 3)]
+    keys = [bind(z3.If(z3.ULT(word, 16767881), z3.Extract(14, 0, z3.URem(word, 17669)), invalid))
+            for word in raw]
+    size = 1 << (len(keys)-1).bit_length()
+    keys += [invalid] * (size-len(keys))
+    block = 2
+    while block <= size:
+        stride = block // 2
+        while stride:
+            for i in range(size):
+                j = i ^ stride
+                if j > i:
+                    left, right = keys[i], keys[j]
+                    ordered = z3.ULE(left, right) if (i & block) == 0 else z3.UGE(left, right)
+                    keys[i] = bind(z3.If(ordered, left, right))
+                    keys[j] = bind(z3.If(ordered, right, left))
+            stride //= 2
+        block *= 2
+    first = [keys[0] != invalid] + [z3.And(key != invalid, key != prev)
+                                   for prev, key in zip(keys, keys[1:])]
+    return z3.PbLe([(found, 1) for found in first], 66)
+
+
 def misses(prefix):
     return z3.PbLe([(found, 1) for found in first_valid_positions(prefix)], 66)
 
 
-def x_misses(prefix, y_end):
+def x_misses(prefix, y_end, miss=misses):
     y = first_valid_positions(prefix[:3*y_end])
     return z3.And(z3.PbEq([(found, 1) for found in y[:-1]], 66), y[-1],
-                  misses(prefix[3*y_end:]))
+                  miss(prefix[3*y_end:]))
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--timeout-ms", type=int, default=2000)
     parser.add_argument("--self-test", action="store_true")
+    parser.add_argument("--sorted", action="store_true", help="Use a bitonic network for the miss predicate")
     parser.add_argument("--x-after", type=int, choices=range(67, Y_BUDGET+1), metavar="CANDIDATES")
     args = parser.parse_args()
     length = Y_BUDGET * 3
@@ -69,13 +95,16 @@ def main():
         for weight in (66, 67):
             words = list(range(weight)) + [0xffffff] * (Y_BUDGET - weight)
             raw = b"".join(word.to_bytes(3, "little") for word in words)
-            assert z3.is_true(z3.simplify(misses([z3.BitVecVal(byte, 8) for byte in raw]))) == (weight == 66)
+            prefix = [z3.BitVecVal(byte, 8) for byte in raw]
+            for predicate in (misses(prefix), sorted_misses(prefix, z3.simplify)):
+                assert z3.is_true(z3.simplify(predicate)) == (weight == 66)
         for seed in (bytes(32), bytes(range(32)), bytes([255])*32):
             lanes = [z3.BitVecVal(int.from_bytes(seed[i:i+8], "little"), 64) for i in range(0, 32, 8)]
             prefix = shake_prefix(lanes, length, z3.simplify)
             concrete = bytes(z3.simplify(byte).as_long() for byte in prefix)
             assert concrete == shake_256(seed).digest(length)
             assert z3.is_true(z3.simplify(misses(prefix))) == (completion(concrete, 0, Y_BUDGET) is None)
+            assert z3.eq(z3.simplify(misses(prefix)), z3.simplify(sorted_misses(prefix, z3.simplify)))
         words = list(range(67)) + [0]*67 + list(range(1, 67))
         raw = b"".join(word.to_bytes(3, "little") for word in words)
         prefix = [z3.BitVecVal(byte, 8) for byte in raw]
@@ -91,12 +120,13 @@ def main():
     solver = z3.Solver()
     solver.set(timeout=args.timeout_ms)
     def bind(val):
-        lane = z3.FreshConst(z3.BitVecSort(64), "lane")
+        lane = z3.FreshConst(val.sort(), "word")
         solver.add(lane == val)
         return lane
 
     prefix = shake_prefix(seed, length, bind)
-    solver.add(misses(prefix) if args.x_after is None else x_misses(prefix, args.x_after))
+    miss = (lambda words: sorted_misses(words, bind)) if args.sorted else misses
+    solver.add(miss(prefix) if args.x_after is None else x_misses(prefix, args.x_after, miss))
     print(f"EXACT_{query}_QUERY_READY bytes={length}", flush=True)
     result = solver.check()
     print(f"DERIVED_SEED_{query}_QUERY={result}")
