@@ -20,7 +20,8 @@ if ($DirectWord -and !$PairH) { throw 'DirectWord requires PairH' }
 if ($EarlyFold -and !$DirectWord) { throw 'EarlyFold requires DirectWord' }
 if ($QueryFold -and !$EarlyFold) { throw 'QueryFold requires EarlyFold' }
 if ($DirectX -and !$QueryFold) { throw 'DirectX requires QueryFold' }
-if ($S1Lookahead -and (!$DirectX -or $SupportJoinProbe -or $DelayX -or $DelayY)) {
+if ($S1Lookahead -and (!$DirectX -or $DelayX -or $DelayY -or
+    ($SupportJoinProbe -and !($CommitOverlap -and $SupportJoinProbe -in 'YAtRelease','YAfterRelease')))) {
     throw 'S1Lookahead requires DirectX and does not use the unbuffered timing probes'
 }
 if ($PublicRelease -and (!$DirectX -or $DelayX -or $DelayY -or $ProbeXAttempts -or $ProbeYAttempts)) {

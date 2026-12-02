@@ -1549,9 +1549,13 @@ counts and release at 8000. The extended cycle model matches both
 Y/X profiles and projects budgets of 202/551 attempts under the
 DirectX release calendar. Integrated synthetic probes confirm that
 Y 202/203 launches at 573/576 and X 551/552 respectively meets/misses
-the physical bitmap read at 1800. These probes stop at the joins;
-they are not full KEM transactions or a seed-wide bound. No synthesis
-was run.
+the physical bitmap read at 1800. These synthetic probes stop at the
+joins. The separate full C witness tests `YAtRelease` and `YAfterRelease`
+also pass with CommitOverlap: stalling only delivery retains all bytes
+and the C fallback result. A Y done edge of 573 commits and releases
+at 8000, while 574 finishes at 8001 with the release guard disabled.
+This is a timing injection, not a naturally late seed or a seed-wide
+bound. No synthesis was run.
 
 On the combined commit-overlap release preset at `71a363a`,
 eight ordinary cases per mode plus eight FO rejects again release
