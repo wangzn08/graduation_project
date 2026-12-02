@@ -119,6 +119,11 @@ and replays the concrete derived seed; UNKNOWN returns 2. The
 initial full-round five-second checks of Y and X-after-67 both
 timed out. They do not establish any SHAKE bound.
 
+Use `--master` to include both official seed-derivation hashes in
+the query. The self-test compares the resulting seed and sponge
+bytes against `hashlib`. The initial master-seed Y query timed out
+at ten seconds and returned exit code 2, not a proof or witness.
+
 An UNSAT result for the negation with exact SHAKE initialization,
 domain separation, byte order and candidate filtering would prove
 this sufficient predicate. A satisfying seed would first be a

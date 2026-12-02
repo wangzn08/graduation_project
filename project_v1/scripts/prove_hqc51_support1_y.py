@@ -1,11 +1,11 @@
-"""Bounded exact Y or X query over arbitrary derived HQC-1 seeds."""
+"""Bounded exact Y or X query over derived or master HQC-1 seeds."""
 
 import argparse
 from hashlib import shake_256
 
 import z3
 
-from check_hqc51_support1_prefix import X_BUDGET, Y_BUDGET, completion
+from check_hqc51_support1_prefix import X_BUDGET, Y_BUDGET, completion, derive_seed_dk
 
 
 RC = (
@@ -19,9 +19,10 @@ RC = (
 ROT = (0, 1, 62, 28, 27, 36, 44, 6, 55, 20, 3, 10, 43, 25, 39, 41, 45, 15, 21, 8, 18, 2, 61, 56, 14)
 
 
-def shake_prefix(seed, length, reduce):
-    a = list(seed) + [z3.BitVecVal(x, 64) for x in
-                      [0x1f] + [0]*11 + [1 << 63] + [0]*8]
+def shake_prefix(seed, length, reduce, *, rate=17, delimiter=0x1f, domain=None):
+    a = list(seed) + [z3.BitVecVal(0, 64)] * 21
+    a[4] = z3.BitVecVal(delimiter if domain is None else (delimiter << 8) | domain, 64)
+    a[rate-1] ^= 1 << 63
     out = []
     while len(out) < length:
         for rc in RC:
@@ -36,8 +37,15 @@ def shake_prefix(seed, length, reduce):
                  for y in range(5) for x in range(5)]
             a[0] ^= rc
             a = [reduce(val) for val in a]
-        out.extend(z3.Extract(8*i+7, 8*i, lane) for lane in a[:17] for i in range(8))
+        out.extend(z3.Extract(8*i+7, 8*i, lane) for lane in a[:rate] for i in range(8))
     return out[:length]
+
+
+def derive_seed_lanes(master, bind):
+    pke = shake_prefix(master, 32, bind, domain=16)
+    pke_lanes = [z3.Concat(*reversed(pke[i:i+8])) for i in range(0, 32, 8)]
+    dk = shake_prefix(pke_lanes, 32, bind, rate=9, delimiter=0x06, domain=2)
+    return [z3.Concat(*reversed(dk[i:i+8])) for i in range(0, 32, 8)]
 
 
 def first_valid_positions(prefix):
@@ -87,6 +95,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--timeout-ms", type=int, default=2000)
     parser.add_argument("--self-test", action="store_true")
+    parser.add_argument("--master", action="store_true", help="Encode the official KEM master-seed derivation")
     parser.add_argument("--sorted", action="store_true", help="Use a bitonic network for the miss predicate")
     parser.add_argument("--x-after", type=int, choices=range(67, Y_BUDGET+1), metavar="CANDIDATES")
     args = parser.parse_args()
@@ -100,6 +109,9 @@ def main():
                 assert z3.is_true(z3.simplify(predicate)) == (weight == 66)
         for seed in (bytes(32), bytes(range(32)), bytes([255])*32):
             lanes = [z3.BitVecVal(int.from_bytes(seed[i:i+8], "little"), 64) for i in range(0, 32, 8)]
+            dk = b"".join(z3.simplify(lane).as_long().to_bytes(8, "little")
+                           for lane in derive_seed_lanes(lanes, z3.simplify))
+            assert dk == derive_seed_dk(seed)
             prefix = shake_prefix(lanes, length, z3.simplify)
             concrete = bytes(z3.simplify(byte).as_long() for byte in prefix)
             assert concrete == shake_256(seed).digest(length)
@@ -124,25 +136,26 @@ def main():
         solver.add(lane == val)
         return lane
 
-    prefix = shake_prefix(seed, length, bind)
+    domain = "MASTER_SEED" if args.master else "DERIVED_SEED"
+    prefix = shake_prefix(derive_seed_lanes(seed, bind) if args.master else seed, length, bind)
     miss = (lambda words: sorted_misses(words, bind)) if args.sorted else misses
     solver.add(miss(prefix) if args.x_after is None else x_misses(prefix, args.x_after, miss))
     print(f"EXACT_{query}_QUERY_READY bytes={length}", flush=True)
     result = solver.check()
-    print(f"DERIVED_SEED_{query}_QUERY={result}")
+    print(f"{domain}_{query}_QUERY={result}")
     if result == z3.unknown:
         print(solver.reason_unknown())
         return 2
     if result == z3.sat:
         model = solver.model()
         value = b"".join(model.eval(lane, model_completion=True).as_long().to_bytes(8, "little") for lane in seed)
-        stream = shake_256(value).digest(length)
+        stream = shake_256(derive_seed_dk(value) if args.master else value).digest(length)
         y = completion(stream, 0, Y_BUDGET)
         if args.x_after is None:
             assert y is None
         else:
             assert y == args.x_after and completion(stream, y, X_BUDGET) is None
-        print(f"DERIVED_SEED_ONLY={value.hex()}")
+        print(f"{domain}_WITNESS={value.hex()}")
         return 1
     return 0
 

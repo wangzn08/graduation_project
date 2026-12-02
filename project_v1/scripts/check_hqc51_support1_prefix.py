@@ -7,6 +7,11 @@ Y_BUDGET, X_BUDGET = 202, 552
 PREFIX_BYTES = 3 * (Y_BUDGET + X_BUDGET)
 
 
+def derive_seed_dk(master_seed):
+    seed_pke = shake_256(master_seed + b"\x10").digest(32)
+    return sha3_512(seed_pke + b"\x02").digest()[:32]
+
+
 def completion(prefix, start, budget):
     seen = set()
     for i in range(start, start + budget):
@@ -64,8 +69,7 @@ def main():
         if len(seed) != 32:
             parser.error("Expected a 32-byte hexadecimal seed")
         if not args.derived:
-            seed_pke = shake_256(seed + b"\x10").digest(32)
-            seed = sha3_512(seed_pke + b"\x02").digest()[:32]
+            seed = derive_seed_dk(seed)
         y, x = check_prefix(shake_256(seed).digest(PREFIX_BYTES))
         passed = y is not None and x is not None
         failed |= not passed
