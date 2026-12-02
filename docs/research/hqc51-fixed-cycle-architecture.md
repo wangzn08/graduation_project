@@ -1536,3 +1536,17 @@ $cfg = @{Ablation='joint_early_r2_mul'; PairH=$true; DirectWord=$true; EarlyFold
 ./project_v1/scripts/run_modelsim_hqc51_keygen.ps1 @cfg -Decaps -Cases 2 -SameCiphertext -SeedWitness -Profile -PublicRelease -RequireSameCycles
 python project_v1/scripts/model_hqc51_support1_deadline.py --direct-word --early-fold --query-fold --direct-x --lookahead --decaps-release-model
 ```
+
+### Overlap Support1 Commit And Assembly
+
+The opt-in `-CommitOverlap` sampler assembles the next fragment on
+a nonterminal commit edge. The last accepted index blocks both the
+transfer and fragment update, even with extra source data available.
+The standalone regression checks 22,083 attempts per stream, exact
+word transfers and byte consumption, and all 2^24 reducer inputs.
+Both official same-ciphertext witnesses retain their original byte
+counts and release at 8000. The extended cycle model matches both
+Y/X profiles and projects budgets of 202/551 attempts under the
+DirectX release calendar. Those numerical boundaries have not yet
+been probed in the integrated overlap variant, and the model is not
+a seed-wide bound. No synthesis was run.

@@ -125,6 +125,8 @@ module hqc_sampler_fast import hqc_kem_pkg::*; #(
     localparam bit S1_DIRECT_WORD = 1'b0;
 `endif
     wire s1_get_fire = rand_word_valid_q || (S1_DIRECT_WORD && rand_fire);
+    wire s1_assembly_slot;
+    wire s1_assembly_fire = s1_assembly_slot && s1_get_fire;
     wire [3:0] s1_byte_pos = S1_DIRECT_WORD && !rand_word_valid_q ? 4'd0 : rand_byte_pos_q;
 
     logic [23:0] candidate_q;
@@ -147,7 +149,7 @@ module hqc_sampler_fast import hqc_kem_pkg::*; #(
 `ifdef HQC51_S1_FOLD_REDUCE
     initial if (N!=17669 || LOGN!=15) $error("Folded Support1 reduction requires HQC-1");
     hqc51_support1_fold_reduce u_fold_reduce (
-        .clk,.load(S1_EARLY_FOLD ? state_q==SA_S1_GET && s1_get_fire && candidate_complete :
+        .clk,.load(S1_EARLY_FOLD ? s1_assembly_fire && candidate_complete :
                                   state_q==SA_S1_REDUCE && reduce_group_q==3'd4),
         .candidate(S1_EARLY_FOLD ? completed_candidate : candidate_q),.residue(reduce_result)
     );
@@ -245,6 +247,15 @@ module hqc_sampler_fast import hqc_kem_pkg::*; #(
         (bitmap_word_valid_q && bitmap_rdata[bitmap_target_q[5:0]]);
     wire bitmap_accept = state_q == SA_BM_COMMIT &&
                           (!bitmap_support1_q || (!bitmap_hit && !s1_rejected));
+`ifdef HQC51_S1_COMMIT_OVERLAP
+    localparam bit S1_COMMIT_OVERLAP = 1'b1;
+    initial if (!(S1_DIRECT_WORD && S1_QUERY_FOLD)) $error("Support1 commit overlap requires direct word and query fold");
+`else
+    localparam bit S1_COMMIT_OVERLAP = 1'b0;
+`endif
+    wire s1_last_commit = bitmap_accept && bitmap_support1_q && accepted_count_q==weight_q-1'b1;
+    assign s1_assembly_slot = state_q == SA_S1_GET ||
+                              (S1_COMMIT_OVERLAP && state_q == SA_BM_COMMIT && bitmap_support1_q && !s1_last_commit);
 `ifdef HQC_KEM_DIRECT_INDEX
     // Raw Support2 candidates are provisional until the bitmap correction.
     assign final_idx_valid = BITMAP && bitmap_accept;
@@ -504,7 +515,7 @@ module hqc_sampler_fast import hqc_kem_pkg::*; #(
         mul_sum = mul_acc_q + mul_term;
         mul_final_sum = mul_acc_q + (mul_mcand_q << 2);
 
-        need_random = (state_q == SA_S1_GET) || (!SUPPORT1_ONLY && state_q == SA_S2_GET);
+        need_random = s1_assembly_slot || (!SUPPORT1_ONLY && state_q == SA_S2_GET);
         rand_ready = need_random && !rand_word_valid_q && !rand_last_word_q;
     end
 
@@ -683,53 +694,68 @@ module hqc_sampler_fast import hqc_kem_pkg::*; #(
                     state_q <= (SUPPORT1_ONLY || stype == S_SUPPORT1) ? SA_S1_GET : SA_S2_GET;
                 end
 
-                SA_S1_GET: if (s1_get_fire) begin
-                    rand_bytes_used <= rand_bytes_used + 16'(bytes_take);
-                    if (bytes_next_pos == 4'd8) begin
-                        rand_byte_pos_q <= '0;
-                        rand_word_valid_q <= 1'b0;
-                    end else begin
-                        rand_byte_pos_q <= bytes_next_pos;
+                SA_S1_GET, SA_BM_COMMIT: begin
+                    if (state_q == SA_BM_COMMIT) begin
+                        if (bitmap_support1_q) begin
+                            if (s1_last_commit) state_q <= SA_FLUSH;
+                            else begin
+                                if (bitmap_accept) accepted_count_q <= accepted_count_q + 1'b1;
+                                state_q <= SA_S1_GET;
+                            end
+                        end else if (fix_i_q == 0) state_q <= SA_FLUSH;
+                        else begin
+                            fix_i_q <= fix_i_q - 1'b1;
+                            state_q <= BITMAP_LOOKAHEAD ? SA_BM_INDEX_WAIT : SA_S2_FIX_PRIME;
+                        end
                     end
+                    if (s1_assembly_fire) begin
+                        rand_bytes_used <= rand_bytes_used + 16'(bytes_take);
+                        if (bytes_next_pos == 4'd8) begin
+                            rand_byte_pos_q <= '0;
+                            rand_word_valid_q <= 1'b0;
+                        end else begin
+                            rand_byte_pos_q <= bytes_next_pos;
+                        end
 `ifdef HQC51_S1_WORD_ASSEMBLY
-                    candidate_q <= completed_candidate;
-`else
-                    case (candidate_byte_q)
-                        2'd0: candidate_q[7:0] <= stream_byte;
-                        2'd1: candidate_q[15:8] <= stream_byte;
-                        default: candidate_q[23:16] <= stream_byte;
-                    endcase
-`endif
-                    if (candidate_complete) begin
                         candidate_q <= completed_candidate;
-                        candidate_byte_q <= '0;
-`ifdef HQC51_S1_FIXED_SERVICE
-                        s1_threshold_reject_q <= completed_candidate >= REJECTION_LIMIT;
 `else
-                        if (completed_candidate < REJECTION_LIMIT) begin
+                        case (candidate_byte_q)
+                            2'd0: candidate_q[7:0] <= stream_byte;
+                            2'd1: candidate_q[15:8] <= stream_byte;
+                            default: candidate_q[23:16] <= stream_byte;
+                        endcase
+`endif
+                        if (candidate_complete) begin
+                            candidate_q <= completed_candidate;
+                            candidate_byte_q <= '0;
+`ifdef HQC51_S1_FIXED_SERVICE
+                            s1_threshold_reject_q <= completed_candidate >= REJECTION_LIMIT;
+`else
+                            if (completed_candidate < REJECTION_LIMIT) begin
 `endif
 `ifdef HQC51_S1_FOLD_REDUCE
-                            reduce_group_q <= S1_EARLY_FOLD ? 3'd5 : 3'd4;
+                                reduce_group_q <= S1_EARLY_FOLD ? 3'd5 : 3'd4;
 `elsif HQC_S1_PRIME_RESIDUE
-                            if (N > 4095) begin
-                                // The first three radix-16 digits never
-                                // reach N, so load their remainder directly.
-                                reduce_rem_q <= 15'(completed_candidate[23:12]);
-                                candidate_q <= {completed_candidate[11:0], 12'd0};
-                                reduce_group_q <= 3'd3;
-                            end else begin
+                                if (N > 4095) begin
+                                    // The first three radix-16 digits never
+                                    // reach N, so load their remainder directly.
+                                    reduce_rem_q <= 15'(completed_candidate[23:12]);
+                                    candidate_q <= {completed_candidate[11:0], 12'd0};
+                                    reduce_group_q <= 3'd3;
+                                end else begin
+                                    reduce_rem_q <= '0;
+                                    reduce_group_q <= '0;
+                                end
+`else
                                 reduce_rem_q <= '0;
                                 reduce_group_q <= '0;
-                            end
-`else
-                            reduce_rem_q <= '0;
-                            reduce_group_q <= '0;
 `endif
-                            state_q <= SA_S1_REDUCE;
+                                state_q <= SA_S1_REDUCE;
 `ifndef HQC51_S1_FIXED_SERVICE
-                        end
+                            end
 `endif
-                    end else candidate_byte_q <= candidate_byte_q + bytes_take;
+                        end else candidate_byte_q <= candidate_byte_q + bytes_take;
+                    end
                 end
 
                 SA_S1_REDUCE: begin
@@ -870,20 +896,6 @@ module hqc_sampler_fast import hqc_kem_pkg::*; #(
                     state_q <= BITMAP_LOOKAHEAD ? SA_BM_COMMIT : SA_BM_QUERY;
                 end
                 SA_BM_QUERY: state_q <= SA_BM_COMMIT;
-                SA_BM_COMMIT: begin
-                    if (bitmap_support1_q) begin
-                        if (bitmap_hit || s1_rejected) state_q <= SA_S1_GET;
-                        else if (accepted_count_q == weight_q-1'b1) state_q <= SA_FLUSH;
-                        else begin
-                            accepted_count_q <= accepted_count_q + 1'b1;
-                            state_q <= SA_S1_GET;
-                        end
-                    end else if (fix_i_q == 0) state_q <= SA_FLUSH;
-                    else begin
-                        fix_i_q <= fix_i_q - 1'b1;
-                        state_q <= BITMAP_LOOKAHEAD ? SA_BM_INDEX_WAIT : SA_S2_FIX_PRIME;
-                    end
-                end
 
                 SA_FLUSH: state_q <= SA_DONE;
                 SA_DONE: state_q <= SA_IDLE;

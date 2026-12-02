@@ -9,9 +9,12 @@ param([ValidateRange(1,100)][int]$Cases = 100, [switch]$Encaps, [switch]$Decaps,
       [switch]$QueryFold, [ValidateSet(76,77,82,83,96,97,125,126,130,131,134,135,140,141)][int]$ProbeYAttempts,
       [switch]$DirectX, [switch]$PublicRelease, [switch]$StressSupport2, [switch]$DecoderStress, [int]$ProbeXAttempts,
       [ValidateSet('OnTime','MissX','YAtRelease','YAfterRelease','BothAtRelease')][string]$SupportJoinProbe,
-      [switch]$S1Lookahead,
+      [switch]$S1Lookahead,[switch]$CommitOverlap,
       [ValidateSet('control','mul','decode','joint','joint_split_bram','joint_radix4','joint_fo_retire','joint_fo_retire_r2','joint_fo_tap','joint_s1_word','joint_s1_fixed','joint_s1_fold','joint_parallel_h','joint_wide_h','joint_early_r2_mul','joint_enc_deadline','joint_lowpipe','joint_output_isolation','joint_public_r2','joint_public_support2','joint_public_support2_trim')][string]$Ablation)
 $ErrorActionPreference = 'Stop'
+if ($CommitOverlap -and (!$S1Lookahead -or $ProbeYAttempts -or $ProbeXAttempts)) {
+    throw 'CommitOverlap requires S1Lookahead and an unmodified stimulus run'
+}
 if ($PairH -and $Ablation -ne 'joint_early_r2_mul') { throw 'PairH requires joint_early_r2_mul' }
 if ($DirectWord -and !$PairH) { throw 'DirectWord requires PairH' }
 if ($EarlyFold -and !$DirectWord) { throw 'EarlyFold requires DirectWord' }
@@ -186,6 +189,7 @@ if ($Ablation) {
     if ($DirectX) { $reportAblation += '_direct_x' }
     if ($PublicRelease) { $reportAblation += '_release' }
     if ($S1Lookahead) { $reportAblation += '_s1fifo' }
+    if ($CommitOverlap) { $reportAblation += '_commit' }
     $out = Join-Path $root "reports/thesis_v51/modelsim_ablation_$reportAblation"
     # ModelSim also appends internal database paths to the library directory.
     $library = $(if ($S1Lookahead) { 'hqc51s1fifo' } elseif ($PublicRelease) { 'hqc51release' } elseif ($DirectX) { 'hqc51dx' }
@@ -246,6 +250,7 @@ if ($QueryFold) { $defines += 'HQC51_S1_QUERY_FOLD' }
 if ($DirectX) { $defines += 'HQC51_DIRECT_X' }
 if ($PublicRelease) { $defines += 'HQC51_ENCAPS_DEADLINE','HQC51_KEM_RELEASE' }
 if ($S1Lookahead) { $defines += 'HQC51_S1_LOOKAHEAD' }
+if ($CommitOverlap) { $defines += 'HQC51_S1_COMMIT_OVERLAP' }
 if ($Ablation -eq 'joint_enc_deadline') { $defines += 'HQC51_ENCAPS_DEADLINE','HQC51_OUTPUT_ISOLATION' }
 $defines = $defines | ForEach-Object { "+define+$_" }
 $files = foreach ($line in Get-Content (Join-Path $root 'sim/modelsim_filelist_kem_entropy.f')) {

@@ -10,7 +10,7 @@ module tb_hqc51_support1_stream;
     wire [14:0] idx_data;
     wire [15:0] bytes_used;
     int trial, attempts, indices, service, max_service, assembly, max_gap;
-    int last_attempt, cycle, finish_slots, last_candidate_assembly;
+    int last_attempt, cycle, finish_slots, last_candidate_assembly, transfers;
     bit count_active;
     always #4 clk=~clk;
 
@@ -37,21 +37,26 @@ module tb_hqc51_support1_stream;
         .final_idx_valid(idx_valid),.final_idx_addr(idx_addr),.final_idx_data(idx_data)
     );
 
+    task automatic observe_fragment;
+        service++;
+        assembly++;
+        if (dut.candidate_complete) begin
+            if (attempts>=ATTEMPTS || dut.completed_candidate !== candidate(attempts))
+                $fatal(1,"Candidate differs at offset %0d",attempts);
+            if (attempts>0 && cycle-last_attempt>max_gap) max_gap=cycle-last_attempt;
+            last_attempt=cycle;
+            last_candidate_assembly=1+(3*attempts/8!=(3*attempts+2)/8);
+            attempts++;
+        end
+    endtask
+
     always @(posedge clk) if (rst_n && count_active) begin
         cycle++;
+        if (rand_valid && rand_ready) transfers++;
+        if (dut.s1_last_commit && (rand_ready || dut.s1_assembly_fire))
+            $fatal(1,"Last Support1 commit consumed a subsequent candidate");
         case (dut.state_q)
-            dut.SA_S1_GET: if (dut.s1_get_fire) begin
-                service++;
-                assembly++;
-                if (dut.candidate_complete) begin
-                    if (attempts>=ATTEMPTS || dut.completed_candidate !== candidate(attempts))
-                        $fatal(1,"Candidate differs at offset %0d",attempts);
-                    if (attempts>0 && cycle-last_attempt>max_gap) max_gap=cycle-last_attempt;
-                    last_attempt=cycle;
-                    last_candidate_assembly=1+(3*attempts/8!=(3*attempts+2)/8);
-                    attempts++;
-                end
-            end
+            dut.SA_S1_GET: if (dut.s1_get_fire) observe_fragment();
             dut.SA_S1_REDUCE, dut.SA_BM_QUERY, dut.SA_BM_COMMIT: service++;
             default: ;
         endcase
@@ -78,13 +83,14 @@ module tb_hqc51_support1_stream;
             finish_slots++;
             service=0;
         end
+        if (dut.state_q==dut.SA_BM_COMMIT && dut.s1_assembly_fire) observe_fragment();
         if (idx_valid) begin
             if (indices>=WEIGHT || idx_addr !== 7'(indices) ||
                 idx_data !== 15'(expected_index(indices)))
                 $fatal(1,"Support1 accepted the wrong index at slot %0d",indices);
             indices++;
         end
-        if (done && (attempts!=ATTEMPTS || indices!=WEIGHT || bytes_used!==16'(3*ATTEMPTS)))
+        if (done && (attempts!=ATTEMPTS || indices!=WEIGHT || transfers!=WORDS || bytes_used!==16'(3*ATTEMPTS)))
             $fatal(1,"Support1 terminated early or reported an incorrect byte count");
     end
 
@@ -94,7 +100,7 @@ module tb_hqc51_support1_stream;
         for (trial=0;trial<2;trial++) begin
             attempts=0; indices=0; service=0; max_service=0;
             assembly=0; max_gap=0; cycle=0; last_attempt=0;
-            finish_slots=0; last_candidate_assembly=0;
+            finish_slots=0; last_candidate_assembly=0; transfers=0;
             count_active=1;
             start=1;
             @(negedge clk);
@@ -113,8 +119,12 @@ module tb_hqc51_support1_stream;
                 @(negedge clk);
                 rand_valid=0;
             end
+            // Extra producer data must not cause a speculative transfer.
+            rand_data='1;
+            rand_valid=1;
             wait(done);
             @(negedge clk);
+            rand_valid=0;
             if (assembly != ATTEMPTS+(3*ATTEMPTS-1)/8-(3*ATTEMPTS-1)/24 ||
                 finish_slots != ATTEMPTS)
                 $fatal(1,"Wordwise assembly schedule differs from its model");
