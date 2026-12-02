@@ -1670,6 +1670,14 @@ data values and physical leakage. It does not claim the two
 traces isolate a single secret variable.
 No synthesis was run.
 
+Splitting those differences by signal on the current preset, the
+Support1 high bitmap first shows differing jointly active read/write
+addresses at 115/116 and differing read/write enables at 271/141.
+The multiplier bank read-enable vector differs at 559; a row differs
+within a jointly enabled bank at 561. The same ciphertext and public
+handshake complete at 8000 for both keys. These are clock-sampled
+internal trace differences, not an exploit or a physical leakage test.
+
 On the combined commit-overlap release preset at `71a363a`,
 eight ordinary cases per mode plus eight FO rejects again release
 at 2000/5000/8000/8000. Six canonical decoder stresses cover both

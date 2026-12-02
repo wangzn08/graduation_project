@@ -50,8 +50,11 @@ module tb_hqc51_decaps;
 `ifdef HQC51_OUTPUT_ISOLATION
     logic [55:0] access_trace[20000];
     int first_access_difference=-1;
+    int mul_read_enable_diff=-1, mul_read_addr_diff=-1;
     logic [19:0] bitmap_trace[20000];
     int first_bitmap_read_difference=-1, first_bitmap_write_difference=-1;
+    int bitmap_read_enable_diff=-1, bitmap_write_enable_diff=-1;
+    int bitmap_read_addr_diff=-1, bitmap_write_addr_diff=-1;
 `endif
     int phase_cycle=0, phase_start=0;
     int y_first_word=-1;
@@ -505,14 +508,31 @@ module tb_hqc51_decaps;
                             first_bitmap_read_difference=cycles;
                         if (first_bitmap_write_difference<0 && bitmap_trace[cycles][9:0] !== bitmap_access[9:0])
                             first_bitmap_write_difference=cycles;
+                        if (bitmap_read_enable_diff<0 && bitmap_trace[cycles][19] != bitmap_read)
+                            bitmap_read_enable_diff=cycles;
+                        if (bitmap_write_enable_diff<0 && bitmap_trace[cycles][9] != bitmap_write)
+                            bitmap_write_enable_diff=cycles;
+                        if (bitmap_read_addr_diff<0 && bitmap_read && bitmap_trace[cycles][19] &&
+                            bitmap_trace[cycles][18:10] != bitmap_access[18:10]) bitmap_read_addr_diff=cycles;
+                        if (bitmap_write_addr_diff<0 && bitmap_write && bitmap_trace[cycles][9] &&
+                            bitmap_trace[cycles][8:0] != bitmap_access[8:0]) bitmap_write_addr_diff=cycles;
                     end
                     active_access[55:48]=`SEQ.mem_mul_re;
                     for (int bank=0;bank<8;bank++)
                         active_access[6*bank+:6]=`SEQ.mem_mul_re[bank] ? `SEQ.mem_mul_row[bank] : 6'd0;
                     if ($isunknown(active_access)) $fatal(1,"Unknown active multiplier read trace");
                     if (j==0) access_trace[cycles]=active_access;
-                    else if (cycles<cross_cycles[0] && first_access_difference<0 &&
-                             access_trace[cycles] !== active_access) first_access_difference=cycles;
+                    else if (cycles<cross_cycles[0]) begin
+                        if (first_access_difference<0 && access_trace[cycles] !== active_access)
+                            first_access_difference=cycles;
+                        if (mul_read_enable_diff<0 && access_trace[cycles][55:48] != active_access[55:48])
+                            mul_read_enable_diff=cycles;
+                        for (int bank=0;bank<8;bank++) begin
+                            if (mul_read_addr_diff<0 && access_trace[cycles][48+bank] && active_access[48+bank] &&
+                                access_trace[cycles][6*bank+:6] != active_access[6*bank+:6])
+                                mul_read_addr_diff=cycles;
+                        end
+                    end
                 end
 `endif
 `ifdef HQC51_KEM_RELEASE
@@ -568,6 +588,9 @@ module tb_hqc51_decaps;
         if (shared_ct)
             $display("HQC51 SUPPORT1_BITMAP_TRACE first_read_difference=%0d first_write_difference=%0d",
                      first_bitmap_read_difference,first_bitmap_write_difference);
+            $display("HQC51 SUPPORT1_BITMAP_DETAIL read_enable=%0d write_enable=%0d read_address=%0d write_address=%0d",
+                     bitmap_read_enable_diff,bitmap_write_enable_diff,bitmap_read_addr_diff,bitmap_write_addr_diff);
+            $display("HQC51 MUL_READ_DETAIL enable=%0d address=%0d",mul_read_enable_diff,mul_read_addr_diff);
 `endif
 `ifdef HQC51_KEM_RELEASE
         if (decoder_stress) begin
