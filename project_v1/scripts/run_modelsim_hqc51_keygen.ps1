@@ -7,7 +7,7 @@ param([ValidateRange(1,100)][int]$Cases = 100, [switch]$Encaps, [switch]$Decaps,
       [switch]$Rephase, [switch]$TailCarry, [switch]$RawHigh, [switch]$RephaseRetire,
       [switch]$RootGrid, [switch]$EarlyRejectHash, [switch]$PairH, [switch]$DirectWord, [switch]$EarlyFold,
       [switch]$QueryFold, [ValidateSet(76,77,82,83,96,97,125,126)][int]$ProbeYAttempts,
-      [switch]$DirectX, [switch]$PublicRelease, [int]$ProbeXAttempts,
+      [switch]$DirectX, [switch]$PublicRelease, [switch]$StressSupport2, [int]$ProbeXAttempts,
       [ValidateSet('control','mul','decode','joint','joint_split_bram','joint_radix4','joint_fo_retire','joint_fo_retire_r2','joint_fo_tap','joint_s1_word','joint_s1_fixed','joint_s1_fold','joint_parallel_h','joint_wide_h','joint_early_r2_mul','joint_enc_deadline','joint_lowpipe','joint_output_isolation','joint_public_r2','joint_public_support2','joint_public_support2_trim')][string]$Ablation)
 $ErrorActionPreference = 'Stop'
 if ($PairH -and $Ablation -ne 'joint_early_r2_mul') { throw 'PairH requires joint_early_r2_mul' }
@@ -17,6 +17,10 @@ if ($QueryFold -and !$EarlyFold) { throw 'QueryFold requires EarlyFold' }
 if ($DirectX -and !$QueryFold) { throw 'DirectX requires QueryFold' }
 if ($PublicRelease -and (!$DirectX -or $DelayX -or $DelayY -or $ProbeXAttempts -or $ProbeYAttempts)) {
     throw 'PublicRelease requires DirectX without sampler injections'
+}
+if ($StressSupport2 -and (!$PublicRelease -or !$Encaps -or !$Profile -or $Cases -ne 2 -or
+                         $SameEncapsKey -or $InjectLateCommit)) {
+    throw 'StressSupport2 requires PublicRelease, Encaps, Profile and Cases 2 without other injections'
 }
 if (($ProbeYAttempts -or $ProbeXAttempts) -and (!$PairH -or !$Decaps -or !$Profile -or $Cases -ne 1 -or $SameCiphertext)) {
     throw 'Sampler probes require -PairH -Decaps -Profile -Cases 1 without -SameCiphertext'
@@ -247,6 +251,7 @@ try {
     if ($SameCiphertext) { $suffix += '_shared_ct' }
     if ($InjectLateCommit) { $suffix += '_late_commit' }
     if ($SameEncapsKey) { $suffix += '_same_key' }
+    if ($StressSupport2) { $suffix += '_support2_stress' }
     if ($SeedWitness) { $suffix += '_seed_witness' }
     if ($DelayY) { $suffix += '_late_y' }
     if ($DelayX) { $suffix += '_late_x' }
@@ -262,9 +267,17 @@ try {
     if ($ProbeYAttempts) { $plusargs += "+y_budget_probe=$ProbeYAttempts" }
     if ($ProbeXAttempts) { $plusargs += "+x_budget_probe=$ProbeXAttempts" }
     if ($SameEncapsKey) { $plusargs += '+same_public_key' }
+    if ($StressSupport2) { $plusargs += '+stress_support2' }
     & "$tools/vsim.exe" -c -quiet -L $library "$library.tb_hqc51_$operation" "$library.glbl" `
         @plusargs -do 'run -all; quit -f' -l $log
     $result = Get-Content $log -Raw
+    if ($StressSupport2) {
+        if ($LASTEXITCODE -or $result -notmatch '(?m)^# HQC51 ENCAPS SUPPORT2 STRESS PASS: cases=2\r?$' -or
+            $result -notmatch '# Errors: 0,' -or $result -match '\*\* Fatal:|HQC51 ENCAPS PASS') {
+            throw 'Synthetic Support2 stress failed'
+        }
+        return
+    }
     if ($ProbeYAttempts -or $ProbeXAttempts) {
         $probe = if ($ProbeXAttempts) { "X BUDGET PROBE PASS: attempts=$ProbeXAttempts" } else { "Y BUDGET PROBE PASS: attempts=$ProbeYAttempts" }
         if ($LASTEXITCODE -or $result -notmatch "(?m)^# HQC51 $probe\r?$" -or

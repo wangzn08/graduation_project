@@ -1300,3 +1300,35 @@ $cfg = @{Ablation='joint_early_r2_mul'; PairH=$true; DirectWord=$true; EarlyFold
 ./project_v1/scripts/run_modelsim_hqc51_keygen.ps1 @cfg -Decaps -Cases 8
 ./project_v1/scripts/run_modelsim_hqc51_keygen.ps1 @cfg -Encaps -Cases 1 -InjectLateCommit
 ```
+
+### Encaps Support2 Timing Under Duplicate Repair
+
+The Support2 paths do not retry on duplicates. The R2 scanner
+accepts 76 words and retires positions 75 through 0 in fixed order.
+The E and R1 bitmap path likewise uses a fixed forward mapping loop
+and descending repair loop; the hit selects replacement data and
+changes bitmap enables, not the next repair position. This establishes
+control independence of the duplicate-repair loops given their
+input and memory handshakes, not a bound on every component of KEM.
+
+The `-StressSupport2` bench holds the public key, message and salt
+constant and substitutes zero or all-one words only at RNG capture.
+Zero produces distinct mapped indices `i`; all-one maps every raw
+index to 17668 so all but the last slot are repaired. The bench
+checks all 228 final indices per transaction, replay length/content,
+the key/hash, pre-release quietness, result read validity and
+cycle-by-cycle equality of selected control signals. The synthetic
+ciphertext payload is not compared to the unchanged C ciphertext.
+
+Both stresses and all 16 unmodified C cases show Support2
+start/done at 1033/1254, 1727/2263 and 2403/2939, overall commit at
+4958 and release at 5000. The synthetic active multiplier access
+traces differ first at edge 3112. This does not establish all-input
+timing for the replay, codec, shared memories or multiplier, and
+does not bound the Support1 loops in the other two modes.
+
+```powershell
+$cfg = @{Ablation='joint_early_r2_mul'; PairH=$true; DirectWord=$true; EarlyFold=$true; QueryFold=$true; DirectX=$true; PublicRelease=$true}
+./project_v1/scripts/run_modelsim_hqc51_keygen.ps1 @cfg -Encaps -Profile -Cases 2 -StressSupport2
+./project_v1/scripts/run_modelsim_hqc51_keygen.ps1 @cfg -Encaps -Profile -Cases 16
+```

@@ -22,6 +22,7 @@ module tb_hqc51_encaps;
     int raw_words, committed;
     int mul_clocks, sample_clocks, overlap_clocks;
     int prefill_clocks, u_write_clocks, v_write_clocks;
+    int profile_age, support_start_age[3];
     bit profile;
 `ifdef HQC51_ENCAPS_DEADLINE
     bit late_commit=$test$plusargs("late_commit");
@@ -32,12 +33,49 @@ module tb_hqc51_encaps;
     string vectors, base;
     int count, minimum=10000, maximum=0;
     `define SEQ dut.u_fast_core.u_seq
+`ifdef HQC51_KEM_RELEASE
+    bit stress_support2=$test$plusargs("stress_support2");
+    bit stress_ones;
+    wire [63:0] stress_word={64{stress_ones}};
+    int stress_commits[3];
+    function automatic int stress_index(input int slot);
+        return stress_ones && slot==75 ? 17668 : slot;
+    endfunction
+    initial if (stress_support2) forever begin
+        wait (rst_n && `SEQ.state_q==`SEQ.EC_RNG_PREFILL);
+        force `SEQ.u_rng_replay.capture_data=stress_word;
+        wait (`SEQ.state_q!=`SEQ.EC_RNG_PREFILL);
+        release `SEQ.u_rng_replay.capture_data;
+    end
+    always @(posedge clk) if (stress_support2 && rst_n) begin
+        if (start) foreach (stress_commits[j]) stress_commits[j]=0;
+        if (`SEQ.final_idx_valid) begin
+            int support_id, address;
+            support_id=int'(`SEQ.support_id_q);
+            address=int'(`SEQ.final_idx_addr);
+            if (support_id>=3 || address != 75-stress_commits[support_id] ||
+                `SEQ.final_idx_data !== 15'(stress_index(address)))
+                $fatal(1,"Synthetic Support2 index mismatch support=%0d address=%0d",support_id,address);
+            stress_commits[support_id]++;
+        end
+    end
+`else
+    localparam bit stress_support2=1'b0;
+`endif
     always @(posedge clk) begin
         if (start) begin
             raw_words=0; committed=0;
             mul_clocks=0; sample_clocks=0; overlap_clocks=0;
             prefill_clocks=0; u_write_clocks=0; v_write_clocks=0;
+            profile_age=0;
+            foreach (support_start_age[j]) support_start_age[j]=-1;
         end else if (profile && busy) begin
+            profile_age++;
+            if (`SEQ.samp_start_q && `SEQ.support_id_q<3)
+                support_start_age[`SEQ.support_id_q]=profile_age;
+            if (`SEQ.samp_done && `SEQ.support_id_q<3)
+                $display("ENC_SUPPORT2_PHASE id=%0d start=%0d done=%0d",
+                         `SEQ.support_id_q,support_start_age[`SEQ.support_id_q],profile_age);
             if (`SEQ.mul_busy) mul_clocks++;
             if (`SEQ.samp_busy) sample_clocks++;
             if (`SEQ.mul_busy && `SEQ.samp_busy) overlap_clocks++;
@@ -65,6 +103,7 @@ module tb_hqc51_encaps;
         if (!$value$plusargs("vectors=%s",vectors)) $fatal(1,"Missing vectors");
         if (!$value$plusargs("cases=%d",count)) count=100;
         if (count<1 || count>100) $fatal(1,"Invalid test count");
+        if (stress_support2 && count!=2) $fatal(1,"Support2 stress requires exactly two cases");
 `ifdef HQC51_ENCAPS_DEADLINE
         if (same_public_key && count!=2) $fatal(1,"Twin Encaps requires exactly two cases");
 `endif
@@ -82,6 +121,7 @@ module tb_hqc51_encaps;
 `endif
             logic [63:0] expected;
             base=$sformatf("%s/case_%0d%0d%0d",vectors,i/100,i/10%10,i%10);
+            if (stress_support2) base={vectors,"/case_000"};
 `ifdef HQC51_ENCAPS_DEADLINE
             if (same_public_key && i==1) begin
                 rst_n=0;
@@ -112,6 +152,13 @@ module tb_hqc51_encaps;
             $readmemh({base,"_theta.mem"},theta);
             $readmemh({base,"_support_stream.mem"},random_bytes);
             $readmemh({base,"_r2.mem"},r2);
+`ifdef HQC51_KEM_RELEASE
+            if (stress_support2) begin
+                stress_ones=(i==1);
+                foreach (random_bytes[j]) random_bytes[j]={8{stress_ones}};
+                for (int j=0;j<76;j++) {r2[2*j+1],r2[2*j]}=16'(stress_index(j));
+            end
+`endif
             foreach (pk[j]) if ($isunknown(pk[j])) $fatal(1,"Missing public key byte");
             foreach (ct[j]) if ($isunknown(ct[j])) $fatal(1,"Missing ciphertext byte");
             foreach (m[j]) begin
@@ -150,20 +197,20 @@ module tb_hqc51_encaps;
                 if (dut.u_fast_core.u_seq.state_q == dut.u_fast_core.u_seq.ST_DONE &&
                     !dut.u_fast_core.u_seq.host_write_pending && commit_edge<0)
                     commit_edge=cycles;
-                if (same_public_key && cycles<5000) begin
+                if ((same_public_key || stress_support2) && cycles<5000) begin
                     control_now={`SEQ.state_q,`SEQ.sp_done,`SEQ.samp_done,`SEQ.mul_done,
                                  `SEQ.codec_done,`SEQ.host_write_pending};
                     access_now[55:48]=`SEQ.mem_mul_re;
                     for (int bank=0;bank<8;bank++)
                         access_now[6*bank+:6]=`SEQ.mem_mul_re[bank] ? `SEQ.mem_mul_row[bank] : 6'd0;
                     if ($isunknown({control_now,access_now}))
-                        $fatal(1,"Unknown control or active address in twin Encaps trace");
+                        $fatal(1,"Unknown control or active address in paired Encaps trace");
                     if (i==0) begin
                         control_trace[cycles]=control_now;
                         access_trace[cycles]=access_now;
                     end else begin
                         if (control_trace[cycles] !== control_now)
-                            $fatal(1,"Twin Encaps control divergence at cycle %0d",cycles);
+                            $fatal(1,"Paired Encaps control divergence at cycle %0d",cycles);
                         if (first_access_difference<0 && access_trace[cycles] !== access_now)
                             first_access_difference=cycles;
                     end
@@ -191,6 +238,15 @@ module tb_hqc51_encaps;
             if (same_public_key && i==1)
                 $display("ENC_TWIN_TRACE control_equal=1 first_mul_address_or_enable_difference=%0d",
                          first_access_difference);
+`ifdef HQC51_KEM_RELEASE
+            if (stress_support2) begin
+                foreach (stress_commits[j])
+                    if (stress_commits[j]!=76) $fatal(1,"Missing synthetic Support2 indices for support %0d",j);
+                if (commit_edge!=4958) $fatal(1,"Synthetic Support2 moved commit to %0d",commit_edge);
+                $display("ENC_SUPPORT2_STRESS ones=%0b commit=%0d release=%0d index_count=228 first_access_difference=%0d",
+                         stress_ones,commit_edge,cycles,first_access_difference);
+            end
+`endif
 `endif
             if (profile) begin
                 $display("ENC_PORT_PROFILE case=%0d early_nonzero_key_cycle=%0d done_cycle=%0d",
@@ -216,13 +272,14 @@ module tb_hqc51_encaps;
                         expected[8*b +:8]=ct[(vector==1 ? 0 : 2209)+8*w+b];
                     rd_addr=10'(w);
                     @(negedge clk);
-                    if (rd_valid !== 1'b1 || rd_data !== expected)
+                    if (rd_valid !== 1'b1 || (!stress_support2 && rd_data !== expected))
                         $fatal(1,"Encaps mismatch case=%0d vector=%0d word=%0d got=%h expected=%h",i,vector,w,rd_data,expected);
                 end
             end
             rd_addr='1;
         end
-        $display("HQC51 ENCAPS PASS: cases=%0d cycles=%0d..%0d",count,minimum,maximum);
+        if (stress_support2) $display("HQC51 ENCAPS SUPPORT2 STRESS PASS: cases=%0d",count);
+        else $display("HQC51 ENCAPS PASS: cases=%0d cycles=%0d..%0d",count,minimum,maximum);
         $finish;
     end
     initial begin #16000000; $fatal(1,"Testbench timeout"); end
