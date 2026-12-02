@@ -1399,3 +1399,28 @@ sh project_v1/scripts/export_hqc51_decaps_stress.sh \
 $cfg = @{Ablation='joint_early_r2_mul'; PairH=$true; DirectWord=$true; EarlyFold=$true; QueryFold=$true; DirectX=$true; PublicRelease=$true}
 ./project_v1/scripts/run_modelsim_hqc51_keygen.ps1 @cfg -Decaps -Profile -Cases 6 -DecoderStress
 ```
+
+### Composed Support1 Boundary Through Full Decaps
+
+The same-ciphertext witness test can now delay both entropy phases
+to their last safe observed completion edges, without replacing the
+SHAKE words, indices, ciphertext or C oracle. For the first witness,
+Y preserves 213 consumed bytes and completes at 554. X preserves
+201 bytes and completes at 1795. Direct X is selected at preview
+1798. All residual words, FO comparison and output-key checks pass;
+both witnesses commit at 7981 and release at 8000. This tests the
+composition of the two joins, rather than stopping at the first
+preview as the synthetic attempt-count probes do.
+
+Advancing X by one fewer clock (done at 1796) while holding the same
+Y boundary takes the original dense/serial XOR path. With the release
+guard disabled to allow observing the late result, that transaction
+matches the C oracle but finishes at 8125 rather than 7981. This is
+a measured discontinuity at the pre-preview X readiness condition,
+not a claim that a legal seed induces that delay without injection.
+
+```powershell
+$cfg = @{Ablation='joint_early_r2_mul'; PairH=$true; DirectWord=$true; EarlyFold=$true; QueryFold=$true; DirectX=$true}
+./project_v1/scripts/run_modelsim_hqc51_keygen.ps1 @cfg -Decaps -Cases 2 -SameCiphertext -SeedWitness -Profile -PublicRelease -SupportJoinProbe OnTime -RequireSameCycles
+./project_v1/scripts/run_modelsim_hqc51_keygen.ps1 @cfg -Decaps -Cases 2 -SameCiphertext -SeedWitness -Profile -SupportJoinProbe MissX
+```

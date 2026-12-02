@@ -8,6 +8,7 @@ param([ValidateRange(1,100)][int]$Cases = 100, [switch]$Encaps, [switch]$Decaps,
       [switch]$RootGrid, [switch]$EarlyRejectHash, [switch]$PairH, [switch]$DirectWord, [switch]$EarlyFold,
       [switch]$QueryFold, [ValidateSet(76,77,82,83,96,97,125,126)][int]$ProbeYAttempts,
       [switch]$DirectX, [switch]$PublicRelease, [switch]$StressSupport2, [switch]$DecoderStress, [int]$ProbeXAttempts,
+      [ValidateSet('OnTime','MissX')][string]$SupportJoinProbe,
       [ValidateSet('control','mul','decode','joint','joint_split_bram','joint_radix4','joint_fo_retire','joint_fo_retire_r2','joint_fo_tap','joint_s1_word','joint_s1_fixed','joint_s1_fold','joint_parallel_h','joint_wide_h','joint_early_r2_mul','joint_enc_deadline','joint_lowpipe','joint_output_isolation','joint_public_r2','joint_public_support2','joint_public_support2_trim')][string]$Ablation)
 $ErrorActionPreference = 'Stop'
 if ($PairH -and $Ablation -ne 'joint_early_r2_mul') { throw 'PairH requires joint_early_r2_mul' }
@@ -46,6 +47,11 @@ if ($SameCiphertext -and (!$Decaps -or $Cases -ne 2)) { throw 'Use -Decaps -Case
 if ($RequireSameCycles -and !$SameCiphertext) { throw 'Use -SameCiphertext with -RequireSameCycles' }
 if ($DelayX -and (!$DirectX -or !$SameCiphertext -or !$Profile -or $DelayY -or $RequireSameCycles)) {
     throw 'DelayX requires DirectX, SameCiphertext and Profile without other timing injections'
+}
+if ($SupportJoinProbe -and (!$DirectX -or !$SameCiphertext -or !$SeedWitness -or !$Profile -or
+    $DelayX -or $DelayY -or ([bool]$PublicRelease -ne ($SupportJoinProbe -eq 'OnTime')) -or
+    ($RequireSameCycles -and $SupportJoinProbe -eq 'MissX'))) {
+    throw 'SupportJoinProbe requires DirectX, SameCiphertext, SeedWitness and Profile; enable PublicRelease only for OnTime'
 }
 if ($SeedWitness -and !$SameCiphertext) { throw 'Use -SameCiphertext with -SeedWitness' }
 if ($DelayY -and (!$SameCiphertext -or ($Ablation -notin 'joint_parallel_h','joint_wide_h' -and !$PairH) -or $RequireSameCycles)) {
@@ -273,6 +279,7 @@ try {
     if ($SeedWitness) { $suffix += '_seed_witness' }
     if ($DelayY) { $suffix += '_late_y' }
     if ($DelayX) { $suffix += '_late_x' }
+    if ($SupportJoinProbe) { $suffix += "_join_$SupportJoinProbe" }
     if ($ProbeYAttempts) { $suffix += "_y_attempts_$ProbeYAttempts" }
     if ($ProbeXAttempts) { $suffix += "_x_attempts_$ProbeXAttempts" }
     $log = Join-Path $out "${operation}_${Cases}${suffix}.log"
@@ -282,6 +289,8 @@ try {
     if ($InjectLateCommit) { $plusargs += '+late_commit' }
     if ($DelayY) { $plusargs += '+delay_y' }
     if ($DelayX) { $plusargs += '+delay_x' }
+    if ($SupportJoinProbe) { $plusargs += '+support_join_probe' }
+    if ($SupportJoinProbe -eq 'MissX') { $plusargs += '+miss_support_x' }
     if ($ProbeYAttempts) { $plusargs += "+y_budget_probe=$ProbeYAttempts" }
     if ($ProbeXAttempts) { $plusargs += "+x_budget_probe=$ProbeXAttempts" }
     if ($SameEncapsKey) { $plusargs += '+same_public_key' }
@@ -339,6 +348,17 @@ try {
                      $result -notmatch '(?m)^# HQC51 SHARED_CT PASS: cases=2 deadline_equal=0')) {
         throw 'Injected X lateness did not exercise the golden fallback'
     }
+    if ($SupportJoinProbe -eq 'OnTime' -and (
+        $result -notmatch '(?m)^# HQC51 SUPPORT JOIN PROBE y_done=554 x_done=1795 preview=1798 direct_x=1\r?$' -or
+        [regex]::Matches($result, '(?m)^# DEC_DEADLINE_TEST reject=1 commit=7981 release=8000\r?$').Count -ne 2)) {
+        throw 'On-time join probe did not preserve commit and release'
+    }
+    if ($SupportJoinProbe -eq 'MissX' -and (
+        $result -notmatch '(?m)^# HQC51 SUPPORT JOIN PROBE y_done=554 x_done=1796 preview=1798 direct_x=0\r?$' -or
+        $result -notmatch '(?m)^# DECAPS PROFILE .* ST_XOR_ISSUE' -or
+        $result -notmatch '(?m)^# HQC51 SHARED_CT PASS: cases=2 deadline_equal=0')) {
+        throw 'One-clock X miss did not exercise the golden fallback'
+    }
     if ($Ablation) {
         $config = @{
             variant = "ablation_$reportAblation"; operation = $operation; cases = $Cases
@@ -351,6 +371,7 @@ try {
             support1_seed_witness = [bool]$SeedWitness
             injected_y_delay = [bool]$DelayY
             injected_x_delay = [bool]$DelayX
+            support_join_probe = $SupportJoinProbe
             observed_deadline_equal = if ($SameCiphertext) { $result -match 'deadline_equal=1' } else { $null }
             shared_ct_sha256 = if ($SameCiphertext) { (Get-FileHash (Join-Path $vectors 'cross_ct.mem')).Hash }
             shared_pair_sha256 = if ($SameCiphertext) { (Get-FileHash (Join-Path $vectors 'cross_pair.mem')).Hash }

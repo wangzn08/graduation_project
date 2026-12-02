@@ -58,6 +58,23 @@ module tb_hqc51_decaps;
 `ifdef HQC51_DIRECT_X
     localparam int X_PROBE_LIMIT=340, X_PROBE_Y_ATTEMPTS=67;
     bit delay_x=$test$plusargs("delay_x");
+    bit support_join_probe=$test$plusargs("support_join_probe");
+    bit miss_support_x=$test$plusargs("miss_support_x");
+    int join_previews=0;
+    initial if (support_join_probe) begin
+        wait(rst_n && `SEQ.state_q==`SEQ.ST_Y_SAMPLE);
+        @(negedge clk);
+        force `SEQ.tb_stall_y=1'b1;
+        // First witness requires 247 clocks from first Y word to done.
+        while (phase_cycle+1-phase_start<307) @(negedge clk);
+        release `SEQ.tb_stall_y;
+        wait (`SEQ.state_q==`SEQ.ST_X_SAMPLE);
+        @(negedge clk);
+        force `SEQ.tb_stall_x=1'b1;
+        // First witness requires 253 clocks from first X word to done.
+        while (phase_cycle+1-phase_start<(miss_support_x ? 1543 : 1542)) @(negedge clk);
+        release `SEQ.tb_stall_x;
+    end
     initial if (delay_x) begin
         wait(rst_n && `SEQ.state_q==`SEQ.ST_X_SAMPLE);
         @(negedge clk);
@@ -170,20 +187,42 @@ module tb_hqc51_decaps;
                 y_last_word=phase_cycle-phase_start;
                 if (y_first_word<0) y_first_word=y_last_word;
             end
-            if (`SEQ.samp_done)
+            if (`SEQ.samp_done) begin
                 $display("DECAPS Y SERVICE %s first_word=%0d sampler_done=%0d bytes=%0d last_word=%0d",
                          prefix,y_first_word,phase_cycle-phase_start,`SEQ.samp_rand_bytes_used,y_last_word);
+`ifdef HQC51_DIRECT_X
+                if (support_join_probe && join_previews==0 &&
+                    (y_first_word!=307 || phase_cycle-phase_start!=554 || `SEQ.samp_rand_bytes_used!==16'd213))
+                    $fatal(1,"Support join Y probe did not hit the final safe sampler edge");
+`endif
+            end
         end
         if (profile && rst_n && `SEQ.state_q==`SEQ.ST_X_SAMPLE) begin
             if (x_first_word<0 && `SEQ.samp_rand_valid && `SEQ.samp_rand_ready)
                 x_first_word=phase_cycle-phase_start;
-            if (`SEQ.samp_done)
+            if (`SEQ.samp_done) begin
                 $display("DECAPS X SERVICE %s first_word=%0d sampler_done=%0d bytes=%0d y_bytes=%0d",
                          prefix,x_first_word,phase_cycle-phase_start,`SEQ.samp_rand_bytes_used,`SEQ.y_rand_bytes_used_q);
+`ifdef HQC51_DIRECT_X
+                if (support_join_probe && join_previews==0 &&
+                    (x_first_word!=(miss_support_x ? 1543 : 1542) ||
+                     phase_cycle-phase_start!=(miss_support_x ? 1796 : 1795) || `SEQ.samp_rand_bytes_used!==16'd201))
+                    $fatal(1,"Support join X probe did not hit the requested sampler edge");
+`endif
+            end
         end
         if (profile && rst_n && `SEQ.kg_early_mul_q && `SEQ.mul_preview_valid && `SEQ.mul_preview_addr==0) begin
             $display("DECAPS X JOIN %s first_preview=%0d state=%s",
                      prefix,phase_cycle-phase_start,`SEQ.state_q.name());
+`ifdef HQC51_DIRECT_X
+            if (support_join_probe && join_previews==0) begin
+                if (phase_cycle-phase_start!=1798 || (`SEQ.kg_x_stream !== !miss_support_x))
+                    $fatal(1,"Support join probe selected the wrong X retirement path");
+                $display("HQC51 SUPPORT JOIN PROBE y_done=554 x_done=%0d preview=1798 direct_x=%0b",
+                         miss_support_x ? 1796 : 1795,`SEQ.kg_x_stream);
+                join_previews++;
+            end
+`endif
 `ifdef HQC51_PAIR_H
             if (x_probe_attempts!=0) begin
                 if (`SEQ.x_rand_bytes_used_q!==16'(3*x_probe_attempts) || phase_cycle-phase_start!=1798 ||
