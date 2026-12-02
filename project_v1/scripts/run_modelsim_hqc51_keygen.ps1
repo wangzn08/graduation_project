@@ -8,7 +8,7 @@ param([ValidateRange(1,100)][int]$Cases = 100, [switch]$Encaps, [switch]$Decaps,
       [switch]$RootGrid, [switch]$EarlyRejectHash, [switch]$PairH, [switch]$DirectWord, [switch]$EarlyFold,
       [switch]$QueryFold, [ValidateSet(76,77,82,83,96,97,125,126,130,131,134,135,140,141,202,203)][int]$ProbeYAttempts,
       [switch]$DirectX, [switch]$PublicRelease, [switch]$StressSupport2, [switch]$DecoderStress, [int]$ProbeXAttempts,
-      [ValidateSet('OnTime','MissX','YAtRelease','YAfterRelease','BothAtRelease')][string]$SupportJoinProbe,
+      [ValidateSet('OnTime','MissX','YAtRelease','YAfterRelease','BothAtRelease','BothLateX')][string]$SupportJoinProbe,
       [switch]$S1Lookahead,[switch]$CommitOverlap,[ValidateRange(0,8000)][int]$KeygenStallY,
       [switch]$ExpectKeygenStallMiss,
       [ValidateSet('control','mul','decode','joint','joint_split_bram','joint_radix4','joint_fo_retire','joint_fo_retire_r2','joint_fo_tap','joint_s1_word','joint_s1_fixed','joint_s1_fold','joint_parallel_h','joint_wide_h','joint_early_r2_mul','joint_enc_deadline','joint_lowpipe','joint_output_isolation','joint_public_r2','joint_public_support2','joint_public_support2_trim')][string]$Ablation)
@@ -26,7 +26,7 @@ if ($EarlyFold -and !$DirectWord) { throw 'EarlyFold requires DirectWord' }
 if ($QueryFold -and !$EarlyFold) { throw 'QueryFold requires EarlyFold' }
 if ($DirectX -and !$QueryFold) { throw 'DirectX requires QueryFold' }
 if ($S1Lookahead -and (!$DirectX -or $DelayX -or $DelayY -or
-    ($SupportJoinProbe -and !($CommitOverlap -and $SupportJoinProbe -in 'YAtRelease','YAfterRelease','BothAtRelease','MissX')))) {
+    ($SupportJoinProbe -and !($CommitOverlap -and $SupportJoinProbe -in 'YAtRelease','YAfterRelease','BothAtRelease','BothLateX','MissX')))) {
     throw 'S1Lookahead requires DirectX and does not use the unbuffered timing probes'
 }
 if ($PublicRelease -and (!$DirectX -or $DelayX -or $DelayY -or $ProbeXAttempts -or $ProbeYAttempts)) {
@@ -318,10 +318,10 @@ try {
     if ($DelayY) { $plusargs += '+delay_y' }
     if ($DelayX) { $plusargs += '+delay_x' }
     if ($SupportJoinProbe) { $plusargs += '+support_join_probe' }
-    if ($SupportJoinProbe -eq 'MissX') { $plusargs += '+miss_support_x' }
-    if ($SupportJoinProbe -in 'YAtRelease','YAfterRelease','BothAtRelease') { $plusargs += '+y_release_probe' }
+    if ($SupportJoinProbe -in 'MissX','BothLateX') { $plusargs += '+miss_support_x' }
+    if ($SupportJoinProbe -in 'YAtRelease','YAfterRelease','BothAtRelease','BothLateX') { $plusargs += '+y_release_probe' }
     if ($SupportJoinProbe -eq 'YAfterRelease') { $plusargs += '+miss_support_y' }
-    if ($SupportJoinProbe -eq 'BothAtRelease') { $plusargs += '+joint_release_probe' }
+    if ($SupportJoinProbe -in 'BothAtRelease','BothLateX') { $plusargs += '+joint_release_probe' }
     if ($ProbeYAttempts) { $plusargs += "+y_budget_probe=$ProbeYAttempts" }
     if ($ProbeXAttempts) { $plusargs += "+x_budget_probe=$ProbeXAttempts" }
     if ($SameEncapsKey) { $plusargs += '+same_public_key' }
@@ -417,6 +417,14 @@ try {
         $result -notmatch '(?m)^# DEC_DEADLINE_TEST reject=1 commit=8000 release=8000\r?$' -or
         $result -notmatch '(?m)^# HQC51 SHARED_CT PASS: cases=2 deadline_equal=1\r?$')) {
         throw 'Composed Y/X release probe did not meet the deadline'
+    }
+    if ($SupportJoinProbe -eq 'BothLateX' -and (
+        $result -notmatch '(?m)^# HQC51 SUPPORT JOIN PROBE y_done=573 x_done=1820 bitmap_edge=1819 direct_x=0\r?$' -or
+        $result -notmatch '(?m)^# DECAPS PROFILE .* ST_XOR_ISSUE' -or
+        $result -notmatch '(?m)^# HQC51 SHARED_CT case=0 cycles=8144 ' -or
+        $result -notmatch '(?m)^# HQC51 SHARED_CT case=1 cycles=7981 ' -or
+        $result -notmatch '(?m)^# HQC51 SHARED_CT PASS: cases=2 deadline_equal=0')) {
+        throw 'Composed late-X probe did not exercise the golden fallback'
     }
     if ($Ablation) {
         $config = @{
