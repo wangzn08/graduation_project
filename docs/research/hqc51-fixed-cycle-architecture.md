@@ -1234,7 +1234,8 @@ python project_v1/scripts/model_hqc51_support1_deadline.py --direct-word --early
 
 ### Direct X Bitmap Retirement
 
-`-DirectX` removes the dense X spill on the on-time branch. When
+The initial `-DirectX` implementation (`96abe83`) removed the
+dense X spill on the on-time branch. When
 the sampler has completed and the sponge has stopped before the
 first product preview, the sequencer reads the X bitmap at the
 product word address, using the same C3 alignment as direct R1.
@@ -1402,7 +1403,7 @@ $cfg = @{Ablation='joint_early_r2_mul'; PairH=$true; DirectWord=$true; EarlyFold
 
 ### Composed Support1 Boundary Through Full Decaps
 
-The same-ciphertext witness test can now delay both entropy phases
+At `d215cd4`, the same-ciphertext witness test can delay both entropy phases
 to their last safe observed completion edges, without replacing the
 SHAKE words, indices, ciphertext or C oracle. For the first witness,
 Y preserves 213 consumed bytes and completes at 554. X preserves
@@ -1423,4 +1424,31 @@ not a claim that a legal seed induces that delay without injection.
 $cfg = @{Ablation='joint_early_r2_mul'; PairH=$true; DirectWord=$true; EarlyFold=$true; QueryFold=$true; DirectX=$true}
 ./project_v1/scripts/run_modelsim_hqc51_keygen.ps1 @cfg -Decaps -Cases 2 -SameCiphertext -SeedWitness -Profile -PublicRelease -SupportJoinProbe OnTime -RequireSameCycles
 ./project_v1/scripts/run_modelsim_hqc51_keygen.ps1 @cfg -Decaps -Cases 2 -SameCiphertext -SeedWitness -Profile -SupportJoinProbe MissX
+```
+
+### Accept The First X Preview On Sampler Done
+
+The X bitmap has committed by observable sampler done. The direct
+path now arms on that edge, concurrently issuing the stop for the
+continuous sponge. The address pipe issues the first synchronous
+bitmap read two edges after preview, by which time the sampler is
+idle. Simulation checks that the sponge stop acknowledges and that
+the existing aligned operand/product retirement consumes every word.
+
+The current `OnTime` joint probe keeps Y done at 554 and puts X done
+on the preview edge 1798. The first word still takes the direct path;
+both C witnesses commit at 7981 and release at 8000. The `MissX` probe
+now uses X done at 1799. Its preserved serial fallback still matches C
+and finishes at 8125 with the release guard disabled.
+
+The worst-phase X attempt budget in the calendar rises from 340 to
+341. Synthetic 341/342 probes observe sampler done at 1797/1801 and
+confirm that only the first joins preview. The Y budget is unchanged
+at 125, and these remain conditional budgets, not all-seed bounds.
+
+```powershell
+foreach ($n in 341,342) {
+    ./project_v1/scripts/run_modelsim_hqc51_keygen.ps1 @cfg -Decaps -Profile -Cases 1 -ProbeXAttempts $n
+}
+python project_v1/scripts/model_hqc51_support1_deadline.py --direct-word --early-fold --query-fold --direct-x
 ```

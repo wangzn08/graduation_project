@@ -34,7 +34,7 @@ if ($ProbeXAttempts -and (!$QueryFold -or $ProbeYAttempts)) {
     throw 'ProbeXAttempts requires -QueryFold without -ProbeYAttempts'
 }
 if ($ProbeXAttempts) {
-    $xLimit = if ($DirectX) { 340 } else { 301 }
+    $xLimit = if ($DirectX) { 341 } else { 301 }
     if ($ProbeXAttempts -notin $xLimit,($xLimit+1)) { throw "Probe X at $xLimit/$($xLimit+1)" }
 }
 if ($ProbeYAttempts) {
@@ -349,12 +349,12 @@ try {
         throw 'Injected X lateness did not exercise the golden fallback'
     }
     if ($SupportJoinProbe -eq 'OnTime' -and (
-        $result -notmatch '(?m)^# HQC51 SUPPORT JOIN PROBE y_done=554 x_done=1795 preview=1798 direct_x=1\r?$' -or
+        $result -notmatch '(?m)^# HQC51 SUPPORT JOIN PROBE y_done=554 x_done=1798 preview=1798 direct_x=1\r?$' -or
         [regex]::Matches($result, '(?m)^# DEC_DEADLINE_TEST reject=1 commit=7981 release=8000\r?$').Count -ne 2)) {
         throw 'On-time join probe did not preserve commit and release'
     }
     if ($SupportJoinProbe -eq 'MissX' -and (
-        $result -notmatch '(?m)^# HQC51 SUPPORT JOIN PROBE y_done=554 x_done=1796 preview=1798 direct_x=0\r?$' -or
+        $result -notmatch '(?m)^# HQC51 SUPPORT JOIN PROBE y_done=554 x_done=1799 preview=1798 direct_x=0\r?$' -or
         $result -notmatch '(?m)^# DECAPS PROFILE .* ST_XOR_ISSUE' -or
         $result -notmatch '(?m)^# HQC51 SHARED_CT PASS: cases=2 deadline_equal=0')) {
         throw 'One-clock X miss did not exercise the golden fallback'

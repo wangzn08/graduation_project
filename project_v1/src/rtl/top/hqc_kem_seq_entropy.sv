@@ -46,6 +46,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
     logic product_valid_q;
     logic enc_early_mul_q;
     logic kg_early_mul_q;
+    wire x_direct_arm;
 `ifdef HQC_VECTOR_PIPELINE
     localparam bit VECTOR_PIPELINE = 1'b1;
 `else
@@ -690,7 +691,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                                (state_q >= DC_Y_PREP) && (state_q <= DC_Y_STOP)) ||
                               ((op_mode_q == DECAPS) && dec_reenc_q &&
                                (state_q >= EC_R2_SAMPLE) && (state_q <= EC_R1_STOP));
-    assign sp_sq_stop = ((state_q == ST_X_STOP) || (state_q == EC_R1_STOP && !rng_use_replay) ||
+    assign sp_sq_stop = ((state_q == ST_X_STOP) || x_direct_arm || (state_q == EC_R1_STOP && !rng_use_replay) ||
                          (state_q == EC_RNG_PREFILL && rng_capture_done) ||
                          (state_q == DC_Y_STOP)) && sp_busy;
 
@@ -1336,7 +1337,11 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
 `endif
     logic x_direct_q, kg_preview_seen_q;
     wire kg_preview_first = kg_early_mul_q && mul_preview_valid && mul_preview_addr == 0;
-    wire kg_x_stream = DIRECT_X && x_direct_q && kg_stream_run;
+    // The first preview's bitmap read is two clocks later, after SA_DONE
+    // has advanced to idle. Stop SHAKE in parallel with accepting preview.
+    assign x_direct_arm = DIRECT_X && kg_early_mul_q && state_q == ST_X_SAMPLE &&
+                          samp_done && !kg_preview_seen_q;
+    wire kg_x_stream = x_direct_arm || (DIRECT_X && x_direct_q && kg_stream_run);
     always_ff @(posedge clk or negedge rst_n) begin
         if (!rst_n) kg_preview_seen_q <= 1'b0;
         else if (state_q == ST_IDLE) kg_preview_seen_q <= 1'b0;
@@ -1344,7 +1349,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
     end
     wire u_stream_run = (rng_normal || fo_u_stream) &&
                         state_q == EC_MUL_RUN && !enc_mul_phase_q;
-    wire pk_stream_run = (kg_stream_run || u_stream_run) && !product_valid_q;
+    wire pk_stream_run = (kg_stream_run || kg_x_stream || u_stream_run) && !product_valid_q;
     wire pk_stream_issue = pk_stream_run && mul_preview_valid &&
                            (u_stream_seen_q || mul_preview_addr == 0);
     logic xor_result_re, xor_result_re_q, product_seq_we;
@@ -2730,19 +2735,17 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
 
                 ST_X_SAMPLE: if (samp_done) begin
                     x_rand_bytes_used_q <= samp_rand_bytes_used;
-                    state_q <= ST_X_STOP;
+                    if (x_direct_arm) begin
+                        x_direct_q <= 1'b1;
+                        xor_addr_q <= '0;
+                        state_q <= ST_MUL_RUN;
+                    end else state_q <= ST_X_STOP;
                 end
 
                 ST_X_STOP: if (sp_done) begin
                     clear_addr_q <= '0;
-                    if (DIRECT_X && kg_early_mul_q && !kg_preview_seen_q && !kg_preview_first) begin
-                        x_direct_q <= 1'b1;
-                        xor_addr_q <= '0;
-                        state_q <= ST_MUL_RUN;
-                    end else begin
-                        slot_owner_q[SLOT1] <= OWN_SEQ;
-                        state_q <= ST_PREP_CLEAR;
-                    end
+                    slot_owner_q[SLOT1] <= OWN_SEQ;
+                    state_q <= ST_PREP_CLEAR;
                 end
 
                 ST_H_RUN: if (sp_sq_valid && sp_sq_ready) begin
@@ -3362,6 +3365,8 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
 `ifndef SYNTHESIS
     initial if (DIRECT_X && !(PARALLEL_H && DENSE_SUPPORT && PACK_RESULTS && VECTOR_READ_AHEAD==2))
         $fatal(1,"Direct X retirement requires parallel H and packed C3 reads");
+    always @(posedge clk) if (rst_n && kg_x_stream && kg_stream_run && sponge_outstanding_q)
+        assert (sp_done) else $fatal(1,"Direct X did not stop the continuous sponge");
     initial if (EARLY_R2_MUL && (!DIRECT_INDEX || R2_CAPTURE_WORDS!=38 || DEC_H_OVERLAP ||
                                 !DENSE_SUPPORT || !PACK_RESULTS || VECTOR_READ_AHEAD!=2))
         $fatal(1,"Early R2 multiply needs complete direct-index capture");

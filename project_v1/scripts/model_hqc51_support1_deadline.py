@@ -165,9 +165,9 @@ def main():
     for path in args.y_profile:
         check_y_profile(path, args.direct_word, args.early_fold, args.query_fold)
     if args.x_join or args.x_profile or args.direct_x:
-        # Dense X setup/drain takes 144 clocks; bitmap retirement needs 3.
+        # Dense X needs 144 clocks; direct X accepts preview on the done edge.
         # The first h*y product preview is at 1798 in the on-time profile.
-        x_last_done = 1798 - (3 if args.direct_x else 144)
+        x_last_done = 1798 - (0 if args.direct_x else 144)
         budget, worst_y = min((next(x-1 for x in range(67, 512) if x_service(y, x)[1] > x_last_done), y)
                               for y in range(67, 126))
         print(f"X_ATTEMPT_BUDGET={budget} WORST_Y_ATTEMPTS={worst_y} LAST_X_DONE={x_last_done}")
