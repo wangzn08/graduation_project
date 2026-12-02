@@ -1,5 +1,8 @@
 set root [file normalize [file join [file dirname [info script]] ..]]
 set variant [expr {$argc == 0 ? "baseline" : [lindex $argv 0]}]
+set output_variant $variant
+set pair_h [expr {$variant eq "ablation_joint_early_r2_mul_pair_h"}]
+if {$pair_h} { set variant ablation_joint_early_r2_mul }
 set ablation [expr {$variant in {ablation_control ablation_mul ablation_decode ablation_joint ablation_joint_split_bram ablation_joint_radix4 ablation_joint_fo_retire ablation_joint_fo_retire_r2 ablation_joint_fo_tap ablation_joint_s1_word ablation_joint_s1_fixed ablation_joint_s1_fold ablation_joint_parallel_h ablation_joint_wide_h ablation_joint_early_r2_mul ablation_joint_enc_deadline ablation_joint_lowpipe ablation_joint_public_r2 ablation_joint_public_support2 ablation_joint_public_support2_trim}}]
 if {$argc > 1 || (!$ablation && $variant ni {baseline stream overlap writelocal mulretire handoff handoffretire rmpeak wrapdecode splitcapture bitmaplocal bitmapfast bitmapmask pairfunnel rephase tailcarry rawhigh rephaseretire})} {
     error "Unsupported HQC v5.1 synthesis variant: $variant"
@@ -8,7 +11,7 @@ set report_root [file join $root reports thesis_v51]
 if {[info exists ::env(HQC51_SYNTH_REPORT_ROOT)]} {
     set report_root [file normalize $::env(HQC51_SYNTH_REPORT_ROOT)]
 }
-set reports [file join $report_root vivado_$variant]
+set reports [file join $report_root vivado_$output_variant]
 set report_variant $variant
 set root_grid [expr {$variant in {ablation_decode ablation_joint ablation_joint_split_bram ablation_joint_radix4 ablation_joint_fo_retire ablation_joint_fo_retire_r2 ablation_joint_fo_tap ablation_joint_s1_word ablation_joint_s1_fixed ablation_joint_s1_fold ablation_joint_parallel_h ablation_joint_wide_h ablation_joint_early_r2_mul ablation_joint_enc_deadline ablation_joint_lowpipe ablation_joint_public_r2 ablation_joint_public_support2 ablation_joint_public_support2_trim}}]
 if {$ablation} {
@@ -61,6 +64,7 @@ if {$report_variant in {ablation_joint_s1_fold ablation_joint_parallel_h ablatio
 if {$report_variant in {ablation_joint_parallel_h ablation_joint_wide_h ablation_joint_early_r2_mul}} { lappend defines HQC51_PARALLEL_H }
 if {$report_variant in {ablation_joint_wide_h ablation_joint_early_r2_mul}} { lappend defines HQC51_WIDE_H }
 if {$report_variant eq "ablation_joint_early_r2_mul"} { lappend defines HQC51_EARLY_R2_MUL }
+if {$pair_h} { lappend defines HQC51_PAIR_H }
 if {$report_variant eq "ablation_joint_enc_deadline"} { lappend defines HQC51_ENCAPS_DEADLINE HQC51_OUTPUT_ISOLATION }
 set rtl {}
 set input [open [file join $root sim modelsim_filelist_kem_entropy.f] r]
@@ -99,7 +103,7 @@ report_timing_summary -delay_type min_max -file [file join $reports timing.rpt]
 set dsps [llength [get_cells -quiet -hierarchical -filter {REF_NAME =~ DSP48*}]]
 set latches [llength [get_cells -quiet -hierarchical -filter {REF_NAME =~ LD*}]]
 set receipt [open [file join $reports configuration.txt] w]
-puts $receipt "REVISION=$revision\nDIRTY=$dirty\nPART=$part\nGENERICS=$generics\nDEFINES=$defines\nVARIANT=$report_variant"
+puts $receipt "REVISION=$revision\nDIRTY=$dirty\nPART=$part\nGENERICS=$generics\nDEFINES=$defines\nVARIANT=$output_variant"
 puts $receipt "PERIOD_NS=$period\nDSP_COUNT=$dsps\nLATCH_COUNT=$latches\nSTATE=POST_SYNTH_ONLY_NOT_ROUTED"
 close $receipt
 if {$dsps || $latches} { error "Synthesized $dsps DSP cells and $latches latches" }

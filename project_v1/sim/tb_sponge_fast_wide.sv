@@ -13,7 +13,13 @@ module tb_sponge_fast_wide;
         wire [63:0] lo,hi;
         wire ready,valid,two,done;
         wire take=(cycle+wide)%7!=2;
-        hqc_sponge_fast #(.WIDE_SQUEEZE(wide!=0)) dut (
+        hqc_sponge_fast #(.WIDE_SQUEEZE(wide!=0),
+`ifdef HQC_TEST_PAIR_ROUNDS
+                          .PAIR_ROUNDS(wide!=0)
+`else
+                          .PAIR_ROUNDS(0)
+`endif
+        ) dut (
             .clk,.rst_n,.start,.domain(X_SHAKE),.msg_len_bytes(16'd32),
             .sq_len_bytes(length),.sq_continuous(1'b0),.sq_stop(1'b0),
             .msg_data(message[input_word[wide]%4]),.msg_keep(8'hff),

@@ -1013,3 +1013,35 @@ timing or area result is claimed for this variant.
 ./project_v1/scripts/run_modelsim_hqc51_keygen.ps1 -Ablation joint_early_r2_mul -Decaps -Cases 6 -Profile
 ./project_v1/scripts/run_modelsim_hqc51_keygen.ps1 -Ablation joint_early_r2_mul -Decaps -Cases 2 -SameCiphertext -SeedWitness -RequireSameCycles
 ```
+
+### Experimental Paired H Rounds and Public Join
+
+The `-PairH` variant executes two Keccak rounds per permutation
+clock only in the auxiliary public H sponge. Its Y/H join cannot
+launch until the public age reaches 472 clocks and still waits for
+actual Y, H and multiply-memory readiness. There is no timeout,
+fallback key or Support1 candidate cap. The original eight-lane
+configuration and single-round H variant remain available.
+
+The paired sponge compared byte-for-byte with the single-round
+variant at all 12 squeeze lengths with independent backpressure.
+ModelSim reproduced KeyGen 1944 (6 cases), Encaps 4958 (6 cases),
+and Decaps/FO 7981 (10 valid plus 10 rejects). The two different
+seed witnesses with the same ciphertext reach the public launch
+edge at profile cycle 556 and both finish at 7981. Injecting 400
+clocks of backpressure on the first Y stream gives 8318/7981,
+with both reference outputs intact. Passing the empirical 8000
+gate therefore does not prove a fixed deadline. The probe does
+not establish a violating seed under the normal source protocol.
+
+Exploratory 8 ns synthesis: 35,890 LUT, 21,176 FF, 24 BRAM tiles,
+zero DSP and latches, WNS -0.374 ns. The worst estimated setup path
+is from the sequencer state to vector-memory tail control. The
+paired H instance uses 6,337 LUT; the single-round H in the older
+wide-H run used 3,615 LUT. No routed Fmax, 175 MHz or AT claim.
+
+```powershell
+./project_v1/scripts/run_modelsim_sponge_fast.ps1 -WideSqueeze -VendorLogic -PairRounds
+./project_v1/scripts/run_modelsim_hqc51_keygen.ps1 -Ablation joint_early_r2_mul -PairH -Decaps -Cases 10
+./project_v1/scripts/run_modelsim_hqc51_keygen.ps1 -Ablation joint_early_r2_mul -PairH -Decaps -Cases 2 -SameCiphertext -SeedWitness -DelayY -Profile
+```

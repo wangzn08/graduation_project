@@ -1,5 +1,6 @@
-param([switch]$VendorLogic,[switch]$WideSqueeze)
+param([switch]$VendorLogic,[switch]$WideSqueeze,[switch]$PairRounds)
 $ErrorActionPreference = 'Stop'
+if ($PairRounds -and !$WideSqueeze) { throw 'PairRounds requires WideSqueeze' }
 $root = Resolve-Path (Join-Path $PSScriptRoot '..')
 $sim = Join-Path $root 'sim\sponge_fast_work'
 if ($VendorLogic) { $sim = Join-Path $root 'sim\sponge_fast_vendor_work' }
@@ -10,6 +11,7 @@ if ($WideSqueeze) {
     $sim = Join-Path $root "reports\modelsim\wide_sponge_$VendorLogic"
     $logName = 'wide_' + $logName
 }
+if ($PairRounds) { $sim += '_pair_rounds'; $logName = 'paired_' + $logName }
 $report = Join-Path $root 'reports\modelsim'
 $pkg = Join-Path $root 'src\rtl\common\hqc_kem_pkg.sv'
 $round = Join-Path $root 'src\rtl\hash\hqc_keccak_round.sv'
@@ -29,6 +31,7 @@ try {
     if (Test-Path $sponge) { $sources += $sponge }
     $sources += $tb
     $defines = @()
+    if ($PairRounds) { $defines += '+define+HQC_TEST_PAIR_ROUNDS' }
     if ($VendorLogic) {
         $defines += '+define+HQC_VIVADO'
         & 'E:\modelsim\win64\vlog.exe' -work work 'E:/vivado/Vivado/2022.2/data/verilog/src/unisims/LUT6.v' `

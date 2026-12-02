@@ -1,7 +1,8 @@
 // Streaming SHA3-256/SHA3-512/SHAKE256 sponge. Any HQC-specific domain byte
 // is part of the caller's message; domain selects the FIPS-202 rate and suffix.
 module hqc_sponge_fast import hqc_kem_pkg::*; #(
-    parameter bit WIDE_SQUEEZE=0
+    parameter bit WIDE_SQUEEZE=0,
+    parameter bit PAIR_ROUNDS=0
 ) (
     input  logic        clk,
     input  logic        rst_n,
@@ -45,6 +46,7 @@ module hqc_sponge_fast import hqc_kem_pkg::*; #(
     (* use_dsp = "no" *) logic [63:0] state_lane_q [0:24];
     logic [1599:0] state_flat;
     logic [1599:0] round_state;
+    wire [1599:0] first_round;
     logic [4:0] round_q;
     logic [4:0] rate_lanes_q;
     logic [7:0] suffix_q;
@@ -127,10 +129,20 @@ module hqc_sponge_fast import hqc_kem_pkg::*; #(
     hqc_keccak_round #(.PACKED_UPDATE(PACKED_UPDATE)) u_round (
         .state_in(state_flat),
         .round_index(round_q),
-        .state_out(round_state),
+        .state_out(first_round),
         .permute(sponge_state_q == SP_PERMUTE),
         .absorb_data(lane_xor_data)
     );
+    if (PAIR_ROUNDS) begin : g_pair_rounds
+        wire [1599:0] second_round;
+        hqc_keccak_round u_second_round (
+            .state_in(first_round), .round_index({round_q[4:1], 1'b1}),
+            .state_out(second_round), .permute(1'b1), .absorb_data(64'b0)
+        );
+        assign round_state = sponge_state_q == SP_PERMUTE ? second_round : first_round;
+    end else begin : g_single_round
+        assign round_state = first_round;
+    end
 
     always_comb begin
         accepted_bytes = transfer_bytes(msg_remaining_q);
@@ -290,7 +302,7 @@ module hqc_sponge_fast import hqc_kem_pkg::*; #(
                 end
 
                 SP_PERMUTE: begin
-                    if (round_q == 5'd23) begin
+                    if (round_q == (PAIR_ROUNDS ? 5'd22 : 5'd23)) begin
                         round_q <= '0;
                         unique case (perm_target_q)
                             PERM_TO_ABSORB: sponge_state_q <= SP_ABSORB;
@@ -306,7 +318,7 @@ module hqc_sponge_fast import hqc_kem_pkg::*; #(
                             end
                         endcase
                     end else begin
-                        round_q <= round_q + 1'b1;
+                        round_q <= round_q + (PAIR_ROUNDS ? 5'd2 : 5'd1);
                     end
                 end
 

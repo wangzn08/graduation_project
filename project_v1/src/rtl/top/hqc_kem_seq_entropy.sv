@@ -556,6 +556,18 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
     wire kg_h_start=state_q==ST_Y_SAMPLE && sp_start_q;
     wire kg_h_msg_ready,kg_h_sq_valid,kg_h_sq_two;
     wire [63:0] kg_h_sq_data,kg_h_sq_hi;
+`ifdef HQC51_PAIR_H
+    // An early H may not move launch ahead of the public Y join slot.
+    localparam logic [8:0] H_JOIN_AGE = 9'd472;
+    logic [8:0] h_age_q;
+    wire h_join_open = h_age_q == H_JOIN_AGE;
+    always_ff @(posedge clk) begin
+        if (!rst_n || kg_h_start) h_age_q <= '0;
+        else if (!h_join_open) h_age_q <= h_age_q + 1'b1;
+    end
+`else
+    wire h_join_open=1'b1;
+`endif
     always_ff @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
             kg_h_msg_lane_q <= '0;
@@ -570,6 +582,9 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
         end
     end
     hqc_sponge_fast #(
+`ifdef HQC51_PAIR_H
+        .PAIR_ROUNDS(1),
+`endif
 `ifdef HQC51_WIDE_H
         .WIDE_SQUEEZE(1)
 `else
@@ -588,6 +603,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
 `else
     localparam bit PARALLEL_H=1'b0;
     wire kg_h_ready_q=1'b1, kg_h_sq_valid=1'b0, kg_h_sq_two=1'b0;
+    wire h_join_open=1'b1;
     wire [63:0] kg_h_sq_data='0, kg_h_sq_hi='0;
 `endif
     wire kg_h_word_fire=kg_h_sq_valid || (state_q==ST_H_RUN && sp_sq_valid && sp_sq_ready);
@@ -2673,7 +2689,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                     if (!DIRECT_INDEX && copy_req_q < OMEGA) copy_req_q <= copy_req_q + 3'd4;
                     if (DIRECT_INDEX || samp_idx_rvalid != 0) begin
                         if ((DIRECT_INDEX || copy_rsp_q + 3'd4 >= OMEGA) &&
-                            kg_h_ready_q && (!PARALLEL_H || mem_mul_ready)) begin
+                            h_join_open && kg_h_ready_q && (!PARALLEL_H || mem_mul_ready)) begin
                             pc_q <= 3'd2;
                             samp_start_q <= 1'b1;
                             kg_early_mul_q <= 1'b1;

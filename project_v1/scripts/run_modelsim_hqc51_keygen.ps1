@@ -5,15 +5,16 @@ param([ValidateRange(1,100)][int]$Cases = 100, [switch]$Encaps, [switch]$Decaps,
       [switch]$FixedHandoff, [switch]$PeakPipe, [switch]$WrapDecode, [switch]$SplitCapture,
       [switch]$BitmapLocal, [switch]$BitmapFast, [switch]$BitmapMask, [switch]$PairFunnel,
       [switch]$Rephase, [switch]$TailCarry, [switch]$RawHigh, [switch]$RephaseRetire,
-      [switch]$RootGrid, [switch]$EarlyRejectHash,
+      [switch]$RootGrid, [switch]$EarlyRejectHash, [switch]$PairH,
       [ValidateSet('control','mul','decode','joint','joint_split_bram','joint_radix4','joint_fo_retire','joint_fo_retire_r2','joint_fo_tap','joint_s1_word','joint_s1_fixed','joint_s1_fold','joint_parallel_h','joint_wide_h','joint_early_r2_mul','joint_enc_deadline','joint_lowpipe','joint_output_isolation','joint_public_r2','joint_public_support2','joint_public_support2_trim')][string]$Ablation)
 $ErrorActionPreference = 'Stop'
+if ($PairH -and $Ablation -ne 'joint_early_r2_mul') { throw 'PairH requires joint_early_r2_mul' }
 if ($Encaps -and $Decaps) { throw 'Select only one operation' }
 if ($Profile -and !($Decaps -or $Encaps)) { throw 'Phase profiling requires Encaps or Decaps' }
 if ($SameCiphertext -and (!$Decaps -or $Cases -ne 2)) { throw 'Use -Decaps -Cases 2 with -SameCiphertext' }
 if ($RequireSameCycles -and !$SameCiphertext) { throw 'Use -SameCiphertext with -RequireSameCycles' }
 if ($SeedWitness -and !$SameCiphertext) { throw 'Use -SameCiphertext with -SeedWitness' }
-if ($DelayY -and (!$SameCiphertext -or $Ablation -notin 'joint_parallel_h','joint_wide_h' -or $RequireSameCycles)) {
+if ($DelayY -and (!$SameCiphertext -or ($Ablation -notin 'joint_parallel_h','joint_wide_h' -and !$PairH) -or $RequireSameCycles)) {
     throw 'Use -Decaps -Cases 2 -SameCiphertext and a parallel H ablation with -DelayY'
 }
 if ($InjectLateCommit -and (!$Encaps -or $Cases -ne 1 -or $Ablation -ne 'joint_enc_deadline')) {
@@ -116,8 +117,9 @@ if ($EarlyRejectHash) {
     $library += 'earlyreject'
 }
 if ($Ablation) {
-    $out = Join-Path $root "reports/thesis_v51/modelsim_ablation_$Ablation"
-    $library = "hqc51ablation$Ablation" + $(if ($Profile) { 'profile' })
+    $reportAblation = $Ablation + $(if ($PairH) { '_pair_h' })
+    $out = Join-Path $root "reports/thesis_v51/modelsim_ablation_$reportAblation"
+    $library = "hqc51ablation$reportAblation" + $(if ($Profile) { 'profile' })
     $revision = & git -C $root rev-parse HEAD
     if ($LASTEXITCODE) { throw 'Cannot identify the ablation RTL revision' }
     $dirty = [int][bool](& git -C $root status --porcelain --untracked-files=no)
@@ -166,6 +168,7 @@ if ($Ablation -in 'joint_s1_fold','joint_parallel_h','joint_wide_h','joint_early
 if ($Ablation -in 'joint_parallel_h','joint_wide_h','joint_early_r2_mul') { $defines += 'HQC51_PARALLEL_H' }
 if ($Ablation -in 'joint_wide_h','joint_early_r2_mul') { $defines += 'HQC51_WIDE_H' }
 if ($Ablation -eq 'joint_early_r2_mul') { $defines += 'HQC51_EARLY_R2_MUL' }
+if ($PairH) { $defines += 'HQC51_PAIR_H' }
 if ($Ablation -eq 'joint_enc_deadline') { $defines += 'HQC51_ENCAPS_DEADLINE','HQC51_OUTPUT_ISOLATION' }
 $defines = $defines | ForEach-Object { "+define+$_" }
 $files = foreach ($line in Get-Content (Join-Path $root 'sim/modelsim_filelist_kem_entropy.f')) {
@@ -241,7 +244,7 @@ try {
     }
     if ($Ablation) {
         $config = @{
-            variant = "ablation_$Ablation"; operation = $operation; cases = $Cases
+            variant = "ablation_$reportAblation"; operation = $operation; cases = $Cases
             revision = $revision; dirty = $dirty
             defines = @($defines -replace '^\+define\+', '')
             log_sha256 = (Get-FileHash -LiteralPath $log).Hash
