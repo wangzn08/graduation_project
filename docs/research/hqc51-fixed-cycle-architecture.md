@@ -1558,7 +1558,11 @@ This is a timing injection, not a naturally late seed or a seed-wide
 bound. The full C `BothAtRelease` witness also passes in this preset:
 Y completes at 573 and X at its shifted bitmap read at 1819. The
 stalled transaction commits and releases at 8000, and the unstalled
-transaction releases at the same edge. No synthesis was run.
+transaction releases at the same edge. The `MissX` negative probe
+on the same overlap datapath (release guard disabled) holds Y at 554
+and delays X to 1801. It observes no bitmap read at 1800, uses the
+serial XOR fallback, and returns the C key at 8125 rather than 7981.
+No synthesis was run.
 
 On the combined commit-overlap release preset at `71a363a`,
 eight ordinary cases per mode plus eight FO rejects again release
