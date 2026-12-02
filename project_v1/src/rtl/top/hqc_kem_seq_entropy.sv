@@ -625,6 +625,11 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
     wire tap_feed = 1'b0;
 `endif
     wire rng_r2_phase = state_q == EC_H_RUN || state_q == EC_R2_SAMPLE || tap_prefill;
+`ifdef HQC51_EARLY_R2_MUL
+    localparam bit EARLY_R2_MUL=1'b1;
+`else
+    localparam bit EARLY_R2_MUL=1'b0;
+`endif
     wire rng_e_phase = state_q == EC_E_CLEAR || state_q == EC_E_SAMPLE;
     wire rng_r1_phase = state_q == EC_R1_CLEAR || state_q == EC_R1_SAMPLE;
     wire rng_replay_enable = rng_use_replay &&
@@ -760,6 +765,8 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
         && (!public_dense_owner || packed_valid)
 `endif
         ;
+    wire direct_r1_read;
+    wire [7:0] direct_r1_addr;
     wire dense_last = dense_support_valid && dense_addr_q == (fold_error ? 8'd137 : 8'(WORDS-1));
     always_ff @(posedge clk) begin
         if (!rst_n || !dense_active) dense_issue_q <= '0;
@@ -899,7 +906,8 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
         , .dense_re(dense_re && !public_dense_owner), .dense_addr(dense_issue_q),
         .dense_data(bitmap_dense_data), .dense_valid(bitmap_dense_valid)
 `else
-        , .dense_re, .dense_addr(dense_issue_q),
+        , .dense_re(dense_re || direct_r1_read),
+        .dense_addr(direct_r1_read ? direct_r1_addr : dense_issue_q),
         .dense_data(dense_support_data), .dense_valid(dense_support_valid)
 `endif
 `endif
@@ -1293,6 +1301,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
     wire [127:0] fo_host_word;
     wire fo_host_valid;
     wire fo_v_issue = fo_v_retire && mul_preview_valid && mul_preview_addr < 8'd138;
+    wire direct_r1 = EARLY_R2_MUL && op_mode_q == DECAPS && dec_reenc_q;
     wire u_stream_run = (rng_normal || fo_u_stream) &&
                         state_q == EC_MUL_RUN && !enc_mul_phase_q;
     wire pk_stream_run = (kg_stream_run || u_stream_run) && !product_valid_q;
@@ -1640,7 +1649,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
             mem_seq_re = rng_mem_re;
             mem_seq_wdata_legacy = rng_mem_wdata;
             mem_seq_write_source[7] = 1'b1;
-        end else if (dense_support_valid) begin
+        end else if (dense_active && dense_support_valid) begin
             mem_seq_slot = fold_error ? SLOT6 : (state_q == EC_E_SCAT_MEM ? SLOT5 : SLOT1);
             mem_seq_addr = dense_addr_q;
             mem_seq_we = 1'b1;
@@ -1677,7 +1686,8 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                 mem_seq_addr = hh_issue_count_q[7:0];
             end
             mem_seq_re = 1'b1;
-        end else if (retain_rebuilt_h && state_q == EC_RNG_PREFILL && rng_capture_done) begin
+        end else if (retain_rebuilt_h && state_q == EC_RNG_PREFILL &&
+                     (EARLY_R2_MUL ? rng_capture_q : rng_capture_done)) begin
             mem_mul_slot = SLOT0;
             mem_mul_prepare = 1'b1;
         end else if (state_q == DC_Y_PREP) begin
@@ -1938,17 +1948,28 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
             logic [3:0] valid_q;
             logic [8:0] row0_q, row1_q;
             logic [127:0] host_word_q;
+            wire use_r1_bitmap = direct_r1 && fo_u_stream;
             always_ff @(posedge clk) begin
                 valid_q <= rst_n ? {valid_q[2:0],fo_host_preview} : '0;
-                row0_q <= host_row(fo_v_issue ? 2'd2 : 2'd1, mul_preview_addr);
+                row0_q <= use_r1_bitmap ? {1'b0, mul_preview_addr} :
+                          host_row(fo_v_issue ? 2'd2 : 2'd1, mul_preview_addr);
                 row1_q <= row0_q;
-                host_word_q <= host_data;
+                host_word_q <= use_r1_bitmap ? dense_support_data : host_data;
             end
-            assign fo_host_read = valid_q[1];
+            assign direct_r1_read = valid_q[1] && use_r1_bitmap;
+            assign direct_r1_addr = row1_q[7:0];
+            assign fo_host_read = valid_q[1] && !use_r1_bitmap;
             assign fo_host_row = row1_q;
             assign fo_host_word = host_word_q;
             assign fo_host_valid = valid_q[3];
+`ifndef SYNTHESIS
+            always @(posedge clk) if (rst_n && use_r1_bitmap)
+                assert (dense_support_valid == valid_q[2])
+                    else $fatal(1,"FO U bitmap response out of phase");
+`endif
         end else begin : g_no_fo_host_read
+            assign direct_r1_read = 1'b0;
+            assign direct_r1_addr = '0;
             assign fo_host_read = 1'b0;
             assign fo_host_row = '0;
             assign fo_host_word = '0;
@@ -2061,6 +2082,8 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
     end else begin : g_split_output
     assign fo_host_word = '0;
     assign fo_host_valid = 1'b0;
+    assign direct_r1_read = 1'b0;
+    assign direct_r1_addr = '0;
     assign host_write_pending = 1'b0;
     assign fold_encoded_word = '0;
     assign fold_encoded_valid = 1'b0;
@@ -2804,13 +2827,23 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                     end else hash_lane_q <= hash_lane_q + 1'b1;
                 end
 
-                EC_RNG_PREFILL: if (rng_capture_done) begin
-                    enc_msg_beat_q <= '0;
-                    hash_lane_q <= '0;
-                    support_id_q <= 0;
-                    sp_start_q <= !retain_rebuilt_h;
-                    samp_start_q <= !tap_r2;
-                    state_q <= retain_rebuilt_h ? EC_R2_SAMPLE : EC_H_RUN;
+                EC_RNG_PREFILL: begin
+                    if (EARLY_R2_MUL && tap_prefill && rng_r2_done_q &&
+                        !enc_early_mul_q && mem_mul_ready && !product_valid_q &&
+                        !mul_busy && !mul_outstanding_q) begin
+                        enc_early_mul_q <= 1'b1;
+                        slot_owner_q[SLOT0] <= OWN_MUL;
+                        slot_owner_q[SLOT3] <= OWN_MUL;
+                        mul_start_q <= 1'b1;
+                    end
+                    if (rng_capture_done) begin
+                        enc_msg_beat_q <= '0;
+                        hash_lane_q <= '0;
+                        support_id_q <= 0;
+                        sp_start_q <= !retain_rebuilt_h;
+                        samp_start_q <= !tap_r2;
+                        state_q <= retain_rebuilt_h ? EC_R2_SAMPLE : EC_H_RUN;
+                    end
                 end
 
                 EC_H_RUN: if (dec_h_ready_q || (sp_sq_valid && sp_sq_ready)) begin
@@ -2934,7 +2967,12 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                 end
                 EC_R1_STOP: if (sp_done || rng_use_replay) begin
                     scatter_index_q <= '0;
-                    state_q <= EC_R1_SCAT_REQ;
+                    if (direct_r1) begin
+                        slot_owner_q[SLOT1] <= OWN_IDLE;
+                        enc_mul_phase_q <= 1'b0;
+                        xor_addr_q <= '0;
+                        state_q <= EC_MUL_RUN;
+                    end else state_q <= EC_R1_SCAT_REQ;
                 end
                 EC_R1_SCAT_REQ: state_q <= DENSE_SUPPORT ? EC_R1_SCAT_MEM : EC_R1_SCAT_WAIT;
                 EC_R1_SCAT_WAIT: if (samp_idx_rvalid[0]) begin
@@ -3273,6 +3311,17 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
     end
 
 `ifndef SYNTHESIS
+    initial if (EARLY_R2_MUL && (!DIRECT_INDEX || R2_CAPTURE_WORDS!=38 || DEC_H_OVERLAP ||
+                                !DENSE_SUPPORT || !PACK_RESULTS || VECTOR_READ_AHEAD!=2))
+        $fatal(1,"Early R2 multiply needs complete direct-index capture");
+`ifdef HQC51_PUBLIC_SUPPORT2
+    initial if (EARLY_R2_MUL) $fatal(1,"Direct R1 retirement requires the sampler bitmap");
+`endif
+`ifndef HQC51_FO_RETIRE
+    initial if (EARLY_R2_MUL) $fatal(1,"Early R2 multiply requires FO retirement");
+`endif
+    always @(posedge clk) if (rst_n && direct_r1 && !enc_mul_phase_q && mul_preview_valid)
+        assert (fo_u_stream) else $fatal(1,"U retirement preceded R1 bitmap readiness");
 `ifdef HQC51_PARALLEL_H
     initial if (!HQC51_BASELINE || !DIRECT_INDEX)
         $fatal(1,"Parallel H needs the v5.1 direct-index flow");

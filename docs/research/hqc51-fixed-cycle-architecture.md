@@ -990,3 +990,26 @@ python project_v1/scripts/model_hqc51_support1_deadline.py
 ./project_v1/scripts/run_modelsim_hqc51_keygen.ps1 -Ablation joint_s1_word -Decaps -Cases 2 -SameCiphertext -Profile
 & E:/vivado/Vivado/2022.2/bin/vivado.bat -mode batch -source project_v1/scripts/synth_hqc51_baseline.tcl -tclargs ablation_joint_s1_word
 ```
+
+### Early R2 multiplication and direct R1 retirement
+
+`joint_early_r2_mul` starts `h*r2` after the R2 capture handoff while
+the sequencer is still capturing the remaining Support2 words. Directly
+reading the R1 bitmap by product word address avoids spilling all of R1
+into host RAM before the U retirement pass. The bitmap and host use the
+same registered C3 retirement stage. Simulation asserts that R1 is
+ready at the first U preview and that bitmap response timing matches
+the product and original ciphertext. This changes storage traffic, not
+the sampled values or FO comparison.
+
+Six official cases plus six paired rejects finish at 8071 cycles,
+92 faster than `joint_wide_h` and still 71 above the target. This is
+not a seed-wide bound: Support1 still uses exact rejection sampling.
+The R1 retirement read addresses follow the public word sequence; this
+does not remove secret-dependent sampler accesses elsewhere. No routed
+timing or area result is claimed for this variant.
+
+```powershell
+./project_v1/scripts/run_modelsim_hqc51_keygen.ps1 -Ablation joint_early_r2_mul -Decaps -Cases 6 -Profile
+./project_v1/scripts/run_modelsim_hqc51_keygen.ps1 -Ablation joint_early_r2_mul -Decaps -Cases 2 -SameCiphertext -SeedWitness -RequireSameCycles
+```

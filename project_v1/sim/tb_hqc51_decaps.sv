@@ -47,7 +47,7 @@ module tb_hqc51_decaps;
                 `SEQ.ST_Y_SAMPLE, `SEQ.ST_Y_COPY, `SEQ.ST_X_SAMPLE, `SEQ.ST_V51_COPY_S, `SEQ.DC_Y_PREP,
                 `SEQ.DC_HH_RUN, `SEQ.DC_MUL_RUN, `SEQ.DC_CODEC_START, `SEQ.DC_HJ_RUN, `SEQ.DC_G_START,
                 `SEQ.EC_RNG_PREFILL, `SEQ.EC_R2_COPY, `SEQ.EC_U_XOR_READ,
-                `SEQ.EC_S_PREP, `SEQ.EC_V_XOR_READ, `SEQ.ST_DONE:
+                `SEQ.EC_MUL_RUN, `SEQ.EC_S_PREP, `SEQ.EC_V_XOR_READ, `SEQ.ST_DONE:
                     $display("DECAPS PROFILE %s cycle=%0d %s",prefix,phase_cycle-phase_start,`SEQ.state_q.name());
                 default: ;
             endcase
@@ -60,6 +60,12 @@ module tb_hqc51_decaps;
             if (`SEQ.dec_h_ready_q && !prior_h_ready)
                 $display("DECAPS EVENT %s cycle=%0d reencrypt_h_ready",prefix,phase_cycle-phase_start);
         end
+        if (profile && rst_n && `SEQ.state_q==`SEQ.EC_RNG_PREFILL && `SEQ.mul_start_q)
+            $display("DECAPS EVENT %s cycle=%0d r2_product_early_start",prefix,phase_cycle-phase_start);
+        if (profile && rst_n && `SEQ.dec_reenc_q && !`SEQ.enc_mul_phase_q &&
+            `SEQ.mul_preview_valid && `SEQ.mul_preview_addr==0)
+            $display("DECAPS EVENT %s cycle=%0d reencrypt_u_first_preview state=%s",
+                     prefix,phase_cycle-phase_start,`SEQ.state_q.name());
         prior_hj_done=`SEQ.dc_hj_done_q;
         prior_h_ready=`SEQ.dec_h_ready_q;
         if (start) frames=0;
