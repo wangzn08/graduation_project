@@ -73,6 +73,51 @@ output and must not be routed to an untrusted interface. No glitch,
 power/EM or internal address noninterference claim follows from the
 port clamp. This preset has only simulation evidence.
 
+### Finite SHAKE Proof Obligation
+
+For the Decaps commit-overlap preset, the modeled rectangular
+budget of 202 Y attempts and 551 X attempts gives a sufficient
+prefix predicate over the actual seeded SHAKE stream. For each
+legal seed, decode the first 2259 bytes (`3 * (202 + 551)`) as
+official Support1 candidates. Starting with an empty set, Y must
+reach weight 67 within 202 candidates; let `t` be its first
+completion index. Restart the accepted-position set for X, but
+start at candidate `t + 1`, not at candidate 203. X must reach
+weight 67 within its next 551 candidates. This reads at most 17
+SHAKE256 rate blocks; those blocks are a verification horizon,
+not a limit imposed on the running sampler.
+
+The model reports `X_BUDGET_MIN=551 X_BUDGET_MAX=551` across
+all modeled first Y completions from 67 through 202. Using Y's
+actual completion index to choose an X budget does not reduce the
+17-block proof horizon under this calendar.
+
+The exact seed domain is the 256-bit KEM master seed, not the
+256-bit SHAKE input already derived for Support1. In the pinned
+C, `src/common/hqc-kem.c` rederives `seed_pke` by squeezing the
+first 32 bytes of SHAKE256 on the master seed followed by the
+one-byte `PARAM_K`. `src/ref/hqc.c` then calls `hash_i` and
+initializes the Support1 XOF on the resulting `seed_dk` alone.
+The SHAKE stream is not reinitialized between Y and X.
+
+A solver can first allow arbitrary `seed_dk` to avoid encoding
+the two derivation hashes. UNSAT on that larger input set implies
+UNSAT on the reachable subset. SAT on that larger set does not
+give a legal Decaps input: lift the failing predicate back through
+the actual derivation or supply a KEM master-seed witness before
+classifying it as a legal counterexample. This is an abstraction
+for verification only; it does not change the RTL key format.
+
+An UNSAT result for the negation with exact SHAKE initialization,
+domain separation, byte order and candidate filtering would prove
+this sufficient predicate. A satisfying seed would first be a
+counterexample to the rectangular budget only; replay it in the
+pinned C and RTL, because the real calendar can have extra slack
+outside that rectangle. A successful prefix proof would still
+need an independent RTL guarantee that this budget suffices under
+all legal downstream schedules. Neither the predicate nor the
+current witness tests establishes either universal guarantee.
+
 ### Shared-Ciphertext Deadline Counterexample
 
 The pinned C exporter now mutates one V byte of KAT 0, keeping U

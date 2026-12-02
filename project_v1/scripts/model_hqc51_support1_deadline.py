@@ -234,11 +234,15 @@ def main():
     if args.decaps_release_model:
         release_margin = 8000 - 7981
         y_budget = next(y-1 for y in range(67, 256) if done_edge(y) > 554 + release_margin)
-        x_budget, worst_y = min(
+        x_budgets = [
             (next(x-1 for x in range(67, 640) if x_timing(y, x)[1] > 1800 + max(0, done_edge(y)-554)), y)
             for y in range(67, y_budget+1)
-        )
+        ]
+        x_budget, worst_y = min(x_budgets)
         print(f"DECAPS_CONDITIONAL_RELEASE Y_BUDGET={y_budget} X_BUDGET={x_budget} WORST_Y_FOR_X={worst_y}")
+        prefix_words = max(x + y for x, y in x_budgets)
+        print(f"DECAPS_CALENDAR_PREFIX BYTES={3*prefix_words} RATE_BLOCKS={(3*prefix_words+135)//136} "
+              f"X_BUDGET_MIN={x_budget} X_BUDGET_MAX={max(x for x, _ in x_budgets)}")
         # In the ideal IID stream, bytes after Y's stopping point remain IID.
         # Use a common integer denominator for the two miss probabilities.
         bits = 24 * max(y_budget, x_budget)
