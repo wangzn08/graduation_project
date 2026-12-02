@@ -1332,3 +1332,35 @@ $cfg = @{Ablation='joint_early_r2_mul'; PairH=$true; DirectWord=$true; EarlyFold
 ./project_v1/scripts/run_modelsim_hqc51_keygen.ps1 @cfg -Encaps -Profile -Cases 2 -StressSupport2
 ./project_v1/scripts/run_modelsim_hqc51_keygen.ps1 @cfg -Encaps -Profile -Cases 16
 ```
+
+### L8 Multiplier Control Calendar
+
+For the release preset, the eight-bank index store's valid is
+the registered broadcast of read-enable, including for unused
+lanes. Index values and valid-row tags affect data, not return
+time. With multiplier start sampled at age zero, ages one and
+two request and receive group zero; age three enters RUN. In
+each non-final group the next-index request is at phase zero,
+and prefetch is set by the registered response at phase one.
+It therefore precedes the fixed handoff at phase 152. Induction
+gives the last group start at `F = 3 + 153 * (ceil(weight/8)-1)`.
+The first preview is `F + (18-3)` and all 139 previews follow in
+word order. Done is `F + (139+18+2+2)`; the final two edges enter
+the merge drain state and then expose done.
+
+This gives first preview/done ages of 1242/1388 for weight 67
+and 1395/1541 for weight 76. The release-preset simulation checks
+every index request, its response, each preview and done across
+each of the operations, including the two extreme Support2 inputs.
+The existing modeled group-handoff and physical-rephase checks
+also pass; the latter covers 17,669 origins and 2,455,991 logical
+windows. The calendar proof is about the RTL control, conditional
+on accepted starts and the index-store contract. It does not claim
+the datapath is equivalent for all operands, nor bound the time
+at which the sequencer can launch a product or commit its result.
+No synthesizable logic or published cycles change in this check.
+
+```powershell
+node project_v1/sim/check_l8_group_handoff.mjs
+python project_v1/scripts/check_l8_physical_rephase.py
+```

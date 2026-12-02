@@ -3392,6 +3392,54 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
             default: $fatal(1,"Encaps missed the fixed release edge");
         endcase
 `endif
+`ifdef HQC51_KEM_RELEASE
+    // Calendar from the accepted multiplier start, independent of index data:
+    // request/wait, 153 clocks per early group, then the final window and drain.
+    int mul_age_q, mul_groups_q, mul_first_q, mul_finish_q;
+    logic mul_calendar_active_q, mul_prior_idx_req_q;
+    always @(posedge clk) begin
+        if (!rst_n) begin
+            mul_calendar_active_q <= 1'b0;
+            mul_prior_idx_req_q <= 1'b0;
+        end else begin
+            int final_group_edge, request_group;
+            bit expected_preview;
+            assert (y_idx_rvalid === {8{mul_prior_idx_req_q}})
+                else $fatal(1,"L8 index response is not exactly one clock after request");
+            mul_prior_idx_req_q <= mul_idx_re;
+            if (mul_start_q) begin
+                assert (!mul_calendar_active_q && !mul_busy && sampler_weight inside {7'd67,7'd76})
+                    else $fatal(1,"Unexpected L8 launch for deadline preset");
+                mul_age_q <= 1;
+                mul_groups_q <= (int'(sampler_weight)+7)/8;
+                final_group_edge = 3 + 153*((int'(sampler_weight)+7)/8-1);
+                mul_first_q <= final_group_edge + (18-3);
+                mul_finish_q <= final_group_edge + (139+18+2+2);
+                mul_calendar_active_q <= 1'b1;
+            end else if (mul_calendar_active_q) begin
+                request_group=-1;
+                if (mul_age_q==1) request_group=0;
+                else if (mul_age_q>=3 && (mul_age_q-3)%153==0 && (mul_age_q-3)/153+1<mul_groups_q)
+                    request_group=(mul_age_q-3)/153+1;
+                assert ((mul_idx_re === (request_group>=0)) &&
+                        (request_group<0 || mul_idx_group === 4'(request_group)))
+                    else $fatal(1,"L8 index request off deadline calendar at age %0d",mul_age_q);
+                expected_preview=mul_age_q>=mul_first_q && mul_age_q<mul_first_q+139;
+                assert (mul_preview_valid === expected_preview &&
+                        (!expected_preview || mul_preview_addr === 8'(mul_age_q-mul_first_q)))
+                    else $fatal(1,"L8 preview off deadline calendar at age %0d",mul_age_q);
+                assert (mul_done === (mul_age_q==mul_finish_q))
+                    else $fatal(1,"L8 done off deadline calendar at age %0d",mul_age_q);
+                mul_age_q <= mul_age_q+1;
+                if (mul_done) begin
+                    mul_calendar_active_q <= 1'b0;
+                    if ($test$plusargs("profile"))
+                        $display("HQC51 L8 CALENDAR groups=%0d first=%0d done=%0d",mul_groups_q,mul_first_q,mul_finish_q);
+                end
+            end
+        end
+    end
+`endif
     always_ff @(posedge clk) begin
         if (rst_n) begin
             if (COPY_MUL_OVERLAP && rebuild_read && rebuild_req_q == 0)
