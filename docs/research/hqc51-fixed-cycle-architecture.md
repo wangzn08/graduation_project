@@ -1589,7 +1589,16 @@ entropy tap. Under PUBLIC_R2, only the R2 scanner consumes that
 tap, so the sequencer now drives capture directly from its ready
 and pending-half flags. This removes the sampler bitmap from that
 capture dependency in RTL. Four official Decaps cases and their
-FO rejects pass at 8000; physical timing was not remeasured.
+FO rejects pass at 8000. An isolated report root
+(`reports/thesis_v51/r2_ready_isolated`) preserves the matched
+5.714286 ns post-synthesis check at clean revision `f4b20e7`.
+LUT/FF fall from 37,147/21,227 to 36,541/21,199, with BRAM
+unchanged at 24 tiles and DSP/latches still zero. WNS improves
+from -5.416 to -5.271 ns, but TNS worsens from -6586.106 to
+-8838.587 ns. The new worst path still begins at the bitmap
+BRAM and ends at the packed-host address; it now traverses
+the replay read request, not the capture write request.
+There is no routed 175 MHz or AT result.
 
 In the unstalled commit-overlap same-ciphertext pair both jobs
 publish at 8000, yet the active Support1 bitmap BRAM read and
