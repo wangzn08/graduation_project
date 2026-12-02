@@ -5,17 +5,19 @@ param([ValidateRange(1,100)][int]$Cases = 100, [switch]$Encaps, [switch]$Decaps,
       [switch]$FixedHandoff, [switch]$PeakPipe, [switch]$WrapDecode, [switch]$SplitCapture,
       [switch]$BitmapLocal, [switch]$BitmapFast, [switch]$BitmapMask, [switch]$PairFunnel,
       [switch]$Rephase, [switch]$TailCarry, [switch]$RawHigh, [switch]$RephaseRetire,
-      [switch]$RootGrid, [switch]$EarlyRejectHash, [switch]$PairH, [switch]$DirectWord,
-      [ValidateSet(76,77,82,83)][int]$ProbeYAttempts,
+      [switch]$RootGrid, [switch]$EarlyRejectHash, [switch]$PairH, [switch]$DirectWord, [switch]$EarlyFold,
+      [ValidateSet(76,77,82,83,96,97)][int]$ProbeYAttempts,
       [ValidateSet('control','mul','decode','joint','joint_split_bram','joint_radix4','joint_fo_retire','joint_fo_retire_r2','joint_fo_tap','joint_s1_word','joint_s1_fixed','joint_s1_fold','joint_parallel_h','joint_wide_h','joint_early_r2_mul','joint_enc_deadline','joint_lowpipe','joint_output_isolation','joint_public_r2','joint_public_support2','joint_public_support2_trim')][string]$Ablation)
 $ErrorActionPreference = 'Stop'
 if ($PairH -and $Ablation -ne 'joint_early_r2_mul') { throw 'PairH requires joint_early_r2_mul' }
 if ($DirectWord -and !$PairH) { throw 'DirectWord requires PairH' }
+if ($EarlyFold -and !$DirectWord) { throw 'EarlyFold requires DirectWord' }
 if ($ProbeYAttempts -and (!$PairH -or !$Decaps -or !$Profile -or $Cases -ne 1 -or $SameCiphertext)) {
     throw 'ProbeYAttempts requires -PairH -Decaps -Profile -Cases 1 without -SameCiphertext'
 }
-if ($ProbeYAttempts -and ([bool]$DirectWord -ne ($ProbeYAttempts -in 82,83))) {
-    throw 'Use 82/83 only with -DirectWord, or 76/77 without it'
+if ($ProbeYAttempts) {
+    $probeLimit = if ($EarlyFold) { 96 } elseif ($DirectWord) { 82 } else { 76 }
+    if ($ProbeYAttempts -notin $probeLimit,($probeLimit+1)) { throw "Probe this configuration at $probeLimit/$($probeLimit+1)" }
 }
 if ($Encaps -and $Decaps) { throw 'Select only one operation' }
 if ($Profile -and !($Decaps -or $Encaps)) { throw 'Phase profiling requires Encaps or Decaps' }
@@ -127,6 +129,7 @@ if ($EarlyRejectHash) {
 if ($Ablation) {
     $reportAblation = $Ablation + $(if ($PairH) { '_pair_h' })
     if ($DirectWord) { $reportAblation += '_direct_word' }
+    if ($EarlyFold) { $reportAblation += '_early_fold' }
     $out = Join-Path $root "reports/thesis_v51/modelsim_ablation_$reportAblation"
     $library = "hqc51ablation$reportAblation" + $(if ($Profile) { 'profile' })
     $revision = & git -C $root rev-parse HEAD
@@ -179,6 +182,7 @@ if ($Ablation -in 'joint_wide_h','joint_early_r2_mul') { $defines += 'HQC51_WIDE
 if ($Ablation -eq 'joint_early_r2_mul') { $defines += 'HQC51_EARLY_R2_MUL' }
 if ($PairH) { $defines += 'HQC51_PAIR_H','HQC51_OUTPUT_ISOLATION' }
 if ($DirectWord) { $defines += 'HQC51_S1_DIRECT_WORD' }
+if ($EarlyFold) { $defines += 'HQC51_S1_EARLY_FOLD' }
 if ($Ablation -eq 'joint_enc_deadline') { $defines += 'HQC51_ENCAPS_DEADLINE','HQC51_OUTPUT_ISOLATION' }
 $defines = $defines | ForEach-Object { "+define+$_" }
 $files = foreach ($line in Get-Content (Join-Path $root 'sim/modelsim_filelist_kem_entropy.f')) {

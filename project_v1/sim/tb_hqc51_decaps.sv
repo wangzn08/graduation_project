@@ -45,7 +45,9 @@ module tb_hqc51_decaps;
     int phase_cycle=0, phase_start=0;
     int y_first_word=-1;
 `ifdef HQC51_PAIR_H
-`ifdef HQC51_S1_DIRECT_WORD
+`ifdef HQC51_S1_EARLY_FOLD
+    localparam int Y_PROBE_LIMIT=96, Y_PROBE_LATE_LAUNCH=557;
+`elsif HQC51_S1_DIRECT_WORD
     localparam int Y_PROBE_LIMIT=82, Y_PROBE_LATE_LAUNCH=562;
 `else
     localparam int Y_PROBE_LIMIT=76, Y_PROBE_LATE_LAUNCH=558;

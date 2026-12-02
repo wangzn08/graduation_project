@@ -134,20 +134,29 @@ module hqc_sampler_fast import hqc_kem_pkg::*; #(
     logic [3:0] reduce_digits;
     logic [14:0] reduce_next;
     wire [14:0] reduce_result;
+    logic [23:0] completed_candidate;
+    logic candidate_complete;
+`ifdef HQC51_S1_EARLY_FOLD
+    localparam bit S1_EARLY_FOLD = 1'b1;
+`ifndef HQC51_S1_FOLD_REDUCE
+    initial $error("Early Support1 fold requires the folded reducer");
+`endif
+`else
+    localparam bit S1_EARLY_FOLD = 1'b0;
+`endif
 `ifdef HQC51_S1_FOLD_REDUCE
     initial if (N!=17669 || LOGN!=15) $error("Folded Support1 reduction requires HQC-1");
     hqc51_support1_fold_reduce u_fold_reduce (
-        .clk,.load(state_q==SA_S1_REDUCE && reduce_group_q==3'd4),
-        .candidate(candidate_q),.residue(reduce_result)
+        .clk,.load(S1_EARLY_FOLD ? state_q==SA_S1_GET && s1_get_fire && candidate_complete :
+                                  state_q==SA_S1_REDUCE && reduce_group_q==3'd4),
+        .candidate(S1_EARLY_FOLD ? completed_candidate : candidate_q),.residue(reduce_result)
     );
 `else
     assign reduce_result = reduce_next;
 `endif
     logic [14:0] reduced_candidate_q;
-    logic [23:0] completed_candidate;
     logic [3:0] bytes_next_pos;
     logic [1:0] bytes_take;
-    logic candidate_complete;
 `ifdef HQC51_S1_FIXED_SERVICE
     logic s1_threshold_reject_q;
     wire s1_rejected = s1_threshold_reject_q;
@@ -690,7 +699,7 @@ module hqc_sampler_fast import hqc_kem_pkg::*; #(
                         if (completed_candidate < REJECTION_LIMIT) begin
 `endif
 `ifdef HQC51_S1_FOLD_REDUCE
-                            reduce_group_q <= 3'd4;
+                            reduce_group_q <= S1_EARLY_FOLD ? 3'd5 : 3'd4;
 `elsif HQC_S1_PRIME_RESIDUE
                             if (N > 4095) begin
                                 // The first three radix-16 digits never

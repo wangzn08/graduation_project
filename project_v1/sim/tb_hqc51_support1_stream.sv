@@ -65,7 +65,7 @@ module tb_hqc51_support1_stream;
             if (service>7) $fatal(1,"Support1 candidate exceeded local service bound");
 `ifdef HQC51_S1_FIXED_SERVICE
 `ifdef HQC51_S1_FOLD_REDUCE
-            if (service != last_candidate_assembly+4)
+            if (service != last_candidate_assembly+(dut.S1_EARLY_FOLD ? 3 : 4))
 `else
             if (service != last_candidate_assembly+5)
 `endif

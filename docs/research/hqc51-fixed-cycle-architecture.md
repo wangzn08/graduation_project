@@ -1135,3 +1135,34 @@ foreach ($n in 82,83) {
 }
 ./project_v1/scripts/run_modelsim_hqc51_keygen.ps1 -Ablation joint_early_r2_mul -PairH -DirectWord -Decaps -Cases 2 -SameCiphertext -SeedWitness -RequireSameCycles -Profile
 ```
+
+### Fold on Candidate Assembly
+
+`-EarlyFold` moves the first registered residue fold to the edge
+that assembles the full 24-bit candidate. The second reduction,
+bitmap query and commit remain sequential. Threshold and duplicate
+rejections keep the same local service as accepted candidates, now
+one clock shorter. No speculative SHAKE word is requested.
+
+With direct-word consumption the same public launch can serve 96
+attempts instead of 82. Synthetic probes observe Y done at 551/555
+for 96/97 attempts, and ST_X_SAMPLE at 556/557. Two official witnesses
+observe Y done at 429/420 rather than 497/486 and still finish at
+7981. All four service traces agree with the cycle recurrence. Local
+stress checks 22,083 attempts per stream and the independent folded
+remainder test checks all 2^24 candidates.
+
+For scale only, the independent 24-bit word model gives a miss
+probability of about 2^-176.65 at 96 attempts for Y alone. Over a
+256-bit seed domain its union bound is vacuous; in that model the
+bound first becomes smaller than one at 108 attempts. Neither number
+proves any property of the actual deterministic SHAKE seed domain.
+No candidate cap or area/frequency claim is introduced.
+
+```powershell
+./project_v1/scripts/run_modelsim_hqc51_support1_stream.ps1 -FoldReduce -DirectWord -EarlyFold
+foreach ($n in 96,97) {
+    ./project_v1/scripts/run_modelsim_hqc51_keygen.ps1 -Ablation joint_early_r2_mul -PairH -DirectWord -EarlyFold -Decaps -Profile -Cases 1 -ProbeYAttempts $n
+}
+python project_v1/scripts/model_hqc51_support1_deadline.py --jobs 1 --direct-word --early-fold 96 107 108
+```
