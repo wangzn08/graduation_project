@@ -1552,3 +1552,21 @@ Y 202/203 launches at 573/576 and X 551/552 respectively meets/misses
 the physical bitmap read at 1800. These probes stop at the joins;
 they are not full KEM transactions or a seed-wide bound. No synthesis
 was run.
+
+On the combined commit-overlap release preset at `71a363a`,
+eight ordinary cases per mode plus eight FO rejects again release
+at 2000/5000/8000/8000. Six canonical decoder stresses cover both
+decoder statuses (2 correctable, 4 uncorrectable) and all take
+1273 clocks to message, commit at 7981 and release at 8000.
+The two Support2 stresses check 228 indices each and release at
+5000 after commit at 4958; multiplier read traces still differ.
+An injected pending write hits the Decaps missed-release assertion
+without a success marker. These are checks on the combined
+configuration, not an all-input proof.
+
+```powershell
+$cfg = @{Ablation='joint_early_r2_mul'; PairH=$true; DirectWord=$true; EarlyFold=$true; QueryFold=$true; DirectX=$true; S1Lookahead=$true; CommitOverlap=$true; PublicRelease=$true}
+./project_v1/scripts/run_modelsim_hqc51_keygen.ps1 @cfg -Decaps -Profile -Cases 6 -DecoderStress
+./project_v1/scripts/run_modelsim_hqc51_keygen.ps1 @cfg -Encaps -Profile -Cases 2 -StressSupport2
+./project_v1/scripts/run_modelsim_hqc51_keygen.ps1 @cfg -Decaps -Cases 1 -InjectLateCommit
+```
