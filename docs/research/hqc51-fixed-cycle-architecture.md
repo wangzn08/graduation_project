@@ -1605,8 +1605,15 @@ not from the combinational last-word acceptance. This can delay
 the next replay row by a clock, but four official Encaps and
 Decaps cases plus four FO rejects preserve commit/release at
 4958/5000 and 7981/8000 respectively. The simultaneous Y/X
-boundary witness still commits and releases at 8000. Physical
-timing has not been remeasured for this change.
+boundary witness still commits and releases at 8000.
+The matched 5.714286 ns post-synthesis report at clean revision
+`a704ee0` is under `reports/thesis_v51/replay_registered`. WNS
+improves from -5.271 to -3.869 ns and TNS from -8838.587 to
+-8166.641 ns. LUT/FF are 36,538/21,198, BRAM remains 24 tiles,
+and DSP/latches remain zero. The worst setup path still starts
+at the sampler bitmap BRAM but now ends at a vector-memory
+write-data register, with 16 logic levels. This is not a
+routed 175 MHz or AT result.
 
 In the unstalled commit-overlap same-ciphertext pair both jobs
 publish at 8000, yet the active Support1 bitmap BRAM read and
