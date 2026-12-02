@@ -43,6 +43,38 @@ module tb_hqc51_decaps;
     int first_access_difference=-1;
 `endif
     int phase_cycle=0, phase_start=0;
+    int y_first_word=-1;
+`ifdef HQC51_PAIR_H
+    int y_probe_attempts=0, y_probe_word=0;
+    logic [63:0] y_probe_data;
+    initial if ($value$plusargs("y_budget_probe=%d",y_probe_attempts)) begin
+        if (!(y_probe_attempts inside {76,77})) $fatal(1,"Invalid Y budget probe");
+        wait (rst_n && `SEQ.state_q==`SEQ.ST_Y_SAMPLE);
+        force `SEQ.samp_rand_data=y_probe_data;
+        wait (`SEQ.state_q==`SEQ.ST_X_SAMPLE);
+        release `SEQ.samp_rand_data;
+    end
+    always_comb begin
+        for (int b=0;b<8;b++) begin
+            int offset, position, residue;
+            offset=8*y_probe_word+b;
+            position=offset/3;
+            residue=position>y_probe_attempts-67 ? position-(y_probe_attempts-67) : 0;
+            y_probe_data[8*b+:8]=8'(residue >> (8*(offset%3)));
+        end
+    end
+    always @(posedge clk) if (rst_n && y_probe_attempts!=0)
+        if (`SEQ.state_q==`SEQ.ST_Y_SAMPLE && `SEQ.samp_rand_valid && `SEQ.samp_rand_ready)
+            y_probe_word <= y_probe_word+1;
+    always @(negedge clk) if (rst_n && y_probe_attempts!=0 && `SEQ.state_q==`SEQ.ST_X_SAMPLE) begin
+        if (`SEQ.y_rand_bytes_used_q!==16'(3*y_probe_attempts) ||
+            phase_cycle+1-phase_start!=(y_probe_attempts==76 ? 556 : 558))
+            $fatal(1,"Y budget boundary differs: attempts=%0d bytes=%0d launch=%0d",
+                   y_probe_attempts,`SEQ.y_rand_bytes_used_q,phase_cycle+1-phase_start);
+        $display("HQC51 Y BUDGET PROBE PASS: attempts=%0d",y_probe_attempts);
+        $finish;
+    end
+`endif
 `ifdef HQC51_FO_RETIRE
     int fo_words[2];
 `endif
@@ -50,7 +82,17 @@ module tb_hqc51_decaps;
     logic prior_hj_done, prior_h_ready;
     always @(posedge clk) begin
         phase_cycle++;
-        if (`SEQ.start_accept) phase_start=phase_cycle;
+        if (`SEQ.start_accept) begin
+            phase_start=phase_cycle;
+            y_first_word=-1;
+        end
+        if (profile && rst_n && `SEQ.state_q==`SEQ.ST_Y_SAMPLE) begin
+            if (y_first_word<0 && `SEQ.samp_rand_valid && `SEQ.samp_rand_ready)
+                y_first_word=phase_cycle-phase_start;
+            if (`SEQ.samp_done)
+                $display("DECAPS Y SERVICE %s first_word=%0d sampler_done=%0d bytes=%0d",
+                         prefix,y_first_word,phase_cycle-phase_start,`SEQ.samp_rand_bytes_used);
+        end
         if (profile && rst_n && `SEQ.state_q != prior_state &&
             (`SEQ.state_q != `SEQ.EC_V_XOR_READ || `SEQ.xor_addr_q == 0))
             case (`SEQ.state_q)

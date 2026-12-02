@@ -5,10 +5,13 @@ param([ValidateRange(1,100)][int]$Cases = 100, [switch]$Encaps, [switch]$Decaps,
       [switch]$FixedHandoff, [switch]$PeakPipe, [switch]$WrapDecode, [switch]$SplitCapture,
       [switch]$BitmapLocal, [switch]$BitmapFast, [switch]$BitmapMask, [switch]$PairFunnel,
       [switch]$Rephase, [switch]$TailCarry, [switch]$RawHigh, [switch]$RephaseRetire,
-      [switch]$RootGrid, [switch]$EarlyRejectHash, [switch]$PairH,
+      [switch]$RootGrid, [switch]$EarlyRejectHash, [switch]$PairH, [ValidateSet(76,77)][int]$ProbeYAttempts,
       [ValidateSet('control','mul','decode','joint','joint_split_bram','joint_radix4','joint_fo_retire','joint_fo_retire_r2','joint_fo_tap','joint_s1_word','joint_s1_fixed','joint_s1_fold','joint_parallel_h','joint_wide_h','joint_early_r2_mul','joint_enc_deadline','joint_lowpipe','joint_output_isolation','joint_public_r2','joint_public_support2','joint_public_support2_trim')][string]$Ablation)
 $ErrorActionPreference = 'Stop'
 if ($PairH -and $Ablation -ne 'joint_early_r2_mul') { throw 'PairH requires joint_early_r2_mul' }
+if ($ProbeYAttempts -and (!$PairH -or !$Decaps -or !$Profile -or $Cases -ne 1 -or $SameCiphertext)) {
+    throw 'ProbeYAttempts requires -PairH -Decaps -Profile -Cases 1 without -SameCiphertext'
+}
 if ($Encaps -and $Decaps) { throw 'Select only one operation' }
 if ($Profile -and !($Decaps -or $Encaps)) { throw 'Phase profiling requires Encaps or Decaps' }
 if ($SameCiphertext -and (!$Decaps -or $Cases -ne 2)) { throw 'Use -Decaps -Cases 2 with -SameCiphertext' }
@@ -210,16 +213,25 @@ try {
     if ($SameEncapsKey) { $suffix += '_same_key' }
     if ($SeedWitness) { $suffix += '_seed_witness' }
     if ($DelayY) { $suffix += '_late_y' }
+    if ($ProbeYAttempts) { $suffix += "_y_attempts_$ProbeYAttempts" }
     $log = Join-Path $out "${operation}_${Cases}${suffix}.log"
     $plusargs = @("+vectors=$vectors", "+cases=$Cases")
     if ($Profile) { $plusargs += '+profile' }
     if ($SameCiphertext) { $plusargs += '+shared_ct' }
     if ($InjectLateCommit) { $plusargs += '+late_commit' }
     if ($DelayY) { $plusargs += '+delay_y' }
+    if ($ProbeYAttempts) { $plusargs += "+y_budget_probe=$ProbeYAttempts" }
     if ($SameEncapsKey) { $plusargs += '+same_public_key' }
     & "$tools/vsim.exe" -c -quiet -L $library "$library.tb_hqc51_$operation" "$library.glbl" `
         @plusargs -do 'run -all; quit -f' -l $log
     $result = Get-Content $log -Raw
+    if ($ProbeYAttempts) {
+        if ($LASTEXITCODE -or $result -notmatch "(?m)^# HQC51 Y BUDGET PROBE PASS: attempts=$ProbeYAttempts\r?$" -or
+            $result -notmatch '# Errors: 0,' -or $result -match '\*\* Fatal:|HQC51 DECAPS PASS') {
+            throw 'Synthetic Y budget boundary check failed'
+        }
+        return
+    }
     if ($InjectLateCommit) {
         if ($result -notmatch '(?m)^# ENC_DEADLINE_TEST injected pending write before release\r?$' -or
             $result -notmatch '(?m)^# \*\* Fatal: Encaps missed the fixed release edge\r?$' -or

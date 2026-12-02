@@ -2,6 +2,8 @@
 
 import argparse
 from math import log2
+from pathlib import Path
+import re
 
 
 def incomplete_prefixes(budget, jobs, n=17669, weight=67, candidate_space=1 << 24):
@@ -49,10 +51,51 @@ def assembly_clocks(candidates):
     return candidates + interior_word_cuts - coincident_cuts
 
 
+def y_service_clocks(candidates):
+    """First SHAKE transfer edge to visible done, for aligned folded Y.
+
+    Model the single-word sampler buffer and backpressured single-lane
+    SHAKE256 port. There are no extra source stalls after the first transfer.
+    """
+    if candidates < 1:
+        raise ValueError("Y requires at least one candidate")
+    edge = 1  # First transfer occurred at edge zero; GET sees it next edge.
+    remaining = 8
+    word = 0
+    word_edge = 0
+    for _ in range(candidates):
+        need = 3
+        while need:
+            if not remaining:
+                word += 1
+                min_gap = 25 if word % 17 == 0 else 1
+                word_edge = max(edge, word_edge + min_gap)
+                edge = word_edge + 1
+                remaining = 8
+            take = min(remaining, need)
+            remaining -= take
+            need -= take
+            edge += 1
+        edge += 4  # Two reduction edges, query, commit.
+    return edge + 1  # FLUSH before SA_DONE is observable.
+
+
+def check_y_profile(path):
+    pattern = r"DECAPS Y SERVICE .* first_word=(\d+) sampler_done=(\d+) bytes=(\d+)"
+    samples = re.findall(pattern, path.read_text(encoding="utf-8"))
+    if not samples:
+        raise ValueError(f"No profiled Y services in {path}")
+    for first, done, count in (map(int, sample) for sample in samples):
+        if not count or count % 3 or first + y_service_clocks(count // 3) != done:
+            raise ValueError(f"Y model mismatch: first={first}, done={done}, bytes={count}")
+    print(f"Y_PROFILE_MATCH={len(samples)}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("budgets", type=int, nargs="*", default=[134, 144, 160, 192, 256])
     parser.add_argument("--jobs", type=int, default=2)
+    parser.add_argument("--y-profile", type=Path, action="append", default=[])
     args = parser.parse_args()
     check_model()
     for candidates in range(257):
@@ -67,6 +110,16 @@ def main():
     print("An all-zero prefix of any length accepts at most one position.")
     print("Aligned 67-candidate assembly: "
           f"{assembly_clocks(67)} GET clocks, excluding word handshakes")
+    # From the paired-H top trace: launch is sampled in Y_COPY at 555.
+    # SA_DONE must be sampled at or before 554 to enter Y_COPY by launch.
+    first_y_word, last_y_done = 114, 554
+    budget = next(i - 1 for i in range(67, 256)
+                  if first_y_word + y_service_clocks(i) > last_y_done)
+    print(f"PAIR_H_Y_ATTEMPT_BUDGET={budget} (conditional on first word at 114)")
+    for attempts in (67, 69, 71, budget, budget + 1):
+        print(f"Y_ATTEMPTS={attempts} EXPECTED_DONE={first_y_word+y_service_clocks(attempts)}")
+    for path in args.y_profile:
+        check_y_profile(path)
 
 
 if __name__ == "__main__":

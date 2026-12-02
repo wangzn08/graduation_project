@@ -1078,3 +1078,33 @@ the output check nor address counterexample settles that proof.
 ```powershell
 ./project_v1/scripts/run_modelsim_hqc51_keygen.ps1 -Ablation joint_early_r2_mul -PairH -Decaps -Cases 2 -SameCiphertext -SeedWitness -RequireSameCycles
 ```
+
+### Conditional Y Service Boundary
+
+For the folded aligned Y path, each candidate consumes one GET edge
+per word fragment, then two reduction edges, one query and one commit.
+An empty buffer requires a transfer edge before GET can resume. After
+each 17th transfer, the next SHAKE word cannot transfer earlier than 25
+edges later; this can overlap buffered computation. The service model
+accounts for that overlap and the final FLUSH edge.
+
+Given first transfer at profile edge 114 and no extra source stalls,
+Y done must be observable by edge 554 to enter Y_COPY in time for the
+public launch at 555 (ST_X_SAMPLE is then observed at 556). The model
+matches both official same-ciphertext witnesses and the two synthetic
+boundary probes. With 76 attempts Y done is 551 and ST_X_SAMPLE is 556.
+With 77 attempts Y done is 556 and ST_X_SAMPLE slips to 558. The probes
+replace only the testbench's candidate words, retain the actual SHAKE
+valid/ready schedule, and stop at the join. They are neither C golden
+transactions nor witnesses that any legal seed reaches 77 attempts.
+
+Thus 76 is an attempt budget at this join, not an algorithmic or
+seed-wide bound. Fixed done still needs a justified seed-wide bound
+for both samplings and a downstream schedule proof. No cap is applied.
+
+```powershell
+foreach ($n in 76,77) {
+    ./project_v1/scripts/run_modelsim_hqc51_keygen.ps1 -Ablation joint_early_r2_mul -PairH -Decaps -Profile -Cases 1 -ProbeYAttempts $n
+}
+python project_v1/scripts/model_hqc51_support1_deadline.py --y-profile project_v1/reports/thesis_v51/modelsim_ablation_joint_early_r2_mul_pair_h/decaps_1_profile_y_attempts_77.log
+```
