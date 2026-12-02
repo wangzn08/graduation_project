@@ -123,6 +123,13 @@ Use `--master` to include both official seed-derivation hashes in
 the query. The self-test compares the resulting seed and sponge
 bytes against `hashlib`. The initial master-seed Y query timed out
 at ten seconds and returned exit code 2, not a proof or witness.
+On the same 606-byte master-seed Y query with Z3 5.4.1 and a
+12-second limit, both the default and `--bitblast` pipelines
+returned UNKNOWN. With `--stats`, the explicit pipeline reported
+2,829,493 SAT variables and over 10.9 million clauses, with peak
+memory 3,576.89 in Z3's reported memory units versus 323.19 for the
+default. Neither run reported a search conclusion. Do not treat
+this one time-boxed comparison as a complexity lower bound.
 
 An UNSAT result for the negation with exact SHAKE initialization,
 domain separation, byte order and candidate filtering would prove

@@ -2,6 +2,7 @@
 
 import argparse
 from hashlib import shake_256
+from time import perf_counter
 
 import z3
 
@@ -96,6 +97,8 @@ def main():
     parser.add_argument("--timeout-ms", type=int, default=2000)
     parser.add_argument("--self-test", action="store_true")
     parser.add_argument("--master", action="store_true", help="Encode the official KEM master-seed derivation")
+    parser.add_argument("--bitblast", action="store_true", help="Use explicit bit-vector to SAT conversion")
+    parser.add_argument("--stats", action="store_true", help="Print solver version, timing and search statistics")
     parser.add_argument("--sorted", action="store_true", help="Use a bitonic network for the miss predicate")
     parser.add_argument("--x-after", type=int, choices=range(67, Y_BUDGET+1), metavar="CANDIDATES")
     args = parser.parse_args()
@@ -129,8 +132,10 @@ def main():
     if args.x_after is not None:
         length = 3 * (args.x_after + X_BUDGET)
     seed = [z3.BitVec(f"seed_{i}", 64) for i in range(4)]
-    solver = z3.Solver()
+    solver = (z3.Then("simplify", "propagate-values", "card2bv", "bit-blast", "sat").solver()
+              if args.bitblast else z3.Solver())
     solver.set(timeout=args.timeout_ms)
+    build_start = perf_counter()
     def bind(val):
         lane = z3.FreshConst(val.sort(), "word")
         solver.add(lane == val)
@@ -141,8 +146,13 @@ def main():
     miss = (lambda words: sorted_misses(words, bind)) if args.sorted else misses
     solver.add(miss(prefix) if args.x_after is None else x_misses(prefix, args.x_after, miss))
     print(f"EXACT_{query}_QUERY_READY bytes={length}", flush=True)
+    check_start = perf_counter()
     result = solver.check()
     print(f"{domain}_{query}_QUERY={result}")
+    if args.stats:
+        print(f"Z3={z3.get_version_string()} BUILD_SECONDS={check_start-build_start:.3f} "
+              f"CHECK_SECONDS={perf_counter()-check_start:.3f}")
+        print(solver.statistics())
     if result == z3.unknown:
         print(solver.reason_unknown())
         return 2
