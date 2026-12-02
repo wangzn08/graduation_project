@@ -6,9 +6,9 @@ param([ValidateRange(1,100)][int]$Cases = 100, [switch]$Encaps, [switch]$Decaps,
       [switch]$BitmapLocal, [switch]$BitmapFast, [switch]$BitmapMask, [switch]$PairFunnel,
       [switch]$Rephase, [switch]$TailCarry, [switch]$RawHigh, [switch]$RephaseRetire,
       [switch]$RootGrid, [switch]$EarlyRejectHash, [switch]$PairH, [switch]$DirectWord, [switch]$EarlyFold,
-      [switch]$QueryFold, [ValidateSet(76,77,82,83,96,97,125,126)][int]$ProbeYAttempts,
+      [switch]$QueryFold, [ValidateSet(76,77,82,83,96,97,125,126,130,131)][int]$ProbeYAttempts,
       [switch]$DirectX, [switch]$PublicRelease, [switch]$StressSupport2, [switch]$DecoderStress, [int]$ProbeXAttempts,
-      [ValidateSet('OnTime','MissX')][string]$SupportJoinProbe,
+      [ValidateSet('OnTime','MissX','YAtRelease','YAfterRelease','BothAtRelease')][string]$SupportJoinProbe,
       [ValidateSet('control','mul','decode','joint','joint_split_bram','joint_radix4','joint_fo_retire','joint_fo_retire_r2','joint_fo_tap','joint_s1_word','joint_s1_fixed','joint_s1_fold','joint_parallel_h','joint_wide_h','joint_early_r2_mul','joint_enc_deadline','joint_lowpipe','joint_output_isolation','joint_public_r2','joint_public_support2','joint_public_support2_trim')][string]$Ablation)
 $ErrorActionPreference = 'Stop'
 if ($PairH -and $Ablation -ne 'joint_early_r2_mul') { throw 'PairH requires joint_early_r2_mul' }
@@ -39,7 +39,9 @@ if ($ProbeXAttempts) {
 }
 if ($ProbeYAttempts) {
     $probeLimit = if ($QueryFold) { 125 } elseif ($EarlyFold) { 96 } elseif ($DirectWord) { 82 } else { 76 }
-    if ($ProbeYAttempts -notin $probeLimit,($probeLimit+1)) { throw "Probe this configuration at $probeLimit/$($probeLimit+1)" }
+    if (($ProbeYAttempts -notin $probeLimit,($probeLimit+1)) -and !($DirectX -and $ProbeYAttempts -in 130,131)) {
+        throw "Probe this configuration at $probeLimit/$($probeLimit+1), or use DirectX for 130/131"
+    }
 }
 if ($Encaps -and $Decaps) { throw 'Select only one operation' }
 if ($Profile -and !($Decaps -or $Encaps)) { throw 'Phase profiling requires Encaps or Decaps' }
@@ -48,10 +50,11 @@ if ($RequireSameCycles -and !$SameCiphertext) { throw 'Use -SameCiphertext with 
 if ($DelayX -and (!$DirectX -or !$SameCiphertext -or !$Profile -or $DelayY -or $RequireSameCycles)) {
     throw 'DelayX requires DirectX, SameCiphertext and Profile without other timing injections'
 }
+$joinMeetsDeadline = $SupportJoinProbe -in 'OnTime','YAtRelease','BothAtRelease'
 if ($SupportJoinProbe -and (!$DirectX -or !$SameCiphertext -or !$SeedWitness -or !$Profile -or
-    $DelayX -or $DelayY -or ([bool]$PublicRelease -ne ($SupportJoinProbe -eq 'OnTime')) -or
-    ($RequireSameCycles -and $SupportJoinProbe -eq 'MissX'))) {
-    throw 'SupportJoinProbe requires DirectX, SameCiphertext, SeedWitness and Profile; enable PublicRelease only for OnTime'
+    $DelayX -or $DelayY -or ([bool]$PublicRelease -ne $joinMeetsDeadline) -or
+    ($RequireSameCycles -and !$joinMeetsDeadline))) {
+    throw 'SupportJoinProbe requires DirectX, SameCiphertext, SeedWitness and Profile; enable PublicRelease for the on-time probes'
 }
 if ($SeedWitness -and !$SameCiphertext) { throw 'Use -SameCiphertext with -SeedWitness' }
 if ($DelayY -and (!$SameCiphertext -or ($Ablation -notin 'joint_parallel_h','joint_wide_h' -and !$PairH) -or $RequireSameCycles)) {
@@ -291,6 +294,9 @@ try {
     if ($DelayX) { $plusargs += '+delay_x' }
     if ($SupportJoinProbe) { $plusargs += '+support_join_probe' }
     if ($SupportJoinProbe -eq 'MissX') { $plusargs += '+miss_support_x' }
+    if ($SupportJoinProbe -in 'YAtRelease','YAfterRelease','BothAtRelease') { $plusargs += '+y_release_probe' }
+    if ($SupportJoinProbe -eq 'YAfterRelease') { $plusargs += '+miss_support_y' }
+    if ($SupportJoinProbe -eq 'BothAtRelease') { $plusargs += '+joint_release_probe' }
     if ($ProbeYAttempts) { $plusargs += "+y_budget_probe=$ProbeYAttempts" }
     if ($ProbeXAttempts) { $plusargs += "+x_budget_probe=$ProbeXAttempts" }
     if ($SameEncapsKey) { $plusargs += '+same_public_key' }
@@ -358,6 +364,24 @@ try {
         $result -notmatch '(?m)^# DECAPS PROFILE .* ST_XOR_ISSUE' -or
         $result -notmatch '(?m)^# HQC51 SHARED_CT PASS: cases=2 deadline_equal=0')) {
         throw 'One-clock X miss did not exercise the golden fallback'
+    }
+    if ($SupportJoinProbe -eq 'YAtRelease' -and (
+        $result -notmatch '(?m)^# HQC51 SUPPORT Y RELEASE PROBE y_done=573 preview=1817\r?$' -or
+        $result -notmatch '(?m)^# DEC_DEADLINE_TEST reject=1 commit=8000 release=8000\r?$' -or
+        $result -notmatch '(?m)^# HQC51 SHARED_CT PASS: cases=2 deadline_equal=1\r?$')) {
+        throw 'Y-at-release probe did not publish the committed result at the deadline'
+    }
+    if ($SupportJoinProbe -eq 'YAfterRelease' -and (
+        $result -notmatch '(?m)^# HQC51 SUPPORT Y RELEASE PROBE y_done=574 preview=1818\r?$' -or
+        $result -notmatch '(?m)^# HQC51 SHARED_CT case=0 cycles=8001 ' -or
+        $result -notmatch '(?m)^# HQC51 SHARED_CT PASS: cases=2 deadline_equal=0\r?$')) {
+        throw 'Y-after-release probe did not demonstrate the one-clock deadline miss'
+    }
+    if ($SupportJoinProbe -eq 'BothAtRelease' -and (
+        $result -notmatch '(?m)^# HQC51 SUPPORT JOIN PROBE y_done=573 x_done=1819 bitmap_edge=1819 direct_x=1\r?$' -or
+        $result -notmatch '(?m)^# DEC_DEADLINE_TEST reject=1 commit=8000 release=8000\r?$' -or
+        $result -notmatch '(?m)^# HQC51 SHARED_CT PASS: cases=2 deadline_equal=1\r?$')) {
+        throw 'Composed Y/X release probe did not meet the deadline'
     }
     if ($Ablation) {
         $config = @{

@@ -1472,3 +1472,34 @@ speculative read and still computes the correct result at 8125
 without the public release guard. The honest worst-phase attempt
 budget remains 341; its next attempt ends at 1801. No candidate cap,
 golden-model change, or all-seed timing guarantee is introduced.
+
+### Decaps Release Margin At The Y And X Joins
+
+The Y sampler done edge 554 is the last edge for the original
+multiplier launch, but not the last edge for publication at 8000.
+The conditional calendar shifts the launch and first X bitmap read
+by `max(0, Y_done - 554)`. With the observed downstream schedule
+and X ready for its shifted bitmap edge, the normal commit at 7981
+has 19 clocks of release margin. Applying this model to the normal
+SHAKE service schedule gives a rectangular budget of 130 Y and 341 X
+attempts. The synthetic Y 130/131 probes observe done at 570/574;
+their projected commits are 7997/8001, respectively.
+
+Full-transaction tests use the unchanged C witness bytes, delaying
+handshakes only. `YAtRelease` places Y done at 573 and commits and
+publishes at 8000. `YAfterRelease` observes Y at 574 and checks the
+correct C output at 8001 with the guard disabled. `BothAtRelease`
+places Y at 573 and X at the shifted physical read edge 1819; the
+output is also correct, with commit and release together at 8000.
+The second witness remains the unstalled control in each test.
+
+These tests distinguish the original launch edge from the public
+deadline and check simultaneous use of both joins. They neither
+prove a bound on actual Support1 attempts nor a data-independent
+downstream schedule on the entire permitted domain. No synthesis
+or RTL change is needed for this added evidence.
+
+```powershell
+./project_v1/scripts/run_modelsim_hqc51_keygen.ps1 @cfg -Decaps -Cases 2 -SameCiphertext -SeedWitness -Profile -PublicRelease -SupportJoinProbe BothAtRelease
+python project_v1/scripts/model_hqc51_support1_deadline.py --direct-word --early-fold --query-fold --direct-x --decaps-release-model
+```

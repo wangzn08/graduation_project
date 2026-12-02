@@ -85,29 +85,30 @@ def y_service_clocks(candidates, direct_word=False, early_fold=False, query_fold
     return service_edges(candidates, direct_word, early_fold, query_fold)[0]
 
 
-def x_service(y_attempts, x_attempts):
-    """Profile calendar for the on-time QueryFold Y/H launch.
+def x_service(y_attempts, x_attempts, *, first_y=114):
+    """Profile calendar for the QueryFold Y/H launch.
 
     X words are logically realigned but issued at the continued SHAKE
     rate phase, based on how many physical words Y already accepted.
     """
-    first_y = 114
     y_done, y_last = service_edges(y_attempts, True, True, True)
-    if first_y + y_done > 554:
-        raise ValueError("Y missed the public launch")
+    x_launch = max(556, first_y + y_done + 2)
     prior_words = (3*y_attempts + 7)//8
-    x_first = max(557, first_y + y_last + (25 if prior_words % 17 == 0 else 1))
+    x_first = max(x_launch + 1, first_y + y_last + (25 if prior_words % 17 == 0 else 1))
     x_done, _ = service_edges(x_attempts, True, True, True, prior_words)
     return x_first, x_first + x_done
 
 
 def check_x_profile(path):
-    pattern = r"DECAPS X SERVICE .* first_word=(\d+) sampler_done=(\d+) bytes=(\d+) y_bytes=(\d+)"
-    samples = re.findall(pattern, path.read_text(encoding="utf-8"))
+    pattern = r"DECAPS X SERVICE (.+) first_word=(\d+) sampler_done=(\d+) bytes=(\d+) y_bytes=(\d+)"
+    trace = path.read_text(encoding="utf-8")
+    y_edges = {name: int(first) for name, first in re.findall(r"DECAPS Y SERVICE (.+) first_word=(\d+)", trace)}
+    samples = re.findall(pattern, trace)
     if not samples:
         raise ValueError(f"No profiled X services in {path}")
-    for first, done, x_bytes, y_bytes in (map(int, sample) for sample in samples):
-        if x_bytes % 3 or y_bytes % 3 or x_service(y_bytes//3, x_bytes//3) != (first, done):
+    for name, *fields in samples:
+        first, done, x_bytes, y_bytes = map(int, fields)
+        if x_bytes % 3 or y_bytes % 3 or x_service(y_bytes//3, x_bytes//3, first_y=y_edges[name]) != (first, done):
             raise ValueError(f"X model mismatch: first={first}, done={done}, x={x_bytes}, y={y_bytes}")
     print(f"X_PROFILE_MATCH={len(samples)}")
 
@@ -134,11 +135,14 @@ def main():
     parser.add_argument("--y-profile", type=Path, action="append", default=[])
     parser.add_argument("--x-join", action="store_true", help="Evaluate the QueryFold X join")
     parser.add_argument("--direct-x", action="store_true", help="Skip dense writeback at the X join")
+    parser.add_argument("--decaps-release-model", action="store_true", help="Include the 19-clock public release margin")
     parser.add_argument("--x-profile", type=Path, action="append", default=[])
     parser.add_argument("--direct-word", action="store_true")
     parser.add_argument("--early-fold", action="store_true")
     parser.add_argument("--query-fold", action="store_true")
     args = parser.parse_args()
+    if args.decaps_release_model and not (args.direct_word and args.early_fold and args.query_fold and args.direct_x):
+        parser.error("The release calendar requires direct word, early fold, query fold and direct X")
     check_model()
     for candidates in range(257):
         assert assembly_clocks(candidates) == sum(
@@ -175,6 +179,16 @@ def main():
             print(f"X_ATTEMPTS={attempts} FIRST_WORD,DONE={x_service(worst_y, attempts)}")
     for path in args.x_profile:
         check_x_profile(path)
+    if args.decaps_release_model:
+        release_margin = 8000 - 7981
+        y_budget = next(y-1 for y in range(67, 256) if done_edge(y) > 554 + release_margin)
+        x_budget, worst_y = min(
+            (next(x-1 for x in range(67, 512) if x_service(y, x)[1] > 1800 + max(0, done_edge(y)-554)), y)
+            for y in range(67, y_budget+1)
+        )
+        print(f"DECAPS_CONDITIONAL_RELEASE Y_BUDGET={y_budget} X_BUDGET={x_budget} WORST_Y_FOR_X={worst_y}")
+        for y in (y_budget, y_budget+1):
+            print(f"RELEASE_Y_ATTEMPTS={y} Y_DONE={done_edge(y)} PROJECTED_COMMIT={7981 + max(0, done_edge(y)-554)}")
 
 
 if __name__ == "__main__":
