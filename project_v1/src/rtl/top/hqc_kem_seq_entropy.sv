@@ -1335,23 +1335,33 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
 `else
     localparam bit DIRECT_X = 1'b0;
 `endif
-    logic x_direct_q, kg_preview_seen_q;
+    logic x_direct_q, kg_preview_seen_q, kg_preview_one_q, kg_preview_two_q;
     wire kg_preview_first = kg_early_mul_q && mul_preview_valid && mul_preview_addr == 0;
-    // The first preview's bitmap read is two clocks later, after SA_DONE
-    // has advanced to idle. Stop SHAKE in parallel with accepting preview.
+    wire x_preview_prefix = DIRECT_X && kg_early_mul_q && state_q == ST_X_SAMPLE &&
+                            mul_preview_valid && (kg_preview_first || kg_preview_one_q);
+    // The speculative prefix only carries addresses. Do not touch the
+    // bitmap unless X has committed by the first physical read edge.
     assign x_direct_arm = DIRECT_X && kg_early_mul_q && state_q == ST_X_SAMPLE &&
-                          samp_done && !kg_preview_seen_q;
+                          samp_done && (!kg_preview_seen_q || kg_preview_one_q || kg_preview_two_q);
     wire kg_x_stream = x_direct_arm || (DIRECT_X && x_direct_q && kg_stream_run);
     always_ff @(posedge clk or negedge rst_n) begin
-        if (!rst_n) kg_preview_seen_q <= 1'b0;
-        else if (state_q == ST_IDLE) kg_preview_seen_q <= 1'b0;
-        else if (kg_preview_first) kg_preview_seen_q <= 1'b1;
+        if (!rst_n) begin
+            kg_preview_seen_q <= 1'b0;
+            kg_preview_one_q <= 1'b0;
+            kg_preview_two_q <= 1'b0;
+        end else begin
+            kg_preview_one_q <= DIRECT_X && kg_preview_first;
+            kg_preview_two_q <= kg_preview_one_q;
+            if (state_q == ST_IDLE) kg_preview_seen_q <= 1'b0;
+            else if (kg_preview_first) kg_preview_seen_q <= 1'b1;
+        end
     end
     wire u_stream_run = (rng_normal || fo_u_stream) &&
                         state_q == EC_MUL_RUN && !enc_mul_phase_q;
     wire pk_stream_run = (kg_stream_run || kg_x_stream || u_stream_run) && !product_valid_q;
     wire pk_stream_issue = pk_stream_run && mul_preview_valid &&
-                           (u_stream_seen_q || mul_preview_addr == 0);
+                           (u_stream_seen_q || mul_preview_addr == 0 ||
+                            (x_direct_arm && (kg_preview_one_q || kg_preview_two_q)));
     logic xor_result_re, xor_result_re_q, product_seq_we;
     logic [7:0] xor_result_addr, xor_result_addr_q, product_seq_waddr;
     wire product_read_en;
@@ -1985,31 +1995,33 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
         assign fold_encoded_word = host_data;
         assign fold_encoded_valid = host_valid;
         wire write_valid = s_ram_we || u_ram_we || v_we || fo_r1_save;
-        wire fo_host_preview = ((fo_u_stream || kg_x_stream) && pk_stream_issue) || fo_v_issue;
+        wire fo_host_preview = ((fo_u_stream || kg_x_stream) && pk_stream_issue) || fo_v_issue || x_preview_prefix;
         wire fo_host_read;
         wire [8:0] fo_host_row;
         if (VECTOR_READ_AHEAD == 2) begin : g_fo_host_read
             // Delay the narrow command two clocks; register BRAM data once
             // to meet the C3 scalar response and product retirement together.
             logic [3:0] valid_q;
+            logic [1:0] bitmap_command_q;
             logic [8:0] row0_q, row1_q;
             logic [127:0] host_word_q;
-            wire use_r1_bitmap = (direct_r1 && fo_u_stream) || kg_x_stream;
+            wire use_bitmap_operand = (direct_r1 && fo_u_stream) || kg_x_stream;
             always_ff @(posedge clk) begin
-                valid_q <= rst_n ? {valid_q[2:0],fo_host_preview} : '0;
-                row0_q <= use_r1_bitmap ? {1'b0, mul_preview_addr} :
+                valid_q <= rst_n ? {valid_q[2],fo_host_read || direct_r1_read,valid_q[0],fo_host_preview} : '0;
+                bitmap_command_q <= rst_n ? {bitmap_command_q[0],use_bitmap_operand || x_preview_prefix} : '0;
+                row0_q <= (use_bitmap_operand || x_preview_prefix) ? {1'b0, mul_preview_addr} :
                           host_row(fo_v_issue ? 2'd2 : 2'd1, mul_preview_addr);
                 row1_q <= row0_q;
-                host_word_q <= use_r1_bitmap ? dense_support_data : host_data;
+                host_word_q <= use_bitmap_operand ? dense_support_data : host_data;
             end
-            assign direct_r1_read = valid_q[1] && use_r1_bitmap;
+            assign direct_r1_read = valid_q[1] && bitmap_command_q[1] && use_bitmap_operand;
             assign direct_r1_addr = row1_q[7:0];
-            assign fo_host_read = valid_q[1] && !use_r1_bitmap;
+            assign fo_host_read = valid_q[1] && !bitmap_command_q[1];
             assign fo_host_row = row1_q;
             assign fo_host_word = host_word_q;
             assign fo_host_valid = valid_q[3];
 `ifndef SYNTHESIS
-            always @(posedge clk) if (rst_n && use_r1_bitmap)
+            always @(posedge clk) if (rst_n && use_bitmap_operand)
                 assert (dense_support_valid == valid_q[2])
                     else $fatal(1,"Retirement bitmap response out of phase");
 `endif
@@ -2197,7 +2209,8 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
     always_ff @(posedge clk or negedge rst_n) begin
         if (!rst_n) u_stream_seen_q <= 1'b0;
         else if (state_q == ST_IDLE || rebuild_copy) u_stream_seen_q <= 1'b0;
-        else if (pk_stream_issue && mul_preview_addr == 0) u_stream_seen_q <= 1'b1;
+        else if ((pk_stream_issue && mul_preview_addr == 0) ||
+                 (x_direct_arm && (kg_preview_one_q || kg_preview_two_q))) u_stream_seen_q <= 1'b1;
     end
 
     wire enc_u_issue_ready = (state_q == EC_U_XOR_ISSUE) && product_valid_q &&

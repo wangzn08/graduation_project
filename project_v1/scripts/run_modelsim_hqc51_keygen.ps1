@@ -349,12 +349,12 @@ try {
         throw 'Injected X lateness did not exercise the golden fallback'
     }
     if ($SupportJoinProbe -eq 'OnTime' -and (
-        $result -notmatch '(?m)^# HQC51 SUPPORT JOIN PROBE y_done=554 x_done=1798 preview=1798 direct_x=1\r?$' -or
+        $result -notmatch '(?m)^# HQC51 SUPPORT JOIN PROBE y_done=554 x_done=1800 bitmap_edge=1800 direct_x=1\r?$' -or
         [regex]::Matches($result, '(?m)^# DEC_DEADLINE_TEST reject=1 commit=7981 release=8000\r?$').Count -ne 2)) {
         throw 'On-time join probe did not preserve commit and release'
     }
     if ($SupportJoinProbe -eq 'MissX' -and (
-        $result -notmatch '(?m)^# HQC51 SUPPORT JOIN PROBE y_done=554 x_done=1799 preview=1798 direct_x=0\r?$' -or
+        $result -notmatch '(?m)^# HQC51 SUPPORT JOIN PROBE y_done=554 x_done=1801 bitmap_edge=1800 direct_x=0\r?$' -or
         $result -notmatch '(?m)^# DECAPS PROFILE .* ST_XOR_ISSUE' -or
         $result -notmatch '(?m)^# HQC51 SHARED_CT PASS: cases=2 deadline_equal=0')) {
         throw 'One-clock X miss did not exercise the golden fallback'

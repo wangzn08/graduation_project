@@ -1413,7 +1413,7 @@ both witnesses commit at 7981 and release at 8000. This tests the
 composition of the two joins, rather than stopping at the first
 preview as the synthetic attempt-count probes do.
 
-Advancing X by one fewer clock (done at 1796) while holding the same
+Delaying X by one additional clock (done at 1796) while holding the same
 Y boundary takes the original dense/serial XOR path. With the release
 guard disabled to allow observing the late result, that transaction
 matches the C oracle but finishes at 8125 rather than 7981. This is
@@ -1435,7 +1435,7 @@ bitmap read two edges after preview, by which time the sampler is
 idle. Simulation checks that the sponge stop acknowledges and that
 the existing aligned operand/product retirement consumes every word.
 
-The current `OnTime` joint probe keeps Y done at 554 and puts X done
+At `9a84f54`, the `OnTime` joint probe keeps Y done at 554 and puts X done
 on the preview edge 1798. The first word still takes the direct path;
 both C witnesses commit at 7981 and release at 8000. The `MissX` probe
 now uses X done at 1799. Its preserved serial fallback still matches C
@@ -1452,3 +1452,23 @@ foreach ($n in 341,342) {
 }
 python project_v1/scripts/model_hqc51_support1_deadline.py --direct-word --early-fold --query-fold --direct-x
 ```
+
+### Admit X At The Physical Bitmap Read Edge
+
+The existing two-edge address pipe now retains the first two X
+preview commands if sampling is still active. A command carries
+address and bitmap selection, not product data. At the physical
+read edge it is issued only if X has committed. This includes
+SA_DONE, which follows the final commit and performs no write.
+If X is still incomplete, the speculative commands drain without
+either a host read or a bitmap read and without a result-valid bit.
+The existing serial fallback computes the result. There is no copy
+of the product RAM and the on-time schedule does not move.
+
+With Y done at 554, the latest X done edge moves from preview 1798
+to bitmap read 1800. The `OnTime` witness completes at 8000 with C
+identical output. The `MissX` witness moves to 1801, suppresses the
+speculative read and still computes the correct result at 8125
+without the public release guard. The honest worst-phase attempt
+budget remains 341; its next attempt ends at 1801. No candidate cap,
+golden-model change, or all-seed timing guarantee is introduced.

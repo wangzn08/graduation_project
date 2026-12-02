@@ -325,8 +325,8 @@ module hqc_sampler_fast import hqc_kem_pkg::*; #(
                 if (query) query_half_q <= bitmap_query_target[6];
 `ifndef SYNTHESIS
                 if (rst_n && dense_re)
-                    assert (state_q == SA_IDLE && !start && dense_addr < ROWS)
-                        else $fatal(1, "dense support read outside sampler idle");
+                    assert ((state_q == SA_IDLE || state_q == SA_DONE) && !start && dense_addr < ROWS)
+                        else $fatal(1, "dense support read before sampler commit or outside bounds");
 `endif
             end
             for (genvar b = 0; b < 2; b++) begin : g_half

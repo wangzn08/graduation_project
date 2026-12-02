@@ -72,7 +72,7 @@ module tb_hqc51_decaps;
         @(negedge clk);
         force `SEQ.tb_stall_x=1'b1;
         // First witness requires 253 clocks from first X word to done.
-        while (phase_cycle+1-phase_start<(miss_support_x ? 1546 : 1545)) @(negedge clk);
+        while (phase_cycle+1-phase_start<(miss_support_x ? 1548 : 1547)) @(negedge clk);
         release `SEQ.tb_stall_x;
     end
     initial if (delay_x) begin
@@ -214,21 +214,27 @@ module tb_hqc51_decaps;
                          prefix,x_first_word,phase_cycle-phase_start,`SEQ.samp_rand_bytes_used,`SEQ.y_rand_bytes_used_q);
 `ifdef HQC51_DIRECT_X
                 if (support_join_probe && join_jobs==1 &&
-                    (x_first_word!=(miss_support_x ? 1546 : 1545) ||
-                     phase_cycle-phase_start!=(miss_support_x ? 1799 : 1798) || `SEQ.samp_rand_bytes_used!==16'd201))
+                    (x_first_word!=(miss_support_x ? 1548 : 1547) ||
+                     phase_cycle-phase_start!=(miss_support_x ? 1801 : 1800) || `SEQ.samp_rand_bytes_used!==16'd201))
                     $fatal(1,"Support join X probe did not hit the requested sampler edge");
 `endif
             end
         end
+`ifdef HQC51_DIRECT_X
+        if (profile && rst_n && support_join_probe && join_jobs==1 && phase_cycle-phase_start==1800) begin
+            if (`SEQ.direct_r1_read !== !miss_support_x ||
+                (!miss_support_x && `SEQ.direct_r1_addr !== 8'd0))
+                $fatal(1,"Support join probe selected the wrong X bitmap read");
+            $display("HQC51 SUPPORT JOIN PROBE y_done=554 x_done=%0d bitmap_edge=1800 direct_x=%0b",
+                     miss_support_x ? 1801 : 1800,`SEQ.direct_r1_read);
+        end
+`endif
         if (profile && rst_n && `SEQ.kg_early_mul_q && `SEQ.mul_preview_valid && `SEQ.mul_preview_addr==0) begin
             $display("DECAPS X JOIN %s first_preview=%0d state=%s",
                      prefix,phase_cycle-phase_start,`SEQ.state_q.name());
 `ifdef HQC51_DIRECT_X
-            if (support_join_probe && join_jobs==1) begin
-                if (phase_cycle-phase_start!=1798 || (`SEQ.kg_x_stream !== !miss_support_x))
-                    $fatal(1,"Support join probe selected the wrong X retirement path");
-                $display("HQC51 SUPPORT JOIN PROBE y_done=554 x_done=%0d preview=1798 direct_x=%0b",
-                         miss_support_x ? 1799 : 1798,`SEQ.kg_x_stream);
+            if (support_join_probe && join_jobs==1 && phase_cycle-phase_start!=1798) begin
+                $fatal(1,"Support join probe moved the first product preview");
             end
 `endif
 `ifdef HQC51_PAIR_H
