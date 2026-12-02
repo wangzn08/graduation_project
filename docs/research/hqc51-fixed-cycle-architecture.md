@@ -1263,3 +1263,40 @@ foreach ($n in 340,341) {
 }
 ./project_v1/scripts/run_modelsim_hqc51_keygen.ps1 -Ablation joint_early_r2_mul -PairH -DirectWord -EarlyFold -QueryFold -DirectX -Decaps -Profile -Cases 2 -SameCiphertext -SeedWitness -DelayX
 ```
+
+### Shared Public Release Slots
+
+`-PublicRelease` extends the existing Encaps hold-and-release guard
+to all three modes on the DirectX candidate. The selected slot is
+2000 for KeyGen, 5000 for Encaps, and 8000 for Decaps regardless of
+FO result. Accepting start clears the age to zero and latches the
+mode. With no intervening reset or accepted start, age increments
+once each edge and saturates at that public limit. Before that limit
+`done` cannot assert; at the limit, `done` requires `ST_DONE` and no
+pending host write. With those conditions true at the limit, the
+sequencer returns to idle at the following edge, giving one done
+pulse. This proves the release rule conditional on timely commit,
+not the bound on the commit itself.
+
+The testbenches request readable addresses while busy, track commit
+separately, and compare released results to pinned C. In the measured
+cases, commit remains at 1944/4958/7981 and publication takes place
+at 2000/5000/8000. The corresponding measured commit margins are
+56/42/19 clocks. Eight cases per mode and eight FO rejects pass.
+The same-key Encaps and same-ciphertext Decaps pairs also release in
+lockstep, while their active multiplier read traces diverge at 1730
+and 559 respectively. Each negative test holds write-pending high across
+the slot and must hit exactly that mode's missed-release assertion.
+The hardware does not substitute a result or signal a successful
+timeout; a late commit can still publish late. Prior injected sampler
+lateness tests run without the public slot to check computed output.
+
+The guard does not turn the 125/340 Support1 scheduling budgets into
+seed-wide bounds, nor establish the rest of the datapath deadline
+on all inputs. There is no new synthesis, routed clock or AT result.
+
+```powershell
+$cfg = @{Ablation='joint_early_r2_mul'; PairH=$true; DirectWord=$true; EarlyFold=$true; QueryFold=$true; DirectX=$true; PublicRelease=$true}
+./project_v1/scripts/run_modelsim_hqc51_keygen.ps1 @cfg -Decaps -Cases 8
+./project_v1/scripts/run_modelsim_hqc51_keygen.ps1 @cfg -Encaps -Cases 1 -InjectLateCommit
+```

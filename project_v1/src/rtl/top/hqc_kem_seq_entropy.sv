@@ -262,20 +262,30 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
     wire host_write_pending;
 `ifdef HQC51_ENCAPS_DEADLINE
     localparam int ENC_RELEASE_CLOCKS = 5000;
-    localparam int ENC_AGE_W = $clog2(ENC_RELEASE_CLOCKS + 1);
-    logic [ENC_AGE_W-1:0] enc_release_age_q;
-    logic enc_release_active_q;
-    wire enc_release_due = enc_release_age_q == ENC_AGE_W'(ENC_RELEASE_CLOCKS);
-    wire release_allowed = !enc_release_active_q || enc_release_due;
+`ifdef HQC51_KEM_RELEASE
+    localparam int KG_RELEASE_CLOCKS = 2000, DEC_RELEASE_CLOCKS = 8000;
+    localparam int RELEASE_AGE_W = $clog2(DEC_RELEASE_CLOCKS + 1);
+    wire [RELEASE_AGE_W-1:0] release_limit = RELEASE_AGE_W'(
+        op_mode_q == KEYGEN ? KG_RELEASE_CLOCKS : op_mode_q == DECAPS ? DEC_RELEASE_CLOCKS : ENC_RELEASE_CLOCKS);
+    wire mode_has_release = mode == KEYGEN || mode == ENCAPS || mode == DECAPS;
+`else
+    localparam int RELEASE_AGE_W = $clog2(ENC_RELEASE_CLOCKS + 1);
+    wire [RELEASE_AGE_W-1:0] release_limit = RELEASE_AGE_W'(ENC_RELEASE_CLOCKS);
+    wire mode_has_release = mode == ENCAPS;
+`endif
+    logic [RELEASE_AGE_W-1:0] release_age_q;
+    logic release_active_q;
+    wire release_due = release_age_q == release_limit;
+    wire release_allowed = !release_active_q || release_due;
     always_ff @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
-            enc_release_active_q <= 1'b0;
-            enc_release_age_q <= '0;
+            release_active_q <= 1'b0;
+            release_age_q <= '0;
         end else if (start_accept) begin
-            enc_release_active_q <= mode == ENCAPS;
-            enc_release_age_q <= '0;
-        end else if (enc_release_active_q && !enc_release_due) begin
-            enc_release_age_q <= enc_release_age_q + 1'b1;
+            release_active_q <= mode_has_release;
+            release_age_q <= '0;
+        end else if (release_active_q && !release_due) begin
+            release_age_q <= release_age_q + 1'b1;
         end
     end
 `else
@@ -3375,10 +3385,12 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
     end
 `endif
 `ifdef HQC51_ENCAPS_DEADLINE
-    always @(negedge clk) if (rst_n && enc_release_active_q &&
-                              enc_release_age_q == ENC_AGE_W'(ENC_RELEASE_CLOCKS) &&
-                              state_q != ST_IDLE)
-        assert (done) else $fatal(1,"Encaps missed the fixed release edge");
+    always @(negedge clk) if (rst_n && release_active_q && release_due && state_q != ST_IDLE)
+        assert (done) else case (op_mode_q)
+            KEYGEN: $fatal(1,"KeyGen missed the fixed release edge");
+            DECAPS: $fatal(1,"Decaps missed the fixed release edge");
+            default: $fatal(1,"Encaps missed the fixed release edge");
+        endcase
 `endif
     always_ff @(posedge clk) begin
         if (rst_n) begin

@@ -24,6 +24,9 @@ module tb_hqc51_decaps;
     int count, frames, minimum[2]='{20000,20000}, maximum[2]='{0,0};
     bit noncanonical_u;
     bit profile=$test$plusargs("profile");
+`ifdef HQC51_KEM_RELEASE
+    bit late_commit=$test$plusargs("late_commit");
+`endif
     bit shared_ct=$test$plusargs("shared_ct");
 `ifdef HQC51_PARALLEL_H
     bit delay_y=$test$plusargs("delay_y");
@@ -236,6 +239,9 @@ module tb_hqc51_decaps;
         @(negedge clk);
         for(int j=0;j<count;j++) for(int reject=int'(shared_ct);reject<2;reject++) begin
             int cycles, i;
+`ifdef HQC51_KEM_RELEASE
+            int commit_edge;
+`endif
             i=shared_ct ? int'(cross_pair[j]) : j;
             if (shared_ct && j!=0) begin
                 rst_n=0;
@@ -279,6 +285,9 @@ module tb_hqc51_decaps;
             start=0;
             if (!busy) $fatal(1,"Decaps rejected the loaded ciphertext");
             cycles=0;
+`ifdef HQC51_KEM_RELEASE
+            commit_edge=-1;
+`endif
             while (!done && cycles<20000) begin
 `ifdef HQC51_OUTPUT_ISOLATION
                 logic [55:0] active_access;
@@ -295,10 +304,22 @@ module tb_hqc51_decaps;
                              access_trace[cycles] !== active_access) first_access_difference=cycles;
                 end
 `endif
+`ifdef HQC51_KEM_RELEASE
+                if (`SEQ.state_q==`SEQ.ST_DONE && !`SEQ.host_write_pending && commit_edge<0)
+                    commit_edge=cycles;
+                if (late_commit && cycles==7998) begin
+                    $display("DEC_DEADLINE_TEST injected pending write before release");
+                    force `SEQ.host_write_pending=1'b1;
+                end
+`endif
                 @(negedge clk);
                 cycles++;
             end
             if (!done) $fatal(1,"Decaps timeout %s state=%0d",prefix,`SEQ.state_q);
+`ifdef HQC51_KEM_RELEASE
+            if (cycles!=8000 || commit_edge<0) $fatal(1,"Decaps deadline mismatch %s at %0d",prefix,cycles);
+            $display("DEC_DEADLINE_TEST reject=%0d commit=%0d release=%0d",reject,commit_edge,cycles);
+`endif
 `ifdef HQC51_OUTPUT_ISOLATION
             if (busy !== 1'b0 || key_ready !== 1'b0 || ct_ready !== 1'b0)
                 $fatal(1,"Decaps release handshake changed at cycle %0d",cycles);

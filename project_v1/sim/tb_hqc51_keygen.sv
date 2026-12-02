@@ -19,6 +19,9 @@ module tb_hqc51_keygen;
     logic [7:0] dk[0:31], pk[0:2240], pke_dk[0:31];
     string vectors, base;
     int count, minimum = 10000, maximum = 0;
+`ifdef HQC51_KEM_RELEASE
+    bit late_commit=$test$plusargs("late_commit");
+`endif
     initial begin
         if (!$value$plusargs("vectors=%s", vectors)) $fatal(1,"Missing vectors");
         if (!$value$plusargs("cases=%d", count)) count = 100;
@@ -28,6 +31,9 @@ module tb_hqc51_keygen;
         wait (dut.u_fast_core.u_seq.vectors_ready);
         for (int i=0; i<count; i++) begin
             int cycles;
+`ifdef HQC51_KEM_RELEASE
+            int commit_edge;
+`endif
             base = $sformatf("%s/case_%0d%0d%0d", vectors, i/100, i/10%10, i%10);
             foreach (dk[j]) begin dk[j] = 'x; pke_dk[j] = 'x; end
             foreach (pk[j]) pk[j] = 'x;
@@ -45,11 +51,30 @@ module tb_hqc51_keygen;
             start = 0;
             if (!busy) $fatal(1,"KeyGen was not accepted");
             cycles = 0;
+`ifdef HQC51_KEM_RELEASE
+            commit_edge = -1;
+            rd_addr = '0;
+`endif
             while (!done && cycles < 8000) begin
+`ifdef HQC51_KEM_RELEASE
+                if ({busy,rd_valid,rd_data,seed_ek,seed_dk} !== {1'b1,577'b0})
+                    $fatal(1,"KeyGen port trace changed before release at cycle %0d",cycles);
+                if (dut.u_fast_core.u_seq.state_q==dut.u_fast_core.u_seq.ST_DONE &&
+                    !dut.u_fast_core.u_seq.host_write_pending && commit_edge<0) commit_edge=cycles;
+                if (late_commit && cycles==1998) begin
+                    $display("KG_DEADLINE_TEST injected pending write before release");
+                    force dut.u_fast_core.u_seq.host_write_pending=1'b1;
+                end
+`endif
                 @(negedge clk);
                 cycles++;
             end
             if (!done) $fatal(1,"KeyGen timeout case=%0d",i);
+`ifdef HQC51_KEM_RELEASE
+            if (cycles!=2000 || busy!==1'b0 || commit_edge<0)
+                $fatal(1,"KeyGen deadline mismatch case=%0d cycles=%0d",i,cycles);
+            $display("KG_DEADLINE_TEST case=%0d commit=%0d release=%0d",i,commit_edge,cycles);
+`endif
             if (cycles < minimum) minimum = cycles;
             if (cycles > maximum) maximum = cycles;
             for (int j=0; j<32; j++) begin
@@ -63,6 +88,9 @@ module tb_hqc51_keygen;
                     if (8*word+b < 2209) expected[8*b +: 8] = pk[32+8*word+b];
                 rd_addr = 10'(word);
                 @(negedge clk);
+`ifdef HQC51_KEM_RELEASE
+                if (done !== 1'b0) $fatal(1,"KeyGen done did not deassert after one clock");
+`endif
                 if (rd_valid !== 1'b1 || rd_data !== expected)
                     $fatal(1,"s case=%0d word=%0d got=%h expected=%h", i,word,rd_data,expected);
             end

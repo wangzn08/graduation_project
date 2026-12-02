@@ -7,7 +7,7 @@ param([ValidateRange(1,100)][int]$Cases = 100, [switch]$Encaps, [switch]$Decaps,
       [switch]$Rephase, [switch]$TailCarry, [switch]$RawHigh, [switch]$RephaseRetire,
       [switch]$RootGrid, [switch]$EarlyRejectHash, [switch]$PairH, [switch]$DirectWord, [switch]$EarlyFold,
       [switch]$QueryFold, [ValidateSet(76,77,82,83,96,97,125,126)][int]$ProbeYAttempts,
-      [switch]$DirectX, [int]$ProbeXAttempts,
+      [switch]$DirectX, [switch]$PublicRelease, [int]$ProbeXAttempts,
       [ValidateSet('control','mul','decode','joint','joint_split_bram','joint_radix4','joint_fo_retire','joint_fo_retire_r2','joint_fo_tap','joint_s1_word','joint_s1_fixed','joint_s1_fold','joint_parallel_h','joint_wide_h','joint_early_r2_mul','joint_enc_deadline','joint_lowpipe','joint_output_isolation','joint_public_r2','joint_public_support2','joint_public_support2_trim')][string]$Ablation)
 $ErrorActionPreference = 'Stop'
 if ($PairH -and $Ablation -ne 'joint_early_r2_mul') { throw 'PairH requires joint_early_r2_mul' }
@@ -15,6 +15,9 @@ if ($DirectWord -and !$PairH) { throw 'DirectWord requires PairH' }
 if ($EarlyFold -and !$DirectWord) { throw 'EarlyFold requires DirectWord' }
 if ($QueryFold -and !$EarlyFold) { throw 'QueryFold requires EarlyFold' }
 if ($DirectX -and !$QueryFold) { throw 'DirectX requires QueryFold' }
+if ($PublicRelease -and (!$DirectX -or $DelayX -or $DelayY -or $ProbeXAttempts -or $ProbeYAttempts)) {
+    throw 'PublicRelease requires DirectX without sampler injections'
+}
 if (($ProbeYAttempts -or $ProbeXAttempts) -and (!$PairH -or !$Decaps -or !$Profile -or $Cases -ne 1 -or $SameCiphertext)) {
     throw 'Sampler probes require -PairH -Decaps -Profile -Cases 1 without -SameCiphertext'
 }
@@ -40,11 +43,11 @@ if ($SeedWitness -and !$SameCiphertext) { throw 'Use -SameCiphertext with -SeedW
 if ($DelayY -and (!$SameCiphertext -or ($Ablation -notin 'joint_parallel_h','joint_wide_h' -and !$PairH) -or $RequireSameCycles)) {
     throw 'Use -Decaps -Cases 2 -SameCiphertext and a parallel H ablation with -DelayY'
 }
-if ($InjectLateCommit -and (!$Encaps -or $Cases -ne 1 -or $Ablation -ne 'joint_enc_deadline')) {
-    throw 'Use -Encaps -Cases 1 -Ablation joint_enc_deadline with -InjectLateCommit'
+if ($InjectLateCommit -and ($Cases -ne 1 -or !($PublicRelease -or ($Encaps -and $Ablation -eq 'joint_enc_deadline')))) {
+    throw 'Use -Cases 1 with -PublicRelease or the standalone Encaps deadline preset'
 }
-if ($SameEncapsKey -and (!$Encaps -or $Cases -ne 2 -or $Ablation -ne 'joint_enc_deadline')) {
-    throw 'Use -Encaps -Cases 2 -Ablation joint_enc_deadline with -SameEncapsKey'
+if ($SameEncapsKey -and (!$Encaps -or $Cases -ne 2 -or !($PublicRelease -or $Ablation -eq 'joint_enc_deadline'))) {
+    throw 'Use -Encaps -Cases 2 with -PublicRelease or the standalone Encaps deadline preset'
 }
 $root = Split-Path $PSScriptRoot
 $raw = Join-Path $root 'reports/thesis_v51/kat_ref'
@@ -145,9 +148,11 @@ if ($Ablation) {
     if ($EarlyFold) { $reportAblation += '_early_fold' }
     if ($QueryFold) { $reportAblation += '_query_fold' }
     if ($DirectX) { $reportAblation += '_direct_x' }
+    if ($PublicRelease) { $reportAblation += '_release' }
     $out = Join-Path $root "reports/thesis_v51/modelsim_ablation_$reportAblation"
     # ModelSim also appends internal database paths to the library directory.
-    $library = $(if ($QueryFold) { 'hqc51s1queryfold' } else { "hqc51ablation$reportAblation" }) +
+    $library = $(if ($PublicRelease) { 'hqc51release' } elseif ($DirectX) { 'hqc51dx' }
+                 elseif ($QueryFold) { 'hqc51s1queryfold' } else { "hqc51ablation$reportAblation" }) +
                $(if ($Profile) { 'profile' })
     $revision = & git -C $root rev-parse HEAD
     if ($LASTEXITCODE) { throw 'Cannot identify the ablation RTL revision' }
@@ -202,6 +207,7 @@ if ($DirectWord) { $defines += 'HQC51_S1_DIRECT_WORD' }
 if ($EarlyFold) { $defines += 'HQC51_S1_EARLY_FOLD' }
 if ($QueryFold) { $defines += 'HQC51_S1_QUERY_FOLD' }
 if ($DirectX) { $defines += 'HQC51_DIRECT_X' }
+if ($PublicRelease) { $defines += 'HQC51_ENCAPS_DEADLINE','HQC51_KEM_RELEASE' }
 if ($Ablation -eq 'joint_enc_deadline') { $defines += 'HQC51_ENCAPS_DEADLINE','HQC51_OUTPUT_ISOLATION' }
 $defines = $defines | ForEach-Object { "+define+$_" }
 $files = foreach ($line in Get-Content (Join-Path $root 'sim/modelsim_filelist_kem_entropy.f')) {
@@ -268,9 +274,10 @@ try {
         return
     }
     if ($InjectLateCommit) {
-        if ($result -notmatch '(?m)^# ENC_DEADLINE_TEST injected pending write before release\r?$' -or
-            $result -notmatch '(?m)^# \*\* Fatal: Encaps missed the fixed release edge\r?$' -or
-            $result -match 'HQC51 ENCAPS PASS' -or
+        $tag = if ($Encaps) { 'ENC' } elseif ($Decaps) { 'DEC' } else { 'KG' }
+        if ($result -notmatch "(?m)^# ${tag}_DEADLINE_TEST injected pending write before release\r?$" -or
+            $result -notmatch "(?m)^# \*\* Fatal: $operation missed the fixed release edge\r?$" -or
+            $result -match "HQC51 $operation PASS" -or
             [regex]::Matches($result, '(?m)^# \*\* (?:Error|Fatal):').Count -ne 1) {
             throw 'Late-commit test did not trigger exactly the intended deadline assertion'
         }
