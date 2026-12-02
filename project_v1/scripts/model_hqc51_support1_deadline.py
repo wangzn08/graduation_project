@@ -133,6 +133,7 @@ def main():
     parser.add_argument("--jobs", type=int, default=2)
     parser.add_argument("--y-profile", type=Path, action="append", default=[])
     parser.add_argument("--x-join", action="store_true", help="Evaluate the QueryFold X join")
+    parser.add_argument("--direct-x", action="store_true", help="Skip dense writeback at the X join")
     parser.add_argument("--x-profile", type=Path, action="append", default=[])
     parser.add_argument("--direct-word", action="store_true")
     parser.add_argument("--early-fold", action="store_true")
@@ -163,10 +164,10 @@ def main():
         print(f"Y_ATTEMPTS={attempts} EXPECTED_DONE={done_edge(attempts)}")
     for path in args.y_profile:
         check_y_profile(path, args.direct_word, args.early_fold, args.query_fold)
-    if args.x_join or args.x_profile:
-        # Dense X setup/drain takes 144 clocks from sampler done to MUL_RUN.
+    if args.x_join or args.x_profile or args.direct_x:
+        # Dense X setup/drain takes 144 clocks; bitmap retirement needs 3.
         # The first h*y product preview is at 1798 in the on-time profile.
-        x_last_done = 1798 - 144
+        x_last_done = 1798 - (3 if args.direct_x else 144)
         budget, worst_y = min((next(x-1 for x in range(67, 512) if x_service(y, x)[1] > x_last_done), y)
                               for y in range(67, 126))
         print(f"X_ATTEMPT_BUDGET={budget} WORST_Y_ATTEMPTS={worst_y} LAST_X_DONE={x_last_done}")

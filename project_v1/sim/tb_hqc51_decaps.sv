@@ -46,6 +46,20 @@ module tb_hqc51_decaps;
     int y_first_word=-1;
     int y_last_word=-1, x_first_word=-1;
 `ifdef HQC51_PAIR_H
+`ifdef HQC51_DIRECT_X
+    localparam int X_PROBE_LIMIT=340, X_PROBE_Y_ATTEMPTS=67;
+    bit delay_x=$test$plusargs("delay_x");
+    initial if (delay_x) begin
+        wait(rst_n && `SEQ.state_q==`SEQ.ST_X_SAMPLE);
+        @(negedge clk);
+        force `SEQ.tb_stall_x=1'b1;
+        repeat (1100) @(negedge clk);
+        release `SEQ.tb_stall_x;
+        $display("HQC51 TEST injected 1100 clocks of X source backpressure");
+    end
+`else
+    localparam int X_PROBE_LIMIT=301, X_PROBE_Y_ATTEMPTS=70;
+`endif
 `ifdef HQC51_S1_QUERY_FOLD
     localparam int Y_PROBE_LIMIT=125, Y_PROBE_LATE_LAUNCH=560;
 `elsif HQC51_S1_EARLY_FOLD
@@ -60,9 +74,9 @@ module tb_hqc51_decaps;
     wire [63:0] x_probe_data=probe_word(x_probe_word,x_probe_attempts);
     initial begin
         if ($value$plusargs("x_budget_probe=%d",x_probe_attempts)) begin
-            if (Y_PROBE_LIMIT!=125 || !(x_probe_attempts inside {301,302}))
+            if (Y_PROBE_LIMIT!=125 || !(x_probe_attempts inside {X_PROBE_LIMIT,X_PROBE_LIMIT+1}))
                 $fatal(1,"Invalid X budget probe");
-            y_probe_attempts=70;
+            y_probe_attempts=X_PROBE_Y_ATTEMPTS;
         end else if ($value$plusargs("y_budget_probe=%d",y_probe_attempts) &&
                      !(y_probe_attempts inside {Y_PROBE_LIMIT,Y_PROBE_LIMIT+1}))
             $fatal(1,"Invalid Y budget probe");
@@ -135,7 +149,7 @@ module tb_hqc51_decaps;
 `ifdef HQC51_PAIR_H
             if (x_probe_attempts!=0) begin
                 if (`SEQ.x_rand_bytes_used_q!==16'(3*x_probe_attempts) || phase_cycle-phase_start!=1798 ||
-                    (`SEQ.state_q==`SEQ.ST_MUL_RUN)!=(x_probe_attempts==301))
+                    (`SEQ.state_q==`SEQ.ST_MUL_RUN)!=(x_probe_attempts==X_PROBE_LIMIT))
                     $fatal(1,"X budget boundary differs from the model");
                 $display("HQC51 X BUDGET PROBE PASS: attempts=%0d",x_probe_attempts);
                 $finish;

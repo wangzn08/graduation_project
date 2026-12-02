@@ -1,24 +1,29 @@
 param([ValidateRange(1,100)][int]$Cases = 100, [switch]$Encaps, [switch]$Decaps,
       [switch]$Profile, [switch]$SameCiphertext, [switch]$RequireSameCycles, [switch]$InjectLateCommit,
-      [switch]$SameEncapsKey, [switch]$SeedWitness, [switch]$DelayY,
+      [switch]$SameEncapsKey, [switch]$SeedWitness, [switch]$DelayY,[switch]$DelayX,
       [switch]$Stream, [switch]$Overlap, [switch]$WriteLocal, [switch]$MulRetire,
       [switch]$FixedHandoff, [switch]$PeakPipe, [switch]$WrapDecode, [switch]$SplitCapture,
       [switch]$BitmapLocal, [switch]$BitmapFast, [switch]$BitmapMask, [switch]$PairFunnel,
       [switch]$Rephase, [switch]$TailCarry, [switch]$RawHigh, [switch]$RephaseRetire,
       [switch]$RootGrid, [switch]$EarlyRejectHash, [switch]$PairH, [switch]$DirectWord, [switch]$EarlyFold,
       [switch]$QueryFold, [ValidateSet(76,77,82,83,96,97,125,126)][int]$ProbeYAttempts,
-      [ValidateSet(301,302)][int]$ProbeXAttempts,
+      [switch]$DirectX, [int]$ProbeXAttempts,
       [ValidateSet('control','mul','decode','joint','joint_split_bram','joint_radix4','joint_fo_retire','joint_fo_retire_r2','joint_fo_tap','joint_s1_word','joint_s1_fixed','joint_s1_fold','joint_parallel_h','joint_wide_h','joint_early_r2_mul','joint_enc_deadline','joint_lowpipe','joint_output_isolation','joint_public_r2','joint_public_support2','joint_public_support2_trim')][string]$Ablation)
 $ErrorActionPreference = 'Stop'
 if ($PairH -and $Ablation -ne 'joint_early_r2_mul') { throw 'PairH requires joint_early_r2_mul' }
 if ($DirectWord -and !$PairH) { throw 'DirectWord requires PairH' }
 if ($EarlyFold -and !$DirectWord) { throw 'EarlyFold requires DirectWord' }
 if ($QueryFold -and !$EarlyFold) { throw 'QueryFold requires EarlyFold' }
+if ($DirectX -and !$QueryFold) { throw 'DirectX requires QueryFold' }
 if (($ProbeYAttempts -or $ProbeXAttempts) -and (!$PairH -or !$Decaps -or !$Profile -or $Cases -ne 1 -or $SameCiphertext)) {
     throw 'Sampler probes require -PairH -Decaps -Profile -Cases 1 without -SameCiphertext'
 }
 if ($ProbeXAttempts -and (!$QueryFold -or $ProbeYAttempts)) {
     throw 'ProbeXAttempts requires -QueryFold without -ProbeYAttempts'
+}
+if ($ProbeXAttempts) {
+    $xLimit = if ($DirectX) { 340 } else { 301 }
+    if ($ProbeXAttempts -notin $xLimit,($xLimit+1)) { throw "Probe X at $xLimit/$($xLimit+1)" }
 }
 if ($ProbeYAttempts) {
     $probeLimit = if ($QueryFold) { 125 } elseif ($EarlyFold) { 96 } elseif ($DirectWord) { 82 } else { 76 }
@@ -28,6 +33,9 @@ if ($Encaps -and $Decaps) { throw 'Select only one operation' }
 if ($Profile -and !($Decaps -or $Encaps)) { throw 'Phase profiling requires Encaps or Decaps' }
 if ($SameCiphertext -and (!$Decaps -or $Cases -ne 2)) { throw 'Use -Decaps -Cases 2 with -SameCiphertext' }
 if ($RequireSameCycles -and !$SameCiphertext) { throw 'Use -SameCiphertext with -RequireSameCycles' }
+if ($DelayX -and (!$DirectX -or !$SameCiphertext -or !$Profile -or $DelayY -or $RequireSameCycles)) {
+    throw 'DelayX requires DirectX, SameCiphertext and Profile without other timing injections'
+}
 if ($SeedWitness -and !$SameCiphertext) { throw 'Use -SameCiphertext with -SeedWitness' }
 if ($DelayY -and (!$SameCiphertext -or ($Ablation -notin 'joint_parallel_h','joint_wide_h' -and !$PairH) -or $RequireSameCycles)) {
     throw 'Use -Decaps -Cases 2 -SameCiphertext and a parallel H ablation with -DelayY'
@@ -136,6 +144,7 @@ if ($Ablation) {
     if ($DirectWord) { $reportAblation += '_direct_word' }
     if ($EarlyFold) { $reportAblation += '_early_fold' }
     if ($QueryFold) { $reportAblation += '_query_fold' }
+    if ($DirectX) { $reportAblation += '_direct_x' }
     $out = Join-Path $root "reports/thesis_v51/modelsim_ablation_$reportAblation"
     # ModelSim also appends internal database paths to the library directory.
     $library = $(if ($QueryFold) { 'hqc51s1queryfold' } else { "hqc51ablation$reportAblation" }) +
@@ -192,6 +201,7 @@ if ($PairH) { $defines += 'HQC51_PAIR_H','HQC51_OUTPUT_ISOLATION' }
 if ($DirectWord) { $defines += 'HQC51_S1_DIRECT_WORD' }
 if ($EarlyFold) { $defines += 'HQC51_S1_EARLY_FOLD' }
 if ($QueryFold) { $defines += 'HQC51_S1_QUERY_FOLD' }
+if ($DirectX) { $defines += 'HQC51_DIRECT_X' }
 if ($Ablation -eq 'joint_enc_deadline') { $defines += 'HQC51_ENCAPS_DEADLINE','HQC51_OUTPUT_ISOLATION' }
 $defines = $defines | ForEach-Object { "+define+$_" }
 $files = foreach ($line in Get-Content (Join-Path $root 'sim/modelsim_filelist_kem_entropy.f')) {
@@ -233,6 +243,7 @@ try {
     if ($SameEncapsKey) { $suffix += '_same_key' }
     if ($SeedWitness) { $suffix += '_seed_witness' }
     if ($DelayY) { $suffix += '_late_y' }
+    if ($DelayX) { $suffix += '_late_x' }
     if ($ProbeYAttempts) { $suffix += "_y_attempts_$ProbeYAttempts" }
     if ($ProbeXAttempts) { $suffix += "_x_attempts_$ProbeXAttempts" }
     $log = Join-Path $out "${operation}_${Cases}${suffix}.log"
@@ -241,6 +252,7 @@ try {
     if ($SameCiphertext) { $plusargs += '+shared_ct' }
     if ($InjectLateCommit) { $plusargs += '+late_commit' }
     if ($DelayY) { $plusargs += '+delay_y' }
+    if ($DelayX) { $plusargs += '+delay_x' }
     if ($ProbeYAttempts) { $plusargs += "+y_budget_probe=$ProbeYAttempts" }
     if ($ProbeXAttempts) { $plusargs += "+x_budget_probe=$ProbeXAttempts" }
     if ($SameEncapsKey) { $plusargs += '+same_public_key' }
@@ -277,6 +289,11 @@ try {
                       $result -notmatch '(?m)^# HQC51 SHARED_CT PASS: cases=2 deadline_equal=0')) {
         throw 'Injected Y lateness did not preserve functional output with late completion'
     }
+    if ($DelayX -and ($result -notmatch '(?m)^# HQC51 TEST injected 1100 clocks of X source backpressure' -or
+                     $result -notmatch '(?m)^# DECAPS PROFILE .* ST_XOR_ISSUE' -or
+                     $result -notmatch '(?m)^# HQC51 SHARED_CT PASS: cases=2 deadline_equal=0')) {
+        throw 'Injected X lateness did not exercise the golden fallback'
+    }
     if ($Ablation) {
         $config = @{
             variant = "ablation_$reportAblation"; operation = $operation; cases = $Cases
@@ -288,6 +305,7 @@ try {
             shared_encaps_key = [bool]$SameEncapsKey
             support1_seed_witness = [bool]$SeedWitness
             injected_y_delay = [bool]$DelayY
+            injected_x_delay = [bool]$DelayX
             observed_deadline_equal = if ($SameCiphertext) { $result -match 'deadline_equal=1' } else { $null }
             shared_ct_sha256 = if ($SameCiphertext) { (Get-FileHash (Join-Path $vectors 'cross_ct.mem')).Hash }
             shared_pair_sha256 = if ($SameCiphertext) { (Get-FileHash (Join-Path $vectors 'cross_pair.mem')).Hash }

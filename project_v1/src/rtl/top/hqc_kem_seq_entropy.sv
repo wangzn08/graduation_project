@@ -614,6 +614,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                            {kg_h_sq_hi,kg_h_word} : {kg_h_word,hash_low_q};
 `ifndef SYNTHESIS
     wire tb_stall_y=1'b0;
+    wire tb_stall_x=1'b0;
 `endif
     logic sp_sq_continuous, sp_sq_stop;
     logic rng_capture_q, rng_r2_done_q;
@@ -1024,7 +1025,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
         end
         if (dc_hj_codec_q) sp_sq_ready = 1'b1;
 `ifndef SYNTHESIS
-        if (tb_stall_y && state_q==ST_Y_SAMPLE) begin
+        if ((tb_stall_y && state_q==ST_Y_SAMPLE) || (tb_stall_x && state_q==ST_X_SAMPLE)) begin
             samp_rand_valid=1'b0;
             sp_sq_ready=1'b0;
         end
@@ -1318,6 +1319,19 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
     wire fo_host_valid;
     wire fo_v_issue = fo_v_retire && mul_preview_valid && mul_preview_addr < 8'd138;
     wire direct_r1 = EARLY_R2_MUL && op_mode_q == DECAPS && dec_reenc_q;
+`ifdef HQC51_DIRECT_X
+    localparam bit DIRECT_X = 1'b1;
+`else
+    localparam bit DIRECT_X = 1'b0;
+`endif
+    logic x_direct_q, kg_preview_seen_q;
+    wire kg_preview_first = kg_early_mul_q && mul_preview_valid && mul_preview_addr == 0;
+    wire kg_x_stream = DIRECT_X && x_direct_q && kg_stream_run;
+    always_ff @(posedge clk or negedge rst_n) begin
+        if (!rst_n) kg_preview_seen_q <= 1'b0;
+        else if (state_q == ST_IDLE) kg_preview_seen_q <= 1'b0;
+        else if (kg_preview_first) kg_preview_seen_q <= 1'b1;
+    end
     wire u_stream_run = (rng_normal || fo_u_stream) &&
                         state_q == EC_MUL_RUN && !enc_mul_phase_q;
     wire pk_stream_run = (kg_stream_run || u_stream_run) && !product_valid_q;
@@ -1345,7 +1359,8 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
     logic [127:0] product_seq_wdata;
     logic [127:0] result_ram_rdata;
     logic result_ram_rvalid;
-    wire pk_stream_write = pk_stream_run && u_stream_seen_q && result_ram_rvalid && mem_seq_rvalid;
+    wire pk_operand_valid = kg_x_stream ? fo_host_valid : mem_seq_rvalid;
+    wire pk_stream_write = pk_stream_run && u_stream_seen_q && result_ram_rvalid && pk_operand_valid;
     wire fo_v_fire = fo_v_retire && fo_host_valid && result_ram_rvalid && mem_seq_rvalid;
     if (RESIDUAL_QUEUE) begin : g_residual_queue
         wire active = state_q == DC_CODEC_FEED;
@@ -1458,7 +1473,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                              mem_seq_rvalid && result_ram_rvalid && mem_compare_rvalid);
     wire fo_retire_active = fo_u_stream || fo_v_retire;
     wire [127:0] fo_compare_word = fo_retire_active ? mem_seq_rdata : mem_compare_rdata;
-    wire [127:0] xor_word = (fo_retire_active ? fo_host_word : mem_seq_rdata) ^ result_ram_rdata;
+    wire [127:0] xor_word = ((fo_retire_active || kg_x_stream) ? fo_host_word : mem_seq_rdata) ^ result_ram_rdata;
     generate
         if (FO_PIPELINE) begin : g_fo_pipeline
             logic pending_q;
@@ -1749,7 +1764,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
             mem_seq_we = 1'b1;
             mem_seq_wdata_legacy = mem_seq_rdata | scatter_mask;
             mem_seq_write_source[9] = 1'b1;
-        end else if (pk_stream_issue || fo_v_issue) begin
+        end else if ((pk_stream_issue && !kg_x_stream) || fo_v_issue) begin
             mem_seq_slot = fo_v_issue ? SLOT3 : fo_u_stream ? SLOT2 : SLOT1;
             mem_seq_addr = mul_preview_addr;
             mem_seq_re = 1'b1;
@@ -1955,7 +1970,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
         assign fold_encoded_word = host_data;
         assign fold_encoded_valid = host_valid;
         wire write_valid = s_ram_we || u_ram_we || v_we || fo_r1_save;
-        wire fo_host_preview = (fo_u_stream && pk_stream_issue) || fo_v_issue;
+        wire fo_host_preview = ((fo_u_stream || kg_x_stream) && pk_stream_issue) || fo_v_issue;
         wire fo_host_read;
         wire [8:0] fo_host_row;
         if (VECTOR_READ_AHEAD == 2) begin : g_fo_host_read
@@ -1964,7 +1979,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
             logic [3:0] valid_q;
             logic [8:0] row0_q, row1_q;
             logic [127:0] host_word_q;
-            wire use_r1_bitmap = direct_r1 && fo_u_stream;
+            wire use_r1_bitmap = (direct_r1 && fo_u_stream) || kg_x_stream;
             always_ff @(posedge clk) begin
                 valid_q <= rst_n ? {valid_q[2:0],fo_host_preview} : '0;
                 row0_q <= use_r1_bitmap ? {1'b0, mul_preview_addr} :
@@ -1981,7 +1996,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
 `ifndef SYNTHESIS
             always @(posedge clk) if (rst_n && use_r1_bitmap)
                 assert (dense_support_valid == valid_q[2])
-                    else $fatal(1,"FO U bitmap response out of phase");
+                    else $fatal(1,"Retirement bitmap response out of phase");
 `endif
         end else begin : g_no_fo_host_read
             assign direct_r1_read = 1'b0;
@@ -2289,6 +2304,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
             product_valid_q <= 1'b0;
             enc_early_mul_q <= 1'b0;
             kg_early_mul_q <= 1'b0;
+            x_direct_q <= 1'b0;
             rebuild_q <= 1'b0;
             rebuild_req_q <= '0;
             rebuild_rsp_q <= '0;
@@ -2544,6 +2560,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                     product_valid_q <= 1'b0;
                     enc_early_mul_q <= 1'b0;
                     kg_early_mul_q <= 1'b0;
+                    x_direct_q <= 1'b0;
                     dc_hj_codec_q <= 1'b0;
                     dc_hj_done_q <= 1'b0;
                     dec_h_ready_q <= 1'b0;
@@ -2708,8 +2725,14 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
 
                 ST_X_STOP: if (sp_done) begin
                     clear_addr_q <= '0;
-                    slot_owner_q[SLOT1] <= OWN_SEQ;
-                    state_q <= ST_PREP_CLEAR;
+                    if (DIRECT_X && kg_early_mul_q && !kg_preview_seen_q && !kg_preview_first) begin
+                        x_direct_q <= 1'b1;
+                        xor_addr_q <= '0;
+                        state_q <= ST_MUL_RUN;
+                    end else begin
+                        slot_owner_q[SLOT1] <= OWN_SEQ;
+                        state_q <= ST_PREP_CLEAR;
+                    end
                 end
 
                 ST_H_RUN: if (sp_sq_valid && sp_sq_ready) begin
@@ -3327,6 +3350,8 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
     end
 
 `ifndef SYNTHESIS
+    initial if (DIRECT_X && !(PARALLEL_H && DENSE_SUPPORT && PACK_RESULTS && VECTOR_READ_AHEAD==2))
+        $fatal(1,"Direct X retirement requires parallel H and packed C3 reads");
     initial if (EARLY_R2_MUL && (!DIRECT_INDEX || R2_CAPTURE_WORDS!=38 || DEC_H_OVERLAP ||
                                 !DENSE_SUPPORT || !PACK_RESULTS || VECTOR_READ_AHEAD!=2))
         $fatal(1,"Early R2 multiply needs complete direct-index capture");
@@ -3441,9 +3466,9 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
             if (state_q == EC_MUL_ISSUE && !enc_mul_issue_ready)
                 assert (!mul_start_q) else $error("Encaps multiplier bypassed issue predicate");
             if (pk_stream_run && u_stream_seen_q) begin
-                assert (result_ram_rvalid == mem_seq_rvalid)
+                assert (result_ram_rvalid == pk_operand_valid)
                     else $fatal(1, "Encaps U stream response out of phase: product=%0b scalar=%0b",
-                                result_ram_rvalid, mem_seq_rvalid);
+                                result_ram_rvalid, pk_operand_valid);
                 if (pk_stream_write)
                     assert (u_mul.window_output_addr == xor_addr_q)
                         else $fatal(1, "Encaps U stream address %0d expected %0d",

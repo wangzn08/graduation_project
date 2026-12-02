@@ -1231,3 +1231,35 @@ foreach ($n in 301,302) {
 }
 python project_v1/scripts/model_hqc51_support1_deadline.py --direct-word --early-fold --query-fold --x-profile project_v1/reports/thesis_v51/modelsim_ablation_joint_early_r2_mul_pair_h_direct_word_early_fold_query_fold/decaps_1_profile_x_attempts_302.log
 ```
+
+### Direct X Bitmap Retirement
+
+`-DirectX` removes the dense X spill on the on-time branch. When
+the sampler has completed and the sponge has stopped before the
+first product preview, the sequencer reads the X bitmap at the
+product word address, using the same C3 alignment as direct R1.
+No additional copy of X is stored. A preview seen before readiness
+is sticky for the job; that branch retains the original dense spill
+and reads the completed product through the existing serial XOR.
+
+Preparation from visible X sampler done to MUL_RUN drops from 144
+to 3 clocks on the direct branch. The continued SHAKE model moves
+the latest usable X done edge from 1654 to 1795. Under the same Y
+budget the worst-phase X budget grows from 301 to 340 attempts.
+The synthetic 340/341 probes see done at 1794/1797 respectively;
+the 340 case is in MUL_RUN at preview, the 341 case is still in
+X_STOP. These probes do not assert existence of those seed streams.
+
+Six golden cases per mode and six FO rejects pass at
+1944/4958/7981/7981. Injecting 1100 clocks of backpressure on X in
+the first same-ciphertext witness selects the serial XOR path and
+preserves the C result and residual, but yields 8233 versus 7981.
+No fixed-cycle or side-channel claim follows for late jobs. This
+variant was not synthesized or routed in the simulation study.
+
+```powershell
+foreach ($n in 340,341) {
+    ./project_v1/scripts/run_modelsim_hqc51_keygen.ps1 -Ablation joint_early_r2_mul -PairH -DirectWord -EarlyFold -QueryFold -DirectX -Decaps -Profile -Cases 1 -ProbeXAttempts $n
+}
+./project_v1/scripts/run_modelsim_hqc51_keygen.ps1 -Ablation joint_early_r2_mul -PairH -DirectWord -EarlyFold -QueryFold -DirectX -Decaps -Profile -Cases 2 -SameCiphertext -SeedWitness -DelayX
+```
