@@ -36,7 +36,7 @@ if ($QueryFold) {
 }
 if ($CommitOverlap) {
     $out += '_overlap'
-    $defines += '+define+HQC51_S1_COMMIT_OVERLAP'
+    $defines += '+define+HQC51_S1_COMMIT_OVERLAP','+define+HQC_DENSE_SUPPORT'
 }
 New-Item -ItemType Directory -Force $out | Out-Null
 Push-Location $out
@@ -51,6 +51,10 @@ try {
     $log=Get-Content support1.log -Raw
     if ($LASTEXITCODE -or $log -notmatch 'HQC51 SUPPORT1 STREAM PASS' -or
         $log -notmatch '# Errors: 0,') { throw 'Support1 stream regression failed' }
+    if ($CommitOverlap -and ($log -notmatch 'FLUSH BRAM PASS: row=41 half=0' -or
+                             $log -notmatch 'FLUSH BRAM PASS: row=41 half=1')) {
+        throw 'Support1 early read did not verify both BRAM halves'
+    }
     if ($FoldReduce) {
         & E:/modelsim/win64/vsim.exe -c -quiet work.tb_hqc51_support1_fold_reduce -l fold.log -do 'run -all; quit -f'
         $log=Get-Content fold.log -Raw

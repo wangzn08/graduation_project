@@ -11,12 +11,14 @@ module tb_hqc51_support1_stream;
     wire [15:0] bytes_used;
     int trial, attempts, indices, service, max_service, assembly, max_gap;
     int last_attempt, cycle, finish_slots, last_candidate_assembly, transfers;
+    localparam int LAST_HIGH_INDEX=512+73*(WEIGHT-1);
     bit count_active;
     always #4 clk=~clk;
 
     function automatic int expected_index(input int index);
         if (index==0) return trial ? 1 : 129;
         if (index==1) return N-1;
+        if (index==WEIGHT-1) return LAST_HIGH_INDEX ^ (trial ? 64 : 0);
         return index[0] ? 2+index : 512+73*index;
     endfunction
 
@@ -29,12 +31,30 @@ module tb_hqc51_support1_stream;
         return 24'(expected_index(index-PREFIX)+N*(index%949));
     endfunction
 
+`ifdef HQC_DENSE_SUPPORT
+    wire flush_committed, dense_valid;
+    wire [127:0] dense_data;
+    wire [14:0] last_index = 15'(LAST_HIGH_INDEX ^ (trial ? 64 : 0));
+    logic [127:0] final_row;
+    always_comb begin
+        final_row='0;
+        for (int i=0;i<WEIGHT;i++) begin
+            if ((expected_index(i) >> 7) == (int'(last_index) >> 7))
+                final_row[expected_index(i)%128]=1'b1;
+        end
+    end
+`endif
+
     hqc_sampler_fast #(.MAX_W(76),.BITMAP(1),.SINGLE_INDEX_SCAN(1)) dut (
         .clk,.rst_n,.start,.stype(S_SUPPORT1),.weight(7'(WEIGHT)),
         .rand_data,.rand_valid,.rand_last(1'b0),.rand_ready,
         .idx_re('0),.idx_raddr_flat('0),.idx_rdata_flat(),.idx_rvalid(),
         .rand_bytes_used(bytes_used),.busy(),.done,
         .final_idx_valid(idx_valid),.final_idx_addr(idx_addr),.final_idx_data(idx_data)
+`ifdef HQC_DENSE_SUPPORT
+        ,.support1_flush_committed(flush_committed),.dense_re(flush_committed),
+        .dense_addr(last_index[14:7]),.dense_data,.dense_valid
+`endif
     );
 
     task automatic observe_fragment;
@@ -124,6 +144,11 @@ module tb_hqc51_support1_stream;
             rand_valid=1;
             wait(done);
             @(negedge clk);
+`ifdef HQC_DENSE_SUPPORT
+            if (dense_valid !== 1'b1 || dense_data !== final_row || last_index < 128)
+                $fatal(1,"Early Support1 read did not return the newly committed BRAM row");
+            $display("HQC51 SUPPORT1 FLUSH BRAM PASS: row=%0d half=%0d",last_index[14:7],last_index[6]);
+`endif
             rand_valid=0;
             if (assembly != ATTEMPTS+(3*ATTEMPTS-1)/8-(3*ATTEMPTS-1)/24 ||
                 finish_slots != ATTEMPTS)
