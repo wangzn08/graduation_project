@@ -227,8 +227,18 @@ module hqc_sampler_fast import hqc_kem_pkg::*; #(
     localparam bit BITMAP_LOOKAHEAD = 0;
 `endif
     wire fix_query = BITMAP_LOOKAHEAD && state_q == SA_BM_INDEX_WAIT;
-    wire bitmap_query = state_q == SA_BM_QUERY || fix_query;
-    wire [LOGN-1:0] bitmap_query_target = fix_query ? scan_rdata[0] : bitmap_target_q;
+`ifdef HQC51_S1_QUERY_FOLD
+    localparam bit S1_QUERY_FOLD = 1'b1;
+    initial if (!(BITMAP && S1_EARLY_FOLD)) $error("Support1 query fold requires early fold and bitmap");
+`else
+    localparam bit S1_QUERY_FOLD = 1'b0;
+`endif
+    wire s1_query_fold = S1_QUERY_FOLD && state_q == SA_S1_REDUCE && reduce_group_q == 3'd5;
+    wire [LOGN-1:0] s1_query_addr = s1_rejected ? '0 : reduce_result;
+    // Sample the residue address on the same edge as its destination tag.
+    wire bitmap_query = state_q == SA_BM_QUERY || fix_query || s1_query_fold;
+    wire [LOGN-1:0] bitmap_query_target = s1_query_fold ? s1_query_addr :
+                                         fix_query ? scan_rdata[0] : bitmap_target_q;
     wire bitmap_query_high = bitmap_query_target >= 128;
     wire bitmap_low_hit;
     wire bitmap_hit = bitmap_low ? bitmap_low_hit :
@@ -733,8 +743,8 @@ module hqc_sampler_fast import hqc_kem_pkg::*; #(
                         if (BITMAP) begin
                             // Rejected words take the same service, but only
                             // query dummy position zero and never commit.
-                            bitmap_target_q <= s1_rejected ? '0 : reduce_result;
-                            state_q <= SA_BM_QUERY;
+                            bitmap_target_q <= s1_query_addr;
+                            state_q <= S1_QUERY_FOLD ? SA_BM_COMMIT : SA_BM_QUERY;
                         end else state_q <= SA_S1_SCAN_PRIME;
                     end else begin
                         reduce_group_q <= reduce_group_q + 1'b1;

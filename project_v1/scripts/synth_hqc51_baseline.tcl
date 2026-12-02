@@ -1,7 +1,8 @@
 set root [file normalize [file join [file dirname [info script]] ..]]
 set variant [expr {$argc == 0 ? "baseline" : [lindex $argv 0]}]
 set output_variant $variant
-set early_fold [expr {$variant eq "ablation_joint_early_r2_mul_pair_h_direct_word_early_fold"}]
+set query_fold [expr {$variant eq "ablation_joint_early_r2_mul_pair_h_direct_word_early_fold_query_fold"}]
+set early_fold [expr {$query_fold || $variant eq "ablation_joint_early_r2_mul_pair_h_direct_word_early_fold"}]
 set direct_word [expr {$early_fold || $variant eq "ablation_joint_early_r2_mul_pair_h_direct_word"}]
 set pair_h [expr {$direct_word || $variant eq "ablation_joint_early_r2_mul_pair_h"}]
 if {$pair_h} { set variant ablation_joint_early_r2_mul }
@@ -69,6 +70,7 @@ if {$report_variant eq "ablation_joint_early_r2_mul"} { lappend defines HQC51_EA
 if {$pair_h} { lappend defines HQC51_PAIR_H HQC51_OUTPUT_ISOLATION }
 if {$direct_word} { lappend defines HQC51_S1_DIRECT_WORD }
 if {$early_fold} { lappend defines HQC51_S1_EARLY_FOLD }
+if {$query_fold} { lappend defines HQC51_S1_QUERY_FOLD }
 if {$report_variant eq "ablation_joint_enc_deadline"} { lappend defines HQC51_ENCAPS_DEADLINE HQC51_OUTPUT_ISOLATION }
 set rtl {}
 set input [open [file join $root sim modelsim_filelist_kem_entropy.f] r]

@@ -1166,3 +1166,35 @@ foreach ($n in 96,97) {
 }
 python project_v1/scripts/model_hqc51_support1_deadline.py --jobs 1 --direct-word --early-fold 96 107 108
 ```
+
+### Issue the Bitmap Read During Final Reduction
+
+`-QueryFold` uses the current residue as the synchronous bitmap read
+address and registers the same target for commit on the next clock.
+It retains the `reduce -> commit` ordering and does not issue a query
+for a second candidate before the first candidate commits. Threshold
+rejections retain the dummy zero target and no index write. Support2
+lookup and repair are unchanged.
+
+With the same public launch slot, 125 attempts fit instead of 96.
+Synthetic probes observe Y done at 554/558 and ST_X_SAMPLE at 556/560
+for 125/126 attempts, respectively. Two official witnesses observe Y
+done at 361/354, down from 429/420; both complete Decaps at 7981. The
+cycle model matches the four profiles, and the standalone stream
+stress and exhaustive folded arithmetic checks pass. Eight official
+cases per mode and eight paired FO rejects preserve
+1944/4958/7981/7981. No Vivado run was made for this variant.
+
+The independent-candidate model gives approximately 2^-385.63 for
+a single Y stream missing the slot, and a union bound of 2^-129.63
+over 2^256 seeds in that idealized model. That is not a theorem about
+the actual SHAKE function or about X and the rest of the KEM schedule.
+Neither an attempt cap nor any change to the C semantics is implemented.
+
+```powershell
+./project_v1/scripts/run_modelsim_hqc51_support1_stream.ps1 -FoldReduce -DirectWord -EarlyFold -QueryFold
+foreach ($n in 125,126) {
+    ./project_v1/scripts/run_modelsim_hqc51_keygen.ps1 -Ablation joint_early_r2_mul -PairH -DirectWord -EarlyFold -QueryFold -Decaps -Profile -Cases 1 -ProbeYAttempts $n
+}
+python project_v1/scripts/model_hqc51_support1_deadline.py --jobs 1 --direct-word --early-fold --query-fold 125
+```

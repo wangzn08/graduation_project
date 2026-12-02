@@ -1,6 +1,7 @@
-param([switch]$FixedService,[switch]$FoldReduce,[switch]$DirectWord,[switch]$EarlyFold)
+param([switch]$FixedService,[switch]$FoldReduce,[switch]$DirectWord,[switch]$EarlyFold,[switch]$QueryFold)
 $ErrorActionPreference='Stop'
 if ($EarlyFold -and !($FoldReduce -and $DirectWord)) { throw 'EarlyFold requires FoldReduce and DirectWord' }
+if ($QueryFold -and !$EarlyFold) { throw 'QueryFold requires EarlyFold' }
 if ($FoldReduce) { $FixedService=$true }
 $root=Split-Path $PSScriptRoot -Parent
 $out=Join-Path $root 'reports/thesis_v51/modelsim_support1_stream'
@@ -27,6 +28,10 @@ if ($DirectWord) {
 if ($EarlyFold) {
     $out += '_early_fold'
     $defines += '+define+HQC51_S1_EARLY_FOLD'
+}
+if ($QueryFold) {
+    $out += '_query_fold'
+    $defines += '+define+HQC51_S1_QUERY_FOLD'
 }
 New-Item -ItemType Directory -Force $out | Out-Null
 Push-Location $out
