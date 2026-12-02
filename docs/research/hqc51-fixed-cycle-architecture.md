@@ -1045,3 +1045,36 @@ wide-H run used 3,615 LUT. No routed Fmax, 175 MHz or AT claim.
 ./project_v1/scripts/run_modelsim_hqc51_keygen.ps1 -Ablation joint_early_r2_mul -PairH -Decaps -Cases 10
 ./project_v1/scripts/run_modelsim_hqc51_keygen.ps1 -Ablation joint_early_r2_mul -PairH -Decaps -Cases 2 -SameCiphertext -SeedWitness -DelayY -Profile
 ```
+
+### Paired H External Publication and Address Audit
+
+The paired-H preset now enables the existing output-isolation wrapper.
+With an in-range read address held throughout Decaps, the bench checks
+busy stays high and ready, read-valid, read data, both seeds and the key
+stay zero until done. It checks the release handshake and one-cycle
+done pulse separately from the C result and FO checks. Six valid and
+six rejected transactions all pass at 7981; six KeyGen and six Encaps
+transactions pass at 1944 and 4958 with isolation enabled. These are
+clock-sampled checks, not asynchronous glitch or physical leakage tests.
+The earlier synthesis figures predate enabling this wrapper in PairH.
+
+The two seed witnesses with one identical ciphertext both pass the
+external checks at 7981, but their masked multiplier bank read enable
+and row tuples first differ at cycle 559 in the testbench's cycle
+convention. Only active rows are compared. Independently of that trace,
+sampler bitmap lookup selects a half bank and row from the candidate;
+local write enables depend on the selected half and duplicate hit, and
+direct Support1 index writes depend on acceptance. The R1 retirement
+bitmap reads use the public output-word order, but do not remove those
+other differences. No constant-address or power/EM claim follows.
+
+With injected Y lateness, the port guard still passes until the actual
+release, but the two done edges remain 8318 and 7981. Isolation hides
+intermediate output values; it cannot enforce a deadline. The remaining
+proof must bound both Support1 launches/commit times for every permitted
+seed and prove downstream readiness and a common release edge. Neither
+the output check nor address counterexample settles that proof.
+
+```powershell
+./project_v1/scripts/run_modelsim_hqc51_keygen.ps1 -Ablation joint_early_r2_mul -PairH -Decaps -Cases 2 -SameCiphertext -SeedWitness -RequireSameCycles
+```

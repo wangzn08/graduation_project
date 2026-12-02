@@ -6,12 +6,18 @@ module tb_hqc51_decaps;
     logic [255:0] seed;
     logic [63:0] ct_data;
     wire [255:0] k_out, seed_ek, seed_dk;
-    wire ct_ready,busy,done;
+    wire key_ready,ct_ready,busy,done,rd_valid;
+    wire [63:0] rd_data;
+`ifdef HQC51_OUTPUT_ISOLATION
+    localparam logic [9:0] PROBE_ADDR=10'd0;
+`else
+    localparam logic [9:0] PROBE_ADDR='1;
+`endif
     hqc_kem_top #(.P(2),.OMEGA(67),.OMEGA_R(76),.OMEGA_E(76),.MAX_W(76)) dut(
         .clk,.rst_n,.start,.mode(DECAPS),.seed,.seed_ek_in('0),.m_in('0),.salt_in('0),
-        .seed_dk_in('0),.sigma_in('0),.key_data('0),.key_valid(1'b0),.key_ready(),.key_last(1'b0),
+        .seed_dk_in('0),.sigma_in('0),.key_data('0),.key_valid(1'b0),.key_ready,.key_last(1'b0),
         .ct_data,.ct_valid,.ct_ready,.ct_last,.seed_ek,.seed_dk,
-        .rd_vec('0),.rd_addr('1),.rd_data(),.rd_valid(),.k_out,.busy,.done);
+        .rd_vec('0),.rd_addr(PROBE_ADDR),.rd_data,.rd_valid,.k_out,.busy,.done);
     `define SEQ dut.u_fast_core.u_seq
     logic [7:0] ct[4433], dk[32], expected[32], hh[32], dk_pke[32], pk[2241], residual[2208];
     string vectors,base,prefix;
@@ -32,6 +38,10 @@ module tb_hqc51_decaps;
 `endif
     logic [7:0] cross_pair[2];
     int cross_cycles[2];
+`ifdef HQC51_OUTPUT_ISOLATION
+    logic [55:0] access_trace[20000];
+    int first_access_difference=-1;
+`endif
     int phase_cycle=0, phase_start=0;
 `ifdef HQC51_FO_RETIRE
     int fo_words[2];
@@ -162,8 +172,30 @@ module tb_hqc51_decaps;
             start=0;
             if (!busy) $fatal(1,"Decaps rejected the loaded ciphertext");
             cycles=0;
-            while (!done && cycles<20000) begin @(negedge clk); cycles++; end
+            while (!done && cycles<20000) begin
+`ifdef HQC51_OUTPUT_ISOLATION
+                logic [55:0] active_access;
+                if ({busy,key_ready,ct_ready,rd_valid,rd_data,seed_ek,seed_dk,k_out} !==
+                    {1'b1,3'b0,64'b0,768'b0})
+                    $fatal(1,"Decaps port trace changed before release at cycle %0d",cycles);
+                if (shared_ct) begin
+                    active_access[55:48]=`SEQ.mem_mul_re;
+                    for (int bank=0;bank<8;bank++)
+                        active_access[6*bank+:6]=`SEQ.mem_mul_re[bank] ? `SEQ.mem_mul_row[bank] : 6'd0;
+                    if ($isunknown(active_access)) $fatal(1,"Unknown active multiplier read trace");
+                    if (j==0) access_trace[cycles]=active_access;
+                    else if (cycles<cross_cycles[0] && first_access_difference<0 &&
+                             access_trace[cycles] !== active_access) first_access_difference=cycles;
+                end
+`endif
+                @(negedge clk);
+                cycles++;
+            end
             if (!done) $fatal(1,"Decaps timeout %s state=%0d",prefix,`SEQ.state_q);
+`ifdef HQC51_OUTPUT_ISOLATION
+            if (busy !== 1'b0 || key_ready !== 1'b0 || ct_ready !== 1'b0)
+                $fatal(1,"Decaps release handshake changed at cycle %0d",cycles);
+`endif
             if (frames!=138) $fatal(1,"Missing residual beats %s got=%0d",prefix,frames);
 `ifdef HQC51_FO_RETIRE
             if (fo_words[0]!=139 || fo_words[1]!=138)
@@ -186,7 +218,14 @@ module tb_hqc51_decaps;
                          i, cycles, `SEQ.y_rand_bytes_used_q, `SEQ.x_rand_bytes_used_q);
             end
             @(negedge clk);
+`ifdef HQC51_OUTPUT_ISOLATION
+            if (done !== 1'b0) $fatal(1,"Decaps done did not deassert after one clock");
+`endif
         end
+`ifdef HQC51_OUTPUT_ISOLATION
+        $display("HQC51 DECAPS_PORT_TRACE pre_release_quiet=1 single_cycle_done=1 first_mul_access_difference=%0d",
+                 first_access_difference);
+`endif
         if (shared_ct)
             $display("HQC51 SHARED_CT PASS: cases=2 deadline_equal=%0d", cross_cycles[0]==cross_cycles[1]);
         else $display("HQC51 DECAPS PASS: cases=%0d valid=%0d..%0d reject=%0d..%0d cycles",

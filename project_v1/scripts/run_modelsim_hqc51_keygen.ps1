@@ -168,7 +168,7 @@ if ($Ablation -in 'joint_s1_fold','joint_parallel_h','joint_wide_h','joint_early
 if ($Ablation -in 'joint_parallel_h','joint_wide_h','joint_early_r2_mul') { $defines += 'HQC51_PARALLEL_H' }
 if ($Ablation -in 'joint_wide_h','joint_early_r2_mul') { $defines += 'HQC51_WIDE_H' }
 if ($Ablation -eq 'joint_early_r2_mul') { $defines += 'HQC51_EARLY_R2_MUL' }
-if ($PairH) { $defines += 'HQC51_PAIR_H' }
+if ($PairH) { $defines += 'HQC51_PAIR_H','HQC51_OUTPUT_ISOLATION' }
 if ($Ablation -eq 'joint_enc_deadline') { $defines += 'HQC51_ENCAPS_DEADLINE','HQC51_OUTPUT_ISOLATION' }
 $defines = $defines | ForEach-Object { "+define+$_" }
 $files = foreach ($line in Get-Content (Join-Path $root 'sim/modelsim_filelist_kem_entropy.f')) {

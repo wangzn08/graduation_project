@@ -64,7 +64,7 @@ if {$report_variant in {ablation_joint_s1_fold ablation_joint_parallel_h ablatio
 if {$report_variant in {ablation_joint_parallel_h ablation_joint_wide_h ablation_joint_early_r2_mul}} { lappend defines HQC51_PARALLEL_H }
 if {$report_variant in {ablation_joint_wide_h ablation_joint_early_r2_mul}} { lappend defines HQC51_WIDE_H }
 if {$report_variant eq "ablation_joint_early_r2_mul"} { lappend defines HQC51_EARLY_R2_MUL }
-if {$pair_h} { lappend defines HQC51_PAIR_H }
+if {$pair_h} { lappend defines HQC51_PAIR_H HQC51_OUTPUT_ISOLATION }
 if {$report_variant eq "ablation_joint_enc_deadline"} { lappend defines HQC51_ENCAPS_DEADLINE HQC51_OUTPUT_ISOLATION }
 set rtl {}
 set input [open [file join $root sim modelsim_filelist_kem_entropy.f] r]
