@@ -76,6 +76,13 @@ module tb_hqc51_decaps;
     wire [31:0] join_bitmap_edge=1800+join_shift;
     wire probe_x_with_y=!y_release_probe || joint_release_probe;
 `ifdef HQC51_S1_COMMIT_OVERLAP
+    wire [31:0] probe_x_slip = miss_support_x ? (joint_release_probe ? 1 : 2) : 0;
+    wire probe_x_direct = probe_x_slip <= 1;
+`else
+    wire [31:0] probe_x_slip = {31'd0,miss_support_x};
+    wire probe_x_direct = !miss_support_x;
+`endif
+`ifdef HQC51_S1_COMMIT_OVERLAP
     localparam int Y_PROBE_RAW_TO_DONE=163, Y_PROBE_FIFO_DELAY=1;
     localparam int X_PROBE_FIRST_TO_DONE=153;
 `else
@@ -93,7 +100,7 @@ module tb_hqc51_decaps;
             wait (`SEQ.state_q==`SEQ.ST_X_SAMPLE);
             @(negedge clk);
             force `SEQ.tb_stall_x=1'b1;
-            while (phase_cycle+1-phase_start<int'(join_bitmap_edge)-X_PROBE_FIRST_TO_DONE+int'(miss_support_x)) @(negedge clk);
+            while (phase_cycle+1-phase_start<int'(join_bitmap_edge)-X_PROBE_FIRST_TO_DONE+int'(probe_x_slip)) @(negedge clk);
             release `SEQ.tb_stall_x;
         end
     end
@@ -267,8 +274,8 @@ module tb_hqc51_decaps;
                          prefix,x_first_word,phase_cycle-phase_start,`SEQ.samp_rand_bytes_used,`SEQ.y_rand_bytes_used_q);
 `ifdef HQC51_DIRECT_X
                 if (support_join_probe && probe_x_with_y && join_jobs==1 &&
-                    (x_first_word!=int'(join_bitmap_edge)-X_PROBE_FIRST_TO_DONE+int'(miss_support_x) ||
-                     phase_cycle-phase_start!=int'(join_bitmap_edge)+int'(miss_support_x) || `SEQ.samp_rand_bytes_used!==16'd201))
+                    (x_first_word!=int'(join_bitmap_edge)-X_PROBE_FIRST_TO_DONE+int'(probe_x_slip) ||
+                     phase_cycle-phase_start!=int'(join_bitmap_edge)+int'(probe_x_slip) || `SEQ.samp_rand_bytes_used!==16'd201))
                     $fatal(1,"Support join X probe did not hit the requested sampler edge");
 `endif
             end
@@ -276,11 +283,11 @@ module tb_hqc51_decaps;
 `ifdef HQC51_DIRECT_X
         if (profile && rst_n && support_join_probe && probe_x_with_y && join_jobs==1 &&
             phase_cycle-phase_start==int'(join_bitmap_edge)) begin
-            if (`SEQ.direct_r1_read !== !miss_support_x ||
-                (!miss_support_x && `SEQ.direct_r1_addr !== 8'd0))
+            if (`SEQ.direct_r1_read !== probe_x_direct ||
+                (probe_x_direct && `SEQ.direct_r1_addr !== 8'd0))
                 $fatal(1,"Support join probe selected the wrong X bitmap read");
             $display("HQC51 SUPPORT JOIN PROBE y_done=%0d x_done=%0d bitmap_edge=%0d direct_x=%0b",
-                     join_y_edge,join_bitmap_edge+int'(miss_support_x),join_bitmap_edge,`SEQ.direct_r1_read);
+                     join_y_edge,join_bitmap_edge+int'(probe_x_slip),join_bitmap_edge,`SEQ.direct_r1_read);
         end
 `endif
         if (profile && rst_n && `SEQ.kg_early_mul_q && `SEQ.mul_preview_valid && `SEQ.mul_preview_addr==0) begin
@@ -316,7 +323,11 @@ module tb_hqc51_decaps;
         end
 `ifdef HQC51_S1_LOOKAHEAD
         if (profile && rst_n && x_probe_attempts!=0 && phase_cycle-phase_start==1800) begin
-            if (`SEQ.direct_r1_read !== (x_probe_attempts==X_PROBE_LIMIT))
+            if (`SEQ.direct_r1_read !== (x_probe_attempts==X_PROBE_LIMIT
+`ifdef HQC51_S1_COMMIT_OVERLAP
+                                         || x_probe_attempts==X_PROBE_LIMIT+1
+`endif
+                                        ))
                 $fatal(1,"Lookahead X did not match the physical bitmap read boundary");
             x_probe_preview_seen=1;
         end

@@ -67,7 +67,8 @@ if ($RequireSameCycles -and !$SameCiphertext) { throw 'Use -SameCiphertext with 
 if ($DelayX -and (!$DirectX -or !$SameCiphertext -or !$Profile -or $DelayY -or $RequireSameCycles)) {
     throw 'DelayX requires DirectX, SameCiphertext and Profile without other timing injections'
 }
-$joinMeetsDeadline = $SupportJoinProbe -in 'OnTime','YAtRelease','BothAtRelease'
+$joinMeetsDeadline = $SupportJoinProbe -in 'OnTime','YAtRelease','BothAtRelease','BothLateX'
+if ($SupportJoinProbe -eq 'BothLateX' -and !$CommitOverlap) { throw 'BothLateX requires CommitOverlap' }
 if ($SupportJoinProbe -and (!$DirectX -or !$SameCiphertext -or !$SeedWitness -or !$Profile -or
     $DelayX -or $DelayY -or ([bool]$PublicRelease -ne $joinMeetsDeadline) -or
     ($RequireSameCycles -and !$joinMeetsDeadline))) {
@@ -394,11 +395,12 @@ try {
         [regex]::Matches($result, '(?m)^# DEC_DEADLINE_TEST reject=1 commit=7981 release=8000\r?$').Count -ne 2)) {
         throw 'On-time join probe did not preserve commit and release'
     }
+    $missXEdge = if ($CommitOverlap) { 1802 } else { 1801 }
     if ($SupportJoinProbe -eq 'MissX' -and (
-        $result -notmatch '(?m)^# HQC51 SUPPORT JOIN PROBE y_done=554 x_done=1801 bitmap_edge=1800 direct_x=0\r?$' -or
+        $result -notmatch "(?m)^# HQC51 SUPPORT JOIN PROBE y_done=554 x_done=$missXEdge bitmap_edge=1800 direct_x=0\r?$" -or
         $result -notmatch '(?m)^# DECAPS PROFILE .* ST_XOR_ISSUE' -or
         $result -notmatch '(?m)^# HQC51 SHARED_CT PASS: cases=2 deadline_equal=0')) {
-        throw 'One-clock X miss did not exercise the golden fallback'
+        throw 'X join miss did not exercise the golden fallback'
     }
     if ($SupportJoinProbe -eq 'YAtRelease' -and (
         $result -notmatch '(?m)^# HQC51 SUPPORT Y RELEASE PROBE y_done=573 preview=1817\r?$' -or
@@ -419,12 +421,10 @@ try {
         throw 'Composed Y/X release probe did not meet the deadline'
     }
     if ($SupportJoinProbe -eq 'BothLateX' -and (
-        $result -notmatch '(?m)^# HQC51 SUPPORT JOIN PROBE y_done=573 x_done=1820 bitmap_edge=1819 direct_x=0\r?$' -or
-        $result -notmatch '(?m)^# DECAPS PROFILE .* ST_XOR_ISSUE' -or
-        $result -notmatch '(?m)^# HQC51 SHARED_CT case=0 cycles=8144 ' -or
-        $result -notmatch '(?m)^# HQC51 SHARED_CT case=1 cycles=7981 ' -or
-        $result -notmatch '(?m)^# HQC51 SHARED_CT PASS: cases=2 deadline_equal=0')) {
-        throw 'Composed late-X probe did not exercise the golden fallback'
+        $result -notmatch '(?m)^# HQC51 SUPPORT JOIN PROBE y_done=573 x_done=1820 bitmap_edge=1819 direct_x=1\r?$' -or
+        $result -notmatch '(?m)^# DEC_DEADLINE_TEST reject=1 commit=8000 release=8000\r?$' -or
+        $result -notmatch '(?m)^# HQC51 SHARED_CT PASS: cases=2 deadline_equal=1\r?$')) {
+        throw 'Composed late-X probe did not preserve direct retirement'
     }
     if ($Ablation) {
         $config = @{

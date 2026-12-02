@@ -72,6 +72,7 @@ module hqc_sampler_fast import hqc_kem_pkg::*; #(
     output logic                 busy,
 `ifdef HQC_KEM_DIRECT_INDEX
     output wire                  final_idx_valid,
+    output wire                  support1_flush_committed,
     output wire [6:0]            final_idx_addr,
     output wire [LOGN-1:0]       final_idx_data,
 `endif
@@ -259,6 +260,7 @@ module hqc_sampler_fast import hqc_kem_pkg::*; #(
 `ifdef HQC_KEM_DIRECT_INDEX
     // Raw Support2 candidates are provisional until the bitmap correction.
     assign final_idx_valid = BITMAP && bitmap_accept;
+    assign support1_flush_committed = BITMAP && bitmap_support1_q && state_q == SA_FLUSH;
     assign final_idx_addr = sample_waddr;
     assign final_idx_data = sample_wdata;
 `endif
@@ -336,7 +338,8 @@ module hqc_sampler_fast import hqc_kem_pkg::*; #(
                 if (query) query_half_q <= bitmap_query_target[6];
 `ifndef SYNTHESIS
                 if (rst_n && dense_re)
-                    assert ((state_q == SA_IDLE || state_q == SA_DONE) && !start && dense_addr < ROWS)
+                    assert ((state_q == SA_IDLE || state_q == SA_DONE || support1_flush_committed) &&
+                            !start && dense_addr < ROWS)
                         else $fatal(1, "dense support read before sampler commit or outside bounds");
 `endif
             end

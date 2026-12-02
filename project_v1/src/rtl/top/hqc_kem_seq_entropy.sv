@@ -895,6 +895,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
 `ifdef HQC_RANGE_PIPELINE
     (* keep_hierarchy = "yes" *)
 `endif
+    wire support1_flush_committed;
     hqc_sampler_fast #(.N(N), .LOGN(LOGN), .MAX_W(MAX_SUPPORT_WEIGHT),
 `ifdef HQC_RANGE_PIPELINE
         .RANGE_PIPELINE(1)
@@ -908,7 +909,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
         ,.SINGLE_INDEX_SCAN(1)
 `endif
     ) u_sampler (
-        .clk, .rst_n,
+        .clk, .rst_n, .support1_flush_committed,
 `ifdef HQC51_PUBLIC_SUPPORT2
         .stype(S_SUPPORT1), .weight(OMEGA[6:0]),
 `else
@@ -1393,8 +1394,17 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                             mul_preview_valid && (kg_preview_first || kg_preview_one_q);
     // The speculative prefix only carries addresses. Do not touch the
     // bitmap unless X has committed by the first physical read edge.
+`ifdef HQC51_S1_COMMIT_OVERLAP
+    // SA_FLUSH follows the last bitmap write; keep the first read slot
+    // even though the sampler's public done edge is still one clock away.
+    wire x_flush_arm = DIRECT_X && kg_early_mul_q && state_q == ST_X_SAMPLE &&
+                       support1_flush_committed && kg_preview_two_q;
+`else
+    wire x_flush_arm = 1'b0;
+`endif
     assign x_direct_arm = DIRECT_X && kg_early_mul_q && state_q == ST_X_SAMPLE &&
-                          samp_done && (!kg_preview_seen_q || kg_preview_one_q || kg_preview_two_q);
+                          (x_flush_arm || (samp_done &&
+                           (!kg_preview_seen_q || kg_preview_one_q || kg_preview_two_q || x_direct_q)));
     wire kg_x_stream = x_direct_arm || (DIRECT_X && x_direct_q && kg_stream_run);
     always_ff @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
@@ -2803,7 +2813,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                         xor_addr_q <= '0;
                         state_q <= ST_MUL_RUN;
                     end else state_q <= ST_X_STOP;
-                end
+                end else if (x_flush_arm) x_direct_q <= 1'b1;
 
                 ST_X_STOP: if (sp_done) begin
                     clear_addr_q <= '0;

@@ -1681,6 +1681,28 @@ An injected pending write hits the Decaps missed-release assertion
 without a success marker. These are checks on the combined
 configuration, not an all-input proof.
 
+The `BothLateX` probe misses the direct bitmap read by one clock
+with Y already at its release boundary. With the release guard
+disabled, the official C rejection result is correct at cycle 8144.
+An experimental direct bitmap/retained-product replay removed the
+dense X materialization (the trace entered `ST_MUL_RUN` at 1823
+instead of `ST_SCAT_MEM_WAIT` at 1825), but `ST_XOR_ISSUE` still
+started at profile cycle 1964 and the job still completed at 8144.
+Dense materialization overlapped the multiplication tail; the
+extra post-product pass is the critical cost in this probe. The
+experiment was not retained. A useful next architecture must avoid
+or overlap that pass, not just remove the dense buffer write.
+
+The commit-overlap schedule now arms X's first direct read in
+`SA_FLUSH`, after the bitmap write has committed but before sampler
+`done`. It preserves the existing `done` transition and the sampler
+byte count. `BothLateX` now reads row zero at 1819 with sampler done
+at 1820, commits and publishes at 8000, and matches the official C
+rejection key. With Y at 554, sampler done at 1802 still falls back.
+The synthetic 552-attempt case exercises the newly usable edge.
+The earlier 551-attempt rectangle remains conservative; these tests
+do not establish a universal SHAKE bound.
+
 ```powershell
 $cfg = @{Ablation='joint_early_r2_mul'; PairH=$true; DirectWord=$true; EarlyFold=$true; QueryFold=$true; DirectX=$true; S1Lookahead=$true; CommitOverlap=$true; PublicRelease=$true}
 ./project_v1/scripts/run_modelsim_hqc51_keygen.ps1 @cfg -Decaps -Profile -Cases 6 -DecoderStress
