@@ -1584,6 +1584,13 @@ register, with 21 logic levels. The clock override applies to report
 analysis after synthesis; it is not a clock-driven implementation
 run. Neither 175 MHz nor routed AT is established.
 
+The path passed through shared sampler readiness into the R2
+entropy tap. Under PUBLIC_R2, only the R2 scanner consumes that
+tap, so the sequencer now drives capture directly from its ready
+and pending-half flags. This removes the sampler bitmap from that
+capture dependency in RTL. Four official Decaps cases and their
+FO rejects pass at 8000; physical timing was not remeasured.
+
 In the unstalled commit-overlap same-ciphertext pair both jobs
 publish at 8000, yet the active Support1 bitmap BRAM read and
 write tuples first differ at testbench cycles 115 and 116,

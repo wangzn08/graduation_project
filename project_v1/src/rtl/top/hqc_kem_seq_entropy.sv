@@ -984,6 +984,13 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
     wire s1_raw_consume = samp_rand_valid && samp_rand_ready &&
                           (state_q==ST_Y_SAMPLE || state_q==ST_X_SAMPLE);
     wire s1_raw_valid,s1_raw_ready;
+    // The capture tap can only address the R2 scanner in the public-R2
+    // preset. Keep bitmap commit readiness out of capture control.
+`ifdef HQC51_PUBLIC_R2
+    wire tap_sink_ready = r2_ready && !r2_high_pending_q;
+`else
+    wire tap_sink_ready = samp_rand_ready;
+`endif
     wire [63:0] s1_raw_word;
     if (S1_LOOKAHEAD) begin : g_s1_lookahead
         logic [1:0] rd_q,wr_q;
@@ -1066,7 +1073,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                 sp_sq_ready = samp_rand_ready;
             end
             EC_RNG_PREFILL: begin
-                sp_sq_ready = rng_capture_ready && (!tap_feed || samp_rand_ready);
+                sp_sq_ready = rng_capture_ready && (!tap_feed || tap_sink_ready);
                 samp_rand_valid = tap_feed && rng_capture_ready && sp_sq_valid;
             end
             default: ;
@@ -1309,7 +1316,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
     hqc_rand_replay128 #(.RAW_WORDS(SUPPORT_RAW_WORDS),.BYPASS_WORDS(R2_CAPTURE_WORDS)) u_rng_replay (
         .clk,.rst_n,.capture_start(rng_capture_q),.capture_data(sp_sq_data),
         .bypass_prefix(tap_r2),
-        .capture_valid(state_q == EC_RNG_PREFILL && sp_sq_valid && (!tap_feed || samp_rand_ready)),
+        .capture_valid(state_q == EC_RNG_PREFILL && sp_sq_valid && (!tap_feed || tap_sink_ready)),
         .capture_ready(rng_capture_ready),.capture_done(rng_capture_done),
         .replay_enable(rng_replay_enable),.replay_data(rng_replay_data),
         .replay_valid(rng_replay_valid),
