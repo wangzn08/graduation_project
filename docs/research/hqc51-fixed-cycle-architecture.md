@@ -1198,3 +1198,36 @@ foreach ($n in 125,126) {
 }
 python project_v1/scripts/model_hqc51_support1_deadline.py --jobs 1 --direct-word --early-fold --query-fold 125
 ```
+
+### Continued SHAKE Phase and the X Join
+
+X reads realigned bytes but continues the same physical SHAKE stream.
+The cycle model starts it after the physical words consumed by Y, not
+at the beginning of a new rate block. Its predicted first transfer and
+completion match both official same-ciphertext traces (557/810 and
+557/822). The last Y transfer is checked as well. These checks cover
+timing and leave the existing golden byte/result checks unchanged.
+
+The `h*y` first preview is at profile edge 1798 after the on-time
+launch. The traced X stop, dense write and transition to MUL_RUN take
+144 edges from visible sampler done, so the latest usable done edge
+is 1654, not the end of multiplication. Sweeping all Y attempt counts
+67 through 125 in the model gives a worst-phase X budget of 301
+attempts. In that phase (70 Y attempts), 301 X attempts finish sampling
+at 1652 and reach MUL_RUN before preview, while 302 finish at 1656 and
+are still in dense writeback at preview. Both cases were exercised via
+synthetic testbench inputs with unmodified SHAKE handshakes. The probes
+stop at preview and are not claimed as complete KEM transactions.
+
+The current conditional Decaps schedule therefore requires Y at most
+125 attempts, X at most 301 for all those Y phases, and the subsequent
+product/codec/memory handoffs to follow their fixed calendars. None of
+these budgets is an all-seed guarantee; missing preview can move the
+sequencer onto the separate XOR path. No timeout or cap was added.
+
+```powershell
+foreach ($n in 301,302) {
+    ./project_v1/scripts/run_modelsim_hqc51_keygen.ps1 -Ablation joint_early_r2_mul -PairH -DirectWord -EarlyFold -QueryFold -Decaps -Profile -Cases 1 -ProbeXAttempts $n
+}
+python project_v1/scripts/model_hqc51_support1_deadline.py --direct-word --early-fold --query-fold --x-profile project_v1/reports/thesis_v51/modelsim_ablation_joint_early_r2_mul_pair_h_direct_word_early_fold_query_fold/decaps_1_profile_x_attempts_302.log
+```

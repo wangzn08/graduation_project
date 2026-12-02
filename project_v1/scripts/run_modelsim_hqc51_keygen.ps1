@@ -7,14 +7,18 @@ param([ValidateRange(1,100)][int]$Cases = 100, [switch]$Encaps, [switch]$Decaps,
       [switch]$Rephase, [switch]$TailCarry, [switch]$RawHigh, [switch]$RephaseRetire,
       [switch]$RootGrid, [switch]$EarlyRejectHash, [switch]$PairH, [switch]$DirectWord, [switch]$EarlyFold,
       [switch]$QueryFold, [ValidateSet(76,77,82,83,96,97,125,126)][int]$ProbeYAttempts,
+      [ValidateSet(301,302)][int]$ProbeXAttempts,
       [ValidateSet('control','mul','decode','joint','joint_split_bram','joint_radix4','joint_fo_retire','joint_fo_retire_r2','joint_fo_tap','joint_s1_word','joint_s1_fixed','joint_s1_fold','joint_parallel_h','joint_wide_h','joint_early_r2_mul','joint_enc_deadline','joint_lowpipe','joint_output_isolation','joint_public_r2','joint_public_support2','joint_public_support2_trim')][string]$Ablation)
 $ErrorActionPreference = 'Stop'
 if ($PairH -and $Ablation -ne 'joint_early_r2_mul') { throw 'PairH requires joint_early_r2_mul' }
 if ($DirectWord -and !$PairH) { throw 'DirectWord requires PairH' }
 if ($EarlyFold -and !$DirectWord) { throw 'EarlyFold requires DirectWord' }
 if ($QueryFold -and !$EarlyFold) { throw 'QueryFold requires EarlyFold' }
-if ($ProbeYAttempts -and (!$PairH -or !$Decaps -or !$Profile -or $Cases -ne 1 -or $SameCiphertext)) {
-    throw 'ProbeYAttempts requires -PairH -Decaps -Profile -Cases 1 without -SameCiphertext'
+if (($ProbeYAttempts -or $ProbeXAttempts) -and (!$PairH -or !$Decaps -or !$Profile -or $Cases -ne 1 -or $SameCiphertext)) {
+    throw 'Sampler probes require -PairH -Decaps -Profile -Cases 1 without -SameCiphertext'
+}
+if ($ProbeXAttempts -and (!$QueryFold -or $ProbeYAttempts)) {
+    throw 'ProbeXAttempts requires -QueryFold without -ProbeYAttempts'
 }
 if ($ProbeYAttempts) {
     $probeLimit = if ($QueryFold) { 125 } elseif ($EarlyFold) { 96 } elseif ($DirectWord) { 82 } else { 76 }
@@ -230,6 +234,7 @@ try {
     if ($SeedWitness) { $suffix += '_seed_witness' }
     if ($DelayY) { $suffix += '_late_y' }
     if ($ProbeYAttempts) { $suffix += "_y_attempts_$ProbeYAttempts" }
+    if ($ProbeXAttempts) { $suffix += "_x_attempts_$ProbeXAttempts" }
     $log = Join-Path $out "${operation}_${Cases}${suffix}.log"
     $plusargs = @("+vectors=$vectors", "+cases=$Cases")
     if ($Profile) { $plusargs += '+profile' }
@@ -237,14 +242,16 @@ try {
     if ($InjectLateCommit) { $plusargs += '+late_commit' }
     if ($DelayY) { $plusargs += '+delay_y' }
     if ($ProbeYAttempts) { $plusargs += "+y_budget_probe=$ProbeYAttempts" }
+    if ($ProbeXAttempts) { $plusargs += "+x_budget_probe=$ProbeXAttempts" }
     if ($SameEncapsKey) { $plusargs += '+same_public_key' }
     & "$tools/vsim.exe" -c -quiet -L $library "$library.tb_hqc51_$operation" "$library.glbl" `
         @plusargs -do 'run -all; quit -f' -l $log
     $result = Get-Content $log -Raw
-    if ($ProbeYAttempts) {
-        if ($LASTEXITCODE -or $result -notmatch "(?m)^# HQC51 Y BUDGET PROBE PASS: attempts=$ProbeYAttempts\r?$" -or
+    if ($ProbeYAttempts -or $ProbeXAttempts) {
+        $probe = if ($ProbeXAttempts) { "X BUDGET PROBE PASS: attempts=$ProbeXAttempts" } else { "Y BUDGET PROBE PASS: attempts=$ProbeYAttempts" }
+        if ($LASTEXITCODE -or $result -notmatch "(?m)^# HQC51 $probe\r?$" -or
             $result -notmatch '# Errors: 0,' -or $result -match '\*\* Fatal:|HQC51 DECAPS PASS') {
-            throw 'Synthetic Y budget boundary check failed'
+            throw 'Synthetic sampler budget boundary check failed'
         }
         return
     }

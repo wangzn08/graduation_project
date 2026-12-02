@@ -44,6 +44,7 @@ module tb_hqc51_decaps;
 `endif
     int phase_cycle=0, phase_start=0;
     int y_first_word=-1;
+    int y_last_word=-1, x_first_word=-1;
 `ifdef HQC51_PAIR_H
 `ifdef HQC51_S1_QUERY_FOLD
     localparam int Y_PROBE_LIMIT=125, Y_PROBE_LATE_LAUNCH=560;
@@ -54,29 +55,43 @@ module tb_hqc51_decaps;
 `else
     localparam int Y_PROBE_LIMIT=76, Y_PROBE_LATE_LAUNCH=558;
 `endif
-    int y_probe_attempts=0, y_probe_word=0;
-    logic [63:0] y_probe_data;
-    initial if ($value$plusargs("y_budget_probe=%d",y_probe_attempts)) begin
-        if (!(y_probe_attempts inside {Y_PROBE_LIMIT,Y_PROBE_LIMIT+1}))
+    int y_probe_attempts=0, y_probe_word=0, x_probe_attempts=0, x_probe_word=0;
+    wire [63:0] y_probe_data=probe_word(y_probe_word,y_probe_attempts);
+    wire [63:0] x_probe_data=probe_word(x_probe_word,x_probe_attempts);
+    initial begin
+        if ($value$plusargs("x_budget_probe=%d",x_probe_attempts)) begin
+            if (Y_PROBE_LIMIT!=125 || !(x_probe_attempts inside {301,302}))
+                $fatal(1,"Invalid X budget probe");
+            y_probe_attempts=70;
+        end else if ($value$plusargs("y_budget_probe=%d",y_probe_attempts) &&
+                     !(y_probe_attempts inside {Y_PROBE_LIMIT,Y_PROBE_LIMIT+1}))
             $fatal(1,"Invalid Y budget probe");
-        wait (rst_n && `SEQ.state_q==`SEQ.ST_Y_SAMPLE);
-        force `SEQ.samp_rand_data=y_probe_data;
-        wait (`SEQ.state_q==`SEQ.ST_X_SAMPLE);
-        release `SEQ.samp_rand_data;
-    end
-    always_comb begin
-        for (int b=0;b<8;b++) begin
-            int offset, position, residue;
-            offset=8*y_probe_word+b;
-            position=offset/3;
-            residue=position>y_probe_attempts-67 ? position-(y_probe_attempts-67) : 0;
-            y_probe_data[8*b+:8]=8'(residue >> (8*(offset%3)));
+        if (y_probe_attempts!=0) begin
+            wait (rst_n && `SEQ.state_q==`SEQ.ST_Y_SAMPLE);
+            force `SEQ.samp_rand_data=y_probe_data;
+            wait (`SEQ.state_q==`SEQ.ST_X_SAMPLE);
+            release `SEQ.samp_rand_data;
+            if (x_probe_attempts!=0) begin
+                force `SEQ.samp_rand_data=x_probe_data;
+                wait (`SEQ.state_q==`SEQ.ST_X_STOP);
+                release `SEQ.samp_rand_data;
+            end
         end
     end
-    always @(posedge clk) if (rst_n && y_probe_attempts!=0)
-        if (`SEQ.state_q==`SEQ.ST_Y_SAMPLE && `SEQ.samp_rand_valid && `SEQ.samp_rand_ready)
-            y_probe_word <= y_probe_word+1;
-    always @(negedge clk) if (rst_n && y_probe_attempts!=0 && `SEQ.state_q==`SEQ.ST_X_SAMPLE) begin
+    function automatic logic [63:0] probe_word(input int word_index,attempts);
+        for (int b=0;b<8;b++) begin
+            int offset, position, residue;
+            offset=8*word_index+b;
+            position=offset/3;
+            residue=position>attempts-67 ? position-(attempts-67) : 0;
+            probe_word[8*b+:8]=8'(residue >> (8*(offset%3)));
+        end
+    endfunction
+    always @(posedge clk) if (rst_n && y_probe_attempts!=0 && `SEQ.samp_rand_valid && `SEQ.samp_rand_ready) begin
+        if (`SEQ.state_q==`SEQ.ST_Y_SAMPLE) y_probe_word <= y_probe_word+1;
+        if (`SEQ.state_q==`SEQ.ST_X_SAMPLE) x_probe_word <= x_probe_word+1;
+    end
+    always @(negedge clk) if (rst_n && y_probe_attempts!=0 && x_probe_attempts==0 && `SEQ.state_q==`SEQ.ST_X_SAMPLE) begin
         if (`SEQ.y_rand_bytes_used_q!==16'(3*y_probe_attempts) ||
             phase_cycle+1-phase_start!=(y_probe_attempts==Y_PROBE_LIMIT ? 556 : Y_PROBE_LATE_LAUNCH))
             $fatal(1,"Y budget boundary differs: attempts=%0d bytes=%0d launch=%0d",
@@ -95,18 +110,44 @@ module tb_hqc51_decaps;
         if (`SEQ.start_accept) begin
             phase_start=phase_cycle;
             y_first_word=-1;
+            y_last_word=-1;
+            x_first_word=-1;
         end
         if (profile && rst_n && `SEQ.state_q==`SEQ.ST_Y_SAMPLE) begin
-            if (y_first_word<0 && `SEQ.samp_rand_valid && `SEQ.samp_rand_ready)
-                y_first_word=phase_cycle-phase_start;
+            if (`SEQ.samp_rand_valid && `SEQ.samp_rand_ready) begin
+                y_last_word=phase_cycle-phase_start;
+                if (y_first_word<0) y_first_word=y_last_word;
+            end
             if (`SEQ.samp_done)
-                $display("DECAPS Y SERVICE %s first_word=%0d sampler_done=%0d bytes=%0d",
-                         prefix,y_first_word,phase_cycle-phase_start,`SEQ.samp_rand_bytes_used);
+                $display("DECAPS Y SERVICE %s first_word=%0d sampler_done=%0d bytes=%0d last_word=%0d",
+                         prefix,y_first_word,phase_cycle-phase_start,`SEQ.samp_rand_bytes_used,y_last_word);
+        end
+        if (profile && rst_n && `SEQ.state_q==`SEQ.ST_X_SAMPLE) begin
+            if (x_first_word<0 && `SEQ.samp_rand_valid && `SEQ.samp_rand_ready)
+                x_first_word=phase_cycle-phase_start;
+            if (`SEQ.samp_done)
+                $display("DECAPS X SERVICE %s first_word=%0d sampler_done=%0d bytes=%0d y_bytes=%0d",
+                         prefix,x_first_word,phase_cycle-phase_start,`SEQ.samp_rand_bytes_used,`SEQ.y_rand_bytes_used_q);
+        end
+        if (profile && rst_n && `SEQ.kg_early_mul_q && `SEQ.mul_preview_valid && `SEQ.mul_preview_addr==0) begin
+            $display("DECAPS X JOIN %s first_preview=%0d state=%s",
+                     prefix,phase_cycle-phase_start,`SEQ.state_q.name());
+`ifdef HQC51_PAIR_H
+            if (x_probe_attempts!=0) begin
+                if (`SEQ.x_rand_bytes_used_q!==16'(3*x_probe_attempts) || phase_cycle-phase_start!=1798 ||
+                    (`SEQ.state_q==`SEQ.ST_MUL_RUN)!=(x_probe_attempts==301))
+                    $fatal(1,"X budget boundary differs from the model");
+                $display("HQC51 X BUDGET PROBE PASS: attempts=%0d",x_probe_attempts);
+                $finish;
+            end
+`endif
         end
         if (profile && rst_n && `SEQ.state_q != prior_state &&
             (`SEQ.state_q != `SEQ.EC_V_XOR_READ || `SEQ.xor_addr_q == 0))
             case (`SEQ.state_q)
-                `SEQ.ST_Y_SAMPLE, `SEQ.ST_Y_COPY, `SEQ.ST_X_SAMPLE, `SEQ.ST_V51_COPY_S, `SEQ.DC_Y_PREP,
+                `SEQ.ST_Y_SAMPLE, `SEQ.ST_Y_COPY, `SEQ.ST_X_SAMPLE, `SEQ.ST_X_STOP,
+                `SEQ.ST_PREP_CLEAR, `SEQ.ST_SCAT_MEM_WAIT, `SEQ.ST_MUL_RUN, `SEQ.ST_XOR_ISSUE,
+                `SEQ.ST_V51_COPY_S, `SEQ.DC_Y_PREP,
                 `SEQ.DC_HH_RUN, `SEQ.DC_MUL_RUN, `SEQ.DC_CODEC_START, `SEQ.DC_HJ_RUN, `SEQ.DC_G_START,
                 `SEQ.EC_RNG_PREFILL, `SEQ.EC_R2_COPY, `SEQ.EC_U_XOR_READ,
                 `SEQ.EC_MUL_RUN, `SEQ.EC_S_PREP, `SEQ.EC_V_XOR_READ, `SEQ.ST_DONE:

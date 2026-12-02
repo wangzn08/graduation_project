@@ -51,18 +51,18 @@ def assembly_clocks(candidates):
     return candidates + interior_word_cuts - coincident_cuts
 
 
-def y_service_clocks(candidates, direct_word=False, early_fold=False, query_fold=False):
-    """First SHAKE transfer edge to visible done, for aligned folded Y.
+def service_edges(candidates, direct_word=False, early_fold=False, query_fold=False, first_word=0):
+    """Visible done and last transfer edges relative to first transfer.
 
     Model the single-word sampler buffer and backpressured single-lane
     SHAKE256 port. There are no extra source stalls after the first transfer.
     """
     if candidates < 1:
-        raise ValueError("Y requires at least one candidate")
+        raise ValueError("Support1 requires at least one candidate")
     transfer_delay = int(not direct_word)
     edge = transfer_delay
     remaining = 8
-    word = 0
+    word = first_word
     word_edge = 0
     for _ in range(candidates):
         need = 3
@@ -78,16 +78,51 @@ def y_service_clocks(candidates, direct_word=False, early_fold=False, query_fold
             need -= take
             edge += 1
         edge += 4 - early_fold - query_fold  # Remaining reduction, query, commit.
-    return edge + 1  # FLUSH before SA_DONE is observable.
+    return edge + 1, word_edge  # FLUSH before SA_DONE is observable.
+
+
+def y_service_clocks(candidates, direct_word=False, early_fold=False, query_fold=False):
+    return service_edges(candidates, direct_word, early_fold, query_fold)[0]
+
+
+def x_service(y_attempts, x_attempts):
+    """Profile calendar for the on-time QueryFold Y/H launch.
+
+    X words are logically realigned but issued at the continued SHAKE
+    rate phase, based on how many physical words Y already accepted.
+    """
+    first_y = 114
+    y_done, y_last = service_edges(y_attempts, True, True, True)
+    if first_y + y_done > 554:
+        raise ValueError("Y missed the public launch")
+    prior_words = (3*y_attempts + 7)//8
+    x_first = max(557, first_y + y_last + (25 if prior_words % 17 == 0 else 1))
+    x_done, _ = service_edges(x_attempts, True, True, True, prior_words)
+    return x_first, x_first + x_done
+
+
+def check_x_profile(path):
+    pattern = r"DECAPS X SERVICE .* first_word=(\d+) sampler_done=(\d+) bytes=(\d+) y_bytes=(\d+)"
+    samples = re.findall(pattern, path.read_text(encoding="utf-8"))
+    if not samples:
+        raise ValueError(f"No profiled X services in {path}")
+    for first, done, x_bytes, y_bytes in (map(int, sample) for sample in samples):
+        if x_bytes % 3 or y_bytes % 3 or x_service(y_bytes//3, x_bytes//3) != (first, done):
+            raise ValueError(f"X model mismatch: first={first}, done={done}, x={x_bytes}, y={y_bytes}")
+    print(f"X_PROFILE_MATCH={len(samples)}")
 
 
 def check_y_profile(path, direct_word, early_fold, query_fold):
-    pattern = r"DECAPS Y SERVICE .* first_word=(\d+) sampler_done=(\d+) bytes=(\d+)"
+    pattern = r"DECAPS Y SERVICE .* first_word=(\d+) sampler_done=(\d+) bytes=(\d+)(?: last_word=(\d+))?"
     samples = re.findall(pattern, path.read_text(encoding="utf-8"))
     if not samples:
         raise ValueError(f"No profiled Y services in {path}")
-    for first, done, count in (map(int, sample) for sample in samples):
-        if not count or count % 3 or first + y_service_clocks(count // 3, direct_word, early_fold, query_fold) != done:
+    for first_text, done_text, count_text, last_text in samples:
+        first, done, count = map(int, (first_text, done_text, count_text))
+        if not count or count % 3:
+            raise ValueError(f"Invalid Y byte count in profile: {count}")
+        predicted_done, predicted_last = service_edges(count//3, direct_word, early_fold, query_fold)
+        if first + predicted_done != done or (last_text and first + predicted_last != int(last_text)):
             raise ValueError(f"Y model mismatch: first={first}, done={done}, bytes={count}")
     print(f"Y_PROFILE_MATCH={len(samples)}")
 
@@ -97,6 +132,8 @@ def main():
     parser.add_argument("budgets", type=int, nargs="*", default=[134, 144, 160, 192, 256])
     parser.add_argument("--jobs", type=int, default=2)
     parser.add_argument("--y-profile", type=Path, action="append", default=[])
+    parser.add_argument("--x-join", action="store_true", help="Evaluate the QueryFold X join")
+    parser.add_argument("--x-profile", type=Path, action="append", default=[])
     parser.add_argument("--direct-word", action="store_true")
     parser.add_argument("--early-fold", action="store_true")
     parser.add_argument("--query-fold", action="store_true")
@@ -126,6 +163,17 @@ def main():
         print(f"Y_ATTEMPTS={attempts} EXPECTED_DONE={done_edge(attempts)}")
     for path in args.y_profile:
         check_y_profile(path, args.direct_word, args.early_fold, args.query_fold)
+    if args.x_join or args.x_profile:
+        # Dense X setup/drain takes 144 clocks from sampler done to MUL_RUN.
+        # The first h*y product preview is at 1798 in the on-time profile.
+        x_last_done = 1798 - 144
+        budget, worst_y = min((next(x-1 for x in range(67, 512) if x_service(y, x)[1] > x_last_done), y)
+                              for y in range(67, 126))
+        print(f"X_ATTEMPT_BUDGET={budget} WORST_Y_ATTEMPTS={worst_y} LAST_X_DONE={x_last_done}")
+        for attempts in (budget, budget + 1):
+            print(f"X_ATTEMPTS={attempts} FIRST_WORD,DONE={x_service(worst_y, attempts)}")
+    for path in args.x_profile:
+        check_x_profile(path)
 
 
 if __name__ == "__main__":
