@@ -131,6 +131,14 @@ memory 3,576.89 in Z3's reported memory units versus 323.19 for the
 default. Neither run reported a search conclusion. Do not treat
 this one time-boxed comparison as a complexity lower bound.
 
+`--master --barrett --export-smt2 PATH` writes the exact Y query
+without solving. The shared 34,745,548-byte export parsed in both
+Z3 and cvc5 1.4.2, with 11,964 assertions. cvc5's parse took 2.38
+seconds. Its check did not return even after over 60 seconds of
+observed wall time with `tlimit-per=12000`, so the process was
+interrupted externally. This is not a solver-reported UNKNOWN,
+SAT, or UNSAT result.
+
 An UNSAT result for the negation with exact SHAKE initialization,
 domain separation, byte order and candidate filtering would prove
 this sufficient predicate. A satisfying seed would first be a
