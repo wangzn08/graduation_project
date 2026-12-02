@@ -75,8 +75,10 @@ module tb_hqc51_decaps;
     wire probe_x_with_y=!y_release_probe || joint_release_probe;
 `ifdef HQC51_S1_COMMIT_OVERLAP
     localparam int Y_PROBE_RAW_TO_DONE=163, Y_PROBE_FIFO_DELAY=1;
+    localparam int X_PROBE_FIRST_TO_DONE=153;
 `else
     localparam int Y_PROBE_RAW_TO_DONE=247, Y_PROBE_FIFO_DELAY=0;
+    localparam int X_PROBE_FIRST_TO_DONE=253;
 `endif
     int join_jobs=0;
     initial if (support_join_probe) begin
@@ -89,8 +91,7 @@ module tb_hqc51_decaps;
             wait (`SEQ.state_q==`SEQ.ST_X_SAMPLE);
             @(negedge clk);
             force `SEQ.tb_stall_x=1'b1;
-            // First witness requires 253 clocks from first X word to done.
-            while (phase_cycle+1-phase_start<int'(join_bitmap_edge)-253+int'(miss_support_x)) @(negedge clk);
+            while (phase_cycle+1-phase_start<int'(join_bitmap_edge)-X_PROBE_FIRST_TO_DONE+int'(miss_support_x)) @(negedge clk);
             release `SEQ.tb_stall_x;
         end
     end
@@ -264,7 +265,7 @@ module tb_hqc51_decaps;
                          prefix,x_first_word,phase_cycle-phase_start,`SEQ.samp_rand_bytes_used,`SEQ.y_rand_bytes_used_q);
 `ifdef HQC51_DIRECT_X
                 if (support_join_probe && probe_x_with_y && join_jobs==1 &&
-                    (x_first_word!=int'(join_bitmap_edge)-253+int'(miss_support_x) ||
+                    (x_first_word!=int'(join_bitmap_edge)-X_PROBE_FIRST_TO_DONE+int'(miss_support_x) ||
                      phase_cycle-phase_start!=int'(join_bitmap_edge)+int'(miss_support_x) || `SEQ.samp_rand_bytes_used!==16'd201))
                     $fatal(1,"Support join X probe did not hit the requested sampler edge");
 `endif

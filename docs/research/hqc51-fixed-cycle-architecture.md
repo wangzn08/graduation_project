@@ -1555,7 +1555,10 @@ also pass with CommitOverlap: stalling only delivery retains all bytes
 and the C fallback result. A Y done edge of 573 commits and releases
 at 8000, while 574 finishes at 8001 with the release guard disabled.
 This is a timing injection, not a naturally late seed or a seed-wide
-bound. No synthesis was run.
+bound. The full C `BothAtRelease` witness also passes in this preset:
+Y completes at 573 and X at its shifted bitmap read at 1819. The
+stalled transaction commits and releases at 8000, and the unstalled
+transaction releases at the same edge. No synthesis was run.
 
 On the combined commit-overlap release preset at `71a363a`,
 eight ordinary cases per mode plus eight FO rejects again release
