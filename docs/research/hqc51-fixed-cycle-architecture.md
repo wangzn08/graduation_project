@@ -1600,6 +1600,14 @@ BRAM and ends at the packed-host address; it now traverses
 the replay read request, not the capture write request.
 There is no routed 175 MHz or AT result.
 
+Replay now issues RAM reads from registered empty-buffer state,
+not from the combinational last-word acceptance. This can delay
+the next replay row by a clock, but four official Encaps and
+Decaps cases plus four FO rejects preserve commit/release at
+4958/5000 and 7981/8000 respectively. The simultaneous Y/X
+boundary witness still commits and releases at 8000. Physical
+timing has not been remeasured for this change.
+
 In the unstalled commit-overlap same-ciphertext pair both jobs
 publish at 8000, yet the active Support1 bitmap BRAM read and
 write tuples first differ at testbench cycles 115 and 116,

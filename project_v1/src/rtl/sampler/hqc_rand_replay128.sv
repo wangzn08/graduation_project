@@ -40,8 +40,9 @@ module hqc_rand_replay128 #(
     wire store_word = BYPASS_WORDS == 0 || !bypass_q || fill_q >= WCW'(BYPASS_WORDS);
     assign mem_we = capture_fire && store_word && (fill_q[0] || last_capture);
     assign mem_wdata = fill_q[0] ? {capture_data, first_q} : {64'd0, capture_data};
-    assign mem_re = captured_q && replay_enable && mem_issue_ready && !pending_q &&
-                    (!buffered_q || free_response) && issue_q < RCW'(ROWS);
+    // Issue from registered occupancy; downstream ready only retires data.
+    assign mem_re = captured_q && replay_enable && mem_issue_ready &&
+                    !pending_q && !buffered_q && issue_q < RCW'(ROWS);
     assign mem_addr = mem_we ? RCW'(fill_q >> 1) : issue_q;
     assign replay_valid = replay_enable && buffered_q;
     assign replay_data = use_q[0] ? response_q[127:64] : response_q[63:0];
