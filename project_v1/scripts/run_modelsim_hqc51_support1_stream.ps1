@@ -1,4 +1,4 @@
-param([switch]$FixedService,[switch]$FoldReduce)
+param([switch]$FixedService,[switch]$FoldReduce,[switch]$DirectWord)
 $ErrorActionPreference='Stop'
 if ($FoldReduce) { $FixedService=$true }
 $root=Split-Path $PSScriptRoot -Parent
@@ -18,6 +18,10 @@ if ($FoldReduce) {
     $out += '_fold'
     $defines += '+define+HQC51_S1_FOLD_REDUCE'
     $files += Join-Path $root 'sim/tb_hqc51_support1_fold_reduce.sv'
+}
+if ($DirectWord) {
+    $out += '_direct_word'
+    $defines += '+define+HQC51_S1_DIRECT_WORD'
 }
 New-Item -ItemType Directory -Force $out | Out-Null
 Push-Location $out

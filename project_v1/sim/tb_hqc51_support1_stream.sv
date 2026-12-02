@@ -40,7 +40,7 @@ module tb_hqc51_support1_stream;
     always @(posedge clk) if (rst_n && count_active) begin
         cycle++;
         case (dut.state_q)
-            dut.SA_S1_GET: if (dut.rand_word_valid_q) begin
+            dut.SA_S1_GET: if (dut.s1_get_fire) begin
                 service++;
                 assembly++;
                 if (dut.candidate_complete) begin
@@ -58,7 +58,7 @@ module tb_hqc51_support1_stream;
         if (service>max_service) max_service=service;
         if (
 `ifndef HQC51_S1_FIXED_SERVICE
-            (dut.state_q==dut.SA_S1_GET && dut.rand_word_valid_q &&
+            (dut.state_q==dut.SA_S1_GET && dut.s1_get_fire &&
              dut.candidate_complete && dut.completed_candidate>=24'd16767881) ||
 `endif
              dut.state_q==dut.SA_BM_COMMIT) begin

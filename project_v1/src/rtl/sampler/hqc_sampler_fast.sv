@@ -116,6 +116,16 @@ module hqc_sampler_fast import hqc_kem_pkg::*; #(
     logic [7:0] stream_byte;
     logic need_random;
     wire rand_fire = rand_valid && rand_ready;
+`ifdef HQC51_S1_DIRECT_WORD
+    localparam bit S1_DIRECT_WORD = 1'b1;
+`ifndef HQC51_S1_WORD_ASSEMBLY
+    initial $error("Direct Support1 word consumption requires word assembly");
+`endif
+`else
+    localparam bit S1_DIRECT_WORD = 1'b0;
+`endif
+    wire s1_get_fire = rand_word_valid_q || (S1_DIRECT_WORD && rand_fire);
+    wire [3:0] s1_byte_pos = S1_DIRECT_WORD && !rand_word_valid_q ? 4'd0 : rand_byte_pos_q;
 
     logic [23:0] candidate_q;
     logic [1:0] candidate_byte_q;
@@ -451,10 +461,12 @@ module hqc_sampler_fast import hqc_kem_pkg::*; #(
 `ifdef HQC51_S1_WORD_ASSEMBLY
         // Consume only the bytes needed by this candidate; retain any
         // partial prefix across the boundary between two SHAKE words.
-        candidate_chunk = 24'(rand_word_q >> (8 * rand_byte_pos_q[2:0]));
+        // An empty buffer can use the incoming low bytes on its load edge.
+        candidate_chunk = (S1_DIRECT_WORD && !rand_word_valid_q) ? rand_data[23:0] :
+                          24'(rand_word_q >> (8 * s1_byte_pos[2:0]));
         bytes_take = 2'd3 - candidate_byte_q;
-        if (rand_byte_pos_q == 4'd7) bytes_take = 2'd1;
-        else if (rand_byte_pos_q == 4'd6 && bytes_take == 2'd3) bytes_take = 2'd2;
+        if (s1_byte_pos == 4'd7) bytes_take = 2'd1;
+        else if (s1_byte_pos == 4'd6 && bytes_take == 2'd3) bytes_take = 2'd2;
         case (candidate_byte_q)
             2'd0: completed_candidate = candidate_chunk;
             2'd1: completed_candidate = {candidate_chunk[15:0],candidate_q[7:0]};
@@ -464,7 +476,7 @@ module hqc_sampler_fast import hqc_kem_pkg::*; #(
         bytes_take = 2'd1;
         completed_candidate = {stream_byte, candidate_q[15:0]};
 `endif
-        bytes_next_pos = rand_byte_pos_q + {2'b0,bytes_take};
+        bytes_next_pos = s1_byte_pos + {2'b0,bytes_take};
         candidate_complete = candidate_byte_q + bytes_take == 2'd3;
 
         selected_u32 = (rand_byte_pos_q == 0) ?
@@ -652,7 +664,7 @@ module hqc_sampler_fast import hqc_kem_pkg::*; #(
                     state_q <= (SUPPORT1_ONLY || stype == S_SUPPORT1) ? SA_S1_GET : SA_S2_GET;
                 end
 
-                SA_S1_GET: if (rand_word_valid_q) begin
+                SA_S1_GET: if (s1_get_fire) begin
                     rand_bytes_used <= rand_bytes_used + 16'(bytes_take);
                     if (bytes_next_pos == 4'd8) begin
                         rand_byte_pos_q <= '0;

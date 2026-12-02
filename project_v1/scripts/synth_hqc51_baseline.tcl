@@ -1,7 +1,8 @@
 set root [file normalize [file join [file dirname [info script]] ..]]
 set variant [expr {$argc == 0 ? "baseline" : [lindex $argv 0]}]
 set output_variant $variant
-set pair_h [expr {$variant eq "ablation_joint_early_r2_mul_pair_h"}]
+set direct_word [expr {$variant eq "ablation_joint_early_r2_mul_pair_h_direct_word"}]
+set pair_h [expr {$direct_word || $variant eq "ablation_joint_early_r2_mul_pair_h"}]
 if {$pair_h} { set variant ablation_joint_early_r2_mul }
 set ablation [expr {$variant in {ablation_control ablation_mul ablation_decode ablation_joint ablation_joint_split_bram ablation_joint_radix4 ablation_joint_fo_retire ablation_joint_fo_retire_r2 ablation_joint_fo_tap ablation_joint_s1_word ablation_joint_s1_fixed ablation_joint_s1_fold ablation_joint_parallel_h ablation_joint_wide_h ablation_joint_early_r2_mul ablation_joint_enc_deadline ablation_joint_lowpipe ablation_joint_public_r2 ablation_joint_public_support2 ablation_joint_public_support2_trim}}]
 if {$argc > 1 || (!$ablation && $variant ni {baseline stream overlap writelocal mulretire handoff handoffretire rmpeak wrapdecode splitcapture bitmaplocal bitmapfast bitmapmask pairfunnel rephase tailcarry rawhigh rephaseretire})} {
@@ -65,6 +66,7 @@ if {$report_variant in {ablation_joint_parallel_h ablation_joint_wide_h ablation
 if {$report_variant in {ablation_joint_wide_h ablation_joint_early_r2_mul}} { lappend defines HQC51_WIDE_H }
 if {$report_variant eq "ablation_joint_early_r2_mul"} { lappend defines HQC51_EARLY_R2_MUL }
 if {$pair_h} { lappend defines HQC51_PAIR_H HQC51_OUTPUT_ISOLATION }
+if {$direct_word} { lappend defines HQC51_S1_DIRECT_WORD }
 if {$report_variant eq "ablation_joint_enc_deadline"} { lappend defines HQC51_ENCAPS_DEADLINE HQC51_OUTPUT_ISOLATION }
 set rtl {}
 set input [open [file join $root sim modelsim_filelist_kem_entropy.f] r]

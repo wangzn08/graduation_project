@@ -51,7 +51,7 @@ def assembly_clocks(candidates):
     return candidates + interior_word_cuts - coincident_cuts
 
 
-def y_service_clocks(candidates):
+def y_service_clocks(candidates, direct_word=False):
     """First SHAKE transfer edge to visible done, for aligned folded Y.
 
     Model the single-word sampler buffer and backpressured single-lane
@@ -59,7 +59,8 @@ def y_service_clocks(candidates):
     """
     if candidates < 1:
         raise ValueError("Y requires at least one candidate")
-    edge = 1  # First transfer occurred at edge zero; GET sees it next edge.
+    transfer_delay = int(not direct_word)
+    edge = transfer_delay
     remaining = 8
     word = 0
     word_edge = 0
@@ -70,7 +71,7 @@ def y_service_clocks(candidates):
                 word += 1
                 min_gap = 25 if word % 17 == 0 else 1
                 word_edge = max(edge, word_edge + min_gap)
-                edge = word_edge + 1
+                edge = word_edge + transfer_delay
                 remaining = 8
             take = min(remaining, need)
             remaining -= take
@@ -80,13 +81,13 @@ def y_service_clocks(candidates):
     return edge + 1  # FLUSH before SA_DONE is observable.
 
 
-def check_y_profile(path):
+def check_y_profile(path, direct_word):
     pattern = r"DECAPS Y SERVICE .* first_word=(\d+) sampler_done=(\d+) bytes=(\d+)"
     samples = re.findall(pattern, path.read_text(encoding="utf-8"))
     if not samples:
         raise ValueError(f"No profiled Y services in {path}")
     for first, done, count in (map(int, sample) for sample in samples):
-        if not count or count % 3 or first + y_service_clocks(count // 3) != done:
+        if not count or count % 3 or first + y_service_clocks(count // 3, direct_word) != done:
             raise ValueError(f"Y model mismatch: first={first}, done={done}, bytes={count}")
     print(f"Y_PROFILE_MATCH={len(samples)}")
 
@@ -96,6 +97,7 @@ def main():
     parser.add_argument("budgets", type=int, nargs="*", default=[134, 144, 160, 192, 256])
     parser.add_argument("--jobs", type=int, default=2)
     parser.add_argument("--y-profile", type=Path, action="append", default=[])
+    parser.add_argument("--direct-word", action="store_true")
     args = parser.parse_args()
     check_model()
     for candidates in range(257):
@@ -114,12 +116,12 @@ def main():
     # SA_DONE must be sampled at or before 554 to enter Y_COPY by launch.
     first_y_word, last_y_done = 114, 554
     budget = next(i - 1 for i in range(67, 256)
-                  if first_y_word + y_service_clocks(i) > last_y_done)
+                  if first_y_word + y_service_clocks(i, args.direct_word) > last_y_done)
     print(f"PAIR_H_Y_ATTEMPT_BUDGET={budget} (conditional on first word at 114)")
     for attempts in (67, 69, 71, budget, budget + 1):
-        print(f"Y_ATTEMPTS={attempts} EXPECTED_DONE={first_y_word+y_service_clocks(attempts)}")
+        print(f"Y_ATTEMPTS={attempts} EXPECTED_DONE={first_y_word+y_service_clocks(attempts, args.direct_word)}")
     for path in args.y_profile:
-        check_y_profile(path)
+        check_y_profile(path, args.direct_word)
 
 
 if __name__ == "__main__":

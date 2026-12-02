@@ -1108,3 +1108,30 @@ foreach ($n in 76,77) {
 }
 python project_v1/scripts/model_hqc51_support1_deadline.py --y-profile project_v1/reports/thesis_v51/modelsim_ablation_joint_early_r2_mul_pair_h/decaps_1_profile_y_attempts_77.log
 ```
+
+### Direct Support1 Word Consumption
+
+`-DirectWord` lets Support1 consume the low candidate fragment on
+the empty buffer's transfer edge and initializes the stored byte
+offset to the consumed length. This does not request an extra word,
+change the request predicate, consume bytes out of order, or shorten
+the equalized reduction/query/commit path. Support2 is unchanged.
+
+The unchanged paired-H launch slot now accommodates 82 rather than
+76 Y attempts. Synthetic probes observe Y done at 554/560 and
+ST_X_SAMPLE at 556/562 for 82/83 attempts respectively. The actual
+SHAKE first transfer stays at 114. On the two golden witnesses, Y
+done improves from 523/511 to 497/486 and both Decaps releases remain
+7981. The cycle recurrence agrees with all four traces. The standalone
+stress runs compare 22,083 candidates per stream, including excess
+rejection and byte-count wrap; all 2^24 residue values pass separately.
+These checks supply scheduling margin, not a seed-wide bound. No cap,
+golden model change, or physical timing claim is introduced.
+
+```powershell
+./project_v1/scripts/run_modelsim_hqc51_support1_stream.ps1 -FoldReduce -DirectWord
+foreach ($n in 82,83) {
+    ./project_v1/scripts/run_modelsim_hqc51_keygen.ps1 -Ablation joint_early_r2_mul -PairH -DirectWord -Decaps -Profile -Cases 1 -ProbeYAttempts $n
+}
+./project_v1/scripts/run_modelsim_hqc51_keygen.ps1 -Ablation joint_early_r2_mul -PairH -DirectWord -Decaps -Cases 2 -SameCiphertext -SeedWitness -RequireSameCycles -Profile
+```

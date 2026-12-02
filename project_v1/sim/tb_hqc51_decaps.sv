@@ -45,10 +45,16 @@ module tb_hqc51_decaps;
     int phase_cycle=0, phase_start=0;
     int y_first_word=-1;
 `ifdef HQC51_PAIR_H
+`ifdef HQC51_S1_DIRECT_WORD
+    localparam int Y_PROBE_LIMIT=82, Y_PROBE_LATE_LAUNCH=562;
+`else
+    localparam int Y_PROBE_LIMIT=76, Y_PROBE_LATE_LAUNCH=558;
+`endif
     int y_probe_attempts=0, y_probe_word=0;
     logic [63:0] y_probe_data;
     initial if ($value$plusargs("y_budget_probe=%d",y_probe_attempts)) begin
-        if (!(y_probe_attempts inside {76,77})) $fatal(1,"Invalid Y budget probe");
+        if (!(y_probe_attempts inside {Y_PROBE_LIMIT,Y_PROBE_LIMIT+1}))
+            $fatal(1,"Invalid Y budget probe");
         wait (rst_n && `SEQ.state_q==`SEQ.ST_Y_SAMPLE);
         force `SEQ.samp_rand_data=y_probe_data;
         wait (`SEQ.state_q==`SEQ.ST_X_SAMPLE);
@@ -68,7 +74,7 @@ module tb_hqc51_decaps;
             y_probe_word <= y_probe_word+1;
     always @(negedge clk) if (rst_n && y_probe_attempts!=0 && `SEQ.state_q==`SEQ.ST_X_SAMPLE) begin
         if (`SEQ.y_rand_bytes_used_q!==16'(3*y_probe_attempts) ||
-            phase_cycle+1-phase_start!=(y_probe_attempts==76 ? 556 : 558))
+            phase_cycle+1-phase_start!=(y_probe_attempts==Y_PROBE_LIMIT ? 556 : Y_PROBE_LATE_LAUNCH))
             $fatal(1,"Y budget boundary differs: attempts=%0d bytes=%0d launch=%0d",
                    y_probe_attempts,`SEQ.y_rand_bytes_used_q,phase_cycle+1-phase_start);
         $display("HQC51 Y BUDGET PROBE PASS: attempts=%0d",y_probe_attempts);
