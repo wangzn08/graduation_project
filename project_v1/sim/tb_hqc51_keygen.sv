@@ -1,4 +1,5 @@
 `timescale 1ns/1ps
+`define KG_SEQ dut.u_fast_core.u_seq
 module tb_hqc51_keygen;
     import hqc_kem_pkg::*;
     logic clk = 0, rst_n = 0, start = 0;
@@ -21,10 +22,14 @@ module tb_hqc51_keygen;
     int count, minimum = 10000, maximum = 0;
 `ifdef HQC51_KEM_RELEASE
     bit late_commit=$test$plusargs("late_commit");
+    int stall_y, stall_remaining;
 `endif
     initial begin
         if (!$value$plusargs("vectors=%s", vectors)) $fatal(1,"Missing vectors");
         if (!$value$plusargs("cases=%d", count)) count = 100;
+`ifdef HQC51_KEM_RELEASE
+        void'($value$plusargs("keygen_stall_y=%d", stall_y));
+`endif
         if (count < 1 || count > 100) $fatal(1,"Invalid test count");
         repeat (5) @(negedge clk);
         rst_n = 1;
@@ -32,7 +37,7 @@ module tb_hqc51_keygen;
         for (int i=0; i<count; i++) begin
             int cycles;
 `ifdef HQC51_KEM_RELEASE
-            int commit_edge;
+            int commit_edge, y_edge, x_edge;
 `endif
             base = $sformatf("%s/case_%0d%0d%0d", vectors, i/100, i/10%10, i%10);
             foreach (dk[j]) begin dk[j] = 'x; pke_dk[j] = 'x; end
@@ -53,14 +58,28 @@ module tb_hqc51_keygen;
             cycles = 0;
 `ifdef HQC51_KEM_RELEASE
             commit_edge = -1;
+            y_edge = -1;
+            x_edge = -1;
+            stall_remaining = stall_y;
             rd_addr = '0;
 `endif
             while (!done && cycles < 8000) begin
 `ifdef HQC51_KEM_RELEASE
+                if (`KG_SEQ.state_q == `KG_SEQ.ST_Y_SAMPLE && stall_remaining > 0) begin
+                    force `KG_SEQ.tb_stall_y = 1'b1;
+                    stall_remaining--;
+                    if (stall_remaining == 0) $display("KG_STALL_Y applied=%0d",stall_y);
+                end else if (stall_y > 0) begin
+                    release `KG_SEQ.tb_stall_y;
+                end
                 if ({busy,rd_valid,rd_data,seed_ek,seed_dk} !== {1'b1,577'b0})
                     $fatal(1,"KeyGen port trace changed before release at cycle %0d",cycles);
                 if (dut.u_fast_core.u_seq.state_q==dut.u_fast_core.u_seq.ST_DONE &&
                     !dut.u_fast_core.u_seq.host_write_pending && commit_edge<0) commit_edge=cycles;
+                if (`KG_SEQ.samp_done && `KG_SEQ.state_q == `KG_SEQ.ST_Y_SAMPLE)
+                    y_edge=cycles;
+                if (`KG_SEQ.samp_done && `KG_SEQ.state_q == `KG_SEQ.ST_X_SAMPLE)
+                    x_edge=cycles;
                 if (late_commit && cycles==1998) begin
                     $display("KG_DEADLINE_TEST injected pending write before release");
                     force dut.u_fast_core.u_seq.host_write_pending=1'b1;
@@ -71,9 +90,14 @@ module tb_hqc51_keygen;
             end
             if (!done) $fatal(1,"KeyGen timeout case=%0d",i);
 `ifdef HQC51_KEM_RELEASE
+            if (commit_edge < 0 && `KG_SEQ.state_q == `KG_SEQ.ST_DONE && !`KG_SEQ.host_write_pending)
+                commit_edge=cycles;
             if (cycles!=2000 || busy!==1'b0 || commit_edge<0)
                 $fatal(1,"KeyGen deadline mismatch case=%0d cycles=%0d",i,cycles);
             $display("KG_DEADLINE_TEST case=%0d commit=%0d release=%0d",i,commit_edge,cycles);
+            if (y_edge < 0 || x_edge <= y_edge) $fatal(1,"Missing KeyGen Support1 phase markers");
+            $display("KG_SUPPORT1 case=%0d Y_edge=%0d Y_bytes=%0d X_edge=%0d X_bytes=%0d",
+                     i,y_edge,`KG_SEQ.y_rand_bytes_used_q,x_edge,`KG_SEQ.x_rand_bytes_used_q);
 `endif
             if (cycles < minimum) minimum = cycles;
             if (cycles > maximum) maximum = cycles;
@@ -104,3 +128,4 @@ module tb_hqc51_keygen;
         $fatal(1,"Testbench timeout");
     end
 endmodule
+`undef KG_SEQ

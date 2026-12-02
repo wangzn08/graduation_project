@@ -9,9 +9,14 @@ param([ValidateRange(1,100)][int]$Cases = 100, [switch]$Encaps, [switch]$Decaps,
       [switch]$QueryFold, [ValidateSet(76,77,82,83,96,97,125,126,130,131,134,135,140,141,202,203)][int]$ProbeYAttempts,
       [switch]$DirectX, [switch]$PublicRelease, [switch]$StressSupport2, [switch]$DecoderStress, [int]$ProbeXAttempts,
       [ValidateSet('OnTime','MissX','YAtRelease','YAfterRelease','BothAtRelease')][string]$SupportJoinProbe,
-      [switch]$S1Lookahead,[switch]$CommitOverlap,
+      [switch]$S1Lookahead,[switch]$CommitOverlap,[ValidateRange(0,8000)][int]$KeygenStallY,
+      [switch]$ExpectKeygenStallMiss,
       [ValidateSet('control','mul','decode','joint','joint_split_bram','joint_radix4','joint_fo_retire','joint_fo_retire_r2','joint_fo_tap','joint_s1_word','joint_s1_fixed','joint_s1_fold','joint_parallel_h','joint_wide_h','joint_early_r2_mul','joint_enc_deadline','joint_lowpipe','joint_output_isolation','joint_public_r2','joint_public_support2','joint_public_support2_trim')][string]$Ablation)
 $ErrorActionPreference = 'Stop'
+if ($KeygenStallY -and ($Decaps -or $Encaps -or !$PublicRelease -or $InjectLateCommit)) {
+    throw 'KeygenStallY requires KeyGen with PublicRelease and no late-commit injection'
+}
+if ($ExpectKeygenStallMiss -and !$KeygenStallY) { throw 'ExpectKeygenStallMiss requires KeygenStallY' }
 if ($CommitOverlap -and !$S1Lookahead) {
     throw 'CommitOverlap requires S1Lookahead'
 }
@@ -68,7 +73,9 @@ if ($SupportJoinProbe -and (!$DirectX -or !$SameCiphertext -or !$SeedWitness -or
     ($RequireSameCycles -and !$joinMeetsDeadline))) {
     throw 'SupportJoinProbe requires DirectX, SameCiphertext, SeedWitness and Profile; enable PublicRelease for the on-time probes'
 }
-if ($SeedWitness -and !$SameCiphertext) { throw 'Use -SameCiphertext with -SeedWitness' }
+if ($SeedWitness -and ($Encaps -or $Cases -ne 2 -or ($Decaps -and !$SameCiphertext))) {
+    throw 'Use -Cases 2 with -SeedWitness for KeyGen, or add -Decaps -SameCiphertext'
+}
 if ($DelayY -and (!$SameCiphertext -or ($Ablation -notin 'joint_parallel_h','joint_wide_h' -and !$PairH) -or $RequireSameCycles)) {
     throw 'Use -Decaps -Cases 2 -SameCiphertext and a parallel H ablation with -DelayY'
 }
@@ -296,6 +303,7 @@ try {
     if ($StressSupport2) { $suffix += '_support2_stress' }
     if ($DecoderStress) { $suffix += '_decoder_stress' }
     if ($SeedWitness) { $suffix += '_seed_witness' }
+    if ($KeygenStallY) { $suffix += "_stall_y_$KeygenStallY" }
     if ($DelayY) { $suffix += '_late_y' }
     if ($DelayX) { $suffix += '_late_x' }
     if ($SupportJoinProbe) { $suffix += "_join_$SupportJoinProbe" }
@@ -303,6 +311,7 @@ try {
     if ($ProbeXAttempts) { $suffix += "_x_attempts_$ProbeXAttempts" }
     $log = Join-Path $out "${operation}_${Cases}${suffix}.log"
     $plusargs = @("+vectors=$vectors", "+cases=$Cases")
+    if ($KeygenStallY) { $plusargs += "+keygen_stall_y=$KeygenStallY" }
     if ($Profile) { $plusargs += '+profile' }
     if ($SameCiphertext) { $plusargs += '+shared_ct' }
     if ($InjectLateCommit) { $plusargs += '+late_commit' }
@@ -351,6 +360,16 @@ try {
             throw 'Late-commit test did not trigger exactly the intended deadline assertion'
         }
         Write-Output 'PASS: injected late commit was rejected by the deadline assertion'
+        return
+    }
+    if ($ExpectKeygenStallMiss) {
+        if ($result -notmatch '(?m)^# KG_STALL_Y applied=\d+\r?$' -or
+            $result -notmatch '(?m)^# \*\* Fatal: KeyGen missed the fixed release edge\r?$' -or
+            $result -match 'Failed to open readmem|HQC51 KEYGEN PASS' -or
+            [regex]::Matches($result, '(?m)^# \*\* (?:Error|Fatal):').Count -ne 1) {
+            throw 'KeyGen stall did not trigger exactly the intended deadline assertion'
+        }
+        Write-Output 'PASS: injected KeyGen Y stall missed the fixed release as expected'
         return
     }
     $pass = if ($SameCiphertext) { 'HQC51 SHARED_CT PASS: cases=2 deadline_equal=[01]' } else { "HQC51 $operation PASS: cases=$Cases " }
