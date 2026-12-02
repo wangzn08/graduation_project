@@ -81,14 +81,18 @@ static void decode_fields(unsigned i, const uint8_t *ct, const uint8_t *dk_pke, 
     }
 }
 
+static void flip_rs_symbol(unsigned i, unsigned e, uint64_t *symbols) {
+    // Stride three visits distinct locations modulo 46.
+    const unsigned pos = (i + 45 + 3*e) % PARAM_N1;
+    const uint64_t delta = 1 + (17*i + 13*e) % 255;
+    symbols[pos/8] ^= delta << (8*(pos%8));
+}
+
 static void rs_boundary_fields(unsigned i, const uint64_t *m) {
     uint64_t symbols[VEC_N1_SIZE_64] = {0}, em[VEC_N1N2_SIZE_64] = {0};
     reed_solomon_encode(symbols, m);
     for (unsigned e = 0; e <= PARAM_T; ++e) {
-        // Stride three visits distinct locations modulo 46; sweep parity and data bytes.
-        const unsigned pos = (i + 45 + 3*e) % PARAM_N1;
-        const uint64_t delta = 1 + (17*i + 13*e) % 255;
-        symbols[pos/8] ^= delta << (8*(pos%8));
+        flip_rs_symbol(i, e, symbols);
         if (e + 1 < PARAM_T) continue;
         reed_muller_encode(em, symbols);
         if (e + 1 == PARAM_T) {
@@ -161,6 +165,71 @@ static int export_deadline_witnesses(const char *source_ct) {
     return EXIT_SUCCESS;
 }
 
+#ifdef HQC51_DECAPS_STRESS_ONLY
+int main(int argc, char **argv) {
+    check(argc == 2, "usage: export_hqc51_decaps_stress OFFICIAL_RSP");
+    FILE *rsp = fopen(argv[1], "r");
+    check(rsp != NULL, "Cannot read official KAT response");
+    char line[128];
+    for (unsigned i=0; i<6; ++i) {
+        do { check(fgets(line, sizeof line, rsp) != NULL, "Missing KAT count"); }
+        while (line[0]=='#' || line[0]=='\n' || line[0]=='\r');
+        unsigned count;
+        check(sscanf(line,"count = %u",&count)==1 && count==i,"Unexpected KAT count");
+        uint8_t seed[48], pk[CRYPTO_PUBLICKEYBYTES], dk[CRYPTO_SECRETKEYBYTES];
+        uint8_t ct[CRYPTO_CIPHERTEXTBYTES], ss[CRYPTO_BYTES], result[CRYPTO_BYTES], fallback[CRYPTO_BYTES];
+        uint8_t pke_seed[SEED_BYTES], sigma[PARAM_K], ek_hash[SEED_BYTES], salt[SALT_BYTES];
+        uint8_t pke_pk[PUBLIC_KEY_BYTES_PKE], pke_dk[SECRET_KEY_BYTES_PKE];
+        read_value(rsp,"seed = ",seed,sizeof seed);
+        read_value(rsp,"pk = ",pk,sizeof pk);
+        read_value(rsp,"sk = ",dk,sizeof dk);
+        read_value(rsp,"ct = ",ct,sizeof ct);
+        read_value(rsp,"ss = ",ss,sizeof ss);
+        check(!hqc_kem_decaps(result,dk,ct) && !memcmp(result,ss,sizeof ss),"Original Decaps mismatch");
+        shake256_xof_ctx xof={0};
+        xof_init_dom_sep(&xof,dk,sizeof dk,PARAM_K);
+        xof_get_bytes(&xof,pke_seed,sizeof pke_seed);
+        xof_get_bytes(&xof,sigma,sizeof sigma);
+        hqc_pke_keygen(pke_pk,pke_dk,pke_seed);
+        check(!memcmp(pk,pke_pk,sizeof pk),"PKE public key reconstruction mismatch");
+        hash_h(ek_hash,pk);
+
+        // Zero U makes the decoder residual equal the chosen canonical V.
+        memset(ct,0,VEC_N_SIZE_BYTES);
+        uint8_t *v_bytes=ct+VEC_N_SIZE_BYTES;
+        uint8_t message[PARAM_K];
+        if (i==3 || i==4) {
+            uint64_t m[(PARAM_K+7)/8]={0}, symbols[VEC_N1_SIZE_64]={0}, v[VEC_N1N2_SIZE_64]={0};
+            for (unsigned j=0;j<sizeof message;++j) {
+                message[j]=(uint8_t)(0xa6+13*j);
+                m[j/8] |= (uint64_t)message[j] << (8*(j%8));
+            }
+            reed_solomon_encode(symbols,m);
+            for (unsigned e=0;e<PARAM_T+(i==4);++e) flip_rs_symbol(i,e,symbols);
+            reed_muller_encode(v,symbols);
+            for (unsigned j=0;j<VEC_N1N2_SIZE_BYTES;++j) v_bytes[j]=(uint8_t)(v[j/8]>>(8*(j%8)));
+            if (i==3) field(i,"stress_message",message,sizeof message);
+        } else {
+            for (unsigned j=0;j<VEC_N1N2_SIZE_BYTES;++j)
+                v_bytes[j]=i==0 ? 0 : i==1 ? 255 : i==2 ? 0x55 : (uint8_t)(73*j+(j>>4));
+        }
+        uint64_t u[VEC_N_PKE_WORDS]={0}, v[VEC_N1N2_PKE_WORDS]={0};
+        hqc_c_kem_from_string(u,v,salt,ct);
+        hash_j(fallback,ek_hash,sigma,u,v,salt);
+        check(!hqc_kem_decaps(result,dk,ct) && !memcmp(result,fallback,sizeof result),"Stress case did not reject");
+        field(i,"dk",dk,sizeof dk);
+        field(i,"ek",pk,sizeof pk);
+        field(i,"seed_dk",pke_dk,sizeof pke_dk);
+        field(i,"hash_ek",ek_hash,sizeof ek_hash);
+        field(i,"stress_ct",ct,sizeof ct);
+        field(i,"stress_key",result,sizeof result);
+        decode_fields(i,ct,pke_dk,i==3 ? message : NULL,"stress_residual","stress_rm_symbols");
+    }
+    check(fclose(rsp)==0,"Cannot close KAT response");
+    puts("PASS: 6 official C decoder stress ciphertexts");
+    return EXIT_SUCCESS;
+}
+#else
 int main(int argc, char **argv) {
     if (argc==3 && !strcmp(argv[1],"--deadline-witnesses"))
         return export_deadline_witnesses(argv[2]);
@@ -332,3 +401,4 @@ int main(int argc, char **argv) {
     puts("PASS: 100 official HQC-1 KATs and 200 confirmed implicit-rejection cases");
     return 0;
 }
+#endif

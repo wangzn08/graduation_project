@@ -1364,3 +1364,38 @@ No synthesizable logic or published cycles change in this check.
 node project_v1/sim/check_l8_group_handoff.mjs
 python project_v1/scripts/check_l8_physical_rephase.py
 ```
+
+### Decaps Decoder Status And FO Timing
+
+The root-grid recovery state machine advances using response, step,
+pair and row counters. Its `uncorrectable` expression chooses the
+message data, not when the output state is reached. The integrated
+decode calendar also depends on feeding all 138 residual words and
+returning 46 RM symbols, so the root-grid argument alone does not
+establish the decoder or Decaps deadline for every input.
+
+The pinned portable C exporter makes six canonical ciphertexts
+with zero U and distinct V: zero, all ones, alternating bits, RM
+encoding of RS words with 15 and 16 symbol errors, and a mixed-byte
+pattern. It confirms implicit rejection using C Decaps and hash J
+separately. The fixture directory is distinct from normal KATs and
+its 49 `.mem` hashes are checked before simulation.
+
+No DUT input is forced. ModelSim verifies all 138 C residual words,
+the 46 RM symbols, the corrected 15-error message, and the C FO key.
+Two outputs are correctable and four are uncorrectable (including
+the 16-error case). All six take 1273 clocks from decoder start to
+message handshake, commit Decaps at 7981 and release at 8000. The
+normal ciphertext and FO vectors remain a separate regression.
+This covers observed timing on both decoder statuses; it neither
+changes the datapath nor discharges the Support1 deadline proof.
+
+```sh
+sh project_v1/scripts/export_hqc51_decaps_stress.sh \
+  project_v1/reports/thesis_v51/upstream project_v1/reports/thesis_v51/kat_ref/decoder_stress_vectors
+```
+
+```powershell
+$cfg = @{Ablation='joint_early_r2_mul'; PairH=$true; DirectWord=$true; EarlyFold=$true; QueryFold=$true; DirectX=$true; PublicRelease=$true}
+./project_v1/scripts/run_modelsim_hqc51_keygen.ps1 @cfg -Decaps -Profile -Cases 6 -DecoderStress
+```

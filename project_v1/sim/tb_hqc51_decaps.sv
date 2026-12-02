@@ -26,6 +26,12 @@ module tb_hqc51_decaps;
     bit profile=$test$plusargs("profile");
 `ifdef HQC51_KEM_RELEASE
     bit late_commit=$test$plusargs("late_commit");
+    bit decoder_stress=$test$plusargs("decoder_stress");
+    bit check_stress_message;
+    logic [7:0] stress_symbols[46], stress_message[16];
+    int stress_decode_start, stress_seen, stress_correctable=0, stress_bad=0;
+`else
+    localparam bit decoder_stress=1'b0;
 `endif
     bit shared_ct=$test$plusargs("shared_ct");
 `ifdef HQC51_PARALLEL_H
@@ -124,6 +130,35 @@ module tb_hqc51_decaps;
     logic prior_hj_done, prior_h_ready;
     always @(posedge clk) begin
         phase_cycle++;
+`ifdef HQC51_KEM_RELEASE
+        if (decoder_stress && rst_n) begin
+            if (`SEQ.codec_start_q && `SEQ.state_q==`SEQ.DC_CODEC_START) begin
+                stress_decode_start=phase_cycle;
+                stress_seen=0;
+            end
+            if (`SEQ.state_q==`SEQ.DC_CODEC_FEED && `SEQ.u_codec.u_impl.rm_done) begin
+                if (stress_seen>=46 || `SEQ.u_codec.u_impl.rm_symbol !== stress_symbols[stress_seen])
+                    $fatal(1,"Decaps stress RM symbol mismatch %s at %0d",prefix,stress_seen);
+                stress_seen++;
+            end
+            if (`SEQ.state_q==`SEQ.DC_CODEC_FEED && `SEQ.codec_out_valid && `SEQ.codec_out_ready) begin
+                if (stress_seen!=46 || phase_cycle-stress_decode_start!=1273 ||
+                    $isunknown(`SEQ.u_codec.uncorrectable))
+                    $fatal(1,"Decaps decoder schedule or status mismatch %s duration=%0d symbols=%0d",
+                           prefix,phase_cycle-stress_decode_start,stress_seen);
+                if (`SEQ.u_codec.uncorrectable) stress_bad++;
+                else stress_correctable++;
+                if (check_stress_message) begin
+                    if (`SEQ.u_codec.uncorrectable) $fatal(1,"RS15 stress residual was not corrected");
+                    foreach (stress_message[b])
+                        if (`SEQ.codec_out_word[8*b+:8] !== stress_message[b])
+                            $fatal(1,"RS15 stress message mismatch at byte %0d",b);
+                end
+                $display("DEC_DECODER_STRESS %s decode_clocks=%0d uncorrectable=%0b",
+                         prefix,phase_cycle-stress_decode_start,`SEQ.u_codec.uncorrectable);
+            end
+        end
+`endif
         if (`SEQ.start_accept) begin
             phase_start=phase_cycle;
             y_first_word=-1;
@@ -237,7 +272,7 @@ module tb_hqc51_decaps;
         rst_n=1;
         wait(`SEQ.vectors_ready);
         @(negedge clk);
-        for(int j=0;j<count;j++) for(int reject=int'(shared_ct);reject<2;reject++) begin
+        for(int j=0;j<count;j++) for(int reject=int'(shared_ct || decoder_stress);reject<2;reject++) begin
             int cycles, i;
 `ifdef HQC51_KEM_RELEASE
             int commit_edge;
@@ -251,7 +286,18 @@ module tb_hqc51_decaps;
                 @(negedge clk);
             end
             base=$sformatf("%s/case_%0d%0d%0d",vectors,i/100,i/10%10,i%10);
-            prefix=shared_ct ? {base,"_cross_"} : reject ? {base,"_reject_"} : {base,"_"};
+            prefix=decoder_stress ? {base,"_stress_"} : shared_ct ? {base,"_cross_"} : reject ? {base,"_reject_"} : {base,"_"};
+`ifdef HQC51_KEM_RELEASE
+            if (decoder_stress) begin
+                foreach (stress_symbols[b]) stress_symbols[b]='x;
+                $readmemh({prefix,"rm_symbols.mem"},stress_symbols);
+                check_stress_message=i==3;
+                if (check_stress_message) begin
+                    foreach (stress_message[b]) stress_message[b]='x;
+                    $readmemh({prefix,"message.mem"},stress_message);
+                end
+            end
+`endif
             foreach(ct[j]) ct[j]='x;
             foreach(dk[j]) begin dk[j]='x; expected[j]='x; hh[j]='x; dk_pke[j]='x; end
             foreach(pk[j]) pk[j]='x;
@@ -353,6 +399,14 @@ module tb_hqc51_decaps;
 `ifdef HQC51_OUTPUT_ISOLATION
         $display("HQC51 DECAPS_PORT_TRACE pre_release_quiet=1 single_cycle_done=1 first_mul_access_difference=%0d",
                  first_access_difference);
+`endif
+`ifdef HQC51_KEM_RELEASE
+        if (decoder_stress) begin
+            if (stress_correctable+stress_bad!=count || stress_correctable==0 || stress_bad==0)
+                $fatal(1,"Decaps decoder stress did not cover both decoder statuses");
+            $display("HQC51 DECAPS DECODER STRESS PASS: cases=%0d correctable=%0d uncorrectable=%0d",
+                     count,stress_correctable,stress_bad);
+        end else
 `endif
         if (shared_ct)
             $display("HQC51 SHARED_CT PASS: cases=2 deadline_equal=%0d", cross_cycles[0]==cross_cycles[1]);

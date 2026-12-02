@@ -7,7 +7,7 @@ param([ValidateRange(1,100)][int]$Cases = 100, [switch]$Encaps, [switch]$Decaps,
       [switch]$Rephase, [switch]$TailCarry, [switch]$RawHigh, [switch]$RephaseRetire,
       [switch]$RootGrid, [switch]$EarlyRejectHash, [switch]$PairH, [switch]$DirectWord, [switch]$EarlyFold,
       [switch]$QueryFold, [ValidateSet(76,77,82,83,96,97,125,126)][int]$ProbeYAttempts,
-      [switch]$DirectX, [switch]$PublicRelease, [switch]$StressSupport2, [int]$ProbeXAttempts,
+      [switch]$DirectX, [switch]$PublicRelease, [switch]$StressSupport2, [switch]$DecoderStress, [int]$ProbeXAttempts,
       [ValidateSet('control','mul','decode','joint','joint_split_bram','joint_radix4','joint_fo_retire','joint_fo_retire_r2','joint_fo_tap','joint_s1_word','joint_s1_fixed','joint_s1_fold','joint_parallel_h','joint_wide_h','joint_early_r2_mul','joint_enc_deadline','joint_lowpipe','joint_output_isolation','joint_public_r2','joint_public_support2','joint_public_support2_trim')][string]$Ablation)
 $ErrorActionPreference = 'Stop'
 if ($PairH -and $Ablation -ne 'joint_early_r2_mul') { throw 'PairH requires joint_early_r2_mul' }
@@ -21,6 +21,10 @@ if ($PublicRelease -and (!$DirectX -or $DelayX -or $DelayY -or $ProbeXAttempts -
 if ($StressSupport2 -and (!$PublicRelease -or !$Encaps -or !$Profile -or $Cases -ne 2 -or
                          $SameEncapsKey -or $InjectLateCommit)) {
     throw 'StressSupport2 requires PublicRelease, Encaps, Profile and Cases 2 without other injections'
+}
+if ($DecoderStress -and (!$PublicRelease -or !$Decaps -or !$Profile -or $Cases -ne 6 -or
+                         $SameCiphertext -or $InjectLateCommit)) {
+    throw 'DecoderStress requires PublicRelease, Decaps, Profile and Cases 6 without other injections'
 }
 if (($ProbeYAttempts -or $ProbeXAttempts) -and (!$PairH -or !$Decaps -or !$Profile -or $Cases -ne 1 -or $SameCiphertext)) {
     throw 'Sampler probes require -PairH -Decaps -Profile -Cases 1 without -SameCiphertext'
@@ -68,7 +72,20 @@ if ($SameEncapsKey -and $reference -notmatch '(?m)^SHARED_PUBLIC_KEY_ENCAPS_CASE
 if ($SeedWitness -and $reference -notmatch '(?m)^SUPPORT1_DEADLINE_WITNESS_CASES=2\r?$') {
     throw 'Regenerate pinned vectors with the Support1 deadline witnesses'
 }
-$fixture = if ($SeedWitness) { 'support1_witness_vectors' } else { 'rtl_vectors' }
+$fixture = if ($DecoderStress) { 'decoder_stress_vectors' } elseif ($SeedWitness) { 'support1_witness_vectors' } else { 'rtl_vectors' }
+if ($DecoderStress) {
+    $stressReceipt = Get-Content (Join-Path $raw "$fixture/decoder_stress_gate.txt") -Raw
+    if ($stressReceipt -notmatch '(?m)^UPSTREAM_REVISION=06567ccbad10580d78dd7863b15d23f41076d57f\r?$' -or
+        $stressReceipt -notmatch '(?m)^DECODER_STRESS_CASES=6\r?$' -or $stressReceipt -notmatch '(?m)^STATUS=PASS\r?$') {
+        throw 'Run the pinned C decoder stress vector exporter first'
+    }
+    $vectorHashes = [regex]::Matches($stressReceipt, '(?m)^([0-9a-f]{64})  (case_\d{3}_[a-z_]+\.mem)\r?$')
+    if ($vectorHashes.Count -ne 49) { throw 'Incomplete decoder stress manifest' }
+    foreach ($entry in $vectorHashes) {
+        $path = Join-Path $raw "$fixture/$($entry.Groups[2].Value)"
+        if ((Get-FileHash -LiteralPath $path).Hash -ne $entry.Groups[1].Value) { throw "Decoder stress hash mismatch: $path" }
+    }
+}
 $vectors = (Resolve-Path (Join-Path $raw $fixture)).Path -replace '\\','/'
 $out = Join-Path $root 'reports/thesis_v51/modelsim_keygen'
 if ($Ablation) {
@@ -252,6 +269,7 @@ try {
     if ($InjectLateCommit) { $suffix += '_late_commit' }
     if ($SameEncapsKey) { $suffix += '_same_key' }
     if ($StressSupport2) { $suffix += '_support2_stress' }
+    if ($DecoderStress) { $suffix += '_decoder_stress' }
     if ($SeedWitness) { $suffix += '_seed_witness' }
     if ($DelayY) { $suffix += '_late_y' }
     if ($DelayX) { $suffix += '_late_x' }
@@ -268,9 +286,16 @@ try {
     if ($ProbeXAttempts) { $plusargs += "+x_budget_probe=$ProbeXAttempts" }
     if ($SameEncapsKey) { $plusargs += '+same_public_key' }
     if ($StressSupport2) { $plusargs += '+stress_support2' }
+    if ($DecoderStress) { $plusargs += '+decoder_stress' }
     & "$tools/vsim.exe" -c -quiet -L $library "$library.tb_hqc51_$operation" "$library.glbl" `
         @plusargs -do 'run -all; quit -f' -l $log
     $result = Get-Content $log -Raw
+    if ($DecoderStress -and ($LASTEXITCODE -or
+        $result -notmatch '(?m)^# HQC51 DECAPS DECODER STRESS PASS: cases=6 correctable=\d+ uncorrectable=\d+\r?$' -or
+        $result -notmatch '# Errors: 0,' -or $result -match '\*\* Fatal:|HQC51 DECAPS PASS')) {
+        throw 'Pinned C decoder stress failed'
+    }
+    if ($DecoderStress) { return }
     if ($StressSupport2) {
         if ($LASTEXITCODE -or $result -notmatch '(?m)^# HQC51 ENCAPS SUPPORT2 STRESS PASS: cases=2\r?$' -or
             $result -notmatch '# Errors: 0,' -or $result -match '\*\* Fatal:|HQC51 ENCAPS PASS') {
