@@ -108,6 +108,17 @@ the actual derivation or supply a KEM master-seed witness before
 classifying it as a legal counterexample. This is an abstraction
 for verification only; it does not change the RTL key format.
 
+The exact derived-seed query script is
+`project_v1/scripts/prove_hqc51_support1_y.py` (Z3 Python bindings).
+Use `--self-test` to cross-check concrete SHAKE and set predicates.
+The default query tests a miss on Y; `--x-after t` tests an X
+miss when Y's 67th distinct accepted candidate occurs exactly
+at position `t`. Covering this abstraction requires UNSAT for Y
+and for all 136 X partitions (`67 <= t <= 202`). SAT returns 1
+and replays the concrete derived seed; UNKNOWN returns 2. The
+initial full-round five-second checks of Y and X-after-67 both
+timed out. They do not establish any SHAKE bound.
+
 An UNSAT result for the negation with exact SHAKE initialization,
 domain separation, byte order and candidate filtering would prove
 this sufficient predicate. A satisfying seed would first be a

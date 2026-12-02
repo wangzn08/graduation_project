@@ -1,11 +1,11 @@
-"""Bounded exact query for the Y prefix over arbitrary derived HQC-1 seeds."""
+"""Bounded exact Y or X query over arbitrary derived HQC-1 seeds."""
 
 import argparse
 from hashlib import shake_256
 
 import z3
 
-from check_hqc51_support1_prefix import Y_BUDGET, completion
+from check_hqc51_support1_prefix import X_BUDGET, Y_BUDGET, completion
 
 
 RC = (
@@ -40,34 +40,53 @@ def shake_prefix(seed, length, reduce):
     return out[:length]
 
 
-def y_misses(prefix):
+def first_valid_positions(prefix):
     raw = [z3.Concat(prefix[i+2], prefix[i+1], prefix[i]) for i in range(0, len(prefix), 3)]
     valid = [z3.ULT(word, 16767881) for word in raw]
     pos = [z3.URem(word, 17669) for word in raw]
-    first = [z3.And(valid[i], *[z3.Or(z3.Not(valid[j]), pos[i] != pos[j]) for j in range(i)])
-             for i in range(len(raw))]
-    return z3.PbLe([(found, 1) for found in first], 66)
+    return [z3.And(valid[i], *[z3.Or(z3.Not(valid[j]), pos[i] != pos[j]) for j in range(i)])
+            for i in range(len(raw))]
+
+
+def misses(prefix):
+    return z3.PbLe([(found, 1) for found in first_valid_positions(prefix)], 66)
+
+
+def x_misses(prefix, y_end):
+    y = first_valid_positions(prefix[:3*y_end])
+    return z3.And(z3.PbEq([(found, 1) for found in y[:-1]], 66), y[-1],
+                  misses(prefix[3*y_end:]))
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--timeout-ms", type=int, default=2000)
     parser.add_argument("--self-test", action="store_true")
+    parser.add_argument("--x-after", type=int, choices=range(67, Y_BUDGET+1), metavar="CANDIDATES")
     args = parser.parse_args()
     length = Y_BUDGET * 3
     if args.self_test:
         for weight in (66, 67):
             words = list(range(weight)) + [0xffffff] * (Y_BUDGET - weight)
             raw = b"".join(word.to_bytes(3, "little") for word in words)
-            assert z3.is_true(z3.simplify(y_misses([z3.BitVecVal(byte, 8) for byte in raw]))) == (weight == 66)
+            assert z3.is_true(z3.simplify(misses([z3.BitVecVal(byte, 8) for byte in raw]))) == (weight == 66)
         for seed in (bytes(32), bytes(range(32)), bytes([255])*32):
             lanes = [z3.BitVecVal(int.from_bytes(seed[i:i+8], "little"), 64) for i in range(0, 32, 8)]
             prefix = shake_prefix(lanes, length, z3.simplify)
             concrete = bytes(z3.simplify(byte).as_long() for byte in prefix)
             assert concrete == shake_256(seed).digest(length)
-            assert z3.is_true(z3.simplify(y_misses(prefix))) == (completion(concrete, 0, Y_BUDGET) is None)
-        print("EXACT_Y_SELF_TEST_PASS")
-        return
+            assert z3.is_true(z3.simplify(misses(prefix))) == (completion(concrete, 0, Y_BUDGET) is None)
+        words = list(range(67)) + [0]*67 + list(range(1, 67))
+        raw = b"".join(word.to_bytes(3, "little") for word in words)
+        prefix = [z3.BitVecVal(byte, 8) for byte in raw]
+        assert z3.is_true(z3.simplify(x_misses(prefix[:-3], 67)))
+        assert z3.is_false(z3.simplify(x_misses(prefix, 67)))
+        assert z3.is_false(z3.simplify(x_misses(prefix[:-3], 68)))
+        print("EXACT_SUPPORT1_SELF_TEST_PASS")
+        return 0
+    query = "Y" if args.x_after is None else f"X_AFTER_{args.x_after}"
+    if args.x_after is not None:
+        length = 3 * (args.x_after + X_BUDGET)
     seed = [z3.BitVec(f"seed_{i}", 64) for i in range(4)]
     solver = z3.Solver()
     solver.set(timeout=args.timeout_ms)
@@ -76,18 +95,27 @@ def main():
         solver.add(lane == val)
         return lane
 
-    solver.add(y_misses(shake_prefix(seed, length, bind)))
-    print(f"EXACT_Y_QUERY_READY bytes={length}", flush=True)
+    prefix = shake_prefix(seed, length, bind)
+    solver.add(misses(prefix) if args.x_after is None else x_misses(prefix, args.x_after))
+    print(f"EXACT_{query}_QUERY_READY bytes={length}", flush=True)
     result = solver.check()
-    print(f"DERIVED_SEED_Y_QUERY={result}")
+    print(f"DERIVED_SEED_{query}_QUERY={result}")
     if result == z3.unknown:
         print(solver.reason_unknown())
+        return 2
     if result == z3.sat:
         model = solver.model()
         value = b"".join(model.eval(lane, model_completion=True).as_long().to_bytes(8, "little") for lane in seed)
-        assert completion(shake_256(value).digest(length), 0, Y_BUDGET) is None
+        stream = shake_256(value).digest(length)
+        y = completion(stream, 0, Y_BUDGET)
+        if args.x_after is None:
+            assert y is None
+        else:
+            assert y == args.x_after and completion(stream, y, X_BUDGET) is None
         print(f"DERIVED_SEED_ONLY={value.hex()}")
+        return 1
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
