@@ -31,6 +31,13 @@ file mkdir $reports
 set part xc7a200tfbg484-3
 set generics {P=2 OMEGA=67 OMEGA_R=76 OMEGA_E=76 MAX_W=76}
 set period 8.0
+if {[info exists ::env(HQC51_SYNTH_PERIOD_NS)]} {
+    set override $::env(HQC51_SYNTH_PERIOD_NS)
+    if {![regexp {^[0-9]+(\.[0-9]+)?$} $override] || $override <= 0} {
+        error "HQC51_SYNTH_PERIOD_NS must be a positive period in ns"
+    }
+    set period $override
+}
 set defines {}
 set manifests {hqc51_baseline_defines.txt kem_qualified_decoder_defines.txt}
 if {$variant ne "baseline"} { lappend manifests hqc51_stream_defines.txt }

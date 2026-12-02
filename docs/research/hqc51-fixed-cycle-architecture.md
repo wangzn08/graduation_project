@@ -1575,6 +1575,15 @@ numbers cannot establish anything about the existence of a late seed
 for the fixed SHAKE implementation. The verifier explicitly reports
 that the deterministic deadline remains unproven.
 
+The combined RTL at `adf8f94` was synthesized once in Vivado 2022.2
+for xc7a200tfbg484-3 at P=2. It uses 37,147 LUT, 21,227 FF, 24 BRAM
+tiles, no DSP and no latches. The 5.714286 ns post-synthesis clock
+check reports WNS -5.416 ns and TNS -6586.106 ns. The worst setup
+path is from sampler bitmap BRAM to the packed-host write-address
+register, with 21 logic levels. The clock override applies to report
+analysis after synthesis; it is not a clock-driven implementation
+run. Neither 175 MHz nor routed AT is established.
+
 In the unstalled commit-overlap same-ciphertext pair both jobs
 publish at 8000, yet the active Support1 bitmap BRAM read and
 write tuples first differ at testbench cycles 115 and 116,
