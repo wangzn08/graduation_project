@@ -1574,6 +1574,15 @@ modeled stream, and does not cover downstream handshakes. These
 numbers cannot establish anything about the existence of a late seed
 for the fixed SHAKE implementation. The verifier explicitly reports
 that the deterministic deadline remains unproven.
+
+In the unstalled commit-overlap same-ciphertext pair both jobs
+publish at 8000, yet the active Support1 bitmap BRAM read and
+write tuples first differ at testbench cycles 115 and 116,
+respectively. The multiplier read tuples first differ at 559.
+Bitmap tuples include the enable and bank/row only when active
+(zero address otherwise); the check excludes low register bits,
+data values and physical leakage. It does not claim the two
+traces isolate a single secret variable.
 No synthesis was run.
 
 On the combined commit-overlap release preset at `71a363a`,

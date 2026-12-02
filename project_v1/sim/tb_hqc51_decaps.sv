@@ -50,6 +50,8 @@ module tb_hqc51_decaps;
 `ifdef HQC51_OUTPUT_ISOLATION
     logic [55:0] access_trace[20000];
     int first_access_difference=-1;
+    logic [19:0] bitmap_trace[20000];
+    int first_bitmap_read_difference=-1, first_bitmap_write_difference=-1;
 `endif
     int phase_cycle=0, phase_start=0;
     int y_first_word=-1;
@@ -466,6 +468,21 @@ module tb_hqc51_decaps;
                     {1'b1,3'b0,64'b0,768'b0})
                     $fatal(1,"Decaps port trace changed before release at cycle %0d",cycles);
                 if (shared_ct) begin
+                    logic sample_phase, bitmap_read, bitmap_write;
+                    logic [19:0] bitmap_access;
+                    sample_phase=`SEQ.state_q==`SEQ.ST_Y_SAMPLE || `SEQ.state_q==`SEQ.ST_X_SAMPLE;
+                    bitmap_read=sample_phase && `SEQ.u_sampler.bitmap_query && `SEQ.u_sampler.bitmap_query_high;
+                    bitmap_write=sample_phase && `SEQ.u_sampler.bitmap_high_write;
+                    bitmap_access={bitmap_read, bitmap_read ? `SEQ.u_sampler.bitmap_query_target[14:6] : 9'd0,
+                                   bitmap_write, bitmap_write ? `SEQ.u_sampler.bitmap_chosen[14:6] : 9'd0};
+                    if ($isunknown(bitmap_access)) $fatal(1,"Unknown active Support1 bitmap access");
+                    if (j==0) bitmap_trace[cycles]=bitmap_access;
+                    else if (cycles<cross_cycles[0]) begin
+                        if (first_bitmap_read_difference<0 && bitmap_trace[cycles][19:10] !== bitmap_access[19:10])
+                            first_bitmap_read_difference=cycles;
+                        if (first_bitmap_write_difference<0 && bitmap_trace[cycles][9:0] !== bitmap_access[9:0])
+                            first_bitmap_write_difference=cycles;
+                    end
                     active_access[55:48]=`SEQ.mem_mul_re;
                     for (int bank=0;bank<8;bank++)
                         active_access[6*bank+:6]=`SEQ.mem_mul_re[bank] ? `SEQ.mem_mul_row[bank] : 6'd0;
@@ -525,6 +542,9 @@ module tb_hqc51_decaps;
 `ifdef HQC51_OUTPUT_ISOLATION
         $display("HQC51 DECAPS_PORT_TRACE pre_release_quiet=1 single_cycle_done=1 first_mul_access_difference=%0d",
                  first_access_difference);
+        if (shared_ct)
+            $display("HQC51 SUPPORT1_BITMAP_TRACE first_read_difference=%0d first_write_difference=%0d",
+                     first_bitmap_read_difference,first_bitmap_write_difference);
 `endif
 `ifdef HQC51_KEM_RELEASE
         if (decoder_stress) begin
