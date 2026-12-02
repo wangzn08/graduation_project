@@ -1503,3 +1503,36 @@ or RTL change is needed for this added evidence.
 ./project_v1/scripts/run_modelsim_hqc51_keygen.ps1 @cfg -Decaps -Cases 2 -SameCiphertext -SeedWitness -Profile -PublicRelease -SupportJoinProbe BothAtRelease
 python project_v1/scripts/model_hqc51_support1_deadline.py --direct-word --early-fold --query-fold --direct-x --decaps-release-model
 ```
+
+### Four-Word Support1 Lookahead
+
+`-S1Lookahead` buffers four raw SHAKE words. Whenever space is
+available, the sponge may advance before the sampler needs the
+next word, overlapping rate-block permutations with candidate
+work. The FIFO is retained across Y_COPY. `previous_raw_q` now
+tracks the last *consumed* physical word, not the last fetched
+word. X uses it for the same byte-offset alignment as before and
+consumes the remaining queued words in order. Unused lookahead
+is discarded only after X ends the continuous squeeze.
+
+The FIFO has 256 payload bits before synthesis and no additional
+sponge instance. The first Y word arrives to the sampler at
+115 rather than 114, but block stalls no longer serialize with
+candidate work in the modeled release interval. The conditional
+release budgets increase from Y/X 130/341 to 140/382 attempts.
+Synthetic Y 140/141 probes see done at 571/574; X 382/383 probes
+see done at 1800/1803 and verify which one can issue the physical
+bitmap read. The recurrence accounts for FIFO credit, the
+continued physical rate phase and the Y-to-X pause.
+
+Both same-ciphertext official C witnesses retain their original
+Y and X byte counts and still release at 8000. Four normal cases
+per mode and four FO rejects preserve 2000/5000/8000/8000.
+The FIFO has not been synthesized in this study, and no all-seed
+bound, new standard behavior or physical side-channel claim is made.
+
+```powershell
+$cfg = @{Ablation='joint_early_r2_mul'; PairH=$true; DirectWord=$true; EarlyFold=$true; QueryFold=$true; DirectX=$true; S1Lookahead=$true}
+./project_v1/scripts/run_modelsim_hqc51_keygen.ps1 @cfg -Decaps -Cases 2 -SameCiphertext -SeedWitness -Profile -PublicRelease -RequireSameCycles
+python project_v1/scripts/model_hqc51_support1_deadline.py --direct-word --early-fold --query-fold --direct-x --lookahead --decaps-release-model
+```

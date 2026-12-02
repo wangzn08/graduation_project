@@ -976,6 +976,50 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
     wire raw_random_fire = rng_use_replay ?
         (rng_replay_valid && samp_rand_ready && !(rng_r1_phase && support_replay_word_q)) :
         (sp_sq_valid && sp_sq_ready);
+`ifdef HQC51_S1_LOOKAHEAD
+    localparam bit S1_LOOKAHEAD=1'b1;
+`else
+    localparam bit S1_LOOKAHEAD=1'b0;
+`endif
+    wire s1_raw_consume = samp_rand_valid && samp_rand_ready &&
+                          (state_q==ST_Y_SAMPLE || state_q==ST_X_SAMPLE);
+    wire s1_raw_valid,s1_raw_ready;
+    wire [63:0] s1_raw_word;
+    if (S1_LOOKAHEAD) begin : g_s1_lookahead
+        logic [1:0] rd_q,wr_q;
+        logic [2:0] count_q;
+        (* ram_style="distributed" *) logic [63:0] words[0:3];
+        wire active = state_q==ST_Y_SAMPLE || state_q==ST_Y_COPY || state_q==ST_X_SAMPLE;
+        wire push = active && sp_sq_valid && sp_sq_ready;
+        assign s1_raw_valid = count_q!=0;
+        assign s1_raw_ready = count_q<4;
+        assign s1_raw_word = words[rd_q];
+        always_ff @(posedge clk) if (push) words[wr_q] <= sp_sq_data;
+        // Keep the queue across the Y-to-X join. Only a finished X may
+        // discard words, after the last consumer of this SHAKE stream.
+        always_ff @(posedge clk or negedge rst_n) begin
+            if (!rst_n) begin rd_q<='0; wr_q<='0; count_q<='0; end
+            else if (!active) begin rd_q<='0; wr_q<='0; count_q<='0; end
+            else begin
+                if (push) wr_q <= wr_q+1'b1;
+                if (s1_raw_consume) rd_q <= rd_q+1'b1;
+                case ({push,s1_raw_consume})
+                    2'b10: count_q <= count_q+1'b1;
+                    2'b01: count_q <= count_q-1'b1;
+                    default: ;
+                endcase
+            end
+        end
+`ifndef SYNTHESIS
+        always @(posedge clk) if (rst_n && active)
+            assert (count_q<=4 && (!s1_raw_consume || s1_raw_valid) && (!push || s1_raw_ready))
+                else $fatal(1,"Support1 lookahead buffer underflow or overflow");
+`endif
+    end else begin : g_s1_no_lookahead
+        assign s1_raw_valid = sp_sq_valid;
+        assign s1_raw_word = sp_sq_data;
+        assign s1_raw_ready = samp_rand_ready;
+    end
     always_comb begin
         samp_rand_data = sp_sq_data;
         samp_rand_valid = 1'b0;
@@ -985,15 +1029,16 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
             DC_HH_RUN, DC_HJ_RUN:
                 sp_sq_ready = 1'b1;
             ST_Y_SAMPLE: begin
-                samp_rand_data = sp_sq_data;
-                samp_rand_valid = sp_sq_valid;
-                sp_sq_ready = samp_rand_ready;
+                samp_rand_data = s1_raw_word;
+                samp_rand_valid = s1_raw_valid;
+                sp_sq_ready = s1_raw_ready;
             end
+            ST_Y_COPY: if (S1_LOOKAHEAD) sp_sq_ready = s1_raw_ready;
             ST_X_SAMPLE: begin
-                samp_rand_data = align_random_word(previous_raw_q, sp_sq_data,
+                samp_rand_data = align_random_word(previous_raw_q, s1_raw_word,
                                                    y_byte_offset_q);
-                samp_rand_valid = sp_sq_valid;
-                sp_sq_ready = samp_rand_ready;
+                samp_rand_valid = s1_raw_valid;
+                sp_sq_ready = s1_raw_ready;
             end
             EC_R2_SAMPLE: begin
                 samp_rand_data = sp_sq_data;
@@ -2502,8 +2547,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                 slot_owner_q[SLOT6] <= OWN_IDLE;
             end
 
-            if (state_q == ST_Y_SAMPLE && sp_sq_valid && sp_sq_ready)
-                previous_raw_q <= sp_sq_data;
+            if (s1_raw_consume) previous_raw_q <= s1_raw_word;
 `ifdef HQC51_PARALLEL_H
             if (kg_h_sq_valid) begin
                 if (hash_lane_q[0] && kg_h_sq_two) hash_low_q <= kg_h_sq_hi;
@@ -2515,8 +2559,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
                 end else hash_lane_q <= hash_lane_q+(kg_h_sq_two ? 9'd2 : 9'd1);
             end
 `endif
-            if (state_q == ST_X_SAMPLE && sp_sq_valid && sp_sq_ready) begin
-                previous_raw_q <= sp_sq_data;
+            if (state_q == ST_X_SAMPLE && s1_raw_consume) begin
                 if (y_byte_offset_q != 0) y_tail_replayed_q <= 1'b1;
             end
             if ((state_q == EC_R2_SAMPLE || (rng_use_replay && state_q == EC_H_RUN)) && raw_random_fire)

@@ -56,7 +56,11 @@ module tb_hqc51_decaps;
     int y_last_word=-1, x_first_word=-1;
 `ifdef HQC51_PAIR_H
 `ifdef HQC51_DIRECT_X
+`ifdef HQC51_S1_LOOKAHEAD
+    localparam int X_PROBE_LIMIT=382, X_PROBE_Y_ATTEMPTS=67;
+`else
     localparam int X_PROBE_LIMIT=341, X_PROBE_Y_ATTEMPTS=67;
+`endif
     bit delay_x=$test$plusargs("delay_x");
     bit support_join_probe=$test$plusargs("support_join_probe");
     bit miss_support_x=$test$plusargs("miss_support_x");
@@ -118,6 +122,9 @@ module tb_hqc51_decaps;
 `ifdef HQC51_DIRECT_X
                      && !(y_probe_attempts inside {130,131})
 `endif
+`ifdef HQC51_S1_LOOKAHEAD
+                     && !(y_probe_attempts inside {134,135,140,141})
+`endif
         )
             $fatal(1,"Invalid Y budget probe");
         if (y_probe_attempts!=0) begin
@@ -151,6 +158,15 @@ module tb_hqc51_decaps;
 `ifdef HQC51_DIRECT_X
         if (y_probe_attempts==130) expected_launch=572;
         if (y_probe_attempts==131) expected_launch=576;
+`endif
+`ifdef HQC51_S1_LOOKAHEAD
+        case (y_probe_attempts)
+            134: expected_launch=556;
+            135: expected_launch=557;
+            140: expected_launch=573;
+            141: expected_launch=576;
+            default: ;
+        endcase
 `endif
         if (`SEQ.y_rand_bytes_used_q!==16'(3*y_probe_attempts) ||
             phase_cycle+1-phase_start!=expected_launch)
@@ -267,16 +283,27 @@ module tb_hqc51_decaps;
 `ifdef HQC51_PAIR_H
             if (x_probe_attempts!=0) begin
                 if (phase_cycle-phase_start!=1798 ||
-`ifdef HQC51_DIRECT_X
+`ifdef HQC51_S1_LOOKAHEAD
+                    1'b0)
+`elsif HQC51_DIRECT_X
                     (`SEQ.kg_x_stream !== (x_probe_attempts==X_PROBE_LIMIT)))
 `else
                     ((`SEQ.state_q==`SEQ.ST_MUL_RUN)!=(x_probe_attempts==X_PROBE_LIMIT)))
 `endif
                     $fatal(1,"X budget boundary differs from the model");
+`ifndef HQC51_S1_LOOKAHEAD
                 x_probe_preview_seen=1;
+`endif
             end
 `endif
         end
+`ifdef HQC51_S1_LOOKAHEAD
+        if (profile && rst_n && x_probe_attempts!=0 && phase_cycle-phase_start==1800) begin
+            if (`SEQ.direct_r1_read !== (x_probe_attempts==X_PROBE_LIMIT))
+                $fatal(1,"Lookahead X did not match the physical bitmap read boundary");
+            x_probe_preview_seen=1;
+        end
+`endif
         if (profile && rst_n && `SEQ.state_q != prior_state &&
             (`SEQ.state_q != `SEQ.EC_V_XOR_READ || `SEQ.xor_addr_q == 0))
             case (`SEQ.state_q)
