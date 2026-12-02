@@ -1562,6 +1562,18 @@ transaction releases at the same edge. The `MissX` negative probe
 on the same overlap datapath (release guard disabled) holds Y at 554
 and delays X to 1801. It observes no bitmap read at 1800, uses the
 serial XOR fallback, and returns the C key at 8125 rather than 7981.
+
+For budgets 202/551, the model sums the two ideal IID prefix miss
+probabilities with a common integer denominator. X's continuation
+after Y's stopping point remains IID in that model. Summing again
+over the 256-bit seed domain gives an ideal-source upper bound of
+approximately 2^-717.204 for any seed missing the sampler budget
+(per-seed bound approximately 2^-973.204). The domain union does not
+assume independence across seeds. It does assume IID bytes for each
+modeled stream, and does not cover downstream handshakes. These
+numbers cannot establish anything about the existence of a late seed
+for the fixed SHAKE implementation. The verifier explicitly reports
+that the deterministic deadline remains unproven.
 No synthesis was run.
 
 On the combined commit-overlap release preset at `71a363a`,

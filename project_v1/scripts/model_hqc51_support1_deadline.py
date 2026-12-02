@@ -239,6 +239,17 @@ def main():
             for y in range(67, y_budget+1)
         )
         print(f"DECAPS_CONDITIONAL_RELEASE Y_BUDGET={y_budget} X_BUDGET={x_budget} WORST_Y_FOR_X={worst_y}")
+        # In the ideal IID stream, bytes after Y's stopping point remain IID.
+        # Use a common integer denominator for the two miss probabilities.
+        bits = 24 * max(y_budget, x_budget)
+        y_misses = incomplete_prefixes(y_budget, 1) << (bits-24*y_budget)
+        x_misses = incomplete_prefixes(x_budget, 1) << (bits-24*x_budget)
+        # Union over both jobs and then over an ideal 256-bit seed domain.
+        # No independence across seeds is needed for the union bound.
+        union_log2 = log2(y_misses+x_misses)-bits
+        print(f"IDEAL_SOURCE_ONLY LOG2_TWO_JOB_MISS_UPPER={min(0, union_log2):.6f} "
+              f"LOG2_ANY_256BIT_SEED_MISS_UPPER={min(0, 256+union_log2):.6f}")
+        print("DETERMINISTIC_SHAKE_ALL_SEED_DEADLINE=UNPROVEN")
         for y in (y_budget, y_budget+1):
             print(f"RELEASE_Y_ATTEMPTS={y} Y_DONE={done_edge(y)} PROJECTED_COMMIT={7981 + max(0, done_edge(y)-554)}")
 
