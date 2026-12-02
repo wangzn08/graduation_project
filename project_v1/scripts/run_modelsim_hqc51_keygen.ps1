@@ -6,14 +6,14 @@ param([ValidateRange(1,100)][int]$Cases = 100, [switch]$Encaps, [switch]$Decaps,
       [switch]$BitmapLocal, [switch]$BitmapFast, [switch]$BitmapMask, [switch]$PairFunnel,
       [switch]$Rephase, [switch]$TailCarry, [switch]$RawHigh, [switch]$RephaseRetire,
       [switch]$RootGrid, [switch]$EarlyRejectHash, [switch]$PairH, [switch]$DirectWord, [switch]$EarlyFold,
-      [switch]$QueryFold, [ValidateSet(76,77,82,83,96,97,125,126,130,131,134,135,140,141)][int]$ProbeYAttempts,
+      [switch]$QueryFold, [ValidateSet(76,77,82,83,96,97,125,126,130,131,134,135,140,141,202,203)][int]$ProbeYAttempts,
       [switch]$DirectX, [switch]$PublicRelease, [switch]$StressSupport2, [switch]$DecoderStress, [int]$ProbeXAttempts,
       [ValidateSet('OnTime','MissX','YAtRelease','YAfterRelease','BothAtRelease')][string]$SupportJoinProbe,
       [switch]$S1Lookahead,[switch]$CommitOverlap,
       [ValidateSet('control','mul','decode','joint','joint_split_bram','joint_radix4','joint_fo_retire','joint_fo_retire_r2','joint_fo_tap','joint_s1_word','joint_s1_fixed','joint_s1_fold','joint_parallel_h','joint_wide_h','joint_early_r2_mul','joint_enc_deadline','joint_lowpipe','joint_output_isolation','joint_public_r2','joint_public_support2','joint_public_support2_trim')][string]$Ablation)
 $ErrorActionPreference = 'Stop'
-if ($CommitOverlap -and (!$S1Lookahead -or $ProbeYAttempts -or $ProbeXAttempts)) {
-    throw 'CommitOverlap requires S1Lookahead and an unmodified stimulus run'
+if ($CommitOverlap -and !$S1Lookahead) {
+    throw 'CommitOverlap requires S1Lookahead'
 }
 if ($PairH -and $Ablation -ne 'joint_early_r2_mul') { throw 'PairH requires joint_early_r2_mul' }
 if ($DirectWord -and !$PairH) { throw 'DirectWord requires PairH' }
@@ -41,12 +41,14 @@ if ($ProbeXAttempts -and (!$QueryFold -or $ProbeYAttempts)) {
     throw 'ProbeXAttempts requires -QueryFold without -ProbeYAttempts'
 }
 if ($ProbeXAttempts) {
-    $xLimit = if ($S1Lookahead) { 382 } elseif ($DirectX) { 341 } else { 301 }
+    $xLimit = if ($CommitOverlap) { 551 } elseif ($S1Lookahead) { 382 } elseif ($DirectX) { 341 } else { 301 }
     if ($ProbeXAttempts -notin $xLimit,($xLimit+1)) { throw "Probe X at $xLimit/$($xLimit+1)" }
 }
 if ($ProbeYAttempts) {
     $probeLimit = if ($QueryFold) { 125 } elseif ($EarlyFold) { 96 } elseif ($DirectWord) { 82 } else { 76 }
-    if ($S1Lookahead) {
+    if ($CommitOverlap) {
+        if ($ProbeYAttempts -notin 202,203) { throw 'Probe CommitOverlap at 202/203' }
+    } elseif ($S1Lookahead) {
         if ($ProbeYAttempts -notin 134,135,140,141) { throw 'Probe S1Lookahead at 134/135 or 140/141' }
     } elseif (($ProbeYAttempts -notin $probeLimit,($probeLimit+1)) -and !($DirectX -and $ProbeYAttempts -in 130,131)) {
         throw "Probe this configuration at $probeLimit/$($probeLimit+1), or use DirectX for 130/131"

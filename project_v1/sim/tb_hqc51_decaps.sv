@@ -56,7 +56,9 @@ module tb_hqc51_decaps;
     int y_last_word=-1, x_first_word=-1;
 `ifdef HQC51_PAIR_H
 `ifdef HQC51_DIRECT_X
-`ifdef HQC51_S1_LOOKAHEAD
+`ifdef HQC51_S1_COMMIT_OVERLAP
+    localparam int X_PROBE_LIMIT=551, X_PROBE_Y_ATTEMPTS=67;
+`elsif HQC51_S1_LOOKAHEAD
     localparam int X_PROBE_LIMIT=382, X_PROBE_Y_ATTEMPTS=67;
 `else
     localparam int X_PROBE_LIMIT=341, X_PROBE_Y_ATTEMPTS=67;
@@ -125,6 +127,9 @@ module tb_hqc51_decaps;
 `ifdef HQC51_S1_LOOKAHEAD
                      && !(y_probe_attempts inside {134,135,140,141})
 `endif
+`ifdef HQC51_S1_COMMIT_OVERLAP
+                     && !(y_probe_attempts inside {202,203})
+`endif
         )
             $fatal(1,"Invalid Y budget probe");
         if (y_probe_attempts!=0) begin
@@ -167,6 +172,10 @@ module tb_hqc51_decaps;
             141: expected_launch=576;
             default: ;
         endcase
+`endif
+`ifdef HQC51_S1_COMMIT_OVERLAP
+        if (y_probe_attempts==202) expected_launch=573;
+        if (y_probe_attempts==203) expected_launch=576;
 `endif
         if (`SEQ.y_rand_bytes_used_q!==16'(3*y_probe_attempts) ||
             phase_cycle+1-phase_start!=expected_launch)
