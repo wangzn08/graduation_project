@@ -2,6 +2,7 @@
 
 import argparse
 from hashlib import shake_256
+from pathlib import Path
 from time import perf_counter
 
 import z3
@@ -61,11 +62,11 @@ def barrett_remainder(word):
     return z3.Extract(14, 0, z3.If(z3.UGE(remainder, n), remainder-n, remainder))
 
 
-def first_valid_positions(prefix, reduce=exact_remainder):
+def first_valid_positions(prefix, reduce=exact_remainder, bind=lambda value: value):
     raw = [z3.Concat(prefix[i+2], prefix[i+1], prefix[i]) for i in range(0, len(prefix), 3)]
-    valid = [z3.ULT(word, 16767881) for word in raw]
-    pos = [reduce(word) for word in raw]
-    return [z3.And(valid[i], *[z3.Or(z3.Not(valid[j]), pos[i] != pos[j]) for j in range(i)])
+    valid = [bind(z3.ULT(word, 16767881)) for word in raw]
+    pos = [bind(reduce(word)) for word in raw]
+    return [bind(z3.And(valid[i], *[z3.Or(z3.Not(valid[j]), pos[i] != pos[j]) for j in range(i)]))
             for i in range(len(raw))]
 
 
@@ -94,12 +95,12 @@ def sorted_misses(prefix, bind, reduce=exact_remainder):
     return z3.PbLe([(found, 1) for found in first], 66)
 
 
-def misses(prefix, reduce=exact_remainder):
-    return z3.PbLe([(found, 1) for found in first_valid_positions(prefix, reduce)], 66)
+def misses(prefix, reduce=exact_remainder, bind=lambda value: value):
+    return z3.PbLe([(found, 1) for found in first_valid_positions(prefix, reduce, bind)], 66)
 
 
-def x_misses(prefix, y_end, miss=misses, reduce=exact_remainder):
-    y = first_valid_positions(prefix[:3*y_end], reduce)
+def x_misses(prefix, y_end, miss=misses, reduce=exact_remainder, bind=lambda value: value):
+    y = first_valid_positions(prefix[:3*y_end], reduce, bind)
     return z3.And(z3.PbEq([(found, 1) for found in y[:-1]], 66), y[-1],
                   miss(prefix[3*y_end:]))
 
@@ -112,6 +113,7 @@ def main():
     parser.add_argument("--bitblast", action="store_true", help="Use explicit bit-vector to SAT conversion")
     parser.add_argument("--barrett", action="store_true", help="Use the reference C's Barrett remainder")
     parser.add_argument("--stats", action="store_true", help="Print solver version, timing and search statistics")
+    parser.add_argument("--export-smt2", type=Path, metavar="PATH", help="Export the lowered query without solving")
     parser.add_argument("--sorted", action="store_true", help="Use a bitonic network for the miss predicate")
     parser.add_argument("--x-after", type=int, choices=range(67, Y_BUDGET+1), metavar="CANDIDATES")
     args = parser.parse_args()
@@ -163,9 +165,21 @@ def main():
     domain = "MASTER_SEED" if args.master else "DERIVED_SEED"
     prefix = shake_prefix(derive_seed_lanes(seed, bind) if args.master else seed, length, bind)
     reduce = barrett_remainder if args.barrett else exact_remainder
-    miss = (lambda words: sorted_misses(words, bind, reduce)) if args.sorted else (lambda words: misses(words, reduce))
-    solver.add(miss(prefix) if args.x_after is None else x_misses(prefix, args.x_after, miss, reduce))
+    miss = (lambda words: sorted_misses(words, bind, reduce)) if args.sorted else (lambda words: misses(words, reduce, bind))
+    solver.add(miss(prefix) if args.x_after is None else x_misses(prefix, args.x_after, miss, reduce, bind))
     print(f"EXACT_{query}_QUERY_READY bytes={length}", flush=True)
+    if args.export_smt2 is not None:
+        goal = z3.Goal()
+        goal.add(*solver.assertions())
+        lowered = z3.Tactic("card2bv")(goal)
+        if len(lowered) != 1:
+            raise RuntimeError("Expected one lowered query")
+        portable = z3.Solver()
+        portable.add(*lowered[0])
+        with args.export_smt2.open("x", encoding="ascii") as output:
+            output.write("(set-logic QF_BV)\n" + portable.to_smt2())
+        print(f"EXPORTED_UNSOLVED={args.export_smt2}")
+        return 0
     check_start = perf_counter()
     result = solver.check()
     print(f"{domain}_{query}_QUERY={result}")
