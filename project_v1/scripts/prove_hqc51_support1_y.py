@@ -49,18 +49,30 @@ def derive_seed_lanes(master, bind):
     return [z3.Concat(*reversed(dk[i:i+8])) for i in range(0, 32, 8)]
 
 
-def first_valid_positions(prefix):
+def exact_remainder(word):
+    return z3.Extract(14, 0, z3.URem(word, 17669))
+
+
+def barrett_remainder(word):
+    n = 17669
+    product = z3.ZeroExt(18, word) * ((1 << 32) // n)
+    quotient = z3.Extract(41, 32, product)
+    remainder = word - z3.ZeroExt(14, quotient) * n
+    return z3.Extract(14, 0, z3.If(z3.UGE(remainder, n), remainder-n, remainder))
+
+
+def first_valid_positions(prefix, reduce=exact_remainder):
     raw = [z3.Concat(prefix[i+2], prefix[i+1], prefix[i]) for i in range(0, len(prefix), 3)]
     valid = [z3.ULT(word, 16767881) for word in raw]
-    pos = [z3.URem(word, 17669) for word in raw]
+    pos = [reduce(word) for word in raw]
     return [z3.And(valid[i], *[z3.Or(z3.Not(valid[j]), pos[i] != pos[j]) for j in range(i)])
             for i in range(len(raw))]
 
 
-def sorted_misses(prefix, bind):
+def sorted_misses(prefix, bind, reduce=exact_remainder):
     invalid = z3.BitVecVal(32767, 15)
     raw = [z3.Concat(prefix[i+2], prefix[i+1], prefix[i]) for i in range(0, len(prefix), 3)]
-    keys = [bind(z3.If(z3.ULT(word, 16767881), z3.Extract(14, 0, z3.URem(word, 17669)), invalid))
+    keys = [bind(z3.If(z3.ULT(word, 16767881), reduce(word), invalid))
             for word in raw]
     size = 1 << (len(keys)-1).bit_length()
     keys += [invalid] * (size-len(keys))
@@ -82,12 +94,12 @@ def sorted_misses(prefix, bind):
     return z3.PbLe([(found, 1) for found in first], 66)
 
 
-def misses(prefix):
-    return z3.PbLe([(found, 1) for found in first_valid_positions(prefix)], 66)
+def misses(prefix, reduce=exact_remainder):
+    return z3.PbLe([(found, 1) for found in first_valid_positions(prefix, reduce)], 66)
 
 
-def x_misses(prefix, y_end, miss=misses):
-    y = first_valid_positions(prefix[:3*y_end])
+def x_misses(prefix, y_end, miss=misses, reduce=exact_remainder):
+    y = first_valid_positions(prefix[:3*y_end], reduce)
     return z3.And(z3.PbEq([(found, 1) for found in y[:-1]], 66), y[-1],
                   miss(prefix[3*y_end:]))
 
@@ -98,12 +110,19 @@ def main():
     parser.add_argument("--self-test", action="store_true")
     parser.add_argument("--master", action="store_true", help="Encode the official KEM master-seed derivation")
     parser.add_argument("--bitblast", action="store_true", help="Use explicit bit-vector to SAT conversion")
+    parser.add_argument("--barrett", action="store_true", help="Use the reference C's Barrett remainder")
     parser.add_argument("--stats", action="store_true", help="Print solver version, timing and search statistics")
     parser.add_argument("--sorted", action="store_true", help="Use a bitonic network for the miss predicate")
     parser.add_argument("--x-after", type=int, choices=range(67, Y_BUDGET+1), metavar="CANDIDATES")
     args = parser.parse_args()
     length = Y_BUDGET * 3
     if args.self_test:
+        if args.barrett:
+            for word in range(1 << 24):
+                remainder = word - (((word * ((1 << 32) // 17669)) >> 32) * 17669)
+                assert remainder - (17669 if remainder >= 17669 else 0) == word % 17669
+            for word in (0, 17668, 17669, 17670, 16767880, 16767881, 16777215):
+                assert z3.simplify(barrett_remainder(z3.BitVecVal(word, 24))).as_long() == word % 17669
         for weight in (66, 67):
             words = list(range(weight)) + [0xffffff] * (Y_BUDGET - weight)
             raw = b"".join(word.to_bytes(3, "little") for word in words)
@@ -143,8 +162,9 @@ def main():
 
     domain = "MASTER_SEED" if args.master else "DERIVED_SEED"
     prefix = shake_prefix(derive_seed_lanes(seed, bind) if args.master else seed, length, bind)
-    miss = (lambda words: sorted_misses(words, bind)) if args.sorted else misses
-    solver.add(miss(prefix) if args.x_after is None else x_misses(prefix, args.x_after, miss))
+    reduce = barrett_remainder if args.barrett else exact_remainder
+    miss = (lambda words: sorted_misses(words, bind, reduce)) if args.sorted else (lambda words: misses(words, reduce))
+    solver.add(miss(prefix) if args.x_after is None else x_misses(prefix, args.x_after, miss, reduce))
     print(f"EXACT_{query}_QUERY_READY bytes={length}", flush=True)
     check_start = perf_counter()
     result = solver.check()
