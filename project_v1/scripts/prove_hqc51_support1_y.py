@@ -70,7 +70,30 @@ def first_valid_positions(prefix, reduce=exact_remainder, bind=lambda value: val
             for i in range(len(raw))]
 
 
-def sorted_misses(prefix, bind, reduce=exact_remainder):
+def pb_count_check(flags, *, equal=False):
+    terms = [(flag, 1) for flag in flags]
+    return z3.PbEq(terms, 66) if equal else z3.PbLe(terms, 66)
+
+
+def tree_count_check(flags, *, equal=False):
+    level = [z3.If(flag, z3.BitVecVal(1, 1), z3.BitVecVal(0, 1)) for flag in flags]
+    if not level:
+        return z3.BoolVal(not equal)
+    while len(level) > 1:
+        next_level = []
+        for left, right in zip(level[::2], level[1::2]):
+            width = max(left.size(), right.size()) + 1
+            next_level.append(z3.ZeroExt(width-left.size(), left) + z3.ZeroExt(width-right.size(), right))
+        if len(level) % 2:
+            next_level.append(level[-1])
+        level = next_level
+    total = level[0]
+    if total.size() < 7:
+        total = z3.ZeroExt(7-total.size(), total)
+    return total == 66 if equal else z3.ULE(total, 66)
+
+
+def sorted_misses(prefix, bind, reduce=exact_remainder, count=pb_count_check):
     invalid = z3.BitVecVal(32767, 15)
     raw = [z3.Concat(prefix[i+2], prefix[i+1], prefix[i]) for i in range(0, len(prefix), 3)]
     keys = [bind(z3.If(z3.ULT(word, 16767881), reduce(word), invalid))
@@ -92,16 +115,16 @@ def sorted_misses(prefix, bind, reduce=exact_remainder):
         block *= 2
     first = [keys[0] != invalid] + [z3.And(key != invalid, key != prev)
                                    for prev, key in zip(keys, keys[1:])]
-    return z3.PbLe([(found, 1) for found in first], 66)
+    return count(first)
 
 
-def misses(prefix, reduce=exact_remainder, bind=lambda value: value):
-    return z3.PbLe([(found, 1) for found in first_valid_positions(prefix, reduce, bind)], 66)
+def misses(prefix, reduce=exact_remainder, bind=lambda value: value, count=pb_count_check):
+    return count(first_valid_positions(prefix, reduce, bind))
 
 
-def x_misses(prefix, y_end, miss=misses, reduce=exact_remainder, bind=lambda value: value):
+def x_misses(prefix, y_end, miss=misses, reduce=exact_remainder, bind=lambda value: value, count=pb_count_check):
     y = first_valid_positions(prefix[:3*y_end], reduce, bind)
-    return z3.And(z3.PbEq([(found, 1) for found in y[:-1]], 66), y[-1],
+    return z3.And(count(y[:-1], equal=True), y[-1],
                   miss(prefix[3*y_end:]))
 
 
@@ -112,6 +135,7 @@ def main():
     parser.add_argument("--master", action="store_true", help="Encode the official KEM master-seed derivation")
     parser.add_argument("--bitblast", action="store_true", help="Use explicit bit-vector to SAT conversion")
     parser.add_argument("--barrett", action="store_true", help="Use the reference C's Barrett remainder")
+    parser.add_argument("--tree-count", action="store_true", help="Count distinct positions with a BV adder tree")
     parser.add_argument("--stats", action="store_true", help="Print solver version, timing and search statistics")
     parser.add_argument("--export-smt2", type=Path, metavar="PATH", help="Export the lowered query without solving")
     parser.add_argument("--sorted", action="store_true", help="Use a bitonic network for the miss predicate")
@@ -129,7 +153,8 @@ def main():
             words = list(range(weight)) + [0xffffff] * (Y_BUDGET - weight)
             raw = b"".join(word.to_bytes(3, "little") for word in words)
             prefix = [z3.BitVecVal(byte, 8) for byte in raw]
-            for predicate in (misses(prefix), sorted_misses(prefix, z3.simplify)):
+            for predicate in (misses(prefix), sorted_misses(prefix, z3.simplify),
+                              misses(prefix, count=tree_count_check)):
                 assert z3.is_true(z3.simplify(predicate)) == (weight == 66)
         for seed in (bytes(32), bytes(range(32)), bytes([255])*32):
             lanes = [z3.BitVecVal(int.from_bytes(seed[i:i+8], "little"), 64) for i in range(0, 32, 8)]
@@ -147,6 +172,11 @@ def main():
         assert z3.is_true(z3.simplify(x_misses(prefix[:-3], 67)))
         assert z3.is_false(z3.simplify(x_misses(prefix, 67)))
         assert z3.is_false(z3.simplify(x_misses(prefix[:-3], 68)))
+        for size in (0, 7, 66, 67, 202, 552):
+            for ones in {0, min(66, size), min(67, size), size}:
+                flags = [z3.BoolVal(i < ones) for i in range(size)]
+                assert z3.is_true(z3.simplify(tree_count_check(flags))) == (ones <= 66)
+                assert z3.is_true(z3.simplify(tree_count_check(flags, equal=True))) == (ones == 66)
         print("EXACT_SUPPORT1_SELF_TEST_PASS")
         return 0
     query = "Y" if args.x_after is None else f"X_AFTER_{args.x_after}"
@@ -165,8 +195,10 @@ def main():
     domain = "MASTER_SEED" if args.master else "DERIVED_SEED"
     prefix = shake_prefix(derive_seed_lanes(seed, bind) if args.master else seed, length, bind)
     reduce = barrett_remainder if args.barrett else exact_remainder
-    miss = (lambda words: sorted_misses(words, bind, reduce)) if args.sorted else (lambda words: misses(words, reduce, bind))
-    solver.add(miss(prefix) if args.x_after is None else x_misses(prefix, args.x_after, miss, reduce, bind))
+    count = tree_count_check if args.tree_count else pb_count_check
+    miss = ((lambda words: sorted_misses(words, bind, reduce, count)) if args.sorted else
+            (lambda words: misses(words, reduce, bind, count)))
+    solver.add(miss(prefix) if args.x_after is None else x_misses(prefix, args.x_after, miss, reduce, bind, count))
     print(f"EXACT_{query}_QUERY_READY bytes={length}", flush=True)
     if args.export_smt2 is not None:
         goal = z3.Goal()
