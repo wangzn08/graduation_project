@@ -128,6 +128,30 @@ def x_misses(prefix, y_end, miss=misses, reduce=exact_remainder, bind=lambda val
                   miss(prefix[3*y_end:]))
 
 
+def joint_miss(prefix, reduce, bind):
+    """Follow both jobs on the same stream; the X deadline follows the actual Y stop."""
+    assert len(prefix) == 3 * (Y_BUDGET + X_BUDGET)
+    empty = z3.K(z3.BitVecSort(15), z3.BoolVal(False))
+    seen = empty
+    count = z3.BitVecVal(0, 8)
+    x_due = z3.BitVecVal(0, 10)
+    late = []
+    for i in range(1, len(prefix)//3 + 1):
+        word = z3.Concat(*reversed(prefix[3*i-3:3*i]))
+        pos = bind(reduce(word))
+        take = bind(z3.And(count != 134, z3.ULT(word, 16767881), z3.Not(z3.Select(seen, pos))))
+        last_y = bind(z3.And(count == 66, take))
+        count = bind(count + z3.If(take, z3.BitVecVal(1, 8), z3.BitVecVal(0, 8)))
+        seen = bind(z3.If(last_y, empty, z3.If(take, z3.Store(seen, pos, True), seen)))
+        if i <= Y_BUDGET:
+            x_due = bind(z3.If(last_y, i + z3.BitVecVal(X_BUDGET, 10), x_due))
+        if i == Y_BUDGET:
+            late.append(z3.ULT(count, 67))
+        if i >= 67 + X_BUDGET:
+            late.append(z3.And(x_due == i, count != 134))
+    return z3.Or(*late)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--timeout-ms", type=int, default=2000)
@@ -137,12 +161,26 @@ def main():
     parser.add_argument("--barrett", action="store_true", help="Use the reference C's Barrett remainder")
     parser.add_argument("--tree-count", action="store_true", help="Count distinct positions with a BV adder tree")
     parser.add_argument("--stats", action="store_true", help="Print solver version, timing and search statistics")
+    parser.add_argument("--joint", action="store_true", help="Check both deadlines with one continuous-stream array query")
     parser.add_argument("--export-smt2", type=Path, metavar="PATH", help="Export the lowered query without solving")
     parser.add_argument("--sorted", action="store_true", help="Use a bitonic network for the miss predicate")
     parser.add_argument("--x-after", type=int, choices=range(67, Y_BUDGET+1), metavar="CANDIDATES")
     args = parser.parse_args()
+    if args.joint and (args.x_after is not None or args.sorted or args.tree_count or args.bitblast):
+        parser.error("--joint uses a single array query, without partition or BV-only options")
     length = Y_BUDGET * 3
     if args.self_test:
+        if args.joint:
+            good = list(range(67))
+            for ypad, xpad in ((0, 0), (135, 485), (136, 0), (0, 486), (134, 486)):
+                words = [0xffffff]*ypad + good + [17669]*xpad + good
+                horizon = Y_BUDGET + X_BUDGET
+                words = (words + [0xffffff]*horizon)[:horizon]
+                raw = b"".join(w.to_bytes(3, "little") for w in words)
+                y = completion(raw, 0, Y_BUDGET)
+                expected = y is None or completion(raw, y, X_BUDGET) is None
+                actual = joint_miss([z3.BitVecVal(b, 8) for b in raw], exact_remainder, z3.simplify)
+                assert z3.eq(z3.simplify(actual), z3.BoolVal(expected))
         if args.barrett:
             for word in range(1 << 24):
                 remainder = word - (((word * ((1 << 32) // 17669)) >> 32) * 17669)
@@ -182,6 +220,9 @@ def main():
     query = "Y" if args.x_after is None else f"X_AFTER_{args.x_after}"
     if args.x_after is not None:
         length = 3 * (args.x_after + X_BUDGET)
+    if args.joint:
+        query = "JOINT"
+        length = 3 * (Y_BUDGET + X_BUDGET)
     seed = [z3.BitVec(f"seed_{i}", 64) for i in range(4)]
     solver = (z3.Then("simplify", "propagate-values", "card2bv", "bit-blast", "sat").solver()
               if args.bitblast else z3.Solver())
@@ -198,7 +239,10 @@ def main():
     count = tree_count_check if args.tree_count else pb_count_check
     miss = ((lambda words: sorted_misses(words, bind, reduce, count)) if args.sorted else
             (lambda words: misses(words, reduce, bind, count)))
-    solver.add(miss(prefix) if args.x_after is None else x_misses(prefix, args.x_after, miss, reduce, bind, count))
+    if args.joint:
+        solver.add(joint_miss(prefix, reduce, bind))
+    else:
+        solver.add(miss(prefix) if args.x_after is None else x_misses(prefix, args.x_after, miss, reduce, bind, count))
     print(f"EXACT_{query}_QUERY_READY bytes={length}", flush=True)
     if args.export_smt2 is not None:
         goal = z3.Goal()
@@ -209,7 +253,7 @@ def main():
         portable = z3.Solver()
         portable.add(*lowered[0])
         with args.export_smt2.open("x", encoding="ascii") as output:
-            output.write("(set-logic QF_BV)\n" + portable.to_smt2())
+            output.write(("(set-logic QF_ABV)\n" if args.joint else "(set-logic QF_BV)\n") + portable.to_smt2())
         print(f"EXPORTED_UNSOLVED={args.export_smt2}")
         return 0
     check_start = perf_counter()
@@ -227,7 +271,9 @@ def main():
         value = b"".join(model.eval(lane, model_completion=True).as_long().to_bytes(8, "little") for lane in seed)
         stream = shake_256(derive_seed_dk(value) if args.master else value).digest(length)
         y = completion(stream, 0, Y_BUDGET)
-        if args.x_after is None:
+        if args.joint:
+            assert y is None or completion(stream, y, X_BUDGET) is None
+        elif args.x_after is None:
             assert y is None
         else:
             assert y == args.x_after and completion(stream, y, X_BUDGET) is None
