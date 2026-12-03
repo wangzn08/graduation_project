@@ -4,7 +4,8 @@ module hqc_support2_public_scan #(
     parameter int WEIGHT = 76,
     parameter bit FAST_READ = 0,
     parameter bit STREAM_RETIRE = 0,
-    parameter bit SINGLE_PREFETCH = 0
+    parameter bit SINGLE_PREFETCH = 0,
+    parameter bit PREMAPPED = 0
 ) (
     input logic clk, rst_n, start,
     input logic [31:0] rand_word,
@@ -49,8 +50,13 @@ module hqc_support2_public_scan #(
     assign idx_addr=read_index_q;
     assign idx_data=selected_q;
 
-    hqc_fast_range_const u_range(.clk,.rst_n,.in_valid(rand_ready && rand_valid),
-        .random_word(rand_word),.index(issued_q),.out_valid(mapped_valid),.candidate(mapped_value));
+    if (PREMAPPED) begin : g_premapped
+        assign mapped_valid=rand_ready && rand_valid;
+        assign mapped_value=rand_word[14:0];
+    end else begin : g_range
+        hqc_fast_range_const u_range(.clk,.rst_n,.in_valid(rand_ready && rand_valid),
+            .random_word(rand_word),.index(issued_q),.out_valid(mapped_valid),.candidate(mapped_value));
+    end
 
     for (genvar g=0;g<WEIGHT;g++) begin : g_slot
         // Processed slots need not be masked: they are never read again.
