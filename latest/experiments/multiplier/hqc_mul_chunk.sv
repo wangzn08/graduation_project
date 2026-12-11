@@ -38,6 +38,12 @@ module hqc_mul_chunk #(parameter N=17669,B=128,WORDS=139,LOGN=15,MAX_W=76,BANKS=
         !filling && pending==0 && !page_ready[fetch_tile[0]];
     assign src_re=prefetch ? (fetch_tile==17 ? 8'h07 : 8'hff) : 0;
     assign src_row={8{1'b0,fetch_tile}};
+    // synthesis translate_off
+    always @(posedge clk) if(rst_n && pending[2]) begin
+        if(fetch_tile==17 ? src_rvalid[2:0]!==3'b111 : src_rvalid!==8'hff)
+            $fatal(1,"missing dense tile %0d", fetch_tile);
+    end
+    // synthesis translate_on
     wire [1023:0] ordered;
     for(genvar b=0;b<8;b++) begin
         wire [127:0] raw=src_rdata[(7-b)*128+:128];

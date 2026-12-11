@@ -29,6 +29,12 @@ module hqc_mul_gather #(parameter N=17669,B=128,WORDS=139,LOGN=15,MAX_W=76,BANKS
     assign src_row={8{1'b0,request_tile}};
     reg [2:0] pending;
     reg [4:0] rows[3];
+    // synthesis translate_off
+    always @(posedge clk) if(rst_n && pending[2]) begin
+        if(rows[2]==17 ? src_rvalid[2:0]!==3'b111 : src_rvalid!==8'hff)
+            $fatal(1,"missing dense tile %0d", rows[2]);
+    end
+    // synthesis translate_on
     wire [1023:0] raw;
     for(genvar b=0;b<8;b++) assign raw[b*128+:128]=src_rdata[(7-b)*128+:128];
     reg [1023:0] head;
