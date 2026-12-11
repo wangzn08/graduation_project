@@ -30,11 +30,12 @@ def run(variant,cases=1,interleave=False):
         simulate.sources = lambda: [seq if p==schedule else p for p in sources if p!=old]
         simulate.invoke("vlog","-sv",HERE/"hqc_window_slot_bank.sv")
         simulate.invoke("vlog","-vlog01compat",core)
-    elif variant in {"phase4","wide","single","gather","gather64","gather32","chunk","chunk32","fold512","ring512"}:
+    elif variant in {"phase4","wide","single","gather","burst","gather64","gather32","chunk","chunk32","fold512","ring512"}:
         module="hqc_mul_"+(variant if variant in {"phase4","single","gather","chunk"} else "wide")
         if variant=="chunk32": module="hqc_mul_chunk"
-        if variant in {"gather64","gather32"}: module="hqc_mul_gather"
+        if variant in {"burst","gather64","gather32"}: module="hqc_mul_gather"
         code = (HERE / (module+".sv")).read_text("utf-8-sig")
+        if variant=="burst": code=code.replace("DIRECT_RETIRE=0","DIRECT_RETIRE=1")
         if variant in {"gather64","gather32"}: code=code.replace("DIGIT=128","DIGIT="+variant[6:])
         if variant=="chunk32": code=code.replace("CHUNK_BITS=64","CHUNK_BITS=32")
         if variant in {"fold512","ring512"}:
@@ -123,7 +124,7 @@ def data_only(variant):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("variant", choices=("reference","four", "phase4","wide","single","gather","gather64","gather32","chunk","chunk32","fold512","ring512", "coarse_first","write_window_mul","write_window_hybrid","write_window_guarded"))
+    parser.add_argument("variant", choices=("reference","four", "phase4","wide","single","gather","burst","gather64","gather32","chunk","chunk32","fold512","ring512", "coarse_first","write_window_mul","write_window_hybrid","write_window_guarded"))
     parser.add_argument("--cases", type=int, choices=range(1,101),default=1)
     parser.add_argument("--interleaved-host",action="store_true",help="Encaps case with alternating host ciphertext and key beats.")
     parser.add_argument("--data-only", action="store_true", help="Requires a prior strict run.")

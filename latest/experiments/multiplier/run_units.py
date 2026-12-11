@@ -39,7 +39,7 @@ def run_test(variant, top, files, marker, defines=(), generics=(), fixture=None)
 
 
 if __name__ == "__main__":
-    variants={"single":("single",[]), "chunk":("chunk",[]),
+    variants={"burst":("gather",["+define+TEST_BURST"]), "single":("single",[]), "chunk":("chunk",[]),
               "chunk32":("chunk",["+define+TEST_CHUNK_BITS=32"]), "gather":("gather",[]),
               "gather32":("gather",["+define+TEST_GATHER_DIGIT=32"]),
               "gather64":("gather",["+define+TEST_GATHER_DIGIT=64"])}

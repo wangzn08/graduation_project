@@ -1,7 +1,7 @@
 // 作用：按输出块直接计算环乘积，物理 bank 按字偏移分桶异或，逐字合并。
 // 迭代：地址生成处理环绕，片内输入缓存附带环首，取消双长乘积和宽字交换。
 module hqc_mul_gather #(parameter N=17669,B=128,WORDS=139,LOGN=15,MAX_W=76,BANKS=8,
-    READ_AHEAD=2, RESIDENT_PRODUCT=1, STREAM_RESULT_PORT=1, WINDOW_MODE=1, DIGIT=128)(
+    READ_AHEAD=2, RESIDENT_PRODUCT=1, STREAM_RESULT_PORT=1, WINDOW_MODE=1, DIGIT=128, DIRECT_RETIRE=0)(
     input wire clk,rst_n,start, input wire [6:0] weight,
     output wire idx_re, output wire [3:0] idx_group, input wire [119:0] idx_rdata,
     input wire [7:0] idx_rvalid, output wire [7:0] src_re, output wire [47:0] src_row,
@@ -92,9 +92,10 @@ module hqc_mul_gather #(parameter N=17669,B=128,WORDS=139,LOGN=15,MAX_W=76,BANKS
     reg [7:0] fold_word;
     reg streaming;
     (* ram_style="distributed" *) reg [127:0] ready_words[0:138];
-    wire [127:0] reduced=count==0 ? 128'd0 : ready_words[fold_word];
-    assign result_preview_valid=streaming;
-    assign result_preview_addr=fold_word;
+    wire direct_output=DIRECT_RETIRE && count!=0;
+    wire [127:0] reduced=count==0 ? 128'd0 : direct_output ? packed_result : ready_words[fold_word];
+    assign result_preview_valid=direct_output ? retire && retire_digit%PER_WORD==PER_WORD-1 : streaming;
+    assign result_preview_addr=direct_output ? {retire_tile,retire_word} : fold_word;
     reg [3:0] output_valid;
     reg [7:0] out_addr[4];
     reg [127:0] out_data[4];
@@ -112,8 +113,8 @@ module hqc_mul_gather #(parameter N=17669,B=128,WORDS=139,LOGN=15,MAX_W=76,BANKS
         result_waddr<=out_addr[3];
         result_wdata<=out_data[3];
         output_valid<=rst_n ? {output_valid[2:0],result_preview_valid} : 0;
-        out_addr[0]<=fold_word;
-        out_data[0]<=fold_word==138 ? {123'b0,reduced[4:0]} : reduced;
+        out_addr[0]<=result_preview_addr;
+        out_data[0]<=result_preview_addr==138 ? {123'b0,reduced[4:0]} : reduced;
         for(int i=1;i<4;i++) begin out_addr[i]<=out_addr[i-1]; out_data[i]<=out_data[i-1]; end
         if(idx_re) begin return_group<=fetch_group; fetch_group<=fetch_group+1'b1; end
         if(&idx_rvalid) groups[return_group]<=idx_rdata;

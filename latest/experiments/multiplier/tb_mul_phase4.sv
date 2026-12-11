@@ -41,6 +41,9 @@ module tb_mul_phase4;
 `endif
 `endif
     `EXPERIMENT_MUL #(
+`ifdef TEST_BURST
+                    .DIRECT_RETIRE(1),
+`endif
 `ifdef TEST_GATHER_DIGIT
                     .DIGIT(`TEST_GATHER_DIGIT),
 `endif

@@ -4,9 +4,10 @@ cd [file join $root build]
 set part xc7a200tfbg484-3
 create_project -in_memory -part $part
 set variant [expr {[llength $argv] ? [lindex $argv 0] : "single"}]
-if {$variant ni {single gather gather64 gather32 chunk chunk32}} {error "Expected single or chunk"}
+if {$variant ni {single gather burst gather64 gather32 chunk chunk32}} {error "Expected single or chunk"}
 set module hqc_mul_[expr {$variant eq "chunk32" ? "chunk" : $variant}]
 set params {}
+if {$variant eq "burst"} {set module hqc_mul_gather; lappend params -generic DIRECT_RETIRE=1}
 if {$variant in {gather64 gather32}} {
     set module hqc_mul_gather
     lappend params -generic DIGIT=[string range $variant 6 end]
