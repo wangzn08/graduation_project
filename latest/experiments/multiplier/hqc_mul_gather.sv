@@ -1,7 +1,7 @@
 // 作用：按输出块直接计算环乘积，物理 bank 按字偏移分桶异或，逐字合并。
-// 迭代：地址生成处理环绕，片内输入缓存附带环首，取消双长乘积和宽字交换。
+// 迭代：先按输出块分桶，后加入 64 位分块、LUTRAM 索引表，连续输出在末块计算时启动。
 module hqc_mul_gather #(parameter N=17669,B=128,WORDS=139,LOGN=15,MAX_W=76,BANKS=8,
-    READ_AHEAD=2, RESIDENT_PRODUCT=1, STREAM_RESULT_PORT=1, WINDOW_MODE=1, DIGIT=128, DIRECT_RETIRE=0)(
+    READ_AHEAD=2, RESIDENT_PRODUCT=1, STREAM_RESULT_PORT=1, WINDOW_MODE=1, DIGIT=128, DIRECT_RETIRE=0, COMPACT=0)(
     input wire clk,rst_n,start, input wire [6:0] weight,
     output wire idx_re, output wire [3:0] idx_group, input wire [119:0] idx_rdata,
     input wire [7:0] idx_rvalid, output wire [7:0] src_re, output wire [47:0] src_row,
@@ -18,7 +18,7 @@ module hqc_mul_gather #(parameter N=17669,B=128,WORDS=139,LOGN=15,MAX_W=76,BANKS
     reg [6:0] count,term;
     reg [4:0] tile,request_tile;
     reg [3:0] fetch_group,return_group;
-    reg [119:0] groups[0:9];
+    (* ram_style=COMPACT ? "distributed" : "auto" *) reg [119:0] groups[0:9];
     wire [14:0] index=groups[term[6:3]][(7-term[2:0])*15+:15];
     assign busy=state!=IDLE && state!=FINISH;
     assign done=state==FINISH;
@@ -52,7 +52,7 @@ module hqc_mul_gather #(parameter N=17669,B=128,WORDS=139,LOGN=15,MAX_W=76,BANKS
     wire [DIGIT-1:0] bank_piece[LANES];
     for(genvar b=0;b<LANES;b++) begin : g_bank
         (* ram_style="distributed" *) reg [DIGIT-1:0] dense[0:18];
-        // The next word accompanies this bank. Bank 7 receives word 0 of the following tile.
+        // The next word accompanies this bank. The final bank receives digit 0 of the following tile.
         (* ram_style="distributed" *) reg [DIGIT-1:0] following[0:18];
         always @(posedge clk) if(pending[2] || append) begin
             dense[append ? 5'd18 : rows[2]]<=incoming[b*DIGIT+:DIGIT];
@@ -153,14 +153,16 @@ module hqc_mul_gather #(parameter N=17669,B=128,WORDS=139,LOGN=15,MAX_W=76,BANKS
                 else state<=LOAD;
             end
             LOAD: if(append) state<=SCAN;
-            SCAN: if(term+1'b1==count) begin
-                term<=0;
-                if(tile==17) state<=DRAIN;
-                else tile<=tile+1'b1;
-                if(tile==16) streaming<=1;
-                // For short weights, let the previous tile finish retiring before reusing its page.
-                if(count<=LANES && tile!=17) state<=WAIT_RETIRE;
-            end else term<=term+1'b1;
+            SCAN: begin
+                if(term+1'b1==count) begin
+                    term<=0;
+                    if(tile==17) state<=DRAIN;
+                    else tile<=tile+1'b1;
+                    if(tile==16) streaming<=1;
+                    // For short weights, let the previous tile finish retiring before reusing its page.
+                    if(count<=LANES && tile!=17) state<=WAIT_RETIRE;
+                end else term<=term+1'b1;
+            end
             WAIT_RETIRE: if(!address_valid && !read_valid && !sum_valid && !retire) state<=SCAN;
             DRAIN: if(result_we && result_waddr==138) state<=FINISH;
             FINISH: state<=IDLE;

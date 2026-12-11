@@ -39,7 +39,8 @@ def run_test(variant, top, files, marker, defines=(), generics=(), fixture=None)
 
 
 if __name__ == "__main__":
-    variants={"burst":("gather",["+define+TEST_BURST"]), "single":("single",[]), "chunk":("chunk",[]),
+    variants={"compact":("gather",["+define+TEST_COMPACT","+define+TEST_GATHER_DIGIT=64"]),
+              "burst":("gather",["+define+TEST_BURST"]), "single":("single",[]), "chunk":("chunk",[]),
               "chunk32":("chunk",["+define+TEST_CHUNK_BITS=32"]), "gather":("gather",[]),
               "gather32":("gather",["+define+TEST_GATHER_DIGIT=32"]),
               "gather64":("gather",["+define+TEST_GATHER_DIGIT=64"])}
@@ -58,6 +59,10 @@ if __name__ == "__main__":
         positions=[0,1,4,5,127,128,250,251,260,261,511,512,1023,1024,17407,17408,N-2,N-1]
         tests=[(bits,[]), (MASK,positions), (0,positions), (bits,[0,N-1,512,N-512]),
                *((bits,[index]) for index in positions)]
+        if name=="compact":
+            # Exercise a single bucket, collisions, and the short-weight retire boundary.
+            tests.extend((bits,[(i*128+31)%N for i in range(w)]) for w in (15,16,17,66,67,75,76))
+            tests.extend([(bits,[1024+i for i in range(76)]),(bits,[N-1-i for i in range(76)])])
         fixture=BUILD/f"{name}_edges_vectors.txt"
         with fixture.open("w") as out:
             for operand,indices in tests:
