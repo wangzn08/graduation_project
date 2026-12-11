@@ -1,0 +1,54 @@
+discrepancy values and the evolving locator degree. The HVX kernels for the Reed–Muller transform,
+peak selection, syndrome evaluation, and Chien search use fixed loop bounds and data-independent access
+patterns, but they operate on values derived from the (secret-dependent) received word. We therefore
+make no claim of resistance to address-dependent microarchitectural leakage or power/timing side chan-
+nels. A fully constant-time backend—using fixed-flow finite-field arithmetic and a masked, branch-free
+error-locator computation—is left for future work.
+4
+Experimental Evaluation
+This section evaluates the performance and energy efficiency of the proposed NPU-supported HQC de-
+coder. We first report simulator measurements for all three HQC parameter sets in terms of Hexagon
+processor cycles, and then provide a substage-level breakdown for HQC-128 to identify the main sources of
+improvement in the Reed-Muller and Reed-Solomon decoding components. Finally, we present real-device
+measurements on a Snapdragon 8 Gen 2 development platform for all three HQC parameter sets, report-
+ing latency, energy per decode, throughput per watt, and host CPU utilization. Our proof-of-concept
+implementation is available at github.com/Hiiamming/pqc-hqc-npu.
+Across all simulator and real-device runs reported below, the optimized decoder produced output
+identical to the reference scalar decoder on the full 256-fixture corpus for every parameter set, confirming
+the bit-level equivalence targeted in Section 3.
+All fixture corpora used for decoding are generated
+randomly at each iteration. We refer readers to our proof-of-concept implementation for further details.
+4.1
+Experiment Settings
+4.1.1
+Environment
+We benchmark the implementation in two execution environments: the cycle-accurate hexagon-sim
+shipped with the Qualcomm Hexagon SDK, and the on-device cDSP path accessed from an Android host
+through FastRPC. The simulator binary is executed through the H2 minimal hypervisor and its booter
+entrypoint. The cDSP image is compiled with the same hexagon-clang configuration as the simulator
+binary, while the Android host benchmark is cross-compiled with the NDK Bionic toolchain. Throughout
+the evaluation, we use NPU-supported to denote the cDSP/Hexagon/HVX backend, in contrast to the
+scalar CPU or scalar Hexagon baselines.
+4.1.2
+FastRPC communication with the NPU
+In the execution context, the CPU requires a communication protocol to offload specific tasks to the NPU.
+Since the CPU and NPU operate in different execution domains, the CPU cannot directly invoke NPU
+kernels as ordinary local functions. Instead, it relies on a runtime communication mechanism, namely
+FastRPC [25], to transfer control information, pass buffer descriptors, and synchronize task execution.
+In this workflow, the CPU first prepares the input data in a shared I/O buffer that is accessible by
+both the CPU and the NPU. Rather than copying large data through the control path, the CPU passes
+only lightweight metadata, such as buffer handles, data sizes, and task parameters. The FastRPC stub
+on the CPU side marshals these arguments and forwards the request to the NPU-side runtime. The NPU
+runtime then dispatches the corresponding kernel, reads the input from the shared buffer, performs the
+computation, and writes the result back to the output buffer. Finally, the completion status is returned
+to the CPU, which synchronizes and reads the output. The complete workflow is visualized in Figure 4.
+Unfortunately, each initialization incurs a non-negligible overhead, averaging around 557 µs, which
+makes per-decode initialization undesirable. To address this issue, we batch multiple decoding instances
+and offload them to the NPU in a single communication round, thereby amortizing the extra cost. This
+strategy is natural in practical applications, where devices often process continuously arriving data,
+especially in streaming video workloads. The detailed measurement is given in Table 8.
+4.1.3
+Measurement metrics
+We report four complementary metrics to evaluate the proposed implementation: simulated processor
+cycles, real-device latency, device energy, and CPU utilization.
+11

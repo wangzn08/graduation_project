@@ -1,0 +1,79 @@
+Pushing the Limits of SHA-3 Hardware Implementations to Fit on RFID
+11
+Table 1. Area of chip components for our
+low-area version (Version 1)
+Component
+GEs
+Datapath
+1 922
+r0+r1
+1 213
+Slice unit
+382
+ρ units
+38
+Controller
+598
+LUT
+144
+AMBA IO
+69
+Core Total
+2 927
+RAM macro
+2 595
+Total
+5 522
+Table 2. Area of chip components for our
+higher-throughput version (Version 2)
+Component
+GEs
+Datapath
+2 083
+r0+r1
+1 205
+Slice unit
+382
+ρ units
+119
+Controller
+646
+LUT
+144
+AMBA IO
+69
+Core Total
+3 148
+RAM macro
+2 750
+Total
+5 898
+5
+Results
+We implemented both designs in VHDL using a mixed tool design ﬂow. For
+synthesis, we used the Synopsys Design Compiler 2012.06 that generates a netlist
+targeting the FSC0L D standard-cell library from Faraday. This library is based
+on the UMC 0.13 µm low-leakage process which has a standard supply voltage of
+1.2 V. The following area results have been obtained after synthesis (using low-
+area optimizations enabled); power values have been generated using Cadence
+Encounter Power System v8.10 after place and route (using Cadence Encounter
+RTL-to-GDSII). We further used low-leakage RAM macros from Faraday as
+storage blocks. Circuit size is expressed in terms of gate equivalences (GE), 1 GE
+is the area occupied by a 2-input NAND Gate. All values have been determined
+for a hash output length of 256 bits, the capacity c was set to 512 bits as suggested
+by the Keccak authors [9].
+Table 1 and Table 2 show the area usage of our 1 600-bit designs for diﬀerent
+chip components. For our lowest-area version, the two registers use almost 40 %
+of the occupied area. The slice unit needs the largest combinational part with
+13 %. The higher-throughput version needs slightly more area mainly due to the
+larger ρ units, the controller, and the 16-bit RAM macro interface, i.e., 221 GEs
+for the core (and 155 GEs in addition for the larger RAM macro). In total it is
+6.38 % larger.
+Table 3 provides more results including throughput and power. It shows that
+our higher-throughput version needs 32 % less clock cycles (15 427 instead of
+22 570); this translates to a throughput of 44.3 kbps (for Version 1) and 64.8 kbps
+(for Version 2) at a clock frequency of 1 MHz. The power consumption values are
+nearly the same: our low-area version needs 5.5 µW per MHz of power (core only)
+and 12.5 µW per MHz (with memory included) and our higher-throughput ver-
+sion needs 5.6 µW per MHz and 13.7 µW per MHz, respectively. The maximum
+frequency of the core is 61 MHz.

@@ -1,0 +1,270 @@
+30 
+ 
+a lot of slices that can be reduced efficiently. These designs 
+have very low TPS and need improvement. 
+III. KECCAK 
+Keccak is recognized as a new Secure Hash Algorithm-3 
+i.e. SHA-3 [3] announced by NIST. Gilles Van Assche, Guido 
+Bertoni, Michael Peeters and Joan Daemen designed and 
+proposed the construction of Keccak Hash function. The 
+Keccak-f permutation is the basic component of Keccak Hash 
+function and supports 224-bit, 256-bit, 384-bit and 512-bit 
+hash variants. It consists of number of rounds and each round 
+is the combination of logical operations and bit permutations. 
+Keccak is generated from sponge function with Keccak [r, c] 
+members. It is categorized by these additional functions i.e bit-
+rate (r) and capacity (c). The addition of r + c gives width of 
+the Keccak function permutation and is it is further limited to 
+values as indicated 25, 50, 100, 200, 400, 800, 1600. The 
+Keccak team introduced the Keccak [1600] function for SHA3 
+proposal with different values of ’r’ and ’c’. Keccak [1600] 
+was selected because of its increased number of rounds in 
+order to provide improved security margin. For 256-bit hash 
+value r = 1088 and c = 512. For 512-bit hash output, the 
+values of r and c are 576 and 1024 respectively. The 1600-bit 
+state matrix of Keccak composed of 5x5 matrixes of 64-bit 
+words. Initially, the message block should undergo the 
+inversion procedure so that last byte should come first and 
+first byte should become last. Every single compression 
+function of Keccak composed of 24 rounds and each round is 
+sub-divided into five steps i.e. Theta (Θ), Rho (ρ) and Pi (π), 
+Chi (χ), Iota (i) explained in below section. 
+A. Theta (Θ) Step 
+Theta function comprises of three equations that involves 
+simple XOR and bitwise cyclic shift operations. Equation (1) 
+involves the XOR operation between lanes (set composed of 
+64-bits along the constant x and y co-ordinates) of each row of 
+the state matrix A that results in five output lanes. 
+        
+(1)
+       
+          
+          
+          
+          
+4
+ 
+X
+ 0
+   
+A[X,4]
+  
+          
+A[X,3]
+A[X,2]
+A[X,1]
+A[X,0]
+=
+C[X]
+≤
+≤
+⊕
+⊕
+⊕
+⊕
+ 
+Initially left circular shift will be applied on the five output 
+lanes in such a way that last lane becomes first and second last 
+lane becomes last lane in (2). After that right circular shift will 
+be carried out on the lanes so that first lane becomes the last 
+and second lane becomes the first lane and then left circular 
+shift will be applied on each lane in order to change the 
+positions of the bits within each lane. 
+ 
+(2)
+         
+          
+4
+ 
+X
+ 
+0
+        
+) 
+1,1]
++
+ROT(C[X
+1]
+-
+C[X
+=
+D[X]
+≤
+≤
+⊕
+ 
+Equation (3) of Theta just involves XORing between the 
+input state matrix and output lanes obtained from (2).  
+            
+(3)
+          
+          
+4
+ 
+Y
+X,
+ 
+0
+     
+          
+D[X]
+Y]
+A[X,
+=
+Y]
+A[X,
+'
+≤
+≤
+⊕
+    
+                           
+ 
+B. Rho (ρ) and Pi (π) Step 
+The next two steps Rho (ρ) and Pi (π) can be expressed 
+jointly by (4) that compute an auxiliary 5 x 5 array B from the 
+state array ’A’. The operation of Rho (ρ) and Pi (π) take each 
+of the 25 lanes of the state array ’A’, perform circular rotation 
+on it by the fixed number of values depending upon the ’x’ and 
+’y’ co-ordinates i.e r[x, y] given in Table I [3] (called Rho (ρ) 
+step) and then place the above rotated lanes at the different 
+location in the new array B (called Pi (π) step). Note that all 
+the indices are taken modulo 5. 
+          
+(4)
+      
+          
+4
+Y
+X,
+0
+      
+) 
+Y]
+r[X,
+Y],
+ROT(A[X,
+=
+3Y]
++
+B[Y,2X
+≤
+≤
+ 
+C. Chi (χ) Step 
+The Chi (χ) step operates on the lanes, i.e. words with 64-
+bits and manipulates the B array obtained in the previous Rho 
+(ρ) and Pi (π) step and replaces the result in the state array A. 
+We can say that the Chi (χ) step takes the lane at location [x,y] 
+and XOR it with the logical AND of the lane at address 
+location of [x+1,y] and the complement at location [x+2,y]. 
+Following equation is illustrating the function Chi (χ).  
+ 
+(5)
+         
+          
+          
+          
+4
+Y
+X,
+0
+          
+) 
+Y]
+2,
++
+B[X
+  
+AND
+     
+          
+ 
+Y])
+1,
++
+B[X
+  
+((NOT
+Y]
+B[X,
+=
+Y]
+A[X,
+≤
+≤
+⊕
+ 
+D. Iota (i) Step 
+The Iota step is the simplest step of Keccak algoritm. It just 
+performs the XOR operation of predefined 64-bit constant RC 
+given in [3] with the lane at location [0,0] of the new state 
+matrix ’A’. 
+(6)
+       
+          
+          
+          
+RC
+A[0,0]
+=
+A[0,0]
+        
+          
+⊕
+ 
+ The operation of Keccak hash function comprised of three 
+different stages i.e. first initialization followed by absorbing 
+and finally squeezing stage as shown in Fig. 1, where M is the 
+message and Z is the hash output. During initialization phase, 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+X=3
+X=4 
+X=0 
+X=1 
+X=2
+Y=2
+Y=1 
+Y=0 
+Y=4 
+Y=3 
+25
+55 
+28 
+56 
+21 
+39
+20 
+27 
+14 
+8 
+3 
+36 
+0 
+18 
+41 
+10 
+44 
+1 
+2 
+45 
+43
+6 
+62 
+61 
+15 
+TABLE I.  
+THE CYCLIC SHIFT OFFSETS ”R(X, Y)” 
+FOR KECCAK 
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 11:04:13 UTC from IEEE Xplore.  Restrictions apply. 

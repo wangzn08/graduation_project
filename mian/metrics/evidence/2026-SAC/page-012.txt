@@ -1,0 +1,74 @@
+12
+N. Pandey et al.
+Table 3: A comparison of area utilization with different types of memories.
+Instance
+W
+BRAM
+LUTRAM
+HQC-1
+128
+4
+1032
+HQC-1
+512
+14.5
+1368
+HQC-1
+1024
+28.5
+1368
+HQC-3
+128
+4
+1720
+HQC-3
+512
+14.5
+2732
+HQC-3
+1024
+28.5
+2736
+HQC-5
+128
+4
+2732
+HQC-5
+512
+14.5
+2732
+HQC-5
+1024
+28.5
+2736
+To overcome these inefficiencies, we propose a design based on Distributed
+Memories (LUTRAMs). We use a dual port distributed LUTRAM with 2 reads
+and one write port. The advantage is that we can get less overhead and better
+frequencies compared to a BRAM [5] when using a distributed memory and avoid
+any underutilisation. Table 3 summarises the comparison with using BRAM
+versus using LUTRAM for the accumulator for different HQC instances. Note
+that, typically for AMD-Xilinx based FPGA design, a single BRAM is considered
+to have a overhead of 128 logic slices, where each logic slice contains 4 LUTs.
+Since the total number of bits that we have to store is constant (≈n), the total
+number of LUTs needed to organise this memory does not change significantly
+even as we increases W. On the contrary, since BRAMs cannot trade Depth for
+Width beyond a certain point, increasing W forces us to have multiple BRAMs
+which in turn increases the overhead significantly. For example, with W = 128,
+the equivalent overhead due to the BRAM based memory are given as 4×128×4
+= 2048 (since 1 BRAM ≈128 Slices ≈512 LUTs), whereas, the distributed
+memory requires only 1032 LUTs. For W = 1024, the difference is much more
+significant, where overhead of BRAM-based memory is 14592 equivalent LUTs,
+whereas the distributed memory requires only 1368 LUTs.
+Further, we observe that as W increases, the barrel shifter complexity in-
+creases drastically. Specifically, the design suffers from a lowered frequency due
+to the critical path lying in the complex chain of comparators and multiplexing
+logic required to resolve the dynamic shift in a single clock cycle. We optimize
+this operation by implementing a two-stage pipelined barrel shifter. This archi-
+tecture decomposes the rotation into two distinct phases: Coarse Shifting and
+Fine Shifting. First, we divide the control bits of the shift amount into two seg-
+ments: the lower bits (fine amount) and the upper bits (coarse amount). For a
+W-bit bus, this effectively splits the shifting effort into
+√
+W increments. In the
+first clock cycle, the module performs a "coarse" shift. This stage shifts the 2W-
+bit concatenated input by large increments based on the most significant bits of

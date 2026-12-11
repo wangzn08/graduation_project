@@ -29,7 +29,7 @@ module tb_hqc51_decaps;
 
     import hqc_kem_pkg::*;
     logic clk=0, rst_n=0, start=0, ct_valid=0, ct_last=0;
-    always #4 clk=~clk;
+    always #(6.667/2) clk=~clk;
     logic [255:0] seed;
     logic [63:0] ct_data;
     wire [255:0] k_out, seed_ek, seed_dk;
@@ -40,7 +40,7 @@ module tb_hqc51_decaps;
 `else
     localparam logic [9:0] PROBE_ADDR='1;
 `endif
-    hqc_kem_top #(.P(2),.OMEGA(67),.OMEGA_R(76),.OMEGA_E(76),.MAX_W(76)) dut(
+    hqc_kem_top dut(
         .clk,.rst_n,.start,.mode(DECAPS),.seed,.seed_ek_in('0),.m_in('0),.salt_in('0),
         .seed_dk_in('0),.sigma_in('0),.key_data('0),.key_valid(1'b0),.key_ready,.key_last(1'b0),
         .ct_data,.ct_valid,.ct_ready,.ct_last,.seed_ek,.seed_dk,

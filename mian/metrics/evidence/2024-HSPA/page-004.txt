@@ -1,0 +1,67 @@
+16:4
+P. He et al.
+Table 1. Notations Used Throughout This Article
+General notations for HQC and BIKE
+n
+Size of the polynomial (also security level of the PQC)
+ω
+Hamming weight (#nonzero coefficients in polynomial)
+Notations for deriving the proposed algorithms
+B
+Polynomial with ω nonzero coefficients
+P[·]
+The index of nonzero coefficients in B (we set as 16-bits)
+D
+Dense polynomial
+W
+Sparse polynomial multiplication product
+rot(D)
+Circulant matrix (based on coefficients of D)
+Notations specifically used in the proposed Algorithm 3 and related Accelerator-I
+t
+Number of parallel segments being processed at the same time
+l
+∗Number of rounds to compute the sparse polynomial multiplication
+z
+Number of parallel segments being involved in the last round
+Dshif t
+P[·]-matched columns in rot(D)
+Nmem
+Bit-length of the processing word (memory, data flow in the accelerator)
+Notations specifically used in the proposed Algorithm 4 and related Accelerator-II
+v
+Divided each chunk’s bit-length (within one column)
+k =
+
+logvn
+
+Number of shifting stages
+δ ′
+Number of positions (bits) to be circularly-shifted to obtain the targeted vector
+perm(x ′,η,p)
+Shifting operation (see Algorithm 4)
+len_load
+Bit-length of the data flow (in the accelerator)
+high-throughput accelerators are detailedly introduced in Section 4. FPGA-based Implementation
+and comparison are presented in Section 5. Conclusions are given in Section 6.
+2
+Preliminaries
+This section gives a brief introduction of HQC and BIKE, as well as the targeted sparse polynomial
+multiplication and the existing works’ limitations.
+Notations. This article uses the following notations to represent the items involved in the
+mathematical derivation for the proposed algorithms (implementation strategies) and accelerators
+(major ones are listed in Table 1). F2 is the binary finite field, where all computations in the
+encryption schemes and proposed algorithm are taking place. Z denotes the ring of integers.
+Vectors/polynomials in R = F2[X]/(X n + 1) with a dimension of n and represented by lower-case
+bold letters, Matrices are represented by upper-case bold letters. The Hamming weight of a
+vector, denoted by ω(·), is defined by the number of the nonzero coordinates in the vector.
+δ is the minimum number of errors that the decoding algorithm can correct. Also, all the
+additions/subtractions in index calculations are over the ring R = Zn. Interested readers may also
+refer the details of these notations at [3, 21]. Note that the notations used in Algorithms 1 and 2
+are ONLY limited to themselves, except those specifically specified in Table 1.
+We have also used B, D, and W to represent related polynomials to derive the proposed algo-
+rithms, where B is the sparse polynomial while D denotes the dense polynomial andW represents
+the product of the two polynomials. P[·] denotes the index of nonzero coefficients in B. len_load
+is the bit-length of the data flow (as well as Nmem). The details of other notations can be seen in
+Table 1.
+ACM Trans. Embedd. Comput. Syst., Vol. 24, No. 1, Article 16. Publication date: December 2024.

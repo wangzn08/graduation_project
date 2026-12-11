@@ -1,0 +1,67 @@
+4. Hardware
+Kђѐѐюј implementation overview
+Nb
+MHz
+2
+4
+8
+16
+32
+333
+25.5
+21.1
+19
+17.8
+17.3
+500
+28.3
+22.3
+19.6
+18.5
+17.6
+625
+35.1
+26.5
+22
+19.8
+18.2
+Table 4.2: Gate count (KGE) for Kђѐѐюј[r = 1024, c = 576] as a function of the clock fre-
+quency and the number of blocks Nb
+θ-eﬀect. For the other blocks a 5 bit register (in the θ parity block) stores the parity of
+the slice, and use it for the computation of θ. In the central round the computation of
+θ is done aĞer χ and ι, while in the initial round it is necessary to bypass χ and ι (see
+multiplexer MUX1 in Figure 4.2).
+• In the central rounds, the ﬁrst step is the computation of ρ π, which is done in one
+clock cycle and is just a pure wiring. All the 1600 bits of the state are read and wriĴen
+in the correct position. Now block by block the sequence of χ ι θ is processed. For the
+computation of θ the same care taken in the initial round is applied, on the ﬁrst block
+an additional slice is read from the register block for computing the θ parity, while for
+the other blocks the needed θ parity is stored in a special register since computed in
+the previous block.
+• For the ﬁnal round it is necessary to skip θ (see multiplexer MUX2 in Figure 4.2).
+The block register is organized in a kind of shiĞ register fashion, as depicted in Figure 4.3.
+We can see four diﬀerent phases in the block register behavior. Two of them are related to the
+computation of the rounds, while the other two are for the absorption and squeezing phases
+of the sponge construction. The block register outputs the content of a block and the slice
+z −1 when needed to compute the θ parity. In this phase the register block receives back a
+block of slices, and performs a shiĞing of the blocks to process the next block and store the
+previous one.
+A diﬀerent routing is put in place when ρ and π are computed, it is necessary to read all
+the state and write back the entire state, as depicted in Figure 4.4.
+4.4.2
+Results for Kђѐѐюј[r = 1024, c = 576]
+Assuming that Nb divides the number of slices w, the number of cycles needed to compute
+the rounds is Nb for the initial round and Nb + 1 for the central and ﬁnal rounds. The total
+latency of the permutation is nr + (nr + 1)Nb, so 24 + 25Nb for Kђѐѐюј-f [1600].
+We have implemented in VHDL the mid range core, with the parameter Nb ranging from
+2 to 32. The cores have been synthesized using Synopsys Design Compiler and the technol-
+ogy library from STMicroelectornics at 130 nm, as for the other cores. We report in Table 4.2
+the silicon area required expressed in gate count as a function of the clock frequency and the
+parameter Nb. With the technology library used, there is a negligible area saving with clock
+frequency lower than 333MHz, thus we do not report the data below this frequency, while
+the maximum frequency that the cores can reach is 625 MHz.
+It is also possible to report the throughput of the mid range cores as a function of the
+clock frequency and the parameter Nb, as represented in Table 4.3. The data refers to a rate of
+r = 1024 bits, thus requiring additional 16 clock cycles for absorbing a block of the message.
+Throughput is in the so-called long message scenario, where the squeezing of the output is
+35 / 59

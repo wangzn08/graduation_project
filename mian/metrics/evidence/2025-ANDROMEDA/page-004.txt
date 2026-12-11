@@ -1,0 +1,167 @@
+Evaluating f at Σ corresponds to performing a traditional size-
+n evaluation of f on the original point-set ˆΣ = α+V(ℓnp+ℓm),
+avoiding all the redundant operations. To enable this, we
+define an invertible linear map encode which maps F2[x]<n 7→
+Fnp
+2m[x] as follows:
+Xn
+i=0 fixi ∈F2[x] 7−→
+Xnp−1
+i=0 f ′
+ixi ∈Fnp
+2m[x]
+(10)
+where, representing indexes j := Pℓm
+i=0 ji2i, the coefficients
+are computed as
+f ′
+i :=
+Xm−1
+j=0 rj · fj·np+i
+with
+rj =
+lm
+Y
+k=1
+(βm/2−k)jk .
+(11)
+The overall process starts by converting the size-n polynomial
+f(x) into the novelpoly basis. Then, we encore the first
+ℓm layers of the size-n FFTLCH evaluation. After that, the
+remaining ℓnp layers are computed using a standard size-np
+FFTLCH evaluation over the reduced point set Σ. The last
+ℓm layers of the IFFTLCH are handled by the decode map
+corresponding to the inverse of the linear map.
+The overall Frobenius Additive FFT alternative method for
+binary polynomial multiplication is reported in Algorithm 1.
+Algorithm 1: FAFFT-based Polynomial Multiplication
+Input: n: Maximum length of the output polynomial.
+1 Procedure FAFFT(f(x) ∈F2[x]<d, Σ)
+2
+(f0, . . . , fn−1) ∈Fn
+2 ←BasisCvt(f(x));
+3
+(f′
+0, . . . , f′
+np−1) ∈Fnp
+2m ←Encode((f0, f1, . . . , fn−1), Σ);
+4
+( ˆf0, . . . , ˆfnp−1) ∈Fnp
+2m ←FFTLCH((f′
+0, . . . , f′
+np−1), Σ);
+5
+return ( ˆf0, . . . , ˆfnp−1);
+6 Procedure FAFFT−1( ˆf(x) ∈Fnp
+2m, Σ)
+7
+(f′
+0, . . . , f′
+np−1) ∈Fnp
+2m ←IFFTLCH(( ˆf0, . . . , ˆfnp−1), Σ);
+8
+(f0, . . . , fn−1) ∈Fn
+2 ←Decode((f′
+0, f′
+1, . . . , f′
+n−1), Σ);
+9
+f(x) ∈F2[x]<n ←iBasisCvt(f0, f1, . . . , fn−1);
+10
+return f(x);
+11 Procedure BitPolyMult(a(x), b(x) ∈F2[x]<d)
+// Input polynomials evaluation;
+12
+(ˆa0, . . . , ˆanp−1) ∈Fnp
+2m ←FAFFT(a(x), Σ);
+13
+(ˆb0, . . . ,ˆbnp−1) ∈Fnp
+2m ←FAFFT(b(x), Σ);
+// Point-Wise Multiplication (PWM) ;
+14
+(ˆc0, . . . , ˆcnp−1) ∈Fnp
+2m ←(ˆa0 · ˆb0, . . . , ˆanp−1 · ˆbnp−1) ;
+// Get multiplication result;
+15
+c(x) ∈F2[x]<n ←FAFFT−1((ˆc0, . . . , ˆcnp−1), Σ);
+16
+return c(x);
+D. Existing FAFFT Software Implementations
+Software FAFFT implementations generally fall into two
+categories based on the technique used to multiply elements
+of F2m. For example, [7] proposes a complete software imple-
+mentation of FAFFT for multiplying long binary polynomials,
+tailored for Intel Haswell, where field multiplication is per-
+formed using the Cantor representation. This implementation
+optimizes memory access, with SIMD instructions to enhance
+performance. However, this approach is not directly used for
+cryptographic applications, specifically for PQC schemes. On
+the other hand, [8] integrates an efficient FAFFT software
+implementation into BIKE (a post-quantum KEM passed over
+by NIST in favor of HQC). This solution, tailored for Intel
+Haswell and ARM Cortex-M4 processors, multiplies elements
+using the tower field construction, which gives better per-
+formance than the Cantor approach. The proposed solution
+also uses bit-sliced data representations, improves the en-
+code/decode phases, and provides assembly-based optimiza-
+tions for Cortex-M4.
+As far as we know, this paper is the first to propose
+implementing HQC based on the FAFFT technique.
+III. HQC USING FROBENIUS ADDITIVE FFT
+This section presents the first software integration of the
+FAFFT-based multiplication method in HQC. In Subsec-
+tion III-A, we introduce our FAFFT-based software imple-
+mentation and further presenting the parameter settings used
+for integration across all HQC security levels. We finally
+demonstrate, in Subsection III-B, how the proposed alternative
+multiplication method shows performance improvements with
+respect to the reference HQC implementation.
+A. FAFFT in Software
+We implemented the FAFFT in C, starting from existing
+state-of-the-art solutions [7], [8]. Our software is intended to
+provide a clean and portable baseline, so we did not use any
+SIMD instructions or assembly-level optimizations.
+We choose the basic working field
+F232 := F2[x]/(x32 + x22 + x2 + x + 1) .
+A general scalar multiplication in this field involves a carryless
+multiplication between the two field elements, followed by a
+modular reduction using the specified irreducible polynomial,
+typically performed using the shift-and-add method.
+The tower field construction, implemented as a sequence
+of nested and smaller field extensions, offers advantages in
+software due to its recursive and modular structure. However,
+its portability to hardware is more challenging. The layered
+design requires additional control logic, intermediate storage,
+and sequential operations, which can increase complexity and
+limit parallelism. For this reason, in our FAFFT software, we
+opted for a Cantor representation-based multiplication, which
+relies solely on XOR and shift operations, enabling simpler,
+faster, and more parallel hardware solutions.
+TABLE II: FAFFT parameters for all HQC levels. nHQC is
+the n-parameter from the HQC specification, and n denotes
+the FFT-based operation size in bits.
+NIST Level
+nHQC
+n
+m
+np
+lnp
+Σ
+HQC-128
+17,669
+65536
+32
+2048
+11
+β27 + V11
+HQC-192
+35,851
+131072
+32
+4096
+12
+β28 + V12
+HQC-256
+57,637
+We integrate our FAFFT implementation across all NIST
+security levels of HQC, using Algorithm 1 with the parameter

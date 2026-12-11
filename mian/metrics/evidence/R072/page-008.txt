@@ -1,0 +1,81 @@
+DOAN et al.: SUCCESSIVE-CANCELLATION DECODING OF REED-MULLER CODES WITH FAST HADAMARD TRANSFORM
+11657
+TABLE I
+NORMALIZED COMPUTATIONAL COMPLEXITIES OF DIFFERENT DECODING FUNCTIONS REQUIRED BY THE P-FHT-FSCL-L DECODER WITH L > 1. THE DECODING
+FUNCTIONS ARE APPLIED TO A RM SUB-CODE RM(r, m) VISITED BY THE DECODING ALGORITHM
+TABLE II
+NORMALIZED COMPUTATIONAL COMPLEXITIES OF DIFFERENT DECODING
+FUNCTIONS OF THE P-FHT-FSCL-1 DECODER. THE DECODING FUNCTIONS
+ARE APPLIED TO A RM SUB-CODE RM(r, m) VISITED BY THE
+DECODING ALGORITHM
+TABLE III
+SUMMARY OF THE MEMORY REQUIREMENTS OF THE PROPOSED DECODERS
+the proposed decoders is carried out sequentially for each de-
+coding path. This allows the proposed decoders to maintain a
+similar memory requirement to store the LLR values compared
+to FHT-FSCL decoding with the same list size. The memory
+requirements in terms of the number of bits for the proposed
+decoders are summarized in Table III.
+2) Comparison With FSCL and FHT-FSCL Decoding: Fig. 5
+illustrates theFERperformanceof FHT-FSCLandp-FHT-FSCL
+decoders with various list sizes L ≥1. The FER performance
+of FSCL decoding with list size 32 (FSCL-32) is also plotted
+for comparison. Furthermore, Fig. 6 plots the computational
+complexity C, decoding latency in time steps T , and memory
+requirement M in Kilobytes (KBs) of FHT-FSCL and p-FHT-
+FSCL decoders considered in Fig. 5. Note that FHT-FSCL-1
+indicates the FHT-FSC decoder and p-FHT-FSCL-1 indicates
+the proposed decoder that performs the path extension in the
+permutation domain until the ﬁrst constituent RM code of order
+1isvisited,atwhichpointthedecodingoperationsareperformed
+exactly similar to those of FHT-FSC decoding.
+It can be observed from Figs. 5 and 6 that by utilizing the
+proposed permutation decoding scheme, p-FHT-FSCL decoding
+signiﬁcantly outperforms FHT-FSCL decoding with a similar
+list size L > 1 for all the considered RM codes, while rel-
+atively maintaining all the complexity metrics. In particular,
+for RM(4, 9), p-FHT-FSCL-32 provides an error-correction
+performance gain of 1 dB at the target FER of 10−4 in com-
+parison with FHT-FSCL-32, while having overheads of 9% in
+the computation complexity and 2.4% in the decoding latency.
+Note that p-FHT-FSCL-32 preserves the memory requirement
+of FHT-FSCL-32.
+TableIVsummarizesthecomputationalcomplexity,decoding
+latency, and memory requirement of FSCL-32, FHT-FSCL-32,
+and p-FHT-FSCL-4, whose FER values are relatively similar at
+the target FER of 10−3 as shown in Fig. 5. It can be observed
+from Table IV that the negligible error-correction performance
+improvement of FHT-FSCL-32 with respect to FSCL-32 comes
+at the cost of signiﬁcant computational complexity overhead,
+which is mainly caused by the sorting operations required by
+the FHT-based decoding algorithm. Note that the computational
+complexity required by the sorting operations under FHT-FSCL-
+based decoding increases signiﬁcantly as the list size increases.
+On the other hand, by utilizing the proposed permutation decod-
+ing algorithm, the permuted FHT-FSCL decoder only requires
+a list size of 4 to obtain a similar or better error-correction
+performance compared to FSCL-32 and FHT-FSCL-32 at the
+target FER of 10−3. The use of a much smaller list size (4 instead
+of 32) also enables p-FHT-FSCL-4 to obtain signiﬁcantly lower
+complexity metrics compared to FSCL-32 and FHT-FSCL-32
+as observed from Table IV. For example, in comparison with
+FHT-FSCL-32 for RM(4, 9), p-FHT-FSCL-4 reduces 93% of
+the computational complexity, 53% of the decoding latency, and
+85% of the memory requirement.
+3) Comparison With Permuted SC-Based Decoding and
+RPA-Based Decoding: Fig. 7 illustrates the error-correction
+performance of the simpliﬁed SC (SSC) [15] decoder when
+utilizing P random codeword permutations sampled from the
+full symmetry group of the codes (Aut-SSC-P) and that of the
+RPA [12] and SRPA [19] decoders. In addition, we consider
+the following conﬁgurations of the proposed decoders in Fig. 7:
+p-FHT-FSCL-L, p-FHT-FSCL-1-M1, and p-FHT-FSCL-4-M4.
+Note that p-FHT-FSCL-1-M1 runs M1 p-FHT-FSCL-1 decoders
+in parallel while p-FHT-FSCL-4-M4 runs M4 p-FHT-FSCL-4
+decoders in parallel. Also note that under p-FHT-FSCL-1, only
+the path extension in the permutation domain is carried out. The
+values of L, M1, and M4 are selected to provide a similar error-
+correction performance of the proposed decoders in comparison
+with RPA and Aut-SSC decoding at the target FER of 10−3.
+We also plot the empirical ML lower bounds of the FER values
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 11:06:22 UTC from IEEE Xplore.  Restrictions apply. 

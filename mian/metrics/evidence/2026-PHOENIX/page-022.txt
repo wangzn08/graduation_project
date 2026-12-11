@@ -1,0 +1,161 @@
+22
+PHOENIX: Crypto-Agile Hardware Sharing for ML-KEM and HQC
+Table 7: Phoenix hardware resource counts for our Artix-7 implementation. Datapath
+includes the given components but also the internal data-selection hardware, performed by
+multiplexer-based components, that are not explicitly counted elsewhere.
+Module
+LUT
+FF
+BRAM
+DSP
+Control Unit
+826
+131
+0
+0
+Datapath
+4250
+3952
+8.5
+0
+| Coeff memory address
+238
+128
+0
+0
+| Write address
+30
+612
+0
+0
+| Polynomial Memories
+0
+0
+8
+0
+| Constant Memories
+37
+98
+0.5
+0
+⌊Processing element
+3319
+3114
+0
+0
+⌊1× SuperButterfly
+1432
+1380
+0
+0
+| COMP1
+160
+0
+0
+0
+| COMP2
+176
+0
+0
+0
+| COMP3
+948
+548
+0
+0
+⌊COMP4
+148
+0
+0
+0
+Total = Control Unit + Datapath
+5076
+4083
+8.5
+0
+The difference between the speedup of the single operations in FAFFT and the total
+polynomial multiplication is mostly due to the contribution of the software encoding
+and decoding operations of the polynomials: polynomial basis conversions are relatively
+inexpensive, because they only use XOR operations.
+Table 8: Performance impact of PHOENIX (Cycles, with speedup in italics) for a single
+FAFFT polynomial operation. Recall that HQC-128 multiplies polynomials of length
+n < 215, while HQC-192 and HQC-256 multiply polynomials of n < 216. SW refers to our
+own software-only implementation; HW-SW uses Phoenix.
+Function
+HQC-128
+HQC-192/HQC-256
+SW
+HW-SW
+SW
+HW-SW
+2× BasisCvt
+109,940
+109,940
+=
+235,096
+235,096
+=
+2× Encode
+553,766
+553,766
+=
+1,110,258
+1,110,258
+=
+2× FFTLCH
+3,055,142
+11,520
+256×
+6,651,156
+25,316
+262×
+1× PWMLCH
+252,073
+1,102
+228×
+508,071
+2,258
+225×
+1× IFFTLCH
+1,522,278
+5,760
+264×
+3,308,442
+12,658
+261×
+1× Decode
+764,880
+764,880
+=
+1,532,064
+1,532,064
+=
+1× iBasisCvt
+98,576
+98,576
+=
+207,426
+207,426
+=
+Other
+1,029
+332,353
+9,900
+673,096
+Total
+6,357,684
+1,877,897
+3.3×
+13,562,413
+3,798,172
+3.5×
+5.4
+NTT performance with PHOENIX
+We now describe the impact of Phoenix on performance and resources for a single NTT
+operation. Unlike the AFFT, there have been many hardware implementations of the
+NTT operation for ML-KEM. We decided to compare Phoenix with implementations
+offering either low resource consumption [IUH22] [LTHW22] [BNAMK21], or the best
+overall cryptosystem performance [YMÖS21]. We note that all these implementations
+integrate 4 butterflies in their process element unit, which corresponds to our 2 SBUs.
+To compare resources, we use the Slice Equivalent Cost (SEC) metric [LTHW22], which
+collects and weights various hardware resource costs in a single value. For our Artix-7

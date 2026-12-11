@@ -1,0 +1,191 @@
+24
+N. Pandey et al.
+Table 10: Comparison of Area and Timing for the Unified Design for
+HQC-1. All our experiments are performed targeting the Artix 7 board
+with the xc7a200tfbv484-3 FPGA chip. Note that we have used eSlices =
+max{LUT/4 + 128 ∗BRAM + 100 ∗DSP, FF/8}.
+Design
+W
+Logic
+Memory eSlices
+Timing
+AT
+LUT DSP
+FF
+BR
+Fmax
+KCycles Time
+(MHz)
+KG/E/D
+(ms)
+Designs with no Key Compression Support
+HS-HLS [4]
+20,169
+-
+9,544
+25
+8,243
+148
+40/90/190 1.756 14,474
+Bal-HW [12]
+13,865
+8
+6,897
+22
+6,283
+164
+20/30/50 0.609
+3,286
+HS-HW [12]
+128
+15,214
+8
+7,293
+24
+6876
+178
+20/20/40 0.449
+3,087
+HW [6]
+26,561
+0 13,636
+28 12,471
+143
+- 0.249
+3,105
+HW [19]
+19,794
+0 11,079
+68 13,653
+178
+70/20/40 0.730
+9,966
+HW-SW [25]
+8,000
+2,400
+3
+2,384
+100
+56/131/557 7.440 17,736
+Ours (S)
+12,619
+8
+4,739
+24
+7,027
+166
+12/27/42 0.487
+3,422
+Ours (P)
+14,403
+8
+4,975
+22
+7,217
+166
+12/16/31 0.355
+2,562
+Ours (S)
+256 17,706
+8 12,192 29.5
+9,003
+166
+7/17/ 27 0.307
+2,763
+Ours (P)
+20,316
+8 13,051 25.5
+9,143
+166
+7/11/21 0.234
+2,139
+Ours (S)
+512 22,848
+8 15,804
+40 11,632
+166
+5/11/19 0.210
+2,442
+Ours (P)
+26,802
+8 17,430 32.5 11,661
+162
+5/8/16 0.179
+1,997
+Ours (S)
+1024 30,384
+8 22,451
+61 16,204
+167
+4/9/15 0.167
+2,706
+Ours (P)
+36,193
+8 25,623 46.5 15,801
+161
+4/7/13 0.149
+2,354
+Design with Key Compression Support
+Ours (S)
+128 12,619
+8
+4,739 24.0
+7,027
+166
+12/29/44 0.513
+3,601
+Ours (P)
+14,403
+8
+4,975 22.0
+7,217
+166
+12/18/33 0.378
+2,728
+Ours (S)
+256 17,706
+8 12,192 29.5
+9,003
+166
+7/18/29 0.327
+2,940
+Ours (P)
+20,316
+8 13,051 25.5
+9,143
+166
+7/12/23 0.256
+2,343
+Ours (S)
+512 22,848
+8 15,804 40.0 11,632
+166
+5/13/21 0.233
+2,711
+Ours (P)
+26,802
+8 17,430 32.5 11,661
+162
+5/10/18 0.199
+2,324
+Ours (S)
+1024 30,384
+8 22,451 61.0 16,204
+167
+4/10/17 0.186
+3,007
+Ours (P)
+36,193
+8 25,623 46.5 15,801
+161
+4/8/15 0.170
+2,680
+Bal- Balanced; HS- High Speed; HW-SW: Hardware-Software Codesign; HLS: High-level Synthesis;
+HW: Pure Hardware; (S): Standard Encrypt (P): Parallel Encrypt.
+multiplier, featuring a two-stage pipelined barrel shifter, combined with a sub-
+stantially faster fixed-weight vector generator, ensures stable frequency operation
+across datapath widths ranging from 128 to 1024. Experimental results on Xilinx
+Artix-7 FPGAs demonstrate that our unified design achieves an 11-35% reduc-
+tion in the Area-Time (AT) product and upto 40% improvement in the latency
+compared to state-of-the-art implementations, establishing a new benchmark for
+flexible and efficient post-quantum cryptographic hardware.

@@ -1,0 +1,145 @@
+18
+Racing BIKE: Improved Polynomial Multiplication and Inversion in Hardware
+Table 3: Comparison of sparse polynomial multipliers for r = 12 323.
+Resources
+Performance
+Logic
+Memory
+Area
+Cycles
+Frequency
+Latency
+b
+LUT
+FF
+BRAM
+Slices
+Cycles
+MHz
+µs
+General sparse multiplier (|psparse| = w/2 = 71)
+32
+319
+127
+2
+132
+27 691
+234.36
+118.16
+64
+549
+190
+4
+197
+13 988
+222.22
+62.94
+128
+1 136
+381
+8
+378
+7 172
+184.95
+38.78
+Tailored sparse multiplier for BIKE (|psparse| = t = 134)
+32
+349
+135
+2
+151
+52 261
+238.15
+219.5
+64
+629
+204
+4
+245
+26 399
+222.52
+118.8
+128
+1 249
+386
+8
+437
+13 535
+184.3
+73.44
+Sparse multiplier from [HWCW19] (r = 10 163, |psparse| = 71)
+32
+–
+–
+2
+100
+158 614
+240
+660.89
+64
+–
+–
+3
+157
+90 880
+220
+413.09
+128
+–
+–
+5
+292
+51 688
+210
+246.13
+Dense polynomial multiplier from [RBMG21]
+32
+697
+105
+1.5
+220
+150 155
+201.37
+745.67
+64
+2 595
+137
+3
+864
+37 829
+173.82
+230.91
+128
+9 539
+293
+6
+3 332
+9 701
+183.66
+52.82
+not able to ﬁgure out which value the authors applied for the parameter BW (corresponds
+to our bandwidth parameter b) so that a fair comparison is diﬃcult. However, we assume
+that their design is similar to our multiplier design which uses ﬁxed Hamming weights.
+4.3
+Inversion Module
+In this section, we ﬁrst evaluate the polynomial inversion module described in Sec-
+tion 3.4 for b ∈B and for r = 12 323 and compare our approach afterwards to the design
+from [RBMG21] which is based on Fermat’s little theorem. Note, in all experiments we
+ﬁx the maximum number of basic blocks instantiated between two register stages for the
+updating process of (f, g), and (v, w) to u = 8 achieving a critical path that is smaller
+than 10 ns. Additionally, we generate all results in this subsection for a target frequency
+of 100 MHz.
+Detailed Evaluation of the Inversion Module
+Figure 8a shows the number of required
+slices and the latency in clock cycles for b = 32, 1 ≤s ≤32, and d = 2. The area
+footprint linearly increases with the step size parameter s while the number of clock
+cycles follows Equation 3. Moreover, we include the conﬁguration for the best AT product
+(slices × cycles/106) visualized by the green dashed line. The conﬁguration for s = 23
+achieves the best result with an AT product of 432. A more detailed evaluation of the
+implementations can be found in the appendix in Table 7.
+Figure 8b shows the implementations results for diﬀerent step sizes s for b = 64. The
+trends for the required clock cycles and for the area utilization are very similar to the
+conﬁgurations for b = 32. The smallest conﬁguration requires 4 880 299 clock cycles but only
+consumes 377 slices while the fastest design performs one inversion within 91 678 clock cycles
+by consuming 5 457 slices. The design with the best AT product is obtained for s = 31 (a
+detailed evaluation can be found in the appendix in Table 8).

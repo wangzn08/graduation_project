@@ -1,0 +1,54 @@
+ 
+Reed-Solomon Decoder Architecture Using Bit-Parallel Systolic Multiplier 
+123 
+Where t is the error correcting capability, t = 4 and  i= 0,1,2,……..,7.  Also 2t = n-k. 
+Then, the coefficients of syndrome polynomial can be calculated by, 
+1
+0
+( )
+,
+0,1,....,(2
+1)
+n
+i
+ij
+i
+j
+j
+S
+r
+r
+i
+t
+α
+α
+−
+=
+=
+=
+=
+−
+
+                                      (2) 
+Where n is the code length and α
+0 , α
+1 ,…..,  α
+2t-I  are the roots of the generation 
+polynomial in encoding. Here, t = 4, n = 15 & k = 7. 
+ 
+Fig. 2(a). Schematic of Syndrome Calculation 
+Fig. 2(b). Output Waveform of Syndrome 
+Calculation 
+Table 1. I/P & O/P of Syndrome calculation for α0 
+ 
+Fig. 2 (c). Processing unit of Syndrome Calculation 
+2.1 
+Bit- Parallel Systolic Multiplier 
+The Bit-Parallel Systolic Multiplier is the effective algorithm for computing 
+multiplication over a class of fields GF(2
+m). This multiplier is composed of (m)
+2 
+identical cells, each consist of one 2-input AND gate, one 2-input XOR gate and three 
+1-bit latches. A polynomial of the form P(x) = p0 + p1x + p2x
+2 + … + pm-1  x
+m-1 over 

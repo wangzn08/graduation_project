@@ -1,0 +1,97 @@
+ctx
+_RAM
+Control Logic Seed 
+Handling
+seed_
+RAM
+pre
+process
+loca
+tion
+_RAM
+Threshold 
+Check and 
+Reduction
+duplicate_
+detection
+Control Logic to handle 
+SHAKE communication
+Control Logic to 
+handle Threshold 
+check and Reduction
+output
+seed_in
+Vector
+BRAM
+(init.
+with 
+all 0)
+=
+collision
+Address 
+Decoder 
+Position 
+Decoder 
+location
+Put 1
+Control Logic
+vector_output
+(optional)
+shake_output
+SHAKE256
+Control Logic to 
+handle Context
+Fig. 5: Hardware design of Fast and Non-Biased (FNB) fixed-weight vector generation
+(fixed weight vector fnb) module.
+Table 14: Parameter sets for HQC. n is the length of the vector (polynomial). n1 is the
+length of the Reed–Solomon code. n2 is the length of the Reed–Muller code. w is the
+weight of vectors x, y. wr is the weight of vectors r1, r2, e. [n, k, d] of Reed–Solomon
+and Reed–Muller codes are shown in the last two columns, and they are the length, the
+dimension, and the minimum distance of the code. In HQC, shortened Reed–Solomon
+code and duplicated Reed–Muller code are used. The multiplicity for duplicated Reed–
+Muller code is 3, 5, 5 for hqc-128, hqc-192, hqc-256.
+Instance
+n
+w
+wr security
+pfail
+Reed–Solomon Reed–Muller
+hqc128
+17,669
+66
+75
+128
+< 2−128
+[46, 16, 15]
+[384, 8, 192]
+hqc192
+35,851 100 114
+192
+< 2−192
+[56, 24, 16]
+[640, 8, 320]
+hqc256
+57,637 131 149
+256
+< 2−256
+[90, 32, 29]
+[640, 8, 320]
+Appendix 1.B
+Fast and Non-Biased (FNB) Fixed-Weight
+Vector Generation:
+Although the CWW design is constant in time, it does have a small bias. As
+an alternative, we propose a new FNB fixed-weight vector generation design
+which is based on fixed-weight vector generation technique given in [1].
+Our
+FNB fixed-weight generation module can be parametrized to create design with
+an arbitrarily small probability of timing attack being possible. In our hard-
+ware module, have a parameter ACCEPTABLE REJECTIONS, which can be used to
+specify how many indices could be rejected in either rejection sampling or in du-
+plicated detection and still, the design will behave constant time. The parameter
+(ACCEPTABLE REJECTIONS) can be set based on user’s target failure probability.
+If the actual failures are within the failure probability set by the selected pa-
+rameter value, then the timing side channel given in [13] is not possible.
+The hardware design of our FNB fixed-weight vector generation module
+fixed weight vector fnb is shown in Figure 5. We use SHAKE256 module described
+in Section 2.1 to expand 320-bit seed to a 24 × w-bit string. Since the SHAKE256
+25

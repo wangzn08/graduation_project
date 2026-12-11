@@ -1,0 +1,79 @@
+8
+# LUT
+# LUT without
+# FF
+sharing
+adder
+8
+-
+0
+g0 mult
+8
+8
+0
+g1 mult
+13
+16
+0
+g2 mult
+9
+10
+0
+g3 mult
+11
+14
+0
+slice*
+18
+20
+8
+additional*
+4
+-
+1
+Logic
+Parity
+12
+-
+0
+Checker
+TABLE I
+AREA OF THE BUILDING BLOCKS
+*mean value
+an overhead due to the Parity checker of 3 LUTs. The equation estimating the overhead between the self-checking
+implementation and the one without self-checking capabilities is:
+(n −k) ∗(6 + 3)
+(n −k) ∗18
+= 50%
+The maximum frequency of the Reed Solomon encoders depends on the critical path from the output of the last
+slice to the register of another slice. The characterization of the critical time is different for each slice, depending on
+the complexity of the constant multiplier gi. We can estimate this time evaluating the numbers of LUTs composing
+the path from the outputs of the last slice to the registers in the worst case. For the implementation of the constant
+multiplier gi realized with a network of 8 xor the number of LUT’s is 3, therefore the worst path can be estimated
+as the path going through 5 LUT’s. In the self-checking implementation of the encoder two consideration can be
+done to estimate the delay overhead introduced. First of all the path of the parity prediction block, that provide the
+parity of the vector composed by the copies of the even computed bits and of the feed-back inputs, is comparable
+with the path of the worst-case constant multiplier. Moreover, an another path can be estimated, which is the
+path from the Aout and Pout registers storing the result and its predicted parity, to the register latching the error
+indicator signals provided by the error indicator block. This block is realized as a two-rail parity checker, therefore
+the number of the LUTs in the critical path can be estimated from the number of bits provided as input to the
+checker. In fact, the number of LUTs is the number of levels of the network composed by four inputs xor realized,
+that is ⌈log4(n−k)(s+1)⌉. Therefore, the worst path to be used to the delay overhead estimation is the maximum
+between the worst path of the standard RS encoder and the path of the two-rail parity checker. It must be noticed
+that the number of levels of the two-rail parity checker increases very slowly with the grow of the number of
+check symbols, and therefore actually do not represents a problem for the maximum frequency obtainable for the
+self-checking implementation of the encoder.
+VII. CONCLUSIONS
+In this paper an innovative self-checking Reed Solomon encoder architecture is described. The parity properties
+of the binary representation of the elements of the ﬁelds GF(2n) are studied and a method for a self checking
+implementation of the arithmetic structures used in the Reed Solomon encoder has been proposed. The method has
+been applied to obtain an FPGA implementation of a self-checking encoder, the self-checking property has been
+analyzed using a SEU fault model and both area and delay overhead of the proposed solution has been evaluated.
+REFERENCES
+[1] A.H. Johnston, Radiation effects in advanced microelectronics technologies, IEEE Trans. Nucl. Sci., Vol. 43, no. 3, pp. 1339-1354, June
+1998.
+[2] E. Normand, Single Event Upset at Ground Level, IEEE Trans. Nucl. Sci., 43, 2742, (1996)
+[3] E. Normand, Single Event Effects in Avionics, IEEE Trans. Nucl. Sci., 43, 461, (1996)
+Proceedings of the 2005 20th IEEE International Symposium on Defect and Fault Tolerance in VLSI Systems (DFT’05) 
+0-7695-2464-8/05 $20.00 © 2005 IEEE 
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 11:06:43 UTC from IEEE Xplore.  Restrictions apply. 

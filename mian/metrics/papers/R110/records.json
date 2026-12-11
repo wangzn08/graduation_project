@@ -1,0 +1,299 @@
+{
+  "paper": {
+    "paper_id": "R110",
+    "title": "A systolic Reed-Solomon encoder",
+    "source_pdf": "references/RS/R110-1991.pdf",
+    "source_sha256": "4f93c7387aa5e431f01e347e6c9cff8a7cefcb33791c05ef150eea542314babf",
+    "pdf_pages": 4,
+    "tables": 0,
+    "rows": 0,
+    "metric_cells": 0,
+    "source_statements": 19,
+    "scanned_pages": [],
+    "bibliography_count": 5,
+    "record_status": "source_statements_available"
+  },
+  "tables": [],
+  "measurements": [],
+  "bibliography": {
+    "l": {
+      "reference_key": "l",
+      "bibliography_text": "E. R. Berlekamp, Algebraic Coding Theory. Laguna Hills, C A Aegean Park Press, 1984.",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "2": {
+      "reference_key": "2",
+      "bibliography_text": "F. J. MacWilliams and N. J. A. Sloane, The Theory of Error-Cor- recfing Codes. Amsterdam: North-Holland, 1977. [31 R. M. Roth and G. Seroussi, “On generator matrices of MDS codes,” IEEE Trans. Inform. Theory, vol. IT-31, no. 6, pp. 826-830, Nov. 1985. Fig. 6. Complete Cauchy encoder. 0018-9448/91/0700-1220$01.~ 01991 IEEE",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "4": {
+      "reference_key": "4",
+      "bibliography_text": "E. R. Berlekamp, G. Seroussi, and P. Tong, “Hypersystolic Reed- Solomon decoder,” U.S. Patent 4 958 348, issued Sept. 1990.",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "5": {
+      "reference_key": "5",
+      "bibliography_text": "G. Seroussi, “Hypersystolic Reed-Solomon encoder,” US. Patent 4 835 775, issued May 1989.",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "6": {
+      "reference_key": "6",
+      "bibliography_text": "P. Tong, private communication. Explicit Formulas for Self-complementary Normal Bases in Certain Finite Fields Abraham Lempel and Gadiel Seroussi Abstmct -Explicit formulas are given for sets of p elements forming a self-complementary normal basis of GF(qp) over GF(q), where p is the characteristic of GF(q). Using these formulas, a Straightforward construction of self-complementary bases for GF(qp”) over GF(q) is also presented. Index Terms -Finite fields, self-complementary basis, normal basis. I. INTRODUCTION Let F = GF(q) be a finite field of q elements and let F,, = GF(q“) be an extension of degree n of F. For a E F,,, the trace of a over F is defined by n - 1 tr(a,F,,/F)= aq’. i = O A basis T={y1,y2;..,y,,] of F,, over F is called self-comple- mentary if A basis r of F,, over F is called normal if r = { y , yq, yq2; ., It is well known ([l], Theorem 2.35), that every finite exten- sion F,, of a finite field F has a normal basis over F. It is also known that F,, has a self-complementary (in short, SC) basis over F if and only if q(q - n ) is even [2]. Recently [3], it was shown that F,, has a self-complementary normal (in short, SCN) basis if and only if IZ is odd or n = 2 (mod4) and q is even. In this correspondence, we present explicit formulas for sets of p elements forming a SCN basis of F, over F; where p is the characteristic of F. This result leads to a straightforward con- qn - 1 Y LYEF,,. Manuscript received August 3, 1990; revised January 31, 1991. This work was presented at the IEEE International Symposium on Informa- tion Theory, Budapest, Hungary, June 24-28, 1991. A. Lempel is with the Technion-Israel Institute of Technology, Haifa 32000, Israel. G. Seroussi is with Hewlett-Packard Laboratories, 1501 Page Mill Road, Palo Alto, CA 94304. IEEE Log Number 9144769.",
+      "matched_archive_ids": [],
+      "match_method": null
+    }
+  },
+  "source_statements": [
+    {
+      "paper_id": "R110",
+      "pdf_page": 1,
+      "bbox": [
+        86.79908752441406,
+        111.21530151367188,
+        302.73333740234375,
+        202.25320434570312
+      ],
+      "text": "Abstract -An architecture for a Reed-Solomon encoder is presented, \nconsisting of r + 1 systolic cells, where r is the redundancy of the code. \nThe systolic encoder has the following properties: It is systematic, it does \nnot contain any feedback or other global signals, its systolic cells are of \nlow complexity, and it is easily reconfigurable for variable redundancy \nand changes in the choice of generator polynomial of the code. The \nencoding algorithm is based on the Cauchy representation of the genera- \ntor matrix of the code. This architecture is suitable for very high-speed \napplications, where global signals (such as the feedback line present in \nthe traditional RS encoder design), and the need for global synchroniza- \ntion may pose restrictions on the achievable switching speed of the \nencoder. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R110",
+      "pdf_page": 1,
+      "bbox": [
+        87.00009155273438,
+        237.89158630371094,
+        303.4265441894531,
+        569.7276000976562
+      ],
+      "text": "The usual implementation of an ( n ,  k )  Reed-Solomon (RS) \nencoder consists of an r-stage feedback-shift register (FSR), \nwhere r = n - k is the redundancy of the code [l, Ch. 51, [2, ch. \n71. A diagram for such an encoder is shown in Fig. 1. The \nquantities go, g , ;  . ., g, are the coefficients of the generator \npolynomial g(x)= C:=oglx‘ of the code (we assume g, = 1). \nThe implementation shown in Fig. 1 is in wide use. It is \nsimple, and it meets the requirements for most applications. \nHowever, in some very high speed applications, the presence of \na global feedback signal imposes constraints on the switching \nspeed of the encoder. The fact that the inputs to all r stages \ndepend on the feedback signal forces the r stages to be syn- \nchronous, hence imposing the use of a global clock. The need to \ndistribute the global clock and the feedback signal to all stages \nof the encoder might restrict the maximum switching speed \nachievable in a practical implementation. \nA systolic array is an array of computing cells with a regular \ninterconnection pattern in which every cell communicates only \nwith physically adjacent cells. In a systolic array, a given cell \nneeds only be synchronous with those cells it communicates \nwith. Hence, the clock that governs the systolic computation can \nbe propagated from cell to adjacent cell along with the data, \nrather than being globally distributed. This clocking scheme \n(which has also been termed hypersystolic [4]) allows for higher \nswitching speeds than those achievable in architectures with \nglobal clocking. \nIn this correspondence, we present an architecture for a \nsystolic Reed-Solomon encoder that does not use any feedback \nor other global signals. This architecture is suitable for very \nhigh-speed applications, in the Gigabit/second-order of magni- \ntude. An RS decoder architecture with similar systolic cell \nstructure has also been designed, implemented in hardware, and \nrun at data rates in excess of 820 Mbits/s, and will be the \nsubject of a forthcoming paper [4]. \nWe begin with the usual RS definitions. Consider an RS code \nC of length n = q - 1 and redundancy r < n over the finite field \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R110",
+      "pdf_page": 1,
+      "bbox": [
+        310.0,
+        231.8557891845703,
+        525.9744873046875,
+        462.1476135253906
+      ],
+      "text": "where u ( x )  = Cf::u,x’. \nThis encoder is readily implementable \nin a systolic array without global feedback signals. However, it \nhas the disadvantage of being nonsystematic, and of requiring k \n(usually >> r )  systolic cells. \nAn alternative approach (suggested by P. Tong [6]) for the \nelimination of the global feedback signal is to modify the FSR \nencoder of Fig. 1, “pipelining” the feedback path so that the \nfeedback signal goes through one delay unit before it is fed back \nto each shift register stage. This architecture is shown in Fig. 2. \nWhile this is a feasible solution for the problem at hand, it \nshould be noted that the resulting encoded stream is interleaved \n2 : 1. This is readily verified by observing that, after applying \nsome simple delay “sliding” transformations, the circuit in Fig. 2 \nis equivalent to a traditional encoder like the one shown in Fig. \n1, but with each delay element doubled. Clearly, the output of \nthe pipelined encoder will be interleaved as long as the input is \ninterleaved. This interleaving may not be desirable in certain \napplications, especially in those where latency delays are critical. \nAlso, the pipelined feedback architecture preserves a “back- \nward” path, which poses harder timing constraints than a purely \n“feed-forward’’ architecture. The encoder described in this pa- \nper is systematic, noninterleaved, and uses only “forward” data \npaths. It is based on the special form of the systematic generator \nmatrix of an RS code, which is discussed in the following \nsection. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R110",
+      "pdf_page": 2,
+      "bbox": [
+        85.9000015258789,
+        421.23175048828125,
+        302.1960144042969,
+        451.0897521972656
+      ],
+      "text": "for some elements ao, a1; \n* .,an- 1, vo, v1; * ., vn-l of F (the ai \nmust be distinct, and the vi nonzero) [2, ch. IO], [3]. \nIn the case of the RS code C, we have \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R110",
+      "pdf_page": 2,
+      "bbox": [
+        83.80000305175781,
+        548.9367065429688,
+        299.6481018066406,
+        576.747802734375
+      ],
+      "text": "where Z is an identity matrix of order k, and A is a k x r \nmatrix. It follows from the results of [3] that the entries A,, of \nA can be expressed in the form \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R110",
+      "pdf_page": 2,
+      "bbox": [
+        308.5,
+        530.139404296875,
+        521.7598266601562,
+        540.44970703125
+      ],
+      "text": "Combining these equations with (1) and (2), we obtain, for C, \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R110",
+      "pdf_page": 3,
+      "bbox": [
+        87.4000015258789,
+        242.4917449951172,
+        307.2264709472656,
+        630.44775390625
+      ],
+      "text": "The proposed encoder will consist of \nr Cauchy cells \nC,,C,; . . , C r P l ,  \neach computing one of the check digits accord- \ning to (8). Cell C, computes wj. It contains the constants y j  and \nd, stored in registers2 that can be either \"hard-wired,'' or \ninitialized once at encoder setup time (before processing the \nfirst codeword). C, also contains a register that holds the value \nof xi = - \n. The contents of this register are initialized to \nxo = -a\"-' \nat the beginning of each code block, and are \nmultiplied by the constant a-' at every clock cycle. Let wj = \nw j / d j .  C, computes wi during the first k clock cycles of a code \nblock. In every one of those cycles, Cj receives an input of the \nform u f c j ,  computes uic, /(xi + y,), and adds the result to a \nregister where wj is accumulated. The basic structure of Cj is \nshown in Fig. 3, and the way these cells are connected to form a \nbasic Cauchy encoder is shown in Fig. 4. (We assume that U, = 0 \nfor k I i I n - 1, and that U ;  with i < 0 corresponds to message \ndigits of a previous block. Also, indices for the sequence of \nconstants {ci} are computed modulo n.) \nFigs. 3 and 4, and the preceding discussion, show the basic \ncomputing structure of the Cauchy encoder. We now address \nsome input/output issues, and show how the incoming message \nstream U ;  is transformed into an outgoing encoded stream. \nComputation ofuic,: The encoder contains an additional cell, \nCprer that generates the constants ci and premultiplies the input \nstream ui by the stream c,, producing uici. The constants ci are \ngenerated using a recursion described in Section IV. \nComputation of wj: To obtain w,, we need to multiply the \ncomputed w,! by dj. Since the computation of wj takes k clock \ncycles out of the n cycles required to process a codeword, the \nproduct w,!dj can be computed in the k + 1st cycle. We also note \nthat, by storing d1r1 instead of d,, we can compute wj = wj/d1T1 \nusing the idle divider already present in the cell. \nGeneration of the Encoded Output Stream: To generate the \noutput stream, the encoder must reproduce the message stream \nuO,ul;. \nduring the first k cycles of a code block, and \nproduce the check stream w0,wI;. \n.,wr- \nduring the last r \ncycles. This is achieved by running an \"output stream\" line \nthrough the cells of the encoder. Each cell will propagate the \nstream ui on its output line during the first k cycles of the \nblock, insert its computed check digit during the k + 1st cycle, \nand propagate results from previous cells (delaying them by one \nclock cycle) during the remaining r - 1 cycles. The circuitry for \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R110",
+      "pdf_page": 3,
+      "bbox": [
+        310.29998779296875,
+        179.54624938964844,
+        525.4026489257812,
+        254.41976928710938
+      ],
+      "text": "the output stream is shown in Fig. 5. Switch S1 is in position A \nfor the first k cycles of a block, in position B during the k + 1st \ncycle, and in position C for the remaining cycles. Let D,,, denote \nthe value at the output line of C,,O I j I r - 1, at the ith cycle \nof a code block, 0 1 i 1  n - 1  (the cycle index i is counted \naccording to the local clock of C,). Also, define Or,, as the value \nat the output line of Cpre at the ith cycle of a code block. Let \n0, \n=[D,,,D,,, . . . D1,\"-,], 0 I j I  r. Then, we have \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R110",
+      "pdf_page": 3,
+      "bbox": [
+        310.8990478515625,
+        381.7917785644531,
+        370.923583984375,
+        399.74774169921875
+      ],
+      "text": "Cycle - 1: \nCycles 0 to k - 1: \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R110",
+      "pdf_page": 3,
+      "bbox": [
+        311.5,
+        427.70263671875,
+        373.1470031738281,
+        436.6693420410156
+      ],
+      "text": "Cycles k to n - 1: \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R110",
+      "pdf_page": 3,
+      "bbox": [
+        384.09967041015625,
+        381.0244445800781,
+        524.8001708984375,
+        454.8477478027344
+      ],
+      "text": "initialize w,' = 0, x, = xo. \ncompute u,c, /(x, + y,), and accumulate \ninto w i , O i i i k - l .  \ncompute w, = wi/d,-'; insert w, in out - \nput stream. \npropagate results from previous cells. \n(Cycle n - 1 is the same as cycle - 1 of \nthe next block). \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R110",
+      "pdf_page": 3,
+      "bbox": [
+        311.29998779296875,
+        464.3917541503906,
+        530.0917358398438,
+        648.8477783203125
+      ],
+      "text": "This computation is synchronized by propagating a binary timing \nsignal Ti through the cells. T, can be generated at the prepro- \ncessing cell Cpre, so that \n= 1 for 0 I i I k - 1, and Ti = 0 for \nk I i I n - 1. This enables the Cauchy cells to recognize the \nbeginning, the k + 1st cycle, and the end of a code block. T, goes \nthrough one delay unit at each Cauchy cell. The complete \nCauchy encoder is shown in Fig. 6. \nThe Cauchy encoder can be greatly simplified if the constants \nci and dj are set to 1. In this case, the resulting code is not the \noriginal RS code, but a GRS code with the same error-correc- \ntion capabilities. The simplified encoder does not require the \npreprocessing cell Cpre, the circuitry for transforming wj into w,, \nor a second set of data lines (since the streams ui and uici are \nidentical in this case). \nAnother interesting property of the Cauchy encoder is that it \nis easily reconfigurable for variable redundancy: Any redun- \ndancy r ' I  r can be accommodated by forcing the last r - r' \ncells of the encoder to be in \"message propagation\" mode \n(switch S 1  at position A) all the time, and by initializing the \nvalues of the constants d j  and y j  in each cell according to \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R110",
+      "pdf_page": 4,
+      "bbox": [
+        85.29890441894531,
+        142.77110290527344,
+        300.2078857421875,
+        179.42709350585938
+      ],
+      "text": "(4147) for the desired redundancy value. The set of roots of the \ncode is also easily reconfigured by changing the values of d j  and \nyj, as well as the value of the integer U in the initial preprocess- \ning cell. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R110",
+      "pdf_page": 4,
+      "bbox": [
+        140.5,
+        361.8550109863281,
+        247.7071533203125,
+        394.8519287109375
+      ],
+      "text": "- ( n -  l-i)0 \nn \nfffl-l-‘l ’ \nO < t < k - 1  \nf f i  \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R110",
+      "pdf_page": 4,
+      "bbox": [
+        86.19999694824219,
+        414.671142578125,
+        190.52267456054688,
+        423.5271301269531
+      ],
+      "text": "It follows from (6) and (9) that \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R110",
+      "pdf_page": 4,
+      "bbox": [
+        85.79949951171875,
+        455.2711181640625,
+        301.6829528808594,
+        491.8135070800781
+      ],
+      "text": "Starting with initial value cO, the sequence ci can be generated \nusing the recursion in (10). The value of c, + is obtained from ci \nusing one division, one full multiplication, one constant multipli- \ncation, and two constant additions. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R110",
+      "pdf_page": 4,
+      "bbox": [
+        85.7989273071289,
+        575.0057373046875,
+        301.3926086425781,
+        628.1329956054688
+      ],
+      "text": "[l] E. R. Berlekamp, Algebraic Coding Theory. Laguna Hills, C A  \nAegean Park Press, 1984. \n[2] F. J. MacWilliams and N. J. A. Sloane, The Theory of Error-Cor- \nrecfing Codes. Amsterdam: North-Holland, 1977. \n[31 R. M. Roth and G. Seroussi, “On generator matrices of MDS \ncodes,” IEEE Trans. Inform. Theory, vol. IT-31, no. 6, pp. 826-830, \nNov. 1985. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R110",
+      "pdf_page": 4,
+      "bbox": [
+        308.29998779296875,
+        141.927490234375,
+        523.1651000976562,
+        180.73269653320312
+      ],
+      "text": "[4] E. R. Berlekamp, G. Seroussi, and P. Tong, “Hypersystolic Reed- \nSolomon decoder,” U.S. Patent 4 958 348, issued Sept. 1990. \n[5] G. Seroussi, “Hypersystolic Reed-Solomon encoder,” US. Patent \n4 835 775, issued May 1989. \n[6] P. Tong, private communication. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R110",
+      "pdf_page": 4,
+      "bbox": [
+        308.59967041015625,
+        476.0711364746094,
+        524.1224975585938,
+        559.0919189453125
+      ],
+      "text": "It is well known ([l], Theorem 2.35), that every finite exten- \nsion F,, of a finite field F has a normal basis over F. It is also \nknown that F,, has a self-complementary (in short, SC) basis \nover F if and only if q(q - n )  is even [2]. Recently [3], it was \nshown that F,, has a self-complementary normal (in short, SCN) \nbasis if and only if IZ is odd or n = 2 (mod4) and q is even. \nIn this correspondence, we present explicit formulas for sets \nof p elements forming a SCN basis of F, over F; where p is the \ncharacteristic of F. This result leads to a straightforward con- \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    }
+  ]
+}

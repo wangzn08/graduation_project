@@ -1,0 +1,72 @@
+Information 2023, 14, 475
+10 of 15
+Table 5. The positions with non-zero bits.
+g
+0
+1
+2
+3
+4
+5
+6
+[z]
+0
+1
+3
+7
+15
+31
+63
+Table 6. Instance of the simpliﬁed values used for RC [7].
+Hexadecimal
+Binary
+Positions with Value 1
+8009
+1000000000001001
+15th = 1, 7th = 0, 3rd = 1, 1st = 0, 0th = 1
+0000
+0000000000000000
+31st = 0
+0000
+0000000000000000
+-
+8000
+1000000010001000
+63th = 1
+4.4. Truncating Process
+The truncating process in the Keccak algorithm serves as the inverse operation to
+the mapping phase. It aims to generate a 1600-bit binary word (string) from a state
+represented as a three-dimensional array with dimensions 5 × 5 × 64 bits. Once the
+1600-bit binary word is generated, it undergoes a segmentation process to produce a
+digest output of the desired size. The digest output size can vary depending on the
+speciﬁc requirements or security level for applying the Keccak algorithm. The truncation
+process involves converting the three-dimensional state array into a linear sequence of
+bits. The 5 × 5 × 64 bits are concatenated together, resulting in a 1600-bit binary word.
+Subsequently, the generated 1600-bit binary word is segmented or divided into smaller
+portions to produce the desired digest output. The segmentation process typically involves
+extracting a contiguous sequence of bits from the binary word, which matches the desired
+output size. By truncating the 1600-bit binary word and extracting the appropriate segment,
+the Keccak algorithm produces the ﬁnal digest output, which results from applying the
+cryptographic hash function on the input data. The digest output can be of varying sizes,
+such as 224 bits, 256 bits, 384 bits, or 512 bits, depending on the speciﬁc variant of Keccak
+being used and the desired level of security.
+5. Experimental Outcomes
+In our study, we employed the Virtex-5, Virtex-6, and Virtex-7 FPGA boards to com-
+prehensively compare the suggested strategy with other existing studies, ensuring a fair
+assessment. To implement the methods, we utilized the Xilinx ISE tool for the Virtex-5
+and Virtex-6 designs, while the Virtex-7 design was implemented using Xilinx Vivado.
+The information provided in Tables 7 and 8 corresponds to the results obtained after the
+post-implementation stage in the FPGA design process. We want to emphasize that the
+post-implementation stage is critical, as it considers the complete design and provides the
+most accurate representation of the resources used by the design on the FPGA chip.
+5.1. Veriﬁcation Tests
+We performed simulations and veriﬁcation tests to validate our techniques’ function-
+ality. In particular, we utilized valid examples provided by the NIST [35] to verify the full
+functioning of our implementation. This validation process ensures that the implemented
+techniques are functioning as intended by correctly producing the desired outcomes, and it
+veriﬁes whether the outcomes match the expected results, ensuring that the methods
+produce reliable and precise outputs.
+5.2. Performance Metrics and Outcomes of Our Architecture
+The FPGA implementation results were extensively examined to evaluate various
+standard performance metrics to guarantee a fair and meaningful comparison employed
+in the existing literature [19], including achievable frequency (maximum), area utilization,

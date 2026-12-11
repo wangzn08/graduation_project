@@ -1,0 +1,116 @@
+3844
+IEEE TRANSACTIONS ON VERY LARGE SCALE INTEGRATION (VLSI) SYSTEMS, VOL. 34, NO. 12, DECEMBER 2026
+TABLE V
+ASIC LOGIC SYNTHESIS SUMMARY (200 MHZ, 110 NM CMOS)
+to three synergistic factors: 1) the superior area eﬃciency
+of the uniﬁed modules, which are DSP-free and BRAM-
+eﬃcient; 2) the maximized operating frequency; and 3) the
+minimized total latency achieved by the proposed FGOES
+architecture.
+For HQC-3 and HQC-5, the only directly comparable work
+supporting all three security levels is [10]. The ATP of
+[10] is 2.33× and 2.25× larger than ours for HQC-3 and
+HQC-5, respectively. The slightly smaller ratio at the higher
+security level reﬂects the larger ω values, which increase the
+proportion of computation time that is parameter-dependent
+(e.g., duplicate detection) and thus less amenable to scheduling
+overlap.
+E. ASIC Performance
+To complement the FPGA implementation results and pro-
+vide a technology-mapped assessment of the proposed HQC
+accelerator, we performed ASIC synthesis using a standard
+110-nm CMOS process. The design was synthesized at a
+target clock frequency of 200 MHz (corresponding to a clock
+period of 5.0 ns) with practical I/O constraints, allocating
+30% of the clock period to I/O delays and 10% to setup
+clock uncertainty. Synthesis was conducted across three stan-
+dard process corners—typical (TT, 1.20 V/25 ◦C), slow (SS,
+1.08 V/125 ◦C), and fast (FF, 1.32 V/−40 ◦C)—to verify
+timing closure and estimate postsynthesis power under varying
+process, voltage, and temperature (PVT) conditions. Table V
+summarizes the ASIC synthesis results across all three corners.
+Postsynthesis results meet 200-MHz setup timing at all
+three PVT corners. Memory macros occupy 4.55 mm2 (81.4%
+at TT), while the standard-cell area is 1.03–1.10 mm2
+(1097–1111 kGE). Under vectorless 10% input activity, total
+power is estimated at 98.41–166.40 mW; memory and clock
+networks contribute 23%–27% of total power and 41%–45%
+of dynamic power, respectively. Without workload-derived
+VCD/SAIF or silicon measurements, these results are pre-
+liminary and do not establish absolute application energy
+eﬃciency.
+VI. CONCLUSION
+We present an area-eﬃcient, ﬁxed-bitstream HQC accelera-
+tor that supports control-driven selection of the KEM operation
+and security level. The accelerator integrates a uniﬁed PSM,
+a four-way PPAM with a shared register bank, and FGOES.
+Implemented on an Artix-7 FPGA, it occupies 9491.5 EqS
+and achieves ATP improvement factors of 2.05×–11.02× over
+the evaluated designs. The 110-nm ASIC synthesis results
+provide a preliminary technology-mapped assessment of the
+proposed architecture. The reported power values are vector-
+less estimates based on assumed switching activity and should
+not be interpreted as silicon measurements or as evidence
+of absolute application energy eﬃciency. For ﬁxed public
+parameters, the duplicate-check control path completes the
+full scan without early termination, thereby eliminating cycle-
+count variation arising from this speciﬁc source. This property
+applies only to the duplicate-check control path and does
+not establish general side-channel resistance. Other potential
+sources of timing leakage, power and electromagnetic side
+channels, higher order attacks, and proﬁling attacks have not
+been evaluated; their assessment is left for future work. Source
+code is available at https://github.com/ZzzJ1x/psm.git
+REFERENCES
+[1]
+P. Shor, “Algorithms for quantum computation: Discrete logarithms and
+factoring,” in Proc. 35th Annu. Symp. Found. Comput. Sci., Nov. 1994,
+pp. 124–134.
+[2]
+Q. D. Truong, H. Nguyen, T. Tan Nguyen, and H. Lee, “NIST
+post-quantum cryptography standards: A comprehensive review of
+theoretical foundations and implementations,” IEEE Access, vol. 14,
+pp. 14069–14097, 2026.
+[3]
+National Institute of Standards and Technology. (Aug. 2024). Module-
+Lattice-Based Key-Encapsulation Mechanism Standard. National Insti-
+tute of Standards and Technology, Federal Information Processing Stan-
+dards Publication FIPS 203. [Online]. Available: https://csrc.nist.gov/
+pubs/ﬁps/203/ﬁnal
+[4]
+C. A. Melchor et al. (Aug. 2025). Hamming Quasi-Cyclic (HQC). NIST
+Post-Quantum Cryptography Standardization Project, Version Dated.
+Selected by NIST for Standardization. [Online]. Available: https://
+pqc-hqc.org
+[5]
+P. Reazaei, A. S. K. Rashid, A. A. Mand, and M. Saberikamarposhti,
+“Post-quantum key encapsulation mechanisms: A comparative review of
+ML-KEM, BIKE, and HQC,” in Proc. 22nd IEEE Int. Colloq. Signal
+Process. Its Appl. (CSPA), May 2026, pp. 342–347.
+[6]
+M. Sch¨oﬀel, J. Feldmann, and N. Wehn, “Code-based cryptography in
+IoT: A HW/SW co-design of HQC,” in Proc. IEEE 8th World Forum
+Internet Things (WF-IoT), Oct. 2022, pp. 1–7.
+[7]
+A. Dolmeta et al., “TYRCA: A RISC-V tightly-coupled accelerator
+for code-based cryptography,” in Proc. Design, Autom. Test Eur. Conf.
+(DATE), Mar. 2025, pp. 1–7.
+[8]
+S. Deshpande, C. Xu, M. Nawan, K. Nawaz, and J. Szefer, “Fast
+and eﬃcient hardware implementation of HQC,” in Selected Areas
+in Cryptography—SAC 2023 (Lecture Notes in Computer Science),
+vol. 14201. Cham, Switzerland: Springer, 2024, pp. 297–321.
+[9]
+C. Li, S. Song, J. Tian, Z. Wang, and C¸ . K. Koc¸, “An eﬃcient hardware
+design for fast implementation of HQC,” in Proc. IEEE 36th Int. Syst.
+Chip Conf. (SOCC), Sep. 2023, pp. 1–6.
+[10] F. Antognazza, A. Barenghi, and G. Pelosi, “An eﬃcient and uniﬁed
+RTL accelerator design for HQC-128, HQC-192, and HQC-256,” IEEE
+Trans. Comput., vol. 74, no. 7, pp. 2306–2320, Jul. 2025.
+[11] F. Antognazza, A. Barenghi, G. Pelosi, and R. Susella, “A high eﬃciency
+hardware design for the post-quantum KEM HQC,” in Proc. IEEE Int.
+Symp. Hardw. Oriented Secur. Trust (HOST), May 2024, pp. 431–441.
+[12] P. He, Y. Tu, and J. Xie, “LOCS: LOw-latency and ConStant-timing
+implementation of ﬁxed-weight sampler for HQC,” in Proc. IEEE Int.
+Symp. Circuits Syst. (ISCAS), May 2023, pp. 1–5.
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 10:32:41 UTC from IEEE Xplore.  Restrictions apply. 

@@ -1,0 +1,158 @@
+the private key of the sender. Thanks to this 
+signature, 
+the 
+security 
+of 
+the 
+transactions 
+is 
+guaranteed. Consequently, it is possible to avoid 
+any modification of these transactions during the 
+transmission. [9-10] 
+- Blocks: A block is a record in the Blockchain that 
+contains confirmed transactions. Thus, each current 
+transaction will be added to a block. After a period, 
+for a new block containing transactions to be added to 
+the  Blockchain,  it must be validated by a selected 
+person called a miner. This validation operation is 
+called mining. The block is validated by using a 
+consensus. [9-10] 
+- Chained Blocks: Each block of the Blockchain is 
+linked to the previous block. This link is done by 
+inserting the hash specific to the previous block. 
+Therefore, the hash of each block includes not only 
+the hash of the block itself but also the hash of the 
+previous block. This way we can protect our 
+blockchain from any form of corruption. This 
+prevents any modification of the content of existing 
+blocks. [9-10] 
+- Smart contract : A smart contract is a software 
+"installed" on a blockchain solution. It is the most 
+important 
+link 
+in 
+our 
+blockchain. 
+It 
+runs 
+automatically 
+as 
+soon 
+as 
+the 
+various 
+pre-
+programmed constraints are verified. Although it is 
+not a legal document in itself, the smart contract 
+automates 
+the 
+execution 
+of 
+a 
+contractual 
+commitment. [9-10] 
+B. Consensus Algorithm 
+A secure chain is a single master chain whose state is 
+consistent. Each valid block added to this chain adds to the 
+overall trust level of the chain. Miners compete to add their 
+block to the chain. What happens if everyone wants to add 
+their candidate block to the chain? 
+Each candidate block is none other than that of a 
+competing miner. In this context, several questions arise: 
+What is the next block to be added to the chain? Can our 
+miners agree on the next block? Is there a method or a 
+protocol to choose the next block? 
+The answer to these questions is yes. There is, in fact, a 
+protocol that allows this task to be done. It is called Proof of 
+Work (PoW). PoW [5,12] uses a method that was 
+discussed earlier. It is the versatile hash technology. 
+Let's now talk about Proof of Work as it is used  in 
+Bitcoin and Ethereum. Let's introduce this approach from the 
+miner's perspective. First of all, we need to calculate the hash 
+of the block header elements which is a fixed value, and a 
+nonce which is a variable. If the hash value is less than 2 by 
+128 for Bitcoins, and less than the difficulty function for 
+Ethereum blockchains, the puzzle will be solved. Otherwise, 
+the process must be repeated after changing the nonce value. 
+If the puzzle has been solved, the winning block should 
+be broadcast and verified by the other miners. The non- 
+winning miner nodes add the new block to the local copy of 
+the chain and move on to work on the next block.  The 
+winner receives a reward for creating the block. Proof of 
+work is a consensus protocol used by the Bitcoin and 
+Ethereum blockchain. 
+Several protocols exist today, but the most used are proof 
+of work (PoW), proof of stake (Pos), and proof of authority 
+(PoA) which is a more recently created protocol than both 
+PoW and PoS. 
+In Table 1, we compare the most known consensus. 
+Protocol 
+Advantages 
+Disadvantages 
+PoW 
+- Safe  
+- Stable  
+- High degree of 
+freedom of nodes 
+- High degree of 
+decentralization, 
+open node system 
+- Weak scalability  
+- low 
+performance 
+Causing 
+hardware 
+equipment waste 
+- High 
+energy 
+consumption 
+PoS 
+- Less energy  
+- High degree of 
+decentralization, 
+open node system 
+- Complex 
+implementation 
+process  
+- Security breach 
+PoA 
+- Less energy  
+- High performance 
+- Finality 
+- Weak 
+degree 
+of 
+decentralization 
+-  closed node system 
+As shown in the table, we notice that PoW remains the 
+most greedy, most powerful and most secure consensus. For 
+this reason we find that this heavy consensus is still used by 
+Bitcoin, Ethereum and other public blockchains to maintain 
+the security of the information.  
+The proof of stake commonly called the consensus of the 
+rich is generally used in private blockchains. This consensus 
+allows the richest nodes (which have the most computing 
+power) to validate block creation. This validation is therefore 
+done thanks to the power and not via the resolution of the 
+PoW. 
+PoA is more secure than PoS but less efficient than PoW. 
+This being said, it has a very limited consumption compared 
+to PoW. Hence the usefulness of using it especially in the 
+framework of authorized Blockchains. 
+III. CONSENSUS IMPLEMENTATION 
+Keccak is a hash function based on the sponge 
+construction. It is considered as a sponge function 
+family. Keccak has several parameters that can be 
+chosen by the user. 
+The underlying function is a permutation chosen 
+in 7 Keccak-f permutations, denoted Keccak-f[b]. 
+ b∈{25,50,100,200,400,800,1600} represents the width of 
+the permutation. 
+Organization of the state as an array of 5×5 lanes, 
+each of length w∈{1,2,4,8,16,32,64} and b=25w. When 
+implemented on a 64-bit processor, a lane of Keccak- 
+f[1600] can be represented as a 64-bit CPU word. [11,13] 
+In figure 2, we represent the keccak different 
+functionalities. 
+ 
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 11:04:24 UTC from IEEE Xplore.  Restrictions apply. 

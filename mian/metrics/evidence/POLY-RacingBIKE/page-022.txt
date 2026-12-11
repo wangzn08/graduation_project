@@ -1,0 +1,166 @@
+22
+Racing BIKE: Improved Polynomial Multiplication and Inversion in Hardware
+Table 5: Comparison of stand-alone key generation modules for r = 12 323.
+Utilization
+Performance
+Conﬁguration
+Logic
+Memory
+Area
+Cycles
+Frequency
+Latency
+b
+s
+d
+PRNG*
+LUT
+FF
+BRAM
+Slices
+Cycles
+MHz
+ms
+This work – High Speed (s = b)
+32
+32
+2
+
+9 880
+3 321
+5
+3 070
+344 777
+130.91
+2.63
+64
+64
+2
+
+24 564
+6 255
+10
+7 776
+106 243
+104.65
+1.02
+128
+128
+1
+
+82 457
+17 510
+19
+25 009
+55 135
+113.95
+0.484
+This work – Best AT product for inversion
+32
+23
+2
+
+7 791
+3 004
+5
+2 179
+462 533
+125
+3.7
+64
+31
+2
+
+12 741
+4 169
+10
+3 694
+187 097
+98.04
+1.91
+128
+16
+1
+
+14 705
+4 709
+19
+4 121
+189 897
+113.64
+1.67
+KeyGen from [RBMG21]
+32
+–
+–
+
+2 074
+659
+4
+649
+2 671 076
+131.58
+20.30
+64
+–
+–
+
+4 432
+1 285
+5
+1 285
+748 964
+113.64
+6.59
+128
+–
+–
+
+12 654
+3 554
+10
+3 554
+258 750
+96.15
+2.69
+* The PRNG (Keccak) is used to sample (h0, h1) (the core consumes roughly 800 slices).
+of slices while achieving comparable performance results. Particularly, the latency of the
+key generation is signiﬁcantly improved due to the inversion module. However, the number
+of clock cycles for the encapsulation and decapsulation slightly increased. This slight
+increase is due to the sparse polynomial multiplier.
+Since the latency of the sparse multiplier is proportional to the Hamming weight of the
+sparse polynomial (cf. Equation 1), the schoolbook multiplier achieves a better performance
+when the Hamming weight of the sparse polynomial exceeds a certain value. More precisely,
+the latency of the schoolbook multiplier from [RBMG21] is deﬁned by
+Lschool =
+lr
+b
+m2
++ 3 ·
+lr
+b
+m
++ 1.
+(5)
+In case Lmult(th) results in a larger latency than Lschool for a Hamming weight th and
+a ﬁxed ⌈r/b⌉, the schoolbook multiplier ﬁnishes the corresponding multiplication in less
+clock cycles. In BIKE, this phenomena only appears for b = 128 and for the parameter
+sets of the security levels 1 and 3. However, especially for b = 128 the sparse multiplier
+achieves a considerably better AT product as shown in Table 3.
+Besides implementation results for BIKE, Table 6 also provides implementation costs
+and performance values for other code-based cryptographic schemes submitted to the
+NIST standardization process. As already pointed out in [RBMG21], the comparison to
+the Classic McEliece implementation is diﬃcult. On the one hand, the reported numbers
+are only for the Public-Key Encryption (PKE) scheme and not for the KEM. On the other
+hand, the Classic McEliece design consumes a huge amount of BRAMs which requires to
+use larger and more expensive FPGAs.
+The hardware design for HQC was recently presented in the latest speciﬁcation
+[MAB+21] and is based on a high-level synthesis. While our hardware design of BIKE
+achieves similar performance results for the encapsulation and decapsulation, HQC has a
+faster key generation since no polynomial inversion is required.
+Eventually, the last part of Table 6 reports recent hardware implementation results from
+other post-quantum schemes which were selected as ﬁnalists in the NIST standardization
+process. We list the corresponding implementation costs and performance numbers from
+lattice-based schemes including CRYSTALS-KYBER, LightSaber, and NTRU Prime. In
+general, the comparison shows that lattice-based schemes cost less area and achieve lower
+latencies than the code-based KEM operations.

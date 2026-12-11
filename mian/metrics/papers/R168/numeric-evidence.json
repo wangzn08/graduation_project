@@ -1,0 +1,1600 @@
+[
+  {
+    "evidence_id": "R168-P001-B00001",
+    "paper_id": "R168",
+    "pdf_page": 1,
+    "bbox": [
+      48.9640007019043,
+      30.842126846313477,
+      563.03759765625,
+      37.81592559814453
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "IEEE TRANSACTIONS ON VERY LARGE SCALE INTEGRATION (VLSI) SYSTEMS, VOL. 34, NO. 7, JULY 2026\n2321\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R168-2026.pdf",
+    "source_sha256": "fc5e1fcb411a67732e34bcd4fe2e4dc15873da0b4ca38a0cee8fde2c4e433ca5"
+  },
+  {
+    "evidence_id": "R168-P001-B00002",
+    "paper_id": "R168",
+    "pdf_page": 1,
+    "bbox": [
+      48.96397399902344,
+      154.81494140625,
+      300.0241394042969,
+      351.8432922363281
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Abstract—Reed–Solomon (RS) codes are widely used in modern\ncommunication and storage systems. However, conventional iteration-\nbased RS decoder architectures are struggling to meet the stringent\ndemands of emerging latency-critical applications. Although noniterative\narchitectures have been proposed for t ≤4 RS codes with low latency\nand low complexity, the design of such architectures remains largely\nunexplored for ﬁve-error-correcting RS codes. Motivated by this gap, we\nextend the Peterson–Gorenstein–Zierler (PGZ) algorithm to directly com-\npute the error locator polynomial for t = 5 RS codes, thereby eliminating\nthe need for iterative computation in the circuit. Then, a systematic three-\nstep optimization method is further proposed to mitigate the hardware\ncomplexity increase caused by PGZ, which signiﬁcantly decreases the\nrequired number of multipliers. Besides, given the prohibitive complexity\nof noniterative root-ﬁnding algorithms for t = 5 RS codes, we instead\nadopt a hybrid PGZ-Chien search (PGZ-CS) architecture for the whole\ndecoder. Based on the proposed methods, a low-latency and area-eﬃcient\nt = 5 RS decoder is ﬁnally developed and implemented under the\nexample RS(255, 245, and 5) code. Synthesized under 28-nm CMOS\ntechnology, the proposed decoder reduces decoding latency by 65.6%,\noverall area by 29.7%, and power consumption by 32.6% compared to the\ncompensated simpliﬁed reformulated inversionless Berlekamp–Massey\n(CS-RiBM) decoder.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R168-2026.pdf",
+    "source_sha256": "fc5e1fcb411a67732e34bcd4fe2e4dc15873da0b4ca38a0cee8fde2c4e433ca5"
+  },
+  {
+    "evidence_id": "R168-P001-B00003",
+    "paper_id": "R168",
+    "pdf_page": 1,
+    "bbox": [
+      48.96397399902344,
+      389.11248779296875,
+      300.02667236328125,
+      571.01953125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "I. INTRODUCTION\nReed–Solomon (RS) codes are widely used in communication\nstandards (e.g., ITU-T G.975.1 and UniﬁedBus1) [1], [2] and storage\nsystems [3], [4], due to their robust error-correcting capability and\neﬃcient hardware implementation.\nOver the past several decades, the majority of RS decoder archi-\ntectures have centered on iterative key-equation solving algorithms,\nsuch as the reformulated inversionless Berlekamp–Massey (riBM)\nalgorithm, the degree computationless modiﬁed Euclid (DCME)\nalgorithm, the compensated simpliﬁed riBM algorithm (CS-RiBM),\nand the enhanced parallel inversionless Berlekamp–Massey algorithm\n(ePiBM) [5], [6], [7], [8]. However, the rise of latency-critical appli-\ncations, notably short-reach interconnects within high-performance\ncomputing (HPC) and artiﬁcial intelligence (AI) clusters, has created\na growing demand for low-latency decoding solutions tailored to\nhigh-rate RS codes [9].\nFor RS decoders, the latency bottleneck lies in the iterative\ncomputation of the error locator polynomial and the error evaluator\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R168-2026.pdf",
+    "source_sha256": "fc5e1fcb411a67732e34bcd4fe2e4dc15873da0b4ca38a0cee8fde2c4e433ca5"
+  },
+  {
+    "evidence_id": "R168-P001-B00004",
+    "paper_id": "R168",
+    "pdf_page": 1,
+    "bbox": [
+      48.96397399902344,
+      584.1507568359375,
+      300.0221252441406,
+      727.5128173828125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Received 30 January 2026; revised 1 April 2026; accepted 21 April\n2026. Date of publication 11 May 2026; date of current version 11 June\n2026. This work was supported in part by the National Natural Science\nFoundation of China under Grant 62304103, in part by Guangdong Basic\nand Applied Basic Research Foundation under Grant 2025A1515010161,\nand in part by Shenzhen Science and Technology Program under Grant\nRCBS20231211090610015. (Haobin Xu and Zichuan Qiu contributed equally\nto this work.) (Corresponding author: Suwen Song.)\nHaobin Xu, Zichuan Qiu, Suwen Song, and Zhongfeng Wang are with\nthe School of Integrated Circuits, Sun Yat-sen University, Shenzhen 518107,\nChina (e-mail: songsw5@mail.sysu.edu.cn).\nLiyang Zhou is with the Network Technology Laboratory, Huawei Tech-\nnologies Company Ltd., Shanghai 201700, China (e-mail: zhouliyang@\nhuawei.com).\nDigital Object Identiﬁer 10.1109/TVLSI.2026.3689157\n1Trademarked.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R168-2026.pdf",
+    "source_sha256": "fc5e1fcb411a67732e34bcd4fe2e4dc15873da0b4ca38a0cee8fde2c4e433ca5"
+  },
+  {
+    "evidence_id": "R168-P001-B00005",
+    "paper_id": "R168",
+    "pdf_page": 1,
+    "bbox": [
+      311.9779052734375,
+      154.90213012695312,
+      563.0402221679688,
+      462.7477111816406
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "polynomial. To address this, noniterative algorithms with low com-\nplexity and low latency have been proposed for RS codes that\ncorrect double-symbol and triple-symbol errors [10], [11]. More\nrecently, for quadruple-error-correcting (t\n=\n4) RS codes, the\nPeterson–Gorenstein–Zierler (PGZ) algorithm has been employed\nto directly compute the error locator polynomial [12], [13]. The\nerror locations are then determined by ﬁnding the roots of the\nerror locator polynomial via direct computing methods, including\nthe auxiliary equation method [12] and the aﬃne polynomial method\n[13], which avoids the traversal operations in Chien search (CS).\nThese approaches signiﬁcantly reduce the overall decoder latency and\ncomplexity for t ≤4 RS codes. While quadruple-error-correcting RS\ncodes are adopted in current AI interconnects, per-lane rates above\n100 Gb/s may cause signal degradation, making t = 4 insuﬃcient.\nAlthough t = 5 RS codes provide higher coding gain and reliability,\nthey also incur higher decoding latency, which motivates a low-\nlatency architecture.\nHowever, for ﬁve-error-correcting RS codes, the auxiliary equa-\ntion method does not provide a feasible solution for root ﬁnding.\nAlternatively, the application of the aﬃne polynomial method may\ngenerate pseudoroots that necessitate additional elimination steps,\nconsequently increasing decoding latency. At the same time, the\ncomplexity of computing the error locator polynomial for ﬁve-error-\ncorrecting RS codes also exhibits a marked increase when using the\nPGZ algorithm. Until now, low-latency and area-eﬃcient decoding\narchitectures tailored for t = 5 RS codes have received scant attention,\nand no practical implementation has been demonstrated despite their\nincreasing potential in AI cluster interconnects, in which latency is\nthe paramount performance metric.\nTo address the issues, this brief makes the following contributions\nfor ﬁve-error-correcting RS codes.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R168-2026.pdf",
+    "source_sha256": "fc5e1fcb411a67732e34bcd4fe2e4dc15873da0b4ca38a0cee8fde2c4e433ca5"
+  },
+  {
+    "evidence_id": "R168-P001-B00006",
+    "paper_id": "R168",
+    "pdf_page": 1,
+    "bbox": [
+      321.9399108886719,
+      476.6953125,
+      563.0374145507812,
+      655.0267333984375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1) To eliminate the iterative computation in the circuit, we extend\nthe PGZ algorithm to directly calculate the error locator\npolynomial. For eﬃcient hardware implementation of PGZ, a\nsystematic optimization method is proposed, including precom-\nputing expressions, reusing computation terms, and combining\nlike terms. Compared to the nonoptimized PGZ-based module,\nthe number of adders and multipliers is reduced by 43.5% and\n39.1%, respectively.\n2) To avoid the prohibitive complexity of noniterative root-ﬁnding\nalgorithms, we adopt a hybrid PGZ-Chien search (PGZ-CS)\narchitecture to eﬃciently ﬁnd error locations and error values.\nBased on the proposed architecture, an RS(255, 245, 5) decoder\nis implemented with an end-to-end decoding latency of four\nclock cycles (CCs). Synthesized under 28-nm CMOS tech-\nnology, the proposed decoder achieves a decoding latency of\n4.84 ns, representing a 65.6% reduction compared to the CS-\nRiBM decoder, while the overall area is reduced by 29.7%\nsimultaneously.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R168-2026.pdf",
+    "source_sha256": "fc5e1fcb411a67732e34bcd4fe2e4dc15873da0b4ca38a0cee8fde2c4e433ca5"
+  },
+  {
+    "evidence_id": "R168-P001-B00007",
+    "paper_id": "R168",
+    "pdf_page": 1,
+    "bbox": [
+      94.10990905761719,
+      734.6942749023438,
+      517.8883666992188,
+      760.9290161132812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1063-8210 © 2026 IEEE. All rights reserved, including rights for text and data mining, and training of artiﬁcial intelligence and\nsimilar technologies. Personal use is permitted, but republication/redistribution requires IEEE permission.\nSee https://www.ieee.org/publications/rights/index.html for more information.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R168-2026.pdf",
+    "source_sha256": "fc5e1fcb411a67732e34bcd4fe2e4dc15873da0b4ca38a0cee8fde2c4e433ca5"
+  },
+  {
+    "evidence_id": "R168-P002-B00008",
+    "paper_id": "R168",
+    "pdf_page": 2,
+    "bbox": [
+      48.9640007019043,
+      30.842126846313477,
+      563.0377197265625,
+      37.81592559814453
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2322\nIEEE TRANSACTIONS ON VERY LARGE SCALE INTEGRATION (VLSI) SYSTEMS, VOL. 34, NO. 7, JULY 2026\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R168-2026.pdf",
+    "source_sha256": "fc5e1fcb411a67732e34bcd4fe2e4dc15873da0b4ca38a0cee8fde2c4e433ca5"
+  },
+  {
+    "evidence_id": "R168-P002-B00009",
+    "paper_id": "R168",
+    "pdf_page": 2,
+    "bbox": [
+      48.9640007019043,
+      100.37957000732422,
+      146.3745574951172,
+      108.34967041015625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 1. RS decoding process.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R168-2026.pdf",
+    "source_sha256": "fc5e1fcb411a67732e34bcd4fe2e4dc15873da0b4ca38a0cee8fde2c4e433ca5"
+  },
+  {
+    "evidence_id": "R168-P002-B00010",
+    "paper_id": "R168",
+    "pdf_page": 2,
+    "bbox": [
+      48.963958740234375,
+      129.75245666503906,
+      300.0271301269531,
+      272.27935791015625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "II. CONVENTIONAL RS DECODING ALGORITHM\nRS code RS (n, k, t) is a type of linear block code deﬁned over\nGalois ﬁeld GF(2m), where the k symbols are encoded into the\nn symbols and n ≤2m −1. Hard-decision decoding algorithms\nof RS codes are capable of correcting t = ⌊(n −k)/2⌋errors, as\ntypically shown in Fig. 1. In the syndrome computation (SC) stage,\nthe syndrome polynomial is deﬁned as S (x) = P2t\ni=1 S ixi−1 and\ncomputed according to the received codeword. In the Chien search\nand error evaluator (CSEE) stage, error locations in the received\ncodeword are identiﬁed by examining whether αi is a root of the error\nlocator polynomial Λ(x) from the key-equation solver (KES) stage for\n0 ≤i < n −1, and α is the primitive element in GF(2m). Subsequently,\nerror values are computed via (1) [14], where 0 ≤i < n −1, Λ′(x)\nis the derivative of Λ(x) and Ω(x) is the error evaluator polynomial\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R168-2026.pdf",
+    "source_sha256": "fc5e1fcb411a67732e34bcd4fe2e4dc15873da0b4ca38a0cee8fde2c4e433ca5"
+  },
+  {
+    "evidence_id": "R168-P002-B00011",
+    "paper_id": "R168",
+    "pdf_page": 2,
+    "bbox": [
+      140.22596740722656,
+      277.6612548828125,
+      186.5428009033203,
+      294.6932373046875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "vi = x2tΩ(x)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R168-2026.pdf",
+    "source_sha256": "fc5e1fcb411a67732e34bcd4fe2e4dc15873da0b4ca38a0cee8fde2c4e433ca5"
+  },
+  {
+    "evidence_id": "R168-P002-B00012",
+    "paper_id": "R168",
+    "pdf_page": 2,
+    "bbox": [
+      187.73800659179688,
+      277.85247802734375,
+      300.0223693847656,
+      302.95892333984375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "ˇˇˇˇ\nx=α−i.\n(1)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R168-2026.pdf",
+    "source_sha256": "fc5e1fcb411a67732e34bcd4fe2e4dc15873da0b4ca38a0cee8fde2c4e433ca5"
+  },
+  {
+    "evidence_id": "R168-P002-B00013",
+    "paper_id": "R168",
+    "pdf_page": 2,
+    "bbox": [
+      48.9640007019043,
+      305.8719787597656,
+      300.02593994140625,
+      474.24053955078125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "For the existing RS decoders, the KES stage is the bottleneck\nthat determines the overall decoding latency. Most traditional KES\narchitectures are based on riBM [5], which simultaneously solves\nΛ(x) and Ω(x). These architectures beneﬁt from regular data ﬂow\nand straightforward hardware implementations, with a critical path\nconsisting of only one multiplier and one adder. CS-RiBM [7]\nhas been proven to remove unnecessary operations in riBM with\nsimple compensation, resulting in a simpliﬁed KES architecture.\nTaking a diﬀerent approach through algebraic reformulation, ePiBM\n[8] introduces the Horiguchi–Koetter formula to reformulate the\ncomputation of Λ(x) and Ω(x), thereby further reducing the hardware\ncomplexity of the KES module. In addition, an early stop termination\nis introduced to reduce power consumption. Based on ePiBM, the\nmodiﬁed ePiBM (mePiBM) [15] precomputes z deﬁned in [8] for\nsimpliﬁed computation of the CSEE module. However, these iterative\narchitectures require 2t iterations. For a t = 5 RS code, this requires\n10 CCs, severely limiting low-latency performance.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R168-2026.pdf",
+    "source_sha256": "fc5e1fcb411a67732e34bcd4fe2e4dc15873da0b4ca38a0cee8fde2c4e433ca5"
+  },
+  {
+    "evidence_id": "R168-P002-B00014",
+    "paper_id": "R168",
+    "pdf_page": 2,
+    "bbox": [
+      48.9640007019043,
+      585.4150390625,
+      300.0245056152344,
+      644.903076171875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "A. Calculating Error Locator Polynomial Λ(x)\nAs described in [16], the relationship between the syndrome\npolynomial S (x) and the error locator polynomial Λ(x) = 1 + Λ1x +\n· · · + Λexe satisﬁes the following:\n2\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R168-2026.pdf",
+    "source_sha256": "fc5e1fcb411a67732e34bcd4fe2e4dc15873da0b4ca38a0cee8fde2c4e433ca5"
+  },
+  {
+    "evidence_id": "R168-P002-B00015",
+    "paper_id": "R168",
+    "pdf_page": 2,
+    "bbox": [
+      84.83397674560547,
+      651.6636352539062,
+      91.3704833984375,
+      682.5620727539062
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "66664\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R168-2026.pdf",
+    "source_sha256": "fc5e1fcb411a67732e34bcd4fe2e4dc15873da0b4ca38a0cee8fde2c4e433ca5"
+  },
+  {
+    "evidence_id": "R168-P002-B00016",
+    "paper_id": "R168",
+    "pdf_page": 2,
+    "bbox": [
+      91.36997985839844,
+      634.01708984375,
+      183.3238067626953,
+      691.7094116210938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "S 1\nS 2\n. . .\nS e\nS 2\nS 3\n. . .\nS e+1\nS 3\nS 4\n. . .\nS e+2\n...\n...\n...\nS e\nS e+1\n. . .\nS 2e−1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R168-2026.pdf",
+    "source_sha256": "fc5e1fcb411a67732e34bcd4fe2e4dc15873da0b4ca38a0cee8fde2c4e433ca5"
+  },
+  {
+    "evidence_id": "R168-P002-B00017",
+    "paper_id": "R168",
+    "pdf_page": 2,
+    "bbox": [
+      183.82200622558594,
+      635.9376831054688,
+      190.35850524902344,
+      644.9041137695312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "3\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R168-2026.pdf",
+    "source_sha256": "fc5e1fcb411a67732e34bcd4fe2e4dc15873da0b4ca38a0cee8fde2c4e433ca5"
+  },
+  {
+    "evidence_id": "R168-P002-B00018",
+    "paper_id": "R168",
+    "pdf_page": 2,
+    "bbox": [
+      183.82200622558594,
+      651.6646728515625,
+      190.35850524902344,
+      682.5620727539062
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "77775\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R168-2026.pdf",
+    "source_sha256": "fc5e1fcb411a67732e34bcd4fe2e4dc15873da0b4ca38a0cee8fde2c4e433ca5"
+  },
+  {
+    "evidence_id": "R168-P002-B00019",
+    "paper_id": "R168",
+    "pdf_page": 2,
+    "bbox": [
+      191.8520050048828,
+      641.3167114257812,
+      198.3885040283203,
+      650.2831420898438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R168-2026.pdf",
+    "source_sha256": "fc5e1fcb411a67732e34bcd4fe2e4dc15873da0b4ca38a0cee8fde2c4e433ca5"
+  },
+  {
+    "evidence_id": "R168-P002-B00020",
+    "paper_id": "R168",
+    "pdf_page": 2,
+    "bbox": [
+      191.8520050048828,
+      657.043701171875,
+      198.3885040283203,
+      677.18212890625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "664\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R168-2026.pdf",
+    "source_sha256": "fc5e1fcb411a67732e34bcd4fe2e4dc15873da0b4ca38a0cee8fde2c4e433ca5"
+  },
+  {
+    "evidence_id": "R168-P002-B00021",
+    "paper_id": "R168",
+    "pdf_page": 2,
+    "bbox": [
+      198.38900756835938,
+      638.998046875,
+      214.3068084716797,
+      686.7274780273438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Λe\nΛe−1\n...\nΛ1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R168-2026.pdf",
+    "source_sha256": "fc5e1fcb411a67732e34bcd4fe2e4dc15873da0b4ca38a0cee8fde2c4e433ca5"
+  },
+  {
+    "evidence_id": "R168-P002-B00022",
+    "paper_id": "R168",
+    "pdf_page": 2,
+    "bbox": [
+      214.80502319335938,
+      641.3167114257812,
+      221.34152221679688,
+      650.2831420898438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "3\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R168-2026.pdf",
+    "source_sha256": "fc5e1fcb411a67732e34bcd4fe2e4dc15873da0b4ca38a0cee8fde2c4e433ca5"
+  },
+  {
+    "evidence_id": "R168-P002-B00023",
+    "paper_id": "R168",
+    "pdf_page": 2,
+    "bbox": [
+      214.80502319335938,
+      657.043701171875,
+      229.53466796875,
+      677.18212890625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "775 =\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R168-2026.pdf",
+    "source_sha256": "fc5e1fcb411a67732e34bcd4fe2e4dc15873da0b4ca38a0cee8fde2c4e433ca5"
+  },
+  {
+    "evidence_id": "R168-P002-B00024",
+    "paper_id": "R168",
+    "pdf_page": 2,
+    "bbox": [
+      232.02603149414062,
+      641.3167114257812,
+      238.56253051757812,
+      650.2831420898438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R168-2026.pdf",
+    "source_sha256": "fc5e1fcb411a67732e34bcd4fe2e4dc15873da0b4ca38a0cee8fde2c4e433ca5"
+  },
+  {
+    "evidence_id": "R168-P002-B00025",
+    "paper_id": "R168",
+    "pdf_page": 2,
+    "bbox": [
+      232.02603149414062,
+      657.043701171875,
+      238.56253051757812,
+      677.18212890625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "664\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R168-2026.pdf",
+    "source_sha256": "fc5e1fcb411a67732e34bcd4fe2e4dc15873da0b4ca38a0cee8fde2c4e433ca5"
+  },
+  {
+    "evidence_id": "R168-P002-B00026",
+    "paper_id": "R168",
+    "pdf_page": 2,
+    "bbox": [
+      238.56202697753906,
+      639.3181762695312,
+      255.62283325195312,
+      686.7274780273438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "S e+1\nS e+2\n...\nS 2e\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R168-2026.pdf",
+    "source_sha256": "fc5e1fcb411a67732e34bcd4fe2e4dc15873da0b4ca38a0cee8fde2c4e433ca5"
+  },
+  {
+    "evidence_id": "R168-P002-B00027",
+    "paper_id": "R168",
+    "pdf_page": 2,
+    "bbox": [
+      256.12103271484375,
+      641.3167114257812,
+      262.65753173828125,
+      650.2831420898438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "3\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R168-2026.pdf",
+    "source_sha256": "fc5e1fcb411a67732e34bcd4fe2e4dc15873da0b4ca38a0cee8fde2c4e433ca5"
+  },
+  {
+    "evidence_id": "R168-P002-B00028",
+    "paper_id": "R168",
+    "pdf_page": 2,
+    "bbox": [
+      256.12103271484375,
+      657.043701171875,
+      300.02239990234375,
+      677.18212890625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "775\n(2)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R168-2026.pdf",
+    "source_sha256": "fc5e1fcb411a67732e34bcd4fe2e4dc15873da0b4ca38a0cee8fde2c4e433ca5"
+  },
+  {
+    "evidence_id": "R168-P002-B00029",
+    "paper_id": "R168",
+    "pdf_page": 2,
+    "bbox": [
+      48.96403503417969,
+      696.8405151367188,
+      300.02569580078125,
+      765.0771484375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "where 1 ≤e ≤t, and the symmetric matrix composed of syndromes\non the left-hand side of (2) is denoted as Ae. In particular, if the\nreceived codeword contains exactly e errors, Ae and all its principal\nsubmatrices Ai (for 1 ≤i < e) are nonsingular [14]. The error locator\npolynomial coeﬃcients can be obtained as follows:\n\u0002Λe, Λe−1, . . . , Λ1\n\u0003T = A−1\ne\n\u0002S e+1, S e+2, . . . , S 2e\n\u0003T .\n(3)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R168-2026.pdf",
+    "source_sha256": "fc5e1fcb411a67732e34bcd4fe2e4dc15873da0b4ca38a0cee8fde2c4e433ca5"
+  },
+  {
+    "evidence_id": "R168-P002-B00030",
+    "paper_id": "R168",
+    "pdf_page": 2,
+    "bbox": [
+      311.97796630859375,
+      163.4971923828125,
+      563.0361938476562,
+      198.44366455078125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 2. Flowchart of the M update. (a) In the ﬁrst iteration, the elements (in\nred) are selected to extract RCTs, (b) new row and column are added with\nupdated results (in green/blue), and the reusable elements (in red) are selected\nfor the next iteration, and (c) matrix is updated similarly as in (b).\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R168-2026.pdf",
+    "source_sha256": "fc5e1fcb411a67732e34bcd4fe2e4dc15873da0b4ca38a0cee8fde2c4e433ca5"
+  },
+  {
+    "evidence_id": "R168-P002-B00031",
+    "paper_id": "R168",
+    "pdf_page": 2,
+    "bbox": [
+      311.97796630859375,
+      211.59823608398438,
+      563.0394287109375,
+      231.8853759765625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "When e = 1, A−1\ne\nis S −1\n1 . When 2 ≤e ≤t, to compute A−1\ne , we use\nthe classical deﬁnition of the matrix inverse by the adjugate matrix\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R168-2026.pdf",
+    "source_sha256": "fc5e1fcb411a67732e34bcd4fe2e4dc15873da0b4ca38a0cee8fde2c4e433ca5"
+  },
+  {
+    "evidence_id": "R168-P002-B00032",
+    "paper_id": "R168",
+    "pdf_page": 2,
+    "bbox": [
+      399.8509521484375,
+      235.7449188232422,
+      563.036376953125,
+      250.40826416015625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "A−1\ne = |Ae|−1 ad j (Ae)\n(4)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R168-2026.pdf",
+    "source_sha256": "fc5e1fcb411a67732e34bcd4fe2e4dc15873da0b4ca38a0cee8fde2c4e433ca5"
+  },
+  {
+    "evidence_id": "R168-P002-B00033",
+    "paper_id": "R168",
+    "pdf_page": 2,
+    "bbox": [
+      311.9779052734375,
+      255.7262420654297,
+      563.0366821289062,
+      297.4823303222656
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "where ad j(Ae) denotes the adjugate matrix of Ae and |Ae| denotes\nthe determinant of Ae. Let Ae∗\nij denote the element in the ith row and\njth column of ad j(Ae), where 1 ≤i, j ≤e. Since Ae is a symmetric\nmatrix, Ae∗\nij = Ae∗\nji . Consequently, ad j(Ae) is given by\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R168-2026.pdf",
+    "source_sha256": "fc5e1fcb411a67732e34bcd4fe2e4dc15873da0b4ca38a0cee8fde2c4e433ca5"
+  },
+  {
+    "evidence_id": "R168-P002-B00034",
+    "paper_id": "R168",
+    "pdf_page": 2,
+    "bbox": [
+      408.7400207519531,
+      305.3864440917969,
+      415.2765197753906,
+      314.35284423828125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R168-2026.pdf",
+    "source_sha256": "fc5e1fcb411a67732e34bcd4fe2e4dc15873da0b4ca38a0cee8fde2c4e433ca5"
+  },
+  {
+    "evidence_id": "R168-P002-B00035",
+    "paper_id": "R168",
+    "pdf_page": 2,
+    "bbox": [
+      408.7400207519531,
+      321.1134338378906,
+      415.2765197753906,
+      341.2518310546875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "664\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R168-2026.pdf",
+    "source_sha256": "fc5e1fcb411a67732e34bcd4fe2e4dc15873da0b4ca38a0cee8fde2c4e433ca5"
+  },
+  {
+    "evidence_id": "R168-P002-B00036",
+    "paper_id": "R168",
+    "pdf_page": 2,
+    "bbox": [
+      415.5000305175781,
+      302.0821533203125,
+      497.79608154296875,
+      351.8910827636719
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Ae∗\n11\nAe∗\n12\n· · ·\nAe∗\n1e\nAe∗\n12\nAe∗\n22\n· · ·\nAe∗\n2e\n...\n...\n· · ·\n...\nAe∗\n1e\nAe∗\n2e\n· · ·\nAe∗\nee\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R168-2026.pdf",
+    "source_sha256": "fc5e1fcb411a67732e34bcd4fe2e4dc15873da0b4ca38a0cee8fde2c4e433ca5"
+  },
+  {
+    "evidence_id": "R168-P002-B00037",
+    "paper_id": "R168",
+    "pdf_page": 2,
+    "bbox": [
+      498.29400634765625,
+      305.3863525390625,
+      504.83050537109375,
+      314.352783203125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "3\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R168-2026.pdf",
+    "source_sha256": "fc5e1fcb411a67732e34bcd4fe2e4dc15873da0b4ca38a0cee8fde2c4e433ca5"
+  },
+  {
+    "evidence_id": "R168-P002-B00038",
+    "paper_id": "R168",
+    "pdf_page": 2,
+    "bbox": [
+      498.29400634765625,
+      321.11334228515625,
+      563.0364379882812,
+      341.25177001953125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "775\n(5)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R168-2026.pdf",
+    "source_sha256": "fc5e1fcb411a67732e34bcd4fe2e4dc15873da0b4ca38a0cee8fde2c4e433ca5"
+  },
+  {
+    "evidence_id": "R168-P002-B00039",
+    "paper_id": "R168",
+    "pdf_page": 2,
+    "bbox": [
+      311.97796630859375,
+      355.7891540527344,
+      563.04052734375,
+      487.50537109375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "and the determinant |Ae| is computed by |Ae| = Pe\nk=1 S kAe∗\n1k. To deter-\nmine the error locator polynomial Λ(x) and the error number of the\nreceived codeword, it is necessary to compute all Ae∗\nij of the adjugate\nmatrix ad j(Ae), where 2 ≤e ≤t and 1 ≤i ≤j ≤e. However, cal-\nculating Ae∗\nij involves several multiplications, and existing reductions\nmainly rely on empirical observation rather than a systematic and\ngeneral method. To address this, a three-step optimization method is\nproposed, including precomputing expressions, reusing computation\nterms, and combining like terms.\nStep 1 (Precomputing Expressions): Initially, we precompute the\nexpressions of all required syndrome products for all Ae∗\ni j and elimi-\nnate the unnecessary calculation terms. As an example, A5∗\n11 containing\nten syndrome products is given as follows:\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R168-2026.pdf",
+    "source_sha256": "fc5e1fcb411a67732e34bcd4fe2e4dc15873da0b4ca38a0cee8fde2c4e433ca5"
+  },
+  {
+    "evidence_id": "R168-P002-B00040",
+    "paper_id": "R168",
+    "pdf_page": 2,
+    "bbox": [
+      330.3330078125,
+      493.4132080078125,
+      563.03662109375,
+      531.226806640625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "A5∗\n11 = S 5S 5S 7S 7 + S 3S 5S 8S 8 + S 3S 6S 6S 9 + S 3S 5S 7S 9\n+ S 3S 7S 7S 7 + S 5S 6S 6S 7 + S 4S 4S 7S 9 + S 4S 4S 8S 8\n+ S 5S 5S 5S 9 + S 6S 6S 6S 6.\n(6)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R168-2026.pdf",
+    "source_sha256": "fc5e1fcb411a67732e34bcd4fe2e4dc15873da0b4ca38a0cee8fde2c4e433ca5"
+  },
+  {
+    "evidence_id": "R168-P002-B00041",
+    "paper_id": "R168",
+    "pdf_page": 2,
+    "bbox": [
+      311.9781799316406,
+      537.7509765625,
+      563.0369262695312,
+      556.7333374023438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Step 2 (Reusing Computation Terms): We deﬁne the operation as\nfollows:\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R168-2026.pdf",
+    "source_sha256": "fc5e1fcb411a67732e34bcd4fe2e4dc15873da0b4ca38a0cee8fde2c4e433ca5"
+  },
+  {
+    "evidence_id": "R168-P002-B00042",
+    "paper_id": "R168",
+    "pdf_page": 2,
+    "bbox": [
+      345.1241760253906,
+      571.1974487304688,
+      351.6606750488281,
+      580.1638793945312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R168-2026.pdf",
+    "source_sha256": "fc5e1fcb411a67732e34bcd4fe2e4dc15873da0b4ca38a0cee8fde2c4e433ca5"
+  },
+  {
+    "evidence_id": "R168-P002-B00043",
+    "paper_id": "R168",
+    "pdf_page": 2,
+    "bbox": [
+      345.1241760253906,
+      586.9244995117188,
+      351.6606750488281,
+      601.6838989257812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "64\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R168-2026.pdf",
+    "source_sha256": "fc5e1fcb411a67732e34bcd4fe2e4dc15873da0b4ca38a0cee8fde2c4e433ca5"
+  },
+  {
+    "evidence_id": "R168-P002-B00044",
+    "paper_id": "R168",
+    "pdf_page": 2,
+    "bbox": [
+      351.6611633300781,
+      569.9463500976562,
+      394.746826171875,
+      608.8006591796875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "a1a2a3a4 · · ·\na1a2a4 · · ·\na1a2a2a3 · · ·\n· · ·\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R168-2026.pdf",
+    "source_sha256": "fc5e1fcb411a67732e34bcd4fe2e4dc15873da0b4ca38a0cee8fde2c4e433ca5"
+  },
+  {
+    "evidence_id": "R168-P002-B00045",
+    "paper_id": "R168",
+    "pdf_page": 2,
+    "bbox": [
+      394.74920654296875,
+      571.198486328125,
+      401.28570556640625,
+      580.1649169921875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "3\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R168-2026.pdf",
+    "source_sha256": "fc5e1fcb411a67732e34bcd4fe2e4dc15873da0b4ca38a0cee8fde2c4e433ca5"
+  },
+  {
+    "evidence_id": "R168-P002-B00046",
+    "paper_id": "R168",
+    "pdf_page": 2,
+    "bbox": [
+      394.74920654296875,
+      585.3848876953125,
+      409.4788513183594,
+      601.6838989257812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "75 =\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R168-2026.pdf",
+    "source_sha256": "fc5e1fcb411a67732e34bcd4fe2e4dc15873da0b4ca38a0cee8fde2c4e433ca5"
+  },
+  {
+    "evidence_id": "R168-P002-B00047",
+    "paper_id": "R168",
+    "pdf_page": 2,
+    "bbox": [
+      411.97021484375,
+      571.198486328125,
+      418.5067138671875,
+      580.1649169921875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R168-2026.pdf",
+    "source_sha256": "fc5e1fcb411a67732e34bcd4fe2e4dc15873da0b4ca38a0cee8fde2c4e433ca5"
+  },
+  {
+    "evidence_id": "R168-P002-B00048",
+    "paper_id": "R168",
+    "pdf_page": 2,
+    "bbox": [
+      411.97021484375,
+      586.9254760742188,
+      418.5067138671875,
+      601.6838989257812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "64\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R168-2026.pdf",
+    "source_sha256": "fc5e1fcb411a67732e34bcd4fe2e4dc15873da0b4ca38a0cee8fde2c4e433ca5"
+  },
+  {
+    "evidence_id": "R168-P002-B00049",
+    "paper_id": "R168",
+    "pdf_page": 2,
+    "bbox": [
+      418.5062255859375,
+      569.9463500976562,
+      457.0588684082031,
+      608.8007202148438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1 1 1 1 · · ·\n1 1 0 1 · · ·\n1 2 1 0 · · ·\n· · ·\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R168-2026.pdf",
+    "source_sha256": "fc5e1fcb411a67732e34bcd4fe2e4dc15873da0b4ca38a0cee8fde2c4e433ca5"
+  },
+  {
+    "evidence_id": "R168-P002-B00050",
+    "paper_id": "R168",
+    "pdf_page": 2,
+    "bbox": [
+      457.062255859375,
+      571.198486328125,
+      463.5987548828125,
+      580.1649169921875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "3\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R168-2026.pdf",
+    "source_sha256": "fc5e1fcb411a67732e34bcd4fe2e4dc15873da0b4ca38a0cee8fde2c4e433ca5"
+  },
+  {
+    "evidence_id": "R168-P002-B00051",
+    "paper_id": "R168",
+    "pdf_page": 2,
+    "bbox": [
+      457.062255859375,
+      585.2023315429688,
+      471.29388427734375,
+      601.6838989257812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "75 ⊗\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R168-2026.pdf",
+    "source_sha256": "fc5e1fcb411a67732e34bcd4fe2e4dc15873da0b4ca38a0cee8fde2c4e433ca5"
+  },
+  {
+    "evidence_id": "R168-P002-B00052",
+    "paper_id": "R168",
+    "pdf_page": 2,
+    "bbox": [
+      473.2862548828125,
+      563.1284790039062,
+      479.82275390625,
+      572.0949096679688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R168-2026.pdf",
+    "source_sha256": "fc5e1fcb411a67732e34bcd4fe2e4dc15873da0b4ca38a0cee8fde2c4e433ca5"
+  },
+  {
+    "evidence_id": "R168-P002-B00053",
+    "paper_id": "R168",
+    "pdf_page": 2,
+    "bbox": [
+      473.2862548828125,
+      578.8555297851562,
+      479.82275390625,
+      609.7539672851562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "66664\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R168-2026.pdf",
+    "source_sha256": "fc5e1fcb411a67732e34bcd4fe2e4dc15873da0b4ca38a0cee8fde2c4e433ca5"
+  },
+  {
+    "evidence_id": "R168-P002-B00054",
+    "paper_id": "R168",
+    "pdf_page": 2,
+    "bbox": [
+      479.822265625,
+      561.5279541015625,
+      487.2940673828125,
+      617.9042358398438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "a1\na2\na3\na4\n...\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R168-2026.pdf",
+    "source_sha256": "fc5e1fcb411a67732e34bcd4fe2e4dc15873da0b4ca38a0cee8fde2c4e433ca5"
+  },
+  {
+    "evidence_id": "R168-P002-B00055",
+    "paper_id": "R168",
+    "pdf_page": 2,
+    "bbox": [
+      487.7922668457031,
+      563.1284790039062,
+      494.3287658691406,
+      572.0949096679688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "3\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R168-2026.pdf",
+    "source_sha256": "fc5e1fcb411a67732e34bcd4fe2e4dc15873da0b4ca38a0cee8fde2c4e433ca5"
+  },
+  {
+    "evidence_id": "R168-P002-B00056",
+    "paper_id": "R168",
+    "pdf_page": 2,
+    "bbox": [
+      487.7922668457031,
+      578.8555297851562,
+      563.0366821289062,
+      609.7539672851562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "77775\n= M ⊗a.\n(7)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R168-2026.pdf",
+    "source_sha256": "fc5e1fcb411a67732e34bcd4fe2e4dc15873da0b4ca38a0cee8fde2c4e433ca5"
+  },
+  {
+    "evidence_id": "R168-P003-B00057",
+    "paper_id": "R168",
+    "pdf_page": 3,
+    "bbox": [
+      48.9640007019043,
+      30.842126846313477,
+      563.03759765625,
+      37.81592559814453
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "IEEE TRANSACTIONS ON VERY LARGE SCALE INTEGRATION (VLSI) SYSTEMS, VOL. 34, NO. 7, JULY 2026\n2323\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R168-2026.pdf",
+    "source_sha256": "fc5e1fcb411a67732e34bcd4fe2e4dc15873da0b4ca38a0cee8fde2c4e433ca5"
+  },
+  {
+    "evidence_id": "R168-P003-B00058",
+    "paper_id": "R168",
+    "pdf_page": 3,
+    "bbox": [
+      48.9640007019043,
+      56.07673645019531,
+      239.3193817138672,
+      66.13607788085938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Algorithm 1 Identifying and Extracting RCTs\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R168-2026.pdf",
+    "source_sha256": "fc5e1fcb411a67732e34bcd4fe2e4dc15873da0b4ca38a0cee8fde2c4e433ca5"
+  },
+  {
+    "evidence_id": "R168-P003-B00059",
+    "paper_id": "R168",
+    "pdf_page": 3,
+    "bbox": [
+      48.96397399902344,
+      328.1456298828125,
+      300.0249938964844,
+      477.5775146484375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "M. The new column represents the extracted RCT S 2\n6, and the new\nrow represents the multiplication operation that constitutes the RCT.\nThe updated results of the corresponding elements are highlighted in\ngreen. The previously red-marked elements are reduced according to\nLines 12–18 in Algorithm 1, with their updated values highlighted\nin blue. In the second iteration, the columns corresponding to S 5\nand S 7 are selected. The elements in both columns that are greater\nthan 0 in the same row are marked in red to extract S 5S 7 as\nRCTs. The extraction result after the second iteration is shown in\nFig. 2(c), following the same procedure. Although the matrix M\nderived from Algorithm 1 allows for further recursive extraction, we\napply the algorithm only once for ﬁve-error-correcting RS codes.\nThis restriction ensures that RCTs consist strictly of two-syndrome\nproducts, thereby preventing the critical path from increasing by an\nadditional multiplier delay. After step 2, (6) can be rewritten by\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R168-2026.pdf",
+    "source_sha256": "fc5e1fcb411a67732e34bcd4fe2e4dc15873da0b4ca38a0cee8fde2c4e433ca5"
+  },
+  {
+    "evidence_id": "R168-P003-B00060",
+    "paper_id": "R168",
+    "pdf_page": 3,
+    "bbox": [
+      58.227020263671875,
+      486.61236572265625,
+      237.79287719726562,
+      499.2264099121094
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "A5∗\n11 = (S 5S 7) (S 5S 7) + (S 3S 5)\n\u0000\nS 2\n8\n\u0001\n+\n\u0000\nS 2\n6\n\u0001\n(S 3S 9)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R168-2026.pdf",
+    "source_sha256": "fc5e1fcb411a67732e34bcd4fe2e4dc15873da0b4ca38a0cee8fde2c4e433ca5"
+  },
+  {
+    "evidence_id": "R168-P003-B00061",
+    "paper_id": "R168",
+    "pdf_page": 3,
+    "bbox": [
+      81.14006042480469,
+      500.7537841796875,
+      245.73391723632812,
+      512.6494140625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "+ (S 5S 7)(S 3S 9) + (S 3S 7)\n\u0000\nS 2\n7\n\u0001\n+\n\u0000\nS 2\n6\n\u0001\n(S 5S 7)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R168-2026.pdf",
+    "source_sha256": "fc5e1fcb411a67732e34bcd4fe2e4dc15873da0b4ca38a0cee8fde2c4e433ca5"
+  },
+  {
+    "evidence_id": "R168-P003-B00062",
+    "paper_id": "R168",
+    "pdf_page": 3,
+    "bbox": [
+      81.14010620117188,
+      514.5247802734375,
+      300.0224914550781,
+      526.42041015625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "+\n\u0000\nS 2\n4\n\u0001\n(S 7S 9) +\n\u0000\nS 2\n8\n\u0001\u0000\nS 2\n4\n\u0001\n+\n\u0000\nS 2\n5\n\u0001\n(S 5S 9) +\n\u0000\nS 2\n6\n\u0001 \u0000\nS 2\n6\n\u0001\n.\n(8)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R168-2026.pdf",
+    "source_sha256": "fc5e1fcb411a67732e34bcd4fe2e4dc15873da0b4ca38a0cee8fde2c4e433ca5"
+  },
+  {
+    "evidence_id": "R168-P003-B00063",
+    "paper_id": "R168",
+    "pdf_page": 3,
+    "bbox": [
+      48.96412658691406,
+      535.3960571289062,
+      300.0274963378906,
+      616.2264404296875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "In (8), the extracted RCTs are highlighted in diﬀerent colors.\nStep 3 (Combining Like Terms): Within each Ae∗\nij , if two or more\nsyndrome products share a common factor, this common factor is\nfactored out to combine like terms. This step further reduces the\nnumber of multiplications required locally. As shown in (8), since\nS 2\n4 as a common factor appears twice, the corresponding syndrome\nproducts are combined. Equation (9) presents the ﬁnal optimized\nexpression for A5∗\n11\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R168-2026.pdf",
+    "source_sha256": "fc5e1fcb411a67732e34bcd4fe2e4dc15873da0b4ca38a0cee8fde2c4e433ca5"
+  },
+  {
+    "evidence_id": "R168-P003-B00064",
+    "paper_id": "R168",
+    "pdf_page": 3,
+    "bbox": [
+      64.46612548828125,
+      623.8033447265625,
+      257.0486145019531,
+      636.583984375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "A5∗\n11 =\n\u0000\nS 2\n4\n\u0001 \u0000\nS 2\n8 + S 7S 9\n\u0001\n+\n\u0000\nS 2\n6\n\u0001 \u0000\nS 3S 9 + S 5S 7 + S 2\n6\n\u0001\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R168-2026.pdf",
+    "source_sha256": "fc5e1fcb411a67732e34bcd4fe2e4dc15873da0b4ca38a0cee8fde2c4e433ca5"
+  },
+  {
+    "evidence_id": "R168-P003-B00065",
+    "paper_id": "R168",
+    "pdf_page": 3,
+    "bbox": [
+      87.379150390625,
+      637.94482421875,
+      284.7446594238281,
+      649.8403930664062
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "+ (S 5S 7) (S 5S 7 + S 3S 9) + (S 3S 5)\n\u0000\nS 2\n8\n\u0001\n+ (S 3S 7)\n\u0000\nS 2\n7\n\u0001\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R168-2026.pdf",
+    "source_sha256": "fc5e1fcb411a67732e34bcd4fe2e4dc15873da0b4ca38a0cee8fde2c4e433ca5"
+  },
+  {
+    "evidence_id": "R168-P003-B00066",
+    "paper_id": "R168",
+    "pdf_page": 3,
+    "bbox": [
+      87.37919616699219,
+      651.7158203125,
+      300.0225524902344,
+      663.6113891601562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "+\n\u0000\nS 2\n5\n\u0001\n(S 5S 9) .\n(9)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R168-2026.pdf",
+    "source_sha256": "fc5e1fcb411a67732e34bcd4fe2e4dc15873da0b4ca38a0cee8fde2c4e433ca5"
+  },
+  {
+    "evidence_id": "R168-P003-B00067",
+    "paper_id": "R168",
+    "pdf_page": 3,
+    "bbox": [
+      48.96418380737305,
+      672.9600830078125,
+      300.02734375,
+      752.2874145507812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The aforementioned three-step optimization method is mainly\ndeveloped for the t = 5 case in this work and can also be extended\nto RS codes with t ≥3 (since the t ≤2 cases are overly simple),\nenabling a global search to decrease the number of multiplications\nand thus reduce the computational resource consumption of the\nPGZ algorithm. Furthermore, for ﬁve-error-correcting RS codes, the\ncalculation of Λ(x) with e = 4 can reuse the intermediate results\nobtained during the calculation of ad j(A5). When e = 4, due to (10)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R168-2026.pdf",
+    "source_sha256": "fc5e1fcb411a67732e34bcd4fe2e4dc15873da0b4ca38a0cee8fde2c4e433ca5"
+  },
+  {
+    "evidence_id": "R168-P003-B00068",
+    "paper_id": "R168",
+    "pdf_page": 3,
+    "bbox": [
+      311.9779968261719,
+      159.80157470703125,
+      447.2784118652344,
+      167.77166748046875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 3. Architecture of the KES module.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R168-2026.pdf",
+    "source_sha256": "fc5e1fcb411a67732e34bcd4fe2e4dc15873da0b4ca38a0cee8fde2c4e433ca5"
+  },
+  {
+    "evidence_id": "R168-P003-B00069",
+    "paper_id": "R168",
+    "pdf_page": 3,
+    "bbox": [
+      311.9779968261719,
+      189.52822875976562,
+      563.0359497070312,
+      240.6349334716797
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "and |A4| = A5∗\n55, (3) is written as (11). Similarly, when e = 2, Λ(x)\ncan be calculated by ad j(A3)\n8\nˆˆˆ<\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R168-2026.pdf",
+    "source_sha256": "fc5e1fcb411a67732e34bcd4fe2e4dc15873da0b4ca38a0cee8fde2c4e433ca5"
+  },
+  {
+    "evidence_id": "R168-P003-B00070",
+    "paper_id": "R168",
+    "pdf_page": 3,
+    "bbox": [
+      360.67608642578125,
+      216.22817993164062,
+      502.2476806640625,
+      264.8739013671875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "A5∗\n15 = S 5A4∗\n11 + S 6A4∗\n12 + S 7A4∗\n13 + S 8A4∗\n14\nA5∗\n25 = S 5A4∗\n21 + S 6A4∗\n22 + S 7A4∗\n23 + S 8A4∗\n24\nA5∗\n35 = S 5A4∗\n31 + S 6A4∗\n32 + S 7A4∗\n33 + S 8A4∗\n34\nA5∗\n45 = S 5A4∗\n41 + S 6A4∗\n42 + S 7A4∗\n43 + S 8A4∗\n44\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R168-2026.pdf",
+    "source_sha256": "fc5e1fcb411a67732e34bcd4fe2e4dc15873da0b4ca38a0cee8fde2c4e433ca5"
+  },
+  {
+    "evidence_id": "R168-P003-B00071",
+    "paper_id": "R168",
+    "pdf_page": 3,
+    "bbox": [
+      546.4381103515625,
+      235.12550354003906,
+      563.035888671875,
+      245.08810424804688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "(10)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R168-2026.pdf",
+    "source_sha256": "fc5e1fcb411a67732e34bcd4fe2e4dc15873da0b4ca38a0cee8fde2c4e433ca5"
+  },
+  {
+    "evidence_id": "R168-P003-B00072",
+    "paper_id": "R168",
+    "pdf_page": 3,
+    "bbox": [
+      353.485107421875,
+      264.4946594238281,
+      563.0358276367188,
+      280.9172058105469
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "\u0002Λ4, Λ3, Λ2, Λ1\n\u0003T = A5∗\n55\n−1 \u0002A5∗\n15, A5∗\n25, A5∗\n35, A5∗\n45\n\u0003T .\n(11)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R168-2026.pdf",
+    "source_sha256": "fc5e1fcb411a67732e34bcd4fe2e4dc15873da0b4ca38a0cee8fde2c4e433ca5"
+  },
+  {
+    "evidence_id": "R168-P003-B00073",
+    "paper_id": "R168",
+    "pdf_page": 3,
+    "bbox": [
+      311.97784423828125,
+      295.0323181152344,
+      563.0388793945312,
+      516.8533325195312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "B. Solution of Error Locations and Error Values\nIn existing works [12], [13], [16], [17], noniterative direct com-\nputing methods are typically employed simultaneously for both steps\nof error locator polynomial calculation and solution. However, the\ncomputational complexity of the direct error polynomial solution\nmethods increases exponentially with t, rendering it impractical for\ncodes with t ≥5. Besides, the process of calculating roots using\nthe aﬃne method may introduce pseudoroots [17], necessitating an\nadditional root veriﬁcation step.\nBased on the above considerations, we propose a hybrid decoding\nmethod for ﬁve-error-correcting RS codes, in which the PGZ algo-\nrithm is adopted for computing the error locator polynomial and the\nCS algorithm is adopted for ﬁnding the error locations.\nThe computational complexity of the CS algorithm scales linearly\nwith n but is relatively insensitive to t. However, unlike direct com-\nputing methods that derive error values directly from error locations\nand syndromes, it additionally requires prior knowledge of the error\nevaluator polynomial Ω(x) = Ω0 + Ω1x + · · · + Ωe−1xe−1, where\n1 ≤e ≤t. Thus, we need to integrate the computation of Ω(x) into the\nproposed hybrid decoding method, as it is not originally calculated in\nthe PGZ algorithm. According to S (x)Λ(x) = Ω(x) mod x2t in [14],\nthe coeﬃcients of Ω(x) are calculated by\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R168-2026.pdf",
+    "source_sha256": "fc5e1fcb411a67732e34bcd4fe2e4dc15873da0b4ca38a0cee8fde2c4e433ca5"
+  },
+  {
+    "evidence_id": "R168-P003-B00074",
+    "paper_id": "R168",
+    "pdf_page": 3,
+    "bbox": [
+      376.3998107910156,
+      524.1954956054688,
+      383.36669921875,
+      543.9219360351562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "8\nˆ<\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R168-2026.pdf",
+    "source_sha256": "fc5e1fcb411a67732e34bcd4fe2e4dc15873da0b4ca38a0cee8fde2c4e433ca5"
+  },
+  {
+    "evidence_id": "R168-P003-B00075",
+    "paper_id": "R168",
+    "pdf_page": 3,
+    "bbox": [
+      383.3668212890625,
+      532.469482421875,
+      409.0909729003906,
+      542.7808227539062
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "S i+1 +\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R168-2026.pdf",
+    "source_sha256": "fc5e1fcb411a67732e34bcd4fe2e4dc15873da0b4ca38a0cee8fde2c4e433ca5"
+  },
+  {
+    "evidence_id": "R168-P003-B00076",
+    "paper_id": "R168",
+    "pdf_page": 3,
+    "bbox": [
+      413.6518249511719,
+      532.1212768554688,
+      515.4290161132812,
+      551.3832397460938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "j=1\nS jΛi+1−j,\n1 ≤i ≤e −1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R168-2026.pdf",
+    "source_sha256": "fc5e1fcb411a67732e34bcd4fe2e4dc15873da0b4ca38a0cee8fde2c4e433ca5"
+  },
+  {
+    "evidence_id": "R168-P003-B00077",
+    "paper_id": "R168",
+    "pdf_page": 3,
+    "bbox": [
+      383.3668212890625,
+      538.4124145507812,
+      563.03564453125,
+      563.32421875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "S 1,\ni = 0.\n(12)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R168-2026.pdf",
+    "source_sha256": "fc5e1fcb411a67732e34bcd4fe2e4dc15873da0b4ca38a0cee8fde2c4e433ca5"
+  },
+  {
+    "evidence_id": "R168-P003-B00078",
+    "paper_id": "R168",
+    "pdf_page": 3,
+    "bbox": [
+      311.97784423828125,
+      570.0089111328125,
+      563.0369873046875,
+      622.9662475585938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "It should be noted that, unlike the riBM algorithm that necessitates\nrevisions to error value calculations, we directly calculate error values\nusing Forney’s formula [14] via (13) rather than (1), where 0 ≤i <\nn −1\nvi = Ω(x)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R168-2026.pdf",
+    "source_sha256": "fc5e1fcb411a67732e34bcd4fe2e4dc15873da0b4ca38a0cee8fde2c4e433ca5"
+  },
+  {
+    "evidence_id": "R168-P003-B00079",
+    "paper_id": "R168",
+    "pdf_page": 3,
+    "bbox": [
+      449.31597900390625,
+      606.12451171875,
+      563.0357666015625,
+      631.23095703125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "ˇˇˇˇ\nx=α−i.\n(13)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R168-2026.pdf",
+    "source_sha256": "fc5e1fcb411a67732e34bcd4fe2e4dc15873da0b4ca38a0cee8fde2c4e433ca5"
+  },
+  {
+    "evidence_id": "R168-P003-B00080",
+    "paper_id": "R168",
+    "pdf_page": 3,
+    "bbox": [
+      311.9779968261719,
+      639.491455078125,
+      563.0375366210938,
+      751.6633911132812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "IV. HARDWARE ARCHITECTURE OF RS DECODER\nThe top-level architecture consists of the SC module, the pro-\nposed KES module, the CSEE module, and the ﬁrst-in-ﬁrst-out\n(FIFO) module implemented using registers with 4 × 1024 bit, as\nillustrated in Fig. 1. To reduce computational complexity, the SC\nmodule and the CSEE module are implemented based on the 2-D\noptimization [18]. Furthermore, adopting the recent Vandermonde-\nbased partially parallel CS architecture [19] is a promising direction\nto further reduce the overall area. This section mainly focuses on\nthe proposed KES module, which adopts a feedforward and fully\nparallel architecture with a one-stage pipeline inserted internally.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R168-2026.pdf",
+    "source_sha256": "fc5e1fcb411a67732e34bcd4fe2e4dc15873da0b4ca38a0cee8fde2c4e433ca5"
+  },
+  {
+    "evidence_id": "R168-P004-B00081",
+    "paper_id": "R168",
+    "pdf_page": 4,
+    "bbox": [
+      48.9640007019043,
+      30.842126846313477,
+      563.0377197265625,
+      37.81592559814453
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2324\nIEEE TRANSACTIONS ON VERY LARGE SCALE INTEGRATION (VLSI) SYSTEMS, VOL. 34, NO. 7, JULY 2026\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R168-2026.pdf",
+    "source_sha256": "fc5e1fcb411a67732e34bcd4fe2e4dc15873da0b4ca38a0cee8fde2c4e433ca5"
+  },
+  {
+    "evidence_id": "R168-P004-B00082",
+    "paper_id": "R168",
+    "pdf_page": 4,
+    "bbox": [
+      48.9640007019043,
+      199.5388946533203,
+      221.99468994140625,
+      207.84063720703125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 4. Architecture of the Λ(x) calculation module.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R168-2026.pdf",
+    "source_sha256": "fc5e1fcb411a67732e34bcd4fe2e4dc15873da0b4ca38a0cee8fde2c4e433ca5"
+  },
+  {
+    "evidence_id": "R168-P004-B00083",
+    "paper_id": "R168",
+    "pdf_page": 4,
+    "bbox": [
+      48.9640007019043,
+      449.5169372558594,
+      296.8752746582031,
+      457.81866455078125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 5. Architecture of the e = 5 and e = 4 error mode calculation module.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R168-2026.pdf",
+    "source_sha256": "fc5e1fcb411a67732e34bcd4fe2e4dc15873da0b4ca38a0cee8fde2c4e433ca5"
+  },
+  {
+    "evidence_id": "R168-P004-B00084",
+    "paper_id": "R168",
+    "pdf_page": 4,
+    "bbox": [
+      48.96400451660156,
+      474.1199951171875,
+      300.0232238769531,
+      503.01141357421875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The overall architecture of the KES module is shown in Fig. 3,\nconsisting of the Λ(x) calculation module and the Ω(x) calculation\nmodule.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R168-2026.pdf",
+    "source_sha256": "fc5e1fcb411a67732e34bcd4fe2e4dc15873da0b4ca38a0cee8fde2c4e433ca5"
+  },
+  {
+    "evidence_id": "R168-P004-B00085",
+    "paper_id": "R168",
+    "pdf_page": 4,
+    "bbox": [
+      48.963958740234375,
+      517.4149169921875,
+      300.02630615234375,
+      739.7083740234375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "A. Λ(x) Calculation Module\nThe Λ(x) calculation module is designed to process a set of S i to\ncalculate the coeﬃcients of Λ(x), where 1 ≤i ≤10. Λe\ni denotes the ith\ncoeﬃcient of Λ(x) in the error mode e. Let Λe =\n\u0002Λe\ne, Λe\ne−1, . . . , Λe\n1\n\u0003\n,\nwhere 1 ≤e ≤5. This module adopts parallel computation to\nsimultaneously obtain the Λe in various error modes. As illustrated\nin Fig. 4, the architecture of the Λ(x) calculation module consists of\nthree error mode calculation modules and an error mode recognition\nmodule.\nThe error mode recognition module receives the outputs |A1|,\n|A2|, |A3|, |A4|, and |A5| from the error mode calculation modules\nto determine the current error mode. In particular, the error mode\nis determined as e provided that |Ak| , 0 for 1 ≤k ≤e. The\nmodule then generates the error mode signal err\nmode and selects\nthe corresponding result from Λ1 to Λ5 by err\nmode.\nThe error mode calculation module is to compute the correspond-\ning Λe and |Ae|. Given that the error mode calculation module for\ne = 4 is capable of reusing the calculation results generated by\nthe error mode calculation module for e = 5, the two modules are\nintegrated. Similarly, the modules for e = 2 and e = 3 follow the same\ndesign principles. For simplicity, only the error mode calculation\nmodule for e = 4 and e = 5 is discussed, as the architectures of the\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R168-2026.pdf",
+    "source_sha256": "fc5e1fcb411a67732e34bcd4fe2e4dc15873da0b4ca38a0cee8fde2c4e433ca5"
+  },
+  {
+    "evidence_id": "R168-P004-B00086",
+    "paper_id": "R168",
+    "pdf_page": 4,
+    "bbox": [
+      311.9779968261719,
+      187.9558868408203,
+      485.1767578125,
+      196.25762939453125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 6. Architecture of the Ω(x) calculation module.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R168-2026.pdf",
+    "source_sha256": "fc5e1fcb411a67732e34bcd4fe2e4dc15873da0b4ca38a0cee8fde2c4e433ca5"
+  },
+  {
+    "evidence_id": "R168-P004-B00087",
+    "paper_id": "R168",
+    "pdf_page": 4,
+    "bbox": [
+      311.97796630859375,
+      307.2909851074219,
+      563.0399780273438,
+      435.80950927734375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "other modules are similar. The module is depicted in Fig. 5, where the\ncomponent x−1 denotes the inversion operation, implemented using a\n256×8-bit lookup table. The ad j(A5) calculation module is designed\naccording to Section III-A. For instance, A5∗\n11 is designed according to\n(9). The Λ5\n5 calculation module is implemented with six multipliers\nand one adder, and the same architecture is implemented for the other\nΛ5\ni calculation modules, where 1 ≤i ≤4, based on (3) and (4). As\nshown in Fig. 5, the Λ4 calculation module consists of one inversion\nand four multipliers based on (10) and (11).\nSince the proposed architecture is feedforward and fully combi-\nnational, pipelining can be easily implemented by inserting registers\nto improve the throughput of the decoder. The blue line in Figs. 3–6\nindicates the position of the inserted pipeline.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R168-2026.pdf",
+    "source_sha256": "fc5e1fcb411a67732e34bcd4fe2e4dc15873da0b4ca38a0cee8fde2c4e433ca5"
+  },
+  {
+    "evidence_id": "R168-P004-B00088",
+    "paper_id": "R168",
+    "pdf_page": 4,
+    "bbox": [
+      311.9779052734375,
+      451.2740478515625,
+      563.0384521484375,
+      514.6349487304688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "B. Ω(x) Calculation Module\nThe hardware architecture of the Ω(x) calculation module is shown\nin Fig. 6. The coeﬃcients of Ω(x) are calculated according to\n(12), which consists of ten multipliers and ﬁve adders. The output\ncoeﬃcients are selected by err\nmode between 0 and the calculated\nΩi, where 0 ≤i ≤4.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R168-2026.pdf",
+    "source_sha256": "fc5e1fcb411a67732e34bcd4fe2e4dc15873da0b4ca38a0cee8fde2c4e433ca5"
+  },
+  {
+    "evidence_id": "R168-P004-B00089",
+    "paper_id": "R168",
+    "pdf_page": 4,
+    "bbox": [
+      311.9779357910156,
+      527.9094848632812,
+      563.0377807617188,
+      739.7083740234375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "V. HARDWARE IMPLEMENTATION RESULTS\nIn this section, an (255, 245, and 5) RS decoder with the widely\nadopted block length of 255 based on the proposed architecture is\nVerilog-coded and synthesized under CMOS 28-nm technology. For\na fair comparison, two RS decoders are reimplemented based on the\nCS-RiBM architecture (CS-RiBM) [7] and the mePiBM architecture\n(mePiBM) [15], with all reported synthesis data obtained at their\nrespective maximum operating frequencies.\nTo explicitly evaluate the eﬀectiveness of the proposed three-step\noptimization method, we compare the Algorithm 1-based optimized\nKES with the baseline obtained by directly computing (4). As shown\nin Table I, the number of adders and multipliers is reduced by 43.5%\nand 39.1%, respectively. Correspondingly, the area of the optimized\nPGZ module is signiﬁcantly alleviated, accounting for only 63.0% of\nthe preoptimization one.\nIn the following, we compare the proposed PGZ-CS decoder\nwith CS-RiBM decoder. Fig. 7 illustrates the timing schedule\nof the proposed decoder and the CS-RiBM decoder. The tim-\ning schedule of the mePiBM decoder is similar to that of the\nCS-RiBM decoder. Both SC and CSEE adopt 128-symbol paral-\nlelism, consuming 2 CCs. The proposed KES requires 2 CCs, whereas\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R168-2026.pdf",
+    "source_sha256": "fc5e1fcb411a67732e34bcd4fe2e4dc15873da0b4ca38a0cee8fde2c4e433ca5"
+  },
+  {
+    "evidence_id": "R168-P005-B00090",
+    "paper_id": "R168",
+    "pdf_page": 5,
+    "bbox": [
+      48.9640007019043,
+      30.842126846313477,
+      563.03759765625,
+      37.81592559814453
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "IEEE TRANSACTIONS ON VERY LARGE SCALE INTEGRATION (VLSI) SYSTEMS, VOL. 34, NO. 7, JULY 2026\n2325\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R168-2026.pdf",
+    "source_sha256": "fc5e1fcb411a67732e34bcd4fe2e4dc15873da0b4ca38a0cee8fde2c4e433ca5"
+  },
+  {
+    "evidence_id": "R168-P005-B00091",
+    "paper_id": "R168",
+    "pdf_page": 5,
+    "bbox": [
+      48.9640007019043,
+      156.1175537109375,
+      300.0221252441406,
+      164.087646484375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 7. Timing schedule of the proposed decoder and the CS-RiBM decoder.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R168-2026.pdf",
+    "source_sha256": "fc5e1fcb411a67732e34bcd4fe2e4dc15873da0b4ca38a0cee8fde2c4e433ca5"
+  },
+  {
+    "evidence_id": "R168-P005-B00092",
+    "paper_id": "R168",
+    "pdf_page": 5,
+    "bbox": [
+      48.96399688720703,
+      443.8179931640625,
+      300.0272521972656,
+      751.6634521484375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "the CS-RiBM module consumes ten CCs. To ensure that the CS-\nRiBM can work continuously, ﬁve CS-RiBM modules working in\nparallel are required. With the latency deﬁned as the time from the\nstart of SC to the start of CSEE, the proposed decoder and CS-RiBM\nachieve latencies of 4 CCs and 12 CCs, respectively.\nAs shown in Table II, after pipelining, the maximum frequency\nof the proposed decoder is 826 MHz, which is negligibly lower\nthan that of the CS-RiBM decoder. Since the proposed decoder\ntakes four CCs from input to output, the overall decoding latency\nis 4 × 1/(826 MHz) = 4.84 ns with the maximum through-\nput of 846 Gb/s. The throughput of the decoder is computed as\nθ = P × m × fmax, where P denotes the parallelism of the SC module\nand m denotes the symbol size of the RS code. On the contrary to\nCS-RiBM and mePiBM, the decoding latency of the proposed\ndecoder is reduced by 65.6% and 69.6%, respectively, with their crit-\nical paths located in the CSEE module. In terms of area, the reduced\ndecoding latency of the proposed architecture relaxes buﬀering\nrequirements, enabling a signiﬁcantly reduced FIFO depth compared\nto CS-RiBM decoder. Moreover, as indicated by (13), the CSEE\nmodule in the proposed decoder obviates the need for the additional\nROMs and multipliers required by CS-RiBM, directly reducing the\narea overhead. Therefore, although the PGZ-based KES module is\nslightly larger than the CS-RiBM-based KES module, the overall area\nof the proposed decoder is reduced by 29.7% compared to CS-RiBM.\nConsequently, despite a slightly lower maximum frequency compared\nto CS-RiBM, the proposed decoder achieves a 37.6% increase in area\neﬃciency thanks to its signiﬁcantly reduced area. In terms of power,\nthe proposed decoder is reduced by 32.6% compared to CS-RiBM.\nOverall, the proposed decoder is a highly promising candidate for\nlatency-critical applications while also maintaining an advantage in\ncomplexity.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R168-2026.pdf",
+    "source_sha256": "fc5e1fcb411a67732e34bcd4fe2e4dc15873da0b4ca38a0cee8fde2c4e433ca5"
+  },
+  {
+    "evidence_id": "R168-P005-B00093",
+    "paper_id": "R168",
+    "pdf_page": 5,
+    "bbox": [
+      311.97802734375,
+      58.50453186035156,
+      563.0391235351562,
+      210.5284423828125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "VI. CONCLUSION\nIn this brief, a low-latency and area-eﬃcient PGZ-CS decod-\ning architecture is proposed for ﬁve-error-correcting RS codes. By\nextending the PGZ algorithm, the proposed design computes the error\nlocator polynomial noniteratively. To further reduce the computa-\ntional complexity of the PGZ-based module for eﬃcient hardware\nimplementation, a three-step optimization method is systematically\nproposed. Under CMOS 28-nm technology, the synthesis results for\nthe (255, 245, and 5) RS code demonstrate that the proposed decoder\nachieves a decoding latency of 4.84 ns and an overall decoder area of\n100 732 µm2. Compared to the traditional CS-RiBM architecture for\nthe whole decoder, the proposed decoder reduces decoding latency by\n65.6%, overall area by 29.7%, and power consumption by 32.6%. In\nfuture work, we plan to investigate the applicability of the proposed\narchitecture to short-reach optical interconnects.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R168-2026.pdf",
+    "source_sha256": "fc5e1fcb411a67732e34bcd4fe2e4dc15873da0b4ca38a0cee8fde2c4e433ca5"
+  },
+  {
+    "evidence_id": "R168-P005-B00094",
+    "paper_id": "R168",
+    "pdf_page": 5,
+    "bbox": [
+      311.9770202636719,
+      241.2884979248047,
+      563.0401000976562,
+      751.4228515625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "[1]\nI. Union, ITU-T Recommendation G. 975.1, document, Union, IT, 2004.\n[2]\nUniﬁedBus (UB) Base Speciﬁcation, rev. 2.0 ed., Huawei Technologies,\nShenzhen, China, Dec. 2025.\n[3]\nZ. Gao, J. Shi, Q. Liu, A. Ullah, and P. Reviriego, “Reliability evaluation\nand fault tolerance design for FPGA implemented Reed Solomon (RS)\nerasure decoders,” IEEE Trans. Very Large Scale Integr. (VLSI) Syst.,\nvol. 31, no. 1, pp. 142–146, Jan. 2023.\n[4]\nY. Moon, S. Ho Shin, S. Jang, D. Won, and S. Kang, “A novel prediction-\nbased two-tiered ECC for mitigating SWD errors in HBM,” IEEE Trans.\nVery Large Scale Integr. (VLSI) Syst., vol. 33, no. 2, pp. 488–498, Feb.\n2025.\n[5]\nD. V. Sarwate and N. R. Shanbhag, “High-speed architectures for\nReed–Solomon decoders,” IEEE Trans. Very Large Scale Integr. (VLSI)\nSyst., vol. 9, no. 5, pp. 641–655, Oct. 2001.\n[6]\nJ. H. Baek and M. H. Sunwoo, “New degree computationless modiﬁed\neuclid algorithm and architecture for Reed–Solomon decoder,” IEEE\nTrans. Very Large Scale Integr. (VLSI) Syst., vol. 14, no. 8, pp. 915–920,\nAug. 2006.\n[7]\nZ. Liang and W. Zhang, “Eﬃcient berlekamp-massey algorithm and\narchitecture for Reed–Solomon decoder,” J. Signal Process. Syst.,\nvol. 86, no. 1, pp. 51–65, Jan. 2017.\n[8]\nY. Wu, “New scalable decoder architectures for Reed–Solomon codes,”\nIEEE Trans. Commun., vol. 63, no. 8, pp. 2741–2761, Aug. 2015.\n[9]\nH.-M. Ou, G. Lee, and N. Shanbhag, “Forward error correction require-\nments for data center connectivity,” in Proc. IEEE Custom Integr.\nCircuits Conf. (CICC), Apr. 2025, pp. 1–3.\n[10] Okano and Imai, “A construction method of high-speed decoders using\nROM’s for bose–chaudhuri–hocquenghem and reed–solomon codes,”\nIEEE Trans. Comput., vol. C-36, no. 10, pp. 1165–1171, Oct. 1987.\n[11] Z. Yan, J. Lin, and Z. Wang, “A low-complexity RS decoder for triple-\nerror-correcting RS codes,” in Proc. IEEE Comput. Soc. Annu. Symp.\nVLSI (ISVLSI), Jul. 2019, pp. 489–494.\n[12] Z. Yan, W. Li, J. Lin, and Z. Wang, “Fast and low-complexity decoding\nalgorithm and architecture for quadruple-error-correcting RS codes,”\nin Proc. IEEE Asia–Paciﬁc Conf. Circuits Syst. (APCCAS), Chengdu,\nChina, Oct. 2018, pp. 191–194.\n[13] F. Garcia-Herrero, G. McGuire, M. F. Flanagan, A. Sanchez-Macian,\nand J. A. Maestro, “Decoding algorithm for quadruple-error-correcting\nReed–Solomon codes and its derived architectures,” IEEE Trans. Cir-\ncuits Syst. II, Exp. Briefs, vol. 68, no. 4, pp. 1438–1442, Apr. 2021.\n[14] X. Zhang, VLSI Architectures for Modern Error-Correcting Codes. Boca\nRaton, FL, USA: Taylor & Francis, 2020.\n[15] G. Perrone, J. Valls, V. Torres, and F. Garc´ıa-Herrero, “Reed–solomon\ndecoder based on a modiﬁed ePIBMA for low-latency 100 Gbps\ncommunication systems,” Circuits, Syst., Signal Process., vol. 38, no. 4,\npp. 1793–1810, Apr. 2019.\n[16] D. Gorenstein and N. Zierler, “A class of error-correcting codes in pm\nsymbols,” J. Soc. Ind. Appl. Math., vol. 9, no. 2, pp. 207–214, 1961.\n[17] E. R. Berlekamp, Algebraic Coding Theory—Revised Edition. Hacken-\nsack, NJ, USA: World Scientiﬁc, 2015.\n[18] Y. Lee, H. Yoo, and I.-C. Park, “Low-complexity parallel Chien search\nstructure using two-dimensional optimization,” IEEE Trans. Circuits\nSyst. II, Exp. Briefs, vol. 58, no. 8, pp. 522–526, Aug. 2011.\n[19] Y. J. Tang and X. Zhang, “Low-complexity parallel Chien search\narchitecture based on Vandermonde matrix decomposition,” IEEE Trans.\nVery Large Scale Integr. (VLSI) Syst., vol. 32, no. 9, pp. 1744–1748,\nSep. 2024.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R168-2026.pdf",
+    "source_sha256": "fc5e1fcb411a67732e34bcd4fe2e4dc15873da0b4ca38a0cee8fde2c4e433ca5"
+  }
+]

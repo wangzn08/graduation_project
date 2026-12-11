@@ -1,0 +1,47 @@
+SHAKE256 HQC uses SHAKE256 for multiple purposes e.g., as a PRNG for
+fixed weight vector generation and random vector generation in Key Generation,
+as a PRNG for fixed weight vector generation in Encryption, and for hashing
+in encapsulation and decapsulation. We improve the SHAKE256 module de-
+scribed in [8] (which was originally designed based on Keccak design from [25])
+to perform SHAKE256 operations. We further tailor the SHAKE256 hardware
+module as per the requirement for our hardware design. Following is a list of
+improvements we make to the design of the SHAKE256 module:
+The SHAKE256 from [25] module has a fixed 32-bit data input and output
+ports, and has a performance parameter (parallel slices) which represents
+the number of combinatorial logic units that can be run in parallel inside the
+round function. The SHAKE256 from [25] did not work for parallel slices
+> 16. We made significant changes in the control logic to fix this issue. The
+design now supports up to parallel slices = 32. The time and area results
+can be seen in Table 1. We note from
+Table 1, that the time area product
+improves as we increase the parallel slices. However, we could not add the
+support parallel slices beyond 32 due to the other constraints of the state
+size of SHAKE256 (1600 bits) and fixed data port sizes (32 bits) in the way that
+SHAKE256 is used in our HQC implementation.
+The existing SHAKE256 module from [25] operates with a command-based
+interface where the number of input bits to be processed, and the number of
+output bits required is specified before starting the hash operation. Based on
+the required weight, the fixed weight vector generation process requires pseu-
+dorandom bits to be generated from the SHAKE256 module for a specified input
+seed. Suppose the generated pseudorandom bits fail to satisfy the conditions to
+achieve the necessary weight or need a second fixed-weight vector generated from
+the same seed. In that case, another round of pseudorandom bits is generated
+from SHAKE256. As per the HQC specification, the internal SHAKE256 state
+is maintained as starting point for generation of the next set of pseudorandom
+bits. The original SHAKE256 module from [25] was not optimized nor designed
+to support preserving of the SHAKE256 state between invocations. We modified
+parts of datapath and the control logic to preserve the state. Since our modifi-
+cation of SHAKE256 holds the current state and does not automatically return to
+its new input loading state, we modify the operation of the existing forced exit
+signal to return the SHAKE256 module to the default state.
+Using the existing module from [25] directly, it was not possible to implement
+the constant-time solution for the fixed weight vector generation since there is
+no command to request for additional bytes. We modify the existing design and
+add an additional command that can request additional bytes. The purpose
+of adding this command is to support and optimize the overall time taken to
+generate pseudo-random bits required for the fixed weight vector generation
+process described in Section 2.1. This optimization gives a significant amount of
+improvement in terms of clock cycles (time), for e.g., in the case of the hqc128
+parameter set, the number of clock cycles taken by the SHAKE256 module from
+[25] to facilitate the random bits needed for generating the second fixed weight
+4

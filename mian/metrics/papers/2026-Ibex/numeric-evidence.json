@@ -1,0 +1,1844 @@
+[
+  {
+    "evidence_id": "2026-Ibex-P001-B00001",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 1,
+    "bbox": [
+      48.9640007019043,
+      25.932153701782227,
+      563.035888671875,
+      34.47492218017578
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "JOURNAL OF LATEX CLASS FILES, VOL. 14, NO. 8, AUGUST 2021\n1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P001-B00002",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 1,
+    "bbox": [
+      90.24299621582031,
+      86.97893524169922,
+      521.760009765625,
+      104.91173553466797
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Using Tightly-Coupled Accelerators on a 32-bit Ibex Core\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P001-B00003",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 1,
+    "bbox": [
+      48.96399688720703,
+      141.2431182861328,
+      300.0245056152344,
+      279.7234191894531
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Abstract—We present Hardware/Software co-optimization of\nHamming Quasi-Cyclic (HQC) enabled by tightly coupled ac-\ncelerators implemented on a 32-bit Ibex RISC-V core. On the\nhardware side, we propose a unified multiplier capable of effi-\nciently performing carryless multiplication for both polynomial\nmultiplication over F2[X]/(Xn −1) and multiplication over F28.\nWe also design a Keccak permutation accelerator to support\nefficient randomness sampling. On the software side, we identify\nthe optimal combination of Toom–Cook and Karatsuba methods\nfor efficient polynomial multiplication on the Ibex core and\nenhance its performance by minimizing the number of memory\naccesses during its execution. With our co-optimization strategies,\nour HQC implementation achieves a performance improvement\nof several tens of times over the reference implementation.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P001-B00004",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 1,
+    "bbox": [
+      48.9639892578125,
+      302.3913879394531,
+      300.02264404296875,
+      638.1067504882812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "I. INTRODUCTION\nH\nAmming Quasi-Cyclic (HQC) is a recently NIST-\nselected standard key encapsulation mechanism (KEM)\n[1]–[3]. Unlike ML-KEM [4], which is based on the Learning\nWith Errors problem and was standardized earlier, HQC is\ncode-based and is expected to complement ML-KEM from a\ncrypto-agility perspective [5]. However, HQC is slower than\nML-KEM on typical PCs because it relies heavily on large-\ndegree polynomial multiplication (PM) over F2[X]/(Xn−1)1.\nThis gap becomes even larger on embedded devices, as Table\nI shows that HQC is roughly ×47.00–108.96 slower than ML-\nKEM, hindering HQC deployment in many Internet-of-Things\n(IoT) applications. This widening disparity stems from the fact\nthat typical PCs provide carryless multiplication instructions\nwhereas embedded processors usually lack such support 2.\nRISC-V is an open instruction set architecture that enables\napplication-specific customization via custom instruction ex-\ntensions, making it attractive for IoT platforms. Several studies\nhave proposed custom instructions to accelerate PQC work-\nloads on RISC-V [7]–[12]. However, most prior work [7]–[11]\nhas focused on lattice-based schemes, including ML-KEM [4]\nand ML-DSA [13]. Recently, A. Dolmeta et al. [12] proposed\nthe first tightly coupled accelerators targeting large-degree\nPM, F28 arithmetic, and the Keccak permutation, integrated\nvia the CV-X-IF [14] interface on the CV32E40PX RISC-\nV core [15]. As follow-up work, they also presented tightly\ncoupled unified accelerators for both HQC and ML-KEM on\nthe same CV32E40PX core [16].\nAlthough their approach\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P001-B00005",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 1,
+    "bbox": [
+      48.9640007019043,
+      648.3812866210938,
+      300.026123046875,
+      747.8084106445312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "This research was supported by Basic Science Research Program through\nthe National Research Foundation of Korea (NRF) funded by the Ministry of\nEducation (No. RS-2025-25411243,100%). Seog Chung Seo and YoungBeom\nKim are with the Department of Cyber Security, Kookmin University, Seoul\n02707, Republic of Korea (e-mail: scseo, darania@kookmin.ac.kr). (Corre-\nsponding author: YoungBeom Kim.)\n1According to [2], HQC is about 4.4–11.9× slower than ML-KEM on a\ntypical PC.\n2Some RISC-V cores, including Ibex, provide carryless multiplication\ninstructions, but enabling them via advanced synthesis configurations can\nsignificantly increase hardware resource usage [6].\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P001-B00006",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 1,
+    "bbox": [
+      318.4349670410156,
+      142.080322265625,
+      556.5775146484375,
+      176.94940185546875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "TABLE I\nRUNNING TIME COMPARISON BETWEEN ML-KEM AND HQC FOR\nSECURITY LEVEL 1 ON IBEX CORE (COMPILED WITH OPTIMIZATION\nLEVEL -O3 ON IBEX CONFIGURED WITH M A X P E R F. cc: CLOCK CYCLE)\n",
+    "overlapping_table_regions": [
+      "2026-Ibex-P001-F01",
+      "2026-Ibex-P001-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P001-B00007",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 1,
+    "bbox": [
+      329.22900390625,
+      196.50958251953125,
+      545.7852172851562,
+      213.4466552734375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "HQC1 (Ibex)\n47,761,436\n95,293,337\n14,4408,626\nML-KEM 1 (Ibex)\n1,016,171\n1,127,706\n1,325,329\n",
+    "overlapping_table_regions": [
+      "2026-Ibex-P001-F01",
+      "2026-Ibex-P001-T01",
+      "2026-Ibex-P001-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P001-B00008",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 1,
+    "bbox": [
+      343.1100158691406,
+      232.04754638671875,
+      531.9127197265625,
+      248.984619140625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "TABLE II\nPERFORMANCE PROFILING OF HQC-128 ON IBEX CORE\n",
+    "overlapping_table_regions": [
+      "2026-Ibex-P001-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P001-B00009",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 1,
+    "bbox": [
+      317.9549865722656,
+      267.54345703125,
+      560.0157470703125,
+      298.4909362792969
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Poly Mul\n46,430,152 97.21%\n92,860,298 97.45%\n139,290,450 96.46%\nSampling\n1,261,041 2.64%\n1,779,581 1.87%\n2,165,924\n1.5%\nEncode\n-\n95,292 0.10%\n95,292\n0.07%\nDecode\n-\n-\n1,289,817\n0.89%\n",
+    "overlapping_table_regions": [
+      "2026-Ibex-P001-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P001-B00010",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 1,
+    "bbox": [
+      324.8240051269531,
+      304.6931457519531,
+      560.015380859375,
+      311.66693115234375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Total\n47,761,436\n95,293,337\n144,408,626\n",
+    "overlapping_table_regions": [
+      "2026-Ibex-P001-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P001-B00011",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 1,
+    "bbox": [
+      311.97796630859375,
+      326.9728088378906,
+      563.045654296875,
+      588.1988525390625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "achieves ×17–×21 speedups in [12] and ×21–×34 in [16]\nover the HQC reference implementation, it considers only the\nKaratsuba-based PM in the reference software and largely\napplies the proposed custom instructions in a straightforward\nmanner. Moreover, in their work, the multiplier for PM and\nthe multiplier for F28 arithmetic are implemented as separate\nunits, and thus the hardware resource usage is not optimized.\nIn this paper, we present a highly optimized HQC imple-\nmentation on a 32-bit Ibex core via HW/SW co-optimization.\nOn the HW side, we propose (i) a unified carryless multiplier\nsupporting both PM over F2[X]/(Xn −1) and multiplication\nover F28, and (ii) a Keccak permutation accelerator to speed\nup randomness sampling. On the SW side, we apply the\noptimal combination of Toom–Cook and Karatsuba methods\nfor efficient PM and enhance its performance by minimizing\nthe number of memory accesses during its execution. With\nonly the carryless multiplier, we achieve speedups of ×26.80–\n×39.52 (KeyGen), ×29.06–×41.88 (Encaps), and ×24.96–\n×39.22 (Decaps) over the HQC reference, with 686 LUTs and\n126 FFs overhead. With both accelerators, speedups increase\nto ×40.58–×48.21, ×42.94–×51.47, and ×37.56–×50.31, at\nan additional cost of 4,550 LUTs and 1,757 FFs.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P001-B00012",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 1,
+    "bbox": [
+      311.9779357910156,
+      601.1632690429688,
+      563.0454711914062,
+      748.2898559570312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "II. BACKGROUND\nA. Hamming Quasi-Cyclic (HQC)\nHQC is a NIST-selected KEM and its security is based on\nthe hardness of syndrome decoding over linear quasi-cyclic\ncodes [1]. The KEM version of HQC consists of KeyGen,\nEncaps, and Decaps and it operates over R = F2[X]/(Xn−1)\nwhere n = 17, 669, 35, 851, and 57, 637, for security level 1,\n3, and 5, respectively.\n1) Profiling of HQC: To find performance bottlenecks, we\nconducted a profiling of the latest official HQC-128 reference\nfrom [17] on the Ibex-core. From the table II, we find that PM\naccounts for the majority of HQC’s execution time. Sampling\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P002-B00013",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 2,
+    "bbox": [
+      48.9640007019043,
+      25.932153701782227,
+      563.035888671875,
+      34.47492218017578
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "JOURNAL OF LATEX CLASS FILES, VOL. 14, NO. 8, AUGUST 2021\n2\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P002-B00014",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 2,
+    "bbox": [
+      48.9640007019043,
+      56.88246154785156,
+      300.0340881347656,
+      522.1010131835938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "accounts for the second-largest portion and internally invokes\na number of Keccak-related functions [18]. The next are\nencoding and decoding, which internally perform a number\nof multiplications over F28. Thus, we aim at optimizing the\nperformance of PM, Keccak permutation, and multiplication\nover F28 with our custom instruction sets.\n2) Polynomial Multiplication (PM): The core operation\nof HQC is the PM over R = F2[X]/(Xn −1). Since\nmultiplication over F2[X] does not involve carry propagation,\nit is called carryless multiplication. The basic method to\ncompute a PM over F2[X] is the schoolbook method: it scans\nthe multiplier bits and conditionally XORs the multiplicand\ninto the accumulator only when the scanned bit is 1. The\ncomplexity of schoolbook multiplication is O(n2).\nKaratsuba Algorithm (KA): KA is a divide-and-conquer\nmethod that reduces the number of multiplications using\nadditional additions [19]. Karatsuba 2-way (KA2) replaces four\ndegree-n/2 multiplications with three, at the cost of extra ad-\nditions, and can be applied recursively until a threshold where\nschoolbook becomes faster (This threshold marks the point\nat which the overhead incurred by applying KA recursively\noutweighs the performance gains it provides). Its asymptotic\ncomplexity is O(n1.585).\nToom–Cook Algorithm (TC): TC generalizes KA by splitting\noperands into k parts and performing evaluation, pointwise\nmultiplication, and interpolation, trading multiplications for\nmore additions and constant multiplications [19]. As k in-\ncreases, the number of multiplications can be further reduced;\nhowever, the numbers of additions and constant multiplications\nincrease, and thus Toom-Cook 3-way (TC3) or Toom-Cook 4-\nway (TC4) is commonly used. While recursive TC3 yields\nO(n1.46), it is typically combined with KA; e.g., applying\nTC3 once reduces nine degree-n/3 multiplications to five, after\nwhich KA is applied to the sub-multiplications.\nThe official HQC implementation provides two variants: the\nC-based ref using recursive KA and x86/64 using TC3+KA\nwith Advanced Vector eXtensions 2 (AVX2) and carryless\nmultiplication instruction (PCLMULQDQ). Since x86_64 can-\nnot run on the Ibex core, we use ref as our software baseline.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P002-B00015",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 2,
+    "bbox": [
+      48.96401596069336,
+      559.4793701171875,
+      300.0218505859375,
+      617.2630004882812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "HQC uses several hash functions—SHAKE256, SHA3-256,\nand SHA3-512—to expand random seeds and to sample ran-\ndom vectors. Keccak permutation (Keccak-f1600) dominates\nthe cost of these hash functions: it applies 24 rounds of six\nsteps (pre-θ, θ, π, ρ, χ, and ι) to a 1600-bit internal state [18].\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P002-B00016",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 2,
+    "bbox": [
+      48.96401596069336,
+      638.0289306640625,
+      130.3584442138672,
+      647.9915161132812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "C. 32-bit Ibex Core\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P002-B00017",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 2,
+    "bbox": [
+      48.96401596069336,
+      654.6414184570312,
+      300.0218811035156,
+      748.2899780273438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Ibex is an open-source 32-bit RISC-V core developed by\nlowRISC, featuring a configurable 2-stage (small) or 3-stage\n(maxperf) pipeline [20]. Designed for low power and area,\nit is well suited to IoT devices. Since ARM Cortex-M4, a\ncommon PQC benchmarking platform, is a 32-bit MCU with\na 3-stage pipeline, we use Ibex in the maxperf configuration\nas our target. Ibex also provides 32 general-purpose regis-\nters (R0–R31), which we exploit for software optimization.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P002-B00018",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 2,
+    "bbox": [
+      412.59906005859375,
+      148.3302001953125,
+      488.6537170410156,
+      152.2853240966797
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Repeat 25\nRepeat 24\nRepeat 50\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P002-B00019",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 2,
+    "bbox": [
+      311.9779968261719,
+      160.0335693359375,
+      555.7593994140625,
+      168.003662109375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 1. Proposed Tightly-coupled Accelerators (yellow box) on Ibex Core\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P002-B00020",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 2,
+    "bbox": [
+      311.9779968261719,
+      179.66342163085938,
+      563.0357055664062,
+      249.91116333007812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Similar to the Cortex-M4, Ibex in the maxperf configura-\ntion does not support carryless multiplication. However, the\nmaxperf-pmp-bmbalanced configuration enables some\ncarryless multiplication instructions along with additional bit-\nmanipulation features [6], at the cost of a substantial increase\nin hardware resources (Refer to Table IV).\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P002-B00021",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 2,
+    "bbox": [
+      311.9779968261719,
+      278.71710205078125,
+      563.0355224609375,
+      312.7661437988281
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 1 shows the overall structure of the proposed HW\naccelerators: a Karatsuba-based carryless multiplier and a\nKeccak permutation accelerator.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P002-B00022",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 2,
+    "bbox": [
+      311.97784423828125,
+      343.8130798339844,
+      563.0557250976562,
+      748.9014892578125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1) Karatsuba-based 64-bit by 64-bit Carryless Multiplier:\nHQC represents polynomials as 64-bit words, but the Ibex R-\ntype instruction format provides only two 32-bit inputs and one\n32-bit output (i.e., a single 32-bit result per instruction) [7],\n[12], [20]. Therefore, a 64-bit × 64-bit carryless multiplication\ncannot output the full 128-bit product in one step and requires\nat least four instructions. To this end, we adopt a 2-way\nKaratsuba-based carryless multiplier, similar to [12], that com-\npletes a 64-bit by 64-bit carryless multiplication in four custom\ninstructions (Karat1–Karat4). The design combines a 32-\nbit by 32-bit combinational multiplier with 128-bit internal\nsequential registers to buffer partial results across instructions.\nFor R ←A·B, where R = (R3||R2||R1||R0), A = (A1||A0),\nand B = (B1||B0) (Ai, Bi, and Ri are all 32-bit registers),\nwe\nexecute\nKarat1(R0, A0, B0),\nKarat2(R3, A1, B1),\nKarat3(R1, A0, B0),\nand\nKarat4(R2, x, x)\nin\norder.\nKarat1 and Karat2 compute A0B0 and A1B1, respectively,\nexposing only the lower (resp. upper) one 32-bit word to\nthe register file and buffering the remaining 32-bit internally.\nKarat3 uses the previously supplied (A1, B1) to form the\nKaratsuba cross term via XOR with (A0, B0), returns the\nlower 32-bit, and stores the upper 32-bit internally. Finally,\nKarat4 outputs this stored upper 32-bit word.\n2) Unified Carryless Multiplier: Unlike the work in [12],\nwhich designs schoolbook-based 32-bit by 32-bit carryless\nmultiplier and a F28 multiplier as separate units, we present a\nunified carryless multiplier that can compute either a 32-bit by\n32-bit carryless multiplication or four multiplications over F28.\nTo integrate these two modes, we derive a unified hardware\ndatapath based on 8-bit carryless multiplication. A 32-bit by\n32-bit carryless multiplication is computed with nine 8-bit by\n8-bit carryless multiplication (CLMUL). The 32-bit operands\nA and B are split into 16-bit halves (ai, bi) and further\ninto 8-bit bytes (ai, bi): A = (a1∥a0) = (a3∥a2∥a1∥a0) and\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P003-B00023",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 3,
+    "bbox": [
+      48.9640007019043,
+      25.932153701782227,
+      563.035888671875,
+      34.47492218017578
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "JOURNAL OF LATEX CLASS FILES, VOL. 14, NO. 8, AUGUST 2021\n3\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P003-B00024",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 3,
+    "bbox": [
+      48.964019775390625,
+      56.522789001464844,
+      300.0225524902344,
+      91.36656951904297
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "B = (b1∥b0) = (b3∥b2∥b1∥b0). Applying the first layer of 2-\nway Karatsuba, the 32-bit product C is computed using three\n16-bit intermediate products (T0, T1, T2):\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P003-B00025",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 3,
+    "bbox": [
+      79.24801635742188,
+      96.2258529663086,
+      300.0253601074219,
+      111.79642486572266
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "C = T2232 ⊕(T2 ⊕T1 ⊕T0)216 ⊕T0,\n(1)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P003-B00026",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 3,
+    "bbox": [
+      48.96403503417969,
+      115.28279876708984,
+      304.06805419921875,
+      126.8695068359375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "where T0 = a0 · b0, T2 = a1 · b1, T1 = (a1 ⊕a0) · (b1 ⊕b0).\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P003-B00027",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 3,
+    "bbox": [
+      210.84246826171875,
+      262.63311767578125,
+      217.53958129882812,
+      267.3429870605469
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "16\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P003-B00028",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 3,
+    "bbox": [
+      210.8424530029297,
+      217.82508850097656,
+      217.53956604003906,
+      222.53492736816406
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "32\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P003-B00029",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 3,
+    "bbox": [
+      111.83540344238281,
+      258.61248779296875,
+      236.4495086669922,
+      268.4859924316406
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "8\n8\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P003-B00030",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 3,
+    "bbox": [
+      249.21322631835938,
+      232.7622833251953,
+      271.5467224121094,
+      237.69740295410156
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "32\n64\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P003-B00031",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 3,
+    "bbox": [
+      48.9640007019043,
+      275.2135009765625,
+      300.0220947265625,
+      294.118896484375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 2.\nProposed Unified 32-bit Carryless Multiplier (Among nine CLMUL\nunits, yellow-colored four are used for four multiplication in F28)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P003-B00032",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 3,
+    "bbox": [
+      48.96400451660156,
+      308.1549072265625,
+      300.02191162109375,
+      343.7530212402344
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Each 16-bit multiplication (Tk) is again decomposed into\n8-bit operations using a second layer of Karatsuba. The terms\nT0 and T2 are expanded as:\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P003-B00033",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 3,
+    "bbox": [
+      55.71700668334961,
+      347.728759765625,
+      300.0274658203125,
+      363.428466796875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "T0 = (a1b1)216 ⊕(a10b10 ⊕a1b1 ⊕a0b0)28 ⊕(a0b0), (2a)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P003-B00034",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 3,
+    "bbox": [
+      55.717010498046875,
+      362.9117736816406,
+      300.0274658203125,
+      378.6114807128906
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "T2 = (a3b3)216 ⊕(a32b32 ⊕a3b3 ⊕a2b2)28 ⊕(a2b2). (2b)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P003-B00035",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 3,
+    "bbox": [
+      48.96400451660156,
+      387.0599060058594,
+      300.0227355957031,
+      409.8185119628906
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Similarly, the middle term T1 is computed using recursive\nterms t0, t1, t2:\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P003-B00036",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 3,
+    "bbox": [
+      93.74201202392578,
+      414.6777648925781,
+      300.0289306640625,
+      430.3774719238281
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "T1 = (t2)216 ⊕(t2 ⊕t1 ⊕t0)28 ⊕(t0),\n(3)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P003-B00037",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 3,
+    "bbox": [
+      52.32000732421875,
+      439.0564270019531,
+      296.6627197265625,
+      449.01904296875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "where the auxiliary 8-bit terms and products are defined as:\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P003-B00038",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 3,
+    "bbox": [
+      58.084007263183594,
+      458.602783203125,
+      290.4111633300781,
+      470.1884765625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "t0 = (a20) · (b20),\nt1 = (a3210 · b3210),\nt2 = a31 · b31\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P003-B00039",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 3,
+    "bbox": [
+      49.870025634765625,
+      476.62066650390625,
+      298.6174621582031,
+      490.1705017089844
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "aij = ai ⊕aj, bij = bi ⊕bj, a3210 = ⊕3\ni=0ai, b3210 = ⊕3\ni=0bi\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P003-B00040",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 3,
+    "bbox": [
+      48.96392822265625,
+      498.81036376953125,
+      300.02557373046875,
+      748.2899169921875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The proposed unified multiplier requires nine 8-bit by 8-\nbit carryless multiplication units CLMUL; among them, four\nCLMUL units (blue-colored a0 ·b0 and a1 ·b1 in T0, and a2 ·b2\nand a3 · b3 in T2) are reused to compute four simultaneous\nmultiplications over F28. The detailed structure is given in\nFig. 2. In the figure, Recons is the Karatsuba reconstruction\nunit and Red is the reduction unit which reduces the result\nof multiplication in F28. Since the irreducible polynomial\nused in F28 is f(X) = X8 + X4 + X3 + X2 + 1, we\noptimize its hardware logic by using its special structure. In\nthe case of 64-bit by 64-bit carryless multiplications (e.g.,\nKarat1/2/3), the unified multiplier outputs a 64-bit result.\nFor multiplications over F28, the operands a0–a3 and b0–b3\nare first loaded into the multiplier via the PACK instruction in\nFig. 1. The multiplier then computes the four products a0b0,\na1b1, a2b2, and a3b3, reduces them using the Red unit, and\npacks the reduced results into a single 32-bit return value.\n3) Keccak Operation: Since the Keccak permutation op-\nerates on a 1600-bit state, it cannot be kept in 32×32-\nbit registers in the Ibex core. Therefore, our accelera-\ntor offers dedicated 1600-bit state registers. As shown in\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P003-B00041",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 3,
+    "bbox": [
+      335.07598876953125,
+      114.7015151977539,
+      539.9315795898438,
+      143.70263671875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "MULT_64\n2,444\n31\n×78.84\nGF_MUL\n179 (716)\n24 (24)\n×7.46 (×29.83)\nKeccak-f\n25,447\n245\n×103.87\n",
+    "overlapping_table_regions": [
+      "2026-Ibex-P003-T01",
+      "2026-Ibex-P003-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P003-B00042",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 3,
+    "bbox": [
+      363.0469970703125,
+      204.51516723632812,
+      540.1268920898438,
+      211.4889678955078
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "93\n47\n24\n12\n6\n3\n2\n",
+    "overlapping_table_regions": [
+      "2026-Ibex-P003-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P003-B00043",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 3,
+    "bbox": [
+      331.54901123046875,
+      193.0037384033203,
+      345.83831787109375,
+      199.9775390625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "0.15\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P003-B00044",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 3,
+    "bbox": [
+      335.52001953125,
+      182.4447784423828,
+      345.8342590332031,
+      189.4185791015625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "0.2\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P003-B00045",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 3,
+    "bbox": [
+      331.54901123046875,
+      171.88673400878906,
+      345.83831787109375,
+      178.86053466796875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "0.25\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P003-B00046",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 3,
+    "bbox": [
+      335.52001953125,
+      161.32777404785156,
+      345.8342590332031,
+      168.30157470703125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "0.3\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P003-B00047",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 3,
+    "bbox": [
+      450.7130126953125,
+      188.16778564453125,
+      496.68096923828125,
+      194.10006713867188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "148245\n143742\n",
+    "overlapping_table_regions": [
+      "2026-Ibex-P003-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P003-B00048",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 3,
+    "bbox": [
+      387.03900146484375,
+      164.4784698486328,
+      415.7083435058594,
+      171.4522705078125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "HQC-128\n",
+    "overlapping_table_regions": [
+      "2026-Ibex-P003-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P003-B00049",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 3,
+    "bbox": [
+      335.5159912109375,
+      246.3047637939453,
+      540.1298828125,
+      261.6229248046875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "187\n94\n47\n24\n12\n6\n3\n2\n0.4\n",
+    "overlapping_table_regions": [
+      "2026-Ibex-P003-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P003-B00050",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 3,
+    "bbox": [
+      335.5159912109375,
+      234.90675354003906,
+      345.8302307128906,
+      241.88055419921875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "0.6\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P003-B00051",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 3,
+    "bbox": [
+      335.5159912109375,
+      223.5087432861328,
+      345.8302307128906,
+      230.4825439453125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "0.8\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P003-B00052",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 3,
+    "bbox": [
+      341.85400390625,
+      212.10975646972656,
+      345.8290710449219,
+      219.08355712890625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P003-B00053",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 3,
+    "bbox": [
+      463.0559997558594,
+      237.685791015625,
+      504.2499694824219,
+      243.41006469726562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "459886\n447517\n",
+    "overlapping_table_regions": [
+      "2026-Ibex-P003-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P003-B00054",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 3,
+    "bbox": [
+      387.0369873046875,
+      214.60646057128906,
+      415.7063293457031,
+      221.58026123046875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "HQC-192\n",
+    "overlapping_table_regions": [
+      "2026-Ibex-P003-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P003-B00055",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 3,
+    "bbox": [
+      318.2542724609375,
+      204.53125,
+      328.9013671875,
+      258.5810546875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Cycles (×106)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P003-B00056",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 3,
+    "bbox": [
+      335.51495361328125,
+      284.1267395019531,
+      540.130859375,
+      311.7529296875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "301\n151\n76\n38\n19\n10\n5\n3\n2\n1\n1.5\n",
+    "overlapping_table_regions": [
+      "2026-Ibex-P003-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P003-B00057",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 3,
+    "bbox": [
+      335.51495361328125,
+      263.61175537109375,
+      345.8291931152344,
+      280.84259033203125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2\n2.5\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P003-B00058",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 3,
+    "bbox": [
+      475.74798583984375,
+      288.0677490234375,
+      515.6956176757812,
+      294.8170471191406
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "967927\n1054133\n",
+    "overlapping_table_regions": [
+      "2026-Ibex-P003-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P003-B00059",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 3,
+    "bbox": [
+      387.0369873046875,
+      264.740478515625,
+      415.7063293457031,
+      271.71429443359375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "HQC-256\n",
+    "overlapping_table_regions": [
+      "2026-Ibex-P003-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P003-B00060",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 3,
+    "bbox": [
+      366.9689636230469,
+      316.3769836425781,
+      537.94921875,
+      325.3433837890625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Karatsuba Threshold (Number of 64-bit word)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P003-B00061",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 3,
+    "bbox": [
+      311.97698974609375,
+      330.0555725097656,
+      563.0353393554688,
+      346.99267578125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 3. Computation time as a function of the Karatsuba threshold. The red\nand blue circles denote the optimal and sub-optimal thresholds, respectively.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P003-B00062",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 3,
+    "bbox": [
+      311.97698974609375,
+      359.1614685058594,
+      563.0358276367188,
+      549.3294067382812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 1, its finite state machine consists of four states (KEC-\nCAK IDLE, KECCAK LOAD, KECCAK PERM, and KEC-\nCAK STORE) each corresponding to a dedicated instruction.\nKECCAK_IDLE resets the internal state. The input is then\nloaded by issuing KECCAK_LOAD 25 times, where each\ninvocation transfers 64-bit (two 32-bit source registers) into\nthe state registers. The 24-round permutation is executed by\ninvoking KECCAK_PERM 24 times (one round per instruction),\nand the final 1600-bit state is exported back to the register file\nvia 50 KECCAK_STORE instructions.\nTable III compares the (64-bit by 64-bit carryless multi-\nplication (MULT_64), F28 multiplication (GF_MUL), and the\nKeccak permutation) through the proposed accelerators with\nbaseline C implementations and reports substantial speedups.\nThe latency of GF_MUL includes both the 8-bit by 8-bit\ncarryless multiplication and the F28 reduction.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P003-B00063",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 3,
+    "bbox": [
+      311.9769592285156,
+      580.870849609375,
+      563.0385131835938,
+      710.5408935546875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "From a SW perspective, we apply a hybrid of TC3 and\nKA2 to the ref version of HQC 3, which originally relied\nsolely on KA for computing PM. Furthermore, we accelerate\nPM using the proposed carryless multiplication instruction by\nminimizing memory-access operations.\n1) Finding an Optimal Threshold in Karatsuba: To op-\ntimize PM, we apply TC3 at the top level and then apply\nrecursive KA2 in the subsequent levels. To achieve optimal\nperformance with recursive KA2, it is necessary to identify\na threshold at which the recursion should stop and switch to\nthe schoolbook method. For HQC-128/192/256, n = 17, 669,\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P003-B00064",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 3,
+    "bbox": [
+      311.9769592285156,
+      720.6045532226562,
+      563.039306640625,
+      747.8085327148438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "3Actually, we evaluated the performance of the HQC implementation after\napplying the TC3 + KA2 and the TC4 + KA2 combinations, respectively, and\nconfirmed that the former achieves better performance on the Ibex core.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P004-B00065",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 4,
+    "bbox": [
+      48.9640007019043,
+      25.932153701782227,
+      563.035888671875,
+      34.47492218017578
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "JOURNAL OF LATEX CLASS FILES, VOL. 14, NO. 8, AUGUST 2021\n4\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P004-B00066",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 4,
+    "bbox": [
+      48.964019775390625,
+      56.65190124511719,
+      300.02154541015625,
+      222.26321411132812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "35, 851, and 57, 637, corresponding to 277, 561, and 901 64-\nbit words. With TC3, this leads to five KA applications on\nsub-polynomials of 93, 187, and 301 words, respectively. We\ndetermine the optimal KA threshold by measuring execution\ntime while sweeping the threshold (using the ISE-based 64-\nbit by 64-bit carryless multiplication with our proposed ac-\ncelerator). Fig. 3 shows how the execution time varies as the\nthreshold value is changed. Although using thresholds of 6,\n6, and 5 in KA for HQC-128, HQC-192, and HQC-256 is\nslightly slower than using 12, 12, and 10, we adopt these\nvalues as the thresholds in our implementation. The rationale is\nthat they enable a memory-access–optimized design, allowing\nus to minimize load/store operations by keeping operands and\nintermediate values in registers as much as possible.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P004-B00067",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 4,
+    "bbox": [
+      57.714290618896484,
+      299.6426696777344,
+      209.52699279785156,
+      305.13043212890625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "A[5]B[5]\nA[0]B[0]\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P004-B00068",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 4,
+    "bbox": [
+      98.07898712158203,
+      318.2232360839844,
+      171.08441162109375,
+      323.71099853515625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "A[2]B[5]\nA[0]B[3]\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P004-B00069",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 4,
+    "bbox": [
+      61.004600524902344,
+      247.95872497558594,
+      205.71701049804688,
+      253.4464569091797
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "C[0]\nC[5]\nC[10]\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P004-B00070",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 4,
+    "bbox": [
+      125.6294937133789,
+      328.0879211425781,
+      289.9327697753906,
+      335.24371337890625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "A[0]B[5]\nC[0]\nC[1]\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P004-B00071",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 4,
+    "bbox": [
+      255.3498077392578,
+      262.98956298828125,
+      295.0769958496094,
+      269.43170166015625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "r[0]\nr[1]\nr[2]\nr[3]\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P004-B00072",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 4,
+    "bbox": [
+      237.8370819091797,
+      306.13067626953125,
+      276.9235534667969,
+      312.57281494140625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "r[2]\nr[3]\nr[0]\nr[1]\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P004-B00073",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 4,
+    "bbox": [
+      48.9640007019043,
+      340.0505676269531,
+      253.0542449951172,
+      348.0206604003906
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 4. Proposed PS-based 6-word Schoolbook Multiplication\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P004-B00074",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 4,
+    "bbox": [
+      48.9640007019043,
+      375.791015625,
+      300.0218811035156,
+      517.4369506835938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2) Memory-access Minimization Strategy for PM: In the\nprevious section, we selected KA thresholds of 6, 6, and\n5 for HQC-128, HQC-192, and HQC-256, respectively, al-\nthough they are not optimal. These thresholds, however, enable\na highly efficient schoolbook multiplication by minimizing\nmemory accesses, yielding better overall performance. For 5-\nor 6-word (64-bit) polynomial products, we propose a product-\nscanning (PS)–based carryless multiplication method (Fig. 4)\n[21]. Both input polynomials are first fully loaded into the\nIbex general-purpose registers, after which 64-bit by 64-bit\ncarryless multiplications are executed column-wise from left\nto right, and within each column from top to bottom.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P004-B00075",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 4,
+    "bbox": [
+      48.9640007019043,
+      523.1343383789062,
+      300.0314636230469,
+      748.2899169921875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "To accumulate partial products efficiently, we propose a\nrotating-accumulator scheme that requires only four registers,\nrather than the n accumulators typically used in naive imple-\nmentations. After completing the i-th column, the lower two\naccumulators are written to C[i] and then rotated to serve as\nthe upper accumulators for the (i+1)-th column (Right side in\nFig. 4 shows the example for first two columns); this procedure\nrepeats until the final column is processed. Overall, our method\nfits within 30 registers (12 for the multiplicand, 12 for the\nmultiplier, 4 for the accumulators, and 2 for temporaries),\nso memory accesses occur only when loading operands and\nstoring the per-column outputs. Consequently, the number of\nmemory-access operations is reduced from 120 (resp. 85) in\nthe conventional PS approach to 46 (resp. 38) for 6-word (resp.\n5-word) multiplication [21]. As a result, KA with threshold\n6 (security levels 1 and 3) and threshold 5 (security level\n5) consumes 91,449, 288,214, and 783,935 cycles, providing\nperformance improvements of 38.3%, 37.3%, and 25.6% over\nKA with the optimal threshold shown in Fig. 3.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P004-B00076",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 4,
+    "bbox": [
+      330.76898193359375,
+      58.394466400146484,
+      544.2468872070312,
+      84.29656982421875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "TABLE IV\nRESOURCE UTILIZATION ON ARTIX-7 FPGA (ISE M: UNIFIED\nCARRYLESS MULTIPLIER, ISE K: KECCAK ACCELERATOR.)\n",
+    "overlapping_table_regions": [
+      "2026-Ibex-P004-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P004-B00077",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 4,
+    "bbox": [
+      317.9549865722656,
+      103.02684783935547,
+      558.1395263671875,
+      141.47662353515625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Ibex†\n7,014\n6,200\n10\n32\nIbex†+M\n7,700 (+9.8%)\n6,326 (+2.1%)\n10\n32\nIbex†+M+K\n11,564 (+64.9%)\n8,083 (+30.4%)\n10\n32\nIbex‡\n12,780 (+82.2%)\n6,882 (+11%)\n10\n32\n",
+    "overlapping_table_regions": [
+      "2026-Ibex-P004-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P004-B00078",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 4,
+    "bbox": [
+      311.9779968261719,
+      189.37843322753906,
+      563.0394897460938,
+      378.66900634765625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Table IV summarizes the area overhead of the proposed\naccelerators synthesized using Xilinx Vivado v2022.02 with\nxc7a35tcg324-1. The carryless multiplier adds 686 LUTs\n(Look-Up Tables) and 126 FFs (Flip-Flops), increasing LUT\nand FF utilization by 9.8% and 2.1% over the baseline, respec-\ntively. Integrating both the carryless multiplier and the Keccak\naccelerator increases the overhead to 4,550 LUTs and 1,757\nFFs, corresponding to 64.9% and 30.4% increases. The higher\ncost is mainly due to the complexity of the Keccak permutation\nand its 1600-bit internal state. Ibex core synthesized with\nmaxperf-pmp-bmbalanced option (denoted as Ibex‡)\nprovides several bit-manipulation instructions [6] including\nnative carryless multiplication instructions such as clmul,\nclmulh, and clmulr\n4 with the increase of the hardware\nresources compared to the maxperf which is our baseline\nhardware option.\n",
+    "overlapping_table_regions": [
+      "2026-Ibex-P004-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P004-B00079",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 4,
+    "bbox": [
+      320.6348571777344,
+      437.53704833984375,
+      360.1559753417969,
+      451.75897216796875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "HQC Baseline\n(SW: KA) [1]\n",
+    "overlapping_table_regions": [
+      "2026-Ibex-P004-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P004-B00080",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 4,
+    "bbox": [
+      366.6374816894531,
+      433.1695861816406,
+      560.5350341796875,
+      456.4279479980469
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "HQC-128\n47,761.4\n95,293.3\n144,408.6\nHQC-192\n144,247.3\n288,153.0\n434,200.3\nHQC-256\n349,089.3\n697,532.4\n1,050,061.7\n",
+    "overlapping_table_regions": [
+      "2026-Ibex-P004-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P004-B00081",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 4,
+    "bbox": [
+      366.63751220703125,
+      462.1466979980469,
+      560.5283813476562,
+      485.6458740234375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "HQC-128\n19,412.5 [×2.46]\n38,600.4 [×2.47]\n59,367.0 [×2.43]\nHQC-192\n59,210.4 [×2.44] 118,079.2 [×2.44] 179,089.6 [×2.42]\nHQC-256 136,028.9 [×2.57] 271,412.0 [×2.57] 410,800.7 [×2.56]\n",
+    "overlapping_table_regions": [
+      "2026-Ibex-P004-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P004-B00082",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 4,
+    "bbox": [
+      366.63751220703125,
+      491.36541748046875,
+      560.5283203125,
+      514.8646240234375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "HQC-128\n2,397.3 [×19.92]\n4,542.3 [×20.98]\n8,074.7 [×17.88]\nHQC-192\n6,390.6 [×22.57] 12,370.1 [×23.29] 20,161.4 [×21.54]\nHQC-256 13,639.2 [×25.59] 26,407.4 [×26.41] 42,608.1 [×24.64]\n",
+    "overlapping_table_regions": [
+      "2026-Ibex-P004-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P004-B00083",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 4,
+    "bbox": [
+      366.6375427246094,
+      520.5833740234375,
+      560.5283813476562,
+      544.08251953125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "HQC-128\n2,285.2 [×20.90]\n4,291.8 [×22.20]\n7,715.9 [×18.72]\nHQC-192\n6,042.1 [×23.87] 11,617.5 [×24.80] 19,089.8 [×22.75]\nHQC-256 12,491.8 [×27.95] 24,044.6 [×29.01] 39,068.1 [×26.88]\n",
+    "overlapping_table_regions": [
+      "2026-Ibex-P004-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P004-B00084",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 4,
+    "bbox": [
+      366.63751220703125,
+      549.8021240234375,
+      560.5283203125,
+      573.30126953125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "HQC-128\n1,679.1 [×28.44]\n3,232.1 [×29.48]\n5,774.2 [×25.01]\nHQC-192\n5,011.2 [×28.78]\n9,604.0 [×30.00] 15,312.2 [×28.36]\nHQC-256 10,925.3 [×31.95] 20,940.5 [×33.31] 33,191.8 [×31.64]\n",
+    "overlapping_table_regions": [
+      "2026-Ibex-P004-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P004-B00085",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 4,
+    "bbox": [
+      366.63751220703125,
+      579.02001953125,
+      560.5283203125,
+      602.5191650390625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "HQC-128\n1,782.4 [×26.80]\n3,278.9 [×29.06]\n5,785.1 [×24.96]\nHQC-192\n4,455.6 [×32.37]\n8,402.6 [×34.29] 13,776.9 [×31.52]\nHQC-256\n8,832.5 [×39.52] 16,655.3 [×41.88] 26,772.2 [×39.22]\n",
+    "overlapping_table_regions": [
+      "2026-Ibex-P004-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P004-B00086",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 4,
+    "bbox": [
+      366.6374816894531,
+      608.23876953125,
+      560.5283203125,
+      631.7379150390625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "HQC-128\n1,144.2 [×40.58]\n2,153.5 [×42.94]\n3,746.5 [×37.56]\nHQC-192\n3,309.5 [×42.33]\n6,192.1 [×45.10]\n9,687.1 [×43.50]\nHQC-256\n6,979.5 [×48.21] 13,028.7 [×51.47] 20,086.9 [×50.31]\n",
+    "overlapping_table_regions": [
+      "2026-Ibex-P004-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P004-B00087",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 4,
+    "bbox": [
+      311.9779968261719,
+      649.22802734375,
+      563.03564453125,
+      719.14306640625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Table V summarizes the speedups of our HW/SW co-\noptimized HQC over the baseline HQC software (all code\ncompiled with the 32-bit RISC-V GCC toolchain at -O3).\nOn the SW side, we enhance PM by incorporating a hybrid\nTC+KA scheme, whereas the HQC reference uses KA only;\nthis SW using TC+KA improves the performance by at least\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P004-B00088",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 4,
+    "bbox": [
+      311.9779968261719,
+      729.5706787109375,
+      563.0244140625,
+      747.8086547851562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "4clmul (resp. clmulh) returns the lower (higher) 32-bit of 32-bit by 32-bit\ncarryless multiplication.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P005-B00089",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 5,
+    "bbox": [
+      48.9640007019043,
+      25.932153701782227,
+      563.035888671875,
+      34.47492218017578
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "JOURNAL OF LATEX CLASS FILES, VOL. 14, NO. 8, AUGUST 2021\n5\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P005-B00090",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 5,
+    "bbox": [
+      78.62201690673828,
+      58.393550872802734,
+      270.3621520996094,
+      75.33062744140625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "TABLE VI\nRESOURCES, speedup/eSlice COMPARISON FOR HQC-128\n",
+    "overlapping_table_regions": [
+      "2026-Ibex-P005-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P005-B00091",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 5,
+    "bbox": [
+      54.43505859375,
+      99.54232025146484,
+      294.21697998046875,
+      113.57769775390625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "[12] (SW: KA, ISE: M)\n3464/3168/0\n866\n16.95 / 16.37 / 15.70\n[19.57 / 18.90 / 18.13]\n",
+    "overlapping_table_regions": [
+      "2026-Ibex-P005-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P005-B00092",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 5,
+    "bbox": [
+      54.43505859375,
+      118.79537200927734,
+      291.67724609375,
+      132.83160400390625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "[12] (SW: KA, ISE: M, K)\n8894/3710/0\n2224\n21.24 / 21.15 / 18.80\n[9.55 / 9.51 / 8.45]\n",
+    "overlapping_table_regions": [
+      "2026-Ibex-P005-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P005-B00093",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 5,
+    "bbox": [
+      56.756614685058594,
+      138.04934692382812,
+      294.21697998046875,
+      152.084716796875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "[16] (SW: KA, ISE: M, K)\n1535/466/0\n383.75\n23.60 / 24.5 / 21.70\n[61.50 / 63.84 / 56.55]\n",
+    "overlapping_table_regions": [
+      "2026-Ibex-P005-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P005-B00094",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 5,
+    "bbox": [
+      54.43505859375,
+      157.30245971679688,
+      294.2170104980469,
+      171.33445739746094
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "This work (SW: KA, ISE: native M)\n5766/682/0\n1441.5\n19.92 / 20.98 / 17.88\n[13.82 / 14.55 / 12.41]\n",
+    "overlapping_table_regions": [
+      "2026-Ibex-P005-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P005-B00095",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 5,
+    "bbox": [
+      54.43505859375,
+      176.55560302734375,
+      299.1914367675781,
+      190.59100341796875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "This work (SW: KA, ISE: M)\n686/126/0\n171.5\n20.90 / 22.20 / 18.72\n[121.87 / 129.45 / 109.15]\n",
+    "overlapping_table_regions": [
+      "2026-Ibex-P005-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P005-B00096",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 5,
+    "bbox": [
+      54.43505859375,
+      195.8087158203125,
+      294.21697998046875,
+      209.84414672851562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "This work (SW: KA, ISE: M, K)\n4550/1757/0\n1137.5\n28.44 / 29.48 / 25.01\n[25.00 / 25.92 / 21.99]\n",
+    "overlapping_table_regions": [
+      "2026-Ibex-P005-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P005-B00097",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 5,
+    "bbox": [
+      54.43505859375,
+      215.0618896484375,
+      294.2170104980469,
+      229.09811401367188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "This work (SW: TC+KA, ISE: M)\n686/126/0\n171.5\n10.89 / 11.77 / 10.26\n[63.50 / 68.63 / 59.83]\n",
+    "overlapping_table_regions": [
+      "2026-Ibex-P005-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P005-B00098",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 5,
+    "bbox": [
+      54.43505859375,
+      234.31503295898438,
+      294.3004150390625,
+      248.35125732421875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "This work (SW: TC+KA, ISE: M, K)\n4550/1757/0\n1137.5\n16.49 / 17.39 / 15.44\n[14.50 / 15.29 / 13.57]\n",
+    "overlapping_table_regions": [
+      "2026-Ibex-P005-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P005-B00099",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 5,
+    "bbox": [
+      48.9640007019043,
+      263.2098083496094,
+      300.03143310546875,
+      500.68084716796875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "×2.4 over the baseline. On the HW side, we evaluate two\naccelerator configurations: (i) the proposed carryless multiplier\nonly and (ii) both the carryless multiplier and the Keccak\naccelerator. For PM, we consider two algorithmic variants:\nKA-only and TC+KA. With both accelerators, the KA-only im-\nplementation achieves speedups of ×28.44–×31.95, ×29.48–\n×33.31, and ×25.01–×31.64 for KeyGen, Encaps, and De-\ncaps, respectively. The best results are obtained by combin-\ning TC+KA with both accelerators, reaching ×40.58–×48.21,\n×42.94–×51.47, and ×37.56–×50.31 speedups. Moreover,\nthis substantially narrows the performance gap between\nHQC and ML-KEM (Table I) from ×47/×84.5/×108.96 to\n×1.13/×1.91/×2.83 for KeyGen/Encaps/Decaps, respectively,\nmaking HQC practical for real embedded deployments from\na crypto-agility perspective. The HQC software using the\nmaxperf-pmp-bmbalanced configuration can substan-\ntially improve performance over the baseline; however, we\nconfirm that the HQC software leveraging the proposed unified\nmultiplier, which is the core contribution of this paper, still\nachieves higher performance.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P005-B00100",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 5,
+    "bbox": [
+      48.96399688720703,
+      502.7052307128906,
+      300.02191162109375,
+      727.8607788085938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Table VI compares our HQC implementations against the\nlatest HQC designs with tightly coupled accelerators\n[12],\n[16]. Because a direct comparison is challenging due to\ndifferences in the target core, synthesis toolchain, and the poly-\nnomial multiplication strategy, we report speedup/eSlices—the\nachieved speedup normalized by the hardware cost in eS-\nlices5—to provide a fairer comparison. Since\n[12] and [16]\nuses KA-based PM, we evaluate two software variants of our\nimplementation: KA-only and a TC+KA hybrid. To enable a\nclear comparison of hardware efficiency, the speedups reported\nin Table VI are measured against HQC SW using the same\nPM method. Namely, speedups for the last two rows in Table\nVI are computed based on the performance of HQC SW\nwith TC+KA presented in the third row in Table V as a\nbaseline. This is why the speedups between Table V and\nTable VI are different when TC+KA is used. For the same\naccelerator configuration, our design consistently achieves\nhigher speedup/eSlices than [12] and [16]. This demonstrates\nthe efficiency of the proposed unified carryless multiplier.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P005-B00101",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 5,
+    "bbox": [
+      56.933998107910156,
+      737.9530639648438,
+      171.78248596191406,
+      747.8084106445312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "5eSlices is computed as max{ LUT\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P005-B00102",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 5,
+    "bbox": [
+      162.9010009765625,
+      737.9533081054688,
+      251.07664489746094,
+      750.3148803710938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "4\n+ BRAM × 128, F F\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P005-B00103",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 5,
+    "bbox": [
+      244.6179962158203,
+      739.5508422851562,
+      291.8242492675781,
+      750.6469116210938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "8 } from [22]\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  },
+  {
+    "evidence_id": "2026-Ibex-P005-B00104",
+    "paper_id": "2026-Ibex",
+    "pdf_page": 5,
+    "bbox": [
+      311.9779968261719,
+      73.18852996826172,
+      563.0364990234375,
+      681.9057006835938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "[1] N. A. e. a. Philippe Gaborit, Carlos Aguilar-Melchor, “Hamming quasi-\ncyclic (hqc).” https://pqc-hqc.org/.\n[2] N. I. of Standards and Technology, “Nist ir 8545 : Status report on\nthe fourth round of the nist post-quantum cryptography standardization\nprocess,” tech. rep., NIST, 2025.\n[3] J. Xie, W. Zhao, H. Lee, D. B. Roy, and X. Zhang, “Hardware circuits\nand systems design for post-quantum cryptography - A tutorial brief,”\nIEEE Trans. Circuits Syst. II Express Briefs, vol. 71, no. 3, pp. 1670–\n1676, 2024.\n[4] National Institute of Standards and Technology (NIST), “FIPS 203:\nModule-lattice-based key-encapsulation mechanism standard,” Tech.\nRep. 203, NIST, 2024.\n[5] D. C. D. M. A. R. M. S. W. N. R. H. Elaine Barker, Lily Chen and\nS. Turner, “Considerations for achieving cryptographic agility: Strategies\nand practices (draft). technical report, us department of commerce,” tech.\nrep., NIST, 2025.\n[6] RISC-V International, “B Extension for Bit Manipulation.” https://docs.\nriscv.org/reference/isa/unpriv/b-st-ext.html.\n[7] T. Fritzmann, G. Sigl, and J. Sep´ulveda, “RISQ-V: tightly coupled RISC-\nV accelerators for post-quantum cryptography,” IACR Trans. Cryptogr.\nHardw. Embed. Syst., vol. 2020, no. 4, pp. 239–280, 2020.\n[8] P. Nannipieri, S. D. Matteo, L. Zulberti, F. Albicocchi, S. Saponara,\nand L. Fanucci, “A RISC-V post quantum cryptography instruction\nset extension for number theoretic transform to speed-up CRYSTALS\nalgorithms,” IEEE Access, vol. 9, pp. 150798–150808, 2021.\n[9] K. Miteloudi, J. W. Bos, O. Bronchain, B. Fay, and J. Renes,\n“PQ.V.ALU.E: post-quantum RISC-V custom ALU extensions on\ndilithium and kyber,” IACR Cryptol. ePrint Arch., p. 1505, 2023.\n[10] Z. Ye, R. Song, H. Zhang, D. Chen, R. C. Cheung, and K. Huang, “A\nhighly-efficient lattice-based post-quantum cryptography processor for\niot applications,” IACR Trans. Cryptogr. Hardw. Embed. Syst., vol. 2024,\nno. 2, pp. 130–153, 2024.\n[11] J. Zhang, J. Lu, A. Li, M. Wang, X. Li, T. Huang, L. Chen, and\nD. Liu, “Super-k: A superscalar CRYSTALS-KYBER processor based\non efficient arithmetic array,” IEEE Trans. Circuits Syst. II Express\nBriefs, vol. 71, no. 9, pp. 4286–4290, 2024.\n[12] A. Dolmeta, S. D. Matteo, E. Valea, M. Carmona, A. Loiseau, M. Mar-\ntina, and G. Masera, “TYRCA: A RISC-V tightly-coupled accelerator\nfor code-based cryptography,” in Design, Automation & Test in Europe\nConference, DATE 2025, pp. 1–7, 2025.\n[13] National Institute of Standards and Technology (NIST), “FIPS 204:\nModule-lattice-based digital signature standard,” Tech. Rep. 204, 2024.\n[14] OpenHW Group, “Core-V eXtension interface (CV-X-IF).” https://\ngithub.com/openhwgroup/core-v-xif.\n[15] OpenHW Group, “CORE-V CV32E40PX RISC-V IP.” https://github.\ncom/x-heep/cv32e40px.\n[16] A. Dolmeta, V. Piscopo, G. Masera, M. Martina, and M. Hutter, “HOR-\nCRUX - a lightweight PQC-RISC-v eXtension architecture.” Cryptology\nePrint Archive, Paper 2025/1934, 2025.\n[17] HQC Team, “Hamming Quasi-Cyclic (HQC) Official Implementation,\nReleased on 19th August, 2025.” https://gitlab.com/pqc-hqc/hqc.\n[18] National Institute of Standards and Technology (NIST), “FIPS 202: Sha-\n3 standard: Permutation-based hash and extendable-output functions,”\nTech. Rep. 202, NIST, 2015.\n[19] J. M. B. Mera, A. Karmakar, and I. Verbauwhede, “Time-memory trade-\noff in toom-cook multiplication: an application to module-lattice based\ncryptography,” IACR Trans. Cryptogr. Hardw. Embed. Syst., vol. 2020,\nno. 2, pp. 222–244, 2020.\n[20] lowRISC\nCIC,\n“Ibex:\n32-bit\nRISC-V\nCore.”\nhttps://github.com/\nlowRISC/ibex.\n[21] M. Hutter and E. Wenger, “Fast multi-precision multiplication for public-\nkey cryptography on embedded microprocessors,” J. Cryptol., vol. 33,\nno. 4, pp. 1442–1460, 2020.\n[22] F. Antognazza, A. Barenghi, G. Pelosi, and R. Susella, “A high efficiency\nhardware design for the post-quantum KEM HQC,” in IEEE Interna-\ntional Symposium on Hardware Oriented Security and Trust, HOST\n2024, Tysons Corner, VA, USA, May 6-9, 2024, pp. 431–441, IEEE,\n2024.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Ibex.pdf",
+    "source_sha256": "6faf589a2d613e64b2d55f9b300e24215bd1a1fc921899bf07b2bfd62551be67"
+  }
+]

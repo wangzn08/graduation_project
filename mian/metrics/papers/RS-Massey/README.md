@@ -1,0 +1,168 @@
+# Shift-register Synthesis and BCH Decoding
+
+[PDF](../../../references/RS/RS-Massey.pdf) · SHA-256 26ff3f7702daa40452bf2dbe86435e10be02de347a829e9e2863f65be4f8f60a
+
+共 0 个表格区域、0 行、0 个指标单元格。表格列按坐标恢复，原文数字与 OCR 数字各自标记。
+
+## 正文指标与公式原文
+
+### PDF 第 1 页
+
+122  IEEE  TRANSACTIONS,  ON  INFORMATION  THEORY,  VOL. IT-~.!?,  NO.  1, JANUARY  1969  Shift-Register Synthesis and BCH Decoding  l  
+
+### PDF 第 1 页
+
+N THE FOLLOWING  section, the problem of finding  the shortest linear feedback shift register that  can  generate a given finite sequence of digits is studied.  In Section III,  an algorithm  is developed that yields a  simple recursive solution for this problem by synthesizing  for n = 1, 2, . . . the shortest register that can generate  the first n digits of this sequence. Sections IV and V  provide  a review of certain  properties  of shift-register  sequences and of Bose-Chaudhuri-Hocquenghem  (BCH)  codes, and culminate  in a demonstration  that the major  decoding  problem  for  BCH  codes is a shift-register  synthesis problem of the type above. The shift-register  synthesis algorithm  of Section III is then seen to coincide  with  the  iterative  algorithm  introduced  recently  by  Berlekamp  \[l\] for decoding the BCH codes. Finally,  some  additional  applications  for the algorithm  are suggested.  
+
+### PDF 第 1 页
+
+A general linear feedback shift register (LFSR) of length  L is shown in Fig. 1 and consists of a cascade of L unit  delay cells, or stages, with  provision  to form a linear  combination  of the cell contents, which then serves as the  input to the first stage. The output of the LFSR is assumed  to be taken from the last stage. The initial  contents  so, Sl, * * * , sL-, of the L stages coincide with the first L  output digits, and the remaining output digits are uniquely  determined by the recurson  
+
+### PDF 第 1 页
+
+Manuscript  received March 7, 1967; revised June 24, 1968.  This work was supported in part by the National Aeronautics and  Space Administration  (Grant NsG-334 at the M. I. T. Research  Laboratory  of Electronics  and Grant NGR  15-004-026 at the  University  of Notre Dame, Notre Dame, Ind.) and by the Joint  Services Electronics Program, Contract DA 20%043-A$lC-02536)E  at Massachusetts Institute of Technolog  The author is with the University of !?o%n!%~~Notre  Dame,  Ind. 46556  
+
+### PDF 第 1 页
+
+as the real number field. There is no requirement  that  cL # 0 (i.e., the last stage of the LFSR need not be tapped).  An  LFSR  is  said  to  generate a finite  sequence  so, 81, * * . , s~-~ when this sequence coincides with the  first N output digits of the LFSR for some initial loading.  If L 5 N, the LFSR  always generates the sequence.  If L < N, it follows from (1) that the LFSR generates the  sequence if and only if  
+
+### PDF 第 1 页
+
+Proof: For L 2 N, the theorem is trivially  true so we  may suppose that L < N. Let cl, c2, *. . , cL and c:, cl,  . . . , CL, denote the connection  coefficients of the two  LFSR’s in question and assume that L’ 5 N -  L, in  violation  of (3). By hypothesis  
+
+### PDF 第 1 页
+
+where use has been made of (4) and (5), respectively. The  use of (4) is justified  by the fact that  {sN-Ls, s~-L~+~,  . . . , sN-11 iS a subset Of {SL, SL+I,  * * * , -+-I}.  But (7)  
+
+### PDF 第 2 页
+
+MASSEY:  SHIFT-REGISTER  SYNTHESIS  AND BCH DECODING  123  
+
+### PDF 第 2 页
+
+tive hypothesis, assume that L,(s)  and some CcN’(D) have  been found for N = 1, 2, . . . , n with equality  obtaining  in Lemma 1 for N = 1, 2, . * * , n -  1. We seek then to  find L,+l(s)  and some C(“+l) (D), and to show that equality  obtains in Lemma 1 for N = n.  By the induction hypothesis, we have from (2) that  Fig. 1.  General L-stage linear feedback shift-register (LFSR).  
+
+### PDF 第 2 页
+
+contradicts  (4) proving that the assumption L’ 5 N - L  is untenable. We conclude that L’ 2 N + 1 - L as was  to be shown.  Now let s denote an infinite  sequence so, sl, sz, . . * so  that so, .sl, . . . , s,,-, forms the first N digits of s. We  define LX(s) as the minimum  of the lengths of all the  LFSR’s  that generate so, sl, . 1 . , SN--1. By our earlier  remarks, LN(s) 6 N. Moreover,  L,(s)  must be monotoni-  cally nondecreasing  with increasing N. By way of con-  vention, we shall say that the all-zero sequence is generated  by the LFSR  with  length L = 0, and therefore  that  LN(s) = 0 if and only if so, sl, . . . , s&N-1 are all zeros.  
+
+### PDF 第 2 页
+
+which has degree at most L in the indeterminate  D. By  way of convention,  we take C(D)  = 1 for the LFSR of  length L = 0.  When so, sl, . . . , s,,,-~ are all zeros but sN Z 0, then  LN+I(s)  = N $  1 since any shorter  LFSR  must  be  initially  loaded with  all zeros and thus could generate  only further zeros. Moreover,  any LFSR with L = N + 1  
+
+### PDF 第 2 页
+
+where d,, which we call the next discrepancy, is the dif-  ference between s, and the (n + 1) - st digit generated by  the minimal-length  LFSR, which we have found to gen-  erate the first n digits of s. If d, = 0, then this LI~SR also  generates the first n + 1 digits of s so that L,+l(s)  = L,(s),  and we may now take Ccn+l’(D) = C’“‘(D).  If d, # 0, a new LFSR must be found to generate the  first n + 1 digits of s. In this latter case, let m be the  sequence length  before the last  length change in the  minimal-length  registers, i.e.,  
+
+### PDF 第 2 页
+
+Since a length change was required, the LFSR with con-  nection polynomial  C’%‘(D) and length L,n(s) could not  have generated so, sl, * * * , smel, s,. Therefore,  from (2)  we have  
+
+### PDF 第 3 页
+
+where the last equalities result from the use of (10) and  (12). Therefore, -it follows from  (2) that the LFSR  of  length L with connection polynomial  C(D) generates the  n + 1 digits s,,, sl, . . . , s,. Since L in (15) satisfies Lemma  1 with equality, we conclude that L = L,,(s), and therefore  that equality  in Lemma 1 is always obtained.  Thus we  have proved Theorem ‘2.  
+
+### PDF 第 3 页
+
+when, according to Theorem 2, a length change is needed.  In this case, the present C(D) for subsequent iterations  will be the last connection polynomial  before the latest  length change and therefore becomes ‘the new B(D)  =  Cm)(D).  Second, suppose that the first nonzero d occurs  in step 2) with N = Ic. This implies so = s1 =  * . . =  Sk-l = 0 and sk # 0. At this time, L = L,(s)  = 0 and,  therefore, the sequence length before the last length change  is undefined,  since no LFSR can have length less than  zero. Thus the rule of (14) for computing  the next con-  nection polynomial  is not applicable.  However,  in this  case, the initialization  in step 1) has the effect of causing  step 5) to be applied,  which then results in C(D)  =  @k+l)(D)  = 1 -  dDk+’ and L = L,+,(s)  = k + 1. We  have already pointed out that any length Ic + 1 LFSR is  a valid solution for this case.  
+
+### PDF 第 3 页
+
+Ifd=O,thenx+l+=x,andgoto6).  If d # 0 and 2L > N, then  
+
+### PDF 第 3 页
+
+C(D) - d b-’ D” B(D) + C(D)  x+1+x  and go to 6).  If d # 0 and 2L 6 N, then  C(D) +  T(D) \[temporary  storage of C(D)\]  
+
+### PDF 第 3 页
+
+For every n, when N = n and step 2) has just been  reached, then the quantities  produced by the algorithm  bear the following  relations to the quantities  appearing  in the development preceding Theorem 2:  
+
+### PDF 第 3 页
+
+In Fig. 2 the results are shown for the application  of the  algorithm to the binary \[F = GF(2)\] sequence so, sl, * * * , s4  = 1, 0, 1, 0, 0. Note that the resulting LFSR is singular  (i.e., ca = 0) and the last stage is not tapped.  A logical  circuit  for implementing  the algorithm  is  shown in Fig. 3 and is seen to require 3L, + 1 memory  cells, where each cell can store a digit in the field F, and  where L, is the maximum length of an LFSR that can be  produced with this circuitry.  Up to this point we have considered only the problem  of finding one of the minimal-length  registers that generate  a specified sequence, but the set of all minimal-length  L,(s) LSFR’s that generate so, sl, . . . , s,,-~ can also readily  be found  from  the LFSR  synthesis  algorithm.  From  Theorem 2, we observe that when some LFSR of length  LN(s) that generates so, sl, . . . , s~-~ fails to generate  
+
+### PDF 第 3 页
+
+SO, 81, " e , SN-1, %V, there will then be a length change  \[LN+l(~) > LN(s)\] if and only if AL,  5 N. It follows  that the minimal-length  LFSR is unique if and only if  2&(s)  g N. Therefore, when the algorithm  terminates  with 2L > n, the resulting minimal-length  LFSR is not  unique. In this case, however, the resulting LFSR would  be the unique solution  if the additional  digits s,,, s,,+~,  . . . , saLql were to be specified in agreement with the  output sequence of this LFSR. Moreover, for any assign-  ment of these 2L - n additional  digits, only steps 3) or 4)  of the algorithm would be used to produce new connection  polynomials,  i.e., the pattern  of the 2L -  n next dis-  crepancies d serve only to determine a polynomial  multiple  of the unchanging B(D), which will be added to produce  the final C(D),  and some choice of this pattern  must  result in every possible LFSR of length L,(s)  that gen-  erates so, sl, . * * , s,,-~. These remarks are summarized in  the following theorem.  
+
+### PDF 第 3 页
+
+Suppose ‘the  LFSR  synthesis- algorithm  is applied  to the sequence so, sl, . . . , snVl and let L, C(D), 2, and  B(D)  denote the values when the algorithm  terminates.  If 2L 5 n, then C(D) is the connection  polynomial  of  the unique minimal-length  L LFSR  that generates the  sequence. If 2L > n, then the set of polynomials  
+
+### PDF 第 4 页
+
+MASSEY:  SHIFT-REGISTER  SYNTHESIS  AND B~H DECODING  125  
+
+### PDF 第 4 页
+
+If 2L,(s)  < n, then the LFSR  synthesis  algorithm  will  already  have produced  the unique minimal-length  solution,  i.e., L = L,(s)  and C(D)  = C’“’  (D), when  N = 2L,(s) in (2), i.e., after only the first 2L,(s) digits  have been processed by the algorithm.  For instance, if the sequence so, sl, * * * , s,,-% is a non-  zero cycle of length n = 21°0-1 from a 100 stage maximal-  length LFSR,  then the algorithm  has necessarily found  the unique generating  LFSR  after the first 2L = 200  digits have been processed.  The LFSR  synthesis  algorithm  given in this section  is (practically)  identical  to the iterative  algorithm  de-  veloped by Berlekamp  \[l\] for decoding the BCH  codes,  as will be seen in Section V. It should be noted that when  2L = N + 1 and d f: 0, it is then permissible to modify  step 4) of the algorithm  so that B(D) is replaced by the  old C(D). The reason for this is that it can be shown that  rather than taking  Ccm’(D) as the last connection  poly-  nomial before a length change, it suffices more generally  to choose Ccm’(D) as any of the previous  connection  polynomials  for which d, # 0 and m -  L,(s)  is max-  imized.  When  d,, #  0 and 2L,(s)  =  n +  1, then  n -  L,(s)  = m -  L,(s)  so that C’“‘(D)  is an allowable  replacement  for C(m) (D) . Berlekamp’s  algorithm  contains  an additional  test for deciding whether to replace Cc”“(D)  in this case, but there seems to be no advantage deriving  from it so that we have excluded such a test from the  LFSR synthesis algorithm.  
+
+### PDF 第 4 页
+
+(NOTES  REGISTER o WILL  CONTAIN COEFFICIENTS  ff  B(D)  SHIFTED  x -  1 POSITIONS  TO RIGHT)  
+
+### PDF 第 4 页
+
+RULES OF OPERATICN:  ACTIVATE  LOllER LOGIC.  IF d = 0,  SHIFT  8 AN0 S REGISTERS  ONE POSITION.  IF d # 0 AND 2L > N. HWE  SWITCHES TO POLE 1  AND A'CTIVATE  UPPER iOGIC, THEN SHIFT  B AND S  REGISTERS  ONE POSITION.  IF d # 0 AND IL  2 N, MWE SWITCHES TO POLE 2  AND ACTIVATE  UPPER LOGIC,  REPLACE b BY d AND  REPLACE L BY N + 1 - L, THEN SHIFT  B AN0 S  REGISTERS  ONE POSITION  AND LOAD A 1 INTO THE  FIRST  STAGE OF REGISTER 6.  
+
+### PDF 第 4 页
+
+From (8) and (16), we see that (2) simply  specifies that  the degree j term in the product  C(D)  S(D)  vanishes  forj=L,L+l,L+2,...  . Hence, (2) may be rewritten  as  
+
+### PDF 第 4 页
+
+is a polynomial  of degree less than L. Moreover,  from  (17) and (18), we find the matrix equation  
+
+### PDF 第 4 页
+
+which relates the coefficients of P(D)  to the connection  coefficients  and the initial  contents of the LFSR.  Since  the matrix in (19) is nonsingular,  it follows that for every  
+
+### PDF 第 5 页
+
+Theorem 4 shows that s is an output sequence of some  LFSR if and only if its transform  S(D) is a rational func-  tion,  i.e.,  a ratio  of polynomials  A(D)/B(D),  with  B(0)  # 0. Moreover,  if A(D)  and B(D)  are relatively  prime polynomials  (i.e., have no common factor of degree  one or greater), then it follows directly  from Theorem 4  that B(D),  within  a constant  factor  required  to make  B(0)  = 1, is the unique connection  polynomial  of the  shortest LFSR  that generates s, and the length of this  LFSR  is the maximum  of the degree of B(D)  and the  degree of A(D)  plus one. Restating  these remarks,  we  have the following.  
+
+### PDF 第 5 页
+
+If  S(D)  =  P(D)/C(D)  where P(D)  and C(D)  are  relatively  prime polynomials  and C(0) = 1, then C(D)  is the connection  polynomial  of the shortest LFSR that  generates the sequence s whose transform  is X(D),  and  
+
+### PDF 第 5 页
+
+\[fo,  fl,  * * . , fnwl\] of elements of GF(a), associate the poly-  nomial  f(X)  = f. + flX  +  a.* + fn-lXn-l  of degree  less than n. Then the cyclic code generated by g(X)  is  the set of n-tuples  f such that g(X)  divides f(X).  The  length is n digits and the code redundancy  is r digits.  A  Bose-Chaudhuri-Hocquenghem  (BCH)  code  \[2\]  is a cyclic code where g(X) is chosen to be the minimum-  degree manic polynomial  with coefficients in GF(q) having  amno  , g.+1,  . . . ) a m0+d-2 as roots where a! is a specified  nonzero element of GF(q”),  m, is some positive  integer,  and d, d 2 2, is any integer such that the d - 1 specified  roots of g(X) are all distinct.  We shall call such a code a  BCH (cy, q, m,, d) code when we wish to specify the main  parameters.  It is well known that such a BCH code has  minimum  distance at least d, and d is sometimes called  the design distance of the code.  If a codeword f in a BCH  (LY, q, m,, d) code is trans-  mitted,  and an n-tuple r = \[ro,‘r,, . . * , r,-,\] of elements  from GF(q) is received, then e = \[eo, el, . . * , en-, \] = r - f  is called the error pattern. Associating  polynomials  with  
+
+### PDF 第 5 页
+
+Since g(X) divides f(X),  all roots of g(X) are also roots  of f(X) so that from (21) and (22) it follows that  
+
+### PDF 第 5 页
+
+and hence that this set of d -  1 consecutive  S can be  formed  at the receiver. This  can be accomplished  with  simple logical circuitry  \[2\]. The BCH  decoding problem  simply stated is the following.  Given the d - 1 consecutive  Si defined in (23), find the error pattern e(X).  Let t be the Hamming  weight of the error pattern  e,  i.e., the number of nonzero components.  If the jth non-  zero component in e is the digit ek, then Xj = cyL is called  the locator of this error and Yi = ek is the error magnitude.  Xi is an element of GF(q”) and Y+ is an element of GF(q).  From (22), it follows that  
+
+### PDF 第 5 页
+
+Multiplying  by YiXyO in (25) and summing,  we obtain  with the aid of (24)  
+
+### PDF 第 6 页
+
+where C(0) = 1 and where P(D) and C(D) are relatively  prime polynomials.  This latter property  follows from the  fact that if P(D)  and C(D) had any common factors of  degree at least one, then the partial fraction expansion of  their ratio must have fewer nonzero terms than the degree  of C(D) contrary to (26). From (27) and (25), we see that  the degree of C(D) is exactly t, while the degree of P(D)  is less than t. From (29) and the corollary  of Theorem 4,  Theorem 5 then follows.  
+
+### PDF 第 6 页
+
+The polynomial  C(D) defined by (27) is the connection  polynomial of the unique shortest LFSR over F = GF(q”)  that generates the sequence S,,, S,, + 1, S,, + 2, . . . .  From (27), it follows that the t roots of C(D) are the  reciprocals of the t error locators. Chien \[4\] has given a  simple means for implementing  the task of finding  the  roots from C(D) so that the essential decoding problem  for the BCH codes reduces finally to the following.  Given  &no, fL, + 1, * * * , S,, + d - 2, find the polynomial  C(D)  in (27). From Theorem 5 and the corollary of Theorem 3,  it follows that the LFSR synthesis algorithm  may be used  to solve this decoding problem when the error pattern has  weight guaranteed correctable by the design distance of  the code. We state this fact as the following corollary.  
+
+### PDF 第 6 页
+
+When the weight  t of the error pattern  e satisfies  2t 5 d -  1, then C(D) defined by (27) is the connection  polynomial  of the unique  shortest  LFSR  over GF(q”)  that generates the sequence XmO, x,0 + 1, . . . , SmO +  d -  2 and therefore will be produced when the LFSR  synthesis algorithm  is applied to this n = d -  1 digit  sequence.  The determination  of C(D) from the sequence given in  this corollary  is precisely the function  of the interative  algorithm  developed by Berlekamp  \[l\]. In fact, the LFSR  synthesis algorithm  of Section III is (except for the minor  variation noted earlier) precisely the Berlekamp algorithm  abstracted from its particular  application  to the decoding  of the BCH codes.  The reader is referred to Berlekamp  \[I\] for 1) a dis-  cussion of the simplification  that occurs when the algo-  rithm  is used with binary  BCH  codes, namely d = 0  automatically  in step 2) when N is odd, 2) applicability  of the algorithm  to errors-and-erasures  decoding, and 3)  modifications  by which the algorithm  can be extended to  correct some errors of weight t with 2t > d - 1, essentially  by postulating  additional  Xi, i > m, + d -  1, at the  receiver.  
+
+### PDF 第 6 页
+
+binary  data source whose output  contains considerable  redundancy.  For instance,  the source digits  might be  processed by the algorithm  in blocks of 127 digits. Each  block could then be represented  for transmission  as a  7-bit block giving the length L of the shortest LFSR that  generates the original  sequence, followed  by L bits to  indicate the values of the tap connections and a further  L bits giving the initial  contents of the LFSR. Therefore,  a total of 2L + 7 bits would be transmitted  in place of the  original  127 bits. Such a data compression scheme could  be expected to perform efficiently only when the underlying  constraints  producing  the source redundancy  were with  high probability  linear relations among the binary source  digits.  
+
+### PDF 第 6 页
+
+It should be pointed out that although the (Ci 1 and (sj )  considered in Sections II and III were assumed to lie in a  field F, the proofs of Theorem 1 and Lemma 1 made no use  of the existence of a multiplicative  inverse in F. Hence  Theorem 1 and Lemma 1 remain valid under the weaker  hypothesis that the (ci) and (si} are elements of a com-  mutative  ring.  Two developments  that have come to our attention  since the initial  manuscript  of this paper was prepared  are deserving of mention. H. H. Harris of the Honeywell  Corp., St. Petersburg,  Fla. (private  communication)  has  simulated  a data compression  scheme similar  to that  described in Section VI and reports an approximate  50-  percent data reduction  for digitized  voice data. Zierler  \[5\] has recently described the BCH decoding problem as  a problem in ideals over polynomial  rings in terms that’  are formally  equivalent to Theorem 5 above.  
+
+### PDF 第 6 页
+
+E. R. Berlekamp, “Nonbinary  BCH decoding,” presented at the  1967 Internat’l Spmp. on Information  Theory, San Remo, Italy.  -----Algebraic  Coding Theory.  New York: McGraw-Hill,  1968,  chs. 7 and 10.  W. W. Peterson, Error-Correcting  Codes.  Cambridge,  Mass:  111. I. T. Press, and New York: Wiley, ch. 9, 1961.  G. D. Forney, Jr., “On decoding BCH codes,” IEEE  Trans.  Information  Theory,  vol. IT-11, pp. 549-557, October 1965.  R. T.  Chien,  “Cyclic  decoding procedures for the Bose-  Chaudhuri-Hocquenghem  codes,” IEEE  Trans.  Information  Theory, vol. IT-lo, pp. 357-363, October 1964.  N. Zierler, “A complete theory for generalized BCH codes,”  Proc. 1968 Xymp. on Error Correcting Codes, H. B. Mann, Ed.  New York: Wiley, 1968.  
+

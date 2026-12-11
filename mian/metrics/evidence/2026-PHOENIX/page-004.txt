@@ -1,0 +1,82 @@
+4
+PHOENIX: Crypto-Agile Hardware Sharing for ML-KEM and HQC
+where Zq is the finite field of integers modulo q, with values represented in the range [0, q).
+ML-KEM is constructed in two stages. The first defines K-PKE, an IND-CPA-secure
+public-key encryption scheme whose security relies on the hardness of the Module Learning
+With Errors problem (M-LWE) [LS15]. The second derives ML-KEM from K-PKE using
+a tweaked Fujisaki-Okamoto (FO) transform [FO99] to provide IND-CCA2 security.
+K-PKE consists of three algorithms: key generation, encryption, and decryption.
+• K-PKE.KeyGen: A matrix A is sampled uniformly from Rk×k
+q
+, and secret vectors s, e
+are sampled from binomial distributions on Rk
+q. We compute t := As + e ∈Rk
+q. The
+public key is (A, t), and the private key is s, e.
+• K-PKE.Encrypt: To encrypt a 32-byte message m, we sample r, e1 ∈Rk
+q, e2 ∈Rq
+from binomial distributions, then compute u := AT r + e1 ∈Rk
+q and v := tT r + e2 +
+Decompressq(m, 1) ∈Rq (the function Decompressq(m, 1) encodes m as an element
+in Rq). The ciphertext is (u, v).
+• K-PKE.Decrypt: To decrypt a ciphertext (u, v) using the private key s, we compute
+m := Compressq(v −sT u, 1), where the function Compressq inverts Decompressq.
+The real computational “work” here is in the sampling (dominated by the cost of hashing
+with Keccak), and in the costly multiplications in Rq (which is what we will accelerate).
+Table 1: ML-KEM Parameter Sets.
+KEM
+NIST Level
+n
+q
+k
+η1
+η2
+(du, dv)
+ML-KEM-512
+1
+256
+3329
+2
+3
+2
+(10, 4)
+ML-KEM-768
+3
+256
+3329
+3
+2
+2
+(10, 4)
+ML-KEM-1024
+5
+256
+3329
+4
+2
+2
+(11, 5)
+2.1.1
+The Number-Theoretic Transform (NTT)
+On the surface, multiplication in Rq means multiplying polynomials of degree < n over
+Zq, then reducing the result modulo Xn + 1. But Xn + 1 factors over Zq into a product of
+128 irreducible quadratics:
+Xn + 1 =
+127
+Y
+i=0
+(X2 −ζ2BitRev7(i)+1)
+where ζ is a primitive 256-th root of unity in Zq (the ML-KEM standard takes ζ = 17),
+and BitRev7(i) is defined to be the integer represented by bit-reversing the unsigned 7-bit
+value 0 ≤i < 128 (so BitRev7(1) = 64, BitRev7(2) = 32, BitRev7(3) = 96, etc.; note that
+{2BitRev7(i) + 1 : 0 ≤i < 128} = {1, 3, 5, 7, . . . , 253, 255}). This gives a ring isomorphism
+NTT : Rq 7−→Tq :=
+127
+Y
+i=0
+Zq[X]/(X2 −ζ2BitRev7(i)+1)
+f 7−→ˆf := (f mod X2 −ζ2BitRev7(i)+1 : 0 ≤i < 128) ∈Tq ;
+the product ring Tq is called the NTT domain.
+As we will see, the NTT is a highly efficient way of computing this isomorphism (rather
+than just as a series of slow mods). The NTT is the key to fast arithmetic in Rq, since
+f ×Rq g = NTT−1(NTT(f) ×Tq NTT(g)) ;

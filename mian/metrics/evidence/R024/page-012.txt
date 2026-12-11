@@ -1,0 +1,110 @@
+Micromachines 2023, 14, 1129
+12 of 15
+errors was either undetected (approximately 0.000095%) or silent (0.0127%). The results of
+our fault attacks demonstrate that our design provides a very high degree of protection
+against attacks that cause permanent faults.
+7. Hardware Implementation
+We provide KECCAK’s implementation on Xilinx’s Virtex-5 FPGA XC5VFX70T to
+assess hardware implementation costs. Two KECCAK architectures, both unprotected and
+protected, have been implemented. These KECCAK architectures were modeled in VHDL,
+simulated and synthesized with ModelSim 10.1 and Xilinx ISE 14.1, respectively.
+Tables 5 and 6 contain the experimental results for the proposed protected and unpro-
+tected KECCAK architectures: area and area overhead, frequency and frequency overhead,
+throughput and throughput degradation, and efﬁciency and efﬁciency degradation.
+Table 5. KECCAK architecture: FPGA hardware implementation.
+Design
+Area (Slice)
+(Overhead)
+Freq. (Mhz)
+(Overhead)
+Throu. (Gbps)
+(Degradation)
+Eff. (Mbps/Slice)
+(Degradation)
+KECCAK
+unprotected
+1370
+258.6
+10.77
+7.96
+KECCAK
+protected
+1680
+(22.63%)
+387
+(49.65%)
+8.06
+(25.14%)
+4.91
+(38.26%)
+Table 6. KECCAK fault detection implementation: comparison (decrease is denoted by using ‘-’ sign).
+Refs.
+FC (%)
+Overhead (%)
+Sing-Bit
+Rand-Bit
+Area
+Frequency
+Throughput
+Efﬁciency
+[10]
+99.458
+99.997
+18.59
+44.69
+−26.20
+−37.72
+[11]
+99.09
+99.996
+66.66
+−1.75
+−1.77
+−38.59
+[12]
+-
+89.89
+60
+-
+-
+-
+[16] a
+-
+-
+823.78
+−45.74
+−63.92
+-
+[16] b
+-
+-
+823.71
+−31.69
+−69.28
+-
+Proposed
+100 *
+99.9999 *
+22.63
+49.65
+−25.14
+−38.26
+* Equal to: detected error + silent fault + false positive; a architecture version 1 in [16]; b architecture version 2
+in [16].
+According to Table 5, unprotected KECCAK requires 1370 slices at 258.6 MHz fre-
+quency. The protected KECCAK utilizes 22.63% more slices and increases the frequency
+by 49.65% compared to the unprotected KECCAK design. Due to the divided critical path
+of the proposed KECCAK architecture, the effective frequency is increased. As shown in
+Table 5, the working frequency increases by 49.65% compared to unprotected KECCAK.
+Since the proposed KECCAK design’s critical path is not partitioned into two identi-
+cal sections, additionally, multiplexers have been incorporated into the KECCAK data
+path. The protected design has a frequency overhead that is less than twice that of the
+unprotected architecture.
+Compared to the unprotected design, the protected KECCAK degrades throughput
+by approximately 25.14% and efﬁciency by approximately 38.26%. Increasing the number
+of cycles is the primary reason for throughput degradation. The number of unprotected
+KECCAK clock cycles is 24, while the protected KECCAK requires 48 clock cycles to
+generate the integrity message.
+Table 6 presents a comparative analysis of the proposed architecture with three similar
+works as reported in references [10–12]. The comparison is based on various parameters
+such as fault coverage (FC), efﬁciency, throughput, frequency and area overheads. Notably,

@@ -1,0 +1,129 @@
+v−u·s and applies Reed–Muller then Reed–Solomon decoding
+to recover m′.
+Algorithm 1 HQC.PKE.Encrypt
+Input: Public key pk = (h, s), message m
+Sample e ←R with ω(e) = ωe
+Sample r = (r1, r2) ←R2 with ω(r1) = ω(r2) = ωr
+u ←r1 + h · r2
+v ←mG + s · r2 + e
+return c = (u, v)
+Algorithm 2 HQC.PKE.Decrypt
+Input: Secret key sk, ciphertext c = (u, v)
+return C.Decode(v −u · s)
+HQC.KEM wraps the PKE using the HHK transform with
+implicit rejection, which consists of three subroutines as key-
+Gen, Encap, and Decap. KeyGen 3 samples seeds, regenerates
+h, draws fixed-weight secrets x and y, computes s = x+h·y,
+and embeds a secret σ for use in Decap. In Encap, the
+sender derives a session key while generating a ciphertext
+(calling Encrypt that encapsulates the shared secret. In Decap,
+the receiver decrypts the ciphertext (calling Decrypt), and
+then re-encrypts to verify correctness, and securely rejects
+invalid ciphertexts without leaking side-channel information.
+We reference standard parameter sets (HQC-1, -3, and -5),
+as shown in Table I, throughout our implementation and
+optimization results.
+Algorithm 3 HQC.KEM.KeyGen
+Input: param = (n, k, δ, ω, ωr, ωe)
+Sample h ←R
+Sample (x, y) ←R2 with ω(x) = ω(y) = ω
+sk = (x, y, σ)
+pk = (h, s = x + h · y)
+return (pk, sk)
+TABLE I: HQC parameter sets
+Level
+N
+ω
+ωe = ωr
+Reed-Solomon
+Reed-Muller
+HQC-1
+17,669
+66
+75
+[46,16,31]
+[384,8,192]
+HQC-3
+35,851
+100
+114
+[56,24,33]
+[640,8,320]
+HQC-5
+57,637
+131
+149
+[90,32,59]
+[640,8,320]
+B. Related Works
+The implementation of the HQC [8] key encapsulation
+mechanism has been widely explored since its inclusion
+in the NIST PQC standardization process. Prior works can
+be grouped into four main categories: hardware, software,
+hardware/software co-design and side-channel–resilient im-
+plementations. Hardware-based studies focus on FPGA and
+ASIC designs that enhance performance and resource effi-
+ciency through pipelined polynomial multiplication, shared
+SHAKE modules dual-clock architectures [9], [10]. Software
+implementations, on the other hand, emphasize algorithmic
+and data-structure optimizations on general-purpose processors
+or embedded CPUs, such as bit-slicing, loop unrolling and
+memory-efficient encoding for ARM Cortex-M4 [11], [12].
+The hardware/software co-design approach balances speed
+and flexibility by offloading heavy computations to hard-
+ware accelerators while keeping control flow in software, as
+demonstrated in Code-Based Cryptography in IoT: A HW/SW
+Co-Design of HQC [13]. Meanwhile, side-channel–resilient
+implementations aim to defend against timing, power and
+fault attacks using constant-time decoding, masked Keccak
+modules and verification-based decapsulation [14]. In contrast,
+our proposed OptHQC framework targets high-performance,
+portable software optimization of the HQC scheme. It exploits
+thread-level and data-level parallelism together with vectoriza-
+tion to accelerate key generation, encryption and decryption,
+achieving significant speedups on general-purpose processors
+without requiring specialized hardware.
+III. METHODOLOGY
+A. HQC Profiling Result
+Following the HQC specification, we begin by profiling the
+computational cost of the KeyGen, Encrypt, and Decrypt
+subroutines, shown in Figure 1. The HQC execution starts with
+SHAKE256-based randomness generation, which produces
+dense coefficients directly and samples fixed-weight sparse
+indices for secrets and error vectors. Hash-related operations
+contribute roughly 5% of the overall HQC runtime.
+The vector generation phase dominates the computation in
+KeyGen, as it constructs the sparse vectors (x, y) and the
+dense vector h through sampling derived from the public seed.
+The following computation involves polynomial multiplica-
+tions, usually dense-by-sparse products such as h·r2 and s·r2.
+All HQC wrapper operations, including KeyGen, Encrypt,
+and Decrypt, perform such polynomial multiplications. The
+encoder and decoder dominate the encryption and decryption
+processes. They apply a concatenated scheme combining an
+outer shortened Reed–Solomon (RS) code with an inner du-
+plicated Reed–Muller (RM) code.
+Based on our profiling results, we explore methods to
+optimize HQC performance on general computing platforms
+by leveraging accelerated polynomial multiplication (Sec-
+tion III-B), optimized Keccak implementations (Section III-C),
+and efficient encoding and decoding (Section III-D) strategies.
+B. Multiplication Optimization in AVX
+We implement an adaptive ring-multiplication path that
+switches between sparse–dense and dense–dense strategies
+based on the Hamming weight of the first operand. This
+targets directly at the Poly Mult section in the Figure 1.
+The routine first counts nonzero coefficients in a1; if the
+number is below a sparsity threshold, the computation routes
+to a sparse–dense optimization. Otherwise, it uses dense
+Toom–Cook multiplication followed by modular reduction.
+For the sparse case, the product is synthesized as a super-
+position of rotated copies of the dense operand:
+a1(X) · a2(X) mod (XN −1) =
+M
+i∈Supp(a1)
+Xi · a2(X) (1)
+Each rotation corresponds to a cyclic shift by a support
+index followed by XOR accumulation. This scales with the
+411
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 10:43:50 UTC from IEEE Xplore.  Restrictions apply. 

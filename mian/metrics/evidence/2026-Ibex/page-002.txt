@@ -1,0 +1,140 @@
+JOURNAL OF LATEX CLASS FILES, VOL. 14, NO. 8, AUGUST 2021
+2
+accounts for the second-largest portion and internally invokes
+a number of Keccak-related functions [18]. The next are
+encoding and decoding, which internally perform a number
+of multiplications over F28. Thus, we aim at optimizing the
+performance of PM, Keccak permutation, and multiplication
+over F28 with our custom instruction sets.
+2) Polynomial Multiplication (PM): The core operation
+of HQC is the PM over R = F2[X]/(Xn −1). Since
+multiplication over F2[X] does not involve carry propagation,
+it is called carryless multiplication. The basic method to
+compute a PM over F2[X] is the schoolbook method: it scans
+the multiplier bits and conditionally XORs the multiplicand
+into the accumulator only when the scanned bit is 1. The
+complexity of schoolbook multiplication is O(n2).
+Karatsuba Algorithm (KA): KA is a divide-and-conquer
+method that reduces the number of multiplications using
+additional additions [19]. Karatsuba 2-way (KA2) replaces four
+degree-n/2 multiplications with three, at the cost of extra ad-
+ditions, and can be applied recursively until a threshold where
+schoolbook becomes faster (This threshold marks the point
+at which the overhead incurred by applying KA recursively
+outweighs the performance gains it provides). Its asymptotic
+complexity is O(n1.585).
+Toom–Cook Algorithm (TC): TC generalizes KA by splitting
+operands into k parts and performing evaluation, pointwise
+multiplication, and interpolation, trading multiplications for
+more additions and constant multiplications [19]. As k in-
+creases, the number of multiplications can be further reduced;
+however, the numbers of additions and constant multiplications
+increase, and thus Toom-Cook 3-way (TC3) or Toom-Cook 4-
+way (TC4) is commonly used. While recursive TC3 yields
+O(n1.46), it is typically combined with KA; e.g., applying
+TC3 once reduces nine degree-n/3 multiplications to five, after
+which KA is applied to the sub-multiplications.
+The official HQC implementation provides two variants: the
+C-based ref using recursive KA and x86/64 using TC3+KA
+with Advanced Vector eXtensions 2 (AVX2) and carryless
+multiplication instruction (PCLMULQDQ). Since x86_64 can-
+not run on the Ibex core, we use ref as our software baseline.
+B. Keccak
+HQC uses several hash functions—SHAKE256, SHA3-256,
+and SHA3-512—to expand random seeds and to sample ran-
+dom vectors. Keccak permutation (Keccak-f1600) dominates
+the cost of these hash functions: it applies 24 rounds of six
+steps (pre-θ, θ, π, ρ, χ, and ι) to a 1600-bit internal state [18].
+C. 32-bit Ibex Core
+Ibex is an open-source 32-bit RISC-V core developed by
+lowRISC, featuring a configurable 2-stage (small) or 3-stage
+(maxperf) pipeline [20]. Designed for low power and area,
+it is well suited to IoT devices. Since ARM Cortex-M4, a
+common PQC benchmarking platform, is a 32-bit MCU with
+a 3-stage pipeline, we use Ibex in the maxperf configuration
+as our target. Ibex also provides 32 general-purpose regis-
+ters (R0–R31), which we exploit for software optimization.
+ALU
+Keccak
+Keccak
+Perm
+Register
+File
+Decode and Execute
+FSM
+Ibex Core
+Repeat 25
+Repeat 24
+Repeat 50
+IDLE
+KECCAK 
+LOAD
+KECCAK 
+PERM
+KECCAK 
+STORE
+Instruction Fetch
+Write Back
+LSU
+Controller
+Decoder
+CSRs
+State Reg
+MUL/DIV
+PACK
+Karats
+Unified
+Carryless Mul
+Fig. 1. Proposed Tightly-coupled Accelerators (yellow box) on Ibex Core
+Similar to the Cortex-M4, Ibex in the maxperf configura-
+tion does not support carryless multiplication. However, the
+maxperf-pmp-bmbalanced configuration enables some
+carryless multiplication instructions along with additional bit-
+manipulation features [6], at the cost of a substantial increase
+in hardware resources (Refer to Table IV).
+III. PROPOSED HW/SW OPTIMIZATION STRATEGIES
+Fig. 1 shows the overall structure of the proposed HW
+accelerators: a Karatsuba-based carryless multiplier and a
+Keccak permutation accelerator.
+A. Proposed Hardware Accelerators and Related Instructions
+1) Karatsuba-based 64-bit by 64-bit Carryless Multiplier:
+HQC represents polynomials as 64-bit words, but the Ibex R-
+type instruction format provides only two 32-bit inputs and one
+32-bit output (i.e., a single 32-bit result per instruction) [7],
+[12], [20]. Therefore, a 64-bit × 64-bit carryless multiplication
+cannot output the full 128-bit product in one step and requires
+at least four instructions. To this end, we adopt a 2-way
+Karatsuba-based carryless multiplier, similar to [12], that com-
+pletes a 64-bit by 64-bit carryless multiplication in four custom
+instructions (Karat1–Karat4). The design combines a 32-
+bit by 32-bit combinational multiplier with 128-bit internal
+sequential registers to buffer partial results across instructions.
+For R ←A·B, where R = (R3||R2||R1||R0), A = (A1||A0),
+and B = (B1||B0) (Ai, Bi, and Ri are all 32-bit registers),
+we
+execute
+Karat1(R0, A0, B0),
+Karat2(R3, A1, B1),
+Karat3(R1, A0, B0),
+and
+Karat4(R2, x, x)
+in
+order.
+Karat1 and Karat2 compute A0B0 and A1B1, respectively,
+exposing only the lower (resp. upper) one 32-bit word to
+the register file and buffering the remaining 32-bit internally.
+Karat3 uses the previously supplied (A1, B1) to form the
+Karatsuba cross term via XOR with (A0, B0), returns the
+lower 32-bit, and stores the upper 32-bit internally. Finally,
+Karat4 outputs this stored upper 32-bit word.
+2) Unified Carryless Multiplier: Unlike the work in [12],
+which designs schoolbook-based 32-bit by 32-bit carryless
+multiplier and a F28 multiplier as separate units, we present a
+unified carryless multiplier that can compute either a 32-bit by
+32-bit carryless multiplication or four multiplications over F28.
+To integrate these two modes, we derive a unified hardware
+datapath based on 8-bit carryless multiplication. A 32-bit by
+32-bit carryless multiplication is computed with nine 8-bit by
+8-bit carryless multiplication (CLMUL). The 32-bit operands
+A and B are split into 16-bit halves (ai, bi) and further
+into 8-bit bytes (ai, bi): A = (a1∥a0) = (a3∥a2∥a1∥a0) and

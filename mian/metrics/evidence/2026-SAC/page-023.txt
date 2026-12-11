@@ -1,0 +1,45 @@
+Performance Analysis of Parameterizable HQC Hardware Architecture
+23
+shown in Algorithm 6. Our decapsulation module, therefore reuses the entire en-
+capsulation unit with minor modifications to support rejection key computation.
+This design naturally enables both encapsulation configurations, standard and
+parallel, to be utilized within decapsulation as well.
+Table 9 summarizes the implementation results for our decapsulation mod-
+ule alongside comparisons with prior implementations. Consistent with the en-
+capsulation results, BRAM utilization remains constant as W increases, again
+attributable to the elimination of W dependent BRAMs through the use of
+parallel multipliers. Furthermore, resource utilization exhibits sublinear growth
+with increasing W, while clock cycle counts decrease substantially. Overall, the
+configurations with W = 256, 512 deliver optimal Area-Time Products, repre-
+senting the most efficient implementations in the literature. Additionally, the
+configuration with W ≥256 achieves the fastest timing among other competing
+designs.
+5.2
+Unified Design
+As evident from Algorithms 1, 5 and 6, all three HQC primitives share com-
+mon computational modules, polynomial multiplication, polynomial addition,
+fixed-weight vector generation, and SHAKE256, differing only in their parame-
+terization. For instance, the fixed-weight vector generator uses weight ω during
+key generation, whereas encapsulation and decapsulation use weight ωr. To ex-
+ploit this structural similarity, we design all modules to be fully parameterizable
+and integrate them into a unified architecture with shared resources. Multiple
+prior works in the literature, including [1,4,6,12], also adopt a unified design ap-
+proach. We provide a comprehensive comparison of our implementation against
+these works in Table 10.
+Consistent with the resource utilization and timing trends observed for the
+standalone modules in Section 5.1, our unified designs demonstrate superior
+performance. As shown in Table 10, all configurations, both with and without
+key compression support, outperform existing implementations in terms of Area-
+Time Product across all values of W. Furthermore, configurations with W ≥
+256 achieve faster execution times than all prior works in the literature while
+maintaining a modest area overhead. The performance gains are particularly
+pronounced in the unified design, attributable to our efficient resource-sharing.
+6
+Conclusion
+This work presents a first fully-parameterizable, constant-time hardware archi-
+tecture for the HQC Key Encapsulation mechanism, enabling seamless scal-
+ing across the area-performance trade-off space. By utilizing a synthesis-time
+configurable datapath width and transitioning from BRAM-based polynomial
+multiplication to distributed memory (LUTRAM) organisation, we effectively
+mitigate the area inefficiencies and bandwidth bottlenecks for higher datapath
+widths inherent in prior designs. Furthermore, our optimized sparse polynomial

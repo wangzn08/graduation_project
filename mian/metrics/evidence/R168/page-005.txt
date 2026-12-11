@@ -1,0 +1,119 @@
+IEEE TRANSACTIONS ON VERY LARGE SCALE INTEGRATION (VLSI) SYSTEMS, VOL. 34, NO. 7, JULY 2026
+2325
+Fig. 7. Timing schedule of the proposed decoder and the CS-RiBM decoder.
+TABLE II
+SYNTHESIS RESULTS
+the CS-RiBM module consumes ten CCs. To ensure that the CS-
+RiBM can work continuously, ﬁve CS-RiBM modules working in
+parallel are required. With the latency deﬁned as the time from the
+start of SC to the start of CSEE, the proposed decoder and CS-RiBM
+achieve latencies of 4 CCs and 12 CCs, respectively.
+As shown in Table II, after pipelining, the maximum frequency
+of the proposed decoder is 826 MHz, which is negligibly lower
+than that of the CS-RiBM decoder. Since the proposed decoder
+takes four CCs from input to output, the overall decoding latency
+is 4 × 1/(826 MHz) = 4.84 ns with the maximum through-
+put of 846 Gb/s. The throughput of the decoder is computed as
+θ = P × m × fmax, where P denotes the parallelism of the SC module
+and m denotes the symbol size of the RS code. On the contrary to
+CS-RiBM and mePiBM, the decoding latency of the proposed
+decoder is reduced by 65.6% and 69.6%, respectively, with their crit-
+ical paths located in the CSEE module. In terms of area, the reduced
+decoding latency of the proposed architecture relaxes buﬀering
+requirements, enabling a signiﬁcantly reduced FIFO depth compared
+to CS-RiBM decoder. Moreover, as indicated by (13), the CSEE
+module in the proposed decoder obviates the need for the additional
+ROMs and multipliers required by CS-RiBM, directly reducing the
+area overhead. Therefore, although the PGZ-based KES module is
+slightly larger than the CS-RiBM-based KES module, the overall area
+of the proposed decoder is reduced by 29.7% compared to CS-RiBM.
+Consequently, despite a slightly lower maximum frequency compared
+to CS-RiBM, the proposed decoder achieves a 37.6% increase in area
+eﬃciency thanks to its signiﬁcantly reduced area. In terms of power,
+the proposed decoder is reduced by 32.6% compared to CS-RiBM.
+Overall, the proposed decoder is a highly promising candidate for
+latency-critical applications while also maintaining an advantage in
+complexity.
+VI. CONCLUSION
+In this brief, a low-latency and area-eﬃcient PGZ-CS decod-
+ing architecture is proposed for ﬁve-error-correcting RS codes. By
+extending the PGZ algorithm, the proposed design computes the error
+locator polynomial noniteratively. To further reduce the computa-
+tional complexity of the PGZ-based module for eﬃcient hardware
+implementation, a three-step optimization method is systematically
+proposed. Under CMOS 28-nm technology, the synthesis results for
+the (255, 245, and 5) RS code demonstrate that the proposed decoder
+achieves a decoding latency of 4.84 ns and an overall decoder area of
+100 732 µm2. Compared to the traditional CS-RiBM architecture for
+the whole decoder, the proposed decoder reduces decoding latency by
+65.6%, overall area by 29.7%, and power consumption by 32.6%. In
+future work, we plan to investigate the applicability of the proposed
+architecture to short-reach optical interconnects.
+REFERENCES
+[1]
+I. Union, ITU-T Recommendation G. 975.1, document, Union, IT, 2004.
+[2]
+UniﬁedBus (UB) Base Speciﬁcation, rev. 2.0 ed., Huawei Technologies,
+Shenzhen, China, Dec. 2025.
+[3]
+Z. Gao, J. Shi, Q. Liu, A. Ullah, and P. Reviriego, “Reliability evaluation
+and fault tolerance design for FPGA implemented Reed Solomon (RS)
+erasure decoders,” IEEE Trans. Very Large Scale Integr. (VLSI) Syst.,
+vol. 31, no. 1, pp. 142–146, Jan. 2023.
+[4]
+Y. Moon, S. Ho Shin, S. Jang, D. Won, and S. Kang, “A novel prediction-
+based two-tiered ECC for mitigating SWD errors in HBM,” IEEE Trans.
+Very Large Scale Integr. (VLSI) Syst., vol. 33, no. 2, pp. 488–498, Feb.
+2025.
+[5]
+D. V. Sarwate and N. R. Shanbhag, “High-speed architectures for
+Reed–Solomon decoders,” IEEE Trans. Very Large Scale Integr. (VLSI)
+Syst., vol. 9, no. 5, pp. 641–655, Oct. 2001.
+[6]
+J. H. Baek and M. H. Sunwoo, “New degree computationless modiﬁed
+euclid algorithm and architecture for Reed–Solomon decoder,” IEEE
+Trans. Very Large Scale Integr. (VLSI) Syst., vol. 14, no. 8, pp. 915–920,
+Aug. 2006.
+[7]
+Z. Liang and W. Zhang, “Eﬃcient berlekamp-massey algorithm and
+architecture for Reed–Solomon decoder,” J. Signal Process. Syst.,
+vol. 86, no. 1, pp. 51–65, Jan. 2017.
+[8]
+Y. Wu, “New scalable decoder architectures for Reed–Solomon codes,”
+IEEE Trans. Commun., vol. 63, no. 8, pp. 2741–2761, Aug. 2015.
+[9]
+H.-M. Ou, G. Lee, and N. Shanbhag, “Forward error correction require-
+ments for data center connectivity,” in Proc. IEEE Custom Integr.
+Circuits Conf. (CICC), Apr. 2025, pp. 1–3.
+[10] Okano and Imai, “A construction method of high-speed decoders using
+ROM’s for bose–chaudhuri–hocquenghem and reed–solomon codes,”
+IEEE Trans. Comput., vol. C-36, no. 10, pp. 1165–1171, Oct. 1987.
+[11] Z. Yan, J. Lin, and Z. Wang, “A low-complexity RS decoder for triple-
+error-correcting RS codes,” in Proc. IEEE Comput. Soc. Annu. Symp.
+VLSI (ISVLSI), Jul. 2019, pp. 489–494.
+[12] Z. Yan, W. Li, J. Lin, and Z. Wang, “Fast and low-complexity decoding
+algorithm and architecture for quadruple-error-correcting RS codes,”
+in Proc. IEEE Asia–Paciﬁc Conf. Circuits Syst. (APCCAS), Chengdu,
+China, Oct. 2018, pp. 191–194.
+[13] F. Garcia-Herrero, G. McGuire, M. F. Flanagan, A. Sanchez-Macian,
+and J. A. Maestro, “Decoding algorithm for quadruple-error-correcting
+Reed–Solomon codes and its derived architectures,” IEEE Trans. Cir-
+cuits Syst. II, Exp. Briefs, vol. 68, no. 4, pp. 1438–1442, Apr. 2021.
+[14] X. Zhang, VLSI Architectures for Modern Error-Correcting Codes. Boca
+Raton, FL, USA: Taylor & Francis, 2020.
+[15] G. Perrone, J. Valls, V. Torres, and F. Garc´ıa-Herrero, “Reed–solomon
+decoder based on a modiﬁed ePIBMA for low-latency 100 Gbps
+communication systems,” Circuits, Syst., Signal Process., vol. 38, no. 4,
+pp. 1793–1810, Apr. 2019.
+[16] D. Gorenstein and N. Zierler, “A class of error-correcting codes in pm
+symbols,” J. Soc. Ind. Appl. Math., vol. 9, no. 2, pp. 207–214, 1961.
+[17] E. R. Berlekamp, Algebraic Coding Theory—Revised Edition. Hacken-
+sack, NJ, USA: World Scientiﬁc, 2015.
+[18] Y. Lee, H. Yoo, and I.-C. Park, “Low-complexity parallel Chien search
+structure using two-dimensional optimization,” IEEE Trans. Circuits
+Syst. II, Exp. Briefs, vol. 58, no. 8, pp. 522–526, Aug. 2011.
+[19] Y. J. Tang and X. Zhang, “Low-complexity parallel Chien search
+architecture based on Vandermonde matrix decomposition,” IEEE Trans.
+Very Large Scale Integr. (VLSI) Syst., vol. 32, no. 9, pp. 1744–1748,
+Sep. 2024.
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 11:10:14 UTC from IEEE Xplore.  Restrictions apply. 

@@ -1,0 +1,133 @@
+Table 2: Comparison of our area and timing information poly mult module with the
+other sparse polynomial multiplication units targeting Artix 7 board with xc7a200t
+FPGA chip.
+Resources
+BW
+Logic
+Memory
+F
+Cycles Time T x A
+(bits)
+(SLICES) (LUT) (DSP) (FF) (BR) (MHz)
+(cyc.)
+(us)
+Our poly mult module, Polynomial Length∗= 12,323, W ∗
+SP ARSE = 71
+32
+134
+396
+0
+181
+1
+270
+27,621
+0.10
+14
+64
+202
+599
+0
+205
+2
+277
+13,918
+0.05
+10
+128
+486
+1,438
+0
+456
+4
+238
+7,102
+0.03
+14
+General Sparse Multiplier, Polynomial Length∗= 12,323, W ∗
+SP ARSE = 71 [19]
+32
+132
+319
+0
+127
+2
+234
+27,691
+0.12
+16
+64
+197
+549
+0
+190
+4
+222
+13,988
+0.06
+12
+128
+378
+1,136
+0
+381
+8
+185
+7,172
+0.04
+15
+Sparse Multiplier, Polynomial Length∗= 10,163, W ∗
+SP ARSE = 71 [15]
+32
+100
+—
+—
+2
+240
+158,614
+0.66
+66
+64
+157
+—
+—
+3
+220
+90,880
+0.41
+64
+128
+292
+—
+—
+5
+210
+51,688
+0.24
+70
+†= Slices (no info on LUTs), + Length of the non-sparse arbitrary polynomial, ∗= Weight of the sparse polynomial
+input
+latencypoly mult = WSP ARSE × (3 + ceil(n/BW)) + 2
+Table 2 shows the results for our poly mult module compared with the re-
+lated work. We note that our sparse polynomial multiplication module performs
+better in terms of time while utilizing half the Block RAM resources when com-
+pared to the existing designs. Table 3 shows results for our poly mult module
+for the parameter sizes used for HQC hardware design.
+Polynomial Addition/Subtraction HQC uses polynomial addition/ subtrac-
+tion in all of its primitives. Since all addition and subtraction operations happen
+in F2, the addition and subtraction could be realized as the same operation.
+We design two variants of constant-time adders namely xor based adder and
+location based adder that could be attached with our polynomial multiplica-
+tion module described in Section 2.1. We design our adder modules as an exten-
+sion for polynomial multiplication because the addition/subtraction always ap-
+pears with the polynomial multiplication as shown in Algorithm 2, Algorithm 3,
+and Algorithm 4. The adders operate on contents of block RAM since the poly-
+nomials are stored inside the block RAM. Both of the adder module designs do
+not use any additional block RAM resources, they load the polynomial multipli-
+cation output, perform the addition, and write the value back to the same block
+RAM inside the polynomial.
+The xor based adder design performs addition in a regular F2 fashion by
+performing bit-wise exclusive-OR operation. The module performs addition
+sequentially by generating one block RAM address per clock cycle to load inputs
+from two block RAMs and then performs addition and writes them back to one
+of the specified block RAMs at the same block RAM address.
+7

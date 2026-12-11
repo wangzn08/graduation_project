@@ -1,0 +1,144 @@
+TABLE I
+HQC PARAMETER SETS [9]
+Sec. level λ RM code
+m
+RS code
+n
+w
+wr = we
+128
+[128, 8]
+3
+[46, 16] 17669
+66
+75
+192
+[128, 8]
+5
+[56, 24] 35851
+100
+114
+256
+[128, 8]
+5
+[90, 32] 57637
+131
+149
+20
+25
+30
+35
+40
+45
+50
+Reed-Solomon code length nRS
+10-40
+10-30
+10-20
+10-10
+100
+Overall DFR = DFRRM DFRRS
+ 37.3
+ 41.2
+ 39.8
+2^{-128}
+Hard decision decoding
+Erasure-only decoding, max1-max2
+Erasure-only decoding, max1
+Erasure-only decoding, threshold
+18
+19
+20
+10-5
+Fig. 1. DFRs of the concatenated RM [384, 8] and RS [nRS, 16] code for
+HQC-128.
+for final standardization is Key Encapsulation Mechanism
+(KEM), which is constructed from the PKE components to
+securely establish a shared secret key. However, the same
+concatenated RM and RS codes are utilized.
+The HQC decryption carries out RM decoding followed by
+RS decoding. Denote the length and dimension of an RM (RS)
+code by [n, k]RM(RS). To avoid algebraic attacks, the size of
+the ring, n, is the smallest prime greater than mnRMnRS [9].
+Table I lists the parameters for λ = 128, 192, and 256. The
+lowest mnRM ·nRS coefficients of v−uy are the inputs to the
+concatenated decoding. They are grouped into nRS vectors of
+mnRM bits. Each vector is further divided into m groups of
+nRM bits. After mapping 0 and 1 to -1 and +1, respectively,
+the m groups are added up component-wise to generate an
+nRM-integer input vector to the RM decoder. This is referred
+to as the de-duplication process. Each vector is individually
+processed by the RM decoder to output kRM bits, which
+are interpreted as a single symbol over GF(2kRM ). The RS
+code is constructed over GF(2kRM ), and each symbol of RM
+decoder output becomes one input symbol for RS decoding.
+Representing the RS decoding output symbol in binary format
+gives the message m.
+The decoding of RM codes can be carried out by the fast
+Hadamard transform (FHT) algorithm [20], whose outputs
+include 2kRM−1 integers. The binary representation of the
+index of the integer with the largest magnitude along with
+its sign are used to form the kRM-bit decoding output. Hard-
+decision RS decoding consists of syndrome computation, key
+equation solver (KES), and Chien search steps. The syndrome
+computation and Chien search are straightforward. The KES
+can be efficiently implemented by the enhanced parallel inver-
+sionless Berlekamp-Massey (ePIBM) algorithm [21].
+The DFR of the concatenated code is the product of the
+DFRs of the RM and RS codes. To achieve λ bits of security,
+the number of message bits for RS codes needs to be λ.
+Besides, the DFR is required to be under 2−λ to avoid
+various attacks [9]. For the same code dimension and same
+decoding algorithm, the DFR decreases as the codeword length
+increases. Assuming the parameters of the RM code remain
+fixed, to reduce the key length, the minimum nRS to use for a
+certain decoding algorithm can be determined from a plot of
+the DFR vs. nRS curve. Such a curve for λ = 128 and an RS
+code of dimension kRS = 16 over GF(28) with hard-decision
+decoding is depicted in Fig. 1 from theoretical analysis [9]. It
+can be observed that nRS needs to be at least 45 to reach a
+DFR lower than 2−λ. Since kRS = 16, nRS must be an even
+number and nRS = 46 is chosen in the HQC proposal [9].
+III. SOFT-DECISION RS DECODING FOR HQC
+This section proposes to utilize soft-decision decoding for
+HQC decryption to lower the DFR and accordingly reduce
+the codeword length and key size. Various schemes trading
+off error-correcting performance and complexity have been
+investigated. It is discovered that erasure-only RS decoding
+can effectively utilize the soft reliability information with low
+hardware complexity.
+A. Reliability Information Extraction from RM Decoding
+In RM decoding, the FHT generates a vector of 2kRM−1
+integers. The one with the largest magnitude is considered to
+be the most correlated to the correct message bits. Its index in
+binary representation together with the sign bit are utilized to
+generate the kRM-bit output. The magnitudes of the integers
+vary. They actually give us reliability information about the
+RM decoding outputs and hence RS decoding inputs.
+Various settings have been exploited to utilize the mag-
+nitudes of the integers to generate reliability information.
+The maximum magnitude of the 2kRM−1 integers, denoted
+by max1, itself can be considered as reliability information.
+Alternatively, if max1 is substantially larger than max2, which
+is the magnitude of the second largest integer, the symbol
+corresponding to max1 is also more likely to be correct. Both
+of these approaches have been investigated in our work and it
+was found that using max1 −max2 leads to better estimation
+on the RS input reliability and hence lower DFR. However,
+fully pipelinable architecture with a parallel comparable tree
+for finding max1 is needed to reduce the latency. Finding
+max2 within the same latency causes large area overhead.
+Therefore, max1 itself is chosen to generate soft inputs to RS
+decoder in our design to reduce the hardware complexity.
+B. Erasure-Only RS decoding
+Chase decoding and erasure decoding are two types of soft-
+decision RS decoding schemes with low hardware complexity.
+However, the Chase decoding would need two candidates
+symbols for each unreliable input symbol. Finding the second
+candidate would require the max2 value, and is not further
+investigated in this work. In this design, the focus is given to
+erasure-only RS decoding.
+Two methods for assigning erasures were investigated in this
+work. The first one selects the nRS−kRS RM outputs with the
+833
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 10:43:47 UTC from IEEE Xplore.  Restrictions apply. 

@@ -1,0 +1,1932 @@
+[
+  {
+    "evidence_id": "2026-CrossLayer-P001-B00001",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 1,
+    "bbox": [
+      40.60199737548828,
+      207.44606018066406,
+      291.6614990234375,
+      415.54718017578125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Abstract—RISC-V-based hardware/software co-design has be-\ncome\nan\nestablished\nmethodology\nfor\nimplementing\npost-\nquantum cryptography (PQC) on embedded devices. Its software\nprogrammability, extensible instruction-set architecture, and op-\ntional dedicated accelerators create a broad design space that of-\nfers the flexibility required for crypto-agility and post-deployment\nupdates. For HQC, a PQC key-encapsulation mechanism selected\nfor standardization, several RISC-V-based implementations have\nalready been published. However, these works explore only a\nsmall subset of this design space.\nWe present, to the best of our knowledge, the most compre-\nhensive exploration of RISC-V-based HQC. Our exploration is\ncentered around a new, parametrizable architecture framework\non which we characterize 29,920 distinct architectural config-\nurations across all three HQC security levels on FPGA. The\nPareto-optimal configurations from this framework outperform\nthe state-of-the-art RISC-V-based HQC implementation, ranging\nfrom 4.8× lower LUT utilization at 17 % lower latency to 69.6×\nlower latency at 30 % lower LUT utilization, while also requiring\nup to 10.6× fewer block RAMs.\nIndex Terms—HQC, PQC, RISC-V, FPGA\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P001-B00002",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 1,
+    "bbox": [
+      40.60199737548828,
+      442.0154724121094,
+      291.6595458984375,
+      655.1549682617188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Since quantum computers are expected to break current\npublic-key cryptosystems within the next decade [1], the\nU.S. National Institute of Standards and Technology (NIST)\nhas meanwhile selected the first Post-Quantum Cryptography\n(PQC) standards. Consequently, research attention is increas-\ningly shifting toward the practical and efficient implementation\nof these algorithms in real-world systems.\nSo far, research on PQC implementations for embedded de-\nvices has predominantly focused on lattice-based schemes due\nto their relatively small keys, lower computational complexity,\nand early selection for standardization by NIST [2]. Following\nNIST’s selection of the code-based Hamming Quasi-Cyclic\n(HQC) key-encapsulation mechanism (KEM) as an additional\nstandard in 2025 [3], however, there has been a growing inter-\nest in efficient HQC implementations. Compared with lattice-\nbased alternatives, HQC imposes substantially higher com-\nputational demands, making its implementation on resource-\nconstrained embedded platforms particularly challenging.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P001-B00003",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 1,
+    "bbox": [
+      40.60199737548828,
+      665.5684814453125,
+      291.66015625,
+      718.37060546875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "This work was partly funded by the German Federal Ministry of Research,\nTechnology and Space as part of the “SUSTAINET-GuarDian” project under\ngrant number 16KIS2248, and co-funded by the European Union and the\nState of Rhineland-Palatinate as part of the “InnoProm” project. It was also\nco-funded by the Deutsche Forschungsgemeinschaft (DFG, German Research\nFoundation) as part of “GRK 2982”.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P001-B00004",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 1,
+    "bbox": [
+      303.614990234375,
+      206.77235412597656,
+      554.673095703125,
+      718.8518676757812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "However, beyond meeting constraints such as latency (the\ntime to complete a cryptographic operation) and Field Pro-\ngrammable Gate Array (FPGA) resources, PQC implementa-\ntions must also provide sufficient flexibility to support crypto-\nagility, i.e., the post-deployment adaptability of cryptographic\nimplementations if vulnerabilities are discovered. Therefore,\nhardware/software co-design based on the open-source Instruc-\ntion Set Architecture (ISA) RISC-V [4] has become a widely\nused strategy for PQC, combining software programmability,\na wide range of standard and custom ISA extensions, and\nhardware acceleration for computational bottlenecks.\nFor example, Fritzmann et al. [5] introduced multiple cus-\ntom instructions targeting lattice-based schemes from the NIST\nprocess. In [6], the first hardware/software co-design for HQC\nfollowed a three-stage approach comprising software optimiza-\ntion, custom instruction-set extensions, and loosely coupled\naccelerators for FPGA and application-specific integrated cir-\ncuit (ASIC) implementations. More recently, Dolmeta et al. [7]\nand Seo and Kim [8] targeted similar HQC computational ker-\nnels using custom RISC-V instructions. Additional work has\ninvestigated fully hardware-based HQC implementations [9],\n[10] and optimized implementations of individual computa-\ntional kernels [11]–[13].\nDespite these advances, prior work explores only a few\nmanually selected configurations, potentially excluding archi-\ntectures with better trade-offs, and does not systematically\nanalyze the interactions among algorithmic refinements, RISC-\nV ISA choices, hardware/software partitioning, and accelerator\ndesign. Moreover, state-of-the-art (SoA) works primarily opti-\nmize latency or report only clock cycles [8], providing limited\ninsight into latency–resource trade-offs.\nOur new contributions are:\n1) We employ a cross-layer methodology spanning algo-\nrithmic and implementation choices to develop a highly\nconfigurable RISC-V-based HQC architecture template.\nIt supports all HQC security levels and allows variation\nof processor width and base ISA, standard and HQC-\nspecific ISA extensions, interconnect width, HW/SW\nkernel mapping, accelerator configuration, and paral-\nlelism. In total, we cover 29,920 distinct architectural\nconfigurations.\n2) We characterize the FPGA resources and latency of the\nKEM operations for all these configurations on Xilinx\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P001-B00005",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 1,
+    "bbox": [
+      88.2040023803711,
+      789.527587890625,
+      507.07275390625,
+      824.3976440429688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "This paper has been accepted for publication at the 2026 IEEE NorCAS conference.\n© 2026 IEEE. Personal use of this material is permitted. Permission from IEEE must be obtained for all other uses, in any cur-\nrent or future media, including reprinting/republishing this material for advertising or promotional purposes, creating new col-\nlective works, for resale or redistribution to servers or lists, or reuse of any copyrighted component of this work in other works.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P001-B00006",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 1,
+    "bbox": [
+      24.259998321533203,
+      252.54498291015625,
+      44.2599983215332,
+      589.1849975585938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "arXiv:2610.06058v1  [cs.CR]  5 Oct 2026\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P002-B00007",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 2,
+    "bbox": [
+      40.60200500488281,
+      51.35548400878906,
+      291.6595764160156,
+      279.0133361816406
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Artix 7. We present a Pareto-based evaluation method-\nology that (i) identifies the lookup table (LUT)–latency\noptimal configurations and (ii) introduces metrics to\ndetermine how individual architectural choices shape\nand persist along the Pareto front.\n3) We show that the proposed architecture template enables\na fine-grained architecture selection under application-\nspecific FPGA resource and latency constraints. Com-\npared with SoA RISC-V-based HQC implementations,\nevery configuration on our Pareto front requires fewer\nFPGA resources and achieves lower latency than the\nmost recent RISC-V-based HQC design.\nThe remainder of this paper is structured as follows. Section II\nbriefly describes the background of HQC and KEMs. Section\nIII presents an analysis of the cross-layer design space, di-\nvided into the algorithmic and implementation layers. Section\nIV introduces an evaluation methodology for analyzing the\nconfigurations. Section V presents our results, while Section\nVI draws the conclusions.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P002-B00008",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 2,
+    "bbox": [
+      50.56399917602539,
+      380.46771240234375,
+      291.662353515625,
+      450.2972106933594
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1) Key Generation: Alice randomly generates the keypair\n(skAlice, pkAlice) using KEYGEN.\n2) Encapsulation: Bob uses pkAlice and ENCAPS to generate\nthe ciphertext c and the shared secret ss.\n3) Decapsulation: Alice uses skAlice and DECAPS to derive\nthe same shared secret ss from c.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P002-B00009",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 2,
+    "bbox": [
+      40.602020263671875,
+      466.6556396484375,
+      278.52880859375,
+      476.7091979980469
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The code-based HQC KEM consists of four kernels [14]:\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P002-B00010",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 2,
+    "bbox": [
+      50.56401824951172,
+      481.1136474609375,
+      291.66949462890625,
+      718.8521118164062
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1) Polynomial Arithmetic. Arithmetic operations (addi-\ntion, multiplication, and modular reduction) are per-\nformed over the quotient ring R = F2[x]/(xn −1),\nwhere n depends on the code length. Polynomials can\nbe represented in two ways: an explicit bit array vi in\nv = Pn−1\ni=0 vi · xi where bit i represents coefficient vi,\nor a support form array v = Pω−1\ni=0 xci that holds the\npositions of the ω non-zero coefficients.\n2) FIPS\n202. This standard encompasses the Secure\nHash Algorithm 3 (SHA-3) functions and the SHAKE\nextendable-output functions [15]. Both are based on the\nKECCAK sponge construction, which absorbs inputs into\nan internal state, applies the KECCAK-f1600 permuta-\ntion, and squeezes outputs from this state. HQC uses\nthis for hashing and pseudorandom-data generation.\n3) Error-Correcting Codes. HQC combines two code\nconstructions. A decodable code C with error-correction\ncapability δ is constructed from concatenated Reed–\nMuller (RM) and Reed–Solomon (RS) codes and is used\nto recover the encoded message. In addition, a random\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P002-B00011",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 2,
+    "bbox": [
+      303.6150207519531,
+      51.35554504394531,
+      554.6834106445312,
+      159.85421752929688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "double-circulant code defined by the parity-check matrix\nH introduces structured noise that can be corrected by\nC [16].\n4) Sampling. HQC expands random seeds using SHAKE\nto generate error polynomials with a fixed Hamming\nweight ω. These polynomials provide the noise required\nfor security.\nIn this work, we consider the HQC specification 5.0 and\nsupport all three security levels [14].\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P002-B00012",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 2,
+    "bbox": [
+      303.6149597167969,
+      348.312744140625,
+      554.6824340820312,
+      718.8531494140625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Our platform does not use caches or off-chip memory, en-\nsuring constant-time memory access. This property allows us\nto prioritize computationally efficient support-form algorithms\nfor the sparse polynomials with low Hamming weight that\nwould otherwise leak secret timing side-channel information\non cached processors.\n1) Polynomial Arithmetic: Polynomial multiplication is the\nprimary bottleneck of HQC [6]. Three realizations have been\nproposed: (i) window-based [6] [9] reducing complexity from\nO(n2) (naive approach) to O(ωn), (ii) rotation-based [13],\nalso O(ωn), and (iii) Karatsuba/Toom–Cook [14], which of-\nfers platform-independent constant-time execution but higher\ncomplexity than sparse-dense methods. We use the window-\nbased method, as it enables preloading sampled error poly-\nnomials into the result buffer to perform post-multiplication\naddition implicitly. Furthermore, this reduces storage require-\nments from O(n) to O(ω) for sparse polynomials.\n2) FIPS 202: The bottleneck is the KECCAK permutation.\nWe explore a full-state approach (contiguous 1600-bit blocks)\nand bit-sliced variants [17], which trade off latency, paral-\nlelism, and FPGA resources. Additionally, we evaluate sponge\ninterface granularity (byte vs. 64b block) where the software\nhandles the alignment to determine the impact on buffering\nand hardware/software transfer overhead.\n3) Error-Correcting Codes (ECC): While the decoding\nprocedures are the primary computational bottlenecks of the\nECC kernel, they are critical to the scheme’s correctness.\nDeviations from the specified decoding logic may increase\nthe decryption-failure probability and invalidate the formal\nsecurity assumptions of HQC. Consequently, we restrict our\ndesign space to the reference algorithms [14].\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P003-B00013",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 3,
+    "bbox": [
+      174.98529052734375,
+      97.5978012084961,
+      218.64540100097656,
+      104.95225524902344
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "MEM0 (Code)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P003-B00014",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 3,
+    "bbox": [
+      181.15235900878906,
+      104.95221710205078,
+      212.28921508789062,
+      112.30667114257812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Size: 64kB\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P003-B00015",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 3,
+    "bbox": [
+      239.4751434326172,
+      66.10786437988281,
+      280.5487365722656,
+      72.1078872680664
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "XLEN: 32b vs 64b\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P003-B00016",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 3,
+    "bbox": [
+      240.90304565429688,
+      115.94771575927734,
+      279.12091064453125,
+      121.94773864746094
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Custom GF(2^8)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P003-B00017",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 3,
+    "bbox": [
+      127.69924926757812,
+      147.28750610351562,
+      203.06324768066406,
+      154.64195251464844
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Interconnect: 32b vs. 64b\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P003-B00018",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 3,
+    "bbox": [
+      178.92813110351562,
+      116.74095916748047,
+      214.51307678222656,
+      122.74098205566406
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "32b vs 64b wide\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P003-B00019",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 3,
+    "bbox": [
+      112.06016540527344,
+      97.5978012084961,
+      154.79873657226562,
+      104.95225524902344
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "MEM1 (Data)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P003-B00020",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 3,
+    "bbox": [
+      117.86099243164062,
+      104.95221710205078,
+      148.99781799316406,
+      112.30667114257812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Size: 64kB\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P003-B00021",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 3,
+    "bbox": [
+      115.63674926757812,
+      116.74095916748047,
+      151.2216796875,
+      122.74098205566406
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "32b vs 64b wide\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P003-B00022",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 3,
+    "bbox": [
+      56.115055084228516,
+      116.74095916748047,
+      91.69999694824219,
+      122.74098205566406
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "32b vs 64b wide\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P003-B00023",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 3,
+    "bbox": [
+      240.2821502685547,
+      190.08477783203125,
+      279.5531921386719,
+      197.43923950195312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "MEM2 (Acc)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P003-B00024",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 3,
+    "bbox": [
+      246.14207458496094,
+      197.43917846679688,
+      273.88226318359375,
+      204.79364013671875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Size: 8kB\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P003-B00025",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 3,
+    "bbox": [
+      237.946044921875,
+      209.22793579101562,
+      282.0778503417969,
+      215.2279510498047
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "32b, 64b, 128b wide\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P003-B00026",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 3,
+    "bbox": [
+      240.2821502685547,
+      228.05960083007812,
+      279.5531921386719,
+      235.4140625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "MEM3 (Acc)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P003-B00027",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 3,
+    "bbox": [
+      246.14207458496094,
+      235.41400146484375,
+      273.88226318359375,
+      242.76846313476562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Size: 8kB\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P003-B00028",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 3,
+    "bbox": [
+      237.946044921875,
+      247.2027587890625,
+      282.0778503417969,
+      253.20277404785156
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "32b, 64b, 128b wide\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P003-B00029",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 3,
+    "bbox": [
+      56.15610885620117,
+      175.4140625,
+      120.14876556396484,
+      182.7685089111328
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "FIPS 202 Accelerator\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P003-B00030",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 3,
+    "bbox": [
+      69.76460266113281,
+      212.56153869628906,
+      107.99766540527344,
+      218.56155395507812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "FIPS 202 Sponge\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P003-B00031",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 3,
+    "bbox": [
+      54.487159729003906,
+      222.17156982421875,
+      85.78853607177734,
+      234.17164611816406
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "25 x 64b\nState Register\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P003-B00032",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 3,
+    "bbox": [
+      63.386390686035156,
+      242.114013671875,
+      112.93595886230469,
+      248.11402893066406
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Keccak f1600 Permute\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P003-B00033",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 3,
+    "bbox": [
+      95.48735046386719,
+      222.25267028808594,
+      120.5963134765625,
+      234.25274658203125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "byte vs. 8B\ngranularity\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P003-B00034",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 3,
+    "bbox": [
+      40.60200119018555,
+      278.0426025390625,
+      291.66015625,
+      303.9456787109375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 1. Configurable RISC-V architecture used for the exploration. The HQC-\nspecific units share the dual-port memories MEM2 and MEM3, whereas\nFIPS 202 is integrated as an independent bus master.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P003-B00035",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 3,
+    "bbox": [
+      40.60200500488281,
+      326.7550354003906,
+      291.6595764160156,
+      384.71405029296875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "4) Sampling: HQC 5.0 employs rejection-based sampling\nfor KEYGEN and Fisher-Yates (FY) for ENCAPS/DECAPS.\nTo optimize the FY uniqueness check, we utilize explicit-\nform lookups rather than the reference support-form search,\nreducing search complexity from O(n) to O(1) [11].\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P003-B00036",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 3,
+    "bbox": [
+      40.60200500488281,
+      409.6744384765625,
+      291.6595764160156,
+      718.8518676757812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The architecture template for the explored implementations\nis shown in Fig. 1. It comprises the configurable RISC-V pro-\ncessor, code and data memories, an interconnect, an optional\nFIPS 202 accelerator, and optional HQC-specific accelerators.\nEach HQC kernel can be either implemented in software or\nas a dedicated hardware accelerator; our unified architecture\nsupports all three HQC parameter sets.\n1) Processor and ISA Configuration: We use our propri-\netary RISC-V processor with a three-stage pipeline (fetch,\ndecode, execute/memory), an instruction-prefetch depth of\nfour, and support for four outstanding read requests. Across the\nexplored HQC software configurations, the processor mostly\nachieves between 1.35 and 1.60 cycles per instruction (CPI).\nThe\nprocessor\nconfigurations\nvary\nXLEN,\nthe\nRV32I/RV32E base ISA, interconnect width, the M and\nC\nextensions,\nand\nfour\ncumulative\nISA\nprofiles.\nThe\nbase profile comprises Zicsr and Zifencei; zbasic\nadditionally includes Zba, Zbb, Zbc, and Zbs; zbcrypto\nfurther adds Zbkc and Zbkx; and zpqc includes the custom\nGF(28) extension used by the RS codes [6]. The M and C\nextensions are varied independently. The floating-point F\nextension is excluded as HQC relies on integer arithmetic; the\nvector extension V is omitted due to its resource overhead,\nbut remains a candidate for future work.\nWe prioritize these standardized extensions specified in [4]\nover custom instructions because of their reuse potential across\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P003-B00037",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 3,
+    "bbox": [
+      305.3270263671875,
+      52.866390228271484,
+      552.969970703125,
+      96.70147705078125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "TABLE I\nEXPLORED ARCHITECTURAL CONFIGURATION PARAMETERS. P REFERS\nTO THE INTERNAL PARALLELIZATION OF THE HQC ACCELERATORS, AND\nTO THE WIDTH OF MEM2 AND MEM3. NUMBERS IN PARENTHESES\nDENOTE DISTINCT CONFIGURATIONS.\n",
+    "overlapping_table_regions": [
+      "2026-CrossLayer-P003-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P003-B00038",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 3,
+    "bbox": [
+      309.24749755859375,
+      134.5693817138672,
+      341.1479187011719,
+      150.56100463867188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "RISC-V\n(64 + 16)\n",
+    "overlapping_table_regions": [
+      "2026-CrossLayer-P003-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P003-B00039",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 3,
+    "bbox": [
+      352.4280700683594,
+      122.4052734375,
+      549.0420532226562,
+      163.70713806152344
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "XLEN\n32, 64\nInterconnect width\n32/64b (RV32), 64b (RV64)\nBase ISA\nI or E for RV32, I for RV64\nOptional extensions\nnone, M, C, M+C\nISA profile\nbase, zbasic, zbcrypto, zpqc\n",
+    "overlapping_table_regions": [
+      "2026-CrossLayer-P003-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P003-B00040",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 3,
+    "bbox": [
+      309.24749755859375,
+      176.8915252685547,
+      326.35418701171875,
+      194.08071899414062
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "HQC\n(34)\n",
+    "overlapping_table_regions": [
+      "2026-CrossLayer-P003-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P003-B00041",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 3,
+    "bbox": [
+      352.4280700683594,
+      169.550537109375,
+      531.2521362304688,
+      202.4045867919922
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "R-Unit / FY\ndisabled, R-Unit, R-Unit + FY\nReed–Muller decoder\ndisabled, enabled\nReed–Solomon decoder\ndisabled, enabled\nP\n32, 64, 128 bit\n",
+    "overlapping_table_regions": [
+      "2026-CrossLayer-P003-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P003-B00042",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 3,
+    "bbox": [
+      309.24749755859375,
+      211.9644012451172,
+      339.6009216308594,
+      227.95498657226562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "FIPS 202\n(11)\n",
+    "overlapping_table_regions": [
+      "2026-CrossLayer-P003-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P003-B00043",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 3,
+    "bbox": [
+      352.4280700683594,
+      208.248046875,
+      530.0908813476562,
+      232.6532440185547
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Accelerator\ndisabled, enabled\nSponge interface\nbyte-aligned, block-aligned\nKECCAK-Permute\n4, 8, 16 or 32 slices, full state\n",
+    "overlapping_table_regions": [
+      "2026-CrossLayer-P003-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P003-B00044",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 3,
+    "bbox": [
+      303.614990234375,
+      257.73046875,
+      554.6784057617188,
+      494.55596923828125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "software workloads. The published custom extensions are\nomitted as they target algorithmic realizations outside of the\nselected kernels [7] or require the F extension [5], providing\nlimited benefit relative to dedicated acceleration.\n2) Accelerator Organization: Inter-kernel data dependen-\ncies within the KEM operations limit opportunities for con-\ncurrent execution. Therefore, we closely follow our design\ndescribed in [6]: the R-UNIT (polynomial arithmetic), FY\nsampler, and RM/RS decoders share two local memories. Only\none compute unit is active at a time, allowing the memories\nand interconnect logic to be reused, and to keep intermediate\nvalues within the accelerator subsystem. The internal paral-\nlelism P ∈{32, 64, 128} is coupled to the memory-width.\nFIPS 202 is integrated separately because of its streaming\ndataflow. It operates as a bus master and writes pseudorandom\ndata or hash outputs directly to the destination memory after\nbeing configured by the processor. Its architecture varies the\nsponge interface and the implementation of the KECCAK\npermutation, comprising sliced variants based on [18] and our\nfull-state implementation.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P003-B00045",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 3,
+    "bbox": [
+      303.614990234375,
+      517.7013549804688,
+      554.6824951171875,
+      718.8518676757812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Table I summarizes the explored parameters yielding 29,920\nfunctionally distinct architectures. KEMs are typically em-\nployed with ephemeral keys, and KEYGEN is also significantly\nless computationally intensive than ENCAPS and DECAPS\nfor HQC [6]. Therefore, each architecture is evaluated for\nthe Alice metric (KEYGEN + DECAPS) and the Bob metric\n(ENCAPS, therefore without RM- and RS-Decoder as unused\nduring ENCAPS), using the HQC-1, HQC-3, and HQC-5\nparameter sets. For the Alice metric, this yields (64 + 16) ×\n34 × 11 = 29,920, and for the Bob metric this yields 6,160\nconfigurations per security level, resulting in 198,000 to be\nevaluated architecture–operation combinations.\nTo analyze this large number of configurations on a Pareto\nfront, let aj be any architectural alternative between the\ndescribed configurations, e.g., the presence or absence of the\nR-UNIT. Let P = (p1, . . . , pN) be the set of Pareto-optimal\nconfigurations ordered from highest to lowest latency. For any\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P004-B00046",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 4,
+    "bbox": [
+      40.60200119018555,
+      50.995811462402344,
+      291.66119384765625,
+      86.4915771484375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "aj, let xi(aj) ∈{0, 1} indicate whether pi selects aj, and\ndefine\nIj = { i ∈{1, . . . , N} | xi(aj) = 1 }.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P004-B00047",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 4,
+    "bbox": [
+      208.7050018310547,
+      154.9550018310547,
+      257.6466064453125,
+      176.22857666015625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "i†\nj −i∗\nj + 1\n.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P004-B00048",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 4,
+    "bbox": [
+      40.60200119018555,
+      181.79698181152344,
+      291.6641540527344,
+      313.0322570800781
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The total occupancy ηtot(aj) measures the prevalence of an\narchitectural feature over the complete Pareto front; a value\nclose to 1 indicates that the feature is required in almost all\nPareto-optimal configurations. The relative occupancy ηrel(aj)\nmeasures the continuity of a feature between its first and last\noccurrence on the Pareto front. A high ηrel(aj) together with a\nlow ηtot(aj) therefore indicates that the feature is relevant only\nwithin a limited region of the front, but is selected consistently\nthroughout that active region.\nLet Rj form the maximal contiguous intervals contained in\nIj with the number of intervals\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P004-B00049",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 4,
+    "bbox": [
+      40.60200500488281,
+      447.77093505859375,
+      291.6657409667969,
+      493.82904052734375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "If ηpers(aj) > 0, the respective feature is required at the\nminimum-latency Pareto-optimal point. A larger ηpers(aj) in-\ndicates that the feature is required earlier along the Pareto front\nand remains selected up to the minimum-latency endpoint.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P004-B00050",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 4,
+    "bbox": [
+      40.60199737548828,
+      517.6104125976562,
+      291.6595764160156,
+      718.8519287109375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The software part was implemented in C based on the HQC\nreference [14], optimized for the selected processor width\nand ISA extensions, and the software was compiled using\nGCC Version 15.2.1 with the -Os flag. For the FIPS 202\nsoftware we used the RISC-V optimized implementations\nfrom the XKCP project for RV32 and RV64 [19]. Memory\nrequirements were largest for HQC-5, ranging from 6 KB to\n36 KB (”ROM”, text and rodata sections) and from 30 KB\nto 45 KB (”RAM”, sbss, bss, sdata, data sections,\nand maximum stack). The hardware design was described in\nSystemVerilog and implemented on the Xilinx Artix 7 FPGA\nusing Vivado 2024.2.\nAs exhaustive simulation and physical implementation of\nall configurations is infeasible, we employ a two-stage char-\nacterization flow. First, the clock cycles of the KEM functions\nwere measured using superset systems containing all required\nISA extensions and accelerators. For each measurement, the\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P004-B00051",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 4,
+    "bbox": [
+      331.8728942871094,
+      216.87771606445312,
+      544.5028076171875,
+      224.69944763183594
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "5k\n8k\n11k\n14k\n17k\n20k\n23k\n26k\n29k\n32k\n35k\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P004-B00052",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 4,
+    "bbox": [
+      321.921630859375,
+      204.6752166748047,
+      329.6326599121094,
+      212.17103576660156
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "0.5\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P004-B00053",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 4,
+    "bbox": [
+      326.6143798828125,
+      182.92538452148438,
+      329.6326599121094,
+      190.42120361328125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P004-B00054",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 4,
+    "bbox": [
+      326.6143798828125,
+      161.17555236816406,
+      329.6326599121094,
+      168.67137145996094
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P004-B00055",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 4,
+    "bbox": [
+      326.6143798828125,
+      132.44200134277344,
+      329.6326599121094,
+      139.9378204345703
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "5\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P004-B00056",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 4,
+    "bbox": [
+      323.5960998535156,
+      110.69216918945312,
+      329.6326599121094,
+      118.18798828125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "10\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P004-B00057",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 4,
+    "bbox": [
+      323.5960998535156,
+      88.94232177734375,
+      329.6326599121094,
+      96.43814086914062
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "20\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P004-B00058",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 4,
+    "bbox": [
+      323.5960998535156,
+      60.20878982543945,
+      329.6326599121094,
+      67.7046127319336
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "50\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P004-B00059",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 4,
+    "bbox": [
+      350.65216064453125,
+      70.19751739501953,
+      533.1865234375,
+      78.56697845458984
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "SoA\nB1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P004-B00060",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 4,
+    "bbox": [
+      360.511474609375,
+      97.9040298461914,
+      368.1415100097656,
+      105.72575378417969
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "B8\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P004-B00061",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 4,
+    "bbox": [
+      360.6484069824219,
+      107.69489288330078,
+      368.2784423828125,
+      115.51661682128906
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "B9\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P004-B00062",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 4,
+    "bbox": [
+      393.4443664550781,
+      136.7022705078125,
+      404.223876953125,
+      144.5240020751953
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "B18\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P004-B00063",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 4,
+    "bbox": [
+      393.6041259765625,
+      154.093017578125,
+      404.3836364746094,
+      161.9147491455078
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "B19\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P004-B00064",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 4,
+    "bbox": [
+      448.6519775390625,
+      200.14883422851562,
+      459.4314880371094,
+      207.97056579589844
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "B47\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P004-B00065",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 4,
+    "bbox": [
+      483.18243408203125,
+      130.81405639648438,
+      529.46826171875,
+      138.6357879638672
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "FIPS202 crossover\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P004-B00066",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 4,
+    "bbox": [
+      303.614990234375,
+      258.2995300292969,
+      554.6767578125,
+      302.54266357421875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 2. Bob metric (ENCAPS). Red Points - Pareto front. Blue Points - RV32.\nBlack Points - RV64. B1: RV32E, 32b Inter. B8: B1 with 32b R-UNIT, B9:\nB8 with zbasic, B18: B8 with FIPS 202 (blocks, 16 slices), B19: B18\nwith zbasic, B47: RV32IM_Zpqc, 64b inter., 128b R-UNIT, FY, FIPS 202\n(bytes, full state). SoA refers to [7].\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P004-B00067",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 4,
+    "bbox": [
+      303.614990234375,
+      325.7474670410156,
+      554.6784057617188,
+      599.0787963867188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "corresponding superset was loaded on the FPGA and the\nsoftware was compiled for the selected ISA and accelerator\nconfiguration. All 198,000 KEM-operation results were veri-\nfied against the reference implementation on the host server.\nSecond, resource utilization was reconstructed from imple-\nmentation sweeps of the RISC-V, HQC, and FIPS 202 groups\nin Table I. All 80 RISC-V configurations were implemented,\nwhile the HQC and FIPS 202 sweeps used a fixed minimum\nRV32E processor and were conducted for 32- and 64-bit inter-\nconnects. Resource contributions of individual configurations\nwere derived from the differences within these sweeps and\ncombined to estimate full-system utilization. This was cross-\nverified against 200 full-system implementations distributed\nacross the design space, yielding a mean LUT discrepancy\nof 2.56 % and a maximum discrepancy of 5.42 %. Timing\nwas evaluated over the sweeps; the critical path remained in\nthe processor, yielding achievable frequencies ranging from\n76 MHz for the largest RV64 configuration to 102 MHz for\nthe minimum RV32E.\nLUTs were used as the primary metric for the FPGA\nresources, and the Flip-Flop usage stayed below 12.5K\n(4.7 % utilization). Required Block Random Access Memories\n(BRAMs) are detailed in Section V-C.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P004-B00068",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 4,
+    "bbox": [
+      303.614990234375,
+      625.0252685546875,
+      554.6729736328125,
+      718.851806640625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Figs. 2 and 4 show the LUT–latency results of the explored\nHQC-1 configurations for the Bob and Alice metrics. Each\npoint represents one architectural configuration. RV32 config-\nurations are shown in blue, whereas RV64 configurations are\nshown in black. The configurations on the global LUT–latency\nPareto front are highlighted in red.\nAs shown, the Pareto fronts range from 6.8 kLUTs to\n24 kLUTs and reduce the latency by 57.5× from 78.25 ms\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P005-B00069",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 5,
+    "bbox": [
+      40.60200119018555,
+      300.24755859375,
+      554.673583984375,
+      326.149658203125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 3.\nOccupancy statistics computed using the described evaluation methodology. For each Pareto-optimal design point in Fig. 4, the figure indicates\nwhich architectural options are active; each column represents one configuration. Selected mutually exclusive options are combined into a single row and\ndistinguished using black and wine red. The columns on the right report the corresponding occupancy metrics for each architectural option.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P005-B00070",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 5,
+    "bbox": [
+      68.85991668701172,
+      514.4027099609375,
+      281.4898376464844,
+      522.2244262695312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "5k\n8k\n11k\n14k\n17k\n20k\n23k\n26k\n29k\n32k\n35k\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P005-B00071",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 5,
+    "bbox": [
+      63.60137939453125,
+      489.488037109375,
+      66.6196517944336,
+      496.9838562011719
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P005-B00072",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 5,
+    "bbox": [
+      63.60137939453125,
+      459.544921875,
+      66.6196517944336,
+      467.0407409667969
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "5\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P005-B00073",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 5,
+    "bbox": [
+      60.58311080932617,
+      436.8822021484375,
+      66.61965942382812,
+      444.3780212402344
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "10\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P005-B00074",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 5,
+    "bbox": [
+      60.58311080932617,
+      414.2422790527344,
+      66.61965942382812,
+      421.73809814453125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "20\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P005-B00075",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 5,
+    "bbox": [
+      60.58311080932617,
+      384.2991638183594,
+      66.61965942382812,
+      391.79498291015625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "50\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P005-B00076",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 5,
+    "bbox": [
+      57.564842224121094,
+      361.63641357421875,
+      66.61966705322266,
+      369.1322326660156
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "100\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P005-B00077",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 5,
+    "bbox": [
+      87.63917541503906,
+      365.05224609375,
+      270.17352294921875,
+      375.7952880859375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "SoA\nA1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P005-B00078",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 5,
+    "bbox": [
+      87.79893493652344,
+      374.38665771484375,
+      95.70829772949219,
+      382.2084045410156
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "A2\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P005-B00079",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 5,
+    "bbox": [
+      97.63542175292969,
+      402.3442077636719,
+      105.54479217529297,
+      410.16595458984375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "A9\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P005-B00080",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 5,
+    "bbox": [
+      102.51943969726562,
+      410.9939270019531,
+      113.57832336425781,
+      418.815673828125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "A12\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P005-B00081",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 5,
+    "bbox": [
+      135.47512817382812,
+      443.35626220703125,
+      146.5340118408203,
+      451.1780090332031
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "A32\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P005-B00082",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 5,
+    "bbox": [
+      204.9924774169922,
+      497.4227600097656,
+      216.0513458251953,
+      505.2445068359375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "A98\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P005-B00083",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 5,
+    "bbox": [
+      220.16943359375,
+      428.1792907714844,
+      266.45526123046875,
+      436.00103759765625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "FIPS202 crossover\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P005-B00084",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 5,
+    "bbox": [
+      40.60200119018555,
+      556.2325439453125,
+      291.6602783203125,
+      582.1346435546875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 4.\nAlice metric (KEYGEN + DECAPS); configurations are detailed in\nFig. 3. Red Points - Pareto front. Blue - RV32. Black - RV64. SoA refers\nto [7]\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P005-B00085",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 5,
+    "bbox": [
+      40.60200119018555,
+      610.8304443359375,
+      291.6595153808594,
+      719.4625854492188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "to 1.36 ms (Alice), and 7–20.4 kLUT at 30.86–0.50 ms (Bob).\nOverall, the explored configurations enable a fine-grained\ntrade-off between LUTs and latency through the densely\npopulated front; the median increment between adjacent non-\ndominated points is ≈160 LUTs for the Alice metric.\nThe Pareto fronts consist of regions with moderate slopes,\nseparated by sharp latency reductions caused by accelerator\nintegration. The crossover markers indicate the beginning of\nthe corresponding persistence range Qj: below each marker,\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P005-B00086",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 5,
+    "bbox": [
+      303.614990234375,
+      348.87945556640625,
+      554.6821899414062,
+      646.2588500976562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "no Pareto-optimal configuration exists without the respective\naccelerator. They therefore define an integration order, with\nthe R-UNIT becoming the first mandatory accelerator for both\nmetrics.\nFig. 3 details the architectural choices along the Alice Pareto\nfront. All explored features contribute to Pareto optimality\nexcept RV64, which is excluded because of its resource\noverhead and lower frequency. The 32-bit interconnect is\nselected in most configurations (ηtot = 0.81), whereas the\nbase-ISA choice varies considerably, with RV32E appearing\nin approximately two-thirds of the points. The M extension\nbecomes increasingly relevant toward lower latencies. The\nZpqc profile is selected in ηtot\n= 0.55 of the Pareto-\noptimal configurations, demonstrating the benefit of its fine-\ngrained GF(28) instructions over the general-purpose carry-\nless multiplication provided by Zbc.\nAmong the accelerators, the R-UNIT exhibits the longest\npersistence range (ηpers = 0.93), followed by the FIPS 202\naccelerator. In contrast, the FY sampler has the highest rj,\nhence mainly contributes to local refinements of the Pareto\nfront. The KECCAK variants provide additional fine-tuning.\nThe block-level FIPS 202 interface dominates most of the\nPareto front. Beyond a distinct transition point, the byte-level\nvariant becomes Pareto-optimal and remains so (ηrel = 1) for\nall lower-latency configurations.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P005-B00087",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 5,
+    "bbox": [
+      303.61505126953125,
+      673.0232543945312,
+      554.6729125976562,
+      718.851806640625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 5 shows the Pareto fronts for the different HQC security\nlevels for the Alice metric. Absolute latency increases with\nthe security level, while the overall shape and accelerator\nordering of the Pareto fronts are the same for different security\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P006-B00088",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 6,
+    "bbox": [
+      71.99081420898438,
+      208.56130981445312,
+      228.4014129638672,
+      215.99234008789062
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "5k\n8k\n11k\n14k\n17k\n20k\n23k\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P006-B00089",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 6,
+    "bbox": [
+      68.72954559326172,
+      189.1192626953125,
+      71.59705352783203,
+      196.24066162109375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P006-B00090",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 6,
+    "bbox": [
+      68.72954559326172,
+      167.50181579589844,
+      71.59705352783203,
+      174.6232147216797
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "5\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P006-B00091",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 6,
+    "bbox": [
+      65.8620376586914,
+      151.13153076171875,
+      71.59706115722656,
+      158.2529296875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "10\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P006-B00092",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 6,
+    "bbox": [
+      65.8620376586914,
+      134.76124572753906,
+      71.59706115722656,
+      141.8826446533203
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "20\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P006-B00093",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 6,
+    "bbox": [
+      65.8620376586914,
+      113.14378356933594,
+      71.59706115722656,
+      120.26519012451172
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "50\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P006-B00094",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 6,
+    "bbox": [
+      62.994537353515625,
+      96.77349853515625,
+      71.5970687866211,
+      103.89490509033203
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "100\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P006-B00095",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 6,
+    "bbox": [
+      62.994537353515625,
+      80.42488861083984,
+      71.5970687866211,
+      87.54629516601562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "200\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P006-B00096",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 6,
+    "bbox": [
+      260.66845703125,
+      67.24909210205078,
+      277.61676025390625,
+      74.06086730957031
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "HQC-1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P006-B00097",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 6,
+    "bbox": [
+      260.66845703125,
+      75.48844146728516,
+      277.61676025390625,
+      82.30021667480469
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "HQC-3\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P006-B00098",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 6,
+    "bbox": [
+      260.66845703125,
+      83.72779083251953,
+      277.61676025390625,
+      90.53956604003906
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "HQC-5\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P006-B00099",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 6,
+    "bbox": [
+      40.60200119018555,
+      248.89459228515625,
+      291.6601257324219,
+      265.8316650390625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 5. LUT–latency Pareto fronts for the Alice metric of the different HQC\nsecurity levels.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P006-B00100",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 6,
+    "bbox": [
+      45.01500701904297,
+      281.29156494140625,
+      287.252685546875,
+      325.12664794921875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "TABLE II\nHQC-5 CODE AND DATA MEMORY FOR SELECTED ARCHITECTURAL\nCONFIGURATIONS. EACH ENTRY REPORTS THE MEMORY REQUIRED FOR\nTHE RV32I BASELINE WITH THE INDICATED FEATURE ENABLED\nINDIVIDUALLY. # DENOTES THE NUMBER OF BRAM36 EQUIVALENTS.\n",
+    "overlapping_table_regions": [
+      "2026-CrossLayer-P006-T03"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P006-B00101",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 6,
+    "bbox": [
+      62.22200012207031,
+      335.3478088378906,
+      270.01837158203125,
+      416.3166809082031
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Configuration\nROM [kB]\nRAM [kB]\nTotal #\nRV32I\n35.0\n44.0\n26\n+ RV32E\n36.4\n44.0\n26\n+ C\n29.2\n44.0\n24\n+ FIPS 202\n22.0\n44.0\n22\n+ RS decoder\n22.5\n44.0\n22\n+ R-UNIT\n35.3\n31.2\n22\nAll active\n5.9\n30.5\n10\nAdd 2 # (P = 32)/4 # (P = {64, 128}) for HQC Accelerators.\n",
+    "overlapping_table_regions": [
+      "2026-CrossLayer-P006-T03"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P006-B00102",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 6,
+    "bbox": [
+      40.60199737548828,
+      439.1874694824219,
+      291.6595764160156,
+      520.8809814453125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "levels. Hence, the same acceleration hierarchy applies across\nall parameter sets. For example, to guarantee an Alice latency\nof at most 20 ms across all three security levels, the R-UNIT,\nRM decoder, Zpqc profile, and FIPS 202 accelerator are\nrequired. Overall, the explored architecture therefore enables\napplication-specific selection across three dimensions: FPGA\nresources, latency, and required security level.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P006-B00103",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 6,
+    "bbox": [
+      40.60199737548828,
+      544.150390625,
+      291.66937255859375,
+      661.7089233398438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Table II shows how the explored configurations affect the\ncode (MEM0 in Fig. 1) and data (MEM1 in Fig. 1) memory\nrequirements for HQC-5. For code memory, several configu-\nrations provide substantial reductions. In particular, the C ex-\ntension reduces the ROM requirement by approximately 6 kB,\nwhile the FIPS 202 accelerator reduces it by approximately\n13 kB. Overall, processor code/data memory is reduced from\n26 to 10 BRAM36 blocks, i.e., by more than 50 %; however,\nat the cost of 2 (P = 32) or 4 (P = 64/128) additional\nBRAM36 blocks for the HQC accelerators.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P006-B00104",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 6,
+    "bbox": [
+      40.60199737548828,
+      684.9793701171875,
+      291.6595153808594,
+      718.8519897460938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Table III shows a comparison with SoA FPGA implemen-\ntations of HQC. Design [6] corresponds approximately to one\npoint on our Pareto front, but implements an older HQC\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P006-B00105",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 6,
+    "bbox": [
+      314.531982421875,
+      52.866451263427734,
+      543.7636108398438,
+      87.73553466796875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "TABLE III\nCOMPARISON WITH RELATED HQC FPGA IMPLEMENTATIONS.\nRESOURCES ARE REPORTED AS LUTS/FFS/#, WITH LUTS AND FFS\nGIVEN IN THOUSANDS, AND # DENOTING BRAM36.\n",
+    "overlapping_table_regions": [
+      "2026-CrossLayer-P006-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P006-B00106",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 6,
+    "bbox": [
+      309.5929870605469,
+      97.9557876586914,
+      553.7059936523438,
+      152.4576416015625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Work\nHQC\nResources\nKey\nEnc\nDec\n[kLUT/kFF/#]\n[ms]\n[ms]\n[ms]\nOurs A1\n1\n7/4/26\n14.43\n30.86\n63.82\nHW/SW [7]†\n1\n34/22/148\n20.73\n42.02\n73.97\nHW/SW [8]§\n1\n17.3/8.6/32\n11.44\n21.54\n37.47\nOurs A98\n1\n24.1/11/14\n0.25\n0.49\n1.11\n",
+    "overlapping_table_regions": [
+      "2026-CrossLayer-P006-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P006-B00107",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 6,
+    "bbox": [
+      309.5929870605469,
+      158.5868377685547,
+      553.7059936523438,
+      185.24969482421875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Ours A1\n5\n7/3/26\n67.90\n154.79\n285.04\nOurs A98\n5\n24.1/11/14\n0.89\n1.78\n3.64\nHW/SW [7]†\n5\n34/22/148\n134.36\n276.46\n433.33\n",
+    "overlapping_table_regions": [
+      "2026-CrossLayer-P006-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P006-B00108",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 6,
+    "bbox": [
+      309.5929870605469,
+      191.3788299560547,
+      553.7064819335938,
+      246.02667236328125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Older Version\nHW/SW‡ [6]\n1\n14/7/27\n0.56\n1.31\n5.57\nFull HW∗[20]\n1\n15.3/7.3/24\n0.1\n0.2\n0.29\n†: more powerful FPGA (Kintex-7).\n∗: Full-hardware implementation, older version (only HQC-1 counterpart).\n§: Assumed 100 MHz clock; true clock frequency not reported.\n",
+    "overlapping_table_regions": [
+      "2026-CrossLayer-P006-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P006-B00109",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 6,
+    "bbox": [
+      303.614990234375,
+      269.72149658203125,
+      554.6725463867188,
+      470.9670104980469
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "version. Compared to the tightly coupled RISC-V implemen-\ntation [7], all of our configurations require fewer LUTs and\nachieve a lower latency, ranging from 4.8× lower LUT uti-\nlization at 17 % lower latency to 69.6× lower latency at 30 %\nlower LUT utilization (Alice metric). A major reason is likely\nour use of support-form representations and our combination\nof custom instructions with dedicated accelerators, rather than\nthe custom Karatsuba-based multiplication instruction used\nin [7]. The full-hardware design [20] lies below the RISC-V\nfront in the low latency region; however, it uses an older HQC\nversion, supports only one parameter set, and does not provide\nsoftware programmability. With respect to memory resources,\nour implementations require substantially fewer BRAMs than\nall compared prior works despite supporting all HQC pa-\nrameter sets, with the most memory-efficient configuration\nfitting into 14 BRAMs compared to 148 BRAMs in [7],\ncorresponding to a 10.6× reduction.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P006-B00110",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 6,
+    "bbox": [
+      303.614990234375,
+      494.7773742675781,
+      554.6728515625,
+      696.0228881835938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "This work presented, to the best of our knowledge, the\nmost comprehensive cross-layer design-space exploration of\nRISC-V-based HQC implementations on FPGA, yielding both\nthe smallest and fastest RISC-V-based HQC implementations\nreported to date in terms of FPGA resources and latency. We\nproposed an architecture template that produces densely popu-\nlated LUT–latency Pareto fronts on the Xilinx Artix 7 FPGA,\nenabling fine-grained architecture selection under application-\nspecific constraints. Using our evaluation methodology, we\nidentified how individual features of this template shape the\nPareto front and distinguished features with a persistent impact\nacross large regions from those that provide only local fine-\ntuning. All investigated architectural features appeared in at\nleast one Pareto-optimal configuration, except for the 64-\nbit RISC-V variant. Future work should extend the explored\nprocessor space, e.g., by including the vector extension, and\ninvestigate multi-algorithm PQC platforms.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P007-B00111",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 7,
+    "bbox": [
+      40.60198211669922,
+      70.22557830810547,
+      291.6637878417969,
+      718.3706665039062
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "[1] M. Mosca and M. Piani, “Quantum Threat Timeline Report 2024,” 2024.\n[2] G. Alagic, D. Apon, D. Cooper, Q. Dang, T. Dang, J. Kelsey,\nJ. Lichtinger, C. Miller, D. Moody, R. Peralta, R. Perlner, A. Robinson,\nD.\nSmith-Tone,\nand\nY.-K.\nLiu,\n“Status\nReport\non\nthe\nThird\nRound of the NIST Post-Quantum Cryptography Standardization\nProcess,” National Institute of Standards and Technology (NIST),\nTech. Rep. NIST IR 8413-upd1, 2022. [Online]. Available: https:\n//doi.org/10.6028/NIST.IR.8413-upd1\n[3] G. Alagic, M. Bros, P. Ciadoux, D. Cooper, Q. Dang, T. Dang,\nJ. Kelsey, J. Lichtinger, Y.-K. Liu, C. Miller, D. Moody, R. Peralta,\nR. Perlner, A. Robinson, H. Silberg, D. Smith-Tone, and N. Waller,\n“Status Report on the Fourth Round of the NIST Post-Quantum\nCryptography Standardization Process,” National Institute of Standards\nand Technology, NIST Internal Report 8545, Mar. 2025. [Online].\nAvailable: https://nvlpubs.nist.gov/nistpubs/ir/2025/NIST.IR.8545.pdf\n[4] RISC-V\nInternational,\n“The\nRISC-V\nInstruction\nSet\nManual,\nVolume I,” 2026. [Online]. Available: https://docs.riscv.org/reference/\nisa/v20260120/index.html\n[5] T. Fritzmann, G. Sigl, and J. Sep´ulveda, “RISQ-V: Tightly coupled\nRISC-V accelerators for post-quantum cryptography,” IACR Transac-\ntions on Cryptographic Hardware and Embedded Systems, pp. 239–280,\n2020.\n[6] M. Sch¨offel, J. Feldmann, and N. Wehn, “Code-based Cryptography in\nIoT: A HW/SW Co-Design of HQC,” in Proceedings of the 2022 IEEE\n8th World Forum on Internet of Things (WF-IoT), Yokohama, Japan,\nNov. 2022.\n[7] A. Dolmeta, S. Di Matteo, E. Valea, M. Carmona, A. Loiseau,\nM. Martina, and G. Masera, “TYRCA: A RISC-V Tightly-Coupled\nAccelerator for Code-Based Cryptography,” in 2025 Design, Automation\n& Test in Europe Conference (DATE), Mar. 2025, pp. 1–7. [Online].\nAvailable: https://ieeexplore.ieee.org/document/10993202/\n[8] S. C. Seo and Y. Kim, “A Hardware/Software Co-Optimization of\nHQC Using Tightly-Coupled Accelerators on a 32-bit Ibex Core,”\nIEEE Transactions on Circuits and Systems II: Express Briefs,\nvol.\n73,\nno.\n5,\npp.\n583–587,\nMay\n2026.\n[Online].\nAvailable:\nhttps://ieeexplore.ieee.org/document/11414189/\n[9] C. Aguilar-Melchor, J.-C. Deneuville, A. Dion, J. Howe, R. Malmain,\nV. Migliore, M. Nawan, and K. Nawaz, “Towards Automating Crypto-\ngraphic Hardware Implementations: A Case Study of HQC,” in Code-\nBased Cryptography, J.-C. Deneuville, Ed.\nCham: Springer Nature\nSwitzerland, 2023, pp. 62–76.\n[10] F. Antognazza, A. Barenghi, G. Pelosi, and R. Susella, “A High\nEfficiency Hardware Design for the Post-Quantum KEM HQC,” in\n2024 IEEE International Symposium on Hardware Oriented Security\nand Trust (HOST), May 2024, pp. 431–441. [Online]. Available:\nhttps://ieeexplore.ieee.org/abstract/document/10545409\n[11] M. Sch¨offel, J. Feldmann, and N. Wehn, “Efficient Hardware Imple-\nmentation of Constant Time Sampling for HQC,” arXiv:2309.16493,\nSep. 2023.\n[12] P. He, Y. Tu, and J. Xie, “LOCS: LOw-Latency and ConStant-Timing\nImplementation of Fixed-Weight Sampler for HQC,” in 2023 IEEE\nInternational Symposium on Circuits and Systems (ISCAS), May\n2023, pp. 1–5. [Online]. Available: https://ieeexplore.ieee.org/abstract/\ndocument/10181319\n[13] Y.\nTu,\nP.\nHe,\nC.\nK.\nKoc,\nand\nJ.\nXie,\n“LEAP:\nLightweight\nand Efficient Accelerator for Sparse Polynomial Multiplication of\nHQC,” IEEE Transactions on Very Large Scale Integration (VLSI)\nSystems, vol. 31, no. 6, pp. 892–896, Jun. 2023. [Online]. Available:\nhttps://ieeexplore.ieee.org/abstract/document/10068178\n[14] C. A. Melchor, N. Aragon, S. Bettaieb, L. Bidoux, O. Blazy,\nJ.-C. Deneuville, and P. Gaborit, “Hamming Quasi-Cyclic (HQC)\n(Version 5.0),” 2025. [Online]. Available: https://pqc-hqc.org/doc/hqc\nspecifications 2025 08 22.pdf\n[15] National Institute of Standards and Technology (US), “SHA-3 Standard:\nPermutation-Based Hash and Extendable-Output Functions,” National\nInstitute of Standards and Technology (U.S.), Washington, D.C., Tech.\nRep., 2015. [Online]. Available: https://nvlpubs.nist.gov/nistpubs/FIPS/\nNIST.FIPS.202.pdf\n[16] C. Aguilar-Melchor, O. Blazy, J.-C. Deneuville, P. Gaborit, and\nG. Z´emor, “Efficient Encryption From Random Quasi-Cyclic Codes,”\nIEEE Transactions on Information Theory, vol. 64, no. 5, pp. 3927–\n3943, 2018.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  },
+  {
+    "evidence_id": "2026-CrossLayer-P007-B00112",
+    "paper_id": "2026-CrossLayer",
+    "pdf_page": 7,
+    "bbox": [
+      303.614990234375,
+      52.865596771240234,
+      554.673828125,
+      159.46661376953125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "[17] G. Bertoni, J. Daemen, M. Peeters, G. Van Assche, and R. Van Keer,\n“1001\nWays\nTo\nImplement\nKeccak.”\n[Online].\nAvailable:\nhttps:\n//keccak.team/files/Keccak1001.pdf\n[18] G. Bertoni, J. Daemen, S. Hoffert, M. Peeters, G. Van Assche,\nand R. Van Keer, “Keccak in VHDL,” 2015. [Online]. Available:\nhttps://keccak.team/files/KeccakVHDL-3.1.zip\n[19] XKCP Contributors, “eXtended Keccak Code Package (XKCP),” Sep.\n2025. [Online]. Available: https://github.com/XKCP/XKCP\n[20] S. Deshpande, C. Xu, M. Nawan, K. Nawaz, and J. Szefer, “Fast\nand Efficient Hardware Implementation of HQC,” in Selected Areas in\nCryptography – SAC 2023, C. Carlet, K. Mandal, and V. Rijmen, Eds.\nCham: Springer Nature Switzerland, 2024, pp. 297–321.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-CrossLayer.pdf",
+    "source_sha256": "58356b5a3957a4a8051cda34706d91635099fefe4e343bb5a5d0334c44f84ad2"
+  }
+]

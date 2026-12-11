@@ -1,0 +1,563 @@
+value means that higher speed is achieved with smaller circuit, or 
+simply better performance. Performances for Keccak-224, -256, 
+-384, and -512 are evaluated here, but they are the same circuit 
+and only modes for the hash length are different. Therefore, 
+circuit sizes in the table for the four algorithms are the same. The 
+authors are not aware of any conventional work which supports 
+the hash lengths in one circuit. Many conventional works evaluated 
+only the core part of the Keccak circuit which has a few hundreds 
+I/O ports without an interface circuit. However, the core with 
+a few hundred ports cannot be implemented on actual FPGA 
+devices due to insufficient number of I/O pins. Figs. 6 and 7 
+show hardware size versus throughput for five architectures 
+(Keccak 1, 2, 3, 4, and 6 perform 1, 2, 3, 4, and 6 rounds in 
+one clock cycle) implemented on various FPGA devices. 
+First, performance on Xilinx devices is described below. 
+SHA-1, -256, and -512 were successfully implemented, and can 
+also be implemented on devices smaller than those in Table I. In 
+contrast, the place and route process failed or took an extremely 
+long processing time was required for implementing Keccak 
+when slice usage was higher than 40%. This is because the bus 
+widths of SHA-1, -256, and -512 are only 32 or 64 bits, while 
+Keccak requires 1,600-bit buses and irregular cyclic shift 
+operations. All the 1-6 round/clock architectures were successfully 
+implemented on Virtex-4 and Virtex-5. In contrast, none of them 
+could be implemented on Spartan-6, and the 1-round/clock 
+version can only be implemented on Virtex-6. Kintex-7 and 
+Spartan-3 could only implement the 1- and 2-round versions. 
+The implementation failures in new devices Spartan-6, Virtex-6 
+and Kintex-7 is largely caused by trend of FPGA. As shown in 
+Fig. 4, larger LUTs and more registers are integrated in one slice 
+of the new devices to perform larger operation in local area and 
+to reduce delay time caused by interconnections between slices. 
+However, Keccak that requires simple logical operations and its 
+complicated interconnection goes against the trend. 
+A number of register in the slice of Spaltan-6, Virtex-6, and 
+Kintx-7 are doubled from Virtex-4 and -5, and thus more data 
+can be integrated in the slice, but it makes wiring density higher.  
+In some cases, insertion of unused registers (to relax wiring 
+density) makes place & route possible. The slice of the low-end 
+device Spartan-3 is very simple, but it can only implement 1- 
+and 2-round / clock versions. It is thought that the synthesis tool 
+is prepared for such large (1,600 bits) data bus to implement in 
+the low-end devices. 
+TABLE  III.    PERFORMANCES OF SHA-1/-256/-512 CIRCUITS ON ALTERA  
+Size
+Through Efficienc
+(LE,
+-put
+(Kbps/LE
+ALM)
+(Mbps)
+Kbps/AL
+EP2AGX45CU
+616
+66.76
+402.1
+652.8
+EP3C55F484C6 1,061
+82.18
+495.0
+466.6
+EP4CE55F23C
+1,049
+48.32
+291.0
+277.5
+5CEFA7F23C6
+369 100.25
+603.9
+1,636.5
+EP2S15F484C3
+616 106.35
+640.6
+1,039.9
+EP3SE50F484C
+620 157.95
+951.4
+1,534.6
+EP4S230F29C2
+620 153.59
+925.1
+1,492.1
+5SGSMD3E1H
+614 196.85
+1,185.7
+1,931.2
+EP2AGX45CU
+1,332
+65.77
+467.7
+351.1
+EP3C55F484C6 1,971
+47.04
+334.5
+169.7
+EP4CE55F23C
+1,975
+47.42
+337.2
+170.7
+5CEFA7F23C6
+597
+51.79
+368.3
+616.9
+EP2S15F484C3 1,347 102.85
+731.4
+543.0
+EP3SE50F484C 1,349 146.50
+1,041.8
+772.3
+EP4S230F29C2 1,354 147.69
+1,050.2
+775.7
+5SGSMD3E1H
+1,344 186.88
+1,328.9
+988.8
+EP2AGX45CU
+3,942
+43.75
+509.1
+129.2
+EP3C55F484C6 4,710
+38.12
+443.6
+94.2
+EP4CE55F23C
+4,710
+38.12
+443.6
+94.2
+5CEFA7F23C6
+2,038
+42.11
+490.1
+240.5
+EP2S15F484C3 4,016
+87.97
+1,023.7
+254.9
+EP3SE50F484C 4,014 124.64
+1,450.4
+361.3
+EP4S230F29C2 4,002 126.82
+1,475.8
+368.8
+5SGSMD3E1H
+3,926 151.15
+1,758.8
+448.0
+Algo
+-
+rithm
+Size
+(bit) Clk
+FPGA
+Freq.
+(MHz)
+SHA
+-512 1,024 88
+SHA
+-1
+512
+85
+SHA
+-256
+512
+72
+ 
+TABLE  IV.    PERFORMANCES OF KECCAK CIRCUITS ON ALTERA 
+Size
+Through Efficienc
+(LE,
+-put
+(Kbps/LE
+ALM)
+(Mbps)
+Kbps/AL
+EP2AGX45CU
+2,980 211.24
+5,794.0
+1,944.3
+EP3C55F484C6 5,636
+53.23
+1,460.0
+259.0
+EP4CE55F23C
+5,636
+51.76
+1,419.8
+251.9
+5CEFA7F23C6
+2,679
+60.11
+1,648.6
+615.4
+EP2S15F484C3 3,732
+86.96
+2,385.3
+639.1
+EP3SE50F484C 3,738 261.85
+7,182.1
+1,921.4
+EP4S230F29C2 3,675 278.47
+7,638.1
+2,078.4
+5SGSMD3E1H
+3,647 328.62
+9,013.7
+2,471.5
+EP2AGX45CU
+2,980 211.24
+5,605.5
+1,881.1
+EP3C55F484C6 5,636
+53.23
+1,412.5
+250.6
+EP4CE55F23C
+5,636
+51.76
+1,373.6
+243.7
+5CEFA7F23C6
+2,679
+60.11
+1,595.0
+595.4
+EP2S15F484C3 3,732
+86.96
+2,307.7
+618.4
+EP3SE50F484C 3,738 261.85
+6,948.6
+1,858.9
+EP4S230F29C2 3,675 278.47
+7,389.7
+2,010.8
+5SGSMD3E1H
+3,647 328.62
+8,720.5
+2,391.2
+EP2AGX45CU
+2,980 211.24
+4,750.0
+1,594.0
+EP3C55F484C6 5,636
+53.23
+1,196.9
+212.4
+EP4CE55F23C
+5,636
+51.76
+1,164.0
+206.5
+5CEFA7F23C6
+2,679
+60.11
+1,351.6
+504.5
+EP2S15F484C3 3,732
+86.96
+1,955.5
+524.0
+EP3SE50F484C 3,738 261.85
+5,888.1
+1,575.2
+EP4S230F29C2 3,675 278.47
+6,261.9
+1,703.9
+5SGSMD3E1H
+3,647 328.62
+7,389.6
+2,026.2
+EP2AGX45CU
+2,980 211.24
+3,687.1
+1,237.3
+EP3C55F484C6 5,636
+53.23
+929.1
+164.8
+EP4CE55F23C
+5,636
+51.76
+903.5
+160.3
+5CEFA7F23C6
+2,679
+60.11
+1,049.1
+391.6
+EP2S15F484C3 3,732
+86.96
+1,517.9
+406.7
+EP3SE50F484C 3,738 261.85
+4,570.4
+1,222.7
+EP4S230F29C2 3,675 278.47
+4,860.6
+1,322.6
+5SGSMD3E1H
+3,647 328.62
+5,736.0
+1,572.8
+Kec-
+cak
+-512
+576
+33
+Algo
+-
+rithm
+Size
+(bit) Clk
+FPGA
+Freq.
+(MHz)
+Kec-
+cak
+-384
+832
+37
+Kec-
+cak
+-224
+1,152 42
+Kec-
+cak
+-256
+1,088 41
+ TABLE  I.    PERFORMANCES OF SHA-1/-256/-512 CIRCUITS ON XILINX
+Through Efficienc
+-put
+(Kbps/
+(Mbps)
+Slice)
+xc3s1000-
+597
+53.53
+322.5
+540.1
+xc5vlx50-
+269 137.19
+826.4
+3,072.1
+xc6slx75-
+237
+73.70
+444.0
+1,873.2
+xc5vlx50-
+269 137.19
+826.4
+3,072.1
+xc6vlx75t-
+313 101.02
+608.5
+1,944.1
+xc7k70t-
+226 167.81
+1,010.8
+4,472.7
+xc3s1000-
+1,200
+50.83
+361.5
+301.2
+xc4vlx60-
+1,173
+98.93
+703.5
+599.8
+xc5vlx50-
+509 149.01
+1,059.6
+2,081.8
+xc6slx75-
+448
+72.74
+517.2
+1,154.6
+xc6vlx75t-
+464 125.63
+893.4
+1,925.3
+xc7k70t-
+378 177.87
+1,264.9
+3,364.2
+xc3s1000-
+2,789
+41.08
+478.0
+171.4
+xc4vlx60-
+2,705
+85.21
+991.5
+366.5
+xc5vlx50-
+1,054
+97.13
+1,130.3
+1,072.4
+xc6slx75-
+928
+56.25
+654.5
+705.3
+xc6vlx75t-
+858
+93.62
+1,089.4
+1,269.7
+xc7k70t-
+1,363 120.42
+1,401.3
+1,028.1
+SHA
+-512 1,024 88
+SHA
+-1
+512
+85
+SHA
+-256
+512
+72
+Algo
+-
+rithm
+Size
+(bit) Clk
+FPGA
+Freq.
+(MHz)
+Size
+(Slice
+)
+TABLE  II.     PERFORMANCES OF KECCAK CIRCUITS ON XILINX 
+Through Efficienc
+-put
+(Kbps/
+(Mbps)
+Slice)
+xc3s1000-
+3,632
+95.45
+2,618.0
+720.8
+xc4vlx60-
+3,622 185.05
+5,075.6
+1,401.3
+xc5vlx50-
+1,647 137.01
+3,757.9
+2,281.6
+xc6vlx75t-
+1,181 251.70
+6,903.7
+5,845.7
+xc7k70t-
+1,416 309.69
+8,494.4
+5,998.9
+xc3s1000-
+3,632
+95.45
+2,532.8
+697.4
+xc4vlx60-
+3,622 185.05
+4,910.5
+1,355.8
+xc5vlx50-
+1,647 137.01
+3,635.6
+2,207.4
+xc6vlx75t-
+1,181 251.70
+6,679.2
+5,655.6
+xc7k70t-
+1,416 309.69
+8,218.2
+5,803.8
+xc3s1000-
+3,632
+95.45
+2,146.3
+590.9
+xc4vlx60-
+3,622 185.05
+4,161.1
+1,148.8
+xc5vlx50-
+1,647 137.01
+3,080.8
+1,870.5
+xc6vlx75t-
+1,181 251.70
+5,659.8
+4,792.4
+xc7k70t-
+1,416 309.69
+6,963.9
+4,978.0
+xc3s1000-
+3,632
+95.45
+1,666.0
+458.7
+xc4vlx60-
+3,622 185.05
+3,229.9
+891.8
+xc5vlx50-
+1,647 137.01
+2,391.4
+1,451.9
+xc6vlx75t-
+1,181 251.70
+4,393.3
+3,720.0
+xc7k70t-
+1,416 309.69
+5,405.6
+3,817.5
+FPGA
+Freq.
+(MHz)
+Kec-
+cak
+-384
+832
+37
+Kec-
+cak
+-224
+1,152 42
+Kec-
+cak
+-256
+1,088 41
+Size
+(Slice
+)
+Kec-
+cak
+-512
+576
+33
+Algo
+-
+rithm
+Size
+(bit) Clk
+277
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 11:04:15 UTC from IEEE Xplore.  Restrictions apply. 

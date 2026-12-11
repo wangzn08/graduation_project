@@ -1,0 +1,1769 @@
+[
+  {
+    "evidence_id": "POLY-Karatsuba-P001-B00001",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 1,
+    "bbox": [
+      138.36000061035156,
+      114.71421813964844,
+      477.0602111816406,
+      148.2340545654297
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Eﬃcient FPGA-based Karatsuba multipliers for\npolynomials over F2\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P001-B00002",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 1,
+    "bbox": [
+      183.4798126220703,
+      192.69537353515625,
+      431.81658935546875,
+      223.8020782470703
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "B-IT, G¨orresstr. 13, Universit¨at Bonn, 53113 Bonn, Germany\ngathen@bit.uni-bonn.de\njamshid@bit.uni-bonn.de\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P001-B00003",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 1,
+    "bbox": [
+      163.07962036132812,
+      255.69386291503906,
+      452.2815246582031,
+      385.5013122558594
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Abstract. We study diﬀerent possibilities of implementing the Karat-\nsuba multiplier for polynomials over F2 on FPGAs.\nThis is a core task for implementing ﬁnite ﬁelds of characteristic 2. Al-\ngorithmic and platform dependent optimizations yield eﬃcient hardware\ndesigns. The resulting structure is hybrid in two diﬀerent aspects. On\nthe one hand, a combination of the classical and the Karatsuba meth-\nods decreases the number of bit operations. On the other hand, a mix-\nture of sequential and combinational circuit design techniques includes\npipelining and can be adapted ﬂexibly to time-area constraints. The\napproach—both theory and implementation—can be viewed as a further\nstep towards taming the machinery of fast algorithmics for hardware\napplications.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P001-B00004",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 1,
+    "bbox": [
+      134.76028442382812,
+      450.1715087890625,
+      229.02210998535156,
+      462.126708984375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1\nIntroduction\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P001-B00005",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 1,
+    "bbox": [
+      134.76028442382812,
+      476.10760498046875,
+      480.8052062988281,
+      665.4703369140625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Arithmetic in ﬁnite ﬁelds is a central algorithmic task in cryptography. There\nare two types of groups associated to such ﬁelds: their multiplicative group of\ninvertible elements, and elliptic (or hyperelliptic) curves. These can then be used\nin group-based cryptography, relying on the diﬃculty of computing discrete loga-\nrithms. Here we focus on ﬁelds of characteristic 2. The most fundamental task in\narithmetic is multiplication. In our case, this amounts to multiplication of poly-\nnomials over F2, followed by a reduction modulo the ﬁxed polynomial deﬁning\nthe ﬁeld extension. This reduction can itself be performed by using multiplica-\ntion routines or by a small hardware circuit when the polynomial is sparse. A\ntrinomial can be used in many cases, and it is conjectured that otherwise a pen-\ntanomial can be found (see [6]). As to the other arithmetic operations, addition\nis bitwise XORing of vectors, squaring a special case of multiplication (much\nsimpliﬁed by using a normal basis), and inversion more expensive and usually\nkept to a minimum.\nClassical methods to multiply two n-bit polynomials require O(n2) bit oper-\nations. The Karatsuba algorithm reduces this to O(nlog2 3), and fast Fourier\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P001-B00006",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 1,
+    "bbox": [
+      29.194047927856445,
+      60.80915451049805,
+      71.25873565673828,
+      721.4791870117188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "JOACHIM VON ZUR GATHEN & JAMSHID SHOKROLLAHI (2005). Efﬁcient FPGA-based Karatsuba multipliers for polynomials over F2. In Selected Areas in Cryptography\n(SAC 2005), BART PRENEEL & STAFFORD TAVARES, editors, number 3897 in Lecture Notes in Computer Science, 359–369. Springer-Verlag, Kingston, ON, Canada. ISBN\n3-540-33108-5. URL https://dx.doi.org/10.1007/11693383.\nThis document is provided as a means to ensure timely dissemination of scholarly\nand technical work on a non-commercial basis. Copyright and all rights therein\nare maintained by the authors or by other copyright holders, notwithstanding that\nthese works are posted here electronically. It is understood that all persons copy-\ning any of these documents will adhere to the terms and constraints invoked by\neach copyright holder, and in particular use them only for noncommercial pur-\nposes. These works may not be posted elsewhere without the explicit written per-\nmission of the copyright holder. (Last update 2017/11/29-18 :19.)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P002-B00007",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 2,
+    "bbox": [
+      134.75999450683594,
+      93.21521759033203,
+      139.36871337890625,
+      102.18159484863281
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P002-B00008",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 2,
+    "bbox": [
+      134.75999450683594,
+      118.38794708251953,
+      482.38458251953125,
+      665.4707641601562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "transformations to O(n log n loglog n). The Cantor multiplier with a cost of\nO(n(log n)2(loglog n)3) is designed for ﬁelds of characteristic 2, but we do not\nstudy it here (see [3] and [4]). Traditional lore held that asymptotically fast\nmethods are not suitable for hardware. We disprove this view in the present\npaper, continuing our work in [7].\nOur methods are asymptotically good and thus eﬃcient for large degrees.\nSophisticated implementation strategies decrease the crossover points between\ndiﬀerent algorithms and make them eﬃcient for practical applications. Much\ncare is required for software implementations (see [5], chapter 8, and Shoup’s\nNTL software). The Karatsuba method has the lowest crossover point with the\nclassical algorithm.\nIn hardware, the methods used are either platform independent or platform\ndependent. The ﬁrst group consists of algorithmic optimizations which reduce the\ntotal number of operations, whereas the second approach uses speciﬁc properties\nof implementation environments to achieve higher performance.\nThe Karatsuba algorithm, for multiplication of large integers, was introduced\nin [10]. This algorithm is based on a formula for multiplying two linear polyno-\nmials which uses only 3 multiplications and 4 additions, as compared to 4 multi-\nplications and 1 addition in the classical formula. The extra number of additions\ndisappears asymptotically. This method can be applied recursively to 2m-bit\npolynomials, where m is an integer. Here we optimize and adapt the Karatsuba\nalgorithm for hardware realization of cryptographic algorithms.\nFPGAs provide useful implementation platforms for cryptographic algorithms\nboth for prototyping where early error ﬁnding is possible, and as systems on chips\nwhere system parameters can easily be changed to satisfy evolving security re-\nquirements.\nEﬃcient software implementations of Karatsuba multipliers using general\npurpose processors have been discussed thoroughly in the literature (see [12],\n[1], [11], [8], chapter 2, and [5], chapter 8), but hardware implementations have\nattracted less attention. The only works known to us are [9], [14], and our pre-\nvious paper [7]. [9] and [14] suggest to use algorithms with O(n2) operations\nto multiply polynomials which contain a prime number of bits. Their proposed\nnumber of bit operations is by a constant factor smaller than the classical method\nbut asymptotically larger than those for the Karatsuba method. [7] contains a\nhybrid implementation of the Karatsuba method which reduces the latency by\npipelining and by mixing sequential and combinational circuits.\nThe present work is to our knowledge the ﬁrst one which tries to decrease\nthe resource usage of polynomial multipliers using both known algorithmic and\nplatform dependent methods. We present the best choice of hybrid multiplica-\ntion algorithms for polynomials with at most 128 bits, as long as the choice\nis restricted to three (recursive) methods, namely classical, Karatsuba, and a\nvariant of Karatsuba for quadratic polynomials. The “best” refers to minimizing\nthe area measure. This is an algorithmic and machine independent optimiza-\ntion. In an earlier implementation ([7]) we had designed a 240-bit multiplier on\na XC2V6000-4FF1517-4 FPGA. We re-use this structure to illustrate a second\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P003-B00009",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 3,
+    "bbox": [
+      476.0400085449219,
+      93.21521759033203,
+      480.64874267578125,
+      102.18159484863281
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "3\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P003-B00010",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 3,
+    "bbox": [
+      134.7589569091797,
+      118.38794708251953,
+      480.81939697265625,
+      391.3907165527344
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "type of optimization, which is machine-dependent. Our goal is a 240-bit multi-\nplier with small area-time cost. This measure may be thought as the time on a\nsingle-bit processor. We now put a single 30-bit multiplier on our FPGA and use\nthree Karatsuba steps to get from 240 = 23·30 to 30 bits. This requires judicious\napplication of multiplexer and adder circuitry, but the major computational cost\nstill resides in the multiplier. 27 = 33 small multiplications are required for one\n240-bit product, and these inputs are fed into the single small multiplier in a\npipelined fashion. This has the pleasant eﬀect of keeping the total delay small\nand the area reduced, with correspondingly small propagation delays. Using this\n240-bit multiplier we cover in particular the 233-bit polynomials proposed by\nNIST for elliptic curve cryptography in [13].\nOne reviewer wrote: The idea of using such a generalization of Karatsuba’s\nmethod is not new, but it is usually dismissed for operands of relatively small\nsizes because of lower performance in software implementations. The fact that\nsome area on an FPGA is saved is an interesting and new remark: the kind of\nremark usually “obvious” after one has seen it, but that only few seem able to\nsee in the ﬁrst place.\nThe structure of this paper is as follows. First the Karatsuba method and its\ncost are studied in Section 2. Section 3 is devoted to optimized hybrid Karat-\nsuba implementations. Section 4 shows how a hybrid structure and pipelining\nimproves resource usage in our circuit from [7]. Section 5 analyzes the eﬀect of\nthe number of recursion levels on the performance, and Section 6 concludes the\npaper.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P003-B00011",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 3,
+    "bbox": [
+      134.75897216796875,
+      411.411865234375,
+      304.8855285644531,
+      423.3670654296875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2\nThe Karatsuba algorithm\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P003-B00012",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 3,
+    "bbox": [
+      134.75787353515625,
+      433.38824462890625,
+      480.619384765625,
+      482.83099365234375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The three coeﬃcients of the product (a1x + a0)(b1x + b0) = a1b1x2 + (a1b0 +\na0b1)x + a0b0 are “classically” computed with 4 multiplications and 1 addition\nfrom the four input coeﬃcients a1, a0, b1, and b0. The following formula uses\nonly 3 multiplications and 4 additions:\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P003-B00013",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 3,
+    "bbox": [
+      139.79771423339844,
+      490.5081787109375,
+      480.63385009765625,
+      505.9907531738281
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "(a1x + a0)(b1x + b0) = a1b1x2 + ((a1 + a0)(b1 + b0) −a1b1 −a0b0)x + a0b0. (1)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P003-B00014",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 3,
+    "bbox": [
+      134.7569580078125,
+      516.1549072265625,
+      480.65570068359375,
+      550.2708129882812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "We call this the 2-segment Karatsuba method or K2. Setting m = ⌈n/2⌉, two\nn-bit polynomials (thus of degrees less than n) can be rewritten and multiplied\nusing the formula:\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P003-B00015",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 3,
+    "bbox": [
+      205.19772338867188,
+      557.9484252929688,
+      410.1673278808594,
+      572.6785278320312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "(f1xm + f0)(g1xm + g0) = h2x2m + h1xm + h0,\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P003-B00016",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 3,
+    "bbox": [
+      134.7576904296875,
+      583.8682861328125,
+      480.69073486328125,
+      665.4708251953125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "where f0, f1, g0, and g1 are m-bit polynomials respectively. The polynomials h0,\nh1, and h2 are computed by applying the Karatsuba algorithm to the polynomials\nf0, f1, g0, and g1 as single coeﬃcients and adding coeﬃcients of common powers\nof x together. This method can be applied recursively. The circuit to perform a\nsingle stage is shown in Figure 1.\nThe “Overlap circuit” adds common powers of x in the three generated prod-\nucts. For example if n = 8, then the input polynomials have degree at most 7,\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P004-B00017",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 4,
+    "bbox": [
+      134.75999450683594,
+      93.21521759033203,
+      139.36871337890625,
+      102.18159484863281
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "4\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P004-B00018",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 4,
+    "bbox": [
+      212.75999450683594,
+      119.35645294189453,
+      405.1725158691406,
+      129.52284240722656
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "f1\nf0\ng1\ng0\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P004-B00019",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 4,
+    "bbox": [
+      212.3997802734375,
+      251.7162628173828,
+      405.53240966796875,
+      260.6828918457031
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "h2\nh1\nh0\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P004-B00020",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 4,
+    "bbox": [
+      162.60000610351562,
+      277.29388427734375,
+      452.5939025878906,
+      286.5016174316406
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 1. The circuit to perform one level of the Karatsuba multiplication\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P004-B00021",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 4,
+    "bbox": [
+      134.75961303710938,
+      308.34820556640625,
+      480.86334228515625,
+      354.1905517578125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "each of the polynomials f0, f1, g0, and g1 is 4 bits long and thus of degree at\nmost 3, and their products will be of degree at most 6. The eﬀect of the overlap\nmodule in this case is represented in Figure 2, where coeﬃcients to be added\ntogether are shown in the same columns.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P004-B00022",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 4,
+    "bbox": [
+      214.0800018310547,
+      380.95648193359375,
+      230.81236267089844,
+      389.9228820800781
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "f1g1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P004-B00023",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 4,
+    "bbox": [
+      284.8800048828125,
+      393.6764831542969,
+      330.05224609375,
+      403.74139404296875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "f0g1 + f1g0\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P004-B00024",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 4,
+    "bbox": [
+      384.1199951171875,
+      406.5164794921875,
+      400.8520202636719,
+      415.4828796386719
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "f0g0\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P004-B00025",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 4,
+    "bbox": [
+      152.3997039794922,
+      422.3426208496094,
+      290.6925048828125,
+      434.08282470703125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "x14\nx13\nx12\nx11\nx10\nx9\nx8\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P004-B00026",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 4,
+    "bbox": [
+      237.36009216308594,
+      432.9023742675781,
+      375.6525573730469,
+      444.6429748535156
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "x10\nx9\nx8\nx7\nx6\nx5\nx4\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P004-B00027",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 4,
+    "bbox": [
+      324.2404479980469,
+      443.5824279785156,
+      460.7329406738281,
+      455.3230285644531
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "x6\nx5\nx4\nx3\nx2\nx1\nx0\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P004-B00028",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 4,
+    "bbox": [
+      184.20062255859375,
+      473.9739990234375,
+      431.0146179199219,
+      483.1817321777344
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 2. The overlap circuit for the 8-bit Karatsuba multiplier\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P004-B00029",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 4,
+    "bbox": [
+      134.76083374023438,
+      506.4681396484375,
+      480.8674621582031,
+      553.5109252929688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Figures 1 and 2 show that we need three recursive multiplication calls and\nsome additions: 2m for input adders, 2(2m −1) for output adders, and 2(m −1)\nfor the overlap module; where m = ⌈n/2⌉. If M(2)\nn\nis the total number of bit\noperations to multiply two n-bit polynomials, then\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P004-B00030",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 4,
+    "bbox": [
+      254.52203369140625,
+      559.9443359375,
+      480.6383056640625,
+      574.0308227539062
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "M(2)\nn\n≤3 M(2)\nm + 8m −4.\n(2)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P004-B00031",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 4,
+    "bbox": [
+      134.76171875,
+      581.4244384765625,
+      424.322509765625,
+      596.1983032226562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "When n is a power of 2, with the initial values of M(2)\n1\n= 1 we get:\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P004-B00032",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 4,
+    "bbox": [
+      248.1619873046875,
+      606.2643432617188,
+      480.63885498046875,
+      619.2706909179688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "M(2)\nn\n≤7 ⌈nlog2 3⌉−8n + 2.\n(3)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P004-B00033",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 4,
+    "bbox": [
+      134.76226806640625,
+      625.1482543945312,
+      480.5978088378906,
+      647.1109008789062
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The gain in Karatsuba’s method is visually illustrated in Figure 8.2 of [5]. The\ndelay of the circuit for n ≥2 is at most\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P004-B00034",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 4,
+    "bbox": [
+      288.2427673339844,
+      655.508056640625,
+      480.63916015625,
+      667.9906005859375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "4⌈log2 n⌉\n(4)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P005-B00035",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 5,
+    "bbox": [
+      476.0400085449219,
+      93.21521759033203,
+      480.64874267578125,
+      102.18159484863281
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "5\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P005-B00036",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 5,
+    "bbox": [
+      134.760009765625,
+      118.38794708251953,
+      480.67877197265625,
+      152.3505859375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "times the delay of a single gate. On the other hand, a classical multiplier for\nn-bit polynomials requires\n2n2 −2n + 1\n(5)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P005-B00037",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 5,
+    "bbox": [
+      280.7994384765625,
+      181.387939453125,
+      480.63604736328125,
+      193.7506103515625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1 + ⌈log2 n⌉.\n(6)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P005-B00038",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 5,
+    "bbox": [
+      134.76010131835938,
+      202.7481689453125,
+      480.67535400390625,
+      248.59051513671875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "To multiply two quadratic polynomials, we use the following formula from\n[2] which we call 3-segment Karatsuba or K3. It uses 6 multiplications and 12\nadditions when used for ﬁelds of characteristic 2, compared to 9 multiplications\nand 4 additions in the classical method:\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P005-B00039",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 5,
+    "bbox": [
+      208.19989013671875,
+      267.7879638671875,
+      370.1515197753906,
+      282.51806640625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "(a2x2 + a1x + a0)(b2x2 + b1x + b0) =\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P005-B00040",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 5,
+    "bbox": [
+      208.19993591308594,
+      283.98797607421875,
+      404.5285339355469,
+      299.47052001953125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "a2b2x4 + ((a1 + a2)(b1 + b2) −a1b1 −a2b2)x3\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P005-B00041",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 5,
+    "bbox": [
+      210.4804229736328,
+      302.4243469238281,
+      480.6369323730469,
+      315.6705322265625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "+ ((a2 + a0)(b2 + b0) −a0b0 + a1b1 −a2b2)x2\n(7)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P005-B00042",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 5,
+    "bbox": [
+      210.4803466796875,
+      319.26806640625,
+      405.3698425292969,
+      330.6705322265625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "+ ((a1 + a0)(b1 + b0) −a0b0 −a1b1)x + a0b0.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P005-B00043",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 5,
+    "bbox": [
+      134.76022338867188,
+      340.62786865234375,
+      377.5259094238281,
+      352.0307312011719
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Similar to (2) we can write the recursive costs of K3 as:\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P005-B00044",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 5,
+    "bbox": [
+      249.60067749023438,
+      360.9845275878906,
+      480.6372375488281,
+      375.0705871582031
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "M(3)\nn\n≤6 M(3)\nm + 22m −10,\n(8)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P005-B00045",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 5,
+    "bbox": [
+      134.76065063476562,
+      385.38800048828125,
+      480.6579284667969,
+      443.2307434082031
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "where m = ⌈n/3⌉.\nSince log2 3 ≈1.5850 < 1.6309 ≈log3 6, this approach is asymptotically infe-\nrior to the original Karatsuba method. One result of this paper is to determine\nthe range of usefulness for this method (namely some n ≤81) on our type of\nhardware.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P005-B00046",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 5,
+    "bbox": [
+      134.76071166992188,
+      462.8916931152344,
+      238.01712036132812,
+      474.8468933105469
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "3\nHybrid design\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P005-B00047",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 5,
+    "bbox": [
+      134.76071166992188,
+      488.227783203125,
+      480.68438720703125,
+      665.4706420898438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "For fast multiplication software, a judicious mixture of table look-up and classi-\ncal, Karatsuba and even faster (FFT) algorithms must be used (see [5], chapter\n8, and [8], chapter 2). The corresponding issues for hardware implementations\nhave not been discussed in the literature, except that our previous paper [7] uses\nclassical multipliers for polynomials with up to 40 bits.\nWe present a general methodology and execute it in the special case of a\ntoolbox with these algorithms: classical, K2, and K3. The general idea is that we\nhave a toolbox A of recursive multiplication algorithms. Each algorithm A ∈A\ncomputes the product of two polynomials of degree less than n, for any n. The\ncost of A consists in some arithmetic operations plus recursive multiplications.\nFor simplicity, we assume that the optimal hybrid multiplication routine using\nA is built from the bottom up. For each n ≥1, we determine the best method\nfor n-bit polynomials, starting with a single arithmetic operation (namely, a\nmultiplication) for constant polynomials (n = 1). For n ≥2, we compute the\ncost of applying each A ∈A to n-bit polynomials, using the already computed\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P006-B00048",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 6,
+    "bbox": [
+      134.75999450683594,
+      93.21521759033203,
+      139.36871337890625,
+      102.18159484863281
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "6\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P006-B00049",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 6,
+    "bbox": [
+      134.75973510742188,
+      118.38794708251953,
+      480.7728271484375,
+      343.63092041015625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "optimal values for the recursive calls. We then enter into our table one of the\nalgorithms with minimal cost.\nWe now execute this general approach on our toolbox A = {classical, K2, K3}.\nThe costs are given in (2) and (8). Whenever necessary, polynomials are padded\nwith leading zeros. The results are shown in Table 1.\nThe ﬁrst column gives the number n of bits, so that we deal with polynomials\nof degree up to n −1. The second column “rec” speciﬁes the ﬁrst recursive level,\nthat is the algorithm from A = {classical, K2, K3} to be used, abbreviated as\n{C, 2, 3}. The column “cost” gives the total number of arithmetic operations.\nThe next column states the “ratio” of practice to theory, namely c · cost/nlog2 3,\nwhere the constant c is chosen so that the last entry is 1. The asymptotic regime\nvisibly takes over already at the fairly small values that we consider. The ﬁnal\ncolumn gives the cost of algorithm from [14], which is Karatsuba-based. We know\nof no other implementation that can be easily compared with ours.\nFor example, the entry n = 41 refers to polynomials of degree up to 40. The\nentry 2 in column “A” says that K2 is to be employed at the top of the recursion.\nSince m = ⌈41/2⌉= 21, (2) says that three pairs of 21-bit polynomials need to\nbe multiplied, plus 8·21 −4 = 164 operations. One has to look up the algorithm\nfor 21 bits in the table. Continuing in this way, the prescription for 41 bits is:\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P006-B00050",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 6,
+    "bbox": [
+      202.92144775390625,
+      349.14837646484375,
+      412.5104064941406,
+      397.8708190917969
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "n\n41\n21\n7\nalgorithm\nK2\nK3\nC\nadd\n164\n144\n85\ntotal = 164 + 3 · (144 + 6 · 85) = 2126.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P006-B00051",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 6,
+    "bbox": [
+      134.7607879638672,
+      404.1081848144531,
+      480.73291015625,
+      605.3510131835938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "In the recursive call of K2 at n = 41, the inputs are split into two pieces of 20\nand 21 bits. It is tempting to single out one of the three recursive multiplications\nas a 20-bit operation, and indeed this view is taken in [14]. They pad input\npolynomials with enough zero coeﬃcients and apply the Karatsuba method in\na recursive manner. Operations involving a coeﬃcient known to be zero are\nneglected. In our designs, we use three 21-bit multiplications, for a small loss in\nthe operations count but a huge gain in modularity: we only implement a single\n21-bit multiplier, thus simplifying the design and enabling pipelining. Section 4\nexempliﬁes this (with 30 rather than 21 bits).\nWe note that designers of fast arithmetic software have used the general\nmethodology sketched above, in particular formulating it as breakpoint between\ndiﬀerent algorithms. The classical algorithm can also be viewed recursively, which\nis used for some results in Table 2 below.\nThe goal of our hybrid design is to minimize the total arithmetic cost. The\nsame methodology can, of course, also be applied to multi-objective applications,\nsay minimizing A and AT. A concern with them would be to limit the number\nof table entries that are kept.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P006-B00052",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 6,
+    "bbox": [
+      134.76083374023438,
+      621.6522827148438,
+      270.8610534667969,
+      633.6074829101562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "4\nHardware structure\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P006-B00053",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 6,
+    "bbox": [
+      134.76083374023438,
+      643.6282348632812,
+      480.79681396484375,
+      665.4710083007812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "According to (4) and (6), the delay of a fully parallel combinational Karatsuba\nmultiplier is almost 4 times that of a classical multiplier. It is the main disad-\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P007-B00054",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 7,
+    "bbox": [
+      476.0400085449219,
+      93.21521759033203,
+      480.64874267578125,
+      102.18159484863281
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "7\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P007-B00055",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 7,
+    "bbox": [
+      134.75982666015625,
+      165.45399475097656,
+      480.49713134765625,
+      185.7014923095703
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Table 1. The number of operations for the hybrid method for polynomial degrees\nbelow 128, and Karatsuba’s algorithm according to [14]\n",
+    "overlapping_table_regions": [
+      "POLY-Karatsuba-P007-F01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P007-B00056",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 7,
+    "bbox": [
+      188.63999938964844,
+      197.42434692382812,
+      424.0776672363281,
+      606.0382080078125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "length\nhybrid\nKaratsuba length\nhybrid\nKaratsuba\nrec cost ratio\nrec\ncost\nratio\n3\nC\n13\n0.404\n19\n66\n2\n4886 1.131\n5402\n4\nC\n25\n0.492\n33\n67\n2\n4894 1.106\n5675\n5\nC\n41\n0.567\n61\n68\n2\n4894 1.081\n5812\n6\n2\n59\n0.611\n77\n69\n2\n4926 1.063\n6091\n7\nC\n85\n0.689\n110\n70\n2\n4926 1.039\n6231\n8\n2\n103 0.676\n127\n71\n2\n4934 1.017\n6374\n9\n3\n134 0.730\n175\n72\n2\n4934 0.995\n6041\n10\n2\n159 0.733\n219\n73\n2\n5713 1.127\n6737\n11\nC\n221 0.875\n257\n74\n2\n5713 1.103\n6883\n12\n2\n221 0.763\n275\n75\n2\n5721 1.081\n7032\n13\n2\n307 0.933\n346\n76\n2\n5721 1.059\n7107\n14\n2\n307 0.830\n382\n77\n2\n5753 1.043\n7262\n15\n3\n346 0.838\n421\n78\n2\n5753 1.022\n7340\n16\n2\n369 0.807\n441\n79\n2\n5761 1.003\n7421\n17\n2\n470 0.934\n572\n80\n2\n5761 0.983\n7381\n18\n2\n470 0.853\n593\n81\n3\n6536 1.094\n7777\n19\n2\n553 0.921\n707\n82\n2\n6702 1.100\n7935\n20\n2\n553 0.849\n733\n83\n2\n6710 1.080\n8096\n21\n3\n654 0.930\n817\n84\n2\n6710 1.060\n8177\n22\n2\n747 0.986\n855\n85\n2\n7528 1.167\n8344\n23\n2\n755 0.929\n896\n86\n2\n7528 1.146\n8428\n24\n2\n755 0.869\n917\n87\n2\n7536 1.126\n8515\n25\n3\n992 1.070\n1064\n88\n2\n7536 1.106\n8559\n26\n3\n992 1.005\n1138\n89\n2\n7544 1.087\n8738\n27\n3\n992 0.947\n1215\n90\n2\n7544 1.068\n8828\n28\n2\n1029 0.927\n1254\n91\n2\n7699 1.071\n8921\n29\n2\n1154 0.984\n1337\n92\n2\n7699 1.053\n8968\n30\n2\n1154 0.932\n1379\n93\n2\n7731 1.039\n9067\n31\n2\n1231 0.944\n1424\n94\n2\n7731 1.022\n9117\n32\n2\n1231 0.898\n1447\n95\n2\n7739 1.006\n9170\n33\n2\n1542 1.071\n1714\n96\n2\n7739 0.989\n9197\n34\n2\n1542 1.021\n1848\n97\n2\n9904 1.245\n9800\n35\n2\n1550 0.981\n1985\n98\n2\n9904 1.225\n10102\n36\n2\n1550 0.938\n2054\n99\n2\n9912 1.207\n10407\n37\n2\n1807 1.047\n2197\n100\n2\n9912 1.188\n10560\n38\n2\n1807 1.003\n2269\n101\n2\n9944 1.173\n10871\n39\n2\n1815 0.967\n2344\n102\n2\n9944 1.155\n11027\n40\n2\n1815 0.929\n2355\n103\n2\n9952 1.138\n11186\n41\n2\n2126 1.047\n2537\n104\n2\n9952 1.121\n11266\n42\n2\n2126 1.007\n2615\n105\n2\n9984 1.107\n11589\n43\n3\n2396 1.094\n2696\n106\n2\n9984 1.091\n11751\n44\n3\n2396 1.055\n2737\n107\n2\n9992 1.075\n11916\n45\n3\n2396 1.018\n2824\n108\n2\n9992 1.060\n11999\n46\n2\n2445 1.003\n2868\n109\n2\n10357 1.082\n12170\n47\n2\n2453 0.973\n2915\n110\n2\n10357 1.067\n12256\n48\n2\n2453 0.941\n2939\n111\n2\n10365 1.053\n12345\n49\n2\n3172 1.177\n3238\n112\n2\n10365 1.038\n12390\n50\n2\n3172 1.140\n3388\n113\n2\n11522 1.137\n12737\n51\n2\n3180 1.108\n3541\n114\n2\n11522 1.122\n12911\n52\n2\n3180 1.074\n3618\n115\n2\n11530 1.107\n13088\n53\n2\n3188 1.045\n3777\n116\n2\n11530 1.092\n13177\n54\n2\n3188 1.014\n3857\n117\n2\n11562 1.080\n13360\n55\n2\n3307 1.022\n3940\n118\n2\n11562 1.066\n13452\n56\n2\n3307 0.993\n3982\n119\n2\n11570 1.052\n13547\n57\n2\n3690 1.078\n4153\n120\n2\n11570 1.038\n13595\n58\n2\n3690 1.048\n4239\n121\n2\n12295 1.089\n13790\n59\n2\n3698 1.022\n4328\n122\n2\n12295 1.075\n13888\n60\n2\n3698 0.996\n4373\n123\n2\n12303 1.062\n13989\n61\n2\n3937 1.033\n4468\n124\n2\n12303 1.048\n14040\n62\n2\n3937 1.006\n4516\n125\n2\n12335 1.038\n14147\n63\n2\n3945 0.983\n4567\n126\n2\n12335 1.025\n14201\n64\n2\n3945 0.959\n4593\n127\n2\n12343 1.013\n14258\n65\n2\n4886 1.159\n5132\n128\n2\n12343 1.000\n14288\n",
+    "overlapping_table_regions": [
+      "POLY-Karatsuba-P007-F01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P008-B00057",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 8,
+    "bbox": [
+      134.75999450683594,
+      93.21521759033203,
+      139.36871337890625,
+      102.18159484863281
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "8\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P008-B00058",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 8,
+    "bbox": [
+      134.75997924804688,
+      118.38794708251953,
+      480.7392883300781,
+      152.3505859375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "vantage of the Karatsuba method for hardware implementations. In [7], we have\nsuggested as solution a pipelined Karatsuba multiplier for 240-bit polynomials,\nshown in Figure 3.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P008-B00059",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 8,
+    "bbox": [
+      272.5199890136719,
+      178.05523681640625,
+      342.82940673828125,
+      187.02162170410156
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "240-bit multiplier\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P008-B00060",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 8,
+    "bbox": [
+      222.83999633789062,
+      192.2152099609375,
+      293.14935302734375,
+      201.1815948486328
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "120-bit multiplier\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P008-B00061",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 8,
+    "bbox": [
+      203.0399932861328,
+      222.815185546875,
+      242.14425659179688,
+      242.3413848876953
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "40-bit\nmultiplier\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P008-B00062",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 8,
+    "bbox": [
+      268.9200134277344,
+      207.2152099609375,
+      318.12872314453125,
+      227.02008056640625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "40-bit adder\n· · ·\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P008-B00063",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 8,
+    "bbox": [
+      268.9200134277344,
+      235.65521240234375,
+      318.12872314453125,
+      255.4600830078125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "79-bit adder\n· · ·\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P008-B00064",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 8,
+    "bbox": [
+      365.8800048828125,
+      207.2152099609375,
+      419.6495666503906,
+      227.02008056640625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "120-bit adder\n· · ·\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P008-B00065",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 8,
+    "bbox": [
+      365.8800048828125,
+      249.815185546875,
+      419.6495666503906,
+      269.62005615234375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "239-bit adder\n· · ·\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P008-B00066",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 8,
+    "bbox": [
+      235.67979431152344,
+      331.1739807128906,
+      379.446044921875,
+      340.3817138671875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 3. The 240-bit multiplier in [7]\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P008-B00067",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 8,
+    "bbox": [
+      134.75970458984375,
+      366.5482177734375,
+      480.96148681640625,
+      665.4708862304688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The innermost part of the design is a combinational pipelined 40-bit classical\nmultiplier equipped with 40-bit and 79-bit adders. The multiplier, these adders,\nand the overlap module, together with a control circuit, constitute a 120-bit\nmultiplier. The algorithm is based on a modiﬁcation of a Karatsuba formula for\n3-segment polynomials which is similar to but slightly diﬀerent from (7). (We\nwere not aware of this better formula at that time.)\nAnother suitable control circuit performs the 2-segment Karatsuba method\nfor 240 bits by means of a 120-bit recursion, 239-bit adders, and an overlap\ncircuit.\nThis multiplier can be seen as implementing the factorization 240 = 2 · 3 · 40.\nTable 1 implies that it is usually best to apply the 2-segment Karatsuba, except\nfor small inputs. Translating this into hardware reality, we now present a better\ndesign based on the factorization 240 = 2 · 2 · 2 · 30. The resulting structure is\nshown in Figure 4.\nThe 30-bit multiplier follows the recipe of Table 1. It is a combinational\ncircuit without feedback and the design goal was to minimize its area. In general,\nk pipeline stages can perform n parallel multiplications in n + k −1 instead of\nnk clock cycles without pipelining.\nWe have implemented our design, the structure of [7], and a purely classical\nimplementation, on an XC2V6000-4FF1517-4 FPGA. The classical design has\na classical 30-bit multiplier and applies the three classical recursion steps. The\nresults after place and route are shown in Table 2. The second column shows\nthe number of clock cycles for a multiplication. The third column represents the\narea in terms of number of slices. This measure contains both logic elements, or\nLUTs, and ﬂip-ﬂops used for pipelining. The fourth column is the multiplication\n",
+    "overlapping_table_regions": [
+      "POLY-Karatsuba-P008-F01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P009-B00068",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 9,
+    "bbox": [
+      476.0400085449219,
+      93.21521759033203,
+      480.64874267578125,
+      102.18159484863281
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "9\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P009-B00069",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 9,
+    "bbox": [
+      276.0,
+      118.53522491455078,
+      346.3094177246094,
+      127.50160217285156
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "240-bit multiplier\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P009-B00070",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 9,
+    "bbox": [
+      236.8800048828125,
+      132.6951904296875,
+      307.18939208984375,
+      141.6615753173828
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "120-bit multiplier\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P009-B00071",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 9,
+    "bbox": [
+      203.75999450683594,
+      146.855224609375,
+      269.5085144042969,
+      155.8216094970703
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "60-bit multiplier\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P009-B00072",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 9,
+    "bbox": [
+      185.2800750732422,
+      177.5751953125,
+      224.38433837890625,
+      196.9817657470703
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "30-bit\nmultiplier\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P009-B00073",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 9,
+    "bbox": [
+      237.0,
+      161.9752197265625,
+      286.2086486816406,
+      181.78009033203125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "30-bit adder\n· · ·\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P009-B00074",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 9,
+    "bbox": [
+      237.0,
+      190.29522705078125,
+      286.2086486816406,
+      210.0997314453125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "59-bit adder\n· · ·\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P009-B00075",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 9,
+    "bbox": [
+      312.1199951171875,
+      161.9752197265625,
+      361.3287048339844,
+      181.78009033203125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "60-bit adder\n· · ·\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P009-B00076",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 9,
+    "bbox": [
+      309.8399963378906,
+      204.4552001953125,
+      363.6095275878906,
+      224.26007080078125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "119-bit adder\n· · ·\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P009-B00077",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 9,
+    "bbox": [
+      390.6000061035156,
+      161.9752197265625,
+      444.48944091796875,
+      181.78009033203125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "120-bit adder\n· · ·\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P009-B00078",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 9,
+    "bbox": [
+      390.6000061035156,
+      218.615234375,
+      444.48944091796875,
+      238.42010498046875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "239-bit adder\n· · ·\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P009-B00079",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 9,
+    "bbox": [
+      238.07980346679688,
+      314.133544921875,
+      377.25982666015625,
+      323.3412780761719
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 4. The new 240-bit multiplier\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P009-B00080",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 9,
+    "bbox": [
+      134.75979614257812,
+      347.82769775390625,
+      480.7840270996094,
+      453.4306335449219
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "time as returned by the hardware synthesis tool. Finally the last column shows\nthe product of area and time in order to compare the AT measures of our designs.\nThe synchronization is set so that the 30-bit multipliers require 1 and 4\nclock cycles for classical and hybrid Karatsuba implementations, respectively.\nThe new structure is smaller than the implementation in [7] but requires more\narea than the classical one. This drawback is due to the complicated structure\nof the Karatsuba method but is compensated by speed as seen in the time and\nAT measures. In the next section we further improve our structure by decreasing\nthe number of recursions.\n",
+    "overlapping_table_regions": [
+      "POLY-Karatsuba-P009-F01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P009-B00081",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 9,
+    "bbox": [
+      163.4398956298828,
+      472.7738342285156,
+      451.7016906738281,
+      481.9815673828125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Table 2. Time and area of diﬀerent multipliers for 240-bit polynomials\n",
+    "overlapping_table_regions": [
+      "POLY-Karatsuba-P009-F01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P009-B00082",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 9,
+    "bbox": [
+      138.83999633789062,
+      493.53387451171875,
+      476.4880065917969,
+      547.7415771484375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Multiplier\nNumber of Number of Multiplication\nAT\ntype\nclock cycles\nslices\ntime\nSlices × µs\nclassical\n106\n1328\n1.029µs\n1367\nThe circuit of [7] (Fig. 3)\n54\n1660\n0.655µs\n1087\nHybrid Karatsuba (Fig. 4)\n55\n1513\n0.670µs\n1014\n",
+    "overlapping_table_regions": [
+      "POLY-Karatsuba-P009-F01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P009-B00083",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 9,
+    "bbox": [
+      134.75999450683594,
+      594.171875,
+      446.76910400390625,
+      606.1270751953125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "5\nHybrid polynomial multiplier with few recursions\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P009-B00084",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 9,
+    "bbox": [
+      134.75999450683594,
+      619.6278076171875,
+      480.7004699707031,
+      665.4705810546875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "In the recursive Karatsuba multiplier of [7], the core of the system, namely\nthe combinational multipliers, is idle for about half of the time. To improve\nresource usage, we reduce the communication overhead by decreasing the levels\nof recursion. In this new 240-bit multiplier, an 8-segment Karatsuba is applied at\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P010-B00085",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 10,
+    "bbox": [
+      134.75999450683594,
+      93.21521759033203,
+      143.9297637939453,
+      102.18159484863281
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "10\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P010-B00086",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 10,
+    "bbox": [
+      134.759521484375,
+      118.38794708251953,
+      480.8554382324219,
+      236.35076904296875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "once to 30-bit polynomials. We computed symbolically the formulas describing\nthree recursive levels of Karatsuba, and implemented these formulas directly.\nThe new circuit is shown in Figure 5. The multiplexers mux1 to mux6 are\nadders at the same time. Their inputs are 30-bit sections of the two original\n240-bit polynomials which are added according to the Karatsuba rules. Now\ntheir 27 output pairs are pipelined as inputs into the 30-bit multiplier. The 27\ncorresponding 59-bit polynomials are subsequently combined according to the\noverlap rules to yield the ﬁnal result. Time and space consumptions are shown\nin Table 3 and compared with the results of [7]. The columns are as in Table 2.\nWe see that this design improves on the previous ones in all respects.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P010-B00087",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 10,
+    "bbox": [
+      249.24000549316406,
+      256.91351318359375,
+      411.3916320800781,
+      265.8798828125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Input1\nInput2\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P010-B00088",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 10,
+    "bbox": [
+      251.63999938964844,
+      302.87353515625,
+      409.1144104003906,
+      311.83990478515625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "mux1\nmux2\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P010-B00089",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 10,
+    "bbox": [
+      251.63999938964844,
+      324.7135314941406,
+      409.1144104003906,
+      334.5198974609375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "mux3\nmux4\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P010-B00090",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 10,
+    "bbox": [
+      251.63999938964844,
+      348.2335205078125,
+      409.1144104003906,
+      357.19989013671875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "mux5\nmux6\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P010-B00091",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 10,
+    "bbox": [
+      311.0400085449219,
+      384.8335266113281,
+      349.8449401855469,
+      404.2398986816406
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "30 bit\nmultiplier\n",
+    "overlapping_table_regions": [
+      "POLY-Karatsuba-P010-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P010-B00092",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 10,
+    "bbox": [
+      219.60000610351562,
+      454.213623046875,
+      443.30877685546875,
+      466.159912109375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "acc0\nacc1\n· · ·\nacc14\n",
+    "overlapping_table_regions": [
+      "POLY-Karatsuba-P010-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P010-B00093",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 10,
+    "bbox": [
+      141.47999572753906,
+      522.8139038085938,
+      473.7794189453125,
+      532.0216064453125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 5. The structure of the Karatsuba multiplier with fewer number of recursions\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P010-B00094",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 10,
+    "bbox": [
+      134.75936889648438,
+      577.2940063476562,
+      480.5425720214844,
+      597.54150390625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Table 3. Time and area of diﬀerent 240-bit multipliers with reduced number of recur-\nsion levels\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P010-B00095",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 10,
+    "bbox": [
+      138.83999633789062,
+      607.2938842773438,
+      476.4880065917969,
+      661.62158203125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Multiplier\nNumber of Number of Multiplication\nAT\ntype\nclock cycles\nslices\ntime\nSlices × µs\nclassical\n56\n1582\n0.523µs\n827\nThe circuit of [7](Fig. 3)\n54\n1660\n0.655µs\n1087\nHybrid Karatsuba (Fig. 5)\n30\n1480\n0.378µs\n559\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P011-B00096",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 11,
+    "bbox": [
+      471.3599853515625,
+      93.21521759033203,
+      480.52978515625,
+      102.18159484863281
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "11\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P011-B00097",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 11,
+    "bbox": [
+      134.75997924804688,
+      116.5717544555664,
+      219.1907501220703,
+      128.52696228027344
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "6\nConclusion\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P011-B00098",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 11,
+    "bbox": [
+      134.7599639892578,
+      143.9481201171875,
+      480.8441162109375,
+      383.11090087890625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "In this paper we have shown how combining algorithmic techniques with platform\ndependent strategies can be used to develop designs which are highly optimized\nfor FPGAs. These modules have been considered as appropriate implementation\ntargets for cryptographic purposes both as prototyping platforms and as system\non chips.\nWe improved the structure proposed in [7] in both time and area aspects.\nThe time has been improved by decreasing the number of recursion stages. To\nminimize the area we have further improved the results of [14], as witnessed in\nTable 1, by applying the Karatsuba method in a hybrid manner. The beneﬁts\nof hybrid implementations are well known for software implementations, where\nthe crossover points between subquadratic and classical methods depend on the\navailable memory and processor word size. There seems to be no previous sys-\ntematic investigation on how to apply these methods eﬃciently for hardware\nimplementations. In this paper we have shown that a hybrid implementation\nmixing classical and two Karatsuba methods can result in signiﬁcant area sav-\nings.\nComparisons with the work of [7] are shown in Table 3. The asymptotic\nmethods are better than classical multipliers both with respect to time and area\nmeasures. An obvious open question is to optimize a larger class of recursive\nalgorithms than our K2 and K3.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P011-B00099",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 11,
+    "bbox": [
+      134.7601318359375,
+      403.4918518066406,
+      266.4677429199219,
+      415.4470520019531
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "7\nAcknowledgements\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P011-B00100",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 11,
+    "bbox": [
+      134.7601318359375,
+      430.8682556152344,
+      480.56756591796875,
+      452.71099853515625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "We thank Roberto Avanzi for various pointers to the literature and for pointing\nout to us the formula from [2].\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P011-B00101",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 11,
+    "bbox": [
+      139.3184814453125,
+      501.57525634765625,
+      480.72674560546875,
+      665.2214965820312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1. Bailey, D.V., Paar, C.:\nOptimal extension ﬁelds for fast arithmetic in public-\nkey algorithms.\nIn Krawczyk, H., ed.: Advances in Cryptology: Proceedings of\nCRYPTO ’98, Santa Barbara CA. Number 1462 in Lecture Notes in Computer\nScience, Springer-Verlag (1998) 472–485\n2. Blahut, R.E.:\nFast Algorithms for Digital Signal Processing.\nAddison-Wesley,\nReading MA (1985)\n3. Cantor, D.G.: On arithmetical algorithms over ﬁnite ﬁelds. Journal of Combina-\ntorial Theory, Series A 50 (1989) 285–300\n4. von zur Gathen, J., Gerhard, J.: Arithmetic and factorization of polynomials over\nF2. In Lakshman, Y.N., ed.: Proceedings of the 1996 International Symposium\non Symbolic and Algebraic Computation ISSAC ’96, Z¨urich, Switzerland, ACM\nPress (1996) 1–9 Technical report tr-rsfb-96-018, University of Paderborn, Ger-\nmany, 1996, 43 pages. Final version in Mathematics of Computation.\n5. von zur Gathen, J., Gerhard, J.: Modern Computer Algebra. Second edn. Cam-\nbridge University Press, Cambridge, UK (2003) First edition 1999.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P012-B00102",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 12,
+    "bbox": [
+      134.75999450683594,
+      93.21521759033203,
+      143.9297637939453,
+      102.18159484863281
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "12\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  },
+  {
+    "evidence_id": "POLY-Karatsuba-P012-B00103",
+    "paper_id": "POLY-Karatsuba",
+    "pdf_page": 12,
+    "bbox": [
+      134.76123046875,
+      119.13513946533203,
+      480.6487731933594,
+      380.2209777832031
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "6. von zur Gathen, J., N¨ocker, M.: Polynomial and normal bases for ﬁnite ﬁelds.\nJournal of Cryptology (2005) to appear.\n7. Grabbe, C., Bednara, M., Shokrollahi, J., Teich, J., von zur Gathen, J.: FPGA\ndesigns of parallel high performance GF(2233) multipliers. In: Proc. of the IEEE In-\nternational Symposium on Circuits and Systems (ISCAS-03). Volume II., Bangkok,\nThailand (2003) 268–271\n8. Hankerson, D., Menezes, A., Vanstone, S.: Guide to Elliptic Curve Cryptography.\nSpringer-Verlag (2003)\n9. Jung, M., Madlener, F., Ernst, M., Huss, S.: A Reconﬁgurable Coprocessor for\nFinite Field Multiplication in GF(2n). In: Workshop on Cryptographic Hardware\nand Embedded Systems, Hamburg, IEEE (2002)\n10. Karatsuba, A., Ofman, Y.:\nMultiplication of multidigit numbers on automata.\nSoviet Physics–Doklady 7 (1963) 595–596 translated from Doklady Akademii Nauk\nSSSR, Vol. 145, No. 2, pp. 293–294, July, 1962.\n11. Ko¸c, C¸.K., Erdem, S.S.: Improved Karatsuba-Ofman Multiplication in GF(2m).\nUS Patent Application (2002)\n12. Paar, C.:\nEﬃcient VLSI Architectures for Bit-Parallel Computation in Galois\nFields. PhD thesis, Institute for Experimental Mathematics, University of Essen,\nEssen, Germany (1994)\n13. U.S. Department of Commerce / National Institute of Standards and Technol-\nogy: Digital Signature Standard (DSS). (2000) Federal Information Processings\nStandards Publication 186-2.\n14. Weimerskirch, A., Paar, C.: Generalizations of the karatsuba algorithm for eﬃcient\nimplementations. Technical report, Ruhr-Universit¨at-Bochum, Germany (2003)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/POLY-Karatsuba.pdf",
+    "source_sha256": "efa6d271656245c603929f650301760543eb1b4d03c8606e76af74c1e0fae08e"
+  }
+]

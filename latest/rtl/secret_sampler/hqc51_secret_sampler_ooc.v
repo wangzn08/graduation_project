@@ -1,3 +1,7 @@
+// hqc51_secret_sampler_ooc.v
+// 作用：固定工作量秘密采样器的独立综合顶层，接收随机字并输出索引。
+// 迭代：v5.1 源快照 b10fdf6，经 sv2v v0.0.13 转换。 原 SV 文件最近变更 b77e05a。
+
 (* use_dsp = "no" *) module hqc51_secret_sampler_ooc (
 	clk,
 	rst_n,

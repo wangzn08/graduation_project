@@ -1,0 +1,103 @@
+(IJACSA) International Journal of Advanced Computer Science and Applications, 
+Vol. 8, No. 5, 2017 
+240 | P a g e  
+www.ijacsa.thesai.org 
+ IOTA component : the final component realises an 
+addition modulo 2 between the round constant value 
+and the first lane (1599-1536). 
+ 
+Fig. 3. The Structure of KACCAK Round 
+B. FPGA Implementation of KECCAK Architecture 
+In this subsection, we present the hardware FPGA 
+implementation of the proposed KECCAK architecture. The 
+hardware description was performed via the VHDL language, 
+simulated by ModelSim simulator and synthesised using ISE 
+XILINX 14.1. The FPGA platform used is the Virtex-5. 
+Table 3 illustrated the occupied slices number; throughput 
+(Gigabits per second), frequency (MegaHertz) and the 
+efficiency (Gigabits per second per slices). 
+The data throughput and efficiency are calculated by 
+equation 5 and equation 6 respectively. 
+bit
+frequency
+Throughput
+clock cycles
+
+
+                                             (5) 
+Throughput
+Efficiency
+Area
+
+                                                     (6) 
+Table 3 shows that the proposed KECCAK architecture 
+necessitates 1356 slices for 296.5 MHz working frequency and 
+11.86 Gbps throughput. 
+TABLE III.  
+FPGA KECCAK IMPLEMENTATION: COMPARISON 
+Design 
+Area 
+(Slice) 
+Frequency 
+(MHz) 
+Throughput 
+(Gbps) 
+Efficiency 
+(Mbps/slices) 
+[22] 
+1414 
+271 
+12.3 
+8.68 
+[23] 
+2640 
+122 
+5.2 
+- 
+Proposed 
+1356 
+296.5 
+11,86 
+8.95 
+In addition, Table 3 presents a comparison between the 
+proposed KECCAK designs and other previous works. 
+Compared to [22] and [23], the proposed architecture has the 
+lowest area and the highest working frequency. From hardware 
+performances viewpoint, the proposed architecture requires 
+1356 slices for 296.5 MHz working frequency while the 
+KECCAK design in [23] requires 2640 slices with 122 MHz 
+working frequency. Although the design in [22] increases the 
+throughput compared to our work, the proposed design is more 
+efficient from area and frequency viewpoint. Therefore, our 
+design realises a trade-off between the implementation 
+hardware performances. 
+IV. 
+PROPOSED FAULT DETECTION SCHEME FOR THE 
+KECCAK 
+In this section, we present the proposed scheme to protect 
+the hardware KECCAK implantation against the fault injection 
+attacks. 
+Duplicated the KECCAK hardware design means that the 
+hash process data is duplicated. Therefore, two KECCAK 
+round execute simultaneously. It is simple to scramble the 
+KECCAK slices between two KECCAK rounds by using the 
+hardware duplication technique. 
+We applied the scrambling technique at the end of each 
+KECCAK operation. In other words, we applied this technique 
+at the end of Theta, Rho, Pi, Chi and Iota. 
+Then, if a fault is injected into one data hash path, it causes 
+faulty data process on the other data hash path. 
+The advantage of the proposed architecture is that this 
+method avoids the fault injection attacks and does not modify 
+the exact KECCAK Round process in the absence of attacks. 
+In this work, in order to increase the robustness against the 
+fault attacks, we applied the scrambling at the bit level which 
+means that each bit of the first data hash path is scrambling 
+with the corresponding bit in the second data hash path 
+The proposed methodology is presented in Figure 4. 
+The slice KECCAK half (in data path 1) are scrambled with 
+the KECCAK slice (in data path 2). The bit level scrambling 
+technique causes a robust KECCAK design. In addition, in 
+terms of hardware implementation, it is effortless to implement 
+this technique. Also, it does not augment the implementation 
+complexity level. 

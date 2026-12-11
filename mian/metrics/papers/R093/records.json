@@ -1,0 +1,481 @@
+{
+  "paper": {
+    "paper_id": "R093",
+    "title": "A new fast Reed-Solomon decoding algorithm without Chien search",
+    "source_pdf": "references/RS/R093-0.pdf",
+    "source_sha256": "e39c30d28dee335aa1ea83ba4e4428a09ce870b4fd134d62cdca806521b10f90",
+    "pdf_pages": 5,
+    "tables": 0,
+    "rows": 0,
+    "metric_cells": 0,
+    "source_statements": 33,
+    "scanned_pages": [],
+    "bibliography_count": 5,
+    "record_status": "source_statements_available"
+  },
+  "tables": [],
+  "measurements": [],
+  "bibliography": {
+    "I": {
+      "reference_key": "I",
+      "bibliography_text": "ReedJ.S. and G. Solomon “Polynomial Codes over Certain fite fields”, J. SIAM, 8,300-304 (1%0).",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "2": {
+      "reference_key": "2",
+      "bibliography_text": "Peterson, W. W. “Error-Correcting Codes”. MIT Ress, Cambridge, MA,1%1.",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "3": {
+      "reference_key": "3",
+      "bibliography_text": "Berlekamp, E. R. “Algebraic Coding Theory”. McGraw-Hill, New York, chap. 7.1961.",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "4": {
+      "reference_key": "4",
+      "bibliography_text": "Sugiyama Y. etc. “A method for solving key equation for detection 151 $re. W. “Transmining B Symbols wlth Reed-Solomon Codes”. Report 73-5, The John H o p h T i v . E.E. department, 1973.",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "a": {
+      "reference_key": "a",
+      "bibliography_text": "Welch, L. R. and Berlekamp, R. E.. “Error-Correction for Al- gebraic Block Codes”. US patent No.4633470, issued Dec. 30,1986. Gop Codes”, M. Theory, IT 10,100-106,1y. 951 * * * 08+02 O f + o o = 3f * 10+02 - = 11 18+oo 20+02 P 11 02+00 I w t Q I W t 4 N S c, 6: hl r + I N\" Y + + e Zt s, N C Example 1. I - 02 17 * 02+04 - - O * * 02+01 , \" O 0 m+m %o I 29 - - le 3f + Of 29+ 2a * * A * * I * -20+10 - m Pa 33 +Of * 02+08 oo+Of = 3f \\ ' 04+01 01+17 36 * 04 01 * 08 07 4 08+04 lc+36 Of L10+08 18+0f Of I 16 3c + 17 !!.?!! m 18 16 + 36 10 3c U) Ob #)+01 I 24 Ob+ 17 20+w -6 O2 20 + 08 02+0f - 33 D h g \" 1. Iteration results in Example 1. * * O1 \"\\ 02 17 I m _ % I 36 01 + 17 04 01 @ 07 08+01 - 1 c 07+ 17 \\ 08+w IC + 36 - Of error trqiag 10 3c 16 3c+17 10+04 - 18 16 + 36 20 Ob 20+01 - = 2 4 Ob+17 . 20+w 24+36 O2 Diagram 2. Error trapping algorithm in 952",
+      "matched_archive_ids": [],
+      "match_method": null
+    }
+  },
+  "source_statements": [
+    {
+      "paper_id": "R093",
+      "pdf_page": 1,
+      "bbox": [
+        63.59990692138672,
+        260.2880859375,
+        302.7397766113281,
+        529.0599365234375
+      ],
+      "text": "1.Compute ‘‘s-e’’ \nfrom received codewords. \n2.Compute an error locator polynomial and an error evaluator \nrr \nolve for the roots of error locator polynomial which are the er- \nror locators. \n4. Use error evaluation p o l y n d  to calculate error values and \ncom errors by adding error values to the erroneous symbols. \nThe error locator and evaluation polynomials are computed with \nan amount d camputation roptional to the amount of redun- \ndancy in a codeward. In a&it~oll, all the decoders use a Chien \nsearch circuit to find error locations (111). \nIt is an objective of this paper to present a Reed-Solomon decod- \ning algorithm over finite fields with an infinite element so that the \nChien search is completely eliminated and thus reduce decode \ntime significantly. It is another objective ofthis algorithm that the \ntime spent on the decoding procedure is proportional to the ac- \ntual corrected number of symbol errors in a received code- \nword. In addition, since this algarithm is based on a new syn- \ndrome generation method 111. it also bypasses the traditional \npower-sum syndrome generation. \nThe rest of this pa \nis structured as follows. In section 1. we de- \nfine extended fie1cEL all the notation used in this paper. ~n \nsec- \ntion 2, we introduce the key equation which will bypass the pow- \ner-sum syndrome computation. In section 3. we present our first \ndecoding algarithm based on the extended fdds. In section 4. a \nparallel version of the first decoding algaithm is presented. In \nsection 5. a demdiq algorithm which eliminates the (321ien search \nis desuibed. In sect~on 6. a general decoding algorithm which in- \ncludes erasures is presented. In section 7. we compare this new al- \ngorithm with three.pqndar RS decoding algorithms. The canclu- \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R093",
+      "pdf_page": 1,
+      "bbox": [
+        64.30000305175781,
+        538.7881469726562,
+        299.3800048828125,
+        583.0584106445312
+      ],
+      "text": "1. Extended Fields and Notation \nWe extend an arbitrary field F by adjoining one “infinite element” \nboted by the  symbol-^. Let F* = F u IQ)}. then forevery x E F \ndefine \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R093",
+      "pdf_page": 1,
+      "bbox": [
+        63.79999923706055,
+        251.88819885253906,
+        220.79942321777344,
+        262.7367858886719
+      ],
+      "text": "([l]) and Welch-Berlekamp algorithm ([2]): \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R093",
+      "pdf_page": 1,
+      "bbox": [
+        312.0,
+        356.1404724121094,
+        546.1964111328125,
+        391.8999938964844
+      ],
+      "text": "Key equation: For a RS code with F(z) and ry d e f d  as in Section \n1, there exist two polynomials W(y) and N(y) such that \ny”r,P(y)W(y) \n= N(y) for each unerased check location y. where \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R093",
+      "pdf_page": 1,
+      "bbox": [
+        325.0997314453125,
+        442.49798583984375,
+        537.6885986328125,
+        465.4999694824219
+      ],
+      "text": "If the weight of r(x) 5 R12. then v(x) + r(x) is the decoded \ncodeword, output v(x) + r(x) and the decoding procedure is \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R093",
+      "pdf_page": 1,
+      "bbox": [
+        323.3999938964844,
+        506.3829345703125,
+        547.7197265625,
+        535.3899536132812
+      ],
+      "text": "t2 = (x2 - XI) 8 ((XI - xo) 8 (y2 - 4))) - tl I.... \nIf 5 = 00, for some j. make switches 3 <--> xj+k and yj <--> \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R093",
+      "pdf_page": 1,
+      "bbox": [
+        312.1000061035156,
+        543.782958984375,
+        552.1818237304688,
+        560.9847412109375
+      ],
+      "text": "J\nJ\n \nreplaced with Xjk and yj+k, tj * 00. If n0 such k exists, got0 4. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R093",
+      "pdf_page": 2,
+      "bbox": [
+        75.0999984741211,
+        136.53823852539062,
+        318.0913391113281,
+        352.339111328125
+      ],
+      "text": "These are error values at comsponding locations zi’s. Make \ncorrections on these locations. \nNote that f(xi)qm in Step 2 and (ziT(zi))(-’) in Step 6 can be pre- \ncalculated. \nDISCUSSION \n1. This decoding algorithm is aremaindex based procedure - it op \nerates directly on the normalized remainders produced by a Reed- \nSolutnonRe-enwder (RSR). One advantage ofthis method is that \na Reed-Solomon error correction system must have a Reed-So- \nlamon encoder(RSE). and this is essentially the same circuit as a \nRSR. \n2. In the next section, we will reorganize steps 3 and 4 by using \nparallel processors. \n3. In step 4, for each of the 2e iterations (two for each symbol er- \nror), two and only two polynomials are refined and the dew of \nW(z) and N(z) are at most e; while in the WB RS decoding dgo- \nrithm [61, four polynomials are needed for each iteration and the \ndegrees of these four polynomials could be as large as 2e. \nHEURISTIC EXPLANATION OF THE DECODING PRO- \nCEDURE A \nThe step 3 in the above algorithm will end up with either \nCase A: to #QO. tl += ...., h-l f ~ ~ , o r  \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R093",
+      "pdf_page": 2,
+      "bbox": [
+        75.4000015258789,
+        363.1272888183594,
+        310.0582275390625,
+        392.5591125488281
+      ],
+      "text": "some integer M. \nFirst, it is easy to show (by tedious induction) why, in step 4. we \nalways end up With two polynomials WM. NM and \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R093",
+      "pdf_page": 2,
+      "bbox": [
+        75.4000015258789,
+        392.42730712890625,
+        312.43975830078125,
+        454.63189697265625
+      ],
+      "text": "(1) &g(NM) \ndeg(wM) \n(2) WM is the polynomial of the least degree so that \n(l/yj) W,(xi) \n= NM(xi), for all i. \nIf i < M, (2) can be easily verified by direct substitution. For the \ncase i > M, we wiU work out two cases (M = 1 and M = 2) and \nshow that for all pairs x ~ + ~ .  \nY,+~, k > 0, we always have \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R093",
+      "pdf_page": 2,
+      "bbox": [
+        75.39990234375,
+        468.0127868652344,
+        311.2010192871094,
+        521.1090698242188
+      ],
+      "text": "In other words, these x,+~, y,, \npairs are “don’t care pairs”. As \nan immediate result from this fact, we can save a lot of computa- \ntion time in step 4 and 5 ,  if the total number of symbol errors in a \ncodeword is small. We need a Lemma: \nLemmal.Foralla,c,dEFandb E Fu{=} ,b+O.If \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R093",
+      "pdf_page": 2,
+      "bbox": [
+        75.4000015258789,
+        523.78564453125,
+        313.9277038574219,
+        608.4091186523438
+      ],
+      "text": "1 \n-!- \n= d then - (cd + a) =d. \nb-c \nb \nproof: \ncase (i) d is zero: \nThen b - c must be infinite. Since c is not infinite, b = infinite and \n(l/b) (a + cd) = (l/w)(cd + a) = 0 = d. \ncase (ii) d is not zero: \nThen b and hence b c  is not infinite, hence a = (b - c)d = bd - cd. \nTherefore, (l/b)(cd + a) = d and this finishes the proof. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R093",
+      "pdf_page": 2,
+      "bbox": [
+        75.5,
+        614.3600463867188,
+        313.4123229980469,
+        657.0990600585938
+      ],
+      "text": "We now show that (2) is true when M = 1: \nCalculate W1 and N1 as follows: \nW . ~ = ~ , N . ~ = O . ~ = ~ ~ , W ~ = Y O , N ~ = ~ .  \nTherefore Wl(z) = z - xg + totl and Nl(z) = tl. Suppose b. tl are \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R093",
+      "pdf_page": 2,
+      "bbox": [
+        323.0,
+        98.6627197265625,
+        556.0659790039062,
+        121.4422836303711
+      ],
+      "text": "not infinite butt;? is infinite. We show that the “don’t care” pair x2. \ny2 satisfies W1 and N1; i.e.. (1/y2)(b tl + (x2 - xg)) = tl \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R093",
+      "pdf_page": 2,
+      "bbox": [
+        323.6000061035156,
+        157.42213439941406,
+        554.9780883789062,
+        174.62393188476562
+      ],
+      "text": "- XO, b = y2. c = andd = tl. we get (l/b)(a +cd) = d. and hew \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R093",
+      "pdf_page": 2,
+      "bbox": [
+        323.20001220703125,
+        168.8746337890625,
+        553.5404663085938,
+        197.73907470703125
+      ],
+      "text": "This shows that x2 and y2 are a “don’t c m  \npair” for W1 and N1. \n(l/YZ)(to tl + (x2 + xo>> = tl. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R093",
+      "pdf_page": 2,
+      "bbox": [
+        323.3999938964844,
+        205.99960327148438,
+        556.7728881835938,
+        240.67588806152344
+      ],
+      "text": "Now for the case when M = 2: \nSuppose b. tl and t2 are not infinite. t3 = infinite. We show that \nthe “don’t care” pair x3 y3 satisfies W2. N2. i.e., \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R093",
+      "pdf_page": 2,
+      "bbox": [
+        323.6000061035156,
+        230.81959533691406,
+        550.8216552734375,
+        267.7759094238281
+      ],
+      "text": "($) tl \n< (x3 xd, \ncalculate W2 and N2 \nfollows: \ntl(x3 - XI)) = tl t;? + (x3 XI) \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R093",
+      "pdf_page": 2,
+      "bbox": [
+        323.6000061035156,
+        533.8220825195312,
+        549.64306640625,
+        551.2091064453125
+      ],
+      "text": "Since x3 + XO. we always have (y3 - b) / (x3 - xg) E F. and thus \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R093",
+      "pdf_page": 2,
+      "bbox": [
+        323.2001953125,
+        626.2626953125,
+        556.385986328125,
+        656.9390869140625
+      ],
+      "text": "Hence this finishes the proof. \nBy using parallel processors. we can operate step 3 and step 4 si- \nmultaneously. We explore this idea in the next section: \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R093",
+      "pdf_page": 3,
+      "bbox": [
+        55.79999923706055,
+        57.3073844909668,
+        293.17584228515625,
+        218.02919006347656
+      ],
+      "text": "4. DECODING PROCEDURE B \n1. Calculate the remainder polynomial r(x). If the weight of r(x) 5 \nR/2, then v(x) + r(x) is the decoded codeword; output v(x) + dx) \nand the decoding procedure is finished. \n2. calculate normalized syndrome: yi = (~(xJ \nqm \nR,)(-’?. i from \n0 toR-1. \n3. Decoding loop: \nInitializatim: W-2(~)=0, W-~(Z)= 1. N.2(~)=1, N.1(~)4, K&)=l. \nFori = O t o  i = R - 1, Ti = Yjo for Somej, where Yjo # =. If no \nsuch j exists, go to 4. Yjo = * (disabled), d(i) = j,. \nDo the following in parallel: \nfor each j. Yj # =, *; Yj = (Xj - X,)/(Yj - Ti) \nDo the following in parallel: \nkk:J \n~ \np - 2 ( ~ )  w i - l ( z j  pi:] \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R093",
+      "pdf_page": 3,
+      "bbox": [
+        56.400001525878906,
+        210.09840393066406,
+        292.09002685546875,
+        325.47918701171875
+      ],
+      "text": "K 2 ( 4  Ni-I (2) \nwhere KJz) = z - &(i-l). if i > 0. \n4. Use Chien w a d  to find roots of W(Z). Declare “unundecod- \nable”, if ((# of roots of W(z)) # (i+l)/2). \n5. compute error values: \nFor each k> R. if W(&) = 0. \nvk = vk + N(&)/(f(ak) @W(&)). \n6. & = & +vk, ifw(&) = 0. \nDiscussion: \n1. This decoding algorithm has a unique structure. As soon as the \ntap half chooses a 4. the bottom half (calculation of Wi and Ni) \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R093",
+      "pdf_page": 3,
+      "bbox": [
+        56.900001525878906,
+        334.4093933105469,
+        292.6866149902344,
+        383.9620056152344
+      ],
+      "text": "2. Another usage of this special structute is that we can complete- \nly eliminate the bottom half in step 3 and need only to compute \nthe top half of step 3. For example, suppose R = 4, then after we \nhave computed al 4’s. we can calculate W(z) and N(z) as follows: \nW(z) = btlt2t3 + (t2+ + @1)t3 + (toti + xo)X2 + \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R093",
+      "pdf_page": 3,
+      "bbox": [
+        56.900001525878906,
+        385.0652160644531,
+        294.4391174316406,
+        534.2191772460938
+      ],
+      "text": "((b + k)t3 + btl ++)z + z2 \n(1) \nN(z) = (tikt3 + xlt3 + tlxd + (ti+t3)~ \n(2) \nThese two functions can be computed with four Galois feld mul- \ntipliers in two cycles. We also note that if there is one and only one \nsymbol e minthe codeword, thenb = t3 = x2= x3 = Oand (1) \nand (2) reduce to (btl + xo)z + z2 and tlz. respectively. Therefore. \nfor tk one error case we have W(z) = (l)/z and N(z) = (2)/z. \n3. Another crucial observation is that we can apply “error \ntrapping” at any time unit i in step 3. For example, suppcse in \nstep 3, w k n i =  2 wehave yl = y2= y3 = y4 andy5 +yl. Thedore, \nin the next iteration. yj’s must have more infinities than ncm-infin- \nities (3 infinties and 1 non-infiite). A plying the erraf trapping \nprinciple for inverse syndromes in step !, we know that dl the er- \nror locations must be at these xi’s where the corresponding \nyi’s # =. Thus for this special example, step 3 can finish at i = 2. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R093",
+      "pdf_page": 3,
+      "bbox": [
+        57.20000076293945,
+        582.5073852539062,
+        292.1042175292969,
+        655.2639770507812
+      ],
+      "text": "5. DECODING PROCEDURE C (WITHOUT CHIEN \nSEARCH) \n1. Calculate the remainder polynomial r(x). If the weight ofr(x) S \nRf2. then v(x) + r(x) is the decoded codewor& output v(x) + r(x) \nand thedecodingprocedure is-. \n2. Calculate normalized syndrome: yi = ( ~ ( x J  3” R$-’?. i from \n0 to R-1. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R093",
+      "pdf_page": 3,
+      "bbox": [
+        304.2998046875,
+        316.8074035644531,
+        539.0679931640625,
+        403.2707824707031
+      ],
+      "text": "Exam le: \nConsidks the RS \nof-lengt$63 wi$ ge-ator \npolynomial \na x )  =(x - l)(x-a1)(x-aL)(x-a3)(x-a~(x-a’) \n= (01)x6 + (3f)x5 + (32)x4 + (2f)X3 + (2b)x2 + (20)~ \n+28. \nwkre a i s  a mot ofx6 + x + 1 in GF[641. This code has distance \n7 and thus can correct up to 3 symbol errors in one codeword. \nLet the check positions be at locations ai, i is from 0 to R-1; i.e.. \nf(x) = (x-l)(x-a 1\n2\n3\n \n)(x-a )(x-a )(x-a?(x-a5) and f‘(x) = (3f)x4 + \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R093",
+      "pdf_page": 3,
+      "bbox": [
+        304.3998107910156,
+        403.731201171875,
+        544.5775146484375,
+        477.1983947753906
+      ],
+      "text": "(2f)x2 + 20. \nLet the all-zeros codeword be transmitted, and assume the re- \nceived codeword polynomial is ~ ( x )  \n= (1c)xX + (w)xlb + \n3 \n5 \n4 \n(02)x . T k n  tk remaindex polynomial is R(x) = (0C)x + (13)x \n+ (29)~ + (2b)x + (2b)x + 21 and remainders ~ I E  \nR, = 21, RI = \n2b, R2 = 2b. R3 = 29, % = 13 mdR5 = OC. The malized ~yn- \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R093",
+      "pdf_page": 3,
+      "bbox": [
+        304.60015869140625,
+        474.42620849609375,
+        551.0629272460938,
+        544.0892333984375
+      ],
+      "text": "dromes are computed as follows: yo = &, f(a4 a?-’ = 17, y1= \n(Rl f(al) a?-’ = 17. y2 = (R2 f(a2) a?-’= 01. y3 = (R3 f(a3) a?- \n’ = 07, y4 = (% f(a4) a?-’ = 3c, y5 = ( R 5  f(a5) a?-’ = Ob. \nWe next use apply step 3 to find the error locator polynomial W(z) \nand the error evaluation polynomial N(z). The iterative steps ~ I E  \nsummarized in Diagram 1 and the following table: \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R093",
+      "pdf_page": 4,
+      "bbox": [
+        72.0,
+        55.704132080078125,
+        313.58978271484375,
+        353.5980224609375
+      ],
+      "text": "W(08) = W(0e) = W(l6) = 0. therefm. the error locations are at \n08 = ao3, \nOe = alband 16 = au. \nError value at message position alb : N(&)/(f(Oe)W’(Oe)) = 09. \nError value at message position au : N(16)/(f(16)W’(16)) = IC. \nError value at message position am : N(08)/(f(08)W’(08)) = 02. \nDiscussion: \n1.At i = 2 (Diagram 1). we chose T2 = Ofand D2 = 3; a better path \nwould be to choose T2 = 0 and D2 = 1 instead (Diagram 2). In this \nsituation, a simpler updating prooedure can be executed by using \nthe mor trapping algaithm (see 3. of the discussion after the de- \ncoding procedure B). A further simplification is to note that if i = \nio for some io. Yj, - \n(in step 3). then Yj, must be 0 for the next \niteration. \n2. This ideal of sideste ping the Chien Search is very flexible in \nterms d hardware impLentation. It can be p a r t i t i d  into par- \nallel/& \nwork in several ways to be adapted to various hardwm \nrequimnents. \n6. DECODING PROCEDURE D (WITH \nERASURES) \nWe now present a more general RS decoding algorithm which in- \ncludes er8sufes. \nm: number of messages erased. \nc: numbex of checks erased. \n1. Let R(x) be the remainder polynomial af the received codeword \nV(X). \n2. Calculate normalized syndromes for each unerased check p i -  \ntion yi = f (%) qm R, h(%). for each unerased check location %. \n3. Decoding loop: \nMesage erasure loop: \nInitialization: Wm_2(z)=0. Wmml(z)= 1. N_l(z)=O. KJz)=l. K, \n(z)=z-q.0 Si S R -  l-c,whereziareunerasedcheckpitions. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R093",
+      "pdf_page": 4,
+      "bbox": [
+        73.69999694824219,
+        565.5636596679688,
+        316.71380615234375,
+        655.1896362304688
+      ],
+      "text": "5. correct error values: \nFor each k L R, if W(ak)=O, R, = R, + N(ak)/(f(ak) a’””h(ak)- \nW’(ak)). \nFor each k L R, if h(ak)=O. & = Rk + N(ak)/(f(ak) ak”h‘(ak)- \nW(&. \nDiscussion: \nWe can also update the value of W(z) and N(z) at each ak instead \nof computing the coefficients of these polynomials (see decoding \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R093",
+      "pdf_page": 4,
+      "bbox": [
+        319.6000061035156,
+        56.79060745239258,
+        554.7847290039062,
+        169.07958984375
+      ],
+      "text": "procedurec). \n7. Comparison of machine cycles for various decod- \ning algorithms \nWe assume that the decoderhasR ALUs and each ALU can per- \nform one finite field multiplication (or division) and one finite \nfield addition To generate the syndromes, WB algorithm and our \nalgorithm takes only N+l cycles compared with N+R cycles for \nBerlekamp or Euclidean method. To solve the wmtc8se key \nequation, the WB algaithm takes 6*R cycles while out algorithm \nor Euclidean algorithm takes d y  3*R cycles. By paying more \nhardware. our \norithm can completely eliminate the Chien \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R093",
+      "pdf_page": 4,
+      "bbox": [
+        321.1000061035156,
+        392.18231201171875,
+        559.7596435546875,
+        615.609619140625
+      ],
+      "text": "8. Conclusion \nA novel RS decoding algorithm based on finite fElds with an in- \nfinite element was presented. This new al orithm outperforms ex- \n;sting RS decoding dgdthms in the fofowing three ways corn- \nbined: 1. it bypasses the power-= \nsyndrame computations 2. it \ntakes three machine c cles per check to solve the key equation 3. \nit can eliminate the &n \ns e d .  AS a res~lt. \nthis new algorithm \ntakes N+5R cycles to decode a RS0V.N-R) code ”pared \nwith \n2N+7R cycles for the Euclidean algorithm and 2N+9R cycles for \nthe WB algorithm to decode the same code if R Galois field mul- \ntiplicatiddivision units are used. \nAcknowledgment \nThe author would like to thank Dr. Elwyn Berlekamp and Dr. \nLloyd Welch for their encouragement during the preparation of \nthis paper. \nREFERENCES \n[I] ReedJ.S. and G. Solomon “Polynomial Codes over Certain fite \nfields”, J. SIAM, 8,300-304 (1%0). \n[2] Peterson, W. W. “Error-Correcting Codes”. MIT Ress, Cambridge, \nMA,1%1. \n[3] Berlekamp, E. R. “Algebraic Coding Theory”. McGraw-Hill, New \nYork, chap. 7.1961. \n[4] Sugiyama Y. etc. “A method for solving key equation for detection \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R093",
+      "pdf_page": 4,
+      "bbox": [
+        321.1000061035156,
+        619.4906005859375,
+        555.2742919921875,
+        654.9096069335938
+      ],
+      "text": "151 $re. W. “Transmining B \nSymbols wlth Reed-Solomon Codes”. \nReport 73-5, The John H o p h T i v .  E.E. department, 1973. \n[a] Welch, L. R. and Berlekamp, R. E.. “Error-Correction for Al- \ngebraic Block Codes”. US patent No.4633470, issued Dec. 30,1986. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    }
+  ]
+}

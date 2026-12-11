@@ -1,0 +1,73 @@
+14 Side-Channel Sensitivity Analysis on HQC: Towards a Fully Masked Implementation
+Table 3: Secured HQC functions
+Algorithm
+Security
+Function
+Secgf_mul
+MIMO-SNI
+Multiplication in Galois Field
+Secfft
+MIMO-SNI
+Fast Fourier Transform
+Secbarrett
+MIMO-SNI
+Barrett reduction
+Secenc_RS
+MIMO-SNI
+Reed-Solomon Encoder
+Secdec_RS
+MIMO-SNI
+Reed-Solomon Decoder
+Secenc_RM
+MIMO-SNI
+Reed-Muller Encoder
+Secdec_RM
+MIMO-SNI
+Reed-Muller Decoder
+5.2
+Test Vector Leakage Assessment (TVLA)
+Welch t-test
+is a statistical method used to assess whether there is a significant difference
+between the means of two independent samples. It constitutes a more robust adaptation
+of Student’s t-test, particularly well-suited to scenarios in which the variances of the two
+populations under comparison are unequal.
+If S0 and S1 denote two sets of respective cardinalities n0 and n1, with means µ0 and
+µ1, and variances σ2
+0 and σ2
+1. The Welch’s t-test result, commonly known as t-value is
+computed as follows:
+t =
+µ0 −µ1
+sσ2
+0
+n0
++ σ2
+1
+n1
+
+(4)
+It is statistically proven that a threshold value of |t| = 4.5 represents a classifier with a
+confidence greater than 99.999%. An absolute t-value exceeding this threshold indicates
+that the two distributions S0 and S1 are statistically distinguishable [DCE16]. Otherwise,
+an absolute t-value below this threshold shows that the two sets cannot be distinguished
+by a linear classifier.
+We tested the practical security of our implementation by targeting the masked Reed-
+Solomon decoder. It was chosen because of its sensibility to SCA, as recalled in our
+sensitivity analysis (see Section 4). To conduct our experiments we used the STM32
+Nucleo-F439ZI development board which is equipped with an ARM Cortex-M4 core
+running at 168 MHz. We performed a fixed-vs-random t-test by recording two sets of
+electro-magnetic traces: one with a fixed input and the other with random inputs. For
+this first test we set all masks to zero, to virtually unmask our implementation in order to
+assess its leakage level in an unprotected setting. Then we ran a second fixed-vs-random
+t-test, this time with random masks to find out if there was any leakage in the typical
+use case of our solution. The results are visible in Figure 8. The noticeable peak at
+1e6 in Figure 8a corresponds to the moment when we create the codeword that will be
+decoded. This is not part of the decoder, but we wanted to capture what comes before,
+to assess the leakage level of the algorithm when it is not manipulating the codeword.
+This is an important information, because we can directly compare it to the apparent
+leakage level when using random masks. Both have a similar amplitude, contained between
+-4.5/+4.5 (red horizontal lines), which conforts us in the relevance of our solution. In
+Figure 8b, small peaks are still visible around 1e6. Again, they are due to the creation
+of the codeword, they are not part of the decoder, thus not significant in the leakage
+analysis. For completeness, we also ran an ANOVA leakage analysis (see Appendix C),
+which corroborates the conclusions we drew from the t-tests.

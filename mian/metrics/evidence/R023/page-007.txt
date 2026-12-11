@@ -1,0 +1,42 @@
+Information 2023, 14, 475
+7 of 15
+can optimize the Keccak algorithm for increased throughput, higher operating frequency,
+and efﬁcient area utilization. Figure 2 illustrates the system architecture of the proposed
+optimization strategy.
+Figure 2. The proposed architecture overview approach.
+4.1. Padding Process
+The cryptographic hash function is designed to process messages of arbitrary size.
+However, the internal permutation function within the hash function requires a ﬁxed size,
+denoted as “r”, of data to be processed at a time. This misalignment between the variable-
+sized input message and the ﬁxed-size internal permutation necessitates the use of padding.
+The padding technique is applied to the initial message to generate a padded message that
+aligns with the required block size. A padded message of size w × r, where w is an integer,
+is created by concatenating a set of bits to the initial message. The speciﬁc bits added
+during padding depend on the chosen padding scheme. The block size “r” choice depends
+on the desired size of the resulting digest. Different variants of the Keccak hash function,
+such as Keccak-224, Keccak-256, Keccak-384, and Keccak-512, have different block sizes
+and output sizes. Table 2 supplies an overview of the values of “r” and “c” for these Keccak
+variants, where “c” represents the capacity. In addition to providing compatibility between
+the input message and the internal permutation, the padding phase also strengthens the
+security of Keccak against length extension-based attacks. Length extension attacks exploit
+vulnerabilities in hash functions that allow an attacker to append further data to an existing
+hash value without knowing the authentic input.
+Table 2. The output lengths of the Keccak and the parameters (r,c).
+Desired
+Output
+Block Size
+“r”
+Capacity
+“c”
+Keccak −224
+1152
+448
+Keccak −256
+1088
+512
+Keccak −384
+832
+768
+Keccak −512
+576
+1024

@@ -1,0 +1,47 @@
+Performance Analysis of Parameterizable HQC Hardware Architecture
+9
+sign variants: a balanced configuration employing a single polynomial multiplier
+shared across all primitives, and a high-speed configuration utilizing two multi-
+pliers to exploit independent polynomial multiplications in both encapsulation
+and decapsulation.
+Building on this work, Schöffel et al. [24] proposed a hardware-software code-
+sign approach that implements sparse-dense polynomial multiplication in pro-
+grammable logic while executing the remaining operations on a processor. Al-
+though sparse-dense multiplication provides computational benefits, the overall
+performance of this design falls short of pure hardware implementations due to
+data transfer overhead between the processing system and the hardware accel-
+erator.
+Antognazza et al. [7] subsequently proposed a fully hand-optimized imple-
+mentation that also employs sparse-dense polynomial multiplication while addi-
+tionally supporting runtime switching among all parameter sets. In more recent
+work [6], the same authors further optimized their design by introducing multiple
+lanes for independent shift operations within the polynomial multiplier. This en-
+hancement yields significant speedup compared to prior implementations, albeit
+at the cost of increased area and memory utilization. It is also worth noting that
+Antognazza et al. [7] identified that reordering the fixed-weight vector generation
+process enables parallelization of polynomial multiplication across key genera-
+tion, encapsulation, and decapsulation. The most recent HQC specification [15]
+was subsequently updated to incorporate this optimization.
+In addition to the aforementioned works, a natural question that arises in this
+context is whether Number Theoretic Transform (NTT) or Fast Fourier Trans-
+form (FFT)-based multiplication can be applied to achieve further speedup. One
+fundamental limitation is that, as described in Section 2, all arithmetic opera-
+tions in HQC are performed over F2, and NTT-style multiplication requires the
+underlying finite field to possess special roots of unity. Chen et al. [10] proposed
+a workaround using Frobenius Additive FFTs (FAFFTs) [20] in the context of
+BIKE [8], wherein binary polynomials are converted to a Cantor basis represen-
+tation before applying FFT-based operations. However, the overhead introduced
+by basis conversion, combined with the FFT computations, diminishes the po-
+tential gains, rendering this approach less effective than expected. This technique
+was subsequently implemented in hardware by Ras et al. [23], though the inher-
+ent overhead limitations persist.
+The architectural details of our work and comparisons with prior implemen-
+tations are summarized in Table 2. We present a fully parameterizable HQC
+architecture designed to support all security levels specified in [15], while en-
+abling systematic exploration of the time-area trade-off space. Specifically, we
+introduce a performance parameter W that determines the datapath width.
+Central to our design is a sparse-dense polynomial multiplication unit. A key
+architectural distinction from prior implementations is our use of distributed
+memory (LUTRAM) rather than Block RAM (BRAM) for polynomial accumu-
+lation. This design choice proves critical for scaling to high-performance con-
+figurations with wide datapaths, as it mitigates the rapid increase in BRAM

@@ -1,0 +1,97 @@
+4.2
+Simulation Results
+The simulator benchmark is conducted on the current 256-fixture decoding corpus for each HQC param-
+eter set and reports Hexagon processor cycles (Pcycles). Instead of reporting raw hexagon-sim totals as
+the main result, we use the paired T = 1 and T = 3 runs to expose the actual normalized cost. The ∆
+columns in Table 3 are the difference between the three-iteration and one-iteration runs; the estimated
+cycles per decode are then obtained by dividing ∆Pcycles by ∆decodes. This presentation keeps the fixed
+simulator/setup overhead separate from the per-decode estimate.
+Parameter
+Backend
+∆Pcycles
+∆decodes
+Estimated Pcycles/decode
+Speedup
+HQC-128
+Scalar
+488,326,812
+512
+953,763
+1.00x
+HQC-128
+NPU-supported
+21,233,214
+512
+41,471
+23.00x
+HQC-192
+Scalar
+678,800,028
+512
+1,325,781
+1.00x
+HQC-192
+NPU-supported
+25,714,332
+512
+50,223
+26.40x
+HQC-256
+Scalar
+1,405,108,650
+512
+2,744,353
+1.00x
+HQC-256
+NPU-supported
+41,295,582
+512
+80,655
+34.03x
+Table 3: Paired Hexagon simulator measurements for full HQC decoding. The reported per-decode cost
+is ∆Pcycles/∆decodes from the T = 1 and T = 3 runs, not a raw total-cycle division.
+Relative to the scalar baseline, the NPU-supported path is 23.00×, 26.40×, and 34.03× faster for
+HQC-128, HQC-192, and HQC-256, respectively.
+4.3
+Substage Analysis
+The substage benchmark compares the scalar baseline with the NPU-supported path. Reed-Muller sub-
+stage costs are first estimated from paired one- and three-iteration measurements per RM block, then
+multiplied by the 46 Reed-Muller blocks used in one HQC-128 decode. Reed-Solomon substage costs use
+the same paired estimate directly per decode. The table reports the main optimized substages rather
+than an exhaustive decomposition of the full decoder.
+Substage
+Scalar
+NPU-supported
+Reed-Muller Hadamard
+263,175
+17,950
+Reed-Muller find peak
+71,217
+6,081
+Reed-Solomon syndrome
+162,312
+3,517
+Reed-Solomon error-locator polynomial
+119,595
+6,581
+Full decode estimate
+953,763
+41,471
+Table 4: Paired Pcycle breakdown of selected optimized HQC-128 decoding substages. Reed-Muller rows
+are converted from per-block cost to per-decode cost by multiplying by 46 blocks. Note that this table
+does not include repetition aggregation, codeword loading, and other small substages.
+4.4
+Real-Device Results
+The real-device experiments were conducted on a Snapdragon® 8 Gen 2 Mobile Hardware Development
+Kit, model HDK8550, based on the Qualcomm Snapdragon SM8550P application processor. According to
+the manufacturer specification, this platform includes an 8-core 64-bit Kryo CPU, consisting of one Arm
+Cortex-X3 prime core up to 3.2 GHz, four performance cores up to 2.8 GHz, and three efficiency cores up
+to 2.0 GHz. It also includes a Qualcomm Hexagon processor equipped with Hexagon Vector eXtensions
+(HVX), scalar and tensor accelerators, micro tile inferencing, Hexagon Direct Link, and support for INT4,
+INT8, INT16, and FP16 arithmetic. Note that the simulator speedup is measured against a Hexagon
+scalar baseline, whereas the real-device speedup is against the ARM Cortex CPU scalar baseline; the two
+are not directly comparable.
+The real-device measurements use the corresponding 256-fixture decoding corpus for each HQC pa-
+rameter set. Unlike the simulator benchmark, which reports Hexagon Pcycles, the real-device benchmark
+reports host-observed latency and direct device energy. Each reported value is the mean of five runs, and
+13

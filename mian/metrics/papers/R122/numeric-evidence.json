@@ -1,0 +1,3301 @@
+[
+  {
+    "evidence_id": "R122-P001-B00001",
+    "paper_id": "R122",
+    "pdf_page": 1,
+    "bbox": [
+      201.23570251464844,
+      120.01753234863281,
+      407.30322265625,
+      163.22496032714844
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Jiangli Zhu and Xinmiao Zhang\nCase Western Reserve University\n10900 Euclid Avenue, Cleveland, OH 44106-7071\ne-mails: jiangli.zhu@case.edu, xinmiao.zhang@case.edu\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P001-B00002",
+    "paper_id": "R122",
+    "pdf_page": 1,
+    "bbox": [
+      48.957733154296875,
+      336.7777404785156,
+      300.1424865722656,
+      709.0626220703125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Reed-Solomon (RS) codes are widely used in digital communi-\ncations and data storage. Algebraic soft-decision decoding (ASD)\n[1]–[3] of RS codes incorporates the probability information from the\nchannel into an algebraic interpolation process. As a result, signiﬁcant\ncoding gain can be achieved with a complexity that is polynomial\nwith respect to the codeword length.\nOne of the major steps in ASD algorithms is the interpolation.\nPreviously, the Nielson’s algorithm [4] was considered the only\ninterpolation algorithm that is suitable for hardware implementations.\nDespite that many efforts have been devoted to simplifying the\ninterpolation architecture based the Nielson’s algorithm [5]–[9], its\nhardware complexity is still very high. Recently, Lee and O’Sullivan\nproposed a new interpolation algorithm [10]. Applying the transfor-\nmations in [11], the complexity of the Lee-O’Sullivan (LO) algorithm\ncan be greatly reduced. In our previous paper [12], it has been shown\nthat the interpolation architectures based on the LO algorithm can\nachieve higher efﬁciency than those based on the Nielson’s algorithm\nwhen the maximum interpolation multiplicities are small.\nThe LO algorithm consists of two steps: generator polynomial con-\nstruction and basis conversion. Since these two steps can be pipelined,\nthe overall latency of the interpolation is decided by the maximum\nlatency of these two steps. The latency of the generator construction\ncan be reduced by applying higher level of parallelism, while the\nlatency of the basis conversion depends on the number of coefﬁcients\nupdated in parallel. Therefore, the overall interpolation latency can\nbe decided by the number of coefﬁcients updated simultaneously in\nthe basis conversion. In this paper, schemes with different numbers of\ncoefﬁcients updated in parallel are studied. To increase the hardware\nutilization efﬁciency, optimized computation units and scheduling\nschemes are developed for each case. For a (255, 239) RS code,\nthe scheme with 32 coefﬁcients updated simultaneously can achieve\nthe highest throughput, while updating 8 coefﬁcients simultaneously\nrequires the least hardware. In terms of speed/area ratio, the scheme\nwith 16 coefﬁcients updated in parallel is the most efﬁcient.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P001-B00003",
+    "paper_id": "R122",
+    "pdf_page": 1,
+    "bbox": [
+      56.880001068115234,
+      719.3780517578125,
+      242.12896728515625,
+      727.34814453125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "This work was supported by NSF under Grant 0802159.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P001-B00004",
+    "paper_id": "R122",
+    "pdf_page": 1,
+    "bbox": [
+      312.00323486328125,
+      288.6868591308594,
+      563.123046875,
+      662.981689453125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "In this paper, a primitive (n, k) RS code constructed over ﬁnite\nﬁeld GF(2q) is considered, where n = 2q −1. ASD algorithms\ninclude three steps: multiplicity assignment, interpolation and factor-\nization. ASD algorithms are different in the multiplicity assignment\nand share the same interpolation and factorization steps. The mul-\ntiplicity assignment decides the interpolation points and their mul-\ntiplicities according to the reliability information from the channel.\nThe interpolation step constructs a nontrivial bivariate polynomial\nQ(x, y) with minimum (1, k −1) weighted degree that passes each\ninterpolation point with at least its associated multiplicity. Then the\nfactorization step computes all factors of Q(x, y) in the form of\ny −f(x) with the degree of f(x) less than k. These f(x) consist\nof all possible message polynomials in the list as a subset. Popular\nASD algorithms include the Koetter-Vardy (KV) algorithm [1], low-\ncomplexity Chase [2], and bit-level generalized minimum distance\n(BGMD) decoding algorithm [3]. It has been shown in [12] that the\nBGMD decoding with one iteration and maximum multiplicity two\ncan achieve similar or higher coding gain than the KV algorithm\nwith maximum multiplicity four. In addition, the complexity of the\ninterpolation step dominates that of the overall decoder. Hence, we\nfocus on the interpolation step of the BGMD decoding in this paper.\nThe interpolation step can be carried out by the LO algorithm. This\nalgorithm ﬁrst constructs a set of generators for the module induced\nfrom the ideal of the polynomials passing through all interpolation\npoints with their respective multiplicities. Then the generators are\nconverted to a Gr¨obner basis, in which the polynomial with the\nminimum weighted degree can be found [10]. Complexity-reducing\ntransformations proposed in [11] can be employed to reduce the\ncomputations involved in the LO algorithm. Denote the set of the\nindexes of the k most reliable code positions by R. After applying\nthe transformations, the interpolation only needs to be carried out\nover the points with indexes not in R.\nUsing the BGMD multiplicity assignment with maximum multi-\nplicity two, the generators in LO algorithm can be built as [12]\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P001-B00005",
+    "paper_id": "R122",
+    "pdf_page": 1,
+    "bbox": [
+      361.9392395019531,
+      661.4088134765625,
+      421.9788818359375,
+      679.2554931640625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "g0(x, y) =\n\u0002\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P001-B00006",
+    "paper_id": "R122",
+    "pdf_page": 1,
+    "bbox": [
+      361.92291259765625,
+      686.2488403320312,
+      421.9788818359375,
+      704.0955200195312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "g1(x, y) =\n\u0002\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P001-B00007",
+    "paper_id": "R122",
+    "pdf_page": 1,
+    "bbox": [
+      404.0400085449219,
+      692.3638916015625,
+      513.2349853515625,
+      713.5755004882812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "j∈A∪B\n(x −αj)(y −ˆh(0)(x))\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P001-B00008",
+    "paper_id": "R122",
+    "pdf_page": 1,
+    "bbox": [
+      361.92877197265625,
+      716.6038818359375,
+      508.48114013671875,
+      728.3355102539062
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "g2(x, y) = (y −ˆh(0)(x))(y −ˆh(1)(x)),\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P001-B00009",
+    "paper_id": "R122",
+    "pdf_page": 1,
+    "bbox": [
+      552.6047973632812,
+      694.0166015625,
+      563.0346069335938,
+      702.9830322265625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "(1)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P001-B00010",
+    "paper_id": "R122",
+    "pdf_page": 1,
+    "bbox": [
+      54.00099182128906,
+      741.5458984375,
+      311.5,
+      755.9999389648438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "41\n978-1-4244-2342-2/08/$25.00 ©2008 IEEE.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P002-B00011",
+    "paper_id": "R122",
+    "pdf_page": 2,
+    "bbox": [
+      176.1074981689453,
+      139.53892517089844,
+      182.3113555908203,
+      143.98818969726562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "N,0\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P002-B00012",
+    "paper_id": "R122",
+    "pdf_page": 2,
+    "bbox": [
+      239.72079467773438,
+      149.43553161621094,
+      241.9374542236328,
+      153.88479614257812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "0\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P002-B00013",
+    "paper_id": "R122",
+    "pdf_page": 2,
+    "bbox": [
+      132.99349975585938,
+      132.06932067871094,
+      242.83688354492188,
+      143.74099731445312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "0,0\n1\n1 Ă\n1\n2\n2 Ă\n2Ă\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P002-B00014",
+    "paper_id": "R122",
+    "pdf_page": 2,
+    "bbox": [
+      237.127197265625,
+      102.56351470947266,
+      242.6600799560547,
+      107.01278686523438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "0,1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P002-B00015",
+    "paper_id": "R122",
+    "pdf_page": 2,
+    "bbox": [
+      216.89320373535156,
+      139.29173278808594,
+      222.42608642578125,
+      143.74099731445312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1,0\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P002-B00016",
+    "paper_id": "R122",
+    "pdf_page": 2,
+    "bbox": [
+      132.99349975585938,
+      95.5705337524414,
+      222.42608642578125,
+      107.26004028320312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1,1\n1\n1 Ă\n1\n2\n2 Ă\n2Ă\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P002-B00017",
+    "paper_id": "R122",
+    "pdf_page": 2,
+    "bbox": [
+      131.15890502929688,
+      41.501319885253906,
+      188.29769897460938,
+      48.610191345214844
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1\n1 Ă\n1\n2\n2 Ă\n2Ă\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P002-B00018",
+    "paper_id": "R122",
+    "pdf_page": 2,
+    "bbox": [
+      176.1074981689453,
+      101.8581314086914,
+      182.3113555908203,
+      106.30740356445312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "N,1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P002-B00019",
+    "paper_id": "R122",
+    "pdf_page": 2,
+    "bbox": [
+      133.38169860839844,
+      157.9911346435547,
+      144.12254333496094,
+      162.44039916992188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "N+1,0\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P002-B00020",
+    "paper_id": "R122",
+    "pdf_page": 2,
+    "bbox": [
+      173.1793975830078,
+      50.732887268066406,
+      244.9810791015625,
+      55.43099594116211
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "0, J/N\n1, J/N\nN, J/N\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P002-B00021",
+    "paper_id": "R122",
+    "pdf_page": 2,
+    "bbox": [
+      48.95867919921875,
+      171.2824249267578,
+      300.0281677246094,
+      266.7059631347656
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 1.\nThe folded architecture for computing \u0003\nj∈J(x −αj) (M1).\nwhere A, B, and C denote three sets of indexes not belonging to R\nand ¯R = A ∪B ∪C. For each j ∈A, there is only one interpolation\npoint (αj, βj) with multiplicity two, while two interpolation points\n(αj, βj1) and (αj, βj2) with multiplicity one are associated with each\nj ∈B. In addition, there is no interpolation point for any j ∈C.\nˆh(i)(x) in (1) can be expressed as\nˆh(i)(x) =\n\u0004\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P002-B00022",
+    "paper_id": "R122",
+    "pdf_page": 2,
+    "bbox": [
+      189.36000061035156,
+      255.08676147460938,
+      300.0,
+      276.4154968261719
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "j∈B\nβj(i+1)ˆhj(x),\n(2)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P002-B00023",
+    "paper_id": "R122",
+    "pdf_page": 2,
+    "bbox": [
+      48.96589660644531,
+      280.6470642089844,
+      172.98052978515625,
+      292.2218017578125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "where i ∈{0, 1} and ˆhj(x) = αj\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P002-B00024",
+    "paper_id": "R122",
+    "pdf_page": 2,
+    "bbox": [
+      175.07867431640625,
+      274.7590637207031,
+      231.59523010253906,
+      287.3777770996094
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "\u0003 n\ni=1,i/\n∈R(x−αi)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P002-B00025",
+    "paper_id": "R122",
+    "pdf_page": 2,
+    "bbox": [
+      48.95293426513672,
+      283.25775146484375,
+      300.1455993652344,
+      557.1841430664062
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "(x−αj)\n.\nAssume the generator polynomials are expressed in the form of\ngi(x, y) = \u0005 aij(x)yj, where 0 ≤i, j ≤t. Here t is the maximum\ny-degree required in the interpolation. For high rate codes, t equals\nthe maximum interpolation multiplicity. The generator polynomials\ncan be converted to a Gr¨obner basis by using Algorithm A listed\nbelow [10].\nAlgorithm A: Basis Conversion\ninitialization: r = 0\nA1:\nr = r + 1; proceed if r ≤t; otherwise, go to step A5\nA2:\nﬁnd s = y-degree of lt(gr(x, y));\nif s == r, then go to step A1\nA3:\nc = lc(ars(x))lc(ass(x))−1;\nd = deg(ars(x)) −deg(ass(x))\nA4:\nif d ≥0, then\ngr(x, y) = gr(x, y) −cxdgs(x, y)\nelse\ntmp(x,y) = gs(x, y);\ngs(x, y) = gr(x, y);\ngr(x, y) = x−dgr(x, y) −c · tmp(x,y)\ngoto step A2\nA5: Output: Q(x, y) = gi(x, y) with the lowest weighted degree\nIn this algorithm, lt(aij(x)) denotes the leading term of aij(x),\nwhich is the monomial with the highest weighted degree. Similarly,\nlc(aij(x)) denotes the coefﬁcient of the leading term in aij(x).\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P002-B00026",
+    "paper_id": "R122",
+    "pdf_page": 2,
+    "bbox": [
+      48.957733154296875,
+      609.6890869140625,
+      299.853759765625,
+      639.5035400390625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "A. Generator Construction Architecture\nAs it can be observed from (1), the generator construction requires\nthe computation of \u0003\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P002-B00027",
+    "paper_id": "R122",
+    "pdf_page": 2,
+    "bbox": [
+      48.95979309082031,
+      630.2069091796875,
+      300.06024169921875,
+      694.5805053710938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "j∈J(x −αj), where J is an index set. This\ncomputation can be implemented by a fully-unrolled architecture with\n|J| multiplier-adder units and the multiplication by each (x −αj)\ncan be done in one clock cycle. Using the folding technique, speed\nand area tradeoffs can be easily achieved. Fig. 1 illustrates an N-\nfolded architecture for computing \u0003\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P002-B00028",
+    "paper_id": "R122",
+    "pdf_page": 2,
+    "bbox": [
+      346.8596496582031,
+      52.987586975097656,
+      380.1630554199219,
+      68.83839416503906
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "\u000b\n\f\nD\n3\n\u0010\ni\ni R x\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P002-B00029",
+    "paper_id": "R122",
+    "pdf_page": 2,
+    "bbox": [
+      429.9017333984375,
+      52.480464935302734,
+      458.0112609863281,
+      67.79199981689453
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "0\n\u000b \f\n0ˆh\nx\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P002-B00030",
+    "paper_id": "R122",
+    "pdf_page": 2,
+    "bbox": [
+      429.7529296875,
+      89.70404052734375,
+      458.0112609863281,
+      105.3516845703125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1\n\u000b \f\n1ˆh x\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P002-B00031",
+    "paper_id": "R122",
+    "pdf_page": 2,
+    "bbox": [
+      376.8515930175781,
+      86.144775390625,
+      379.2368469238281,
+      90.93241119384766
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P002-B00032",
+    "paper_id": "R122",
+    "pdf_page": 2,
+    "bbox": [
+      376.8515930175781,
+      46.954036712646484,
+      379.2368469238281,
+      51.741676330566406
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "0\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P002-B00033",
+    "paper_id": "R122",
+    "pdf_page": 2,
+    "bbox": [
+      347.6400146484375,
+      170.482421875,
+      527.3485717773438,
+      181.22813415527344
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 2.\nThe architecture for computing ˆh(i)(x) (PD).\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P002-B00034",
+    "paper_id": "R122",
+    "pdf_page": 2,
+    "bbox": [
+      389.5067138671875,
+      249.625,
+      415.5475769042969,
+      257.2243957519531
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "D\n2D\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P002-B00035",
+    "paper_id": "R122",
+    "pdf_page": 2,
+    "bbox": [
+      372.518798828125,
+      261.9709777832031,
+      383.6977844238281,
+      268.46942138671875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2l+0\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P002-B00036",
+    "paper_id": "R122",
+    "pdf_page": 2,
+    "bbox": [
+      340.4920959472656,
+      247.22132873535156,
+      476.857666015625,
+      257.7292785644531
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2l+1\n0\nD\n2D\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P002-B00037",
+    "paper_id": "R122",
+    "pdf_page": 2,
+    "bbox": [
+      436.5,
+      261.6824035644531,
+      447.6789855957031,
+      268.18084716796875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2l+0\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P002-B00038",
+    "paper_id": "R122",
+    "pdf_page": 2,
+    "bbox": [
+      418.2157897949219,
+      245.4886016845703,
+      525.512939453125,
+      257.2243957519531
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2l+1\nD\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P002-B00039",
+    "paper_id": "R122",
+    "pdf_page": 2,
+    "bbox": [
+      480.65350341796875,
+      205.5696563720703,
+      491.8319091796875,
+      212.06813049316406
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2l+1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P002-B00040",
+    "paper_id": "R122",
+    "pdf_page": 2,
+    "bbox": [
+      481.113525390625,
+      219.47499084472656,
+      492.2925109863281,
+      225.9734649658203
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2l+0\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P002-B00041",
+    "paper_id": "R122",
+    "pdf_page": 2,
+    "bbox": [
+      468.69488525390625,
+      207.6846923828125,
+      478.8546142578125,
+      215.7197723388672
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "au-1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P002-B00042",
+    "paper_id": "R122",
+    "pdf_page": 2,
+    "bbox": [
+      502.2373046875,
+      261.9709777832031,
+      513.4163208007812,
+      268.46942138671875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2l+0\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P002-B00043",
+    "paper_id": "R122",
+    "pdf_page": 2,
+    "bbox": [
+      487.4410705566406,
+      245.96937561035156,
+      498.62005615234375,
+      252.4678497314453
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2l+1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P002-B00044",
+    "paper_id": "R122",
+    "pdf_page": 2,
+    "bbox": [
+      536.3812255859375,
+      258.4101867675781,
+      547.5601806640625,
+      264.90863037109375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2l+1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P002-B00045",
+    "paper_id": "R122",
+    "pdf_page": 2,
+    "bbox": [
+      323.5284118652344,
+      183.26171875,
+      367.73040771484375,
+      191.79946899414062
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Ă bv-1 bv-1 bv bv\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P002-B00046",
+    "paper_id": "R122",
+    "pdf_page": 2,
+    "bbox": [
+      403.9678039550781,
+      207.32373046875,
+      410.20703125,
+      215.35887145996094
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "a2\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P002-B00047",
+    "paper_id": "R122",
+    "pdf_page": 2,
+    "bbox": [
+      404.3526916503906,
+      221.23162841796875,
+      410.59234619140625,
+      229.2667694091797
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "a3\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P002-B00048",
+    "paper_id": "R122",
+    "pdf_page": 2,
+    "bbox": [
+      339.8905944824219,
+      206.3131103515625,
+      346.12994384765625,
+      214.3483123779297
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "a0\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P002-B00049",
+    "paper_id": "R122",
+    "pdf_page": 2,
+    "bbox": [
+      339.8905944824219,
+      220.79852294921875,
+      346.12994384765625,
+      228.8336639404297
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "a1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P002-B00050",
+    "paper_id": "R122",
+    "pdf_page": 2,
+    "bbox": [
+      412.3656005859375,
+      205.5937042236328,
+      423.54400634765625,
+      212.09217834472656
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2l+1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P002-B00051",
+    "paper_id": "R122",
+    "pdf_page": 2,
+    "bbox": [
+      412.82562255859375,
+      219.49903869628906,
+      424.0046081542969,
+      225.9975128173828
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2l+0\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P002-B00052",
+    "paper_id": "R122",
+    "pdf_page": 2,
+    "bbox": [
+      349.78009033203125,
+      205.5937042236328,
+      360.95849609375,
+      212.09217834472656
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2l+1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P002-B00053",
+    "paper_id": "R122",
+    "pdf_page": 2,
+    "bbox": [
+      350.2401123046875,
+      219.49903869628906,
+      361.41851806640625,
+      225.9975128173828
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2l+0\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P002-B00054",
+    "paper_id": "R122",
+    "pdf_page": 2,
+    "bbox": [
+      311.9970703125,
+      272.9778747558594,
+      563.1890869140625,
+      645.2498168945312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 3.\nThe 2-folded architecture for polynomial multiplication (M2).\nmultiplication of each (x −αj) term takes N clock cycles. Hence,\na total of N(|J| −1) clock cycles are required to compute the\nﬁnal product. The coefﬁcients of the ﬁnal product are located at\nthe registers rN+1,0, rN,⌈|J|/N⌉, · · · , rN,0, · · · , r0,⌈|J|/N⌉, · · · , r0,0\nwith the least signiﬁcant coefﬁcient located at r0,0. The multiplexors\nare added in this architecture to enable multiplier sharing with other\narchitectures. In the remainder of this paper, the architecture in Fig.\n1 is denoted by M1.\nFig. 2 gives the polynomial division (PD) architecture for com-\nputing ˆh(i)(x). According to (2), ˆhj(x) needs to be ﬁrst generated.\nTaking \u0003n\ni=1,i/∈R(x −αi) as the input, ˆhj(x) can be obtained at the\noutputs of the serial dividers. Since the degree of \u0003n\ni=1,i/∈R(x −αi)\nis (n −k −1), the computation of each ˆhj(x) takes (n −k) clock\ncycles. To compute multiple ˆhj(x) in parallel, duplicated copies of\nthe divider can be employed. Then ˆh(i)(x) can be computed by\nmultiplying ˆhj(x) with βj and adding up the products. In the case\nthat the number of ˆhj(x) computed in parallel is less than the total\nnumber of ˆhj(x) need to be added up in ˆh(i)(x), the intermediate\nresults can be stored in a ﬁrst-in-ﬁrst-out (FIFO) buffer and added to\nthe sums computed in later clock cycles. In order to reduce the area\nrequirement, the multiplications with βj can be done by reusing the\nmultipliers in the M1 architecture.\nThe multiplication of two polynomials, a(x) = a0 + a1x + · · · +\nauxu and b(x) = b0 + b1x + · · · + bvxv, can be implemented by an\narchitecture similar to that of an FIR ﬁlter. Fig. 3 shows a 2-folded\narchitecture for polynomial multiplication [12]. This architecture has\n⌈(u + 1)/2⌉taps and each multiplier is time-multiplexed between\ntwo coefﬁcients. Therefore, it computes one valid product coefﬁcient\nevery two clock cycles and takes 2(v + 1) clock cycles to complete\nthe multiplication of a(x) and b(x). At the end, the last u product\ncoefﬁcients are available in the two consecutive registers following\neach adder. In the remainder of this paper, the architecture in Fig. 3\nis referred to as the M2 architecture.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P002-B00055",
+    "paper_id": "R122",
+    "pdf_page": 2,
+    "bbox": [
+      312.0023193359375,
+      653.8294677734375,
+      563.136962890625,
+      727.5841674804688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "B. Basis Conversion Architecture\nThe basis conversion (BC) architecture developed in [12] is shown\nin Fig. 4. In this architecture, two dual-port RAMs are employed to\nstore the coefﬁcients of gi(x, y). During the updating of gr(x, y),\ngi(x, y) with i < r are stored in RAM B and gr(x, y) is stored\nin RAM A. Depending on the number of coefﬁcients updated\nsimultaneously, the coefﬁcients of each aij(x) are stored in one or\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P002-B00056",
+    "paper_id": "R122",
+    "pdf_page": 2,
+    "bbox": [
+      300.5,
+      741.5458984375,
+      311.5,
+      755.9999389648438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "42\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P003-B00057",
+    "paper_id": "R122",
+    "pdf_page": 3,
+    "bbox": [
+      48.959999084472656,
+      118.27751159667969,
+      300.12628173828125,
+      299.3017883300781
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "ri\nsi\nFig. 4.\nThe architecture for basis conversion (BC).\nmultiple memory addresses. The coefﬁcients of each aij(x) are stored\nsuch that the leading coefﬁcient occupies the ﬁrst q bits in the ﬁrst\nmemory block and the rest of the coefﬁcients occupy the following\nmemory cells. In this way, the leading coefﬁcients can be accessed\nwithout search, which facilitates the computation of c in the A3 step\nof Algorithm A. When updating ars(x) in step A4, no coefﬁcient\nshifting is required to align the coefﬁcients with the same x-degree.\nHowever, during the updating of ari(x) for (i ̸= s), the coefﬁcients\nof ari(x) and asi(x) may not be aligned. In this case, Shifter B is\nused to shift the coefﬁcients of asi(x). After the updating, the ﬁrst\ncoefﬁcient of ars(x) becomes zero and several following coefﬁcients\nmay also become zero. For the updated ari(x) (i ̸= s), the ﬁrst\nseveral coefﬁcients may be zero too. The zeros are shifted out by\nShifter A before the updated ari(x) is passed back to the memory.\nFor more details, the interested reader is referred to [12].\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P003-B00058",
+    "paper_id": "R122",
+    "pdf_page": 3,
+    "bbox": [
+      48.957733154296875,
+      307.2549743652344,
+      300.0582580566406,
+      435.6241455078125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "IV. COMPUTATION SCHEDULING\nThe generator polynomial construction and basis conversion can be\npipelined. Hence, the overall latency of the interpolation is decided by\nthe maximum latency of these two steps. The latency of the generator\nconstruction can be reduced by using high level of parallelism. For the\nbasis conversion, its latency is decided by the number of coefﬁcients\nupdated in parallel. As a result, the overall interpolation latency\ndepends on the number of coefﬁcients updated in parallel in the basis\nconversion. In this section, two schemes with different numbers of\ncoefﬁcients updated in parallel are discussed. To explain the schemes,\na (255, 239) RS code is used as an example. In this case, from (1), the\nmaximum number of coefﬁcients in each aij(x) is 2(n −k) = 32.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P003-B00059",
+    "paper_id": "R122",
+    "pdf_page": 3,
+    "bbox": [
+      48.956207275390625,
+      443.6030578613281,
+      300.1122741699219,
+      660.0108642578125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "A. 32 coefﬁcients updated in parallel\nDenote the number of coefﬁcients updated in parallel by P. In\nthis scheme, P = 32. Accordingly, the coefﬁcients of each ari(x)\ncan be updated in one clock cycle. In each iteration of Algorithm A\nwith r = 1, only the coefﬁcients of a10(x) and a11(x) need to be\nupdated and thus two clock cycles are required. In each iteration with\nr = 2, a22(x) is involved in the updating. Hence, three clock cycles\nare required. From simulations, it has been found that on average at\nmost 164 clock cycles are needed to ﬁnish basis conversion when\nthe frame error rate (FER) of the BGMD decoding is less than 10−2,\nwhich is the practical range for most applications. In addition, this\naverage clock cycle number decreases with FER.\nIn order to increase hardware utilization efﬁciency, the genera-\ntor construction needs to be ﬁnished in around 164 clock cycles\nwith the least silicon area. Accordingly, the computational units\nand scheduling schemes for the generator construction need to be\njointly optimized to achieve this goal. Now take the M2 architec-\nture as an example. M2 is employed to compute the polynomial\nmultiplications in the generator construction. The multiplications\ninclude \u0003\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P003-B00060",
+    "paper_id": "R122",
+    "pdf_page": 3,
+    "bbox": [
+      48.966583251953125,
+      650.7269287109375,
+      300.08856201171875,
+      665.44970703125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "j∈A(x −αj) to generate g0(x, y),\n\u0003\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P003-B00061",
+    "paper_id": "R122",
+    "pdf_page": 3,
+    "bbox": [
+      48.957923889160156,
+      660.929443359375,
+      300.1122741699219,
+      727.581787109375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "j∈A∪B(x−αj)×ˆh(0)(x) to produce a10(x), and ˆh(0)(x)×ˆh(1)(x)\nto compute a20(x). Since the maximum x-degree of the polynomials\ninvolved in these three multiplications is less than or equal to\n(n −k), these multiplications take at most (n −k) × 3 × NM2\nclock cycles, where NM2 is the folding factor used in the M2\narchitecture. Accordingly, the largest folding factor can be used for\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P003-B00062",
+    "paper_id": "R122",
+    "pdf_page": 3,
+    "bbox": [
+      396.1285095214844,
+      113.43680572509766,
+      411.4631042480469,
+      119.98236846923828
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "4(n-k)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P003-B00063",
+    "paper_id": "R122",
+    "pdf_page": 3,
+    "bbox": [
+      337.31939697265625,
+      34.97328567504883,
+      366.1750793457031,
+      50.20759963989258
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "\u000b\n\f\nj\nj R x\nD\n3\n\u0010\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P003-B00064",
+    "paper_id": "R122",
+    "pdf_page": 3,
+    "bbox": [
+      401.2496643066406,
+      100.63265228271484,
+      457.2974548339844,
+      109.7716293334961
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "\u000b \f\n0\nˆh\n\u000b \f1\nˆh\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P003-B00065",
+    "paper_id": "R122",
+    "pdf_page": 3,
+    "bbox": [
+      380.1286315917969,
+      63.846248626708984,
+      516.0179443359375,
+      77.94683837890625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "\u000b\n\f\n\u000b\n\f\nj\nj\nj A B\nj A\nx\nx\nD\nD\n \n\n3\n\u0010\n3\n\u0010\n\u000b \f\n\u000b \f\n0\n1\nˆ\nˆ\nh\nh\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P003-B00066",
+    "paper_id": "R122",
+    "pdf_page": 3,
+    "bbox": [
+      442.2016906738281,
+      158.72804260253906,
+      463.9029235839844,
+      166.36460876464844
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "12(n-k)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P003-B00067",
+    "paper_id": "R122",
+    "pdf_page": 3,
+    "bbox": [
+      317.53955078125,
+      52.92469787597656,
+      327.0551452636719,
+      60.56126403808594
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "M1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P003-B00068",
+    "paper_id": "R122",
+    "pdf_page": 3,
+    "bbox": [
+      317.53955078125,
+      83.99787902832031,
+      327.0551452636719,
+      91.63444519042969
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "M2\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P003-B00069",
+    "paper_id": "R122",
+    "pdf_page": 3,
+    "bbox": [
+      396.1285095214844,
+      85.2939224243164,
+      411.4631042480469,
+      91.83948516845703
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "4(n-k)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P003-B00070",
+    "paper_id": "R122",
+    "pdf_page": 3,
+    "bbox": [
+      445.9060974121094,
+      113.43680572509766,
+      461.2400817871094,
+      119.98236846923828
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "4(n-k)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P003-B00071",
+    "paper_id": "R122",
+    "pdf_page": 3,
+    "bbox": [
+      439.0631103515625,
+      141.68247985839844,
+      453.1165466308594,
+      148.61712646484375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "g1, g2\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P003-B00072",
+    "paper_id": "R122",
+    "pdf_page": 3,
+    "bbox": [
+      443.923095703125,
+      63.92311096191406,
+      487.9886474609375,
+      79.09477233886719
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "\u000b\n\f\n\u000b \f\n0\nˆ\nj\nj A\nB x\nh\nD\n \n3\n\u0010\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P003-B00073",
+    "paper_id": "R122",
+    "pdf_page": 3,
+    "bbox": [
+      531.8527221679688,
+      141.68247985839844,
+      545.8801879882812,
+      148.61712646484375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "g1, g2\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P003-B00074",
+    "paper_id": "R122",
+    "pdf_page": 3,
+    "bbox": [
+      532.2642822265625,
+      85.2939224243164,
+      547.5953369140625,
+      91.83948516845703
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "4(n-k)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P003-B00075",
+    "paper_id": "R122",
+    "pdf_page": 3,
+    "bbox": [
+      445.9060974121094,
+      85.2939224243164,
+      461.2400817871094,
+      91.83948516845703
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "4(n-k)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P003-B00076",
+    "paper_id": "R122",
+    "pdf_page": 3,
+    "bbox": [
+      346.35101318359375,
+      53.883705139160156,
+      361.6820983886719,
+      60.42926788330078
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "4(n-k)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P003-B00077",
+    "paper_id": "R122",
+    "pdf_page": 3,
+    "bbox": [
+      495.24609375,
+      85.2939224243164,
+      510.580078125,
+      91.83948516845703
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "4(n-k)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P003-B00078",
+    "paper_id": "R122",
+    "pdf_page": 3,
+    "bbox": [
+      534.7338256835938,
+      113.48819732666016,
+      550.0661010742188,
+      120.03376007080078
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "4(n-k)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P003-B00079",
+    "paper_id": "R122",
+    "pdf_page": 3,
+    "bbox": [
+      491.7218933105469,
+      53.523475646972656,
+      507.052978515625,
+      60.06903839111328
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "4(n-k)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P003-B00080",
+    "paper_id": "R122",
+    "pdf_page": 3,
+    "bbox": [
+      312.0,
+      171.6980438232422,
+      563.126708984375,
+      256.4534912109375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 5.\nScheduling of the computations (P=32).\nthe M2 architecture is ⌈164/(3(n −k))⌉= 4. Similarly, it can be\nderived that the maximum folding factor can be used for the M1\narchitecture is four and the number of dividers in the PD architecture\nis four.\nAn optimized scheduling scheme is developed as shown in Fig. 5\nfor the computations in the generator construction for this P = 32\ncase. At the beginning of each interpolation, \u0003\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P003-B00081",
+    "paper_id": "R122",
+    "pdf_page": 3,
+    "bbox": [
+      312.0008850097656,
+      247.16690063476562,
+      563.052001953125,
+      271.36724853515625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "j /∈R(x −αj) is\nﬁrst computed in M1. During the computation, the partial products\n\u0003\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P003-B00082",
+    "paper_id": "R122",
+    "pdf_page": 3,
+    "bbox": [
+      312.0013427734375,
+      280.1668701171875,
+      562.9638671875,
+      293.455078125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "j /∈R(x −αj) is completed, M2 starts to compute\n\u0003\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P003-B00083",
+    "paper_id": "R122",
+    "pdf_page": 3,
+    "bbox": [
+      312.00189208984375,
+      291.2068786621094,
+      563.1143798828125,
+      349.97271728515625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "j∈A(x −αj). At the same time, PD starts\nto compute ˆh0(x) and ˆh1(x). Due to the multiplier sharing between\nM1 and PD, M1 is also occupied at the same time. Since there are\nfour divider units in the PD architecture, ˆh0(x) is computed after\n4(n −k) clock cycles. At this point, M2 is available to compute\n\u0003\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P003-B00084",
+    "paper_id": "R122",
+    "pdf_page": 3,
+    "bbox": [
+      312.0059814453125,
+      345.3238830566406,
+      563.099853515625,
+      413.5393981933594
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "j∈A∪B(x −αj) × ˆh(0)(x). After that, since both ˆh(0)(x) and\nˆh(1)(x) are ready, M2 begins to compute ˆh(0)(x) × ˆh(1)(x). When\nthe product of ˆh(0)(x) and ˆh(1)(x) is computed, the basis conversion\non g1(x, y) and g2(x, y) starts. In Fig. 5, the bars with solid lines\nand those with dashed lines denote the computations in consecutive\ninterpolations.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P003-B00085",
+    "paper_id": "R122",
+    "pdf_page": 3,
+    "bbox": [
+      311.99957275390625,
+      422.4866638183594,
+      563.01708984375,
+      467.2095642089844
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "B. 8 coefﬁcients updated in parallel\nIn this scheme, eight coefﬁcients are updated at a time. Now, P =\n8 < 32 and thus the updating of each ari(x) requires multiple clock\ncycles. Since g0(x, y) and g1(x, y) in (1) share the common factor\n\u0003\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P003-B00086",
+    "paper_id": "R122",
+    "pdf_page": 3,
+    "bbox": [
+      312.005615234375,
+      464.9668884277344,
+      563.1544799804688,
+      508.0133056640625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "j∈A∪B(x −αj), the latency of updating g1(X, Y ) can be reduced\nby taking out this common factor ﬁrst. As a result, the maximum\nx-degree of the polynomials involved in the updating of g′\n1(x, y)\n= y−ˆh(0)(x) by using g′\n0(x, y) = \u0003\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P003-B00087",
+    "paper_id": "R122",
+    "pdf_page": 3,
+    "bbox": [
+      311.9895324707031,
+      498.0868835449219,
+      563.0681762695312,
+      606.503662109375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "j∈A(x−αj) becomes (n−k) =\n16. During the updating of g2(x, y), no common factor can be taken\nout and the maximum x-degree of the polynomials remains 32. From\nsimulations, the average latency of basis conversion with P = 8 is\nat most 451 clock cycles when the FER of the BGMD decoding is\nless than 10−2.\nTo achieve the highest efﬁciency, the generator construction needs\nto be ﬁnished in around 451 clock cycles with the least hardware\nrequirement. An optimized scheduling scheme is developed for this\ncase as shown in Fig. 6. The computation of \u0003\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P003-B00088",
+    "paper_id": "R122",
+    "pdf_page": 3,
+    "bbox": [
+      311.98626708984375,
+      597.2069091796875,
+      563.16357421875,
+      727.581787109375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "j /∈R(x −αj)\nusing the M1 architecture requires NM1(n −k −1) clock cycles,\nwhere NM1 is the folding factor of the M1 architecture. Although\n⌈451/(n−k−1)⌉= 31, there should be at least one multiplier-adder\nunit in the folded M1 architecture, which corresponds to NM1 = 16.\nHence the maximum folding factor can be used for M1 is 16. Assume\nthat NP D is the number of divider units employed in PD. The\ncomputation of ˆh(0)(x) and ˆh(1)(x) in the PD architecture takes\n⌈16/NP D⌉×2(n−k) clock cycles. To make full use of the hardware\nin the PD architecture, the value of ⌈16/NP D⌉should be around\n451/2(n −k)\n.= 14. As a result, NP D = 1 is chosen. In this\nscheme, sharing multiplier between the M1 and PD architectures will\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P003-B00089",
+    "paper_id": "R122",
+    "pdf_page": 3,
+    "bbox": [
+      300.5,
+      741.5458984375,
+      311.5,
+      755.9999389648438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "43\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00090",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      92.0,
+      38.333333333333336,
+      454.0,
+      44.333333333333336
+    ],
+    "source_method": "ocr",
+    "text_raw": "11 X 一 TABLE II",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00091",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      204.0,
+      41.666666666666664,
+      220.0,
+      48.333333333333336
+    ],
+    "source_method": "ocr",
+    "text_raw": "以0躬@",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00092",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      365.3333333333333,
+      47.0,
+      510.0,
+      53.666666666666664
+    ],
+    "source_method": "ocr",
+    "text_raw": "GATE COUNTS AND CRITICAL PATHS (P=8)",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00093",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      98.66666666666667,
+      54.0,
+      279.3333333333333,
+      60.0
+    ],
+    "source_method": "ocr",
+    "text_raw": "16 （ 小 k ） 160 卜 k ） 16 ． k ） 16 （ 小 k ） 160 卜 k ）",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00094",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      376.3333333333333,
+      66.0,
+      538.3333333333334,
+      70.66666666666667
+    ],
+    "source_method": "ocr",
+    "text_raw": "72XOR+48AND+ 120Mux 7XOR+ 1 AND+4Mux",
+    "overlapping_table_regions": [
+      "R122-P004-F02",
+      "R122-P004-F03"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00095",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      338.6666666666667,
+      74.33333333333333,
+      538.3333333333334,
+      79.0
+    ],
+    "source_method": "ocr",
+    "text_raw": "M2 72XOR+48AND+ 120Mux 7XOR+ 1 AND+4Mux",
+    "overlapping_table_regions": [
+      "R122-P004-F02",
+      "R122-P004-F03"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00096",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      61.666666666666664,
+      81.33333333333333,
+      528.3333333333334,
+      87.66666666666667
+    ],
+    "source_method": "ocr",
+    "text_raw": "PD 16 （ 小 k ） 16 （ ' 卜 k ） 144XOR+96AND 7XOR+ 1 AND",
+    "overlapping_table_regions": [
+      "R122-P004-F02",
+      "R122-P004-F03"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00097",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      339.0,
+      91.0,
+      538.3333333333334,
+      96.0
+    ],
+    "source_method": "ocr",
+    "text_raw": "BC 640XOR + 432AND + 140R + 576Mux 7XOR+ 1 AND+5Mux",
+    "overlapping_table_regions": [
+      "R122-P004-F02",
+      "R122-P004-F03"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00098",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      336.3333333333333,
+      99.66666666666667,
+      514.0,
+      104.66666666666667
+    ],
+    "source_method": "ocr",
+    "text_raw": "Total 928XOR + 624AND + 140R + 816Mux N/A",
+    "overlapping_table_regions": [
+      "R122-P004-F02",
+      "R122-P004-F03"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00099",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      61.666666666666664,
+      108.33333333333333,
+      275.3333333333333,
+      114.0
+    ],
+    "source_method": "ocr",
+    "text_raw": "M2 16 （ 小 k ） 16 伊 ． k ） 16 （ n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00100",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      446.3333333333333,
+      129.0,
+      511.3333333333333,
+      134.0
+    ],
+    "source_method": "ocr",
+    "text_raw": "P = 32 P = 16 P=8",
+    "overlapping_table_regions": [
+      "R122-P004-F02",
+      "R122-P004-F03"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00101",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      61.666666666666664,
+      136.33333333333334,
+      511.6666666666667,
+      143.66666666666666
+    ],
+    "source_method": "ocr",
+    "text_raw": "BC Throughput (normalized) 0 75 0 35",
+    "overlapping_table_regions": [
+      "R122-P004-F02",
+      "R122-P004-F03"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00102",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      374.0,
+      145.66666666666666,
+      486.6666666666667,
+      151.33333333333334
+    ],
+    "source_method": "ocr",
+    "text_raw": "area (normalized) l. 84 1 34",
+    "overlapping_table_regions": [
+      "R122-P004-F02",
+      "R122-P004-F03"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00103",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      215.33333333333334,
+      151.66666666666666,
+      512.0,
+      159.0
+    ],
+    "source_method": "ocr",
+    "text_raw": "32 幻 0 95 0 60",
+    "overlapping_table_regions": [
+      "R122-P004-F02",
+      "R122-P004-F03"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00104",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      96.33333333333333,
+      163.0,
+      562.6666666666666,
+      171.0
+    ],
+    "source_method": "ocr",
+    "text_raw": "Fig 6 Scheduling Of the computations （ P = 8 ） The number Of clock the is",
+    "overlapping_table_regions": [
+      "R122-P004-F02",
+      "R122-P004-F03"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00105",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      160.33333333333334,
+      175.33333333333334,
+      418.0,
+      184.33333333333334
+    ],
+    "source_method": "ocr",
+    "text_raw": "， max(451, 32 （ “ 一 = 512",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00106",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      231.66666666666666,
+      182.33333333333334,
+      234.66666666666666,
+      186.66666666666666
+    ],
+    "source_method": "ocr",
+    "text_raw": "0",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00107",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      49.0,
+      182.0,
+      299.6666666666667,
+      192.33333333333334
+    ],
+    "source_method": "ocr",
+    "text_raw": "the PD architecture t0 compute / 0 ） After (@) is computed,",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00108",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      168.33333333333334,
+      186.0,
+      562.3333333333334,
+      194.66666666666666
+    ],
+    "source_method": "ocr",
+    "text_raw": "与 ． ln our previous 卩 2 ] the scheme with 尸 = 16 was studied.",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00109",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      49.0,
+      194.0,
+      287.0,
+      203.33333333333334
+    ],
+    "source_method": "ocr",
+    "text_raw": "昴 0 and 虽 0 are ready and the basi s conversion Of 虽 0",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00110",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      67.0,
+      197.33333333333334,
+      562.3333333333334,
+      205.66666666666666
+    ],
+    "source_method": "ocr",
+    "text_raw": "： ： ： The hardware requirement Of this architecture is equivalent tO 8215",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00111",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      49.0,
+      204.66666666666666,
+      299.6666666666667,
+      214.33333333333334
+    ],
+    "source_method": "ocr",
+    "text_raw": "can start. The updating 0f g{@, takes at most 6 （ “ 一 到 After the",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00112",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      262.6666666666667,
+      208.33333333333334,
+      563.0,
+      216.66666666666666
+    ],
+    "source_method": "ocr",
+    "text_raw": "， XOR gates and the critical path has 12 gates. The latency 0f the",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00113",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      243.33333333333334,
+      219.33333333333334,
+      476.0,
+      227.66666666666666
+    ],
+    "source_method": "ocr",
+    "text_raw": "jeAuB interpolation is 256 clock cycles on average.",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00114",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      49.0,
+      227.33333333333334,
+      263.6666666666667,
+      236.33333333333334
+    ],
+    "source_method": "ocr",
+    "text_raw": "needs t0 be multiplied back t0 the updated 0 and",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00115",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      49.0,
+      238.0,
+      299.6666666666667,
+      247.33333333333334
+    ],
+    "source_method": "ocr",
+    "text_raw": "At the end 0f g{@, updating, the sum 0f the maximum x-degree",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00116",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      312.3333333333333,
+      241.0,
+      563.0,
+      249.33333333333334
+    ],
+    "source_method": "ocr",
+    "text_raw": "architectures The architecture with P = 32 can achieve the highest",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00117",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      49.0,
+      249.33333333333334,
+      300.0,
+      258.3333333333333
+    ],
+    "source_method": "ocr",
+    "text_raw": "in 00 ） and that in （ .T ） is at most （ “ 一 到 for both 0",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00118",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      143.0,
+      252.33333333333334,
+      563.0,
+      260.6666666666667
+    ],
+    "source_method": "ocr",
+    "text_raw": "1 throughput, while the architecture with 尸 = 8 requires the least",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00119",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      49.333333333333336,
+      260.3333333333333,
+      300.0,
+      269.3333333333333
+    ],
+    "source_method": "ocr",
+    "text_raw": "and 1. Hence multiplying 0 一 ） back takes at",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00120",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      122.0,
+      263.3333333333333,
+      562.6666666666666,
+      271.6666666666667
+    ],
+    "source_method": "ocr",
+    "text_raw": "， jeAuB hardware. ln terms Of speed/area ratiO the architecture with 尸 = 16",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00121",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      49.0,
+      271.3333333333333,
+      297.6666666666667,
+      280.3333333333333
+    ],
+    "source_method": "ocr",
+    "text_raw": "most 2 一 k)NM2 clock cycles in the M2 architecture. Therefore",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00122",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      82.33333333333333,
+      274.0,
+      563.0,
+      282.3333333333333
+    ],
+    "source_method": "ocr",
+    "text_raw": "， ， is the most efficient. AdditionaIIy, the architecture with 尸 = 32 can",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00123",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      237.66666666666666,
+      280.6666666666667,
+      242.66666666666666,
+      287.0
+    ],
+    "source_method": "ocr",
+    "text_raw": "1 ）",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00124",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      49.0,
+      282.3333333333333,
+      297.6666666666667,
+      291.3333333333333
+    ],
+    "source_method": "ocr",
+    "text_raw": "the maximum NM2 can be used is 16 After 0 ） is derived",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00125",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      97.66666666666667,
+      291.6666666666667,
+      143.33333333333334,
+      298.0
+    ],
+    "source_method": "ocr",
+    "text_raw": "0 ） 1 ）",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00126",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      49.333333333333336,
+      293.3333333333333,
+      299.6666666666667,
+      302.3333333333333
+    ],
+    "source_method": "ocr",
+    "text_raw": "a20 （ .T ） = 0 ） × 0 ） can be computed. Different from the",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00127",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      312.3333333333333,
+      296.0,
+      530.3333333333334,
+      304.6666666666667
+    ],
+    "source_method": "ocr",
+    "text_raw": "P = 16 it requires 37 ％ more hardware and is 33 ％ faster.",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00128",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      49.0,
+      304.3333333333333,
+      299.6666666666667,
+      313.3333333333333
+    ],
+    "source_method": "ocr",
+    "text_raw": "previous scheme computmg 020@) by M2 here will COSt additional",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00129",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      49.0,
+      326.3333333333333,
+      299.0,
+      335.3333333333333
+    ],
+    "source_method": "ocr",
+    "text_raw": "idle time 020@) can be computed by reusing the 16-foIded M I",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00130",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      49.333333333333336,
+      337.6666666666667,
+      300.0,
+      346.0
+    ],
+    "source_method": "ocr",
+    "text_raw": "architecture. AIthough a 16-tO-1 multiplexor needs tO be added tO",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00131",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      49.0,
+      348.6666666666667,
+      299.6666666666667,
+      357.0
+    ],
+    "source_method": "ocr",
+    "text_raw": "the input Of the multiplier in MI reusing the M 1 architecture leads",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00132",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      312.0,
+      354.3333333333333,
+      563.0,
+      362.6666666666667
+    ],
+    "source_method": "ocr",
+    "text_raw": "For schemes with different numbers 0f coefficients updated in parallel",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00133",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      49.0,
+      359.3333333333333,
+      299.6666666666667,
+      368.3333333333333
+    ],
+    "source_method": "ocr",
+    "text_raw": "tO higher efficiency. This computation takes 1607 一 左 ） clock cycles.",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00134",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      49.0,
+      370.3333333333333,
+      300.0,
+      379.3333333333333
+    ],
+    "source_method": "ocr",
+    "text_raw": "After g2@, is constructed and 0 一 a ） is multiplied back",
+    "overlapping_table_regions": [
+      "R122-P004-F01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00135",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      49.0,
+      381.0,
+      285.0,
+      390.3333333333333
+    ],
+    "source_method": "ocr",
+    "text_raw": "tO go(), and 虽@, the basis conversion Of g2@, starts.",
+    "overlapping_table_regions": [
+      "R122-P004-F01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00136",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      58.0,
+      409.3333333333333,
+      463.0,
+      417.6666666666667
+    ],
+    "source_method": "ocr",
+    "text_raw": "TabIe I lists the gate count and critical path 0f each bulldmg block REFERENCES",
+    "overlapping_table_regions": [
+      "R122-P004-F01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00137",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      49.0,
+      420.3333333333333,
+      560.3333333333334,
+      428.6666666666667
+    ],
+    "source_method": "ocr",
+    "text_raw": "in the LO interpolation architecture for a （ 255 239 ） RS code with 田 R. Koetter and A. Vardy, 'AIgebra1c soft-declslon decoding of Reed",
+    "overlapping_table_regions": [
+      "R122-P004-F01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00138",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      326.0,
+      429.6666666666667,
+      560.3333333333334,
+      435.6666666666667
+    ],
+    "source_method": "ocr",
+    "text_raw": "SoIomon codes ” IEEE 7 / 、 I. 2809 2825",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00139",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      49.333333333333336,
+      430.0,
+      562.6666666666666,
+      438.0
+    ],
+    "source_method": "ocr",
+    "text_raw": "尸 32 AII the in this table and the Muxes ， m & 可 m ． 777e00 、 ℃ 4901) pp. 一 ，",
+    "overlapping_table_regions": [
+      "R122-P004-F01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00140",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      59.0,
+      431.3333333333333,
+      512.0,
+      439.6666666666667
+    ],
+    "source_method": "ocr",
+    "text_raw": "= ， gates are 2-input gates ， ，",
+    "overlapping_table_regions": [
+      "R122-P004-F01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00141",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      326.0,
+      439.0,
+      359.0,
+      444.6666666666667
+    ],
+    "source_method": "ocr",
+    "text_raw": "Nov. 2003",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00142",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      49.0,
+      442.3333333333333,
+      361.0,
+      449.0
+    ],
+    "source_method": "ocr",
+    "text_raw": "refer I -bit 2 1 field arithmetic ．",
+    "overlapping_table_regions": [
+      "R122-P004-F01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00143",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      298.0,
+      447.6666666666667,
+      522.6666666666666,
+      453.6666666666667
+    ],
+    "source_method": "ocr",
+    "text_raw": "， 2 J Bellorado and A Kavcic \"A Method for",
+    "overlapping_table_regions": [
+      "R122-P004-F01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00144",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      49.333333333333336,
+      452.0,
+      299.6666666666667,
+      462.0
+    ],
+    "source_method": "ocr",
+    "text_raw": "a G 丆 （ 28 ） multiplier can be implemented by 64 XOR gates and 48",
+    "overlapping_table_regions": [
+      "R122-P004-F01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00145",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      359.6666666666667,
+      456.6666666666667,
+      551.0,
+      462.6666666666667
+    ],
+    "source_method": "ocr",
+    "text_raw": "Of Reed-SoIomon Codes ， in 尸 SeattIe Jul. 2006",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00146",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      49.0,
+      464.3333333333333,
+      560.3333333333334,
+      472.6666666666667
+    ],
+    "source_method": "ocr",
+    "text_raw": "AND gates with 6 XOR gates and 1 AND gate in the critical path. [ 3 ] J Jiang and K Narayanan, \"AIgebraic soft declsion decodlng of Reed",
+    "overlapping_table_regions": [
+      "R122-P004-F01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00147",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      326.0,
+      474.3333333333333,
+      562.6666666666666,
+      480.3333333333333
+    ],
+    "source_method": "ocr",
+    "text_raw": "SoIomon codes bit-level soft informatlon ” Proc. 4 Con-",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00148",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      49.0,
+      475.3333333333333,
+      544.0,
+      483.6666666666667
+    ],
+    "source_method": "ocr",
+    "text_raw": "The tOtaI number Of registers required in our design is 720 Since the usmg ， ln ， 0 ”",
+    "overlapping_table_regions": [
+      "R122-P004-F01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00149",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      338.0,
+      483.3333333333333,
+      519.0,
+      490.6666666666667
+    ],
+    "source_method": "ocr",
+    "text_raw": "” 齠 0 ” Communications, Control and Conp ／ ” 補 ” g 2006",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00150",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      49.0,
+      486.0,
+      520.6666666666666,
+      495.0
+    ],
+    "source_method": "ocr",
+    "text_raw": "maximum number Of coefficients for each (.T) is 32 ， 、",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00151",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      312.6666666666667,
+      492.3333333333333,
+      562.6666666666666,
+      499.3333333333333
+    ],
+    "source_method": "ocr",
+    "text_raw": "[ 4 ] R. R. Nielson, List decoder of Linear Block Codes Ph.D theSIS Techmcal",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00152",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      49.333333333333336,
+      497.3333333333333,
+      299.6666666666667,
+      505.6666666666667
+    ],
+    "source_method": "ocr",
+    "text_raw": "of 32 × 3 × 3 = 288 bytes is required. Each AND gate or OR gate",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00153",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      326.0,
+      501.3333333333333,
+      423.0,
+      508.6666666666667
+    ],
+    "source_method": "ocr",
+    "text_raw": "University of Denmark 2 （ l.",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00154",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      49.0,
+      508.3333333333333,
+      563.0,
+      516.6666666666666
+    ],
+    "source_method": "ocr",
+    "text_raw": "occupies 3 / 4 of the area 0f an XOR each memory cell and Mux 5 W. J F. R. R Koetter and P. Gulak \"A VLSI",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00155",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      188.66666666666666,
+      510.3333333333333,
+      527.6666666666666,
+      517.6666666666666
+    ],
+    "source_method": "ocr",
+    "text_raw": "， [ ] 、 Gross, Ksch1schang, 、 ，",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00156",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      326.0,
+      528.0,
+      507.3333333333333,
+      534.0
+    ],
+    "source_method": "ocr",
+    "text_raw": "codes ” in 尸 SiPS San Oct. 2002 39 44",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00157",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      49.0,
+      528.3333333333334,
+      509.0,
+      537.0
+    ],
+    "source_method": "ocr",
+    "text_raw": "times Of the Of XOR. thi intO the hardware ， ro 匚 ， D1ego, ， pp 、 一 ．",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00158",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      312.6666666666667,
+      537.0,
+      563.0,
+      544.3333333333334
+    ],
+    "source_method": "ocr",
+    "text_raw": "[ 6 ] R. Koetter and A. Vardy, A complexity reducmg transformation m",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00159",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      49.0,
+      541.3333333333334,
+      299.6666666666667,
+      549.6666666666666
+    ],
+    "source_method": "ocr",
+    "text_raw": "requirement is equivalent tO 113 ll XOR gates. This gate number does",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00160",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      238.66666666666666,
+      555.3333333333334,
+      421.3333333333333,
+      562.3333333333334
+    ],
+    "source_method": "ocr",
+    "text_raw": "， France Mar. 2003 pp 10 一 13",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00161",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      49.333333333333336,
+      563.3333333333334,
+      562.6666666666666,
+      570.0
+    ],
+    "source_method": "ocr",
+    "text_raw": "Of the architecture with 尸 32 has 12 The A Ahmed R. Koetter and N. ' VLSI architecture for soft-",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00162",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      326.0,
+      573.0,
+      561.0,
+      579.0
+    ],
+    "source_method": "ocr",
+    "text_raw": "decision of Reed-SoIomon codes ” Proc. ICC Par1S France",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00163",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      49.333333333333336,
+      573.3333333333334,
+      562.6666666666666,
+      583.0
+    ],
+    "source_method": "ocr",
+    "text_raw": "of the interpolation is max(164, 12 （ “ 一 到 ） 192 clock cycles. decoding ， ln ， ， ，",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00164",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      325.6666666666667,
+      582.3333333333334,
+      409.3333333333333,
+      589.6666666666666
+    ],
+    "source_method": "ocr",
+    "text_raw": "Jun. 2004 pp 、 2584 一 2590",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00165",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      312.6666666666667,
+      591.0,
+      562.6666666666666,
+      598.3333333333334
+    ],
+    "source_method": "ocr",
+    "text_raw": "[ 8 ] X. Zhang, \"Reduced complexity interpolation architecture for soft-",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00166",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      100.0,
+      595.3333333333334,
+      249.33333333333334,
+      602.0
+    ],
+    "source_method": "ocr",
+    "text_raw": "GATE COUNTS AND CRITICAL PATHS （ P = 32 ）",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00167",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      326.0,
+      600.0,
+      562.0,
+      607.3333333333334
+    ],
+    "source_method": "ocr",
+    "text_raw": "decision Reed-SoIomon decoding,' IEEE 7 m & 0 0 “ 黑 e S 加 g ' ：",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00168",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      326.0,
+      609.0,
+      506.6666666666667,
+      616.3333333333334
+    ],
+    "source_method": "ocr",
+    "text_raw": "0 S / 丿 Syst., 、 ℃ I. 14 no. 10 pp. I 巧 6 一 116L Oct. 2006",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00169",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      61.333333333333336,
+      614.3333333333334,
+      277.6666666666667,
+      620.6666666666666
+    ],
+    "source_method": "ocr",
+    "text_raw": "Multiplier 64XOR+48AND 6XOR+ 1 AND",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00170",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      312.6666666666667,
+      618.0,
+      562.6666666666666,
+      625.3333333333334
+    ],
+    "source_method": "ocr",
+    "text_raw": "[ 9 ] Z. Wang and J. Ma \"High-speed lnterpolation architecture for soft-",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00171",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      66.66666666666667,
+      622.6666666666666,
+      397.6666666666667,
+      627.3333333333334
+    ],
+    "source_method": "ocr",
+    "text_raw": "Adder 8XOR 1 XOR ，",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00172",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      326.0,
+      626.6666666666666,
+      562.6666666666666,
+      632.6666666666666
+    ],
+    "source_method": "ocr",
+    "text_raw": "decision of Reed-SoIomon codes ” IEEE 7 0 & 化",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00173",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      354.3333333333333,
+      627.0,
+      557.0,
+      634.0
+    ],
+    "source_method": "ocr",
+    "text_raw": "decodlng ， m & 0 “ 黑 e 迢",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00174",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      118.66666666666667,
+      631.0,
+      287.6666666666667,
+      635.6666666666666
+    ],
+    "source_method": "ocr",
+    "text_raw": "288XOR + 192AND+32Mux 7XOR+ 1 AND+ ] Mux",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00175",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      332.6666666666667,
+      635.6666666666666,
+      518.0,
+      643.0
+    ],
+    "source_method": "ocr",
+    "text_raw": "怊 g ' ： 0 S / 丿 Syst., vol. 14 no. 9 pp. 937 一 950 Sep. 2006",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00176",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      70.33333333333333,
+      639.3333333333334,
+      519.6666666666666,
+      644.3333333333334
+    ],
+    "source_method": "ocr",
+    "text_raw": "M2 288XOR+ 192AND+ 128Mux 7XOR+ 1 AND+ ] Mux ， ， ， ，",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00177",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      312.6666666666667,
+      644.6666666666666,
+      563.0,
+      652.0
+    ],
+    "source_method": "ocr",
+    "text_raw": "卩 0 ] K. Lee and M. O'Sullivan \"An interpolation algorithm usmg Grobner",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00178",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      131.0,
+      647.6666666666666,
+      418.3333333333333,
+      652.6666666666666
+    ],
+    "source_method": "ocr",
+    "text_raw": "320XOR + 192AND 9XOR+ 1 AND ，",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00179",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      345.6666666666667,
+      653.6666666666666,
+      561.6666666666666,
+      659.6666666666666
+    ],
+    "source_method": "ocr",
+    "text_raw": "for soft-decislon of ” in / / 7 '",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00180",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      70.66666666666667,
+      654.0,
+      554.0,
+      661.0
+    ],
+    "source_method": "ocr",
+    "text_raw": "BC 2368XOR + 1584AND+ 140R+ 1792Mux 7XOR+ 1 AND+4Mux bases decoding Reed-SoIomon codes Proc. 5",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00181",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      68.33333333333333,
+      662.6666666666666,
+      434.0,
+      670.0
+    ],
+    "source_method": "ocr",
+    "text_raw": "Total 3264XOR + 2160AND+ 140R+ 1952Mux N/A SeattIe JuI. 2006 pp. 2032 一 2036",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00182",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      58.0,
+      675.0,
+      403.6666666666667,
+      683.3333333333334
+    ],
+    "source_method": "ocr",
+    "text_raw": "For the architecture with 尸 = 8 the count and critical path ，",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00183",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      326.0,
+      680.6666666666666,
+      562.6666666666666,
+      688.3333333333334
+    ],
+    "source_method": "ocr",
+    "text_raw": "soft-decision Reed-SoIomon decodmg,\" m 尸 ro 匚 / SC 蓋 5 New Orlean May",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00184",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      49.333333333333336,
+      686.0,
+      300.6666666666667,
+      694.3333333333334
+    ],
+    "source_method": "ocr",
+    "text_raw": "0f each building block is shown in Table II. The total number 0f",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00185",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      326.0,
+      689.6666666666666,
+      393.3333333333333,
+      697.0
+    ],
+    "source_method": "ocr",
+    "text_raw": "2007 pp. 1413 一 1416",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00186",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      49.0,
+      697.0,
+      560.3333333333334,
+      706.0
+    ],
+    "source_method": "ocr",
+    "text_raw": "registers required is 536 and the same amount Of memory IS used for 卩 2 ] 上 Zhu and X. Zhang, 'Efficient interpolation archltecture for soft",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00187",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      49.333333333333336,
+      707.6666666666666,
+      562.6666666666666,
+      716.3333333333334
+    ],
+    "source_method": "ocr",
+    "text_raw": "storing coefficients. Hence the hardware requirement is equivalent tO decision Reed-SoIomon decoding,' IEEE 7 m 、 仞 7 0 ' ℃ and Systems-",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00188",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      325.6666666666667,
+      716.6666666666666,
+      381.6666666666667,
+      723.6666666666666
+    ],
+    "source_method": "ocr",
+    "text_raw": "/ tO appear 2008",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00189",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      49.333333333333336,
+      719.0,
+      383.6666666666667,
+      727.3333333333334
+    ],
+    "source_method": "ocr",
+    "text_raw": "6135 XOR From TabIe II the critical path consists 0f 13 ， ．",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00190",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      300.6666666666667,
+      745.0,
+      311.3333333333333,
+      752.6666666666666
+    ],
+    "source_method": "ocr",
+    "text_raw": "44",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  },
+  {
+    "evidence_id": "R122-P004-B00191",
+    "paper_id": "R122",
+    "pdf_page": 4,
+    "bbox": [
+      75.66666666666667,
+      764.6666666666666,
+      534.0,
+      771.6666666666666
+    ],
+    "source_method": "ocr",
+    "text_raw": "Authorized licensed use 《 imited tO ： Southeast University Down loaded on December 1 1 2026 at 1 1 ： 08 ： 26 UTC from IEEE Xplore Restrictions apply.",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R122-2008.pdf",
+    "source_sha256": "b1dea5bd85b2c48fd5ae1a5915c4d573adb38ad297f2b4dbed58efca743f6580"
+  }
+]

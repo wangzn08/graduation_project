@@ -1,0 +1,200 @@
+2
+TABLE I: HQC Parameter Set
+Instance
+n1
+n2
+n
+w
+wr = we
+λ
+HQC-128
+46
+384
+17,669
+66
+75
+128
+HQC-192
+56
+640
+35,851
+100
+114
+192
+HQC-256
+90
+640
+57,637
+131
+149
+256
+ing logic. The main contributions of this work are as follows:
+98
+1) We present a novel hardware architecture for the HQC
+99
+cryptosystem that uses the shared KECCAK core to
+100
+protect the decoder against power SCA leakage. Our
+101
+hardware reuse strategy provides robust SCA protection
+102
+with an overall area overhead of less than 0.5%, at the
+103
+cost of only a few tens of additional clock cycles.
+104
+2) By using a single-port BRAM, reusing the memory
+105
+space for intermediate-value computation via hardware
+106
+address mapping, we reduced BRAM usage by up to
+107
+33.3%.
+108
+3) The proposed hardware is fully scalable and sup-
+109
+ports all NIST security categories HQC-128, HQC-196,
+110
+and HQC-256 without requiring additional hardware
+111
+changes, and all security categories are functionally
+112
+verified using the NIST Known Answer Tests (KATs).
+113
+4) We implemented our design on the SAKURA-X SCA
+114
+evaluation platform, and the Test-Vector Leakage As-
+115
+sessment (TVLA) confirms mitigation of data-dependent
+116
+leakage, validating the practical side-channel security of
+117
+the proposed countermeasure.
+118
+The rest of this paper is organized as follows. Section II pro-
+119
+vides the necessary background on HQC algorithms, related
+120
+work, and existing side-channel attacks on HQC implementa-
+121
+tions. Section III details the proposed constant-time hardware
+122
+architecture and the KECCAK-based hardware-reuse SCA
+123
+countermeasure. Section IV presents the security analysis and
+124
+practical side-channel evaluation using Test Vector Leakage
+125
+Assessment (TVLA). Section V discusses the FPGA synthe-
+126
+sis results and compares them with state-of-the-art designs.
+127
+Finally, Section VI concludes the paper.
+128
+II. BACKGROUND
+129
+Hamming-Quasi Cyclic (HQC) [1] is a code-based KEM
+130
+based on the Quasi Cyclic Syndrome Decoding problem,
+131
+which is robust to quantum attacks. Like any KEM, it consists
+132
+of three base algorithms: key generation, encapsulation, and
+133
+decapsulation. The parameter sets for its different levels of
+134
+security are stated in Table I. Following subsections provide
+135
+a brief description of the HQC cryptosystem.
+136
+A. Key Generation Algorithm
+137
+Using the random entropy source, a seed (seedKEM) is gen-
+138
+erated, which is further used to compute the randomness (σ),
+139
+seeds for generating pseudo-random sparse polynomials (x, y),
+140
+and a dense polynomial (h). These polynomials generate
+141
+the encapsulation key (ekKEM) via polynomial multiplication
+142
+and addition. Algorithm 1 presents the HQC key-generation
+143
+algorithm.
+144
+Algorithm 1 HQC Key Generation Algorithm
+Output: (ekKEM, dkKEM)
+1: seedKEM ←B|seed|
+2: (seedPKE, σ) ←XOF(seedKEM)
+3: (seeddk, seedek) ←I(seedPKE)
+4: (x, y) ←SampleFixedWeightVect(XOF(seeddk))
+5: s ←SampleVect(XOF(seedek))
+6: s ←x + h · y
+7: ekKEM ←(seedek, s)
+8: dkKEM ←(ekKEM, seeddk, σ, seedKEM)
+9: return (ekKEM, dkKEM)
+B. Encapsulation Algorithm
+145
+It takes the ekkem, and computes the shared secret key (K)
+146
+and ciphertext (cKEM). To perform the operation, three sparse
+147
+polynomials are sampled from the sampler. A ciphertext u
+148
+is computed by multiplying h with r2 and adding r1. The
+149
+ciphertext v is computed by multiplying s by r2 and adding
+150
+e and the encoded message. Algorithm 2 gives the HQC
+151
+encapsulation algorithm.
+Algorithm 2 HQC Encapsulation Algorithm
+Input: (ekKEM)
+Output: (K, cKEM)
+1: (m, salt) ←B|k|, B|salt|
+2: (K, θ) ←G(H(ekKEM)||m||salt)
+3: h ←SampleVec(XOF.Init(seedPKE))
+4: (r2, e, r1) ←SampleFixedWeightVect(XOF(θ))
+5: u ←r1 + h · r2
+6: v ←Encode C(m)+ Truncate (s.r2 + e)
+7: cKEM = (u, v)
+8: return (K, cKEM)
+152
+C. Decapsulation Algorithm
+153
+It takes the ciphertext and the secret key as input, recovers
+154
+the message bytes using the HQC decoder, and computes
+155
+the shared secret key. The recovered message is re-encrypted,
+156
+and the recomputed ciphertext is compared with the received
+157
+ciphertext. The rejection key is returned if there is a mismatch
+158
+between the computed ciphertext and the received ciphertext.
+159
+Algorithm 3 presents the HQC decapsulation algorithm.
+160
+D. Existing Hardware Implementations
+161
+There are multiple hardware implementations available fo-
+162
+cusing on different aspects such as performance and specific
+163
+optimisations. Deshpande et al. [10] implemented a high-
+164
+performance HQC design on an Artix-7 FPGA. Antognazza
+165
+et al. [12] implemented a high-performance HQC with opti-
+166
+mizations for polynomial multiplication and, in [13], extended
+167
+their work to separate the key generation, encapsulation,
+168
+and decapsulation hardware modules. Li et al. [14] imple-
+169
+mented HQC-128 on an Artix-7 FPGA with an efficient Reed-
+170
+Solomon (RS) and Reed-Muller (RM) decoder. Schoffel et
+171

@@ -1,0 +1,158 @@
+Algorithm Scope fpga Area
+Reg. ramb Clk Freq.
+Thr.
+[slices]
+cyc. [MHz] [Mbps]
+Aumasson et al. [3]
+blake-32
+CF
+V5
+390
+-
+-
+-
+91
+575
+Beuchat et al. [9]
+blake-32
+FA
+S3
+124
+-
+2
+844
+190
+115
+Beuchat et al. [9]
+blake-32
+FA
+V5
+56
+-
+2
+844
+372
+225
+Aumasson et al. [3]
+blake-64
+CF
+V5
+939
+-
+-
+-
+59
+533
+Beuchat et al. [9]
+blake-64
+FA
+S3
+229
+-
+3
+1164
+158
+138
+Beuchat et al. [9]
+blake-64
+FA
+V5
+108
+-
+3
+1164
+358
+314
+Jungk et al. [21]
+Grøstl-256
+FA*
+S3
+2486
+-
+0
+-
+63
+404
+Jungk et al. [20]
+Grøstl-256
+FA*
+S3
+1276
+-
+0
+-
+60
+192
+Jungk et al. [20]
+Grøstl-512
+FA*
+S3
+2110
+-
+0
+-
+63
+144
+Homsirikamol et al. [17]
+JH-256
+FA
+V5
+1018
+-
+-
+36
+381
+5416
+Homsirikamol et al. [17]
+JH-512
+FA
+V5
+1104
+-
+-
+36
+395
+5610
+Bertoni et al. [8]
+Keccak-256 EM
+V5
+444
+227
+-
+5160
+265
+70
+Namin et al. [24]
+Skein-256
+CF
+AS3 1385** 1858
+-
+72
+574
+161
+Table 1. Existing compact fpga implementations of third round sha-3 candidates (*
+padding included, ** Altera aluts).
+the register ﬁle and store the micro-code of the control unit. Table 1 shows
+Spartan-3 (s3) and Virtex-5 (v5) implementation results.
+Jungk et al. [20][21] chose to implement the Grøstl algorithm on a Spartan-3
+device. They provide a fully autonomous implementation including padding. The
+similarity between Grøstl and the aes is exploited and aes-speciﬁc optimizations
+presented in previous works are applied. The table only reports the best and
+most recent results from [20]. Also, only serial implementations of p and q are
+considered, because they better match our low area optimization goal.
+No low area implementation of jh has been proposed up to now. In order
+to have a comparison, the implementation proposed by Homsirikamol et al. [17]
+may be mentioned. It is the high speed fpga implementation that has the lowest
+area cost reported in the literature.
+A low area implementation of the Keccak algorithm is given by Bertoni et
+al. [8]. In this implementation, the hash function is implemented as a small area
+coprocessor using system (external) memory (em). In the best case, with a 64-bit
+memory, the function takes approximately 5000 clock cycles to compute. With
+a 32-bit memory, this number increases up to 9000 clock cycles.
+Finally, Namin et al. [24] presented a low area implementation of Skein. It
+provides the core functionality and is evaluated on an Altera Stratix-III (as3)
+fpga.
+3
+Methodology
+As suggested by the previous section, there are only a few existing low area
+fpga implementations of the sha-3 candidates up to now. Furthermore, those

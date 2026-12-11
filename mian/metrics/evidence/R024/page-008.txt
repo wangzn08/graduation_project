@@ -1,0 +1,62 @@
+Micromachines 2023, 14, 1129
+8 of 15
+Table 3. Proposed architecture execution process.
+Clock Cycle
+Registers Operations
+FHR1,j
+SHR2,j
+1
+Data loading
+Even cycles
+KR←FPR
+Flag Error ←KR ⊕SPR
+Hash
+Re-Hash
+Odd cycles
+KR ←SPR
+Flag Error ←KR ⊕FPR
+Re-Hash
+Hash
+The input message is padded and loaded to FKH1,1 during the ﬁrst clock cycle. In the
+second clock cycle, the ﬁrst message output of the padded operation is applied to FKH1,j.
+In the third cycle, while SKH2,j executes the result of ﬁrst KECCAK half round, FKH1,j
+repeats the FKH1,1 hash operation with the same input.
+The FKH1,2 implementation starts on the fourth cycle, when the SKH2,1 is re-executed.
+The KECCAK register (KR) is used to store the round output and intermediate value for
+comparison with FPR and SPR stage values, respectively.
+Table 3 indicates that:
+•
+The KR register is loaded in even and odd clock cycles to store the output values
+for comparison.
+•
+The FPR and the SPR registers are loaded in all clock cycles. The stored integrity
+data in FPR and the SPR are used in even and odd clock cycles, respectively, for
+error checking.
+•
+The errors checking of the FHR1,j is performed in odd clock cycles.
+•
+The errors checking of the SHR2,j is performed in even clock cycles.
+As seen in Figure 4, the FKH1,j (SKH2,j correspondingly) switch alternates between the
+hash and re-hash processes throughout each clock cycle. At the third cycle of the re-hash
+technique, the ﬁrst error checking will be conducted when FKH1,j is compared to the output
+of the ﬁrst KECCAK half round. To perform all 24 rounds of KECCAK-512, this method
+requires 48 clock cycles.
+While the hash technique is performed during the second clock cycle, the hash mes-
+sage is not used until the third clock cycle, when the output of FKH1,j is available for
+fault veriﬁcation.
+The KECCAK hardware architecture involves the duplication of the hashing process
+data. Hence, two KECCAK rounds execute concurrently. Using the hardware duplication
+technique, it is straightforward to scramble KECCAK slices between two KECCAK rounds.
+We utilized the scrambling method at the conclusion of each KECCAK procedure. In
+other words, this strategy was utilized at the conclusion of Theta (θ) and Chi (χ). Then,
+if a problem is introduced into one data hash path, the other data hash path will process
+data incorrectly.
+This solution eliminates fault injection attacks and does not affect the FKH1,j and SKH2,j
+processes in the absence of attacks, which is an advantage of the proposed architecture. So,
+we scrambled each bit of the ﬁrst data hash path with its corresponding bit in the second
+data hash path in order to strengthen the robustness against fault attacks.
+As seen in Figures 5 and 6, the architecture details of FKH1,j and SKH2,j are presented.
+The slice KECCAK half in data path 1 is mixed up with its corresponding in data path 2.
+The approach of bit-level scrambling results in a robust KECCAK architecture. In addition,
+this technique is simple to apply in terms of hardware implementation. Additionally, it
+does not increase the implementation complexity.

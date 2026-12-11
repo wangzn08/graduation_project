@@ -1,0 +1,122 @@
+Table 1:
+Encoding Parameters for HQC Security Lev-
+els (Gaborit et al., 2025).
+Level
+k
+n1
+Parity
+f
+n1n2
+n
+HQC-128
+16
+46
+30
+3
+17,664
+17,669
+HQC-192
+24
+56
+32
+5
+35,840
+35,851
+HQC-256
+32
+90
+58
+5
+57,600
+57,637
+affects codec area budgeting, and determines when
+the encoded message is available to the rest of the
+encapsulation datapath. Isolated encoder metrics are
+therefore useful for SoC integration even when the fi-
+nal product is a complete KEM accelerator.
+The contributions are:
+• A direct RS-to-RM encoder pipeline that reaches
+n1 +1 RS-stage cycles, the lowest latency among
+the compared encoder implementations.
+• A unified standalone encoder supporting HQC-
+128, HQC-192, and HQC-256 through runtime
+configuration, replacing three single-level en-
+coder instances.
+• Post-synthesis Artix-7 results showing LUT-ADP
+comparable to the best prior standalone encoder
+at HQC-128 and up to 1.65× better at HQC-
+256; compared with encoder components ex-
+tracted from a full-KEM implementation, the im-
+provement reaches 2.55×.
+2
+BACKGROUND AND RELATED
+WORK
+HQC combines a code-based KEM with a concate-
+nated error-correcting code. The encoder first applies
+a shortened systematic Reed-Solomon (RS) code over
+F28 and then maps every RS byte to a duplicated first-
+order Reed-Muller (RM) codeword (Gaborit et al.,
+2025; Lin and Costello, 2004). The RM(1,7) base
+code has length 128 and dimension 8, so it naturally
+consumes one RS symbol per invocation. Each RM
+output is duplicated f times; the resulting n1 ×128f-
+bit word is padded to the ring dimension n.
+The RS parity symbols are the remainder of
+xn1−km(x) divided by g(x) = ∏n1−k
+i=1 (x+αi), where α
+is the primitive element of F28 (Gaborit et al., 2025).
+Equivalently,
+xn1−km(x) = q(x)g(x)+b(x),
+deg(b) < n1−k. (1)
+Hardware encoders implement this division as an
+LFSR whose tap coefficients are the coefficients of
+g(x).
+A multi-level encoder must therefore sup-
+port three message lengths, three parity lengths, and
+three coefficient sets, while the RM combinational
+logic remains common and only the duplication factor
+changes.
+Early HQC hardware used HLS or HW/SW co-
+design (Aguilar-Melchor et al., 2023; Sch¨offel et al.,
+2022).
+Later RTL accelerators improved complete
+KEM latency through optimized sparse polynomial
+multiplication, decoding, and codec datapaths (Desh-
+pande et al., 2024; Li et al., 2023; Antognazza et al.,
+2024; He et al., 2024).
+The full-KEM design of
+Antognazza et al. (Antognazza et al., 2024) is rel-
+evant because it reports per-component RS-RM en-
+coder metrics. Their subsequent unified RTL accel-
+erator supports all three HQC levels in one full-KEM
+datapath (Antognazza et al., 2025), but it does not iso-
+late the encoder resource/latency tradeoff. The LTE
+encoder (Tu et al., 2024) is the closest standalone
+baseline: it provides efficient fixed-level RS-RM en-
+coding, but requires a different synthesized instance
+for each security level.
+3
+PROPOSED ARCHITECTURE
+This section presents the proposed HQC encoder ar-
+chitecture.
+We describe the top-level organization,
+the configurable Reed-Solomon encoder, the Reed-
+Muller stage, and the main architectural choices that
+shape the design.
+3.1
+Top-Level Design
+Figure 1 illustrates the top-level architecture of the
+proposed HQC encoder. The design consists of two
+main processing blocks—the RS Encoder and the RM
+Encoder—connected through a simple valid/symbol
+interface. Both encoders receive a 2-bit configuration
+signal (i conf sec level) that selects the active se-
+curity level at runtime.
+Figure 1: Top-level architecture of the proposed security-
+level-selectable HQC encoder.
+The input interface accepts message data via a
+32-bit AXI4-Stream bus, providing standardized flow
+control through tvalid/tready handshaking.
+The
+SECRYPT 2026 - 23rd International Conference on Security and Cryptography
+352

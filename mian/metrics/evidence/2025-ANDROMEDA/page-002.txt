@@ -1,0 +1,147 @@
+the three main contributions of this work, along with their
+corresponding results. Section VI presents our conclusions.
+II. BACKGROUND
+We begin with an overview of HQC in Subsection II-A, then
+describe a generic FFT-based approach for binary multiplica-
+tion in Subsection II-B. Subsection II-C presents he Frobenius
+Additive FFT, an optimized FFT-based multiplication method
+for binary polynomials.
+A. HQC
+Hamming Quasi-Cyclic (HQC) [4] is an IND-CCA2-secure
+KEM, recently selected by NIST as future standard. HQC uses
+two linear codes: a quasi-cyclic random code that underpins
+the security of the scheme, and a fixed public code with
+efficient decoding and strong error-correction properties. HQC
+uses the public code to encode a short random string, from
+which the KEM session key is derived. The secret key is then
+used to introduce errors into the encoded string—well beyond
+the correction threshold of the public code—ensuring that only
+the entity that generated the cryptographic key pair is able to
+remove the errors and recover the original message.
+TABLE I: HQC Parameter Sets
+HQC
+n1
+n2
+n
+w
+wr = we
+DFR
+HQC-128
+46
+384
+17,669
+66
+75
+2−128
+HQC-192
+56
+640
+35,851
+100
+114
+2−192
+HQC-256
+90
+640
+57,637
+131
+149
+2−256
+Table I shows the HQC parameter sets for the three
+main NIST security levels. The parameters n and w de-
+fine a ring R := F2[X]/(Xn + 1) with a special subset
+Rw = {v ∈R | ω(v) = w} where ω(·) is the Hamming
+weight. HQC is constructed in two stages: the first defines
+HQC.PKE, an IND-CPA-secure public-key encryption scheme
+whose security relies on the hardness of the Quasi-Cyclic
+Syndrome Decoding problem (QCSD) [4]. The second ap-
+plies the Hofheinz–H¨ovelmanns–Kiltz (HHK) transform [9] to
+HQC.PKE to derive an IND-CCA2-secure KEM. HQC.PKE
+consists of three algorithms:
+• HQC.PKE.KeyGen: We uniformly sample a vector h
+from R, and secret vectors x, y from Rw. The public
+key is (h, s := x + h · y), and the private key is (x, y).
+• HQC.PKE.Encrypt: To encrypt a 32-byte message m,
+we uniformly sample r1, r2 ∈Rwr, e ∈Rwe, then
+compute u = r1+h·r2 ∈R and v = mG+s·r2+h ∈R,
+where mG = C.Encode(m) is the encoding of m in the
+public linear code. The ciphertext is (u, v).
+• HQC.PKE.Decrypt: To decrypt a ciphertext (u, v) us-
+ing the private key y, we compute m := C.Decode(v −
+u · y), where C.Decode(·) is the decoding process for
+the public linear code.
+Polynomial multiplication is a critical operation in HQC,
+appearing in each of the PKE functions. Earlier versions
+of HQC used special sparse-dense multiplications, taking
+advantage of the fixed and low Hamming weight of one of the
+operands. This sparse binary polynomial can be represented
+by the positions of its non-zero coefficients. This representa-
+tion allows skipping many intermediate operations during the
+multiplication, improving computational efficiency and overall
+performance [4], [10]. However, the efficient execution of the
+sparse-dense approach results in implementations that are not
+constant-time, which can leak sensitive information through
+side-channels [4, Section 3.2].
+For
+this
+reason,
+sparse-dense
+multiplication
+was
+re-
+placed with a dense-dense multiplication algorithm—2-way
+Karatsuba—in the latest update of the HQC. Thus, multipli-
+cation has become the main bottleneck of HQC, consuming
+approximately 95% of the total execution time. The Karatsuba
+approach recursively breaks down the multiplication of large
+polynomials into smaller and more manageable sub-problems.
+Once the sub-problems are solved, the intermediate results are
+combined to obtain the final product. However, for HQC the
+binary input polynomials range in size from 17,669 to 57,637
+bits, so Karatsuba’s recursion is deep, with many intermediate
+polynomials. These require a significant amount of temporary
+memory and they contribute to increased computation time,
+further hindering performance.
+The need to improve polynomial multiplication in HQC
+motivates our use of an alternative algorithm: the FAFFT.
+B. General FFT-based Binary Multiplication
+We briefly recall the Fast Fourier Transform (FFT) based
+polynomial multiplication technique using Kronecker segmen-
+tation (see [11] for further detail and background). Suppose
+we want to compute the product C(x) of two polynomials
+A(x) = a0+· · ·+adxd and B(x) = b0+· · ·+bdxd ∈F2[x]≤d,
+each represented as a bit sequence of length d + 1. Filling
+high-degree coefficients with 0 as required, we can assume
+n = 2(d + 1) is a power of 2 (note that the coefficients of C
+fit into a bit sequence of length n). Fix a parameter 0 < w ≤d
+and set ℓ:= ⌈d/w⌉. Choose an irreducible polynomial g in
+F2[x] of degree m := 2w, and let F2m = F2[z]/g(z). Now, to
+compute C we proceed as follows:
+1) Partition the coefficients of A and B into ℓblocks of w
+bits:
+A(x) =
+Xℓ−1
+i=0 Ai(x) xiw,
+Ai(x) :=
+Xw−1
+j=0 aiw+j xj,
+B(x) =
+Xℓ−1
+i=0 Bi(x) xiw,
+Bi(x) :=
+Xw−1
+j=0 biw+j xj.
+2) Now, applying the map x 7→z ∈F2m to each coefficient
+block, we set
+A′(y) :=
+Xl−1
+i=0 a′
+iyi ∈F2m[y],
+where a′
+i := Ai(z),
+B′(y) :=
+Xl−1
+i=0 b′
+iyi ∈F2m[y],
+where b′
+i := Bi(z).

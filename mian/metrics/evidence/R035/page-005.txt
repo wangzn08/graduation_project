@@ -1,0 +1,92 @@
+V. AREA AND TIME REQUIREMENTS 
+The design was done using the XilimTM Project 
+Manager (version Build 6.00.09) [I31 through the steps of 
+the classical design cycle: simulation, synthesis and 
+programming. The design was implemented into logic 
+blocks using a specific device family, namely SPARTAN 
+SO5PC84-4. - 
+As explained in Section 4, the proposed multiplier 
+reduces to an ensemble of adders. These adders are 
+implemented using ripple-carry adders, which can he very 
+efficiently implemented into FPGAs as the carryout signal 
+uses dedicated interconnects in the CLB and so there is no 
+routing delays in the data path. An n-bit ripple-carry adder 
+is implemented using n/2+2 CLBs and has a total fixed 
+Table 2 shows the delay introduced and area required by 
+our multiplier (KO) together with those obtained from [I41 
+for a hardware implementation of the modified Booth 
+multiplier which uses a Wallace tree for adding up the 
+partial products ( B  W), another hardware implemeritatiori~of 
+Booth’s algorithm that uses a redundant binary Booth 
+encoding (PRB) and the Synopsys 
+library multiplier 
+(dW02). This is given for three different operand sizes. The 
+delays are expressed in ns. These delays are represented 
+graphically ;in Figure 9. Table 2 also shows the area 
+required by our multiplier compared with those needed for 
+the implementation of BW, PBR and DW02. The areas are 
+given in terms of total number of gates necessary for the 
+implementation. These results .are represented graphically 
+in Figure IO. 
+, 
+~ 
+~ 
+- delay of4.5+0.35n nanoseconds. 
+TN 
+Table 2 Delays and areas far different multipliers 
+Fig. 9 Representing lime requirement 
+11000 
+18000 
+lJ000 
+8 
+16 
+*-“d 
+*I 
+Fig. IO Representing space requirement 
+It is clear from Figure 9 and Figure I O  that the 
+engineered Karatsuba-Ofman multiplier works much faster 
+than the other three multipliers. However, it consumes 
+mare hardware area. Nevertheless, the histogram of Figure 
+I I ,  which represents the meaxfime factor for the four 
+compared 
+multipliers 
+implementations, 
+shows 
+that 
+proposed multiplier improves this product. So, our 
+multiplier improves the areaxtime factor- as well as time 
+requirement while the other three improve area at the 
+expense of both time requirement and the ureuxfime factor. 
+Moreover, we strongly think that for larger operands, the 
+proposed Karatsuba-Ofman multiplier will yield very much 
+better characteristics, i.e. time and area requirements as it is 
+clear from Figure 9, Figure 10 and Figure I I .  
+2100000 
+10 00 00 0 
+I( 1100000 
+P I I 1000000 
+100000 
+0 . .  
+8 
+11 
+32 
+*p-r*r 
+Fig. I I Representing areaxtime factor. 
+VI. CONCLUSION 
+In this paper, we specified and implemented the 
+hardware component for the recursive Karatsuba-Ofman’s 
+algorithm for long number multiplication. This algorithm 
+reduces the multiplication of 2n-digit multiplication to two 
+n-digit multiplications and one n+l-digit multiplication 
+plus 
+some extra addition, 
+subtraction and shifting 
+operations. We modified Karatsuba-Ofman’s algorithm so 
+that 2n-digit multiplication is performed through only three 
+n-digit multiplications plus some extra addition, subtraction 
+and shifting operations. The proposed multiplier improves 
+the areaxlime product as well as time requirement while 
+the other three improve area at the expense of both. time 
+requirement and the factor areaxtime. 
+1080 
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 11:05:02 UTC from IEEE Xplore.  Restrictions apply. 

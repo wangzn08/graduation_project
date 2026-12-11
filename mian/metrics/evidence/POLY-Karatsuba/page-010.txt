@@ -1,0 +1,57 @@
+10
+once to 30-bit polynomials. We computed symbolically the formulas describing
+three recursive levels of Karatsuba, and implemented these formulas directly.
+The new circuit is shown in Figure 5. The multiplexers mux1 to mux6 are
+adders at the same time. Their inputs are 30-bit sections of the two original
+240-bit polynomials which are added according to the Karatsuba rules. Now
+their 27 output pairs are pipelined as inputs into the 30-bit multiplier. The 27
+corresponding 59-bit polynomials are subsequently combined according to the
+overlap rules to yield the ﬁnal result. Time and space consumptions are shown
+in Table 3 and compared with the results of [7]. The columns are as in Table 2.
+We see that this design improves on the previous ones in all respects.
+Input1
+Input2
+a(x)
+b(x)
+mux1
+mux2
+mux3
+mux4
+mux5
+mux6
+30 bit
+multiplier
+Decoder
+acc0
+acc1
+· · ·
+acc14
+Overlap circuit
+Control module
+Output
+Fig. 5. The structure of the Karatsuba multiplier with fewer number of recursions
+Table 3. Time and area of diﬀerent 240-bit multipliers with reduced number of recur-
+sion levels
+Multiplier
+Number of Number of Multiplication
+AT
+type
+clock cycles
+slices
+time
+Slices × µs
+classical
+56
+1582
+0.523µs
+827
+The circuit of [7](Fig. 3)
+54
+1660
+0.655µs
+1087
+Hybrid Karatsuba (Fig. 5)
+30
+1480
+0.378µs
+559

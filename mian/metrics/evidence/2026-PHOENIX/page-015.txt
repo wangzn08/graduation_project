@@ -1,0 +1,58 @@
+Ras, Loiseau, Carmona, Pontié, Renault, Smith, Valea
+15
+Figure 6: The agile modular adder circuit (COMP1). Configurations and control signals
+are listed in Table 5.
+Figure 7: Agile modular arithmetic. The division-by-2 unit, highlighted in red, is included
+in COMP2 (where it is needed for the GS butterfly), but not in COMP4 (where it is not
+used). Configurations and control signals are listed in Table 5.
+It is easy to modify COMP1 to enable agile subtraction, which is used in COMP2
+and COMP4. For the FAFFT this is trivial (addition and subtraction are identical, and
+computed by an XOR), and for the NTT we use equation (8). Figure 7 shows the resulting
+circuit; the supported operations and corresponding control signals are listed in Table 5.
+Table 5: Configurations and control signals for the agile modular adder and arithmetic
+units (COMP1, COMP2, and COMP4).
+COMP
+Control signals
+Supported operation
+1 2 4
+opmode addsub intt
+KEM
+Modular addition
+✓✓✓
+0
+0
+0
+ML-KEM
+Modular addition + div-by-2
+✓✓
+0
+0
+1
+ML-KEM
+Modular subtraction
+✓✓
+0
+1
+0
+ML-KEM
+Modular subtraction + div-by-2
+✓
+0
+1
+1
+ML-KEM
+Carryless addition
+✓✓✓
+1
+0
+0
+HQC
+4.1.2
+Agile modular multiplier
+Our agile modular multiplication unit (COMP3, Figure 8) processes data in two steps:
+1. a carryless 32-bit multiplication (with 64-bit output) for the FAFFT, or two 16-bit
+carrying multiplications (each with 32-bit output) for the NTT, followed by
+2. the appropriate modular reduction in each case.
+For agility in the first step we use a hybrid 2-way Karatsuba architecture, called
+agile_multiplier, which performs two 12-bit carry multiplications for the NTT, or one
+32-bit carryless multiplication for the FAFFT.

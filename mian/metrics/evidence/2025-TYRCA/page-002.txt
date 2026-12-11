@@ -1,0 +1,206 @@
+integration complexity. Our work aims to explore the feasibility
+of designing and implementing the first tightly coupled hard-
+ware acceleration for HQC. The HQC software implementation
+considered in this work is taken from the official website, and
+updated to the last version (round 4 - 02/23/2024) [9].
+The novelties proposed in this paper are the following:
+• We show how the CV-X-IF interface facilitates smooth
+integration with a RISC-V CPU core for implementing
+cryptographic tasks.
+• We provide TYRCA, the first CV-X-IF-based tightly
+coupled implementation of round-4 HQC. The proposed
+architecture has been deployed on FPGA to show area and
+performance results.
+The paper is organized as follows: section II provides
+background on the working principles of HQC, and describes
+existing implementations. The CV-X-IF interface is described
+in section III, while the TYRCA architecture is presented
+in section IV. Results are shown in section V. Section VI
+concludes the paper.
+II. BACKGROUND
+This section provides some context on HQC cryptography.
+First, in subsection II-A, we briefly overview the HQC algo-
+rithm and discuss its main bottlenecks. Then, in subsection II-B
+we present the state of the art on existing HQC hardware
+implementations.
+A. HQC
+HQC [9] is a Key Encapsulation Mechanism (KEM) that
+relies on the hardness of the syndrome decoding problem in
+linear quasi-cyclic codes. The encryption process involves
+encoding the message with a publicly known error-correcting
+code and adding an error that exceeds the code’s correction
+capacity. This error is derived from the public key, and only
+the private key can effectively reduce it during decryption,
+allowing the recovery of the original message. The key pair
+is generated from a random quasi-cyclic code, concatenating
+Reed-Muller (RM) and Reed-Solomon (RS) codes, and a
+syndrome. The HQC KEM is composed of three functions:
+Key
+Generation
+(KeyGen),
+Encapsulation
+(Encaps),
+and
+Decapsulation (Decaps). HQC is available in three different
+security levels, namely HQC-128, HQC-192, and HQC-256,
+each with a different parameter set. The higher the level of
+security, the larger the size of vectors used and, therefore, the
+complexity of the algorithm.
+Bottlenecks. We conducted a profiling of HQC-128 on
+a 32-bit SoC based on the CV32E40PX core (more details in
+subsection IV-A). The considered software is the latest version
+of HQC compiled with optimization level 2 (-O2).
+From Table I, it is clear that the execution time of the
+HQC algorithm is significantly influenced by the polynomial
+multiplication (over 95% of the total execution time). Keccak
+[10], though minimally contributing, is consistently used in
+the algorithm. The RS-RM codes, particularly encoding and
+decoding, present notable bottlenecks during encapsulation
+and decapsulation, contributing up to 5% of the total execution
+time.
+TABLE I: Kcycles of the main sub-functions of HQC-128 (round 4 -
+2024)
+Function
+KeyGen
+Encaps
+Decaps
+Total
+66,026.999
+133,331.422
+208,550.842
+Arithmetic in R
+64,603.234
+129,206.468
+193,809.702
+[97.84%]
+[96.9%]
+[92.93%]
+· vect mul
+64,599.335
+129,198.670
+193,798.005
+· vect add
+3.899
+7.798
+11.697
+Keccak
+27.876
+83.270
+81.886
+[0.042%]
+[0.062%]
+[0.039%]
+RS-RM Code
+-
+995.100
+10.565.171
+-
+[0.746%]
+[5.067%]
+· encode
+-
+995.100
+995.100
+· decode
+-
+-
+9,570.071
+B. State-of-the-Art HQC Hardware Implementations
+HQC has recently garnered significant research interest in
+efficient hardware implementations. Researchers are focus-
+ing on either full hardware solutions, accelerating the entire
+algorithm, or using specialized loosely-coupled accelerators,
+enhancing its most computationally intensive functions. For
+example, [7] improves HQC implementations by addressing
+polynomial multiplication and decryption inefficiencies. [6]
+presents HQC’s first HW/SW co-design for IoT applications,
+with optimized software and hardware balancing for competi-
+tive energy consumption and performance. [3] optimizes HQC
+KEM for FPGAs with high performance and minimal area
+overhead. Authors in [4] provide a high-level synthesis design
+updated to third-round specifications, guiding RTL developers
+with parameter tweaks. Recently, [5] introduced a constant-
+time hardware design with an optimized encoder and decoder,
+efficient polynomial arithmetic, and novel modulo operations.
+TABLE II: Implementation results of existing works of HQC
+Ref.
+Method
+FPGA resources
+Latency
+Code
+[LUT/FF/BRAM]
+[cc]
+[µs]
+[3]
+Fully-HW
+K
+2,369/901/10
+15,759
+88
+round 4
+E
+4,145/2,128/13
+33,438
+186
+2023
+D
+8,984/6,596/20
+48,212
+251
+[4]
+Fully-HW
+K
+8,324/5,273/6
+40,427
+270
+round 3
+E
+13,179/9,851/10
+89,110
+586
+2021
+D
+15,304/11,704/18
+193,082
+1270
+[5]
+Fully-HW
+K
+6,827/5,444/20
+6,203
+30
+round 4
+E
+7,064/6,378/20
+13,314
+79
+2023
+D
+13,327/9,488/20.5
+19,880
+119
+[6]
+Loosely
+K
+8,000/2,400/3
+56,000
+56
+round 3
+E
+131,000
+131
+2021
+D
+557,000
+557
+Compatibility. Previous works focused on implementing
+hardware solutions or accelerators for older HQC versions,
+such as round 3 (2021) and round 4 (2023). These versions
+are characterized by the usage of a dense-sparse implemen-
+tation of the polynomial multiplication, which opens to more
+optimization opportunities than the latest implementation, based
+on a dense-dense approach for polynomial multiplication. Due
+to this difference in the implementation of the polynomial
+multiplication, direct comparison across these implementations
+is impractical. Despite being more secure by avoiding potential
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 10:43:39 UTC from IEEE Xplore.  Restrictions apply. 

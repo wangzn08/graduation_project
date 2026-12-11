@@ -1,0 +1,232 @@
+Fig. 3. The Duplex Construction [25]
+accounts for 8% leaving the rest of FPGA for application
+specific logic. The usage of dedicated logic registers accounts
+for over 70% of the total logic usage, which is due to the
+Keccak’s inherited reliance on permutation. The core clocks
+at a maximum frequency fmax of 271.69MHz. The obtained
+implementation is lightweight, fast, and highly flexible making
+it suitable for embedded applications.
+The maximum throughput of the core is of the form :
+Throughput = TPmax
+nr + 1 .(1 −c
+b)
+(2)
+where b is the state length 1600-bit, c is the capacity, nr is
+the number of rounds, TPmax is a constant that depends on the
+maximum frequency fmax, it can be viewed as the throughput
+of the core with capacity of 0 and a number of iteration of
+1, resulting in TPmax = 404.73Gbps. The capacity for each
+SHA-3 variant is equal to twice of the digest length l. Finally,
+the throughput results for the different SHA-3 variants are
+shown in Table I.
+Area
+(LEs)
+fmax
+(MHz)
+Latency
+(cycles)
+Throughput
+(Gbps)
+SHA-3 256
+8947
+271.69
+25
+11.0
+SHA-3 384
+8947
+271.69
+25
+8.4
+SHA-3 512
+8947
+271.69
+25
+5.81
+TABLE I
+RESULTS OF THE SHA-3 FPGA IMPLEMENTATION
+B. Sponge based PRNG
+To validate our Sponge-based PRNG implementation,
+we generated pseudo-random numbers with Keccak-f[r =
+1088, c = 512]. Squeezing the state after providing the empty
+string as input yields the random sequence. The Signal Tap
+Logic Analyzer tool from Quartus Prime is used to extract
+random bits in real-time. The system operates at a clock
+frequency of 100MHz (which is the default clock provided
+in the DE-10 Standard board). Each squeezed block is 256-bit
+long and is taken every 24 clock cycles. If the state is reseeded
+with n high entropy bits, it will be resistant to any state
+recovery attack by 2n. The NIST SP 800-22 verification suit
+was used to assess the quality of the generated pseudo-random
+numbers. The results in Table II show that the sequence passed
+all tests with all p-values greater than 0.01 implying that the
+sequence is random.
+Test
+p-Value
+Conclusion
+Frequency Test (Monobit)
+0.01397
+Random
+Frequency Test within a Block
+0.12058
+Random
+Run Test
+0.56053
+Random
+Longest Run of Ones
+0.13052
+Random
+Binary Matrix Rank
+0.29228
+Random
+Discrete Fourier Transform
+0.69992
+Random
+Non-Overlapping Template Matching
+0.36968
+Random
+Overlapping Template Matching
+0.84336
+Random
+Maurer’s Universal
+0.31458
+Random
+Linear Complexity
+0.22099
+Random
+Serial test
+0.70625
+Random
+Approximate Entropy
+0.17980
+Random
+Cumulative Sums (Forward)
+0.01225
+Random
+Cumulative Sums (Reverse)
+0.01225
+Random
+Random Excursions
+0.14555
+Random
+Random Excursions Variant
+0.26355
+Random
+TABLE II
+PRNG STATISTICAL TESTS RESULTS
+C. Results comparison
+The comparison of proposed Keccak core with high speed
+SHA-3 cores presented in literature is demonstrated in Table
+III. In terms of area utilization, our base implementation of
+Keccak(SHA3-256) is on part with the other high speed im-
+plementations reported in literature. In terms of performance,
+even though the base core features no internal round pipelining
+and even though the purpose of this work is not providing
+high throughput, it performs better than most of the other
+implementations.
+After adjusting the base core to be tunable, we notice a 13%
+area increase with an expected performance drop. However,
+the performance dropped by a negligible 1.7%. Consequently,
+the performance of the proposed flexible/tunable core is good
+compared with reported high-speed untunable designs despite
+the absence of internal pipelining. Compared with the tunable
+cores reported by [7], our core utilizes less area with 225%
+higher throughput. Furthermore, our flexible core has higher
+throughput than other non-flexible cores reported in [11], [12],
+[9] and others.
+Study
+Device
+Tunable
+design?
+Area
+(Slice+BRAM)
+Equiv.
+Slices
+Thr.
+(Mbps)
+[11]
+Virtex-6
+no
+1048+0
+1048
+8830
+[12]
+Virtex-5
+no
+1338+1
+1466
+11252
+[13]
+Virtex-5
+no
+1369+0
+1369
+13337
+[14]
+Virtex-5
+no
+1215+0
+1215
+5054
+[10]
+Virtex-5
+no
+1350+0
+1350
+10342
+[26]
+Virtex-5
+no
+1388+0
+1388
+11776
+[27]
+Stratix-III
+no
+2641+0
+2641
+8366
+[9]
+Virtex-5
+no
+4793+0
+4793
+12984
+[4]
+Virtex-6
+no
+1345+0
+1345
+14876
+[28]
+Virtex-6
+no
+1494+0
+1494
+8838
+[7]
+Virtex-6
+yes
+1541+0
+1541
+4992
+[7]
+Virtex-6
+yes
+1888+0
+1888
+424
+Base
+Cyclone-V
+no
+3011(ALMs)+0
+1354
+11468
+Tunable
+Cyclone-V
+yes
+3415(ALMs)+0
+1536
+11264
+TABLE III
+RESULTS COMPARISON OF KECCAK CORE IMPLEMENTATION
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 11:04:28 UTC from IEEE Xplore.  Restrictions apply. 

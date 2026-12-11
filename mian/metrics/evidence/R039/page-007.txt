@@ -1,0 +1,186 @@
+reverse bit ordering
+...
+...
+...
+...
+...
+...
+...
+...
+...
+coefficients reduction
+s stages FFT
+3s−1 butterﬂies
+3s−2 butterﬂies
+3s−2 butterﬂies
+3s−2 butterﬂies
+ωi
+ω2i
+A[0] , A[1] , A[2] , ... , A[3s −3] , A[3s −2] , A[3s −1]
+ˆA[0] , ˆA[1] , ˆA[2] , ... , ˆA[3s −3] , ˆA[3s −2] , ˆA[3s −1]
+Figure 2: Ternary FFT circuit.
+7
+ARCHITECTURE AND
+COMPLEXITY
+We now present a hardware architecture associated to
+Algorithm 3 in the special case where m1 = t2n +tn +
+1 and m2 = t2n/3 +tn/3 +1. This choice enables us to
+use the FFT circuit presented in the previous section.
+The architecture of our binary ﬁeld multiplier is given
+in Figure 3. It is constituted of FFT blocks and multi-
+pliers modulo m1(t) and m2(t).
+Table 3: Complexity of multipliers modulo m1 and m2.
+Mulm1
+Space
+Time
+#AND
+3nlog3(6)
+1
+#XOR
+72
+5 nlog3(6) −9n−7/5
+3log3(n)+3
+Mulm2
+Space
+Time
+#AND
+1
+2nlog3(6)
+1
+#XOR
+36
+15nlog3(6) −n/5+n−1
+3log3(n)
+These multipliers are referenced by blocks Mulm1
+and Mulm2 in our architecture. Because of the special
+form of m1(t) and m2(t) we can use the multiplier of
+Fan and Hasan (Fan and Hasan, 2007) to perform this
+operation. Therefore, the complexity (cf. Table 3) of
+these blocks are easily deduced from (Fan and Hasan,
+2007, Table 1).
+The FFT blocks are designed using the ternary
+method presented in previous section.
+Therefore,
+their complexity are those given in (9) and (10). The
+complexity of our multiplier can be evaluated with re-
+spect to the numbers of each blocks and their cor-
+responding space complexity denoted S, and time
+complexity denoted D.
+For the space complex-
+ity this gives 4nS(Mulm1)+5nS(Mulm2)+2S(FFTm1)+
+1
+µ−1
+1
+µ−(n−1)
+1
+µn−1
+1
+µ−(n−1)
+2
+a1
+m′1
+b1
+bn−1
+an−1
+FFTm1
+b1
+a1
+m1
+b1
+a0
+m0
+bn−1
+mn−1an−1
+µ2
+µn−1
+2
+1
+1
+1
+µ1
+µ−1
+2
+Mulm1
+Mulm1
+Mulm1
+Mulm1
+m′0
+b0
+a0
+Mulm2
+Mulm2
+Mulm2
+Mulm2
+Mulm2
+Mulm2
+Mulm2
+Mulm2
+Mulm2
+Mulm2
+m−1
+1
+Mulm1
+Mulm1
+Mulm1
+Mulm1
+Mulm1
+Mulm1
+Mulm2
+A×B×M′
+convertm2→m1
+FFTm1
+m′n−1
+r0
+r1
+rn−1
+FFTm2
+FFTm2
+Mulm2
+Mulm2
+Mulm2
+Mulm1
+Mulm2
+Mulm2
+Mulm1
+r0
+r1
+rn−1
+m−1
+1
+m−1
+1
+(A×B+Q×M)m−1
+1
+convertm1→m2
+Figure 3: DPS-Lagrange Multiplier.
+2S(FFTm2) + 2n2/3 XOR. Similarly,
+the critical path
+of
+this
+architecture
+gives
+the
+delay
+4D(Mulm1) +
+4D(Mulm2)+2D(FFTm1)+2D(FFTm2)+TX.
+Using these expressions, (9),(10) and Table 3, we
+can compute the complexity with respect to the num-
+ber of XOR and AND gates and their corresponding
+delay TX and TA.
+Let r be the degree in t of the coefﬁcients in
+the DPS representation then degt(m2) must satisfy
+degt(m2) ≥r. Therefore, this implies that k ≤r×n =
+2n2/3 and thus leads to use n ≈
+√
+k, where k is the
+degree of the ﬁeld F2k.
+Finally, we obtain the complexity of the DPS-
+Lagrange multiplier stated in Table 4. We also give in
+this table the complexity of the best known method,
+regarding space and time complexity, to perform bi-
+nary ﬁeld multiplication. One can remark that our ap-
+proach decrease the space complexity from k1.58 to
+k1.31, while it is slower by a factor roughly equals to
+5.3.
+SUBQUADRATIC BINARY FIELD MULTIPLIER IN DOUBLE POLYNOMIAL SYSTEM
+235

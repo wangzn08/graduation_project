@@ -1,0 +1,199 @@
+speedup factor between software-only and ANDROMEDA.
+The hardware-software co-design results exclude the data
+exchange overhead involved in offloading polynomials from
+the main memory to the hardware accelerator and vice versa.
+This overhead will be taken into account in Section V. The
+results across all HQC security levels, shown in Table IV,
+demonstrate that ANDROMEDA significantly accelerates the
+core FAFFT operations: FFTLCH, PWM, and IFFTLCH, achiev-
+ing speedups of 442×, 385×, and 441×, respectively. Al-
+though the remaining FAFFT steps—grouped under the Others
+category—remain unchanged and dominates the hardware-
+side total, the overall polynomial multiplication execution still
+benefits from a 4.30× improvement, confirming the impact of
+offloading the most expensive computations to hardware.
+TABLE IV: Cycle counts for FAFFT polynomial multiplica-
+tion targeting the HQC parameter sets from Table II.
+FAFFT Size
+Function
+Software
+ANDROMEDA
+Gain
+[bits]
+65536
+2×FFTLCH
+5,122,527
+11,520
+445×
+1×PWM
+430,092
+1,102
+390×
+1×IFFTLCH
+2,559,224
+5,760
+444×
+Others
+2,518,901
+2,518,901
+-
+Total
+10,630,744
+2,537,283
+4.19×
+2× FFTLCH
+11,133,449
+25,316
+440×
+1×PWM
+860,172
+2,258
+381×
+131072
+1×IFFTLCH
+5,562,637
+12,658
+439×
+Others
+5,096,923
+5,096,923
+-
+Total
+22,653,181
+5,137,155
+4.41×
+D. Area cost
+Table V present the SoC hardware-resources utilization on
+the Kintex-7 FPGA. As the first-ever hardware implementation
+of the FAFFT-based multiplication method, our results set a
+new benchmark in the field. The Slice Equivalent Cost (SEC)
+metric [22] collects and weights various hardware resource
+costs in a single value. For our Kintex-7 FPGA platform,
+SEC := ⌊LUT/4⌋+ ⌊FF/8⌋+ 200 · BRAM + 100 · DSP .
+Around 14% of ANDROMEDA’s slices are dedicated to
+its two Carry-Free Butterfly units, confirming their pivotal
+role in accelerating the main computational bottlenecks while
+maintaining a compact resource utilization.
+TABLE V: ANDROMEDA hardware resources utilizations
+LUT
+FF
+BRAM
+DSP
+SEC
+ANDROMEDA
+2482
+1158
+8
+0
+2356
+⌊1× CFB butterfly
+600
+127
+0
+0
+166
+V. INTEGRATION ON RISCV-BASED PLATFORM
+In this section, we evaluate the performance gains of HQC
+when using ANDROMEDA in a resource-constrained RISC-
+V-based system-on-chip scenario.
+A. System-on-Chip performance of HQC
+We integrated ANDROMEDA as a loosely-coupled accel-
+erator into the already-used RISC-V SoC platform illustrated
+in Figure 4. We repeated the Synthesis and Place&Route steps
+using Xilinx Vivado 2019.1, targeting the Kintex-7 FPGA.
+OBI System Bus
+CV32E40P
+ANDROMEDA
+Instruction
+Memory
+Data
+Memory
+UART
+JTAG
+Fig. 4: System-on-Chip (SoC) RISC-V-based platform inte-
+grating loosely-coupled ANDROMEDA accelerator
+Table VI compares the performance (and relative speed-
+up) of our ANDROMEDA integration against both the official
+HQC implementation and our software-only FAFFT-based
+alternative. For a fair comparison, the co-design was compiled
+using the riscv32-unknown-elf-gcc toolchain with -
+O3 optimization and executed on the FPGA platform.
+Table VI highlights the performance benefits of the proposed
+FAFFT-based approach across different HQC security levels.
+The integration of the ANDROMEDA accelerator significantly
+enhances performance, yielding KEM execution speedups of
+9.64×, 13.87× and 19.22× over the original HQC implemen-
+tation, and providing an additional improvement of 2.74×,
+2.79× and 2.38× over our FAFFT-based software variant.
+TABLE VI: Cycle counts for official HQC, FAFFT-based
+software-only, and ANDROMEDA co-design. The relative
+speed-ups achieved by the co-design are given in brackets.
+Work
+Level
+KeyGen
+Encaps
+Decaps
+SW HQC [4]
+HQC-128
+43,592,464
+87,574,395
+132,101,254
+[10.12×]
+[9.63×]
+[9.18×]
+HQC-192
+132,528,662
+265,882,733
+399,562,345
+[14.35×]
+[13.80×]
+[13.47×]
+HQC-256
+242,546,831
+486,241,524
+731,405,854
+[20.27×]
+[19.39×]
+[18.01×]
+HQC-128
+12,208,482
+24,882,981
+38,099,269
+[2.83×]
+[2.74×]
+[2.65×]
+This work
+HQC-192
+26,347,517
+53,528,998
+81,043,401
+(SW)
+[2.85×]
+[2.78×]
+[2.73×]
+HQC-256
+29,545,963
+60,238,075
+91,987,793
+[2.47×]
+[2.40×]
+[2.27×]
+This work
+HQC-128
+4,308,552
+9,093,313
+14,395,188
+(HW/SW)
+HQC-192
+9,233,023
+19,273,343
+29,659,916
+HQC-256
+11,963,005
+25,072,159
+40,604,459
+VI. CONCLUSION
+The future standardization of HQC and its recent multi-
+plication strategy update, driven by security considerations,
+presents new challenges and opportunities for both software
+and hardware implementations. In this work, we introduce

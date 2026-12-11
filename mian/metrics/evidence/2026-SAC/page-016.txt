@@ -1,0 +1,117 @@
+16
+N. Pandey et al.
+Table 5: Comparison of Area and Timing for the poly_mult module for
+HQC-5. All our experiments are performed targeting the Artix 7 board with
+xc7a200tfbv484-3 FPGA chip. Note for calculating area overhead, we have used
+eSlices = max{LUT/4 + 128 ∗BRAM + 100 ∗DSP, FF/8}
+Design
+W
+Area
+Time
+AT
+LUT
+FF
+BRAM
+eSlices
+Fmax(MHz)
+Cycles
+[12]
+128
+1,448
+474
+4
+874
+245
+59,476
+212
+[7]
+5,101
+3,903
+11
+2,684
+233
+15,057
+173
+Ours
+3,913
+491
+0
+978
+218
+60,058
+269
+[12]
+256
+5,201
+606
+7.5
+2,260
+202
+30,114
+336
+Ours
+4,268
+867
+0
+1,067
+226
+30,358
+143
+[12]
+512
+11,573
+866
+14.5
+4,749
+179
+15,254
+404
+Ours
+4,495
+1627
+0
+1,124
+232
+15,442
+75
+[12]
+1024
+30,126
+1,889
+28.5
+11,179
+150
+7,890
+588
+Ours
+5,972
+3,155
+0
+1,493
+213
+8,070
+56
+a large value (see Table 1), maintaining an n-bit bit-vector using registers would
+incur prohibitive resource utilization and routing complexity. To address this,
+we store the bit-vector in Block RAM (BRAM) and design a dedicated address
+decoder that maps each input index to its corresponding memory location for
+efficient duplicate checking and flag updates.
+Results. Table 6 presents a comparative analysis between our optimized Constant-
+Weight Word (CWW) generator and the state-of-the-art implementation from
+[12]. The results demonstrate that our architecture achieves a drastic reduction
+in latency, offering a speedup of 6.7× to 13× across the HQC parameter sets.
+For instance, in the HQC-5 set, the cycle count drops from 11,487 to just 865,
+reducing the total execution time from 61.12 µs to 4.71 µs. This performance
+gain is achieved through a deliberate space-for-speed trade-off; while our O(n)
+duplicate detection logic increases resource utilization, requiring approximately
+4.5× more eSlices and additional BRAM compared to [12], the overall efficiency
+is significantly improved. This is evidenced by the Area-Time (AT) product,
+which decreases from a range of 6–22 in the reference design to 4–7 in our work,
+confirming that the substantial gains in processing speed outweigh the overhead
+in logic and memory resources.
+4.3
+Encrypt
+As shown in Algorithm 2, the HQC public key encryption process takes as input
+a message m, a public key ekPKE = (seedPKE, s), and randomness θ, producing
+the ciphertext CPKE = (u, v). The remainder of this subsection describes the
+constituent modules and details our Encrypt implementation.

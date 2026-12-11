@@ -1,0 +1,145 @@
+ANTOGNAZZA et al.: EFFICIENT AND UNIFIED RTL ACCELERATOR DESIGN FOR HQC-128, HQC-192 AND HQC-256
+2317
+would have been necessary if the x polynomial were sampled
+ﬁrst. The sparse polynomial y is multiplied by the ﬁrst part of
+the ciphertext u (step D2) and added to the second part v (step
+D3). After step D3, the result is a decodable message m′, fed
+to the concatenated RS-RM decoder in step D4, concluding the
+HQC.PPKE decryption. Due to the HHK framework, the steps
+from E0 to E10 repeat the encapsulation procedure using the
+decoded message m′, obtaining u′∥v′: if these values do not
+match received ciphertext u∥v (step D5), or the decoding of
+the message was not successful, the secret value σ from HQC’s
+private key is employed to derive a fake session key through
+SHAKE, instead of m′. The session key is generated absorbing
+the ciphertext u∥v (step D6), and storing the ﬁrst 512-bits of
+SHAKE’s internal state (step D7).
+IV. EXPERIMENTAL RESULTS
+We used the SystemVerilog language to realize a register
+transfer level (RTL) uniﬁed design compatible with all
+HQC KEM operations and parameter sets, along with a
+RTL design specialized for each endpoint in a client/server
+communication, also supporting all parameter sets. The design
+for the accelerator at client side includes the encapsulation
+operation only, while the one at server side includes the key
+generation and decapsulation operations. We performed the
+synthesis using Vivado 2023.1 (with default synthesis and
+implementation strategies) and the xc7a200tfbg484-3
+target, which is the largest chip belonging to the Artix-7 family
+sold by AMD (Xilinx), with the best speed grade, to align
+with the setup used by other works and the reference platform
+chosen by NIST. Our design was tested via behavioral
+simulations with the cocotb framework and following
+the IEEE 1800.2 Universal Veriﬁcation Methodology, and
+validated in post-implementation via the Known Answer
+Tests (KATs) distributed with the latest HQC speciﬁcation.
+The designs were transferred via an UART module on a
+Digilent Arty A7-100T board with a xc7a100tcsg324-1
+FPGA. To compare the area results of a target with many
+heterogeneous resources like FPGAs, we use an improved
+equivalent
+slices (eSlice) synthetic area indicator similar
+to the one introduced in [21], which takes into account the
+usage of lookup tables (LUT), ﬂip-ﬂops (FF), block memories
+(BRAM), and digital signal processing (DSP) resources of
+the speciﬁc 7 series FPGAs at hand. Speciﬁcally, the eSlice
+metric considers the area of LUTs and FFs resulting from the
+out-of-context synthesis of the original component without
+the possibility to use BRAMs and DSPs. For the Artix-7
+family, the available DSP48E1s realize a integer multiply
+and accumulate operation with the possibility to perform a
+preliminary addition on one of the input operands. The eSlice
+metric in [21] did not consider any DSP. In this work, we
+derived 538 LUTs and 232 FFs as the equivalent cost of a
+DSP by synthesizing a RTL description of the DSP48E1
+reported in the AMD user guide UG479 with the attribute
+use_dsp = “no”. As far as the cost of one BRAM goes,
+in [21] the eSlice metric did not consider the area due to the
+read and write ports of the memories, while in this work
+TABLE II
+RS ENCODER/DECODER AREA
+Component
+Resources (eSlices)
+HQC-128
+HQC-192
+HQC-256
+Uniﬁed
+Encoder
+63
+65
+112
+219
+Decoder
+793
+912
+1537
+1607
+Total
+856
+977
+1649
+1826
+TABLE III
+TOP-LEVEL DESIGN AREA
+Component
+Resources (eSlices)
+Keygen
+Encap
+Decap
+Uniﬁed
+Computing modules
+3302
+3912
+6717
+6736
+Crossbar and global FSA
+145
+261
+261
+354
+Static RAMs
+4278
+4280
+5976
+5976
+we explicitly annotated the RTL description of a whole BRAM
+realizing a 32 kb Simple Dual Port RAM (in compliance
+with the AMD user guide UG901) with the ram_style =
+“distributed” attribute and obtained from the out-of-
+context synthesis an equivalent cost equal to 848 LUTs and
+548 FFs. Since one slice in a AMD 7-Series FPGA includes
+four 6-input LUTs and eight FFs, the number of eSlices is
+derived as: max{⌈(Num. of LUTs)/4⌉, ⌈(Num. of FFs)/8⌉}.
+Although the eSlice metric allows to compare designs with
+different FPGA resources (e.g., ours that is w/o DSP, and
+the one from [19]), it assumes a BRAM and/or a DSP used
+at the fullest and does not consider the area needed for the
+routing in the post-implementation step. The design of the
+RS encoder and decoder described in the previous section
+allows us to exibit two components suitable for all parameter
+sets that improve the area ﬁgures of the designs based on
+separate decoders/encoders in [21]. Table II shows that the
+uniﬁed decoder introduces only a 10% area overhead when
+compared with the decoder used in HQC-256 and requires
+only half of the area needed to accomodate one decoder for
+each parameter set. The uniﬁed encoder doubles the area
+required by the one in HQC-256; nonetheless, it beneﬁts
+from a 10% area reduction when compared with the sum of
+the areas of three separate components. We note that in the
+small area savings exhibited by the uniﬁed encoder, a notable
+ﬁgure (of interest for ASIC targets) is the halving in the
+number of used Flip-Flops. Table III shows the area ﬁgures
+of the computing modules (arithmetic units, RM-RS enc./dec.,
+CSPRNG, etc.), the crossbar interconnection network, and
+the SRAMs composing the top modules that realize the
+primitives HQC.KEM-KEYGEN, HQC.KEM-ENCAPSULATE,
+HQC.KEM-DECAPSULATE from [21], as well as a uniﬁed
+top-level module. The uniﬁed design comes at a negligible
+cost w.r.t. the decapsulation primitive, and mainly determined
+by the more complex global FSA and interconnection network.
+Moreover, the area occupied by the logic is comparable to
+the one dedicated to the SRAMs, typical condition of many
+code-based schemes. Table IV compares several Artix-7 FPGA
+accelerators of Post-Quantum KEM from the NIST PQC
+contest. The lattice-based candidates Streamlined NTRU
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 10:53:14 UTC from IEEE Xplore.  Restrictions apply. 

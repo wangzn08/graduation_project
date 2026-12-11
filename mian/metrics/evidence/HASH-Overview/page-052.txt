@@ -1,0 +1,72 @@
+Kђѐѐюј implementation overview
+5. Protection against side-channel aĴacks
+Core
+Size
+Frequency
+Throughput
+(r = 1024)
+KGE
+MHz
+Gbit/s.
+Unprotected one-cycle
+48
+526
+22.4
+One-cycle (fast)
+183
+500
+21.3
+One-cycle (compact)
+127
+200
+8.5
+Three-cycle (fast)
+115
+714
+10.1
+Three-cycle (medium)
+106
+500
+7.1
+Three-cycle (compact)
+95
+200
+2.8
+Table 5.2: Performance and gate count of the diﬀerent implementations
+scribed in Section 4.2. It gives the total gate count, the maximum frequency and the through-
+put assuming a bitrate of 1024 bits.
+The gate count ﬁgures are in line with the estimations made in Section 5.4.1. All imple-
+mentations have an I/O buﬀer of 9 Kilo gate equivalent (KGE) for connecting the core to a
+system bus. This allows to load the I/O buﬀer, 64-bit per clock cycle, simultaneously with
+the application of Kђѐѐюј-f on the previous input block.
+In the three-cycle round architecture the computation of one round is executed in 3 clock
+cycles and the initialization of the state requires also 3 clock cycles. Thanks to the very short
+critical path, the fast variant of the three-cycle round architecture can reach 714 MHz, still
+resulting in a very competitive speed of 10 Gbit/s. If we compare the one-cycle round and
+the three-cycle round architectures both running at 500Mhz, we can see that the three-cycle
+requires 40% less silicon area at a cost of a throughput reduction by a factor 3.
+It is interesting to note that the strategy adopted in the design of the function allows
+implementing this countermeasure with a cost consisting only of silicon area with almost no
+penalty in terms of throughput: it is reduced only by 5%, from 22.4 Gbit/s. to 21.3 Gbit/s.
+when using a rate of 1024 bits.
+5.5
+Computing in parallel or sequentially?
+The use of three shares computed at diﬀerent times gives a provable resistance against ﬁrst-
+order DPA, but not against DPA of higher order. Higher-order DPA involves taking mea-
+surements corresponding to the computation of the diﬀerent shares, and this task is more
+complex due to its higher sensitivity to noise than ﬁrst-order DPA [14, Appendix A].
+In the architectures presented in the previous sections, several computations take place
+in parallel and the power consumption at a given time depends on all these computations.
+For this reason, these architectures are not provably resistant against ﬁrst-order DPA. For
+instance, in [25], the authors analyzed an implementation with three shares working in par-
+allel. Storing the three shares in a register causes a power consumption to depend on the
+three shares simultaneously. In the absence of noise, the distribution of the consumption
+depends on the native variable being stored and hence is vulnerable to MIA. In this section,
+we explain that the introduction of noise has a much stronger impact on the feasibility of this
+aĴack for a two-share or three-share implementation than for an unmasked one, and that the
+qualitative diﬀerence is similar to the one between ﬁrst-order and higher-order DPA. Fur-
+thermore, we argue that a masked implementation has per construction a higher algorithmic
+noise level than an unmasked one.
+With three shares, a native bit equal to 0 (resp. 1) can be represented as 000, 011, 101 or
+110 (resp. 001, 010, 101 or 111). If the three shares are processed simultaneously, the power
+52 / 59

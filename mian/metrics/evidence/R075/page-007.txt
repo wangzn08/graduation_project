@@ -1,0 +1,56 @@
+132
+D. Iancu et al.
+8. Compute error magnitudes using Forney’s algorithm [9]
+LkΩ
+
+L−1
+k
+
+Ψ′ 
+L−1
+k
+
+where Ω(x) = B(x)[S(x) + 1], Ψ′(D) is the formal derivative of Ψ(D) =
+Γ(D)[S(D)+1], and Γ(D) is the erasure locator polynomial.
+9. Compute the erasure magnitudes
+ZkΩ
+
+Z−1
+k
+
+Ψ′ 
+Z−1
+k
+ .
+10. Correct for errors and erasures.
+3
+GF Instructions
+The instruction set extensions for GF arithmetic are depicted in Table 2. The deﬁnition
+of gfmul is designed to allow implementation of Galois ﬁeld multiplication in the ﬁeld
+GF(2M) when the lowest 16−M bits are 0. In particular the results are undeﬁned if the
+bits are not 0. The deﬁnition of gfnorm is designed to allow implementation of Galois
+ﬁeld multiplication in the ﬁeld GF(2M) when the lowest 16 −M bits are 0; parameter
+vt will hold the 2M −1 bits of the result of the un-normalized multiply, right-padded
+with 17 −2M zeros. The parameter va will hold the M bits of the polynomial, right
+padded with 16−M zeros. It is assumed that the MSB of the polynomial is a 1 and,
+therefore, does not need to be represented. Parameter N should be M −2. In particular
+the results are undeﬁned if the bits are other than 0. The instructions gfmul and gfnorm
+are described in Table 3.
+Table 2. Galois ﬁeld instructions (GF multiplier, multiplier add, normalize and multiply reduce).
+⊗denotes bitwise XOR, N is prime polynomial degree, acr is accumulator register.
+Instruction
+Operation
+rgfmul (vt, va, vb)
+f or(i = 0;i < 16;i++)
+vr[vt]i ←gf mul(vr[va]i,vr[vb]i)
+rgfmac (vt, va, vb)
+f or(i = 0;i < 16;i++)
+vr[vt]i ←gf mul(vr[va]i,vr[vb]i)⊗vr[vt]i
+rgfnorm (vt, va, N)
+f or(i = 0;i < 16;i++)
+vr[vt]i ←gf norm(vr[vt]i,vr[va]i)
+rgfmuldred (act, va, vb)
+t ←0
+f or(i = 0;i < 16;i++)
+t ←gf mul(vr[va]i,vr[vb]i ⊗t
+acr[act]31−0 ←(t ⊗acr[act]31−15)·015

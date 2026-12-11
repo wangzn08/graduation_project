@@ -1,0 +1,144 @@
+used in SHA-3, which consists  of  eight  multiplexers,  each  
+responsible for processing one byte. 
+TABLE II 
+EXTERNAL I/O PORT DESCRIPTION OF THE PROPOSED SHA-3 CORE 
+Port 
+Width 
+Description 
+clk 
+1 
+Clock 
+reset 
+1 
+Asynchronous reset 
+in 
+64 
+Input data 
+in  ready 
+1 
+Input valid 
+val  bytelen 
+3 
+Number of valid bytes in the last input    data 
+last 
+1 
+Last input 
+MODE 
+2 
+SHA-3 mode 
+FUNC 
+2 
+Function mode 
+K 
+2 
+CRYSTALS-KYBER k 
+buffer full 
+1 
+Buffer is full or  not 
+out  data 
+64 
+Out data 
+out  ready 
+1 
+Output valid 
+hash  ready 
+1 
+When set to 1, the system is ready to receive data 
+ 
+Based on the selected pad_mode, each multiplexer 
+selects the proper padding value and uses   the control signals 
+pad_head and pad_byte to identify whether the byte 
+corresponds to the start of the padding or a zero-filled 
+segment. A logic low indicates the required padding header 
+specified by SHA-3 (such as 0x06 or 0x1F), while one 
+indicates an 8-bit zero. Additionally, a final padding bit with 
+the value one is appended at the end of the message to comply 
+with the hash or SHAKE block termination rule. 
+TABLE III 
+PADDING  MODE CONFIGURATION 
+val bytelen 
+padmode 
+0 
+8’b11111110 
+1 
+8’b11111101 
+2 
+8’b11111011 
+3 
+8’b11110111 
+4 
+8’b11101111 
+5 
+8’b11011111 
+6 
+8’b10111111 
+7 
+8’b01111111 
+ 
+B. Keccak permutation functions 
+Keccak is the core computation unit of the SHA-3 
+algorithm. It corresponds to the function f in the sponge 
+function shown in Fig. 1 and operates on a 1600-bit state. This 
+state is composed of an r-bit message portion and a c-bit 
+capacity portion. In SHA-3, the Keccak-f function performs 
+permutations through five sequential steps: θ, ρ, π, χ, and ι, 
+repeated over 24 rounds to ensure mixing, diffusion, and  
+nonlinearity. 
+To improve efficiency, the proposed design supports a 12- 
+round configuration as well. Fig. 4 illustrates the dataflow for 
+one round of this configuration. A multiplexer (MUX) selects 
+the input source: either new external data when the sel signal 
+is high, or feedback from the previous round when the sel 
+signal is low. This design allows the same computation unit to 
+be reused across multiple rounds, thereby improving resource 
+utilization. 
+To  optimize storage and logic complexity in the Iota step  
+of SHA-3, the 64-bit round constants (RCs) are compressed 
+into 7-bit representations by leveraging the observation that 
+only bit positions 0, 1, 3, 7, 15, 31, and 63 are ever set.  This 
+approach reduces memory usage and minimizes XOR 
+operations without affecting functional correctness. 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Fig. 3.   The padding mechanism 
+ 
+ 
+Fig. 4.   Keccak structure 
+ 
+C. Rejection Sampling 
+In the CRYSTALS-KYBER encryption scheme, rejection 
+sampling is employed during the generation of matrix A, 
+whose elements are uniformly distributed random coefficients 
+over a finite field. Since the CRYSTALS-KYBER 
+specification requires that each coefficient be a 12-bit integer 
+strictly less than where q = 3329, the design extracts 12-bit 
+segments from the SHAKE128 output and evaluates them 
+through the lower3329 module. Valid values are retained, 
+while those that do not satisfy the condition are discarded, and 
+the system proceeds to evaluate the next candidate. 
+In conventional designs, if the result obtained from the 
+hash operation does not fall within the valid range less 
+than the prime q, the central processor must issue additional 
+computation requests to the IP and re-execute the hash  
+function until the returned result satisfies the algorithmic 
+requirements. This repeated interaction leads to significant 
+overhead due to frequent interruptions and data transfers. In 
+our proposed design, such overhead is completely eliminated 
+by integrating the rejection sampling mechanism directly into 
+the SHA-3 hardware architecture, thereby enhancing the 
+overall performance in hardware implementations. 
+979-8-3315-8907-3/25/$31.00 
+©2025 IEEE
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 11:04:42 UTC from IEEE Xplore.  Restrictions apply. 

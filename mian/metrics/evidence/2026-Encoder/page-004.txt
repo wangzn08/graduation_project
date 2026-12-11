@@ -1,0 +1,65 @@
+Figure 2: Reed-Solomon encoder architecture with a 58-stage LFSR and runtime-selectable GF(28) generator coefficients.
+Figure 3: Reed-Muller encoder architecture with single-
+cycle 128-bit encoding and asymmetric RAM-based output
+serialization.
+This consists of k message cycles, one final LFSR-
+update cycle, and n1 −k parity cycles. The end-to-
+end wall-clock time also includes the 32-bit output
+readout of the duplicated RM codewords:
+Twall = (n1 +1)+4fn1 +1 clock cycles
+(4)
+The latency metric in Table 4 is the RS-stage latency,
+since it captures the datapath effect of direct RS-to-
+RM coupling. LTE first completes k RS cycles and
+then loads the codeword through an intermediate shift
+register, giving k + n1 RS-stage cycles; our direct in-
+terface removes that loading phase. The wall-clock
+Table 3: Measured End-to-End Encoding Throughput at
+250 MHz.
+Level
+Twall (cyc)
+Time (µs)
+Throughput (Mbit/s)
+HQC-128
+600
+2.40
+7,360
+HQC-192
+1,178
+4.71
+7,604
+HQC-256
+1,892
+7.57
+7,610
+time in Table 3 is dominated by RM readout, so ef-
+fective throughput approaches 32Fmax for all levels.
+The distinction between RS-stage latency and
+wall-clock throughput is important for interpreting
+the results.
+RS-stage latency is the metric that re-
+flects the architecture of the encoder datapath and de-
+termines when an upstream KEM controller can treat
+the RS/RM computation as complete.
+Wall-clock
+throughput, in contrast, is constrained mainly by the
+32-bit output interface and multiplicity re-reading.
+The LUT-ADP improvements in Section 4 are there-
+fore driven primarily by the reduced RS-stage latency
+rather than by a wider external output stream.
+4
+IMPLEMENTATION RESULTS
+This section compares the proposed encoder with the
+LTE standalone encoder (Tu et al., 2024) and the
+encoder component of the full HQC implementation
+in (Antognazza et al., 2024), whose component-level
+breakdown is reported in Table IV of that work.
+4.1
+Experimental Setup
+The architecture was implemented in SystemVer-
+ilog and evaluated with Xilinx Vivado 2024.1 tar-
+geting an Artix-7 xc7a200tfbg484-3 FPGA. Latency
+and throughput were confirmed by repeated top-level
+XSIM runs. To align with prior encoder papers, Ta-
+SECRYPT 2026 - 23rd International Conference on Security and Cryptography
+354

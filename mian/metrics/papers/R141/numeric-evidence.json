@@ -1,0 +1,854 @@
+[
+  {
+    "evidence_id": "R141-P001-B00001",
+    "paper_id": "R141",
+    "pdf_page": 1,
+    "bbox": [
+      48.95915222167969,
+      176.71754455566406,
+      300.02587890625,
+      277.2269287109375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Abstract—This paper presents a hardware implementation of a\nsoft-decision Reed-Solomon (RS) decoder, based on the stochastic\nChase algorithm. This decoder achieves a coding gain of at least\n0.45 dB at FER=10−4 for the well-known RS(255,239) code. To\nthe best of our knowledge this is the highest reported coding\ngain for a hardware implementation of soft-decision RS(255,239)\ndecoder. The decoder is implemented on a Virtex-5 FPGA\nand works at 800 Mb/s. The proposed decoder has a ﬂexible\narchitecture and is well suited for applications requiring different\nthroughputs and decoding performance.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R141-2012.pdf",
+    "source_sha256": "8072258534bd4cc8c9d3dee71b2d3e18a3ee6ba38d25d698c33f10def91d74d3"
+  },
+  {
+    "evidence_id": "R141-P001-B00002",
+    "paper_id": "R141",
+    "pdf_page": 1,
+    "bbox": [
+      48.95915222167969,
+      309.4501647949219,
+      300.0210266113281,
+      403.0950012207031
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Reed-Solomon (RS) codes are error correcting codes of\nchoice in many digital communications and storage systems,\nincluding optical communications, digital video broadcasting,\ndeep-space communications, and computer hard drives. To\ndate, RS decoders implement Berlekamp-Massey (BM) hard-\ndecision decoding algorithm [1] [2] because of its tractable\ncomplexity and potential high-speed operation. However, hard-\ndecision decoding can correct at most d\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R141-2012.pdf",
+    "source_sha256": "8072258534bd4cc8c9d3dee71b2d3e18a3ee6ba38d25d698c33f10def91d74d3"
+  },
+  {
+    "evidence_id": "R141-P001-B00003",
+    "paper_id": "R141",
+    "pdf_page": 1,
+    "bbox": [
+      48.960296630859375,
+      392.9773254394531,
+      300.0219421386719,
+      725.889404296875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2 errors, d being the\nminimum distance of the code. This limited decoding perfor-\nmance can be improved by using soft-decision decoders which\ntake advantage of the reliability of the channel information.\nDifferent soft-decision decoders have been proposed. A ﬁrst\nfamily of algorithms is Algebraic Soft-Decision (ASD) decod-\ning algorithms [3] [4] which provide signiﬁcant coding gain by\nusing soft information in the algebraic interpolation process [5]\n[6]. Despite their good performance, these algorithms have yet\nto be implemented in hardware due to their high complexity. A\nsimpliﬁed version of ASD [7] allows a complexity reduction\n[8] but has a limited performance gain compared to hard-\ndecision decoding. A second set of soft-decision algorithm\nis based on the Chase algorithm [9] [10] in which the least\nreliable bits are identiﬁed and used to generate a set of\ntest vectors. These algorithms have a reasonnable complexity\nbut they require a large number of test vectors to achieve\ngood performance. In terms of hardware complexity, the least\nreliable bits selection and the test vector construction take a\nnon-negligible part of the decoder. In [11], a stochastic version\nof the Chase algorithm was proposed. It allows the number of\ntest vectors to be reduced and the least reliable bits selection\nto be replaced by independent stochastic units.\nIn this paper, we propose a hardware architecture for\na Stochastic Chase (SC) decoder for the widely used\nRS(255,239). The remainder of the paper is organized as\nfollows. Section II gives a description of the SC algorithm.\nThe SC decoder architecture is introduced in Section III and\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R141-2012.pdf",
+    "source_sha256": "8072258534bd4cc8c9d3dee71b2d3e18a3ee6ba38d25d698c33f10def91d74d3"
+  },
+  {
+    "evidence_id": "R141-P001-B00004",
+    "paper_id": "R141",
+    "pdf_page": 1,
+    "bbox": [
+      311.974609375,
+      210.79063415527344,
+      563.0361938476562,
+      341.1368408203125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Let C(n, k, d) be a Reed-Solomon code of size n, with\ndimension k and minimum distance d. By deﬁnition in a\nReed-Solomon code each symbol is mapped to q0 = ⌈log2 n⌉\nbits. A binary information vector U = (u1, u2, ..., ukq0) is\nencoded to a codeword X = (x1, x2, ..., xnq0) ∈C. We\nassume here that each bit xi is transmitted over an Additive\nWhite Gaussian Noise (AWGN) channel using Binary Phase\nShift Keying (BPSK) modulation. At the receiver side, the soft\ninput of the decoder is computed from the received sequence\nY = (y1, y2, ..., ynq0). The soft input can either be represented\nin the probability domain P = (p1, p2, ..., pnq0) with:\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R141-2012.pdf",
+    "source_sha256": "8072258534bd4cc8c9d3dee71b2d3e18a3ee6ba38d25d698c33f10def91d74d3"
+  },
+  {
+    "evidence_id": "R141-P001-B00005",
+    "paper_id": "R141",
+    "pdf_page": 1,
+    "bbox": [
+      373.08441162109375,
+      346.0934143066406,
+      485.7777404785156,
+      364.2912292480469
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "pi = Pr(yi|xi = 1) =\n1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R141-2012.pdf",
+    "source_sha256": "8072258534bd4cc8c9d3dee71b2d3e18a3ee6ba38d25d698c33f10def91d74d3"
+  },
+  {
+    "evidence_id": "R141-P001-B00006",
+    "paper_id": "R141",
+    "pdf_page": 1,
+    "bbox": [
+      465.8489990234375,
+      363.250244140625,
+      487.64453125,
+      373.461669921875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1 + e\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R141-2012.pdf",
+    "source_sha256": "8072258534bd4cc8c9d3dee71b2d3e18a3ee6ba38d25d698c33f10def91d74d3"
+  },
+  {
+    "evidence_id": "R141-P001-B00007",
+    "paper_id": "R141",
+    "pdf_page": 1,
+    "bbox": [
+      488.8443298339844,
+      357.5989990234375,
+      498.52825927734375,
+      365.1439208984375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2yi\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R141-2012.pdf",
+    "source_sha256": "8072258534bd4cc8c9d3dee71b2d3e18a3ee6ba38d25d698c33f10def91d74d3"
+  },
+  {
+    "evidence_id": "R141-P001-B00008",
+    "paper_id": "R141",
+    "pdf_page": 1,
+    "bbox": [
+      489.8699951171875,
+      363.6017761230469,
+      497.4963684082031,
+      371.0119323730469
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "σ2\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R141-2012.pdf",
+    "source_sha256": "8072258534bd4cc8c9d3dee71b2d3e18a3ee6ba38d25d698c33f10def91d74d3"
+  },
+  {
+    "evidence_id": "R141-P001-B00009",
+    "paper_id": "R141",
+    "pdf_page": 1,
+    "bbox": [
+      311.97607421875,
+      377.7850341796875,
+      555.8897094726562,
+      388.5841979980469
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "or in log-likelihood ratio domain R = (r1, r2, ..., rn) where\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R141-2012.pdf",
+    "source_sha256": "8072258534bd4cc8c9d3dee71b2d3e18a3ee6ba38d25d698c33f10def91d74d3"
+  },
+  {
+    "evidence_id": "R141-P001-B00010",
+    "paper_id": "R141",
+    "pdf_page": 1,
+    "bbox": [
+      393.15625,
+      392.93231201171875,
+      428.12176513671875,
+      411.3785095214844
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "ri = 2yi\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R141-2012.pdf",
+    "source_sha256": "8072258534bd4cc8c9d3dee71b2d3e18a3ee6ba38d25d698c33f10def91d74d3"
+  },
+  {
+    "evidence_id": "R141-P001-B00011",
+    "paper_id": "R141",
+    "pdf_page": 1,
+    "bbox": [
+      416.7720031738281,
+      399.67340087890625,
+      481.8028564453125,
+      416.4668884277344
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "σ2 , i = 1, ..., n.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R141-2012.pdf",
+    "source_sha256": "8072258534bd4cc8c9d3dee71b2d3e18a3ee6ba38d25d698c33f10def91d74d3"
+  },
+  {
+    "evidence_id": "R141-P001-B00012",
+    "paper_id": "R141",
+    "pdf_page": 1,
+    "bbox": [
+      311.97625732421875,
+      417.64288330078125,
+      563.0269165039062,
+      443.082275390625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Let Y H = (yH\n1 , yH\n2 , ..., yH\nnq0) be the bit-wise hard decision\nsequence such that:\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R141-2012.pdf",
+    "source_sha256": "8072258534bd4cc8c9d3dee71b2d3e18a3ee6ba38d25d698c33f10def91d74d3"
+  },
+  {
+    "evidence_id": "R141-P001-B00013",
+    "paper_id": "R141",
+    "pdf_page": 1,
+    "bbox": [
+      338.5621643066406,
+      451.19195556640625,
+      530.24951171875,
+      481.57855224609375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "yH\ni =\n\u001a\n0, if ri ≥0 or equivalently pi ≤0.5,\n1, otherwise.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R141-2012.pdf",
+    "source_sha256": "8072258534bd4cc8c9d3dee71b2d3e18a3ee6ba38d25d698c33f10def91d74d3"
+  },
+  {
+    "evidence_id": "R141-P001-B00014",
+    "paper_id": "R141",
+    "pdf_page": 1,
+    "bbox": [
+      311.97564697265625,
+      488.2873229980469,
+      563.0271606445312,
+      705.0576171875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The reliability of the hard decision yH\ni\nis measured by the\nmagnitude |ri| in log-likelihood ratio (LLR) domain or equiv-\nalently by |pi −0.5| in probability domain.\nIn SC algorithm, the test vector selection is modeled as\na bit-wise stochastic experiment directed by the observation\nof the channel output. Each test vector bit ym\ni\nis generated\naccording to the reliability of the received bit |ri|. The SC\nalgorithm consists of the following steps:\n1- For Each bit i, 1 ≤i ≤nq0\nIf |ri| ≥Θ then\nIf ri > 0 then pi = 0\nElse pi = 1\nElse pi =\n1\n1+eβyi , where β > 0.\n2- For 1 < m < τ\n2.1- For Each bit i, 1 ≤i ≤nq0\n2.1.1- Generate a uniformly distributed random value:\nsi ∈[0, 1].\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R141-2012.pdf",
+    "source_sha256": "8072258534bd4cc8c9d3dee71b2d3e18a3ee6ba38d25d698c33f10def91d74d3"
+  },
+  {
+    "evidence_id": "R141-P001-B00015",
+    "paper_id": "R141",
+    "pdf_page": 1,
+    "bbox": [
+      346.0055847167969,
+      695.9921875,
+      507.0480651855469,
+      726.3787841796875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2.1.2- Generate ym\ni =\n\u001a\n0, if si ≥pi,\n1, otherwise.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R141-2012.pdf",
+    "source_sha256": "8072258534bd4cc8c9d3dee71b2d3e18a3ee6ba38d25d698c33f10def91d74d3"
+  },
+  {
+    "evidence_id": "R141-P001-B00016",
+    "paper_id": "R141",
+    "pdf_page": 1,
+    "bbox": [
+      53.999473571777344,
+      739.6082763671875,
+      249.95404052734375,
+      761.9790649414062
+    ],
+    "source_method": "pdf_text",
+    "text_raw": " \n978-1-4673-0859-5/12/$31.00 ©2012 IEEE \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R141-2012.pdf",
+    "source_sha256": "8072258534bd4cc8c9d3dee71b2d3e18a3ee6ba38d25d698c33f10def91d74d3"
+  },
+  {
+    "evidence_id": "R141-P002-B00017",
+    "paper_id": "R141",
+    "pdf_page": 2,
+    "bbox": [
+      62.24369812011719,
+      54.77756881713867,
+      246.59727478027344,
+      80.403564453125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2.2- Perform BM-HDD on Y m to get Xm.\n2.3- Compute the soft weight of Y H ⊕Xm:\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R141-2012.pdf",
+    "source_sha256": "8072258534bd4cc8c9d3dee71b2d3e18a3ee6ba38d25d698c33f10def91d74d3"
+  },
+  {
+    "evidence_id": "R141-P002-B00018",
+    "paper_id": "R141",
+    "pdf_page": 2,
+    "bbox": [
+      159.146484375,
+      78.6795654296875,
+      173.53253173828125,
+      89.5175552368164
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "nq0\nX\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R141-2012.pdf",
+    "source_sha256": "8072258534bd4cc8c9d3dee71b2d3e18a3ee6ba38d25d698c33f10def91d74d3"
+  },
+  {
+    "evidence_id": "R141-P002-B00019",
+    "paper_id": "R141",
+    "pdf_page": 2,
+    "bbox": [
+      159.8937530517578,
+      87.49053955078125,
+      237.02117919921875,
+      110.33120727539062
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "i=1\n|ri|(yH\ni ⊕xm\ni ).\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R141-2012.pdf",
+    "source_sha256": "8072258534bd4cc8c9d3dee71b2d3e18a3ee6ba38d25d698c33f10def91d74d3"
+  },
+  {
+    "evidence_id": "R141-P002-B00020",
+    "paper_id": "R141",
+    "pdf_page": 2,
+    "bbox": [
+      48.95951843261719,
+      110.81835174560547,
+      258.6756896972656,
+      139.7259979248047
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "3- Select the decided word D such that:\nD = Xj, W(Y H ⊕Xj) =\nτ\nmin\nm=1 W(Y H ⊕Xm).\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R141-2012.pdf",
+    "source_sha256": "8072258534bd4cc8c9d3dee71b2d3e18a3ee6ba38d25d698c33f10def91d74d3"
+  },
+  {
+    "evidence_id": "R141-P002-B00021",
+    "paper_id": "R141",
+    "pdf_page": 2,
+    "bbox": [
+      48.959808349609375,
+      139.82762145996094,
+      300.02166748046875,
+      496.6053466796875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Step 1 saturates the most reliable input according to some\nthreshold Θ. It prevents the most reliable bits from being\nﬂipped in Step 2. The parameter β is a positive constant that\nhas to be optimized for the code. This factor is equivalent\nto the Noise Dependent Scaling (NDS) used in stochastic\ndecoding of LDPC codes [12], which improves the decoding\nperformance. This parameter reduces the average value of\n|pi−0.5|, and consequently the number of identical test vectors\ndecreases. Furthermore, similar to the NDS, the soft input is\nindependent from the noise power σ2. Therefore, the noise\npower estimation is not required.\nIn Step 2, τ test vectors are generated bit-wise in such a way\nthat unreliable bits are more likely to be ﬂipped. The generated\ntest vector Y m is then decoded with a hard-decision decoder\n(HDD) using the Berlekamp-Massey algorithm. Then, the soft\ndistance between the generated codeword Xm and the received\nvector Y H is computed.\nStep 3 determines which candidate codeword is most likely\nby selecting the one with the minimal soft distance. In [11],\nit was shown that this algorithm provides better performance\nwith a reduced number of test vectors compared to the Chase\nalgorithm.\nFrom a hardware implementation perspective, Step 2 can be\nimplemented by using a single decoding unit and reusing it for\neach test vector. This architecture has a low complexity while\nhaving higher latency. An alternative aproach is to implement\nτ HDD decoders, so test vectors are processed independently\nin parallel and latency is reduced. A trade-off between speed\nand complexity can be found by using an intermediate number\nof decoding units.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R141-2012.pdf",
+    "source_sha256": "8072258534bd4cc8c9d3dee71b2d3e18a3ee6ba38d25d698c33f10def91d74d3"
+  },
+  {
+    "evidence_id": "R141-P002-B00022",
+    "paper_id": "R141",
+    "pdf_page": 2,
+    "bbox": [
+      48.95747375488281,
+      536.5927124023438,
+      300.020263671875,
+      725.8895874023438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Figure 1 depicts the different constituent blocks of the\ndecoder. Step 1 of the algorithm is performed only once on the\nreceived sequence Y made up of 8-bit code symbols. However,\nthe test vectors processing (Step 2) requires τ independent\niterations. We propose to perform Step 2 in a semi-parallel\nway by implementing Np test vector processing units and\nreusing them Ns times. For implementation convenience, the\nparameter Np should be a power of 2, then the number of\ntest vectors is τ = Np × Ns. Figure 1 shows an example\nfor Np = 2. The parameter Ns is programmable dynamically\nwhile the decoder is actually running. For a given Np value,\nthis allows us to easily explore the trade-offs between decoding\nperformance and throughput. Large Ns values adversely affect\nthe throughput but improve the coding gain because more test\nvectors are generated. On the contrary, low Ns values allow\nhigher throughput but limit the potential coding gain. Our\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R141-2012.pdf",
+    "source_sha256": "8072258534bd4cc8c9d3dee71b2d3e18a3ee6ba38d25d698c33f10def91d74d3"
+  },
+  {
+    "evidence_id": "R141-P002-B00023",
+    "paper_id": "R141",
+    "pdf_page": 2,
+    "bbox": [
+      321.1650085449219,
+      258.5713806152344,
+      553.8351440429688,
+      268.60467529296875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 1.\nStochastic Chase Algorithm decoder architecture, for Np = 2\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R141-2012.pdf",
+    "source_sha256": "8072258534bd4cc8c9d3dee71b2d3e18a3ee6ba38d25d698c33f10def91d74d3"
+  },
+  {
+    "evidence_id": "R141-P002-B00024",
+    "paper_id": "R141",
+    "pdf_page": 2,
+    "bbox": [
+      311.97509765625,
+      367.4918518066406,
+      563.0360717773438,
+      592.6451416015625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "This unit implements Step 1 of the algorithm. Since\nRS(255,239) symbols are represented with 8 bits, eight con-\nverters are implemented in parallel to process one code symbol\nper clock cycle. Each LLR is converted to a probability by\nusing a lookup-table (LUT) which contains the precomputed\nvalues. This LUT contains a maximum of 2qr qp-bits values,\nwhere qr and qp are the number of bits used for LLRs and\nprobabilities, respectively. The number of stored probabilities\ncan be reduced by noticing that saturated probabilities (the\none corresponding to |ri| > Θ), do not need to be stored,\nand that non-saturated values need to be stored only once\nbecause of the symmetry with respect to zero, which reduce\nthe LUT size by more than 50%. In our design, the ﬁnal\nLUT has a size of 10200 bits. Parameters qr, qp and Θ were\nselected by using a C-model of the decoder together with\nMonte-Carlo simulations, so that no signiﬁcant performance\nloss is observed. LLRs are stored in a memory used by the\nsoft distance calculation unit. Converted probabilities are also\nstored in a memory and are used by the stochastic units.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R141-2012.pdf",
+    "source_sha256": "8072258534bd4cc8c9d3dee71b2d3e18a3ee6ba38d25d698c33f10def91d74d3"
+  },
+  {
+    "evidence_id": "R141-P002-B00025",
+    "paper_id": "R141",
+    "pdf_page": 2,
+    "bbox": [
+      311.975830078125,
+      620.2844848632812,
+      563.0274047851562,
+      725.983642578125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The stochastic test vector generation unit implements Step\n2.1. There are Np generation units implemented in parallel and\neach processes 8 probabilities in parallel. For each probability,\na Linear Feedback Shift Register (LFSR) generates the random\nvalue si. Then a comparator is used to generate ym\ni\nby\ncomparing si and pi.\nThe size of the LFSR is determined by the maximum number\nof test vectors considered. For an RS(255,239) code, simula-\ntions showed that LFSR of length 8 + r provides sufﬁciently\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R141-2012.pdf",
+    "source_sha256": "8072258534bd4cc8c9d3dee71b2d3e18a3ee6ba38d25d698c33f10def91d74d3"
+  },
+  {
+    "evidence_id": "R141-P003-B00026",
+    "paper_id": "R141",
+    "pdf_page": 3,
+    "bbox": [
+      106.93800354003906,
+      249.64662170410156,
+      242.03826904296875,
+      257.6167297363281
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 2.\nSoft Distance Computation Unit\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R141-2012.pdf",
+    "source_sha256": "8072258534bd4cc8c9d3dee71b2d3e18a3ee6ba38d25d698c33f10def91d74d3"
+  },
+  {
+    "evidence_id": "R141-P003-B00027",
+    "paper_id": "R141",
+    "pdf_page": 3,
+    "bbox": [
+      58.923194885253906,
+      330.0945129394531,
+      299.5108947753906,
+      341.499267578125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "In Step 2.2 of the SC algorithm, each test vector Y m\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R141-2012.pdf",
+    "source_sha256": "8072258534bd4cc8c9d3dee71b2d3e18a3ee6ba38d25d698c33f10def91d74d3"
+  },
+  {
+    "evidence_id": "R141-P003-B00028",
+    "paper_id": "R141",
+    "pdf_page": 3,
+    "bbox": [
+      48.96038818359375,
+      343.4975280761719,
+      300.0201721191406,
+      437.1423645019531
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "is decoded by an HDD. In the proposed SC decoder, there\nare as many HDDs as test vector generation units: Np. In\norder to show the portability of our solution, we use a Xilinx\nIP block [13] to implement the hard-decision decoder. This\ndemonstrates that the performance of an existing HDD can be\neasily enhanced by using extra hardware without modifying\nthe HDD itself. The latency of the HDD is 255 + 7 clock\ncycles.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R141-2012.pdf",
+    "source_sha256": "8072258534bd4cc8c9d3dee71b2d3e18a3ee6ba38d25d698c33f10def91d74d3"
+  },
+  {
+    "evidence_id": "R141-P003-B00029",
+    "paper_id": "R141",
+    "pdf_page": 3,
+    "bbox": [
+      48.96087646484375,
+      463.95391845703125,
+      300.0229797363281,
+      617.3760986328125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The soft distance computation unit evaluates the soft dis-\ntance between each candidate codeword Xm generated by\nthe HDD and the received sequence Y H. One soft distance\ncomputation unit is associated with each HDD. For each bit\nof the current symbol, if xm\ni ̸= yh\ni then |ri| is added to the soft\ndistance. This symbol contribution is computed by an adder\ntree. A register accumulates the results for each symbol of the\ncurrent test vector as shown in Figure 2. If the HDD fails in\ndecoding Y m, the soft distances computation units forces the\nsoft distance to its maximum value so this non-decodable test\nvector is not selected in the subsequent decision stage. The\nreceived LLRs |ri| are stored in a memory of size qr ×n×q0\nwhich is shared between all soft distance computation units.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R141-2012.pdf",
+    "source_sha256": "8072258534bd4cc8c9d3dee71b2d3e18a3ee6ba38d25d698c33f10def91d74d3"
+  },
+  {
+    "evidence_id": "R141-P003-B00030",
+    "paper_id": "R141",
+    "pdf_page": 3,
+    "bbox": [
+      380.2049865722656,
+      196.4656524658203,
+      494.7949523925781,
+      204.43576049804688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 3.\nFPGA Prototype structure\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R141-2012.pdf",
+    "source_sha256": "8072258534bd4cc8c9d3dee71b2d3e18a3ee6ba38d25d698c33f10def91d74d3"
+  },
+  {
+    "evidence_id": "R141-P003-B00031",
+    "paper_id": "R141",
+    "pdf_page": 3,
+    "bbox": [
+      311.97607421875,
+      229.10765075683594,
+      563.0263671875,
+      251.02230834960938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "minimum soft distance is shifted to the output FIFO, before\nthe soft distance value is reinitialized to 0.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R141-2012.pdf",
+    "source_sha256": "8072258534bd4cc8c9d3dee71b2d3e18a3ee6ba38d25d698c33f10def91d74d3"
+  },
+  {
+    "evidence_id": "R141-P003-B00032",
+    "paper_id": "R141",
+    "pdf_page": 3,
+    "bbox": [
+      311.97418212890625,
+      290.91943359375,
+      563.0349731445312,
+      575.8502197265625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "A Perl-generated VHDL description of the semi-parallel SC\ndecoder enables us to generate decoders for any Np, qr and qp.\nIn order to validate our architecture, we implemented the SC\ndecoder on an FPGA device for Np = 64, qr = 5 and qp = 6.\nWe used the HAPS-52 development board [14] which includes\ntwo Xilinx Virtex-5 FPGAs (XC5VLX330). The prototype\nstructure is depicted in Figure 3. The whole prototype is\nclocked at f=100MHz. The FPGA-A is the interface with\nthe personal computer (PC). FPGA-A contains an LFSR-based\nPseudo Random Generator (PRG) which produces 8 bits per\nclock cycle. These sequentially generated RS symbols are then\nencoded by an RS encoder. An Additive White Gaussian Noise\nhardware emulator [15] is used to add noise to the BPSK-\nmapped symbols. These noisy data are sent to the FPGA-B\nin LLR format. The FPGA-B only contains the SC decoder\nwhich sends back the decoded codeword, one RS symbol at a\ntime. Decoded symbols are then compared to the transmitted\nones so that the BER and FER values can be updated. The\nuser can dynamically specify the SNR at which the system\nshould work. One can also change the Ns value on the ﬂy to\nexplore the trade-off between the decoding performance and\nthe throughput. Finally, the BER and FER are transmitted to\nthe PC so that the error rate versus SNR curves can be plotted\nin real time.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R141-2012.pdf",
+    "source_sha256": "8072258534bd4cc8c9d3dee71b2d3e18a3ee6ba38d25d698c33f10def91d74d3"
+  },
+  {
+    "evidence_id": "R141-P003-B00033",
+    "paper_id": "R141",
+    "pdf_page": 3,
+    "bbox": [
+      311.97314453125,
+      600.3215942382812,
+      563.0259399414062,
+      670.06201171875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "In the SC-RS decoder, the critical paths are located at the\noutput of the memories. In fact, memories have to load Np\nmodules in parallel. This causes a high fan out and limit the\nspeed. Despite these long paths, our decoder is clocked at\nf = 100MHz on a FPGA target. The throughput of the SC-\nRS decoder can be calculated as\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R141-2012.pdf",
+    "source_sha256": "8072258534bd4cc8c9d3dee71b2d3e18a3ee6ba38d25d698c33f10def91d74d3"
+  },
+  {
+    "evidence_id": "R141-P003-B00034",
+    "paper_id": "R141",
+    "pdf_page": 3,
+    "bbox": [
+      386.5919494628906,
+      673.9752807617188,
+      563.027587890625,
+      699.2528076171875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "T =\nn × q0 × f\n(LHDD × Ns + L)\n(1)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R141-2012.pdf",
+    "source_sha256": "8072258534bd4cc8c9d3dee71b2d3e18a3ee6ba38d25d698c33f10def91d74d3"
+  },
+  {
+    "evidence_id": "R141-P003-B00035",
+    "paper_id": "R141",
+    "pdf_page": 3,
+    "bbox": [
+      311.97564697265625,
+      703.8101196289062,
+      563.03515625,
+      725.8889770507812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "where LHDD = 262 is the latency of the HDD, L = 8\nis the latency of the soft distance computation unit and the\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R141-2012.pdf",
+    "source_sha256": "8072258534bd4cc8c9d3dee71b2d3e18a3ee6ba38d25d698c33f10def91d74d3"
+  },
+  {
+    "evidence_id": "R141-P004-B00036",
+    "paper_id": "R141",
+    "pdf_page": 4,
+    "bbox": [
+      65.61910247802734,
+      54.6256217956543,
+      283.37200927734375,
+      128.53872680664062
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "This work\n[16]\nNs\n1\n8\n16\n-\nτ\n64\n512\n1024\n-\nLUT\n117,283\n-\nFlip-Flops\n142,572\n-\nfclk(MHz)\n100\n100\n100\n320\nT(Mb/s)\n800\n100\n50\n2560\nCoding gain (dB) at FER=10−4\n0.45\n0.65\n0.70\n0.33\n",
+    "overlapping_table_regions": [
+      "R141-P004-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R141-2012.pdf",
+    "source_sha256": "8072258534bd4cc8c9d3dee71b2d3e18a3ee6ba38d25d698c33f10def91d74d3"
+  },
+  {
+    "evidence_id": "R141-P004-B00037",
+    "paper_id": "R141",
+    "pdf_page": 4,
+    "bbox": [
+      79.51480102539062,
+      134.9596710205078,
+      269.65093994140625,
+      152.27935791015625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "TABLE I\nPERFORMANCE THROUGHPUT TRADE-OFF FOR Np = 64\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R141-2012.pdf",
+    "source_sha256": "8072258534bd4cc8c9d3dee71b2d3e18a3ee6ba38d25d698c33f10def91d74d3"
+  },
+  {
+    "evidence_id": "R141-P004-B00038",
+    "paper_id": "R141",
+    "pdf_page": 4,
+    "bbox": [
+      48.95648193359375,
+      186.33958435058594,
+      300.0210876464844,
+      554.5025634765625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "decision unit. Latencies are expressed in terms of number of\nclock cycles. As mentionned in section III-A, Ns parameter\nallows to explore the trade-off between throughput (decreasing\nwith Ns) and decoding performance (increasing with Ns).\nTable I provides the coding gain at FER=10−4 and the\nassociated throughput for different Ns values and Np = 64.\nThe throughput and FER performance were measured directly\non the prototype by dynamically changing the Ns value. The\nreported results shows how our decoder can easily explore the\ntrade-off between speed and decoding performance.\nWe compare our results with the only implemented soft-\ndecision RS(255,239) decoder [16]. This decoder was im-\nplemented in ASIC standard cells technology. If we assume\nthat our decoder can be clocked at f = 320MHz on an\nASIC, 0.12dB extra coding gain can be achieved with the\nsame thoughput. One should notice that improving the coding\ngain at such a high rate is a real challenge. For applications\nwhere throughput is not a constraint, we can increase Ns\nto improve the coding gain. We pushed Ns value up to 16.\nThe corresponding coding gain is then 0.7dB, which is, to\nthe best of our knowledge, the highest reported coding gain\nfor a hardware implementation of a RS(255,239) soft-decision\ndecoder.\nIn this paper, we apply our stochastic method to HDD-\nRS decoders. The proposed stochastic method can be easily\nenhanced by replacing HDD by soft decision decoders, similar\nto what is done in [17]. In future work, instead of using the\nBM-HDD-RS decoder as a core decoder, low complexity de-\ncoders such as [16],[18] will be associated with our stochastic\ngeneration unit in order to improve even further the efﬁciency\nof the decoder.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R141-2012.pdf",
+    "source_sha256": "8072258534bd4cc8c9d3dee71b2d3e18a3ee6ba38d25d698c33f10def91d74d3"
+  },
+  {
+    "evidence_id": "R141-P004-B00039",
+    "paper_id": "R141",
+    "pdf_page": 4,
+    "bbox": [
+      48.95567321777344,
+      561.837890625,
+      300.0155944824219,
+      694.254638671875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "V. CONCLUSION\nIn this paper, we proposed a hardware implementation of\nthe Stochastic Chase decoding algorithm for the soft-decision\ndecoding of the (255,239) Reed-Solomon code. We exploited\nthe parallelism of the algorithm and explored the trade-off be-\ntween performance and throughput. The resulting decoder was\nimplemented on an FPGA target, and it provides a measured\ncoding gain of 0.7dB at FER=10−4 in comparison with hard-\ndecision decoding which, to the best of our knowledge, is the\nhighest reported coding gain for a hardware implementation\nof a soft-decision RS(255,239) decoder.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R141-2012.pdf",
+    "source_sha256": "8072258534bd4cc8c9d3dee71b2d3e18a3ee6ba38d25d698c33f10def91d74d3"
+  },
+  {
+    "evidence_id": "R141-P004-B00040",
+    "paper_id": "R141",
+    "pdf_page": 4,
+    "bbox": [
+      52.94276428222656,
+      717.375732421875,
+      263.0606384277344,
+      725.4098510742188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "[1] E. R. Berlekamp, Algebraic Coding Theory, Aegean, 1984.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R141-2012.pdf",
+    "source_sha256": "8072258534bd4cc8c9d3dee71b2d3e18a3ee6ba38d25d698c33f10def91d74d3"
+  },
+  {
+    "evidence_id": "R141-P004-B00041",
+    "paper_id": "R141",
+    "pdf_page": 4,
+    "bbox": [
+      332.1010437011719,
+      200.52157592773438,
+      556.9093627929688,
+      228.0306396484375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "5\n5.5\n6\n6.5\n7\n7.5\n10−5\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R141-2012.pdf",
+    "source_sha256": "8072258534bd4cc8c9d3dee71b2d3e18a3ee6ba38d25d698c33f10def91d74d3"
+  },
+  {
+    "evidence_id": "R141-P004-B00042",
+    "paper_id": "R141",
+    "pdf_page": 4,
+    "bbox": [
+      332.10107421875,
+      172.64071655273438,
+      352.2515869140625,
+      185.72320556640625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "10−4\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R141-2012.pdf",
+    "source_sha256": "8072258534bd4cc8c9d3dee71b2d3e18a3ee6ba38d25d698c33f10def91d74d3"
+  },
+  {
+    "evidence_id": "R141-P004-B00043",
+    "paper_id": "R141",
+    "pdf_page": 4,
+    "bbox": [
+      332.10107421875,
+      144.75942993164062,
+      352.2515869140625,
+      157.8419189453125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "10−3\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R141-2012.pdf",
+    "source_sha256": "8072258534bd4cc8c9d3dee71b2d3e18a3ee6ba38d25d698c33f10def91d74d3"
+  },
+  {
+    "evidence_id": "R141-P004-B00044",
+    "paper_id": "R141",
+    "pdf_page": 4,
+    "bbox": [
+      332.10107421875,
+      116.87814331054688,
+      352.2515869140625,
+      129.96063232421875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "10−2\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R141-2012.pdf",
+    "source_sha256": "8072258534bd4cc8c9d3dee71b2d3e18a3ee6ba38d25d698c33f10def91d74d3"
+  },
+  {
+    "evidence_id": "R141-P004-B00045",
+    "paper_id": "R141",
+    "pdf_page": 4,
+    "bbox": [
+      332.10107421875,
+      88.99728393554688,
+      352.2515869140625,
+      102.07977294921875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "10−1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R141-2012.pdf",
+    "source_sha256": "8072258534bd4cc8c9d3dee71b2d3e18a3ee6ba38d25d698c33f10def91d74d3"
+  },
+  {
+    "evidence_id": "R141-P004-B00046",
+    "paper_id": "R141",
+    "pdf_page": 4,
+    "bbox": [
+      338.3280029296875,
+      62.155025482177734,
+      352.2500305175781,
+      74.198486328125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "100\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R141-2012.pdf",
+    "source_sha256": "8072258534bd4cc8c9d3dee71b2d3e18a3ee6ba38d25d698c33f10def91d74d3"
+  },
+  {
+    "evidence_id": "R141-P004-B00047",
+    "paper_id": "R141",
+    "pdf_page": 4,
+    "bbox": [
+      437.44500732421875,
+      233.4364013671875,
+      470.5885009765625,
+      249.80038452148438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Eb\nN0 (dB)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R141-2012.pdf",
+    "source_sha256": "8072258534bd4cc8c9d3dee71b2d3e18a3ee6ba38d25d698c33f10def91d74d3"
+  },
+  {
+    "evidence_id": "R141-P004-B00048",
+    "paper_id": "R141",
+    "pdf_page": 4,
+    "bbox": [
+      384.6960144042969,
+      148.41258239746094,
+      439.0517272949219,
+      207.56964111328125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "BM-HDD\n[16]\nSC τ = 64\nSC τ = 512\nSC τ = 1024\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R141-2012.pdf",
+    "source_sha256": "8072258534bd4cc8c9d3dee71b2d3e18a3ee6ba38d25d698c33f10def91d74d3"
+  },
+  {
+    "evidence_id": "R141-P004-B00049",
+    "paper_id": "R141",
+    "pdf_page": 4,
+    "bbox": [
+      311.97607421875,
+      262.5972900390625,
+      563.0240478515625,
+      279.5404357910156
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 4.\nMeasured FER performance on AWGN channel with BPSK\nmodulation\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R141-2012.pdf",
+    "source_sha256": "8072258534bd4cc8c9d3dee71b2d3e18a3ee6ba38d25d698c33f10def91d74d3"
+  },
+  {
+    "evidence_id": "R141-P004-B00050",
+    "paper_id": "R141",
+    "pdf_page": 4,
+    "bbox": [
+      311.9759826660156,
+      303.8703918457031,
+      563.0438232421875,
+      715.3927612304688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "[2] J. L. Massey, “Shift-register synthesis and BCH decoding,” IEEE Trans.\non Inform. Theory, vol. IT-15, pp. 122–127, Jan. 1969.\n[3] R. Koetter and A. Vardy, “Algebraic soft-decision decoding of Reed-\nSolomon codes,” IEEE Trans. on Inform. Theory, vol. 49, no. 11, pp.\n2809–2825, Nov. 2003.\n[4] Jing Jiang and K.R. Narayanan,\n“Algebraic Soft-Decision Decoding\nof Reed-Solomon Codes Using Bit-Level Soft Information,”\nIEEE\nTransactions on Information Theory, vol. 54, no. 9, pp. 3907 –3928,\nSept. 2008.\n[5] Sudan M.,\n“Decoding of Reed-Solomon codes beyond the error\ncorrection bound,” Journal of complexity, vol. 12, pp. 180–193, 1997.\n[6] V. Guruswami and M. Sudan, “Improved decoding of Reed-Solomon and\nalgebraic-geometry codes,” IEEE Transactions on Information Theory,\nvol. 45, no. 6, pp. 1757 –1767, Sept. 1999.\n[7] J. Bellorado and A. Kavcic, “A Low-Complexity Method for Chase-\nType Decoding of Reed-Solomon Codes,”\nin IEEE International\nSymposium on Information Theory, July 2006, pp. 2037 –2041.\n[8] Xinmiao Zhang,\n“High-speed VLSI architecture for low-complexity\nchase soft-decision Reed-Solomon decoding,”\nin Information Theory\nand Applications Workshop, Feb. 2009, pp. 422 –430.\n[9] D. Chase, “Class of algorithms for decoding block codes with channel\nmeasurement information,” IEEE Trans. on Inform. Theory, vol. 18, no.\n1, pp. 170–182, Jan. 1972.\n[10] G. D. Forney Jr.,\n“Generalized minimum distance decoding,”\nIEEE\nTrans. on Inform. Theory, vol. 12, no. 2, pp. 125–131, April 1966.\n[11] C. Leroux, S. Hemati, S. Mannor, and W.J. Gross, “Stochastic Chase\nDecoding of Reed-Solomon Codes,” IEEE Communications Letters, vol.\n14, no. 9, pp. 863 –865, Sept. 2010.\n[12] S. ShariﬁTehrani, W.J. Gross, and S. Mannor, “Stochastic decoding of\nLDPC codes,” IEEE Commun. Lett., vol. 10, pp. 716–718, Oct. 2006.\n[13] “Xilinx\nReed-Solomon\nDecoder\nIP\nCore,”\nhttp://www.xilinx.com/\nsupport/documentation/ip documentation/rs decoder ds252.pdf.\n[14] “HAPS52 Virtex-5 Motherboard,” http://www.synopsys.com/cgi-bin/sld/\npdfdla/pdfr1.cgi?ﬁle=HAPS52-Virtex5-Motherboard-ds.pdf.\n[15] E. Boutillon, J.L. Danger, and A. Ghazel, “Design of High Speed AWGN\nCommunication Channel Emulator,” in Analog Integrated Circuits and\nSignal Processing. 2003, pp. 133–142, Kluwer Press.\n[16] H.C. Chang C.H. Hsu, Y.M Lin and C.Y. Lee,\n“A 2.56 Gb/s soft\nRS (255,239) decoder chip for optical communication systems,”\nin\nProceedings of the ESSCIRC, Sept. 2011, pp. 79 –82.\n[17] F. Leduc-Primeau, S. Hemati, S. Mannor, and W.J. Gross, “Dithered\nBelief Propagation Decoding,” Accepted for publication in IEEE Trans.\non Comm., 2012.\n[18] F. Garcia-Herrero, J. Valls, and P. Meher, “High-Speed RS(255, 239)\nDecoder Based on LCC Decoding,”\nCircuits, Systems, and Signal\nProcessing, vol. 30, pp. 1643–1669, 2011.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R141-2012.pdf",
+    "source_sha256": "8072258534bd4cc8c9d3dee71b2d3e18a3ee6ba38d25d698c33f10def91d74d3"
+  }
+]

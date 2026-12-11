@@ -1,0 +1,1493 @@
+[
+  {
+    "evidence_id": "2023-IoT-P001-B00001",
+    "paper_id": "2023-IoT",
+    "pdf_page": 1,
+    "bbox": [
+      48.96396255493164,
+      565.4276123046875,
+      300.0218505859375,
+      718.8522338867188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Privacy and data integrity are a key requirement in the In-\nternet of Things (IoT). In many applications such as industrial\nIoT (IIoT), medical and healthcare, online banking, and even\nsmart homes, highly sensitive data that should not be altered\nor made available to the public is transmitted over the Internet.\nIn the vast majority of cases, the required security is provided\nby a combination of symmetric cryptography and Public Key\nCryptography (PKC). However, recent advances in quantum\ncomputing severely compromise the security of the State-of-\nthe-Art (SoA) PKC. While they are intractable on conven-\ntional computers, the underlying mathematical problems can\nbe solved in polynomial time using Shor’s Algorithms [1]\nonce large scale quantum computers become available. This is\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-IoT.pdf",
+    "source_sha256": "fe4651843eb9c3cd54c7b5bff3e793db1f4a9b76b7ffac9dc1d8656c2fdfe4fc"
+  },
+  {
+    "evidence_id": "2023-IoT-P001-B00002",
+    "paper_id": "2023-IoT",
+    "pdf_page": 1,
+    "bbox": [
+      311.97796630859375,
+      218.72767639160156,
+      563.0355834960938,
+      593.1930541992188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "expected to be the case by the end of this decade [2] and thus,\nthe US NIST is currently conducting a standardization process\nto ﬁnd new post-quantum cryptographic (PQC) algorithms.\nThe Key Encapsulation Mechanisms (KEMs) in the current,\nthird round of the US NIST PQC standardization process rely\non assumptions about the computational hardness of lattice-,\ncode-, or isogeny-based problems. Among these, the structured\nlattice-based algorithms are considered as most promising can-\ndidates for future standardization and for IoT applications due\nto their low-complexity computations. However, the structure\nof the lattices used is still the subject of cryptanalysis, and the\nsecurity claims of the developers remain controversial [3].\nDue to the novelty of these algorithms, crypto-agility, i.e.\nthe ability to seamlessly replace cryptographic algorithms in\ncase that they are vulnerable, is even more important for PQC\nthan for SoA cryptography. Code-based algorithms are based\non different, well studied security assumptions, but have a\nhigher computational complexity and larger memory footprints\nthan lattice-based algorithms in state-of-the-art implementa-\ntions [4]. To determine if they are a viable alternative in low-\npower IoT environments in case that lattice-based algorithms\nturn out to be vulnerable, hardware implementations are essen-\ntial for a conclusive evaluation and have also been requested\nby the US NIST [5].\nTherefore, in this work we present to the best of our\nknowledge the ﬁrst HW/SW co-design based implementation\nof the code-based Hamming Quasi Cyclic KEM (HQC) [4].\nOur design deploys a custom RISC-V processor and was im-\nplemented as an application-speciﬁc integrated circuit (ASIC)\nand ﬁeld programmable gate array (FPGA). In summary, the\nnew contributions of this work are:\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-IoT.pdf",
+    "source_sha256": "fe4651843eb9c3cd54c7b5bff3e793db1f4a9b76b7ffac9dc1d8656c2fdfe4fc"
+  },
+  {
+    "evidence_id": "2023-IoT-P001-B00003",
+    "paper_id": "2023-IoT",
+    "pdf_page": 1,
+    "bbox": [
+      321.9399719238281,
+      601.29248046875,
+      563.0355224609375,
+      718.8521118164062
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1) We provide the ﬁrst ASIC implementation of a code-\nbased KEM from the US NIST standardization process,\nwhich is fully compatible with the NIST C reference\nimplementation.\n2) We identify the bottlenecks of the PQC algorithm and\ninvestigate for each bottleneck the best implementation\nmethod. We develop and implement software optimiza-\ntions, instruction set extensions, and loosely coupled\naccelerators and provide detailed information about their\nindividual beneﬁts and overhead.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-IoT.pdf",
+    "source_sha256": "fe4651843eb9c3cd54c7b5bff3e793db1f4a9b76b7ffac9dc1d8656c2fdfe4fc"
+  },
+  {
+    "evidence_id": "2023-IoT-P001-B00004",
+    "paper_id": "2023-IoT",
+    "pdf_page": 1,
+    "bbox": [
+      10.940000534057617,
+      215.5799560546875,
+      37.619998931884766,
+      560.0
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "arXiv:2301.04888v1  [cs.CR]  12 Jan 2023\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-IoT.pdf",
+    "source_sha256": "fe4651843eb9c3cd54c7b5bff3e793db1f4a9b76b7ffac9dc1d8656c2fdfe4fc"
+  },
+  {
+    "evidence_id": "2023-IoT-P002-B00005",
+    "paper_id": "2023-IoT",
+    "pdf_page": 2,
+    "bbox": [
+      48.963993072509766,
+      51.35444641113281,
+      300.0218811035156,
+      241.84420776367188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "3) We compare the energy consumption, hardware require-\nments, and latency of our design to SoA implementa-\ntions of lattice- and code-based primitives.\nThe results show that our implementation is the most\nefﬁcient design. Furthermore, we show that HQC can be\nimplemented with a similar resource utilization as lattice-based\nalgorithms while achieving viable performance.\nThis paper is structured as follows. In Section II, we brieﬂy\nintroduce the working principle of KEMs in general and HQC.\nIn Section III, we provide an overview of the related work\nand of the SoA. In Section IV, we identify and evaluate the\ncomputational bottlenecks of HQC in software. In Section\nV, we present the IoT processing system and the hardware\nimplementation of the different accelerators. In Section VI, we\ncompare our results with the SoA. In Section VII, we draw a\nconclusion.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-IoT.pdf",
+    "source_sha256": "fe4651843eb9c3cd54c7b5bff3e793db1f4a9b76b7ffac9dc1d8656c2fdfe4fc"
+  },
+  {
+    "evidence_id": "2023-IoT-P002-B00006",
+    "paper_id": "2023-IoT",
+    "pdf_page": 2,
+    "bbox": [
+      48.9640007019043,
+      249.43360900878906,
+      300.02191162109375,
+      572.803955078125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "II. BACKGROUND\nKEMs form a public key cryptosystem that is build out\nof three algorithms, Key-Generation (KeyGen), Encapsula-\ntion (Encaps) and Decapsulation (Decaps). Unlike general\npurpose Public Key Encryption Schemes (PKEs), KEMs are\nnot thought to perform any application data encryption, but\nare designed to establish a randomly generated shared secret\nbetween communication partners in cryptographic protocols\nlike Transport Layer Security (TLS) similar to the state-of-the-\nart Difﬁe-Hellmann Key-Exchange. Afterwards, this shared\nsecret is used to derive a secret key for de- and encryption of\napplication data with fast symmetric cryptographic algorithms\nlike Advanced Encryption Standard (AES). KEMs are often\nbuild out of existing PKEs using transformations like the\nFujisaki-Okamoto Transform.\nThe ﬁrst code-based PKE was introduced by McEliece in\n1978 and is based on the assumption that the error-correction\ncode used is indistinguishable from random codes [6]. Al-\nthough the original McEliece cryptosystem, which relied on\nGoppa codes, remains secure to this day, the method of hiding\nthe generator matrix of the code in the public key carries\na potential vulnerability. Attempts to reduce the key size\nby using more structured codes than the original McEliece\napproach have shown that this vulnerability can be exploited\nto crack the cryptosystems in 0.06 seconds [7].\nTherefore, the authors of HQC proposed a novel approach\nwhich combines two different types of codes:\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-IoT.pdf",
+    "source_sha256": "fe4651843eb9c3cd54c7b5bff3e793db1f4a9b76b7ffac9dc1d8656c2fdfe4fc"
+  },
+  {
+    "evidence_id": "2023-IoT-P002-B00007",
+    "paper_id": "2023-IoT",
+    "pdf_page": 2,
+    "bbox": [
+      48.9640007019043,
+      575.8236694335938,
+      300.0273132324219,
+      718.8519287109375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1) A decodable [n, k] code C with a ﬁxed, publicly known\ngenerator matrix G ∈Fk×n\n2\nand the error correction\ncapability δ based on concatenated Reed-Muller (RM)\nand Reed-Solomon (RS) codes.\n2) A random double-circulant [2n, n] code with a publicly\nknown parity check matrix h.\nThis design rational allows HQC to use signiﬁcantly smaller\nkeys than the other code-based KEM Classic McEliece (2 KB\nvs 255 KB public key size) while still achieving the same\nsecurity metrics.\nFig. 1 shows how the shared secret ss is established between\nthe communication partners using the HQC KEM. HQC uses\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-IoT.pdf",
+    "source_sha256": "fe4651843eb9c3cd54c7b5bff3e793db1f4a9b76b7ffac9dc1d8656c2fdfe4fc"
+  },
+  {
+    "evidence_id": "2023-IoT-P002-B00008",
+    "paper_id": "2023-IoT",
+    "pdf_page": 2,
+    "bbox": [
+      318.06201171875,
+      80.60724639892578,
+      349.17999267578125,
+      90.14295196533203
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1. h\n$\n←\n−R\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-IoT.pdf",
+    "source_sha256": "fe4651843eb9c3cd54c7b5bff3e793db1f4a9b76b7ffac9dc1d8656c2fdfe4fc"
+  },
+  {
+    "evidence_id": "2023-IoT-P002-B00009",
+    "paper_id": "2023-IoT",
+    "pdf_page": 2,
+    "bbox": [
+      318.06201171875,
+      93.94623565673828,
+      386.2742919921875,
+      103.48291778564453
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2. sk = (x, y)\n$\n←\n−R2\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-IoT.pdf",
+    "source_sha256": "fe4651843eb9c3cd54c7b5bff3e793db1f4a9b76b7ffac9dc1d8656c2fdfe4fc"
+  },
+  {
+    "evidence_id": "2023-IoT-P002-B00010",
+    "paper_id": "2023-IoT",
+    "pdf_page": 2,
+    "bbox": [
+      318.06201171875,
+      106.1363754272461,
+      401.559326171875,
+      113.36194610595703
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "3. pk = (h, s = x + h · y)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-IoT.pdf",
+    "source_sha256": "fe4651843eb9c3cd54c7b5bff3e793db1f4a9b76b7ffac9dc1d8656c2fdfe4fc"
+  },
+  {
+    "evidence_id": "2023-IoT-P002-B00011",
+    "paper_id": "2023-IoT",
+    "pdf_page": 2,
+    "bbox": [
+      481.4870300292969,
+      138.98321533203125,
+      516.9957885742188,
+      149.915283203125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "4. m\n$\n←\n−Fk\n2\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-IoT.pdf",
+    "source_sha256": "fe4651843eb9c3cd54c7b5bff3e793db1f4a9b76b7ffac9dc1d8656c2fdfe4fc"
+  },
+  {
+    "evidence_id": "2023-IoT-P002-B00012",
+    "paper_id": "2023-IoT",
+    "pdf_page": 2,
+    "bbox": [
+      481.4870300292969,
+      154.00735473632812,
+      524.1343383789062,
+      161.23292541503906
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "5. θ ←G(m)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-IoT.pdf",
+    "source_sha256": "fe4651843eb9c3cd54c7b5bff3e793db1f4a9b76b7ffac9dc1d8656c2fdfe4fc"
+  },
+  {
+    "evidence_id": "2023-IoT-P002-B00013",
+    "paper_id": "2023-IoT",
+    "pdf_page": 2,
+    "bbox": [
+      481.4870300292969,
+      165.03717041015625,
+      512.5079345703125,
+      174.57289123535156
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "6. e\n$\n←\n−R\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-IoT.pdf",
+    "source_sha256": "fe4651843eb9c3cd54c7b5bff3e793db1f4a9b76b7ffac9dc1d8656c2fdfe4fc"
+  },
+  {
+    "evidence_id": "2023-IoT-P002-B00014",
+    "paper_id": "2023-IoT",
+    "pdf_page": 2,
+    "bbox": [
+      481.4870300292969,
+      178.376220703125,
+      537.2503051757812,
+      188.312255859375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "7. (r1, r2)\n$\n←\n−R2\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-IoT.pdf",
+    "source_sha256": "fe4651843eb9c3cd54c7b5bff3e793db1f4a9b76b7ffac9dc1d8656c2fdfe4fc"
+  },
+  {
+    "evidence_id": "2023-IoT-P002-B00015",
+    "paper_id": "2023-IoT",
+    "pdf_page": 2,
+    "bbox": [
+      318.06201171875,
+      190.09133911132812,
+      557.1507568359375,
+      255.67718505859375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "8. u = r1 + h · r2\n9. v = mG + s · r2 + e\n10. c ←(u, v)\n11. d ←H(m)\n12. ss ←K(m, c)\nSend ct = (c, d)\nDecaps(sk,ct)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-IoT.pdf",
+    "source_sha256": "fe4651843eb9c3cd54c7b5bff3e793db1f4a9b76b7ffac9dc1d8656c2fdfe4fc"
+  },
+  {
+    "evidence_id": "2023-IoT-P002-B00016",
+    "paper_id": "2023-IoT",
+    "pdf_page": 2,
+    "bbox": [
+      318.06201171875,
+      258.856689453125,
+      423.35687255859375,
+      310.6888732910156
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "13. m′ = C.Decode(v −u · y)\n14. θ′ ←G(m′)\n15. c′ = Encrypt(pk, m′, θ′)\n16. If c ̸= c′or d ̸= H(m′)abort\n17. ss ←K(m′, c)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-IoT.pdf",
+    "source_sha256": "fe4651843eb9c3cd54c7b5bff3e793db1f4a9b76b7ffac9dc1d8656c2fdfe4fc"
+  },
+  {
+    "evidence_id": "2023-IoT-P002-B00017",
+    "paper_id": "2023-IoT",
+    "pdf_page": 2,
+    "bbox": [
+      311.9779968261719,
+      322.4407958984375,
+      563.0369873046875,
+      363.3846740722656
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 1. HQC KEM as deﬁned in [4] with R = F2[X]/(Xn −1), the hash\nfunctions G, H, K, the sampling operator\n$\n←−and the KEM’s public key pk,\nprivate key sk, ciphertext ct and shared secret ss. θ is the seed for the pseudo-\nrandom number generation during the encryption in Encaps() and Decaps().\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-IoT.pdf",
+    "source_sha256": "fe4651843eb9c3cd54c7b5bff3e793db1f4a9b76b7ffac9dc1d8656c2fdfe4fc"
+  },
+  {
+    "evidence_id": "2023-IoT-P002-B00018",
+    "paper_id": "2023-IoT",
+    "pdf_page": 2,
+    "bbox": [
+      311.97802734375,
+      399.76947021484375,
+      563.0389404296875,
+      493.4179992675781
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "the Keccak-based extendable output function SHAKE as a\nseedexpander of a random generated seed as the scheme\nrequires a large amount of random bytes (n = 17669 for the\nsmallest parameter set HQC-128). Furthermore, the Keccak-\nbased Secure Hash Alorithm 3 (SHA3) [8] is used for the G, H\nand K functions which are required due to the KEM-DEM\ntransformation in HQC to construct an IND-CCA2 secure\nKEM.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-IoT.pdf",
+    "source_sha256": "fe4651843eb9c3cd54c7b5bff3e793db1f4a9b76b7ffac9dc1d8656c2fdfe4fc"
+  },
+  {
+    "evidence_id": "2023-IoT-P002-B00019",
+    "paper_id": "2023-IoT",
+    "pdf_page": 2,
+    "bbox": [
+      311.9778747558594,
+      500.5303955078125,
+      563.0380249023438,
+      677.865966796875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The procedure of HQC in short is as follows, a detailed\ndescription can be found in [4]. First, Alice randomly gener-\nates the parity check matrix h and the private key sk, from\nwhich the public key pk is constructed. Here, the polynomials\nx and y which build the secret key are hidden in the public\nkey by multiplying h with y and adding x in R. Bob uses\npk to encrypt his randomly generated message m, which is\nthe basis for the shared secret ss. During this encryption, the\nrandomly generated vectors r1, r2 and e which have a ﬁxed,\npredeﬁned hamming weight are used to disguise m further.\nThe hamming weights are selected in a way such that they\nstill allow a correct decryption of m by Alice with respect to\nδ with a very high probability. The ciphertext ct is sent back to\nAlice, who decrypts the message m′ and calculates ss based\non it.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-IoT.pdf",
+    "source_sha256": "fe4651843eb9c3cd54c7b5bff3e793db1f4a9b76b7ffac9dc1d8656c2fdfe4fc"
+  },
+  {
+    "evidence_id": "2023-IoT-P002-B00020",
+    "paper_id": "2023-IoT",
+    "pdf_page": 2,
+    "bbox": [
+      311.9778747558594,
+      684.9783935546875,
+      563.0355224609375,
+      718.8519897460938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The HQC algorithm is available in 3 different parameter\nsets. This paper is focused on the NIST level 1 parameter set\nHQC-128.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-IoT.pdf",
+    "source_sha256": "fe4651843eb9c3cd54c7b5bff3e793db1f4a9b76b7ffac9dc1d8656c2fdfe4fc"
+  },
+  {
+    "evidence_id": "2023-IoT-P003-B00021",
+    "paper_id": "2023-IoT",
+    "pdf_page": 3,
+    "bbox": [
+      48.963985443115234,
+      66.31745910644531,
+      300.0218505859375,
+      291.34228515625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Many works have been published which deal with hard-\nware accelerations of new PQC primitives. Among these\npublications, the vast majority is focused on accelerators for\nlattice-based algorithms. A cryptographic co-processor was\nimplemented in [9] as an ASIC to support various lattice\nbased NIST schemes. Fritzmann et al. developed a HW/SW\nbased co-design on a RISCV core for the lattice-based scheme\nNewHope [10]. In [11], FrodoKEM, an algorithm which has\na high security conﬁdentiality due to its less structured lattice,\nwas accelerated by using a HW/SW co-design approach.\nIn contrast, the code-based KEMs have not yet been in-\nvestigated to the same depth. For BIKE, another code-based\ncandidate with a comparable key size to HQC, an FPGA\nimplementation has been proposed in [12]. So far, the only\nhardware implementation for HQC was presented by the\noriginal authors of HQC in [4] and is based on FPGA HLS.\nTherefore, in this work, we present the ﬁrst HW/SW co-design\napproach of HQC and implement our design both as ASIC and\nFPGA.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-IoT.pdf",
+    "source_sha256": "fe4651843eb9c3cd54c7b5bff3e793db1f4a9b76b7ffac9dc1d8656c2fdfe4fc"
+  },
+  {
+    "evidence_id": "2023-IoT-P003-B00022",
+    "paper_id": "2023-IoT",
+    "pdf_page": 3,
+    "bbox": [
+      48.963985443115234,
+      314.2366943359375,
+      300.0218811035156,
+      506.66815185546875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "There are three possibilities for implementation:\n1) Software.\n2) Custom processor instructions.\n3) Loosely coupled accelerators.\nIn a ﬁrst step, the execution of the NIST reference software\nwas proﬁled to determine the computational bottlenecks and\nthe memory footprint. In a second step, we investigated for\neach bottleneck the most suitable approach to ﬁnd the optimum\ntrade-off between the area, latency, memory footprint, and\nenergy consumption. The highest priority was assigned to\nsoftware optimization, as it offers high ﬂexibility without\nadditional costs. Then, if this is not efﬁcient, custom processor\ninstructions were considered as a second option, since they are\nstill ﬂexible and require little additional hardware. Only when\nthese two approaches were found to be ineffective a loosely-\ncoupled accelerator was considered.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-IoT.pdf",
+    "source_sha256": "fe4651843eb9c3cd54c7b5bff3e793db1f4a9b76b7ffac9dc1d8656c2fdfe4fc"
+  },
+  {
+    "evidence_id": "2023-IoT-P003-B00023",
+    "paper_id": "2023-IoT",
+    "pdf_page": 3,
+    "bbox": [
+      48.963985443115234,
+      529.5615234375,
+      300.0219421386719,
+      718.8521728515625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Our methodology requires a processing system that allows\ninstruction set extensions and the efﬁcient interfacing of\nloosely-coupled accelerators. Therefore, we chose an adaptive\nplatform that includes a RISC-V core whose instruction set\narchitecture provides the ability to add custom instructions.\nFig. 2 shows the ﬁnal architecture of the IoT-PS. Our custom,\narea optimized RISC-V core supports the RV32IC instruction\nset which features additional compressed instructions and,\ntherefore, signiﬁcantly reduces the program size. The Direct\nMemory Access (DMA) controller features a memory copy\n(memcpy) and memory initialization (memset) function, of\nwhich both are able to operate on byte, half-word, and\nword granularity. The JTAG module provides access to the\nmemories and the register ﬁle of the RISC-V core. It also can\nbe used to start, stop, and reset the IoT-PS. Depending on\nthe target platform, the data memory module was either based\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-IoT.pdf",
+    "source_sha256": "fe4651843eb9c3cd54c7b5bff3e793db1f4a9b76b7ffac9dc1d8656c2fdfe4fc"
+  },
+  {
+    "evidence_id": "2023-IoT-P003-B00024",
+    "paper_id": "2023-IoT",
+    "pdf_page": 3,
+    "bbox": [
+      335.25799560546875,
+      224.36813354492188,
+      535.6641845703125,
+      232.0479278564453
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "20 KB Instruction Memory\n32 KB Data Memory\nI/O Controller\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-IoT.pdf",
+    "source_sha256": "fe4651843eb9c3cd54c7b5bff3e793db1f4a9b76b7ffac9dc1d8656c2fdfe4fc"
+  },
+  {
+    "evidence_id": "2023-IoT-P003-B00025",
+    "paper_id": "2023-IoT",
+    "pdf_page": 3,
+    "bbox": [
+      404.1419982910156,
+      191.06716918945312,
+      470.8743591308594,
+      198.0409698486328
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "AXI4-Lite Interconnect\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-IoT.pdf",
+    "source_sha256": "fe4651843eb9c3cd54c7b5bff3e793db1f4a9b76b7ffac9dc1d8656c2fdfe4fc"
+  },
+  {
+    "evidence_id": "2023-IoT-P003-B00026",
+    "paper_id": "2023-IoT",
+    "pdf_page": 3,
+    "bbox": [
+      387.156982421875,
+      248.091552734375,
+      487.8592834472656,
+      256.0616455078125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 2. Architecture Overview\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-IoT.pdf",
+    "source_sha256": "fe4651843eb9c3cd54c7b5bff3e793db1f4a9b76b7ffac9dc1d8656c2fdfe4fc"
+  },
+  {
+    "evidence_id": "2023-IoT-P003-B00027",
+    "paper_id": "2023-IoT",
+    "pdf_page": 3,
+    "bbox": [
+      311.9789733886719,
+      282.81500244140625,
+      414.5339050292969,
+      292.777587890625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "B. Proﬁling of HQC-128\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-IoT.pdf",
+    "source_sha256": "fe4651843eb9c3cd54c7b5bff3e793db1f4a9b76b7ffac9dc1d8656c2fdfe4fc"
+  },
+  {
+    "evidence_id": "2023-IoT-P003-B00028",
+    "paper_id": "2023-IoT",
+    "pdf_page": 3,
+    "bbox": [
+      311.9789733886719,
+      300.8394470214844,
+      563.041015625,
+      718.8519897460938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The US NIST C reference implementation was used to\nidentify the bottlenecks of the HQC-128 execution in our\nsetup. The code was compiled with optimization level 2 (O2)\nand simulated cycle-accurately with the RTL model of our\nIoT-PS. Compared to Fig. 2, the size of ROM and RAM had\nto be increased for the analysis due to the large requirements\nof the reference implementation.\nThe simulation results are shown in Table I. The speciﬁed\nclock cycles in the table refer to the processor cycles that\nthe RISC-V core spends within the respective C function\nand excluding the time spent in sub-functions, e.g., gf mul is\ncalled during the computation of RS-Encode, but not included\nin its reported cycles. For all three KEM-functions, (1) the\narithmetic in R, (2) the SHAKE-based hashing and (3) mem-\nory operations are the main contributors to the total execution\ntime. On top of that, the sampling operation, the RM-Decoding\nalgorithm (4) and the ﬁnite ﬁeld multiplication (5) are further\ncontributors to the computation time. The unsigned division,\nwhich is performed in software, is mostly used during the\npolynomial multiplication in (1).\nIn (1), the largest part is accounted by the multiplication of\nthe large polynomials (n = 17669 for HQC-128), which are\nrepresented as bit vectors. This includes the subsequent reduc-\ntion by Xn −1 of the intermediate result, and is performed,\nfor example, in steps 3., 8. and 9. in Fig. 1. The multiplication\ncomplexity is reduced by the fact that one of the vectors is\nsparse and has a small, known hamming weight w ≤75,\nwhich allows to consider only the non-zero coefﬁcients in\nthe sparse polynomial during processing. The execution of the\nmultiplication consists mostly of XOR operations for adding\nthe binary coefﬁcients of the same degrees and SHIFT / AND\noperations to determine the degree of the intermediate results.\nDue to the high degree of the polynomials, a large number\nof LOAD and STORE instructions is required during the\ncomputation.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-IoT.pdf",
+    "source_sha256": "fe4651843eb9c3cd54c7b5bff3e793db1f4a9b76b7ffac9dc1d8656c2fdfe4fc"
+  },
+  {
+    "evidence_id": "2023-IoT-P004-B00029",
+    "paper_id": "2023-IoT",
+    "pdf_page": 4,
+    "bbox": [
+      166.4040069580078,
+      108.0557632446289,
+      415.3818664550781,
+      116.02586364746094
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Total\n5609k\n13850k\n19903k\n",
+    "overlapping_table_regions": [
+      "2023-IoT-P004-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-IoT.pdf",
+    "source_sha256": "fe4651843eb9c3cd54c7b5bff3e793db1f4a9b76b7ffac9dc1d8656c2fdfe4fc"
+  },
+  {
+    "evidence_id": "2023-IoT-P004-B00030",
+    "paper_id": "2023-IoT",
+    "pdf_page": 4,
+    "bbox": [
+      166.40399169921875,
+      122.0127944946289,
+      441.6110534667969,
+      148.20367431640625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Arithmetic in R\n1540k (27.46%)\n3448k (24.9%)\n4989k (25.1%)\n- Vect Mul\n1528k\n3413k\n4942k\n- Vect Add\n12k\n35k\n47k\n",
+    "overlapping_table_regions": [
+      "2023-IoT-P004-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-IoT.pdf",
+    "source_sha256": "fe4651843eb9c3cd54c7b5bff3e793db1f4a9b76b7ffac9dc1d8656c2fdfe4fc"
+  },
+  {
+    "evidence_id": "2023-IoT-P004-B00031",
+    "paper_id": "2023-IoT",
+    "pdf_page": 4,
+    "bbox": [
+      166.4040069580078,
+      154.33177185058594,
+      441.61151123046875,
+      189.273681640625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "SHAKE\n1854k (33.05%)\n5007k (36.15%)\n5414k (27.2%)\n- Keccak State Permute\n1744k\n4626k\n5005k\n- Keccak Inc Squeeze\n103k\n131k\n154k\n- Keccak Inc Absorb\n7k\n250k\n255k\n",
+    "overlapping_table_regions": [
+      "2023-IoT-P004-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-IoT.pdf",
+    "source_sha256": "fe4651843eb9c3cd54c7b5bff3e793db1f4a9b76b7ffac9dc1d8656c2fdfe4fc"
+  },
+  {
+    "evidence_id": "2023-IoT-P004-B00032",
+    "paper_id": "2023-IoT",
+    "pdf_page": 4,
+    "bbox": [
+      166.4040069580078,
+      195.40281677246094,
+      441.6115417480469,
+      230.34466552734375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "RS-RM Code\nn.A.\n26k (0.18%)\n1440k (7.24%)\n- RS-Encode\nn.A.\n26k\n26k\n- RS-Decode\nn.A.\nn.A.\n56k\n- RM-Decode\nn.A.\nn.A.\n1358k\n",
+    "overlapping_table_regions": [
+      "2023-IoT-P004-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-IoT.pdf",
+    "source_sha256": "fe4651843eb9c3cd54c7b5bff3e793db1f4a9b76b7ffac9dc1d8656c2fdfe4fc"
+  },
+  {
+    "evidence_id": "2023-IoT-P004-B00033",
+    "paper_id": "2023-IoT",
+    "pdf_page": 4,
+    "bbox": [
+      166.4040069580078,
+      236.4738006591797,
+      437.62652587890625,
+      244.4438934326172
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Sampling\n81k (1.44%)\n155k (1.1%)\n236k (1.18%)\n",
+    "overlapping_table_regions": [
+      "2023-IoT-P004-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-IoT.pdf",
+    "source_sha256": "fe4651843eb9c3cd54c7b5bff3e793db1f4a9b76b7ffac9dc1d8656c2fdfe4fc"
+  },
+  {
+    "evidence_id": "2023-IoT-P004-B00034",
+    "paper_id": "2023-IoT",
+    "pdf_page": 4,
+    "bbox": [
+      166.4040069580078,
+      250.6457977294922,
+      445.5965270996094,
+      276.62164306640625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Memory-Operation\n2071k (36.92%)\n5068k (36.59%)\n7175k (36.05%)\n- memcpy\n2045k\n5021k\n7092k\n- memset\n26k\n47k\n83k\n",
+    "overlapping_table_regions": [
+      "2023-IoT-P004-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-IoT.pdf",
+    "source_sha256": "fe4651843eb9c3cd54c7b5bff3e793db1f4a9b76b7ffac9dc1d8656c2fdfe4fc"
+  },
+  {
+    "evidence_id": "2023-IoT-P004-B00035",
+    "paper_id": "2023-IoT",
+    "pdf_page": 4,
+    "bbox": [
+      166.4040069580078,
+      282.75079345703125,
+      437.6264953613281,
+      308.7256774902344
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Rest\n63k (1.12%)\n146k (2.17%)\n649k (3.26%)\n- unsigned division\n49k\n100k\n151k\n- gf mul\nn.A.\n20k\n162k\n",
+    "overlapping_table_regions": [
+      "2023-IoT-P004-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-IoT.pdf",
+    "source_sha256": "fe4651843eb9c3cd54c7b5bff3e793db1f4a9b76b7ffac9dc1d8656c2fdfe4fc"
+  },
+  {
+    "evidence_id": "2023-IoT-P004-B00036",
+    "paper_id": "2023-IoT",
+    "pdf_page": 4,
+    "bbox": [
+      48.96399688720703,
+      335.0104675292969,
+      300.02191162109375,
+      524.119873046875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Keccak’s permutation function in (2) is the computational\ncore of the sponge construction in SHA3 and consists of\nbitwise AND, XOR, and rotate operations on the 25 lanes\nof 64 bits each. The major bottleneck in this permutation is\nthe interdependence of the intermediate results which causes\nthe contents of the processor registers to be swapped with the\nmain memory multiple times during the execution of one of\nthe 24 rounds.\nThe large overhead of the memory operations in (3) is driven\nby two reasons. First, the RISC-V core supports only one\noutstanding memory read or write access at a time. It waits\nfor a slave response before continuing the program execution.\nSecond, the reference implementation is not optimized for\nlow memory usage, e.g., it often stores multiple copies of\ntemporary results, initializes a larger number of arrays, or\ncopies parts of arrays to different memory locations.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-IoT.pdf",
+    "source_sha256": "fe4651843eb9c3cd54c7b5bff3e793db1f4a9b76b7ffac9dc1d8656c2fdfe4fc"
+  },
+  {
+    "evidence_id": "2023-IoT-P004-B00037",
+    "paper_id": "2023-IoT",
+    "pdf_page": 4,
+    "bbox": [
+      67.94200897216797,
+      538.9754028320312,
+      281.0496826171875,
+      564.8775024414062
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "TABLE II\nSTACK MEMORY AND CODE-SIZE OF THE NIST C REFERENCE\nIMPLEMENTATION OF HQC-128 ON OUR RISC-V CORE.\n",
+    "overlapping_table_regions": [
+      "2023-IoT-P004-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-IoT.pdf",
+    "source_sha256": "fe4651843eb9c3cd54c7b5bff3e793db1f4a9b76b7ffac9dc1d8656c2fdfe4fc"
+  },
+  {
+    "evidence_id": "2023-IoT-P004-B00038",
+    "paper_id": "2023-IoT",
+    "pdf_page": 4,
+    "bbox": [
+      77.27400207519531,
+      591.3757934570312,
+      271.71258544921875,
+      599.4186401367188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Code Size\n10.798 KB\n17.015 KB\n22.378 KB\n",
+    "overlapping_table_regions": [
+      "2023-IoT-P004-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-IoT.pdf",
+    "source_sha256": "fe4651843eb9c3cd54c7b5bff3e793db1f4a9b76b7ffac9dc1d8656c2fdfe4fc"
+  },
+  {
+    "evidence_id": "2023-IoT-P004-B00039",
+    "paper_id": "2023-IoT",
+    "pdf_page": 4,
+    "bbox": [
+      77.27400207519531,
+      605.5477905273438,
+      271.71258544921875,
+      613.5906372070312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Stack Memory\n53.018 KB\n68.714 KB\n77.762 KB\n",
+    "overlapping_table_regions": [
+      "2023-IoT-P004-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-IoT.pdf",
+    "source_sha256": "fe4651843eb9c3cd54c7b5bff3e793db1f4a9b76b7ffac9dc1d8656c2fdfe4fc"
+  },
+  {
+    "evidence_id": "2023-IoT-P004-B00040",
+    "paper_id": "2023-IoT",
+    "pdf_page": 4,
+    "bbox": [
+      48.9640007019043,
+      634.0250244140625,
+      300.0219421386719,
+      718.85205078125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "C. Software Optimization\nIn multiple functions, the reference implementation uses\nnon-optimal data-types which increases the number of required\nmemory accesses and processor instructions. An example of\nthis is the comparisons in Step 16 of Fig. 1, which are\nperformed on a byte boundary rather than a processor word\nboundary. The memory footprint and computation time was\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-IoT.pdf",
+    "source_sha256": "fe4651843eb9c3cd54c7b5bff3e793db1f4a9b76b7ffac9dc1d8656c2fdfe4fc"
+  },
+  {
+    "evidence_id": "2023-IoT-P004-B00041",
+    "paper_id": "2023-IoT",
+    "pdf_page": 4,
+    "bbox": [
+      311.97796630859375,
+      431.16839599609375,
+      563.0385131835938,
+      560.6818237304688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The bottleneck of RS-Encoding and -Decoding is caused\nby the multiplication in F28. This operation has only three\noperands, including the generator polynomial, and one return\nvalue with the size of one byte each. A F28-Unit is added to\nthe RISC-V core which is able to perform the operation shown\nin Equation 1, where a = (a15, · · · , a0) and b = (b7, · · · , b0)\nare the input operands, and d = (d14, · · · , d0) is the output.\nThis unit is made accessible via both an R-type and an I-type\ncustom instruction, where register rs1 is used as operand a,\nregister rs2 respectively the immediate value imm is used as\noperand b, and the output d is stored in register rd.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-IoT.pdf",
+    "source_sha256": "fe4651843eb9c3cd54c7b5bff3e793db1f4a9b76b7ffac9dc1d8656c2fdfe4fc"
+  },
+  {
+    "evidence_id": "2023-IoT-P004-B00042",
+    "paper_id": "2023-IoT",
+    "pdf_page": 4,
+    "bbox": [
+      329.1929626464844,
+      574.8467407226562,
+      534.2053833007812,
+      590.2882690429688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "(a15 · x7 + · · · + a8 · x0) · (b7 · x7 + · · · + b0 · x0)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-IoT.pdf",
+    "source_sha256": "fe4651843eb9c3cd54c7b5bff3e793db1f4a9b76b7ffac9dc1d8656c2fdfe4fc"
+  },
+  {
+    "evidence_id": "2023-IoT-P004-B00043",
+    "paper_id": "2023-IoT",
+    "pdf_page": 4,
+    "bbox": [
+      318.27294921875,
+      586.7622680664062,
+      563.0363159179688,
+      605.4712524414062
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "+(a7 · x7 + · · · + a0 · x0) ⇒(d14 · x14 + · · · + d0 · x0) (1)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-IoT.pdf",
+    "source_sha256": "fe4651843eb9c3cd54c7b5bff3e793db1f4a9b76b7ffac9dc1d8656c2fdfe4fc"
+  },
+  {
+    "evidence_id": "2023-IoT-P004-B00044",
+    "paper_id": "2023-IoT",
+    "pdf_page": 4,
+    "bbox": [
+      311.9778747558594,
+      610.32421875,
+      563.035888671875,
+      634.6498413085938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Using these custom instructions, a multiplication in F28 is\nperformed within four clock cycles.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-IoT.pdf",
+    "source_sha256": "fe4651843eb9c3cd54c7b5bff3e793db1f4a9b76b7ffac9dc1d8656c2fdfe4fc"
+  },
+  {
+    "evidence_id": "2023-IoT-P004-B00045",
+    "paper_id": "2023-IoT",
+    "pdf_page": 4,
+    "bbox": [
+      311.9778747558594,
+      661.0682373046875,
+      563.0354614257812,
+      718.8518676757812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 4 shows the block diagram of the loosely-coupled\nHQC accelerators. To enable parallel calculations between\nthe processor and the accelerator, the accelerator has both\nan AXI slave and an AXI master interface and fetches its\ncalculation inputs (e.g. the polynomials) from the processor’s\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-IoT.pdf",
+    "source_sha256": "fe4651843eb9c3cd54c7b5bff3e793db1f4a9b76b7ffac9dc1d8656c2fdfe4fc"
+  },
+  {
+    "evidence_id": "2023-IoT-P005-B00046",
+    "paper_id": "2023-IoT",
+    "pdf_page": 5,
+    "bbox": [
+      155.6387481689453,
+      89.44872283935547,
+      175.83877563476562,
+      98.26907348632812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "coord0\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-IoT.pdf",
+    "source_sha256": "fe4651843eb9c3cd54c7b5bff3e793db1f4a9b76b7ffac9dc1d8656c2fdfe4fc"
+  },
+  {
+    "evidence_id": "2023-IoT-P005-B00047",
+    "paper_id": "2023-IoT",
+    "pdf_page": 5,
+    "bbox": [
+      155.53765869140625,
+      109.45667266845703,
+      175.74609375,
+      118.27701568603516
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "coord1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-IoT.pdf",
+    "source_sha256": "fe4651843eb9c3cd54c7b5bff3e793db1f4a9b76b7ffac9dc1d8656c2fdfe4fc"
+  },
+  {
+    "evidence_id": "2023-IoT-P005-B00048",
+    "paper_id": "2023-IoT",
+    "pdf_page": 5,
+    "bbox": [
+      153.8089599609375,
+      153.47500610351562,
+      179.1673126220703,
+      162.3054656982422
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "coordw-1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-IoT.pdf",
+    "source_sha256": "fe4651843eb9c3cd54c7b5bff3e793db1f4a9b76b7ffac9dc1d8656c2fdfe4fc"
+  },
+  {
+    "evidence_id": "2023-IoT-P005-B00049",
+    "paper_id": "2023-IoT",
+    "pdf_page": 5,
+    "bbox": [
+      204.61988830566406,
+      67.3304672241211,
+      243.65281677246094,
+      81.26020812988281
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "word0\n0\n63\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-IoT.pdf",
+    "source_sha256": "fe4651843eb9c3cd54c7b5bff3e793db1f4a9b76b7ffac9dc1d8656c2fdfe4fc"
+  },
+  {
+    "evidence_id": "2023-IoT-P005-B00050",
+    "paper_id": "2023-IoT",
+    "pdf_page": 5,
+    "bbox": [
+      246.74188232421875,
+      67.3304672241211,
+      286.2441711425781,
+      81.26020812988281
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "word1\n64\n127\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-IoT.pdf",
+    "source_sha256": "fe4651843eb9c3cd54c7b5bff3e793db1f4a9b76b7ffac9dc1d8656c2fdfe4fc"
+  },
+  {
+    "evidence_id": "2023-IoT-P005-B00051",
+    "paper_id": "2023-IoT",
+    "pdf_page": 5,
+    "bbox": [
+      325.73748779296875,
+      67.74747467041016,
+      373.7182312011719,
+      81.67300415039062
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "wordN\n17664\n17228\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-IoT.pdf",
+    "source_sha256": "fe4651843eb9c3cd54c7b5bff3e793db1f4a9b76b7ffac9dc1d8656c2fdfe4fc"
+  },
+  {
+    "evidence_id": "2023-IoT-P005-B00052",
+    "paper_id": "2023-IoT",
+    "pdf_page": 5,
+    "bbox": [
+      230.7313232421875,
+      87.2457504272461,
+      311.5448913574219,
+      103.24789428710938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": ". . .\nword0\ncoord0\ncoord0+63\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-IoT.pdf",
+    "source_sha256": "fe4651843eb9c3cd54c7b5bff3e793db1f4a9b76b7ffac9dc1d8656c2fdfe4fc"
+  },
+  {
+    "evidence_id": "2023-IoT-P005-B00053",
+    "paper_id": "2023-IoT",
+    "pdf_page": 5,
+    "bbox": [
+      351.84893798828125,
+      88.81268310546875,
+      380.8878479003906,
+      109.81892395019531
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "wordN\ncoord0\n+ 17664\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-IoT.pdf",
+    "source_sha256": "fe4651843eb9c3cd54c7b5bff3e793db1f4a9b76b7ffac9dc1d8656c2fdfe4fc"
+  },
+  {
+    "evidence_id": "2023-IoT-P005-B00054",
+    "paper_id": "2023-IoT",
+    "pdf_page": 5,
+    "bbox": [
+      244.21456909179688,
+      96.82849884033203,
+      402.8263244628906,
+      125.57255554199219
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "coord0\n+17228\n. . .\nword0\ncoord1\ncoord1+63\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-IoT.pdf",
+    "source_sha256": "fe4651843eb9c3cd54c7b5bff3e793db1f4a9b76b7ffac9dc1d8656c2fdfe4fc"
+  },
+  {
+    "evidence_id": "2023-IoT-P005-B00055",
+    "paper_id": "2023-IoT",
+    "pdf_page": 5,
+    "bbox": [
+      365.33636474609375,
+      111.14576721191406,
+      394.37530517578125,
+      132.14779663085938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "wordN\ncoord1\n+ 17664\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-IoT.pdf",
+    "source_sha256": "fe4651843eb9c3cd54c7b5bff3e793db1f4a9b76b7ffac9dc1d8656c2fdfe4fc"
+  },
+  {
+    "evidence_id": "2023-IoT-P005-B00056",
+    "paper_id": "2023-IoT",
+    "pdf_page": 5,
+    "bbox": [
+      398.40216064453125,
+      119.1573715209961,
+      416.2444763183594,
+      132.14779663085938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "coord1\n+17228\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-IoT.pdf",
+    "source_sha256": "fe4651843eb9c3cd54c7b5bff3e793db1f4a9b76b7ffac9dc1d8656c2fdfe4fc"
+  },
+  {
+    "evidence_id": "2023-IoT-P005-B00057",
+    "paper_id": "2023-IoT",
+    "pdf_page": 5,
+    "bbox": [
+      290.767822265625,
+      154.11862182617188,
+      371.57293701171875,
+      168.97085571289062
+    ],
+    "source_method": "pdf_text",
+    "text_raw": ". . .\nword0\ncoordw-1\nCoordw-1+63\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-IoT.pdf",
+    "source_sha256": "fe4651843eb9c3cd54c7b5bff3e793db1f4a9b76b7ffac9dc1d8656c2fdfe4fc"
+  },
+  {
+    "evidence_id": "2023-IoT-P005-B00058",
+    "paper_id": "2023-IoT",
+    "pdf_page": 5,
+    "bbox": [
+      411.87701416015625,
+      154.5440673828125,
+      440.9158935546875,
+      175.55030822753906
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "wordN\ncoordw-1\n+ 17664\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-IoT.pdf",
+    "source_sha256": "fe4651843eb9c3cd54c7b5bff3e793db1f4a9b76b7ffac9dc1d8656c2fdfe4fc"
+  },
+  {
+    "evidence_id": "2023-IoT-P005-B00059",
+    "paper_id": "2023-IoT",
+    "pdf_page": 5,
+    "bbox": [
+      444.95538330078125,
+      162.5598907470703,
+      464.7426452636719,
+      175.55030822753906
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "coordw-1\n+17228\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-IoT.pdf",
+    "source_sha256": "fe4651843eb9c3cd54c7b5bff3e793db1f4a9b76b7ffac9dc1d8656c2fdfe4fc"
+  },
+  {
+    "evidence_id": "2023-IoT-P005-B00060",
+    "paper_id": "2023-IoT",
+    "pdf_page": 5,
+    "bbox": [
+      125.80599975585938,
+      211.36282348632812,
+      486.1940612792969,
+      219.62066650390625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 3. Working principle of the polynomial multiplication in R with n = 17669 and 64-bit memory words.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-IoT.pdf",
+    "source_sha256": "fe4651843eb9c3cd54c7b5bff3e793db1f4a9b76b7ffac9dc1d8656c2fdfe4fc"
+  },
+  {
+    "evidence_id": "2023-IoT-P005-B00061",
+    "paper_id": "2023-IoT",
+    "pdf_page": 5,
+    "bbox": [
+      141.1269989013672,
+      401.28814697265625,
+      207.85931396484375,
+      408.2619323730469
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "AXI4-Lite Interconnect\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-IoT.pdf",
+    "source_sha256": "fe4651843eb9c3cd54c7b5bff3e793db1f4a9b76b7ffac9dc1d8656c2fdfe4fc"
+  },
+  {
+    "evidence_id": "2023-IoT-P005-B00062",
+    "paper_id": "2023-IoT",
+    "pdf_page": 5,
+    "bbox": [
+      63.65499496459961,
+      455.1011657714844,
+      201.15066528320312,
+      478.01495361328125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "HQC Control Unit\nSRAM0\n(288 x\n64 Bit)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-IoT.pdf",
+    "source_sha256": "fe4651843eb9c3cd54c7b5bff3e793db1f4a9b76b7ffac9dc1d8656c2fdfe4fc"
+  },
+  {
+    "evidence_id": "2023-IoT-P005-B00063",
+    "paper_id": "2023-IoT",
+    "pdf_page": 5,
+    "bbox": [
+      262.0799560546875,
+      455.1011657714844,
+      285.33062744140625,
+      478.01495361328125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "SRAM1\n(566 x\n64 Bit)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-IoT.pdf",
+    "source_sha256": "fe4651843eb9c3cd54c7b5bff3e793db1f4a9b76b7ffac9dc1d8656c2fdfe4fc"
+  },
+  {
+    "evidence_id": "2023-IoT-P005-B00064",
+    "paper_id": "2023-IoT",
+    "pdf_page": 5,
+    "bbox": [
+      116.76599884033203,
+      577.9845581054688,
+      232.22084045410156,
+      585.9546508789062
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 4. HQC hardware accelerator.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-IoT.pdf",
+    "source_sha256": "fe4651843eb9c3cd54c7b5bff3e793db1f4a9b76b7ffac9dc1d8656c2fdfe4fc"
+  },
+  {
+    "evidence_id": "2023-IoT-P005-B00065",
+    "paper_id": "2023-IoT",
+    "pdf_page": 5,
+    "bbox": [
+      48.96397399902344,
+      600.634765625,
+      300.023681640625,
+      718.85205078125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The R-Unit implements the addition, multiplication and\nreduction of the polynomials in R. Fig. 3 shows the working\nprinciple of the polynomial multiplication. The values of\nthe sparse polynomial contain the locations of its non-zero\ncoordinates. In our implementation, we iterate through the\nmultiplication by a word-by-word shift of the dense polyno-\nmial by the coordinates given in the sparse polynomial.\nAfter the shift, the interim result is XOR-ed with the word\nthat is currently stored at the respective location in memory\nand the carry out with respect to the word alignment of the\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-IoT.pdf",
+    "source_sha256": "fe4651843eb9c3cd54c7b5bff3e793db1f4a9b76b7ffac9dc1d8656c2fdfe4fc"
+  },
+  {
+    "evidence_id": "2023-IoT-P005-B00066",
+    "paper_id": "2023-IoT",
+    "pdf_page": 5,
+    "bbox": [
+      311.97796630859375,
+      241.9907989501953,
+      563.03564453125,
+      539.5258178710938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "memory is calculated. The R-Unit is designed such that only\ntwo cycles are necessary for calculating a resulting word. In\nthe ﬁrst cycle the address of the dense polynomial and the\nintermediate polynomial are calculated and read based on the\ncoordinate, while in the second cycle the new value and the\ncarry-out are calculated and written to memory.\nThe Sampling-Unit combines the sponge functions squeeze\nand absorb of the incremental version of SHAKE, the permu-\ntation function of Keccak and the rejection-based sampling,\nduring which SHAKE functions are used as extendable output\nfunctions (XOF). For the permutation function, a highspeed\nopen-source implementation by the original authors of Kec-\ncak was used, which executes the permutation in 24 clock\ncycles [13].\nAs shown in Table I, the vast majority of decoding time\nis spent on the RM-Codes, which employs a Maximum\nLikelihood (ML) algorithm based on the Hadamard Transform\nand a subsequent peak-search for the highest value in the\ntransformed codeword. Because HQC uses duplicated RM\ncodes, the decoding algorithm must be preceded by another\ntransformation function [4]. This transform requires many\nsingle-bit operations, and thus, the implementation in soft-\nware is not efﬁcient. Therefore, we adapted the transform\nand the subsequent decoding steps to an efﬁcient hardware-\nimplementation.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-IoT.pdf",
+    "source_sha256": "fe4651843eb9c3cd54c7b5bff3e793db1f4a9b76b7ffac9dc1d8656c2fdfe4fc"
+  },
+  {
+    "evidence_id": "2023-IoT-P005-B00067",
+    "paper_id": "2023-IoT",
+    "pdf_page": 5,
+    "bbox": [
+      311.97796630859375,
+      565.42724609375,
+      563.0392456054688,
+      718.8518676757812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The IoT-PS presented was implemented in a 22 nm FD-SOI\ntechnology from GlobalFoundries under worst case Process,\nVoltage and Temperature (PVT) conditions (125 °C, 0.72 V for\ntiming; 25 °C, 0.8 V for power). Synthesis is performed with\nthe Synopsys DesignCompiler, Place&Route is carried out\nwith the Synopsys IC-Compiler. The SRAMs were generated\nby the INVECAS Memory Compiler. Power numbers are\ncalculated with back-annotated wiring data. The layout of\nASIC IP core presented in this work can be seen in Figure 5\nhas a size of 0.12 mm2 with an aspect ratio of 1.77 and a\nmaximum frequency of 700 MHz. The IoT-PS presented was\nalso implemented on a Xilinx Artix xc7a100tcsg324-3 using\nXilinx Vivado for a better comparison to existing work.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-IoT.pdf",
+    "source_sha256": "fe4651843eb9c3cd54c7b5bff3e793db1f4a9b76b7ffac9dc1d8656c2fdfe4fc"
+  },
+  {
+    "evidence_id": "2023-IoT-P006-B00068",
+    "paper_id": "2023-IoT",
+    "pdf_page": 6,
+    "bbox": [
+      135.9530029296875,
+      110.77355194091797,
+      456.0242004394531,
+      118.74365234375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Reference\n5609k\n-\n13850k\n19903k\n-\n",
+    "overlapping_table_regions": [
+      "2023-IoT-P006-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-IoT.pdf",
+    "source_sha256": "fe4651843eb9c3cd54c7b5bff3e793db1f4a9b76b7ffac9dc1d8656c2fdfe4fc"
+  },
+  {
+    "evidence_id": "2023-IoT-P006-B00069",
+    "paper_id": "2023-IoT",
+    "pdf_page": 6,
+    "bbox": [
+      135.9530029296875,
+      124.94554901123047,
+      464.9905700683594,
+      170.34193420410156
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "DMA + SW OPT\n3587k\n36.0%\n7044k\n49.1%\n10851k\n45.5%\n+ R-Unit\n1862k\n66.8%\n5183k\n62.6%\n7245k\n63.6%\n+ Sampling-Unit\n1623k\n71.1%\n1955k\n85.9%\n5176k\n74.0%\n+ RM-Decoder\nn.A.\nn.A.\nn.A.\nn.A.\n9636k\n51.6%\n+ F28-Instruction\nn.A.\nn.A.\n7028k\n49.3%\n10722k\n46.1%\n",
+    "overlapping_table_regions": [
+      "2023-IoT-P006-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-IoT.pdf",
+    "source_sha256": "fe4651843eb9c3cd54c7b5bff3e793db1f4a9b76b7ffac9dc1d8656c2fdfe4fc"
+  },
+  {
+    "evidence_id": "2023-IoT-P006-B00070",
+    "paper_id": "2023-IoT",
+    "pdf_page": 6,
+    "bbox": [
+      135.9530029296875,
+      174.9825439453125,
+      464.99053955078125,
+      182.95263671875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "+ All Modules\n56k\n98.9%\n131k\n99%\n557k\n97.2%\n",
+    "overlapping_table_regions": [
+      "2023-IoT-P006-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-IoT.pdf",
+    "source_sha256": "fe4651843eb9c3cd54c7b5bff3e793db1f4a9b76b7ffac9dc1d8656c2fdfe4fc"
+  },
+  {
+    "evidence_id": "2023-IoT-P006-B00071",
+    "paper_id": "2023-IoT",
+    "pdf_page": 6,
+    "bbox": [
+      135.9530029296875,
+      189.154541015625,
+      464.9906311035156,
+      206.09063720703125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Code Size\n1.5 KB\n86.1%\n6.6 KB\n61.2%\n13.362 KB\n40.3%\nStack Memory\n10 KB\n81.1%\n24 KB\n65.7%\n31 KB\n60.1%\n",
+    "overlapping_table_regions": [
+      "2023-IoT-P006-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-IoT.pdf",
+    "source_sha256": "fe4651843eb9c3cd54c7b5bff3e793db1f4a9b76b7ffac9dc1d8656c2fdfe4fc"
+  },
+  {
+    "evidence_id": "2023-IoT-P006-B00072",
+    "paper_id": "2023-IoT",
+    "pdf_page": 6,
+    "bbox": [
+      48.9639892578125,
+      249.11549377441406,
+      300.02545166015625,
+      450.36090087890625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Table III shows the extent to which the presented hardware\nmodules accelerate the computation time of the three KEM\nfunctions. As illustrated, the use of a DMA and the software\noptimization already provide a signiﬁcant speed up between\n36% and 49% over the reference implementation. This shows\nthat the NIST C reference implementation is not meant to\nbe used in IoT devices without optimizations. The loosely\ncoupled Sampling-Unit is the accelerator that provides the a\nruntime reduction of at least 50% compared to the optimized\nsoftware implementation with DMA in all KEM functions. The\nR-Unit, however, reduces the runtime only between 26.5%\nand 48% depending on the KEM function. The RM-Decoder\nhas the least impact on the performance since it is only used\nin Decaps. Also it is able to achieve a runtime reduction of\n11.2%. The F28-Instructions give only a minor speedup on its\nown, but shows its potential in combination with all loosely\ncoupled accelerators.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-IoT.pdf",
+    "source_sha256": "fe4651843eb9c3cd54c7b5bff3e793db1f4a9b76b7ffac9dc1d8656c2fdfe4fc"
+  },
+  {
+    "evidence_id": "2023-IoT-P006-B00073",
+    "paper_id": "2023-IoT",
+    "pdf_page": 6,
+    "bbox": [
+      48.964027404785156,
+      479.8172607421875,
+      300.02508544921875,
+      537.6007690429688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Figure 5 shows a qualitative area distribution of the distinct\nmodules for ASIC, while Table IV shows a quantitative\ndistribution for FPGA. The R-Unit shows the highest area\nefﬁciency among all loosely coupled accelerators. Although\nthis unit has a lower runtime reduction compared to the\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-IoT.pdf",
+    "source_sha256": "fe4651843eb9c3cd54c7b5bff3e793db1f4a9b76b7ffac9dc1d8656c2fdfe4fc"
+  },
+  {
+    "evidence_id": "2023-IoT-P006-B00074",
+    "paper_id": "2023-IoT",
+    "pdf_page": 6,
+    "bbox": [
+      48.9640007019043,
+      681.7755737304688,
+      300.0221862792969,
+      716.6446533203125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 5.\nLayout; RISC-V - blue; JTAG - cyan; Interconnect - lime; I/O\nController - purple; DMA - pink; Sampling Unit - red; RM-Decoder - orange;\nR-Unit - yellow; HQC Control Unit, SRAM0, SRAM1 - green; ROM - white,\nhorizontal strips; RAM - white, cross pattern\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-IoT.pdf",
+    "source_sha256": "fe4651843eb9c3cd54c7b5bff3e793db1f4a9b76b7ffac9dc1d8656c2fdfe4fc"
+  },
+  {
+    "evidence_id": "2023-IoT-P006-B00075",
+    "paper_id": "2023-IoT",
+    "pdf_page": 6,
+    "bbox": [
+      311.9779968261719,
+      232.1449432373047,
+      563.0401611328125,
+      337.9800720214844
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Sampling-Unit, it needs less than 10% of its FPGA resources.\nThe RM-Decoder, however, requires fewer resources than the\nR-Unit, but also offers the least performance gain and is only\nused in Decaps. Therefore, it is far less efﬁcient compared to\nboth R-Unit and Sampling-Unit. The F28-Unit, which is used\nby the custom instructions, requires only negligible resources.\nHowever, the decoding of these instructions as well as the\ncontrolling of the unit requires additional resources which are\nhidden inside the RISC-V core.\n",
+    "overlapping_table_regions": [
+      "2023-IoT-P006-F01",
+      "2023-IoT-P006-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-IoT.pdf",
+    "source_sha256": "fe4651843eb9c3cd54c7b5bff3e793db1f4a9b76b7ffac9dc1d8656c2fdfe4fc"
+  },
+  {
+    "evidence_id": "2023-IoT-P006-B00076",
+    "paper_id": "2023-IoT",
+    "pdf_page": 6,
+    "bbox": [
+      360.635986328125,
+      350.6065673828125,
+      514.3775634765625,
+      367.5436706542969
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "TABLE IV\nRESOURCE UTILIZATION ON FPGA (ARTIX7)\n",
+    "overlapping_table_regions": [
+      "2023-IoT-P006-F01",
+      "2023-IoT-P006-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-IoT.pdf",
+    "source_sha256": "fe4651843eb9c3cd54c7b5bff3e793db1f4a9b76b7ffac9dc1d8656c2fdfe4fc"
+  },
+  {
+    "evidence_id": "2023-IoT-P006-B00077",
+    "paper_id": "2023-IoT",
+    "pdf_page": 6,
+    "bbox": [
+      340.6369934082031,
+      395.6075744628906,
+      534.3782348632812,
+      502.2076721191406
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "RISC-V\n2210\n1682\n0\n⌞F28-Unit\n27\n0\n0\nInterconnect\n2775\n1919\n0\nMemories\n53\n6\n24\nHQC Accelerator\n7920\n2370\n3\n⊢R-Unit\n565\n117\n0\n⊢RM-Decoder\n435\n63\n0\n⌞Sampling Unit\n5610\n1814\n0\n⌞Keccak Permute\n4685\n1622\n0\nDMA\n489\n412\n0\nJTAG\n452\n546\n0\nI/O Controller\n41\n68\n0\n",
+    "overlapping_table_regions": [
+      "2023-IoT-P006-F01",
+      "2023-IoT-P006-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-IoT.pdf",
+    "source_sha256": "fe4651843eb9c3cd54c7b5bff3e793db1f4a9b76b7ffac9dc1d8656c2fdfe4fc"
+  },
+  {
+    "evidence_id": "2023-IoT-P006-B00078",
+    "paper_id": "2023-IoT",
+    "pdf_page": 6,
+    "bbox": [
+      340.6369934082031,
+      508.4095458984375,
+      534.3741455078125,
+      516.379638671875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "IoT-PS\n13934\n7003\n27\n",
+    "overlapping_table_regions": [
+      "2023-IoT-P006-F01",
+      "2023-IoT-P006-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-IoT.pdf",
+    "source_sha256": "fe4651843eb9c3cd54c7b5bff3e793db1f4a9b76b7ffac9dc1d8656c2fdfe4fc"
+  },
+  {
+    "evidence_id": "2023-IoT-P007-B00079",
+    "paper_id": "2023-IoT",
+    "pdf_page": 7,
+    "bbox": [
+      57.617000579833984,
+      127.21154022216797,
+      554.3851318359375,
+      188.9805908203125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "HQC (low area, HW) [4]\n630k\n1500k\n2100k\n132\n8.9k\n4k\n14\nFPGA (Xilinx Artix-7)\nHQC (low latency, HW) [4]\n40k\n89k\n190k\n148\n20k\n16k\n12.5\nFPGA (Xilinx Artix-7)\nBIKE (low area, HW) [12]\n2671k\n153k\n1628k\n121\n13k\n5k\n17\nFPGA (Xilinx Artix-7)\nBIKE (low latency, HW) [12]\n259k\n12k\n189k\n96\n53k\n7k\n49\nFPGA (Xilinx Artix-7)\nNewHope (HW/SW) [10]\n357k\n590k\n167k\nn.A.\n11k\n5k\n1\nFPGA (Xilinx Zynq-7000)\nFrodoKEM (HW/SW) [11]\n23.4M\n25.5M\n25.3M\n100\n5.6k\n1.1k\n0\nFPGA (Xilinx Zynq Ultrascale+)\nKyber (HW/SW) [9]\n75k\n132k\n142k\n72\nn.A.\nn.A.\nn.A.\nASIC (40nm)\n",
+    "overlapping_table_regions": [
+      "2023-IoT-P007-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-IoT.pdf",
+    "source_sha256": "fe4651843eb9c3cd54c7b5bff3e793db1f4a9b76b7ffac9dc1d8656c2fdfe4fc"
+  },
+  {
+    "evidence_id": "2023-IoT-P007-B00080",
+    "paper_id": "2023-IoT",
+    "pdf_page": 7,
+    "bbox": [
+      57.617000579833984,
+      195.18157958984375,
+      521.42431640625,
+      230.0516357421875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "HQC on Cortex M4 (SW)\n1048k\n2436k\n4001k\n64\nn.A.\nn.A.\nn.A.\nnRF52840\nThis Work HQC (DMA+SW OPT)\n3587k\n7044k\n10851k\n700\nn.A.\nn.A.\nn.A.\nASIC (22nm)\nThis Work HQC (HW/SW)\n56k\n131k\n557k\n700\nn.A.\nn.A.\nn.A.\nASIC (22nm)\nThis Work HQC (HW/SW)\n56k\n131k\n557k\n100\n8k\n2.4k\n3\nFPGA (Xilinx Artix-7)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-IoT.pdf",
+    "source_sha256": "fe4651843eb9c3cd54c7b5bff3e793db1f4a9b76b7ffac9dc1d8656c2fdfe4fc"
+  },
+  {
+    "evidence_id": "2023-IoT-P007-B00081",
+    "paper_id": "2023-IoT",
+    "pdf_page": 7,
+    "bbox": [
+      48.96400451660156,
+      253.7454376220703,
+      300.0218505859375,
+      359.65399169921875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "proven to be vulnerable to attacks, is overall 100 times slower\nthan our work.\nTable VI shows the energy consumption of our implementa-\ntion, of HQC on a Cortex M4 processor and of the structured\nlattice-based KYBER, also implemented as an ASIC. As\ncan be seen, our implementation requires considerably less\nenergy than the pure software on the Cortex M4 and also less\nthan KYBER’s ASIC implementation, which, however, was\nimplemented on a larger technology node.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-IoT.pdf",
+    "source_sha256": "fe4651843eb9c3cd54c7b5bff3e793db1f4a9b76b7ffac9dc1d8656c2fdfe4fc"
+  },
+  {
+    "evidence_id": "2023-IoT-P007-B00082",
+    "paper_id": "2023-IoT",
+    "pdf_page": 7,
+    "bbox": [
+      50.74700927734375,
+      376.28948974609375,
+      298.2466735839844,
+      411.1585998535156
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "TABLE VI\nCOMPARISON OF ENERGY CONSUMPTION. FOR A TRADE-OFF BETWEEN\nPOWER AND LATENCY, OUR DESIGN WAS IMPLEMENTED AND SIMULATED\nWITH A 200 MHZ CLOCK.\n",
+    "overlapping_table_regions": [
+      "2023-IoT-P007-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-IoT.pdf",
+    "source_sha256": "fe4651843eb9c3cd54c7b5bff3e793db1f4a9b76b7ffac9dc1d8656c2fdfe4fc"
+  },
+  {
+    "evidence_id": "2023-IoT-P007-B00083",
+    "paper_id": "2023-IoT",
+    "pdf_page": 7,
+    "bbox": [
+      71.44000244140625,
+      446.87457275390625,
+      274.33477783203125,
+      472.7776794433594
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Kyber (HW/SW) [9]\n5.97\n9.37\n11.25\nHQC on Cortex M4 (SW)\n500\n1184\n1872\nThis Work HQC (HW/SW)\n1.02\n2.41\n7.1\n",
+    "overlapping_table_regions": [
+      "2023-IoT-P007-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-IoT.pdf",
+    "source_sha256": "fe4651843eb9c3cd54c7b5bff3e793db1f4a9b76b7ffac9dc1d8656c2fdfe4fc"
+  },
+  {
+    "evidence_id": "2023-IoT-P007-B00084",
+    "paper_id": "2023-IoT",
+    "pdf_page": 7,
+    "bbox": [
+      48.96400451660156,
+      684.9784545898438,
+      300.021484375,
+      718.85205078125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "This paper was partly founded by the German Federal\nMinistry of Education and Research as part of the project\n“SIKRIN-KRYPTOV” (16KIS1069).\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-IoT.pdf",
+    "source_sha256": "fe4651843eb9c3cd54c7b5bff3e793db1f4a9b76b7ffac9dc1d8656c2fdfe4fc"
+  },
+  {
+    "evidence_id": "2023-IoT-P007-B00085",
+    "paper_id": "2023-IoT",
+    "pdf_page": 7,
+    "bbox": [
+      311.97796630859375,
+      270.051513671875,
+      563.0380859375,
+      690.4747924804688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "[1] P. W. Shor, “Algorithms for quantum computation: Discrete logarithms\nand factoring,” in Proceedings of the 35th Annual Symposium on\nFoundations of Computer Science.\nIEEE Computer Society, 1994, p.\n124–134.\n[2] M. Mosca, “Cybersecurity in an Era with Quantum Computers: Will We\nBe Ready?” IEEE Security & Privacy, vol. 16, no. 5, pp. 38–41, 2018.\n[3] Peikert,\nChristopher\nJ.\nand\nBernstein,\nD.J.,\n“CRYSTALS-\nKYBER:\nRound\n3\nOfﬁcial\nComments,”\nhttps://csrc.nist.gov/\nCSRC/media/Projects/post-quantum-cryptography/documents/round-3/\nofﬁcial-comments/CRYSTALS-KYBER-round3-ofﬁcial-comment.pdf,\n2022, Retrieved 2022-06-07.\n[4] C. A. Melchor, N. Aragon, S. Bettaieb, L. Bidoux, O. Blazy, J.-\nC. Deneuville, P. Gaborit, E. Persichetti, G. Z´emor, and I. Bourges,\n“Hamming Quasi-Cyclic (HQC),” 2021.\n[5] G. Alagic, J. Alperin-Sheriff, D. Apon, D. Cooper, Q. Dang, J. Kelsey,\nY.-K. Liu, C. Miller, D. Moody, R. Peralta et al., “Status Report on the\nSecond Round of the NIST Post-Quantum Cryptography Standardization\nProcess,” NIST, Tech. Rep., July, 2020.\n[6] R. J. McEliece, “A public-key cryptosystem based on algebraic coding\ntheory,” The Deep Space Network Progress Report, vol. 42-44, pp. 114–\n116, 1978.\n[7] J.-C. Faugere, A. Otmani, L. Perret, and J.-P. Tillich, “Algebraic crypt-\nanalysis of McEliece variants with compact keys,” in Annual Interna-\ntional Conference on the Theory and Applications of Cryptographic\nTechniques.\nSpringer, 2010, pp. 279–298.\n[8] National Institute of Standards and Technology, “FIPS PUB 202\n-SHA-3 Standard: Permutation-Based Hash and Extendable-Output\nFunctions,”\nhttps://csrc.nist.gov/Projects/post-quantum-cryptography,\nRetrieved 2022-02-17.\n[9] U. Banerjee, T. S. Ukyab, and A. P. Chandrakasan, “Sapphire: A Con-\nﬁgurable Crypto-Processor for Post-Quantum Lattice-Based Protocols,”\narXiv preprint arXiv:1910.07557, 2019.\n[10] T. Fritzmann, U. Sharif, D. M¨uller-Gritschneder, C. Reinbrecht,\nU. Schlichtmann, and J. Sepulveda, “Towards Reliable and Secure Post-\nQuantum Co-Processors based on RISC-V,” in 2019 Design, Automation\n& Test in Europe Conference & Exhibition (DATE), 2019, pp. 1148–\n1153.\n[11] P. Karl, T. Fritzmann, and G. Sigl, “Hardware Accelerated FrodoKEM\non RISC-V,” in 2022 25th International Symposium on Design and\nDiagnostics of Electronic Circuits and Systems (DDECS), 2022, pp.\n154–159.\n[12] J. Richter-Brockmann, J. Mono, and T. Guneysu, “Folding BIKE:\nScalable Hardware Implementation for Reconﬁgurable Devices,” IEEE\nTransactions on Computers, vol. 71, no. 5, pp. 1204-1215, 2022.\n[13] Bertoni, G. and Daemen, J. and Peeters, M. and Van Assche, G., “Keccak\nin VHDL,” https://keccak.team/hardware.html, 2022, Retrieved 2022-06-\n07.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-IoT.pdf",
+    "source_sha256": "fe4651843eb9c3cd54c7b5bff3e793db1f4a9b76b7ffac9dc1d8656c2fdfe4fc"
+  }
+]

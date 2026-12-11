@@ -1,0 +1,60 @@
+where a is the root of GF(8). Consider the transniission of an 
+RS(7,3,5) codeword in which two errors occur, the first one of 
+( 4 ~ ~  
+a6 d a6 xsrxl= 0 1 ~  or2 0 o o 
+one of value a' on the coefficient of X2 (position 2). The error 
+polynomial is then: 
+Table 1: 
+of mixed decoding 
+2
+5
+ 
+E I X ]  = a' .X2+CL .x 
+The syndrome 
+of the error polynomial E[XJ 
+is then: 
+In a+26 = 3 steps, condition (5) is achieved since: 
+(12) 
+[ k a , [ X ] .  S I X ]  = Rb,f,X] mod X' 
+SIX] = c E [ ~ I .  
+xi 
+= (dori, 
+o,& 
+(13) 
+O S i < 3  
+where, by convention, the rightniost coeficient is the coeffi- 
+deg(hn3) = 2 < U  + b 
+deg(Rrr3) = 1 <a+b 
+(16) 
+cient ofthe highest order (here x3) 
+and the leftmost coefficient 
+the coefficient of J?. 
+One can verify that, with the decoding equation (6), ti,e elTOr 
+polynomial can be reconstructed. 
+which reduces the depee of Rb[W and setting 
+which reduces the degree of Rafx]. 
+JP x' x2 
+9 x' x2 x3 x4 
+M'IIO 
+Reliability 
+1-1 
+Decoding [ w -  
+strategy 
+decision 
+Fig. 2. Overall architecture 
+The received message M ' [ m  is stored in a FIFO while tlie 
+syndrome Six] is computed. At the same eime, the distribution 
+of die reliability of the symbob is evaluated by the decoding 
+strategy block. Once S[x] is computed and the decoding sttat- 
+egy selected, the modified Euclid algorithm is performed. The 
+error polynomial E[XJ is thus built from R[XJ and AEXJ. 
+Finally, the delayed received message and the error polyno- 
+~Ual 
+are added to find the corrected message. At this stage, the 
+find decision block verifies that the result of the correction is 
+consistent with the reliability of the symbols; otherwise, it 
+rejects the received codeword. In cases where several decod- 
+ing strategies are explored, "find decision" makes the final 
+decision: rejection or choice of the best codeword. 
+238 
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 11:07:19 UTC from IEEE Xplore.  Restrictions apply. 

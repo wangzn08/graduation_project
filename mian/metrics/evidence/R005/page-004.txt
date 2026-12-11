@@ -1,0 +1,203 @@
+32 
+ 
+on each lane of state matrix obtained at the output of theta step 
+and relocated them after calculating its new position according 
+to (4). For example, for X=1, and Y=2, (4) can be written as 
+(7).  
+ 
+  
+(7)
+      
+          
+          
+) 
+r[1,2]
+,
+ROT(A[1,2]
+=
+] 
+3(2)
++
+B[2,2(1)
+    
+          
+ 
+ 
+The value of r(1,2) is 10 according to cyclic shift offset 
+table in FIPS PUB 202 and all the operations are done modulo 
+5, therefore (7) is transformed into (8). 
+  
+(8)
+       
+          
+          
+,10)
+ROT(A[1,2]
+=
+B[2,3]
+         
+          
+ 
+In this way, we have performed calculations for all the 
+possible combinations of the state matrix and placed these 
+values directly in (5) of chi step. For X=1 and Y=3, (5) can be 
+represented as follows shown by (9). 
+ 
+(9)
+    
+          
+          
+) 
+B[3,3]
+ 
+AND
+ 
+B[2,3])
+ 
+((NOT
+B[1,3]
+=
+A[1,3]
+ 
+⊕
+ 
+Putting the values of B[1, 3], B[2, 3] and B[3, 3] in (9). 
+ 
+(10)
+       
+          
+          
+          
+          
+) 
+,15)
+ROT(A[2,3]
+ 
+AND
+    
+          
+ 
+,10))
+ROT(A[1,2]
+ 
+((NOT
+ 
+,36)
+ROT(A[0,1]
+=
+A[1,3]
+⊕
+ 
+We have performed all the cyclic rotations manually and 
+placed the results in (10) and then XOR, NOT and AND 
+operations are applied on them. 
+The above logical optimization technique allow us to 
+minimize the resources by 16 % that results in enhanced 
+performance of our design. The diagrammatic view of 
+integrated Rho, Pi and Chi step is shown in Fig. 3. It shows the 
+implementation of integrated rho, pi and chi step, it can be 
+easily seen that Rho and Pi permutations are applied directly 
+during the implementation of Chi step by simple re-wiring. 
+3) Iota (i): In Iota (i) step, we have used conventional 64 
+bit XOR operator to perform XORing between the least 
+significant 64-bits of state array and round constant RC. The 
+values of round constant are fixed and different for every 
+round. These round constants are stored in registers. 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+V. IMPLEMENTATION RESULTS AND COMPARISON 
+The designs has been implemented and verified on Xilinx 
+ISI Design Suite, System Edition 14.6 tool. The targeted 
+device for the implementation was a Xilinx Virtex 5 
+(xc5vlx330t- 2ff1738). We have implemented and tested each 
+step of SHA- 3 as an individual module. These modules were 
+instantiated in the main code of our design to examine its 
+results in detail. Result outputs and behavior of design is 
+verified by giving the pre-defined test vectors defined in SHA-
+3 FIPS PUB 202 [3] against standard SHA-3 output for testing 
+and validation. Table II shows the implementation results of 
+above SHA-3 hash core in terms of Area, Frequency, 
+Throughput (TP) and throughput per area (TPS) in terms of 
+slices. The maximum operating frequency achieved is 301.02 
+MHz with a throughput of 7.224 Gbps design takes 240 CLB 
+slices(1%) and 24 clock cycles are required to reach final hash 
+value. 
+We have compared our proposed design results with 
+previously reported FPGA based hardware designs of SHA-3 
+in open literature in terms of area, frequency, throughput (TP) 
+and throughput per slices (TPS) in Table II. Our main focus 
+was to utilize minimum area resources in our design with 
+sufficient TP, so that best TPS would be achieved. There is 
+always a tradeoff between area utilization and TP, therefore 
+we have taken another parameter TPS to judge the efficiency 
+of the designs. 
+The design reported in S. Kerckhof et al. [6] is utilizing 
+minimum number of area resources and needs 2154 number of 
+clock cycles for final hash value, that results in less TP as 
+compared to other designs. Also the TPS of this design is 
+0.425 that is again less than the other results reported in the 
+table. 
+The TP reported by A. Akin et al. [7] and Kris Gaj et al. 
+[8] is better than the previous designs but requires much more 
+hardware resources. The TPS of these designs are 2.99 and 
+0.879 respectively which is very low as compared to our 
+design. The designs reported in K.Latif et al. [11] and  E.Hom. 
+et al. [12] shows the better TPS of 5.27 and 5.37  which is still 
+low as compared to our  compact design as these designs 
+utilized 
+ 
+Implementation
+Devices
+Area 
+Frequency
+(MHz) 
+TP
+(Gbps) 
+TPS
+Our Design
+Virtex-5
+240 
+301.02 
+7.224
+30.1
+S. Kerckhof et al. [6]
+V6
+188 
+285 
+0.08
+0.425
+A. Akin et al. [7]
+V4
+2024 
+143 
+6.07
+2.99
+Kris Gaj et al [8]
+V5
+1229 
+238.4 
+1.0805
+0.879
+G. Provelengios et al. 
+V5
+2573 
+285 
+5.70
+2.21
+Fig. 3. Integrated Rho, Pi and Chi. 
+TABLE II.  
+COMPARISON RESULTS OF KECCAK-512 
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 11:04:13 UTC from IEEE Xplore.  Restrictions apply. 

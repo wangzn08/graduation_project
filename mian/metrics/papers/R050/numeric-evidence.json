@@ -1,0 +1,2917 @@
+[
+  {
+    "evidence_id": "R050-P001-B00001",
+    "paper_id": "R050",
+    "pdf_page": 1,
+    "bbox": [
+      48.95899963378906,
+      30.845117568969727,
+      563.0325927734375,
+      37.81891632080078
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "IEEE TRANSACTIONS ON VERY LARGE SCALE INTEGRATION (VLSI) SYSTEMS, VOL. 31, NO. 10, OCTOBER 2023\n1509\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P001-B00002",
+    "paper_id": "R050",
+    "pdf_page": 1,
+    "bbox": [
+      48.958984375,
+      205.6911163330078,
+      300.0224914550781,
+      393.9856262207031
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Abstract— Novel binary polynomial multipliers have been\ndesigned using M-term overlap-free Karatsuba multiplication\n(OFKM), where M is 5–8. The proposed designs were realized in\ndigital hardware and implemented on field-programmable gate\narray (FPGA) and the best value of M was selected and presented\nfor common National Institute of Standards and Technology\n(NIST) operand sizes from 64 to 571 bits. The implemented\nhardware designs use a hybrid approach that combines a given\nM-term overlap-free Karatsuba multipliers with two-term split-\nting to reduce the need for zero-padding in the final recurrent\nstages. Compared to the traditional M-term Karatsuba multipli-\ners, the proposed overlap-free implementations offer reductions\nin delay and area-delay product (ADP). The proposed designs\nalso compare favorably to previous implementations of binary\npolynomial multipliers. Their favorable characteristics make the\nproposed overlap-free Karatsuba polynomial multipliers viable\noptions for use in cryptographic systems where speed is a\nsignificant consideration and hardware resource consumption\nmust be limited.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P001-B00003",
+    "paper_id": "R050",
+    "pdf_page": 1,
+    "bbox": [
+      48.9589958190918,
+      472.3304443359375,
+      300.0180969238281,
+      638.3670043945312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "ANY cryptographic applications such as elliptic curve\ncryptography (ECC), Rivest–Shamir–Adleman (RSA),\nand Advanced Encryption Standard (AES) heavily use polyno-\nmial addition and multiplication [1]. Of these two operations,\npolynomial multiplication is far more complex than poly-\nnomial addition because of its high area consumption and\ncomputationally intense nature [2]. Given its substantially\nhigher complexity than other operations in cryptographic sys-\ntems, binary polynomial multiplication is a limiting operation\nin terms of both area and speed [3], [4], [5]. Some of the\nwell-known cryptographic schemes in ECC that uses these\nmultipliers are elliptic-curve Diffie–Hellman (ECDH), elliptic\ncurve integrated encryption scheme (ECIES), and elliptic curve\ndigital signature algorithm (ECDSA) [6], [7], [8].\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P001-B00004",
+    "paper_id": "R050",
+    "pdf_page": 1,
+    "bbox": [
+      48.95899963378906,
+      648.8695068359375,
+      300.0215148925781,
+      728.5706176757812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Manuscript received 1 March 2023; revised 18 May 2023 and 5 July 2023;\naccepted 24 July 2023. Date of publication 10 August 2023; date of current\nversion 27 September 2023. (Corresponding author: Madhan Thirumoorthi.)\nThe authors are with the Department of Electrical and Computer Engi-\nneering, University of Windsor, Windsor, ON N9B 3P4, Canada (e-mail:\nthirumo@uwindsor.ca).\nColor versions of one or more figures in this article are available at\nhttps://doi.org/10.1109/TVLSI.2023.3299508.\nDigital Object Identifier 10.1109/TVLSI.2023.3299508\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P001-B00005",
+    "paper_id": "R050",
+    "pdf_page": 1,
+    "bbox": [
+      311.9729919433594,
+      205.0174102783203,
+      563.0308227539062,
+      383.1739807128906
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Bit-serial and bit-parallel are the two broad categories of\nhardware implementations of binary polynomial multipliers.\nBit-serial is employed in resource-constrained applications\nas it results in lower area requirements at the expense of\ncomputational throughput [9]. In contrast, bit-parallel imple-\nmentations consume higher area to reduce the unit’s computa-\ntional time [10]. Typically, the binary polynomial multipliers\naccount for more than 60% of the ECC processor’s com-\nplexity: bit serial multipliers [1], [11], [12] and bit parallel\nmultipliers [13], [14], [15]. Hardware implementations of these\ntypes can exploit advantages and trade-offs regarding the\ncritical path delay, area complexity, and area-delay product\n(ADP). ADP is frequently used to measure the performance\nof multiplication algorithms and architectures [11], [16], [17],\n[18], [19], [20].\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P001-B00006",
+    "paper_id": "R050",
+    "pdf_page": 1,
+    "bbox": [
+      311.9729919433594,
+      385.1663513183594,
+      563.0308227539062,
+      455.06890869140625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Schoolbook Multiplication (SBM) [21], Karatsuba Multi-\nplication (KM) [22], and Toom-Cook Multiplication [23] are\nimportant algorithms used for binary polynomial multiplica-\ntion. All three of these algorithms present advantages and\ntrade-offs regarding the above-mentioned design assessment\nmetrics.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P001-B00007",
+    "paper_id": "R050",
+    "pdf_page": 1,
+    "bbox": [
+      311.9729919433594,
+      457.061279296875,
+      563.0309448242188,
+      586.7398071289062
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "SBM algorithm is mathematically the simplest of the three\nlisted algorithms. The main drawback of the SBM method\nis that the delay does not scale well as the input operand\nsize grows, making it less suitable to larger operands. The\nToom-Cook algorithm divides the input operands into a\nselected number of sections and operates on the smaller\nsections, using interpolation and recombination steps to yield\nthe final product. Although this results in a delay reduction\ncompared to the Schoolbook algorithm, splitting the input\noperands into more than three parts yields rather complex\ninterpolation functions [24].\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P001-B00008",
+    "paper_id": "R050",
+    "pdf_page": 1,
+    "bbox": [
+      311.97296142578125,
+      588.7332153320312,
+      563.0308837890625,
+      658.4708251953125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "KM was proposed as a faster multiplication method than\nthe Schoolbook algorithm [24]. In its original form, the KM\nalgorithm recursively divides the two degree n−1 polynomials\ninto two parts, splitting the polynomials into the high-degree\nand low-degree terms. This approach results in a notable\nspeed-up compared to the Schoolbook algorithm [22], [24].\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P001-B00009",
+    "paper_id": "R050",
+    "pdf_page": 1,
+    "bbox": [
+      311.97296142578125,
+      660.4642333984375,
+      563.0355834960938,
+      730.3668212890625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "M-term KM has been proposed where the KM was\nexpanded into M-term splitting (M is greater than 2) [25], [26],\n[27], [28]. In M-term KM, the input operands are recursively\nsplit into M parts, which results in fewer recursions compared\nto traditional KM for a given input polynomial size. The\nreduction in the number of recursions can reduce the delay\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P001-B00010",
+    "paper_id": "R050",
+    "pdf_page": 1,
+    "bbox": [
+      124.89999389648438,
+      735.1463623046875,
+      487.09332275390625,
+      752.0824584960938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1063-8210 © 2023 IEEE. Personal use is permitted, but republication/redistribution requires IEEE permission.\nSee https://www.ieee.org/publications/rights/index.html for more information.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P002-B00011",
+    "paper_id": "R050",
+    "pdf_page": 2,
+    "bbox": [
+      48.95899963378906,
+      30.845117568969727,
+      563.03271484375,
+      37.81891632080078
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1510\nIEEE TRANSACTIONS ON VERY LARGE SCALE INTEGRATION (VLSI) SYSTEMS, VOL. 31, NO. 10, OCTOBER 2023\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P002-B00012",
+    "paper_id": "R050",
+    "pdf_page": 2,
+    "bbox": [
+      48.95899963378906,
+      58.46644592285156,
+      300.01715087890625,
+      116.41409301757812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "of the multiplier at the expense of added space complexity.\nAdditionally, for higher values of M, the critical path of each\nrecursion increases in length in terms of the number of gates,\nmeaning that the performance benefits are not evident for small\ninput operand sizes [29].\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P002-B00013",
+    "paper_id": "R050",
+    "pdf_page": 2,
+    "bbox": [
+      48.95899963378906,
+      118.40748596191406,
+      300.0168762207031,
+      236.13021850585938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Overlap-free KM (OFKM) decomposes the input polyno-\nmials based on the parity of the degree into even and odd\nparts. This helps to reduce the delay of the multiplication and\nmake it faster than the traditional high and low splitting in the\nKM. Two-term OFKM [17] has been proposed and showed\nimprovements compared to existing approaches. However,\nas input operands grow, higher values of M have been shown\nto offer lower delay compared to these approaches. To date,\nthe OFKA has not yet been characterized for splitting higher\nthan three terms [30].\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P002-B00014",
+    "paper_id": "R050",
+    "pdf_page": 2,
+    "bbox": [
+      48.95899963378906,
+      238.1236114501953,
+      300.0222473144531,
+      295.9062194824219
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "This work is proposed to characterize the functions associ-\nated with all known M-term KM using the OFKM, where\nthe highest value of M is 8. The resultant multiplication\nalgorithms are assessed in terms of area and time complexity\nto characterize their performance.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P002-B00015",
+    "paper_id": "R050",
+    "pdf_page": 2,
+    "bbox": [
+      58.9219970703125,
+      296.6759948730469,
+      300.0168151855469,
+      322.6942138671875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The main proposed novelties of this work are as follows:\n1) characterization of the partial products, overlap-free\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P002-B00016",
+    "paper_id": "R050",
+    "pdf_page": 2,
+    "bbox": [
+      58.92201232910156,
+      324.68658447265625,
+      300.01751708984375,
+      358.5601806640625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "reconstructions, and theoretical space and time complex-\nities for recursive M-term KM for M from 5 to 8;\n2) designs of composite multipliers by involving the char-\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P002-B00017",
+    "paper_id": "R050",
+    "pdf_page": 2,
+    "bbox": [
+      58.92201232910156,
+      360.55255126953125,
+      300.0174865722656,
+      394.4251403808594
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "acterized M-term KM with OFKM and presented the\nnew space and time complexity derivatives;\n3) employing two-term OFKM in the final recurrent\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P002-B00018",
+    "paper_id": "R050",
+    "pdf_page": 2,
+    "bbox": [
+      58.92201232910156,
+      396.4175109863281,
+      300.0175476074219,
+      442.24609375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "stage of a given M-term OFKM realization to avoid\nzero padding which further improves the hardware\ncomplexity;\n4) field-programmable gate array (FPGA) hardware imple-\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P002-B00019",
+    "paper_id": "R050",
+    "pdf_page": 2,
+    "bbox": [
+      48.959014892578125,
+      717.8944091796875,
+      300.0168762207031,
+      739.81201171875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 1 demonstrates the logic gate design of the 2-bit\ntwo-term KM. Researchers proposed M-term KM, where\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P002-B00020",
+    "paper_id": "R050",
+    "pdf_page": 2,
+    "bbox": [
+      49.61701583862305,
+      741.6305541992188,
+      300.018310546875,
+      751.7670288085938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "M is greater than 2, to achieve the multiplication of two\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P002-B00021",
+    "paper_id": "R050",
+    "pdf_page": 2,
+    "bbox": [
+      311.9729309082031,
+      242.10345458984375,
+      563.0325317382812,
+      286.07861328125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 1.\nn-bit two-term traditional Karatsuba multiplier. (A1, A0) and (B1,\nB0) represent least significant half and (A3, A2) and (B3, B2) represent most\nsignificant half of the operands. XOR gates in the critical path are highlighted\nin red. Here, the operand size n is assumed as 2 m. This figure is adopted\nfrom [17] only to explain the working of basic two-term KM.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P002-B00022",
+    "paper_id": "R050",
+    "pdf_page": 2,
+    "bbox": [
+      311.9729309082031,
+      311.2544250488281,
+      563.035888671875,
+      381.156982421875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "higher-degree polynomials in subquadratic time. Correspond-\ning to the value of M, the number of partial products and\nthe recursive reconstruction differ. Many modifications and\nimprovements were proposed against the traditional Karatsuba\nsplitting to achieve better complexities [25], [26], [29], [31],\n[32], [33], [34].\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P002-B00023",
+    "paper_id": "R050",
+    "pdf_page": 2,
+    "bbox": [
+      311.9729309082031,
+      383.14935302734375,
+      563.03076171875,
+      476.7978820800781
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Bernstein [25] introduce a refined Karatsuba method with\nmultiple recursions other than the traditional two-term KM.\nThe four-term split formula introduced in this work has a\nlower space need than the traditional Karatsuba method by\nemploying two recursions of the Karatsuba formula to produce\nfour-term splitting. By enhancing the reconstruction part of\nthe formula, this work reduced the space complexity of the\nKaratsuba formula.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P002-B00024",
+    "paper_id": "R050",
+    "pdf_page": 2,
+    "bbox": [
+      311.9729309082031,
+      478.7902526855469,
+      563.0308227539062,
+      560.4838256835938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Weimerskirch and Paar [26] generalized the traditional\nKM for polynomial multiplication to polynomials of arbitrary\ndegree with recursive use. They determined exact complexity\nexpressions for the M-term KM-based multipliers and focused\non how to realize the multiplier with minimal operations. The\nM-term KM saves coefficient multiplications compared to the\ntraditional KM at the cost of additional coefficient additions.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P002-B00025",
+    "paper_id": "R050",
+    "pdf_page": 2,
+    "bbox": [
+      311.9729309082031,
+      562.4771728515625,
+      563.0355224609375,
+      715.9017944335938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Montgomery [29] proposed improved formula for the\nfive, six, and seven term splitting methods by utilizing\na search algorithm for F2 binary fields. They presented\ndivision-free formulae that multiply two five-term polynomials\nwith 13 scalar multiplications, two six-term polynomials with\n17 scalar multiplications, and two seven-term polynomials\nwith 22 scalar multiplications. Additionally, Montgomery’s\nfindings demonstrated that it is possible to further enhance\nthe polynomial multiplication bounds, which are currently\nsuboptimal even for small degree polynomial multiplication\n[27], [29]. These formulations typically incorporate complex\nlinear combinations of the coefficients, and as a result the\nbit-parallel multipliers will have additional gates delays [27].\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P002-B00026",
+    "paper_id": "R050",
+    "pdf_page": 2,
+    "bbox": [
+      311.9729309082031,
+      717.8942260742188,
+      563.0308227539062,
+      751.7667846679688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Calik et al. [31] gave better recurrence up to eight-term\nKM utilizing a search algorithm. Later, Find and Peralta [32]\nproposed improved circuits for the M-term KM which reduced\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P003-B00027",
+    "paper_id": "R050",
+    "pdf_page": 3,
+    "bbox": [
+      48.95899963378906,
+      30.845117568969727,
+      563.0325317382812,
+      37.81891632080078
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "THIRUMOORTHI et al.: NOVEL FORMULATIONS OF M-TERM OVERLAP-FREE KARATSUBA BINARY POLYNOMIAL MULTIPLIERS\n1511\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P003-B00028",
+    "paper_id": "R050",
+    "pdf_page": 3,
+    "bbox": [
+      48.95896911621094,
+      218.73748779296875,
+      300.0219421386719,
+      262.711669921875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 2.\nn-bit two-term overlap-free Karatsuba multiplier. (A2, A0) and\n(B2, B0) represent even exponents and (A3, A1) and (B3, B1) represent odd\nexponents of the operands. XOR gates in the critical path are highlighted\nin green. Here, operand size n is assumed as 2 m. This figure is adopted\nfrom [17] only to explain the working of basic two-term OFKM.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P003-B00029",
+    "paper_id": "R050",
+    "pdf_page": 3,
+    "bbox": [
+      48.95897674560547,
+      279.553466796875,
+      300.0164489746094,
+      361.24700927734375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "the circuit complexity compared to Montgomery’s recurrence\nformulation. Depending on the operand size, their solution\noptimizes the performance by allowing the operands to be\nsplit into four, five, six, or seven terms. Their work contributed\nlower-depth circuits than the previously known functions, how-\never, the number of operations involved in the partial products\nincreases the space complexity of the multiplication [33].\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P003-B00030",
+    "paper_id": "R050",
+    "pdf_page": 3,
+    "bbox": [
+      48.95897674560547,
+      363.2393798828125,
+      300.0168151855469,
+      409.06695556640625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Based on [25], Cenk and Hasan [34] presented improve-\nments in the bounds for binary polynomial multiplication by\nusing the three-term and five-term splitting algorithm together\nto create M-term (M = 9 and 15) KM.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P003-B00031",
+    "paper_id": "R050",
+    "pdf_page": 3,
+    "bbox": [
+      48.95896530151367,
+      411.0603332519531,
+      300.0168151855469,
+      516.663818359375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Thirumoorthi\net\nal.\n[35]\nproposed\nbit\nparallel\nfinite\nfield\nmultipliers\nthat\nwere\nhybrids\nof\nthe\nM-term\nKaratsuba-like\nalgorithm\nand\nthe\nschool-book\nmethod.\nThirumoorthi et al. [35] presented the composite multiplier\ndesign, which combines the benefits of the existing M-term\nKaratsuba-like algorithm and school-book multiplication.\nWith the ability to modify the number of recurrences based\non the composite method, the design has 18 degrees of\nfreedom to select the most effective multiplier.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P003-B00032",
+    "paper_id": "R050",
+    "pdf_page": 3,
+    "bbox": [
+      48.95896530151367,
+      518.65625,
+      300.0191955566406,
+      600.3497924804688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "In the proposed work, the M-term overlap-free Karatsuba\nmultipliers for all M = 5–8 were developed for the first time.\nFor the proof of concept, these multipliers are designed and\nexperimentally tested for all NIST specified operand sizes on\nthe FPGA. To further reduce the complexity of the circuit, the\nauthor included a design optimization by using the two-term\nOFKM in the last recurrent stage which has low complexity.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P003-B00033",
+    "paper_id": "R050",
+    "pdf_page": 3,
+    "bbox": [
+      48.95896911621094,
+      634.208251953125,
+      300.0168151855469,
+      703.94580078125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fan et al. [30] introduced the overlap-free splitting on two-\nterm KM and three-term KM. Here, the polynomials are split\ninto coefficients of odd and even powers of X and some\nadditions in the reconstruction part of the algorithm are saved.\nIt was also shown that this approach can be applied to M-term\nsplitting by switching the exponents of the parity of X into Xk\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P003-B00034",
+    "paper_id": "R050",
+    "pdf_page": 3,
+    "bbox": [
+      48.95896911621094,
+      705.7653198242188,
+      300.0182800292969,
+      727.8568115234375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "for k greater than 1. Fig. 2 demonstrates the logic gate design\nof the 2-bit two-term OFKM.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P003-B00035",
+    "paper_id": "R050",
+    "pdf_page": 3,
+    "bbox": [
+      48.95896911621094,
+      729.8492431640625,
+      300.0168762207031,
+      751.766845703125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Lee and Meher [28] presented digit-level (DL) finite-field\nmultipliers over GF(2n) combining bivariate polynomial basis\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P003-B00036",
+    "paper_id": "R050",
+    "pdf_page": 3,
+    "bbox": [
+      311.9730224609375,
+      232.3594512939453,
+      563.030517578125,
+      279.8231506347656
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "A DL-PISO multiplier over GF(2m) based on overlap-free\nKaratsuba algorithm was proposed in [36]. The author theoret-\nically evaluated the proposed multiplier based on the two-term\nOFKA approach to achieve low complexity implementation.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P003-B00037",
+    "paper_id": "R050",
+    "pdf_page": 3,
+    "bbox": [
+      311.9730224609375,
+      281.98052978515625,
+      563.0308227539062,
+      351.7190856933594
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Lee and Xie [37] proposed a digit-serial versatile multiplier\nby combining the two-term OFKA with block recombination\napproach of OFKM. In this work, the author presented a\nnew modified overlap-free algorithm with block recombination\n(MOFKABR) decomposition for polynomial basis multiplica-\ntion.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P003-B00038",
+    "paper_id": "R050",
+    "pdf_page": 3,
+    "bbox": [
+      311.9730224609375,
+      353.7114562988281,
+      563.0322265625,
+      495.1809387207031
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Heidarpur and Mirhassani [17] evaluated the two-term\nOFKM for the first time on FPGA devices and presented\na new hybrid approach of combining the traditional SBM\nalgorithm with the two-term OFKM to reduce the complexity\nto subquadratic. Compared to the state-of-the-art works, their\nresults indicated that the design had higher speed and lower\nADP. Based on these findings, the proposed work extends the\nOFKM algorithm to higher degrees of splitting (M =5–8).\nThis extension for higher degrees of splitting presents sig-\nnificant additional design considerations (detailed in Section\nIII), these design improvements are proposed to realize the\nanticipated further delay improvements.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P003-B00039",
+    "paper_id": "R050",
+    "pdf_page": 3,
+    "bbox": [
+      311.9730224609375,
+      497.3373107910156,
+      563.031005859375,
+      555.1209106445312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Zhang et al. [38] explored several Karatsuba-algorithm\nbased multiplication to design Hybrid SET-MOS multiplier\nfor area optimization. In the work, the author also utilized\ntwo-term overlap-free Karatsuba algorithm for the design and\ntheoretically evaluated the hardware design.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P003-B00040",
+    "paper_id": "R050",
+    "pdf_page": 3,
+    "bbox": [
+      311.972900390625,
+      586.3872680664062,
+      563.0322875976562,
+      680.035888671875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "In this section, detailed characterizations of traditional\nM-term KM for M = 5–8 are presented. Although the\ntraditional M-term KM can be described above M = 8,\nfor the purpose of theoretical and hardware analyses, M\nis characterized up to 8. As guided by Bernstein [25] and\nWeimerskirch and Paar [26], five-, six-, seven-, and eight-term\nKM are classified into partial products and reconstruction for\nthe operand of A and B.\n",
+    "overlapping_table_regions": [
+      "R050-P003-F01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P003-B00041",
+    "paper_id": "R050",
+    "pdf_page": 3,
+    "bbox": [
+      311.972900390625,
+      682.0283203125,
+      563.0308227539062,
+      715.90185546875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "According to [26], Table I presents the number of partial\nproducts required to compute the multiplication using different\nM-term KM where M = 5–13.\n",
+    "overlapping_table_regions": [
+      "R050-P003-F01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P003-B00042",
+    "paper_id": "R050",
+    "pdf_page": 3,
+    "bbox": [
+      311.972900390625,
+      717.894287109375,
+      563.0349731445312,
+      751.7669067382812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Table II presents the partial products required to compute\nthe multiplication using M-term KM where M = 5–8 for\ndifferent operand sizes of n. Here, for simplicity and demon-\n",
+    "overlapping_table_regions": [
+      "R050-P003-F01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P004-B00043",
+    "paper_id": "R050",
+    "pdf_page": 4,
+    "bbox": [
+      48.95899963378906,
+      30.845117568969727,
+      563.03271484375,
+      37.81891632080078
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1512\nIEEE TRANSACTIONS ON VERY LARGE SCALE INTEGRATION (VLSI) SYSTEMS, VOL. 31, NO. 10, OCTOBER 2023\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P004-B00044",
+    "paper_id": "R050",
+    "pdf_page": 4,
+    "bbox": [
+      49.15901184082031,
+      58.284542083740234,
+      299.8190612792969,
+      105.108642578125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "TABLE II\nM-TERM KM IN TERMS OF RECURSIVE PRODUCTS AND RECONSTRUC-\nTION. THE TWO INPUT POLYNOMIALS ARE DENOTED\nAS A\n=\nA0, . . . , AM−1 AND B = B0, . . . , BM−1. PK REPRESENT THE PAR-\nTIAL PRODUCTS\n",
+    "overlapping_table_regions": [
+      "R050-P004-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P004-B00045",
+    "paper_id": "R050",
+    "pdf_page": 4,
+    "bbox": [
+      311.972900390625,
+      81.96290588378906,
+      563.0359497070312,
+      128.20510864257812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "A0, A1, . . . , AM−1 and B0, B1, . . . , BM−1. Partial products are\nrepresented as P0, P1, . . . , PK, where “K” is the number of\npartial products. In Table III, reconstruction signals are given\nfor each M-term KM, where M = 5–8.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P004-B00046",
+    "paper_id": "R050",
+    "pdf_page": 4,
+    "bbox": [
+      311.97283935546875,
+      129.78297424316406,
+      563.0347290039062,
+      164.07113647460938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The two n-bit operands A(n) and B(n) yield a multipli-\ncation result of 2n −1 bits where the final product is the\narray C[2n −2:0].\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P004-B00047",
+    "paper_id": "R050",
+    "pdf_page": 4,
+    "bbox": [
+      321.93585205078125,
+      215.59671020507812,
+      563.0347900390625,
+      225.73318481445312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1) S(XOR,M-KM): Number of XOR gates required also\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P004-B00048",
+    "paper_id": "R050",
+    "pdf_page": 4,
+    "bbox": [
+      321.93585205078125,
+      227.72560119628906,
+      563.0278930664062,
+      249.64321899414062
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "called as additive cost.\n2) S(AND,M-KM): Number of AND gates required also\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P004-B00049",
+    "paper_id": "R050",
+    "pdf_page": 4,
+    "bbox": [
+      321.93585205078125,
+      251.63661193847656,
+      563.0289916992188,
+      273.5542297363281
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "called as multiplicative cost.\n3) D(M-KM): Combinational delay required to multiply the\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P004-B00050",
+    "paper_id": "R050",
+    "pdf_page": 4,
+    "bbox": [
+      321.93585205078125,
+      275.5466003417969,
+      510.786376953125,
+      321.37518310546875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "given operands.\n4) D⊕: Combinational delay of an XOR gate.\n5) D⊗: Combinational delay of an AND gate.\n6) n: Operand size (number of bits).\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P004-B00051",
+    "paper_id": "R050",
+    "pdf_page": 4,
+    "bbox": [
+      311.97283935546875,
+      576.25048828125,
+      563.0304565429688,
+      658.1179809570312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "This process contains the splitting of the input operand A\nand B of size n into M parts. Instead of splitting each of the\noperands into higher and lower bounds as is the case in tradi-\ntional KM, the OFKM engages a different splitting technique.\nThe two-term overlap-free splitting involves splitting the input\noperands into two parts based on the parity of the polynomial\nexponents [30].\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P004-B00052",
+    "paper_id": "R050",
+    "pdf_page": 4,
+    "bbox": [
+      311.97283935546875,
+      660.1103515625,
+      563.0350341796875,
+      717.8939819335938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Algorithm 1 presents a splitting strategy for all the M-term\nwhere M can be any number greater than 1. The inputs to\nthe algorithm are the input polynomials A and B, the size of\npolynomials n, and the number parts M into which the input\noperands will be split. This algorithm returns the array A and\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P004-B00053",
+    "paper_id": "R050",
+    "pdf_page": 4,
+    "bbox": [
+      311.97283935546875,
+      718.663818359375,
+      563.0306396484375,
+      741.8049926757812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "B of size M −1. The first step involves the zero padding to\nthe input operands A and B such that the number of bits in\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P005-B00054",
+    "paper_id": "R050",
+    "pdf_page": 5,
+    "bbox": [
+      48.95899963378906,
+      30.845117568969727,
+      563.0325317382812,
+      37.81891632080078
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "THIRUMOORTHI et al.: NOVEL FORMULATIONS OF M-TERM OVERLAP-FREE KARATSUBA BINARY POLYNOMIAL MULTIPLIERS\n1513\n",
+    "overlapping_table_regions": [
+      "R050-P005-F01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P005-B00055",
+    "paper_id": "R050",
+    "pdf_page": 5,
+    "bbox": [
+      49.15899658203125,
+      58.284542083740234,
+      562.8419189453125,
+      87.98651885986328
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "TABLE III\nRECONSTRUCTIONS REQUIRED TO PERFORM THE TRADITIONAL M-TERM KM FOR ANY GIVEN OPERAND SIZE OF n. C DENOTES THE PRODUCT OF\nTHE INPUT OPERANDS A AND B AND THE P0, P1, . . . , PK IS THE PARTIAL PRODUCT REQUIRED FOR APPROPRIATE SPLITTING METHODS\n",
+    "overlapping_table_regions": [
+      "R050-P005-F01",
+      "R050-P005-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P005-B00056",
+    "paper_id": "R050",
+    "pdf_page": 5,
+    "bbox": [
+      48.95899963378906,
+      512.1995239257812,
+      300.01824951171875,
+      534.2920532226562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "each polynomial is divisible by M. The following step creates\ntwo arrays A and B which have the exponents X M−1 to X0.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P005-B00057",
+    "paper_id": "R050",
+    "pdf_page": 5,
+    "bbox": [
+      48.959014892578125,
+      535.0618286132812,
+      300.017822265625,
+      558.2020263671875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "For illustration, consider A and B of n = 10 bit and M =\n5\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P005-B00058",
+    "paper_id": "R050",
+    "pdf_page": 5,
+    "bbox": [
+      105.64401245117188,
+      566.266845703125,
+      240.7825469970703,
+      577.4520263671875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "A = A[9], A[8], A[7], A[6], A[5]\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P005-B00059",
+    "paper_id": "R050",
+    "pdf_page": 5,
+    "bbox": [
+      127.49099731445312,
+      581.2108764648438,
+      240.78253173828125,
+      592.3960571289062
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "A[4], A[3], A[2], A[1], A[0]\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P005-B00060",
+    "paper_id": "R050",
+    "pdf_page": 5,
+    "bbox": [
+      105.21598815917969,
+      596.1548461914062,
+      241.7784881591797,
+      607.3400268554688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "B = B[9], B[8], B[7], B[6], B[5]\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P005-B00061",
+    "paper_id": "R050",
+    "pdf_page": 5,
+    "bbox": [
+      127.2619400024414,
+      611.0988159179688,
+      244.5186004638672,
+      622.2839965820312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "B[4], B[3], B[2], B[1], B[0].\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P005-B00062",
+    "paper_id": "R050",
+    "pdf_page": 5,
+    "bbox": [
+      101.2398910522461,
+      649.599853515625,
+      245.98443603515625,
+      661.5579223632812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "A0 = A[5], A[0]\nB0 = B[5], B[0]\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P005-B00063",
+    "paper_id": "R050",
+    "pdf_page": 5,
+    "bbox": [
+      101.23988342285156,
+      664.5438842773438,
+      245.98439025878906,
+      676.501953125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "A1 = A[6], A[1]\nB1 = B[6], B[1]\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P005-B00064",
+    "paper_id": "R050",
+    "pdf_page": 5,
+    "bbox": [
+      101.23983764648438,
+      679.4878540039062,
+      245.98434448242188,
+      691.4459228515625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "A2 = A[7], A[2]\nB2 = B[7], B[2]\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P005-B00065",
+    "paper_id": "R050",
+    "pdf_page": 5,
+    "bbox": [
+      101.23979187011719,
+      694.4318237304688,
+      245.9842987060547,
+      706.3899536132812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "A3 = A[8], A[3]\nB3 = B[8], B[3]\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P005-B00066",
+    "paper_id": "R050",
+    "pdf_page": 5,
+    "bbox": [
+      101.23974609375,
+      709.3758544921875,
+      248.7244110107422,
+      721.3339233398438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "A4 = A[9], A[4]\nB4 = B[9], B[4].\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P005-B00067",
+    "paper_id": "R050",
+    "pdf_page": 5,
+    "bbox": [
+      48.959693908691406,
+      729.8494262695312,
+      300.0172119140625,
+      751.7670288085938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "In this above example, since we are using five-term, the\ngiven 10-bit operands are split into five equal parts. The gap\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P005-B00068",
+    "paper_id": "R050",
+    "pdf_page": 5,
+    "bbox": [
+      311.9726867675781,
+      508.7574462890625,
+      563.03173828125,
+      546.2470092773438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "between higher and lower bound of the array is X M exponents\n(in this case X5). Algorithm 1 yields five arrays of bit length\n2 for A and B.\n",
+    "overlapping_table_regions": [
+      "R050-P005-F02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P005-B00069",
+    "paper_id": "R050",
+    "pdf_page": 5,
+    "bbox": [
+      311.97271728515625,
+      574.4324340820312,
+      563.0367431640625,
+      691.9910278320312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Table V presents the reconstruction signals required to\ncompute the OFKM for M-term where M = 5–8. The\npartial products P0, P1, . . . , PK are given in Table II. For\ndemonstration purposes, we have given the reconstruction\nsignals for the operand size of n = 2 M. Five-term OFKM\nhas 15 partial products. When the exponent X5 is powered\nwith the existing split operation, the new split operands\nwill be (A0, A5), (A1, A6), (A2, A7), (A3, A8), and (A4, A9).\nFor simplicity, 10 bit is considered as the input operand\nsize n, hence the output product will be 19 bits [X18\n",
+    "overlapping_table_regions": [
+      "R050-P005-F02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P005-B00070",
+    "paper_id": "R050",
+    "pdf_page": 5,
+    "bbox": [
+      311.97344970703125,
+      692.6340942382812,
+      340.8746337890625,
+      703.946044921875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "to X0].\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P005-B00071",
+    "paper_id": "R050",
+    "pdf_page": 5,
+    "bbox": [
+      311.973388671875,
+      705.939453125,
+      563.03271484375,
+      752.5389404296875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Six-term OFKM has 21 partial products. When the expo-\nnent X6 is powered with the existing split operation, the\nnew split operands will be (A0, A6), (A1, A7), (A2, A8),\n(A3, A9), (A4, A10), and (A5, A11). For simplicity, 12 bits is\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P006-B00072",
+    "paper_id": "R050",
+    "pdf_page": 6,
+    "bbox": [
+      48.95899963378906,
+      30.845117568969727,
+      563.03271484375,
+      37.81891632080078
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1514\nIEEE TRANSACTIONS ON VERY LARGE SCALE INTEGRATION (VLSI) SYSTEMS, VOL. 31, NO. 10, OCTOBER 2023\n",
+    "overlapping_table_regions": [
+      "R050-P006-F01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P006-B00073",
+    "paper_id": "R050",
+    "pdf_page": 6,
+    "bbox": [
+      49.15899658203125,
+      58.284542083740234,
+      562.83935546875,
+      106.30462646484375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "TABLE V\nPROPOSED RECONSTRUCTIONS REQUIRED TO PERFORM THE M-TERM OFKM FOR OPERAND SIZE OF n = 2M WHERE M IS THE NUMBER OF PARTS\nINTO WHICH THE INPUT OPERANDS ARE SPLIT. C DENOTES THE PRODUCT OF THE INPUT OPERANDS A AND B AND P0, P1, . . . , Pn IS THE\nPARTIAL PRODUCT REQUIRED FOR APPROPRIATE SPLITTING METHODS. THE TWO INPUT POLYNOMIALS ARE DENOTED AS A AND B\nP0, P1, . . . , Pn REPRESENT THE PARTIAL PRODUCTS FROM TABLE II\n",
+    "overlapping_table_regions": [
+      "R050-P006-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P006-B00074",
+    "paper_id": "R050",
+    "pdf_page": 6,
+    "bbox": [
+      48.95899963378906,
+      580.6336059570312,
+      300.01910400390625,
+      674.4560546875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "considered as the input operand size of n, hence the output\nproduct will be 23 bits [X22 to X0]. Seven-term OFKM has\n28 partial products. When the exponent X7 is powered with\nthe existing split operation, the new split operands will be\n(A0, A7), (A1, A8), (A2, A9), (A3, A10), (A4, A11), (A5, A12),\nand (A6, A13). Similarly, 14 bits is considered as the input\noperand size of n, hence the output product will be 27 bits\n[X26 to X0].\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P006-B00075",
+    "paper_id": "R050",
+    "pdf_page": 6,
+    "bbox": [
+      48.95905685424805,
+      676.448486328125,
+      300.0228576660156,
+      746.1870727539062
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Eight-term OFKM has 35 partial products. When the expo-\nnent X8 is powered with the existing split operation, the new\nsplit operands will be (A0, A8), (A1, A9), (A2, A10), (A3, A11),\n(A4, A12), (A5, A13), (A6, A14), and (A7, A15). In this case,\n16 bits is considered as the input operand size of n, hence the\noutput product will be 31 bits [X30 to X0].\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P006-B00076",
+    "paper_id": "R050",
+    "pdf_page": 6,
+    "bbox": [
+      311.97314453125,
+      606.3125,
+      563.0321655273438,
+      711.9160766601562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "In this section, a delay optimization is proposed by involv-\ning two-term OFKM along with the M-term overlap-free\nimplementation. It has been shown that the use of a larger M at\nthe earlier recurrent stages increases the need for zero padding\nand it further pushes the subquadratic complexity toward\nits potential maximum [35]. To eliminate this increase in\ncircuit overheads, we have employed low complexity two-term\nOFKM at the final recurrent stage such as 4, 6, and 8 for all\nthe M-term OFKM as shown in Fig. 3.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P006-B00077",
+    "paper_id": "R050",
+    "pdf_page": 6,
+    "bbox": [
+      311.9731750488281,
+      713.9094848632812,
+      563.031982421875,
+      747.7820434570312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "For example, in a seven-term multiplier with input operand\nsize 70, the recurrent stages are 70 bits →10 bits: 10 + 4 =\n14 bits →2 bits: 2 + 5 = 7 bits.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P007-B00078",
+    "paper_id": "R050",
+    "pdf_page": 7,
+    "bbox": [
+      48.95899963378906,
+      30.845117568969727,
+      563.0325317382812,
+      37.81891632080078
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "THIRUMOORTHI et al.: NOVEL FORMULATIONS OF M-TERM OVERLAP-FREE KARATSUBA BINARY POLYNOMIAL MULTIPLIERS\n1515\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P007-B00079",
+    "paper_id": "R050",
+    "pdf_page": 7,
+    "bbox": [
+      48.95899963378906,
+      56.074520111083984,
+      281.00787353515625,
+      66.12808227539062
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Algorithm 1 Splitting the Operands for M-Term OFKM\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P007-B00080",
+    "paper_id": "R050",
+    "pdf_page": 7,
+    "bbox": [
+      48.95899963378906,
+      573.430419921875,
+      300.0168762207031,
+      643.1690063476562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "To multiply two 70-bit operands, three seven-term recur-\nrences are required whereas better performing circuits can be\ndeveloped using two seven-term recurrences and one two-term\nrecurrence as depicted in Fig. 4. Here, the last seven-term\nrecurrence is replaced with one two-term recurrence which\nreduces the space and time complexity of the multiplier.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P007-B00081",
+    "paper_id": "R050",
+    "pdf_page": 7,
+    "bbox": [
+      311.9729919433594,
+      119.53453826904297,
+      563.0313110351562,
+      145.4366455078125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 3.\nProposed optimization using two-term OFKM-based multipliers for\nthe operand size of 2, 4, 6, and 8. When a stage is reached with an operand\nsize of 2, 4, 6, or 8, this splitting method is used for all M.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P007-B00082",
+    "paper_id": "R050",
+    "pdf_page": 7,
+    "bbox": [
+      311.9729919433594,
+      212.27557373046875,
+      563.03125,
+      247.1446533203125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 4.\nProposed optimization on 70-bit multiplier using seven-term multi-\nplier. (a) Existing method: seven-term in the final stage which needs excessive\nzero padding. (b) Proposed optimization: two-term in the final stage which\navoids zero padding.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P007-B00083",
+    "paper_id": "R050",
+    "pdf_page": 7,
+    "bbox": [
+      311.9729919433594,
+      257.720458984375,
+      563.0319213867188,
+      327.4580383300781
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "increases, the space and time complexity also increase but\nthe recurrent stages will be minimized. For example, consider\nthe operand size n = 100, If we use a two-term multiplier,\n100 bits can be reduced to 100 (two-term) →50 (two-term) →\n25 (two-term) →13 (two-term) →7 (two-term) →4 (two-\nterm) →2 (two-term).\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P007-B00084",
+    "paper_id": "R050",
+    "pdf_page": 7,
+    "bbox": [
+      311.9729919433594,
+      329.451416015625,
+      563.0361938476562,
+      411.14495849609375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Even though the two-term has three partial products for each\nrecurrence, number of recurrent stages required to complete\n100-bit multiplication is seven (two-term) recurrences. If we\nuse eight-term multiplier, 100 bits can be reduced to 100\n(eight-term) →13 (eight-term) →2 (two-term). Here, to com-\npute 100-bit multiplication using eight-term, two eight-term\nstages and one two-term stage can be used.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P007-B00085",
+    "paper_id": "R050",
+    "pdf_page": 7,
+    "bbox": [
+      311.9729919433594,
+      413.1373291015625,
+      563.0309448242188,
+      470.9208984375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "As mentioned by Fan et al. [30], the space complexity of\ntraditional KM and OFKM-based multipliers is the same,\nhowever, the time complexity is reduced in OFKM. For all\nM-term OFKM-based multipliers, one gate delay is removed\nin the critical path of each recurrent stages.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P007-B00086",
+    "paper_id": "R050",
+    "pdf_page": 7,
+    "bbox": [
+      311.9729919433594,
+      472.91326904296875,
+      563.0309448242188,
+      506.7858581542969
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Using (12)–(15) in Table VI, the theoretical boundaries for\nspace and time complexities were determined and presented\nin Table VI where the following nomenclature is used.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P007-B00087",
+    "paper_id": "R050",
+    "pdf_page": 7,
+    "bbox": [
+      321.9360046386719,
+      510.5973815917969,
+      563.0286254882812,
+      520.7338256835938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1) S(XOR,M-OFKM): Number of XOR gates required also\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P007-B00088",
+    "paper_id": "R050",
+    "pdf_page": 7,
+    "bbox": [
+      321.9360046386719,
+      522.7261962890625,
+      563.03173828125,
+      544.643798828125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "called as additive cost.\n2) S(AND,M-OFKM): Number of AND gates required also\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P007-B00089",
+    "paper_id": "R050",
+    "pdf_page": 7,
+    "bbox": [
+      321.93597412109375,
+      546.63623046875,
+      563.0330200195312,
+      568.5538330078125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "called as multiplicative cost.\n3) D(M-OFKM): Combinational delay required to multiply\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P007-B00090",
+    "paper_id": "R050",
+    "pdf_page": 7,
+    "bbox": [
+      311.97296142578125,
+      570.5472412109375,
+      563.0320434570312,
+      690.0988159179688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "the given operands.\n4) D⊕: Combinational delay of an XOR gate.\n5) D⊗: Combinational delay of an AND gate.\n6) n: Operand size (number of bits).\nTo examine the theoretical complexities of both traditional\nKM- and OFKM-based multipliers, several multipliers were\ndeveloped for various operand sizes recommended by NIST.\nThese operands are the most commonly used binary fields\namong many previously proposed designs. n = 64, 93, 128,\n233, 256, 409, 512, and 571.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P007-B00091",
+    "paper_id": "R050",
+    "pdf_page": 7,
+    "bbox": [
+      311.9729919433594,
+      717.8942260742188,
+      563.0308837890625,
+      751.766845703125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Since [(5), (7), (9), (11), (13), (15), (17), and (19)] and\n[(25), (27), (29), (31), (33), (35), (37), and (39)] are similar, the\narea complexity of M-term KM- and OFKM-based multipliers\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P008-B00092",
+    "paper_id": "R050",
+    "pdf_page": 8,
+    "bbox": [
+      48.95899963378906,
+      30.845117568969727,
+      563.03271484375,
+      37.81891632080078
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1516\nIEEE TRANSACTIONS ON VERY LARGE SCALE INTEGRATION (VLSI) SYSTEMS, VOL. 31, NO. 10, OCTOBER 2023\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P008-B00093",
+    "paper_id": "R050",
+    "pdf_page": 8,
+    "bbox": [
+      48.95899963378906,
+      167.17156982421875,
+      563.0305786132812,
+      193.07464599609375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 5.\nCharts comparing the combinational delay of the M-term existing KM and proposed OFKM in terms of theoretical critical path delay. Delay\nimprovements achieved for the most commonly used NIST binary fields are illustrated for the M-Term-based multipliers such as (a) five-term (five KM versus\nfive OFKM), (b) six-term (six KM versus six OFKM), (c) seven-term (seven KM versus seven OFKM), and (d) eight-term (eight KM versus eight OFKM).\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P008-B00094",
+    "paper_id": "R050",
+    "pdf_page": 8,
+    "bbox": [
+      48.95899963378906,
+      317.9335632324219,
+      563.0307006835938,
+      343.836669921875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 6.\nComparison charts showing the ADP of the existing M-Term and proposed design in terms of critical path delay required. The ADP improvements\nachieved for the most commonly used NIST binary fields are illustrated for the M-term based multipliers such as (a) five-term (five KM versus five OFKM),\n(b) six-term (six KM versus six OFKM), (c) seven-term (seven KM versus seven OFKM), and (d) eight-term (eight KM versus eight OFKM).\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P008-B00095",
+    "paper_id": "R050",
+    "pdf_page": 8,
+    "bbox": [
+      48.958984375,
+      368.3594665527344,
+      300.0194396972656,
+      509.8289489746094
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "are equal, and it mainly depends on the number of recurrent\nstages and AND and XOR gates required for each recurrent\nstage for the operand size n. It has been shown that the\ntwo-term and three-term OFKM has lower critical path delays\nthan the two-term and three-term traditional KM [17], [30].\nMoreover, in developed recursive M-term-based multipliers,\nsome cases are found where delay reduction was done\nheuristically rather than systematically [26], [27], [29], [32].\nIn Table VII, the critical path delays were given for KM and\nOFKM of M-term multipliers using the prefound equation\ntabulated in Tables IV and VI for the commonly used binary\nfields.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P008-B00096",
+    "paper_id": "R050",
+    "pdf_page": 8,
+    "bbox": [
+      48.958984375,
+      511.6474304199219,
+      300.0227966308594,
+      701.1118774414062
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "In Table VII, D⊕denotes the combinational delay of XOR\ngates whereas D⊗represents the combinational delay of AND\ngates. Table VII shows that if there is an increase in the\nsizes of the operands, the critical path delays of both M-term\nKM- and OFKM-based multipliers also increase. However,\nthere is a huge difference in delay complexities between the\nM-term KM- and OFKM-based multipliers. This difference\nis significantly larger for larger input operands because of the\nneed for more recursions. From Table VII, it is evident that the\nefficiency of OFKM compared to KM in terms of D⊕becomes\nmore prominent with an increasing number of recursions. For\ninstance, for n = 64 and M = 5, the difference in critical path\ndelay between five-term KM and OFKM is 4D⊕whereas for\nn = 571, the delay difference between the five-term KM and\nfive-term OFKM is 6D⊕because of the higher number of\nrecurrent stages.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P008-B00097",
+    "paper_id": "R050",
+    "pdf_page": 8,
+    "bbox": [
+      48.959007263183594,
+      703.1043090820312,
+      300.01800537109375,
+      748.9329223632812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "From Fig. 5, it is obvious that the number of the recurrent\nstages between the realizations for different values of M and\nthe critical path delay of each recurrent stage are important\nfactors that determine the speed of the multiplication.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P008-B00098",
+    "paper_id": "R050",
+    "pdf_page": 8,
+    "bbox": [
+      311.9730224609375,
+      383.82232666015625,
+      563.0309448242188,
+      465.515869140625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "To compare the efficiency of M-term traditional KM and\nM-term OFKM-based multipliers, ADP was calculated for\nboth the algorithms and plotted in Fig. 6. The ADP metric has\nbeen widely used in many previous works and is considered\na main efficiency evaluation which combines both the area\noverhead and combinational delay [11], [16], [17], [18], [19],\n[20], [35]\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P008-B00099",
+    "paper_id": "R050",
+    "pdf_page": 8,
+    "bbox": [
+      386.759033203125,
+      473.66766357421875,
+      563.0317993164062,
+      484.8528747558594
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "ADP = Gates × Delay.\n(41)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P008-B00100",
+    "paper_id": "R050",
+    "pdf_page": 8,
+    "bbox": [
+      311.9730224609375,
+      493.0046691894531,
+      563.0305786132812,
+      635.6968383789062
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "For n = 64 to 571, the required number of XOR and AND\ngates to implement M-term traditional KM and OFKM-based\nmultipliers are calculated along with the critical path delay.\nUsing (41), ADP was computed and plotted in Fig. 6. From\nFig. 6, it has been observed that the ADP increases for both the\nalgorithms as the number of recurrent stages increases. There\nis a significant difference between these curves. The red plot\nindicates the ADP of M-term traditional KM-based multipliers\nwhile the blue plot represents the proposed M-term OFKM.\nOn average, our proposed M-term OFKM-based multipliers\nhave lower ADPs than the traditional method due to the\nreduction of delay by the overlap-free reconstruction.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P009-B00101",
+    "paper_id": "R050",
+    "pdf_page": 9,
+    "bbox": [
+      48.95899963378906,
+      30.845117568969727,
+      563.0325317382812,
+      37.81891632080078
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "THIRUMOORTHI et al.: NOVEL FORMULATIONS OF M-TERM OVERLAP-FREE KARATSUBA BINARY POLYNOMIAL MULTIPLIERS\n1517\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P009-B00102",
+    "paper_id": "R050",
+    "pdf_page": 9,
+    "bbox": [
+      48.95899963378906,
+      550.7555541992188,
+      300.01751708984375,
+      585.6246337890625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 7.\nLogic gate diagram for hardware implementation of 10-bit five-term\nOFKM using overlap-free splitting method with the recursive product (I),\nreconstruction (II), and delay reduced overlapping phase (III). A[9 to 0] and\nB[9 to 0] are the input operand size and C[18 to 0] is the product of A and B.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P009-B00103",
+    "paper_id": "R050",
+    "pdf_page": 9,
+    "bbox": [
+      311.97296142578125,
+      611.6845703125,
+      563.0344848632812,
+      655.5196533203125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 8.\nLogic gate diagram for hardware implementation of 12-bit six-term\nOFKM-based multiplier using overlap-free splitting method with the recursive\nproduct (I), reconstruction (II), and delay reduced overlapping phase (III).\nA[11 to 0] and B[11 to 0] are the input operand size and C[22 to 0] is the\nproduct of A and B.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P009-B00104",
+    "paper_id": "R050",
+    "pdf_page": 9,
+    "bbox": [
+      311.97296142578125,
+      682.0284423828125,
+      563.030517578125,
+      751.76708984375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "functions and partial products shown in Sections II and III.\nFor that, a set of Python frameworks that automates the\ncreation of VHDL codes were created for all M-term KM\nand OFKM-based multipliers for various operand sizes. After\nthat, the Xilinx Spartan 7 FPGA (XC7S) device was used\nto synthesis HDL codes. The input–output (i/o) buffers were\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P010-B00105",
+    "paper_id": "R050",
+    "pdf_page": 10,
+    "bbox": [
+      48.95899963378906,
+      30.845117568969727,
+      563.03271484375,
+      37.81891632080078
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1518\nIEEE TRANSACTIONS ON VERY LARGE SCALE INTEGRATION (VLSI) SYSTEMS, VOL. 31, NO. 10, OCTOBER 2023\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P010-B00106",
+    "paper_id": "R050",
+    "pdf_page": 10,
+    "bbox": [
+      48.95899963378906,
+      686.9835815429688,
+      300.01715087890625,
+      703.920654296875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 9. Logic gate diagram for hardware implementation of 14-bit seven-term\nOFKM-based multiplier using overlap-free splitting method.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P010-B00107",
+    "paper_id": "R050",
+    "pdf_page": 10,
+    "bbox": [
+      311.9729919433594,
+      686.9835815429688,
+      563.0313110351562,
+      703.920654296875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 10. Logic gate diagram for hardware implementation of 16-bit eight-term\nOFKM-based multiplier using overlap-free splitting method.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P011-B00108",
+    "paper_id": "R050",
+    "pdf_page": 11,
+    "bbox": [
+      48.95899963378906,
+      30.845117568969727,
+      563.0325317382812,
+      37.81891632080078
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "THIRUMOORTHI et al.: NOVEL FORMULATIONS OF M-TERM OVERLAP-FREE KARATSUBA BINARY POLYNOMIAL MULTIPLIERS\n1519\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P011-B00109",
+    "paper_id": "R050",
+    "pdf_page": 11,
+    "bbox": [
+      48.95899963378906,
+      172.381591796875,
+      563.0307006835938,
+      207.25164794921875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 11. Comparison charts showing the largest combinational delay path required for existing M-Term KM and proposed OFKM in the Xilinx Spartan 6 FPGA.\nFPGA delay improvements achieved for the most commonly used NIST binary fields are plotted for the M-Term KM and OFKM-based multipliers such as\n(a) five-term (five KM versus five OFKM), (b) six-term (six KM versus six OFKM), (c) seven-term (seven KM versus seven OFKM), and (d) eight-term\n(eight KM versus eight OFKM).\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P011-B00110",
+    "paper_id": "R050",
+    "pdf_page": 11,
+    "bbox": [
+      48.95996856689453,
+      392.2684020996094,
+      300.0175476074219,
+      438.09698486328125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Partial product of the OFKM is the same as the traditional\nKM whereas the difference lies in the splitting strategy and\nthe overlap-free reconstruction. In Fig. 7, the gate-level design\nof five-term OFKM-based multiplier is depicted for operand\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P011-B00111",
+    "paper_id": "R050",
+    "pdf_page": 11,
+    "bbox": [
+      48.9599609375,
+      438.86676025390625,
+      300.0219421386719,
+      511.3218994140625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "A and B with size n = 10. The design uses 15 recursive\nproducts and reconstruction, as mentioned in (21), to generate\nthe product M with bit length C[19]. This design has three\nparts: 1) input splitting; 2) partial products; and 3) overlap-\nfree reconstruction. The largest combinational delay path flows\nfrom P0 to (C[4]/C[9]/C[14]).\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P011-B00112",
+    "paper_id": "R050",
+    "pdf_page": 11,
+    "bbox": [
+      48.95893478393555,
+      538.5662841796875,
+      300.0167541503906,
+      585.8888549804688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Similarly, in Fig. 8, six-term OFKM-based multiplier is\ndepicted with 21 partial products for n = 12 and OFKM\nreconstruction in (22). The largest combinational delay path\nflows from operands P0 to (C[5]/C[11]/C[17]).\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P011-B00113",
+    "paper_id": "R050",
+    "pdf_page": 11,
+    "bbox": [
+      48.9588623046875,
+      586.3873291015625,
+      300.0223388671875,
+      715.9019165039062
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Seven-term OFKM-based multiplier is demonstrated in\nFig. 9 and this includes 28 partial products and OFKM recon-\nstruction, which is listed as (23). The largest combinational\ndelay path flows from operands P0 to (C[6]/C[13]/C[20]).\nEight-term OFKM-based multiplier is depicted in Fig. 10 and\nthis includes 35 partial products and OFKM reconstruction\nwhich is listed as (24). The largest combinational delay path\nflows from operands P0 to (C[7]/C[15]/C[23]). A red line is\nused in all of Figs. 7–10 to show the largest combinational\ndelay path after one XOR gate is removed using the overlap-\nfree reconstruction.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P011-B00114",
+    "paper_id": "R050",
+    "pdf_page": 11,
+    "bbox": [
+      311.9728698730469,
+      246.86830139160156,
+      563.0361938476562,
+      328.5618896484375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "In Fig. 11, the trends for FPGA combinational delay\nare plotted for all M-term traditional KM and proposed\nOFKM-based multipliers where M = 5–8. Fig. 11 includes\nboth traditional KM and OFKM of: 1) five-term; 2) six-term;\n3) seven-term; and 4) eight-term. These trends were observed\nfor the previously listed NIST recommended binary fields on\nthe Xilinx Spartan 7 series FPGA.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P011-B00115",
+    "paper_id": "R050",
+    "pdf_page": 11,
+    "bbox": [
+      311.9728698730469,
+      330.55426025390625,
+      563.0308227539062,
+      507.8887023925781
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "From Fig. 11, it is evidently visible that the delay require-\nments for M-term OFKM-based multipliers lies smaller than\nthe traditional M-term KM for most of the operand sizes. The\ntrend suggests that for lower operand sizes such as 64 and 93,\nboth implementations exhibit similar delay. It is also important\nto note that M-term OFKM outperforms the traditional M-term\nfor operand sizes greater than 93 bits. For bigger operand sizes,\nit is anticipated that the overlap-free method will continue to\nbe more effective than the traditional method. For high operand\nsizes, performance is still trending toward the overlap-free\nmethod regardless of the recurrence stages used. Similarly,\nthe trend for ADP which comprises the LUT and FPGA delay\nis plotted in Fig. 12. Fig. 12 includes the ADP difference\nbetween traditional KM and OFKM-based multipliers of: 1)\nfive-term; 2) six-term; 3) seven-term; and 4) eight-term.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P011-B00116",
+    "paper_id": "R050",
+    "pdf_page": 11,
+    "bbox": [
+      311.9728698730469,
+      537.300048828125,
+      563.0308837890625,
+      642.9036865234375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The five- to eight-term OFKM-based binary polynomial\nmultipliers were implemented on the Spartan-7 FPGA for\nall of the common NIST operand sizes listed in Table VIII.\nFor each operand size, the best M-term implementation was\nreported in terms of ADP in Table VIII. For each operand size,\nthe proposed OFKM-based multipliers consistently outperform\nthe traditional M-term KM-based multipliers in terms of both\ndelay and ADP, which further support the improvements of\nthe proposed design over the existing traditional KM.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P012-B00117",
+    "paper_id": "R050",
+    "pdf_page": 12,
+    "bbox": [
+      48.95899963378906,
+      30.845117568969727,
+      563.03271484375,
+      37.81891632080078
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1520\nIEEE TRANSACTIONS ON VERY LARGE SCALE INTEGRATION (VLSI) SYSTEMS, VOL. 31, NO. 10, OCTOBER 2023\n",
+    "overlapping_table_regions": [
+      "R050-P012-F01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P012-B00118",
+    "paper_id": "R050",
+    "pdf_page": 12,
+    "bbox": [
+      49.15901184082031,
+      58.284542083740234,
+      562.8407592773438,
+      87.1756591796875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "TABLE VIII\nNUMBER OF LUTS, FPGA DELAY, AND ADP REQUIRED FOR TRADITIONAL M-TERM KM AND PROPOSED M-TERM OFKM-BASED MULTIPLIERS\nIMPLEMENTED ON XILINX SPARTAN 7 FPGA (XC7S100) USING XILINX VIVADO DESIGN SUITE\n",
+    "overlapping_table_regions": [
+      "R050-P012-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P012-B00119",
+    "paper_id": "R050",
+    "pdf_page": 12,
+    "bbox": [
+      48.95899963378906,
+      598.2434692382812,
+      300.0165100097656,
+      667.9820556640625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "reported operand size. The same FPGA devices and synthesis\ntools have been used in matching the previous design to create\na clear and fair comparison. In every case aside from the\nwork in [33], the proposed OFKM-based multipliers exhibit\nimproved ADP. Additionally, the OFKM-based multipliers\noutperform all previous designs in terms of speed.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P012-B00120",
+    "paper_id": "R050",
+    "pdf_page": 12,
+    "bbox": [
+      48.95899963378906,
+      669.9744873046875,
+      300.0168762207031,
+      739.7130737304688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Heidarpur and Mirhassani [17] proposed a hybrid approach\nby involving the two-term overlap-free Karatsuba algorithm\nwith conventional multiplication. In this work, conventional\nmultiplication in the combined approach was handled by the\nschool book multiplication. Our proposed work was compared\nwith [17] by implementing the five-term OFKM on the same\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P012-B00121",
+    "paper_id": "R050",
+    "pdf_page": 12,
+    "bbox": [
+      311.9730224609375,
+      598.2434692382812,
+      563.0305786132812,
+      644.071044921875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Virtex-5 FPGA. The LUT consumption was slightly lower\nbut the combinational delay of the design is substantially\nhigher than the proposed OFKM-based multiplier design\nwhich makes the ADP of our proposed method better.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P012-B00122",
+    "paper_id": "R050",
+    "pdf_page": 12,
+    "bbox": [
+      311.9730224609375,
+      646.064453125,
+      563.0308837890625,
+      739.7130737304688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Thirumoorthi et al. [35] proposed a composite multiplier\nmethodology on the base of current Karatsuba-like and school\nbook multiplication algorithm. This design integrates the fea-\ntures of M-term Karatsuba-like algorithm with school book\nmethod to sub quadratic time complexity. To compare the\ncomplexity between the work in [35] and our proposed mul-\ntiplier, our 233-bit eight-term OFKM was implemented in the\nVirtex V FPGA and recorded the LUT consumption and delay.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P013-B00123",
+    "paper_id": "R050",
+    "pdf_page": 13,
+    "bbox": [
+      48.95899963378906,
+      30.845117568969727,
+      563.0325317382812,
+      37.81891632080078
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "THIRUMOORTHI et al.: NOVEL FORMULATIONS OF M-TERM OVERLAP-FREE KARATSUBA BINARY POLYNOMIAL MULTIPLIERS\n1521\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P013-B00124",
+    "paper_id": "R050",
+    "pdf_page": 13,
+    "bbox": [
+      48.95899963378906,
+      167.17156982421875,
+      563.0306396484375,
+      193.07464599609375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 12.\nComparison charts showing the ADPs for existing M-Term KM and proposed OFKM in the Xilinx Spartan 6 FPGA. ADP improvements achieved\nfor the most commonly used NIST binary fields are plotted for the M-Term KM and OFKM-based multipliers such as (a) five-term (five KM versus five\nOFKM), (b) six-term (six KM versus six OFKM), (c) seven-term (seven KM versus seven OFKM), and (d) eight-term (eight KM versus eight OFKM).\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P013-B00125",
+    "paper_id": "R050",
+    "pdf_page": 13,
+    "bbox": [
+      48.95899963378906,
+      241.5075225830078,
+      300.01678466796875,
+      371.02203369140625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Xie et al. [16] proposed an FPGA-based digit-serial\nmultiplier by adopting a novel two-term Karatsuba-like\ndecomposition. The design uses optimal implementation of\nKaratsuba-based algorithm in systolic structure to achieve\nlow complexity multiplier. Although the digit-serial multiplier\nbased on the Karatsuba Algorithm proposed in [16] offers LUT\nsavings, the delay is still notably higher for the given operand\nsize compared to the proposed OFKA design. Additionally, the\nscalability of this approach for larger operand sizes is uncertain\ngiven the nonlinear scaling of the delay of the approach in [16]\nwith operand size.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P013-B00126",
+    "paper_id": "R050",
+    "pdf_page": 13,
+    "bbox": [
+      48.958984375,
+      373.014404296875,
+      300.0179748535156,
+      442.7529602050781
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Lee and Xie [39] proposed an efficient scalable three\noperand multiplier over GF(2m) based on novel decomposi-\ntion strategy. This digit-serial multiplier design realizes the\nfirst polynomial multiplication into scalable processing with\nthe help of two-iterative two-term OFKA decomposition.\nAlthough this design has less area complexity, our design for\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P013-B00127",
+    "paper_id": "R050",
+    "pdf_page": 13,
+    "bbox": [
+      48.958984375,
+      439.90673828125,
+      300.02093505859375,
+      478.6189270019531
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "f (x) = x409 + x87 + 1 has significantly lesser delay and has\na far better ADP compared to our proposed design on Intel\nStratix V FPGA.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P013-B00128",
+    "paper_id": "R050",
+    "pdf_page": 13,
+    "bbox": [
+      48.958984375,
+      480.6112976074219,
+      300.0168762207031,
+      634.0358276367188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Zoni et al. [33] used a combination of the Karatsuba\nand Comba algorithms to implement a large-operand serial\npolynomial multiplier. This hybrid algorithm is unique from\nthe proposed work in that the traditional Karatsuba algorithm\nis employed in the hybrid design. The proposed work uses the\nimproved OFKM algorithm for multiplication, which reduces\nthe critical path of each recursion. Their approach results in\na design that presents a reasonable trade-off between resource\nusage and delay. This trade-off resulting from the low hard-\nware resource requirements likely is strongly dependent on the\ndigit-serial design. However, in delay-critical applications the\nproposed OFKM-based multiplier would be a more suitable\nchoice since it is 120.9 times faster than the design in [33].\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P013-B00129",
+    "paper_id": "R050",
+    "pdf_page": 13,
+    "bbox": [
+      48.958988189697266,
+      670.0732421875,
+      300.0169372558594,
+      751.766845703125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Novel binary polynomial multipliers were implemented in\ndigital hardware using the proposed M-term OFKM. The real-\nized designs showed notable performance improvements over\ntraditional KM and over previous designs. M-term multipliers\nfor M = 5–8 has been designed for NIST recommended\noperand sizes and presented the efficient M-term multipliers\nfor each binary fields. Given their resource efficiency and\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P013-B00130",
+    "paper_id": "R050",
+    "pdf_page": 13,
+    "bbox": [
+      315.9580078125,
+      296.8734130859375,
+      563.03125,
+      304.843505859375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "[1] Z.-U.-A. Khan and M. Benaissa, “Throughput/area-efficient ECC pro-\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P013-B00131",
+    "paper_id": "R050",
+    "pdf_page": 13,
+    "bbox": [
+      315.9580078125,
+      305.7013244628906,
+      563.0311889648438,
+      333.0345153808594
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "cessor using Montgomery point multiplication on FPGA,” IEEE Trans.\nCircuits Syst. II, Exp. Briefs, vol. 62, no. 11, pp. 1078–1082, Nov. 2015.\n[2] B. Rashidi, “A survey on hardware implementations of elliptic curve\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P013-B00132",
+    "paper_id": "R050",
+    "pdf_page": 13,
+    "bbox": [
+      315.9580078125,
+      333.8913269042969,
+      563.03125,
+      352.25750732421875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "cryptosystems,” 2017, arXiv:1710.08336.\n[3] M. M. Islam, M. S. Hossain, M. K. Hasan, M. Shahjalal, and Y. M. Jang,\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P013-B00133",
+    "paper_id": "R050",
+    "pdf_page": 13,
+    "bbox": [
+      315.9580078125,
+      353.2544250488281,
+      563.0317993164062,
+      389.4145202636719
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "“FPGA implementation of high-speed area-efficient processor for elliptic\ncurve point multiplication over prime field,” IEEE Access, vol. 7,\npp. 178811–178826, 2019.\n[4] Z.-Y. Wong, D. C.-K. Wong, W.-K. Lee, K.-M. Mok, W.-S. Yap, and\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P013-B00134",
+    "paper_id": "R050",
+    "pdf_page": 13,
+    "bbox": [
+      315.9580383300781,
+      390.41143798828125,
+      563.0328979492188,
+      426.571533203125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "A. Khalid, “KaratSaber: New speed records for saber polynomial mul-\ntiplication using efficient Karatsuba FPGA architecture,” IEEE Trans.\nComput., vol. 72, no. 7, pp. 1830–1842, Jul. 2023.\n[5] M. Zeghid, H. Y. Ahmed, A. Chehri, and A. Sghaier, “Speed/area-\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P013-B00135",
+    "paper_id": "R050",
+    "pdf_page": 13,
+    "bbox": [
+      315.9580383300781,
+      426.0812072753906,
+      563.0311889648438,
+      463.7275390625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "efficient ECC processor implementation over GF(2m) on FPGA via novel\nalgorithm-architecture co-design,” IEEE Trans. Very Large Scale Integr.\n(VLSI) Syst., vol. 31, no. 8, pp. 1192–1203, Aug. 2023.\n[6] R. R. Ahirwal and M. Ahke, “Elliptic curve Diffie–Hellman key\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P013-B00136",
+    "paper_id": "R050",
+    "pdf_page": 13,
+    "bbox": [
+      315.9580078125,
+      464.7244567871094,
+      563.03125,
+      500.15557861328125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "exchange algorithm for securing hypertext information on wide area\nnetwork,” Int. J. Comput. Sci. Inf. Technol., vol. 4, no. 2, pp. 363–368,\n2013.\n[7] V. G. Martínez, L. H. Encinas, and C. S. Ávila, “A survey of the elliptic\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P013-B00137",
+    "paper_id": "R050",
+    "pdf_page": 13,
+    "bbox": [
+      315.9580078125,
+      501.01239013671875,
+      563.0313110351562,
+      528.3455810546875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "curve integrated encryption scheme,” J. Comput. Sci. Eng., vol. 2, no. 2,\npp. 7–13, Aug. 2010.\n[8] J. Vliegen et al., “A compact FPGA-based architecture for elliptic curve\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P013-B00138",
+    "paper_id": "R050",
+    "pdf_page": 13,
+    "bbox": [
+      315.9579772949219,
+      529.2034301757812,
+      563.0321044921875,
+      556.5355834960938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "cryptography over prime fields,” in Proc. 21st IEEE Int. Conf. Appl.-\nSpecific Syst., Archit. Processors, Jul. 2010, pp. 313–316.\n[9] C.-Y. Lee, P. K. Meher, and J. C. Patra, “Concurrent error detection in\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P013-B00139",
+    "paper_id": "R050",
+    "pdf_page": 13,
+    "bbox": [
+      311.9729309082031,
+      556.0462646484375,
+      563.0324096679688,
+      593.692626953125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "bit-serial normal basis multiplication over GF(2m) using multiple parity\nprediction schemes,” IEEE Trans. Very Large Scale Integr. (VLSI) Syst.,\nvol. 18, no. 8, pp. 1234–1238, Aug. 2010.\n[10] A. Reyhani-Masoleh and M. A. Hasan, “Low complexity bit parallel\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P013-B00140",
+    "paper_id": "R050",
+    "pdf_page": 13,
+    "bbox": [
+      311.9729309082031,
+      593.2022705078125,
+      563.03125,
+      621.882568359375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "architectures for polynomial basis multiplication over GF(2m),” IEEE\nTrans. Comput., vol. 53, no. 8, pp. 945–959, Aug. 2004.\n[11] A. M. Awaludin, J. Park, R. W. Wardhani, and H. Kim, “A high-\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P013-B00141",
+    "paper_id": "R050",
+    "pdf_page": 13,
+    "bbox": [
+      311.9729309082031,
+      622.8795166015625,
+      563.031494140625,
+      659.0396118164062
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "performance ECC processor over curve448 based on a novel variant of\nthe Karatsuba formula for asymmetric digit multiplier,” IEEE Access,\nvol. 10, pp. 67470–67481, 2022.\n[12] Z. U. A. Khan and M. Benaissa, “High-speed and low-latency ECC\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P013-B00142",
+    "paper_id": "R050",
+    "pdf_page": 13,
+    "bbox": [
+      311.972900390625,
+      658.5492553710938,
+      563.0323486328125,
+      687.2296142578125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "processor implementation over GF(GF(2m) on FPGA,” IEEE Trans. Very\nLarge Scale Integr. (VLSI) Syst., vol. 25, no. 1, pp. 165–176, Jan. 2017.\n[13] H. Eberle, N. Gura, S. Chang Shantz, V. Gupta, L. Rarick, and\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P013-B00143",
+    "paper_id": "R050",
+    "pdf_page": 13,
+    "bbox": [
+      311.9728698730469,
+      688.2265014648438,
+      563.0314331054688,
+      751.2855834960938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "S. Sundaram, “A public-key cryptographic processor for RSA and ECC,”\nin Proc. 15th IEEE Int. Conf. Appl.-Specific Syst., Archit. Processors,\nSep. 2004, pp. 98–110.\n[14] H.\nMarzouqi,\nM.\nAl-Qutayri,\nK.\nSalah,\nD.\nSchinianakis,\nand\nT. Stouraitis, “A high-speed FPGA implementation of an RSD-based\nECC processor,” IEEE Trans. Very Large Scale Integr. (VLSI) Syst.,\nvol. 24, no. 1, pp. 151–164, Jan. 2016.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P014-B00144",
+    "paper_id": "R050",
+    "pdf_page": 14,
+    "bbox": [
+      48.95899963378906,
+      30.845117568969727,
+      563.03271484375,
+      37.81891632080078
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1522\nIEEE TRANSACTIONS ON VERY LARGE SCALE INTEGRATION (VLSI) SYSTEMS, VOL. 31, NO. 10, OCTOBER 2023\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P014-B00145",
+    "paper_id": "R050",
+    "pdf_page": 14,
+    "bbox": [
+      48.95899963378906,
+      59.977535247802734,
+      300.01708984375,
+      67.9476318359375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "[15] M. Imran, I. Shafi, A. R. Jafri, and M. Rashid, “Hardware design and\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P014-B00146",
+    "paper_id": "R050",
+    "pdf_page": 14,
+    "bbox": [
+      48.95899200439453,
+      68.94451141357422,
+      300.01763916015625,
+      104.5426025390625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "implementation of ECC based crypto processor for low-area-applications\non FPGA,” in Proc. Int. Conf. Open Source Syst. Technol. (ICOSST),\nDec. 2017, pp. 54–59.\n[16] J. Xie, P. K. Meher, M. Sun, Y. Li, B. Zeng, and Z.-H. Mao,\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P014-B00147",
+    "paper_id": "R050",
+    "pdf_page": 14,
+    "bbox": [
+      48.96000671386719,
+      105.53850555419922,
+      300.0182189941406,
+      149.37457275390625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "“Efficient FPGA implementation of low-complexity systolic Karat-\nsuba multiplier over GF(2m) based on NIST polynomials,” IEEE\nTrans. Circuits Syst. I, Reg. Papers, vol. 64, no. 7, pp. 1815–1825,\nJul. 2017.\n[17] M. Heidarpur and M. Mirhassani, “An efficient and high-speed overlap-\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P014-B00148",
+    "paper_id": "R050",
+    "pdf_page": 14,
+    "bbox": [
+      48.96000671386719,
+      150.3704833984375,
+      300.0180969238281,
+      185.96954345703125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "free Karatsuba-based finite-field multiplier for FGPA implementation,”\nIEEE Trans. Very Large Scale Integr. (VLSI) Syst., vol. 29, no. 4,\npp. 667–676, Apr. 2021.\n[18] J. Ding and S. Li, “A low-latency and low-cost Montgomery modular\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P014-B00149",
+    "paper_id": "R050",
+    "pdf_page": 14,
+    "bbox": [
+      48.96001434326172,
+      186.82635498046875,
+      300.02008056640625,
+      213.5975341796875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "multiplier based on NLP multiplication,” IEEE Trans. Circuits Syst. II,\nExp. Briefs, vol. 67, no. 7, pp. 1319–1323, Jul. 2020.\n[19] G. C. T. Chow, K. Eguro, W. Luk, and P. Leong, “A Karatsuba-based\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P014-B00150",
+    "paper_id": "R050",
+    "pdf_page": 14,
+    "bbox": [
+      48.96002197265625,
+      214.454345703125,
+      300.0185546875,
+      241.22552490234375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Montgomery multiplier,” in Proc. Int. Conf. Field Program. Log. Appl.,\nAug. 2010, pp. 434–437.\n[20] J. Li, W. Wang, J. Zhang, Y. Luo, and S. Ren, “Innovative dual-binary-\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P014-B00151",
+    "paper_id": "R050",
+    "pdf_page": 14,
+    "bbox": [
+      48.96002197265625,
+      242.222412109375,
+      300.0181579589844,
+      268.8544921875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "field architecture for point multiplication of elliptic curve cryptography,”\nIEEE Access, vol. 9, pp. 12405–12419, 2021.\n[21] W. Liu, S. Fan, A. Khalid, C. Rafferty, and M. O’Neill, “Optimized\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P014-B00152",
+    "paper_id": "R050",
+    "pdf_page": 14,
+    "bbox": [
+      48.96002197265625,
+      269.85040283203125,
+      300.0185546875,
+      305.4485168457031
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "schoolbook polynomial multiplication for compact lattice-based cryp-\ntography on FPGA,” IEEE Trans. Very Large Scale Integr. (VLSI) Syst.,\nvol. 27, no. 10, pp. 2459–2463, Oct. 2019.\n[22] L. Henzen and W. Fichtner, “FPGA parallel-pipelined AES-GCM\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P014-B00153",
+    "paper_id": "R050",
+    "pdf_page": 14,
+    "bbox": [
+      48.96003723144531,
+      306.30633544921875,
+      300.0181579589844,
+      333.0775451660156
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "core for 100G Ethernet applications,” in Proc. ESSCIRC, Sep. 2010,\npp. 202–205.\n[23] M. Bodrato, “Towards optimal Toom-Cook multiplication for univariate\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P014-B00154",
+    "paper_id": "R050",
+    "pdf_page": 14,
+    "bbox": [
+      48.960044860839844,
+      333.9343566894531,
+      300.0181884765625,
+      369.67156982421875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "and multivariate polynomials in characteristic 2 and 0,” in Proc. Int.\nWorkshop Arithmetic Finite Fields. Madrid, Spain: Springer, Jun. 2007,\npp. 116–133.\n[24] C. Rafferty, M. O’Neill, and N. Hanley, “Evaluation of large integer\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P014-B00155",
+    "paper_id": "R050",
+    "pdf_page": 14,
+    "bbox": [
+      48.96003723144531,
+      370.5293884277344,
+      300.01971435546875,
+      424.9286193847656
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "multiplication methods on hardware,” IEEE Trans. Comput., vol. 66,\nno. 8, pp. 1369–1382, Aug. 2017.\n[25] D.\nJ.\nBernstein,\n“Batch\nbinary\nEdwards,”\nin\nProc.\nAnnu.\nInt.\nCryptol. Conf. Santa Barbara, CA, USA: Springer, Aug. 2009,\npp. 317–336.\n[26] A. Weimerskirch and C. Paar, “Generalizations of the Karatsuba\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P014-B00156",
+    "paper_id": "R050",
+    "pdf_page": 14,
+    "bbox": [
+      67.21903991699219,
+      425.9245300292969,
+      300.01763916015625,
+      442.86163330078125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "algorithm for efficient implementations,” Cryptol. ePrint Arch., Tech.\nRep. 2006/224, 2006. [Online]. Available: http://eprint.iacr.org/\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P014-B00157",
+    "paper_id": "R050",
+    "pdf_page": 14,
+    "bbox": [
+      311.9730224609375,
+      59.977535247802734,
+      563.0313110351562,
+      67.9476318359375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "[27] Y. Li, Y. Zhang, X. Guo, and C. Qi, “N-term Karatsuba algorithm and\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P014-B00158",
+    "paper_id": "R050",
+    "pdf_page": 14,
+    "bbox": [
+      311.9729919433594,
+      68.80541229248047,
+      563.0315551757812,
+      95.57659912109375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "its application to multiplier designs for special trinomials,” IEEE Access,\nvol. 6, pp. 43056–43069, 2018.\n[28] C.-Y. Lee and P. K. Meher, “Subquadratic space-complexity digit-\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P014-B00159",
+    "paper_id": "R050",
+    "pdf_page": 14,
+    "bbox": [
+      311.9730224609375,
+      95.08626556396484,
+      563.03125,
+      132.17059326171875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "serial multipliers over GF(2m) using generalized (a, b)-way Karatsuba\nalgorithm,” IEEE Trans. Circuits Syst. I, Reg. Papers, vol. 62, no. 4,\npp. 1091–1098, Apr. 2015.\n[29] P. L. Montgomery, “Five, six, and seven-term Karatsuba-like formulae,”\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P014-B00160",
+    "paper_id": "R050",
+    "pdf_page": 14,
+    "bbox": [
+      311.9730224609375,
+      133.02838134765625,
+      563.0311279296875,
+      150.83258056640625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "IEEE Trans. Comput., vol. 54, no. 3, pp. 362–369, Mar. 2005.\n[30] H. Fan, J.-G. Sun, M. Gu, and K.-Y. Lam, “Overlap-free Karatsuba–\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P014-B00161",
+    "paper_id": "R050",
+    "pdf_page": 14,
+    "bbox": [
+      311.9730224609375,
+      151.69036865234375,
+      563.03125,
+      178.4615478515625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Ofman polynomial multiplication algorithms,” IET Inf. Secur., vol. 4,\nno. 1, pp. 8–14, Mar. 2010.\n[31] C. Calik, M. Dworkin, N. Dykas, and R. Peralta, “Searching for best\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P014-B00162",
+    "paper_id": "R050",
+    "pdf_page": 14,
+    "bbox": [
+      311.9730224609375,
+      179.318359375,
+      563.0346069335938,
+      206.08953857421875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Karatsuba recurrences,” in Proc. Int. Symp. Exp. Algorithms. Kalamata,\nGreece: Springer, Jun. 2019, pp. 332–342.\n[32] M. G. Find and R. Peralta, “Better circuits for binary polynomial\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P014-B00163",
+    "paper_id": "R050",
+    "pdf_page": 14,
+    "bbox": [
+      311.9730224609375,
+      206.94635009765625,
+      563.031982421875,
+      233.717529296875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "multiplication,” IEEE Trans. Comput., vol. 68, no. 4, pp. 624–630,\nApr. 2019.\n[33] D. Zoni, A. Galimberti, and W. Fornaciari, “Flexible and scalable FPGA-\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P014-B00164",
+    "paper_id": "R050",
+    "pdf_page": 14,
+    "bbox": [
+      311.9730224609375,
+      234.5753173828125,
+      563.0323486328125,
+      261.34649658203125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "oriented design of multipliers for large binary polynomials,” IEEE\nAccess, vol. 8, pp. 75809–75821, 2020.\n[34] M. Cenk and M. A. Hasan, “Some new results on binary polyno-\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P014-B00165",
+    "paper_id": "R050",
+    "pdf_page": 14,
+    "bbox": [
+      311.9730224609375,
+      262.20330810546875,
+      563.034423828125,
+      288.2455139160156
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "mial multiplication,” J. Cryptograph. Eng., vol. 5, no. 4, pp. 289–303,\nNov. 2015.\n[35] M. Thirumoorthi, M. Heidarpur, M. Mirhassani, and M. Khalid,\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P014-B00166",
+    "paper_id": "R050",
+    "pdf_page": 14,
+    "bbox": [
+      311.9730529785156,
+      289.2414245605469,
+      563.0318603515625,
+      324.83953857421875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "“An optimized M-term Karatsuba-like binary polynomial multiplier for\nfinite field arithmetic,” IEEE Trans. Very Large Scale Integr. (VLSI) Syst.,\nvol. 30, no. 5, pp. 603–614, May 2022.\n[36] C.-Y. Lee and J. Xie, “Low area-delay complexity digit-level parallel-\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P014-B00167",
+    "paper_id": "R050",
+    "pdf_page": 14,
+    "bbox": [
+      311.9729919433594,
+      324.3502197265625,
+      563.0354614257812,
+      361.4345703125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "in serial-out multiplier over GF(2m) based on overlap-free Karatsuba\nalgorithm,” in Proc. IEEE 36th Int. Conf. Comput. Design (ICCD),\nOct. 2018, pp. 187–194.\n[37] C.-Y. Lee and J. Xie, “Digit-serial versatile multiplier based on a novel\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P014-B00168",
+    "paper_id": "R050",
+    "pdf_page": 14,
+    "bbox": [
+      311.9730224609375,
+      362.43048095703125,
+      563.03173828125,
+      397.30059814453125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "block recombination of the modified overlap-free Karatsuba algorithm,”\nIEEE Trans. Circuits Syst. I, Reg. Papers, vol. 66, no. 1, pp. 203–214,\nJan. 2019.\n[38] C. Zhang, H. Wu, and C. Chen, “Area-efficient finite field multiplication\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P014-B00169",
+    "paper_id": "R050",
+    "pdf_page": 14,
+    "bbox": [
+      311.9730224609375,
+      398.15740966796875,
+      563.0355224609375,
+      424.9286193847656
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "using hybrid SET-MOS technology,” IEEE Trans. Circuits Syst. I, Reg.\nPapers, vol. 69, no. 11, pp. 4358–4366, Nov. 2022.\n[39] C.-Y. Lee and J. Xie, “Efficient scalable three operand multiplier over\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  },
+  {
+    "evidence_id": "R050-P014-B00170",
+    "paper_id": "R050",
+    "pdf_page": 14,
+    "bbox": [
+      330.23297119140625,
+      424.43829345703125,
+      563.0326538085938,
+      442.86163330078125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "GF(2m) based on novel decomposition strategy,” in Proc. IEEE 37th\nInt. Conf. Comput. Design (ICCD), Nov. 2019, pp. 29–37.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R050-2023.pdf",
+    "source_sha256": "59b98d1eec9310af59ea3085922d83eb5060a8eb2f67d9958e1355f73bbb7744"
+  }
+]

@@ -1,0 +1,114 @@
+6
+HORCRUX
+Table 1: Comparison of related works.
+ML-KEM
+ML-DSA
+SLH-DSA
+HQC
+Work
+Sym. Prim.
+Poly
+Sampler
+Compress
+Sym. Prim.
+Poly
+Sampler
+Sym. Prim.
+Sym. Prim.
+Poly
+[AEL+20]
+X
+[DDMV+25]
+X
+X
+[FSS20]
+X
+X
+[GLM24]
+X
+X
+X
+X
+[KA20]
+X
+X
+[LKK23]
+X
+X
+X
+X
+X
+X
+X
+[LQYW24]
+X
+[LVC24]
+X
+[MBB+23]
+X
+X
+[NDMZ+21]
+X
+X
+[Saa24]
+X
+[SOSK23]
+X
+X
+X
+X
+X
+[YLW+25]
+X
+[YSZ+24]
+X
+X
+X
+X
+X
+[ZZYH24]
+X
+This work
+X
+X
+X
+X
+X
+X
+X
+X
+X
+X
+efforts to support PQC in open-source hardware [low24], highlighting collaborative research
+involving OpenTitan and OTBN.
+To the best of our knowledge, our work is the first to propose a RISC-V compliant
+ISE that simultaneously supports all four NIST-selected post-quantum finalists (ML-
+KEM, ML-DSA, SLH-DSA, and HQC) within a unified architectural framework. This
+holistic approach enables broad algorithmic coverage and fosters extensibility for secure,
+future-proof cryptographic implementations.
+3
+Design Methodology
+In this section, we detail the custom instructions introduced in our ISE, examining both
+their functional role within the target PQC algorithms and the specific integration strategies
+adopted for each. Before delving into the implementation details of each of them, it is
+important to outline the guiding principles behind our design.
+As a preliminary step, we conducted a comprehensive profiling of the target PQC
+schemes on an FPGA platform. This analysis provides fine-grained insight into performance-
+critical bottlenecks across various schemes 2. By identifying recurring operations that
+dominate execution time or exhibit poor hardware efficiency, we derived the quantitative
+foundation for selecting candidates for ISE. However, unlike many of the works discussed
+in Subsection 2.2, our primary objective is not to achieve the highest possible speedup
+through full hardware acceleration. Had that been our goal, we would have opted for loosely
+coupled accelerators or dedicated coprocessors capable of offloading entire cryptographic
+subroutines. Our aim is more foundational: we seek to identify a minimal yet effective set
+of instructions that, much like the standard RISC-V cryptographic extension for classical
+algorithms [RIS22], can serve as the basis for a general-purpose ISE targeting PQC.
+To this end, our methodology is guided by three key constraints:
+Constraint 1: Instructions must be RISC-V compliant, adhering to standard encoding
+formats with two (R-type) or three (R4-type) source and a single destination register.
+Constraint 2: The hardware design must limit area overhead, favoring resource sharing
+and streamlined datapaths to reduce silicon footprint.
+Constraint 3: The extension must be compatible with RISC-V context-switching. Tem-
+porary internal state is allowed if confined to instruction execution or explicit instruction
+sequences, with deterministic behavior on re-execution.
+2Tables 10 - 13.

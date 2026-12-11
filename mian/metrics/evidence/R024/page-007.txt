@@ -1,0 +1,38 @@
+Micromachines 2023, 14, 1129
+7 of 15
+5. Fault Detection Scheme
+In this part, we outline the motives for this study and then offer a robust fault de-
+tection approach for the cryptographic KECCAK algorithm based on modiﬁed temporal
+redundancy. The fault detection technique in this research can be adapted to various
+of KECCAK.
+5.1. Motivations
+The KECCAK algorithm is the primary one used for information integrity security.
+This technique may be developed to guard against fault attacks and maintain data integrity.
+The existence of a ﬂaw detection technique for such a signiﬁcant cryptographic algorithm
+may be attributed to two factors.
+•
+Cryptographic circuits are vulnerable to intentional attacks and natural defects, no-
+tably, fault injection-based approaches; the KECCAK algorithm is no exception.
+•
+The KECCAK implementation, based on fundamental temporal and hardware re-
+dundancy, does the regular hash and re-hash using the same round input, using two
+clock cycles for each round. In the ﬁrst cycle, the standard hash is computed, while in
+the second, the input is re-hashed and the round outputs are compared. In addition,
+the Tetha θ and Chi χ operations are executed using a protection-based scrambling
+method. This strategy is efﬁcient since it causes, in case of fault attack, an erroneous
+integrity message cannot be used to extract the secret message.
+5.2. Fault Detection Scheme Architecture
+As seen in Figure 4, the suggested countermeasure is implemented in the
+KECCAK architecture.
+Figure 4. Fault detection scheme architecture.
+The KECCAK round (KECCAK-512) is executed twenty-four times in order to execute
+the hash message. Between these two sections, the ﬁrst pipeline register (FPR) is introduced.
+Three registers are depicted in Figure 4.
+The ﬁrst pipeline register (FPR) and second pipeline register (SPR) store the inter-
+mediate and round’s output values, while the KECCAK register (KR) compares the state
+messages. The ﬁrst KECCAK half round (FHR1,j) computes the input data’s hash message
+and saves it in the FPR. The second section (SHR2,j) creates outputs that are rounded based
+on intermediate data. The FHR1,j and SHR2,j critical path delays must the same. Every clock
+cycle, the stages (FPR, SPR and KR) are run to conduct the KECCAK round and identify
+any errors. The way registers in Figure 4 are loaded in each clock cycle to perform the
+round operation and the fault detection process is depicted in Table 3.

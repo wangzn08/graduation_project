@@ -1,0 +1,242 @@
+KATO and CHOOMCHUAY: AN ANALYSIS OF TIME DOMAIN REED SOLOMON DECODER WITH FPGA IMPLEMENTATION
+2959
+Table 6
+Data throughput (Mbit/s) and area of pipelined architecture and parallel architecture.
+N
+k
+data throughput
+resource
+pipelined
+parallel
+RN2
+CIII
+CIV
+CIII
+CIV
+CIII
+CIV
+CIII
+CIV
+lelm
+2,562
+3,983
+3,095
+4,559
+0.83
+0.87
+255
+253
+397
+794
+comb
+2,450
+2,431
+2,983
+3,007
+0.82
+0.81
+reg
+179
+1,700
+147
+1,668
+1.22
+1.02
+mem
+1,590
+240
+1,590
+240
+1,00
+1.00
+lelm
+4,204
+7,052
+5,673
+8,551
+0.74
+0.82
+255
+251
+394
+787
+comb
+3,996
+3,964
+5,465
+5,463
+0.73
+0.73
+reg
+345
+3,396
+249
+3,300
+1.39
+1.03
+mem
+3,180
+480
+3,180
+480
+1.00
+1.00
+lelm
+7,439
+13,168
+11,018
+16,700
+0.65
+0.78
+255
+247
+388
+775
+comb
+7,039
+7,008
+10,618
+10,540
+0.63
+0.64
+reg
+677
+6,788
+453
+6,564
+1.53
+1.03
+mem
+6,360
+960
+63,600
+960
+1.00
+1.00
+lelm
+13,809
+25,353
+21,323
+32,706
+0.65
+0.78
+255
+239
+375
+750
+comb
+13,025
+13,049
+20,539
+20,402
+0.63
+0.64
+reg
+1,317
+13,548
+861
+13,092
+1.53
+1.03
+mem
+12,720
+1,920
+12,720
+1,920
+1.00
+1.00
+lelm
+-
+-
+-
+-
+0.72
+0.82
+average of
+comb
+-
+-
+-
+-
+0.71
+0.71
+RN2
+reg
+-
+-
+-
+-
+1.41
+1.03
+mem
+-
+-
+-
+-
+1.00
+1.00
+Fig. 7
+t speciﬁcation of RN2 of lelm, comb,reg, and mem.
+They indicate the number of the logic elements, the combi-
+national functions used for synthesis of the pipelined archi-
+tecture is smaller than that of the 2t parallel architecture. It
+is because the p parallel architecture requires extra control
+logics. Those logics result in the increase of the consumed
+resources. On average, the number of used logic element of
+the fully pipelined architecture of Cyclone III and Cyclone
+IV are 28% and 18% smaller than those of the 2t parallel
+architecture, respectively. On the other hand, the number of
+the logic registers used for synthesis of the fully pipelined
+architecture is larger than that of the 2t parallel architecture.
+It indicates the number of the logic registers used for synthe-
+sis of the pipelined architecture is larger than that of the 2t
+parallel architecture. The number of the registers for D(N)
+is proportional to the number of the pipeline stages of the
+fully pipelined architecture. On the other hand the number
+of the registers for D(N) does not depend on p of the par-
+allel architecture. The result is aﬀected by the diﬀerence.
+The number of the memory bits is constant. Figure 7 plots t
+Table 7
+Used resources for synthesis of truncated arrays.
+res
+CIII
+CIV
+lelm
+7,472
+13,206
+comb
+7,072
+7,046
+reg
+677
+6,788
+mem
+6,360
+960
+speciﬁcation of RN2 of lelm, comb, reg, and mem. Although
+RN2 of the logic register increases as t increases, RN2 of logic
+elements decreases.
+4.4
+Truncated Arrays
+Table 7 shows the result of the evaluation of the consumed
+resources of the truncated arrays of RS (255, 239). The num-
+ber of the consumed resources is about the half of the fully
+pipelined architecture. Concretely, the number of the con-
+sumed resources of the truncated arrays of RS (255, 239) are
+43% and 46% smaller than those of the fully pipelined ar-
+chitecture. However the data throughput is halved, too.
+4.5
+Discussion
+The merit of the time domain Reed Solomon Decoder
+comapred with typical frequency doman Reed Solomon De-
+coder is as follows.
+Universality: The time domain Reed Solomon Decoder is
+an universal Reed Solomon Decoder [1]. This is a good
+point. The universal decoder can decode the encoded
+codeword including arbitrary information symbols un-
+like the frequency domain Reed Solomon Decoder. Es-
+pecially the sequential architecture shown in Fig. 2 can
+decode arbitrary encoded codeword with single Pro-
+cessing Modules. We can conclude that it is area ef-
+ﬁcient compared with typical frequency domain Reed
+Solomon Decoder. The evaluation result of the area

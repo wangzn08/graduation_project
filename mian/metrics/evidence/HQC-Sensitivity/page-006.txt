@@ -1,0 +1,102 @@
+6
+Side-Channel Sensitivity Analysis on HQC: Towards a Fully Masked Implementation
+HQC is a KEM based on a Public Key Encryption (PKE) scheme, thanks to the HHK
+transform [HHK17], a variant of the well-known Fujisaki-Okamoto transform [FO99]. HQC
+uses two codes: (i) a random code to ensure the security of secret keys and (ii) an efficient
+public code for encryption and decryption.
+The PKE version of HQC (HQC-PKE) is described by three algorithm: Key Generation
+(algorithm 1), Encryption (algorithm 2) and Decryption (algorithm 3). These algorithms
+are summarized in Figure 1 where R denotes the polynomial ring F2[X]/(Xn −1), HW is
+the Hamming weight, and Rω = {x ∈R ; HW(x) = ω}. The notation
+$←θRωe means that
+the random sampling of an element from Rωe is seeded with θ.
+Algorithm 1: KeyGen
+Input: HQC
+parameters
+Output: (sk, pk)
+1 h
+$←R
+2 (x, y)
+$←R2
+ω
+3 sk ←(x, y)
+4 s ←x + hy
+5 pk ←(h, s)
+6 return (sk, pk)
+Algorithm 2: Encrypt
+Input: pk, m, θ
+Output: ct
+1 e
+$←θRωe
+2 (r1, r2)
+$←
+θR2
+ωr
+3 u ←r1 + hr2
+4 v ←C.Encode(m) +
+sr2 + e
+5 ct ←(u, v)
+6 return ct
+Algorithm 3: Decrypt
+Input: sk, ct
+Output: Message m
+1 return
+C.Decode(v −uy)
+Table 1: HQC parameters from [AMAB+17].
+Security
+mul
+k1
+k2
+n1
+n2
+n1n2
+n
+l
+ω
+ωe = ωr
+HQC-128
+3
+16
+8
+46
+384
+17664
+17669
+5
+66
+75
+HQC-192
+5
+24
+8
+56
+640
+35840
+35851
+11
+100
+114
+HQC-256
+5
+32
+8
+90
+640
+57600
+57637
+37
+131
+149
+Alice
+Bob
+message
+ 
+Figure 1: Summarized HQC-PKE scheme
+In HQC-KEM, the encryption function is de-randomized thanks to a hash of the
+message and public key used as a seed. This allows to re-encrypt the message after
+decryption to verify if the received ciphertext is equal to the computed one (this step
+is required by the HHK transform). The session key, that corresponds to a hash of the
+concatenation of the message and the ciphertext, is shared only if the equality is verified.
+The KEM is composed of Encapsulation (algorithm 4) and Decapsulation (algorithm 5),
+where G, H and K are cryptographically secure hash functions and pk32 represents the 32
+first bytes of pk.

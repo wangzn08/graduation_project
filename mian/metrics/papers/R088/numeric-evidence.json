@@ -1,0 +1,2302 @@
+[
+  {
+    "evidence_id": "R088-P001-B00001",
+    "paper_id": "R088",
+    "pdf_page": 1,
+    "bbox": [
+      48.959999084472656,
+      139.94102478027344,
+      300.38037109375,
+      326.7882080078125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": " \nAbstract-This paper presents an ultra high-speed Reed-Solomon \n(RS) decoder architecture using a novel pipelined recursive \nModified Euclidean (PrME) algorithm block. The RS decoder \nfeatures a high-speed, low-complexity PrME algorithm block for \nkey equation solver. The pipelined recursive structure enables us \nto implement the high-speed, low-complexity PrME algorithm \nblock, which has only one processing element. Pipelining and \nparallelizing allow inputs to be received at very high data \nprocessing rates and outputs to be delivered at correspondingly \nhigh rates with minimum delay. This paper presents the key ideas \napplied to the design of ultra high-speed RS decoder architecture, \nespecially that for achieving high throughput 80-Gb/s and \nreducing area complexity. The ultra high-speed 80-Gb/s \n16-channel RS decoder has been designed and implemented with \nthe 0.13-µm CMOS technology in a supply voltage of 1.2 V.  The \nproposed RS decoder has a core gate count of 393 K and operates \nat a clock rate of 625 MHz.   \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P001-B00002",
+    "paper_id": "R088",
+    "pdf_page": 1,
+    "bbox": [
+      48.95880126953125,
+      353.3009948730469,
+      300.4476013183594,
+      678.14208984375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "THE use of Forward Error Correction (FEC) in optical networks \nwas pioneered for submarine systems where detection and correction \nof errors were critical for transmission over very long haul networks. \nOut of many error correction codes, Reed-Solomon (RS) codes have \nbeen widely used in a variety of communication systems such as \nwireless, satellite communications, magnetic and optical storage as \nwell as in networking communications. An 8-byte error-correcting \nRS(255,239) \ncode \nis \nrecommended \nby \nInternational \nTelecommunication Union (ITU-T) for submarine fiber optic systems \n[1]. The RS decoder can be implemented using the Euclidean \nalgorithm \n(EA), \nModified \nEuclidean \n(ME) \nalgorithm \nor \nBerlekamp-Massey (BM) algorithm to solve a key equation [2]. The \nmost commonly used RS decoder architecture, which can detect and \ncorrect up to t errors, consists of three main components. First \ncomponent is a Syndrome Computation (SC) block. It generates a \nsyndrome polynomial S(x), which is a function of the error pattern in \nthe received codeword. This polynomial is used in the second \ncomponent of the RS decoder, the Key-Equation Solver (KES) block \nfor solving the key equation S(x)σ(x) = ω(x) mod x2t. The EA \nalgorithm, ME algorithm or BM algorithm can be used to solve the \nkey equation for an error-locator polynomial σ(x) and an error-value \npolynomial ω(x). In the third component of the RS decoder, both the \nerror locator and the error value polynomials are used to find the error \nmagnitude values corresponding to the error locations using the Chien \nsearch and the Forney algorithms. The output of this block is the \ncorrected received codeword, which is read out of the decoder. In \naddition, a FIFO memory is used to buffer the received symbols while \nthe decoder executes the error detection and correction process. The \ndepth of the FIFO is relative to the total latency of the decoder \ncomponents.  \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P001-B00003",
+    "paper_id": "R088",
+    "pdf_page": 1,
+    "bbox": [
+      323.2799987792969,
+      260.0610046386719,
+      555.8116455078125,
+      270.0240173339844
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 1. Ultra high-speed Reed-Solomon decoder using pipelined \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P001-B00004",
+    "paper_id": "R088",
+    "pdf_page": 1,
+    "bbox": [
+      313.9190979003906,
+      270.5010070800781,
+      565.3682861328125,
+      355.9433898925781
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "recursive modified Euclidean (PrME) algorithm block. \n \nPresently, RS(255,239) code is commonly used in high-speed (40 \nGb/s and beyond) fiber optic systems. However, as data rates \napproach 40-Gb/s and beyond, all existing RS decoders using \nsystolic-array structure [3]-[6] cause relatively huge hardware \ncomplexity and power consumption, leading to difficulty in \nsystem-level integration. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P001-B00005",
+    "paper_id": "R088",
+    "pdf_page": 1,
+    "bbox": [
+      313.9190979003906,
+      356.7803955078125,
+      565.413330078125,
+      442.82220458984375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "In this paper, novel pipelined recursive modified Euclidean \n(PrME) algorithm block is proposed to reduce the hardware \ncomplexity and improve the clock frequency in the RS(255,239) \ndecoder. This design provides us with much reduced hardware \ncomplexity and high clock frequency as compared to the conventional \nsystolic-array [3]-[5] and parallel ME algorithm [8] blocks. Using \nproposed RS decoder, the ultra high-speed 80-Gb/s 16-channel RS \ndecoder is proposed for very high-speed optical communications.  \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P001-B00006",
+    "paper_id": "R088",
+    "pdf_page": 1,
+    "bbox": [
+      313.9190979003906,
+      443.6591796875,
+      565.3524169921875,
+      507.8616027832031
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Section II describes basic overview of the RS decoder architecture. \nSection III presents the proposed high-speed, low-complexity PrME \nalgorithm architecture for the KES block.  Section IV shows the \ndesign of ultra high-speed 80-Gb/s 16-channel RS decoder. In Section \nV, the performance comparison for several RS decoders is described. \nThe conclusions are given in Section VI.    \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P001-B00007",
+    "paper_id": "R088",
+    "pdf_page": 1,
+    "bbox": [
+      313.9197082519531,
+      554.5404052734375,
+      565.3734130859375,
+      675.2160034179688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Let C(x) and R(x) be the codeword polynomial and received \npolynomial, respectively. The transmitted polynomial can be \ncorrupted by channel noise during the transmission. Therefore, the \nreceived polynomial can be described as R(x) = C(x) + E(x) = Rn-1 xn-1 \n+ …+ R1x + R0, where E(x) is the error polynomial. The first step in \nthe decoding algorithm is to calculate 2t syndromes Si, 0≤i≤2t-1, \nwhich are used to correct correctable errors. If all 2t syndromes Si (0≤ \ni ≤2t-1) are zero, then the received polynomial R(x) is a valid \ncodeword C(x) with no transmission errors. \nThe syndrome polynomial S(x) is defined as S(x)=S0 + S1x + … + \nS2t-1x2t-1 =\ni\nt\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P001-B00008",
+    "paper_id": "R088",
+    "pdf_page": 1,
+    "bbox": [
+      364.6801452636719,
+      663.9217529296875,
+      374.6478576660156,
+      669.7838134765625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1\n2\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P001-B00009",
+    "paper_id": "R088",
+    "pdf_page": 1,
+    "bbox": [
+      369.3603210449219,
+      663.9887084960938,
+      470.4973449707031,
+      679.2637939453125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "0\n, with Si=\nij\nn\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P001-B00010",
+    "paper_id": "R088",
+    "pdf_page": 1,
+    "bbox": [
+      450.24005126953125,
+      663.9885864257812,
+      452.91754150390625,
+      669.9165649414062
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P001-B00011",
+    "paper_id": "R088",
+    "pdf_page": 1,
+    "bbox": [
+      450.7198791503906,
+      664.2716674804688,
+      565.2896728515625,
+      679.5164794921875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "0\n, where α is a root of \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P001-B00012",
+    "paper_id": "R088",
+    "pdf_page": 1,
+    "bbox": [
+      313.9195861816406,
+      680.6939086914062,
+      565.30029296875,
+      735.3836669921875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "primitive polynomial p(x)=x8+x4+x3+x2+1 and t=8, hence a \nprimitive element in GF(28). Fig. 2 shows the syndrome cell and the \nsyndrome computation block. \n \n \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P002-B00013",
+    "paper_id": "R088",
+    "pdf_page": 2,
+    "bbox": [
+      261.0,
+      134.65963745117188,
+      306.57720947265625,
+      143.9995574951172
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "S0 , S1, .....,S14, S15\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P002-B00014",
+    "paper_id": "R088",
+    "pdf_page": 2,
+    "bbox": [
+      115.19999694824219,
+      73.21964263916016,
+      118.19066619873047,
+      87.94246673583984
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "0\n1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P002-B00015",
+    "paper_id": "R088",
+    "pdf_page": 2,
+    "bbox": [
+      54.119998931884766,
+      70.21964263916016,
+      136.24356079101562,
+      88.91960906982422
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "D\nSi-1\nRn\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P002-B00016",
+    "paper_id": "R088",
+    "pdf_page": 2,
+    "bbox": [
+      73.91999816894531,
+      126.5641098022461,
+      82.41769409179688,
+      134.18814086914062
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "αi+1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P002-B00017",
+    "paper_id": "R088",
+    "pdf_page": 2,
+    "bbox": [
+      180.47999572753906,
+      45.83563232421875,
+      251.29432678222656,
+      51.90812301635742
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "S0\nS1\nS2\nS3\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P002-B00018",
+    "paper_id": "R088",
+    "pdf_page": 2,
+    "bbox": [
+      180.72000122070312,
+      77.99560546875,
+      251.53433227539062,
+      84.06809997558594
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "S7\nS6\nS5\nS4\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P002-B00019",
+    "paper_id": "R088",
+    "pdf_page": 2,
+    "bbox": [
+      179.8800048828125,
+      110.3955078125,
+      251.8943328857422,
+      116.46800231933594
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "S8\nS9\nS10\nS11\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P002-B00020",
+    "paper_id": "R088",
+    "pdf_page": 2,
+    "bbox": [
+      180.1199951171875,
+      142.67559814453125,
+      253.33334350585938,
+      148.7480926513672
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "S15\nS14\nS13\nS12\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P002-B00021",
+    "paper_id": "R088",
+    "pdf_page": 2,
+    "bbox": [
+      277.44000244140625,
+      45.619728088378906,
+      280.4306640625,
+      53.14223861694336
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "0\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P002-B00022",
+    "paper_id": "R088",
+    "pdf_page": 2,
+    "bbox": [
+      48.95970153808594,
+      155.84996032714844,
+      288.22747802734375,
+      191.66427612304688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "(a)\n(b)\nFig. 2. (a) Syndrome cell Si, (b) Syndrome computation block. \n \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P002-B00023",
+    "paper_id": "R088",
+    "pdf_page": 2,
+    "bbox": [
+      48.959999084472656,
+      211.8717041015625,
+      300.3959655761719,
+      297.86370849609375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The Syndrome polynomial S(x) is used in the KES block for \nsolving the key equation S(x)σ(x) = ω(x) mod x2t. Solving for this \nequation we computes the error-locator polynomial σ(x) = σtxt + \nσt-1xt-1 +…..+ σ0 and the error value polynomial ω(x) = ωt-1xt-1 +…..+ \nω1x + ω0. In designing the KES block, the proposed PrME algorithm \nblock is utilized to reduce the hardware complexity and improve the \nclock frequency. The details of novel PrME algorithm block is \ndescribed in section III. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P002-B00024",
+    "paper_id": "R088",
+    "pdf_page": 2,
+    "bbox": [
+      48.95970153808594,
+      318.0716857910156,
+      300.3913879394531,
+      501.8634033203125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "After the KES block, the error locator polynomial σ(x) and the \nerror value polynomial ω(x) are then fed into the Chien search \nalgorithm block, which calculates the roots of the error locator \npolynomial. Forney algorithm block works in parallel with the Chien \nsearch block to calculate the magnitude of the error symbol at each \nerror location. Let the error locator polynomial of degree n over \nGF(2m) be defined by, σ(x) = σtxt + σt-1xt-1 +…..+ σ0, where the \ncoefficients σi ε GF(2m)  for 0 ≤ i ≤ t-1. It is well known that Chien \nsearch algorithm [2] can be used to find the roots of an error locator \npolynomial of degree t in GF(2m), where t is the maximum number of \nerrors that can be corrected in the RS code. Fig. 3 shows the Chien \nsearch block, Forney algorithm and error correction blocks, which \ngenerate the error value and then the corrected symbol. Each error \nvalue is simply added (XORing in binary) to the received symbol \nfetched from a FIFO to produce the corrected symbol. At the locations \nwhere no errors have occurred, the error values are zero and thus do \nnot change the received polynomial at those locations when added. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P002-B00025",
+    "paper_id": "R088",
+    "pdf_page": 2,
+    "bbox": [
+      48.958839416503906,
+      607.3348999023438,
+      300.34942626953125,
+      651.5211181640625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "A.  Modified Euclidean Algorithm  \n The ME algorithm is used to obtain the error locator polynomial σ(x) \nand the error value polynomial ω(x) by solving the key equation \nS(x)σ(x)=ω(x) mod x2t.  \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P002-B00026",
+    "paper_id": "R088",
+    "pdf_page": 2,
+    "bbox": [
+      319.44000244140625,
+      241.1009979248047,
+      559.8457641601562,
+      251.9758758544922
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 3. (a) Chien search cell Ci, (b) Chien search block, (c) Forney \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P002-B00027",
+    "paper_id": "R088",
+    "pdf_page": 2,
+    "bbox": [
+      313.9197082519531,
+      251.90098571777344,
+      507.3820495605469,
+      291.29681396484375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "algorithm and error correction block. \n \nInput:   S(x), x2t \nInitialization:   \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P002-B00028",
+    "paper_id": "R088",
+    "pdf_page": 2,
+    "bbox": [
+      313.9193420410156,
+      290.58935546875,
+      504.7084045410156,
+      484.25738525390625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "R0(x) = x2t, Q0(x) = S(x), L0(x) = 0, U0(x) = 1;  \ndeg(R0(x)) = 2t, deg(Q0(x)) = 2t -1 ; \nl0 = deg(R0(x)) - deg(Q0(x));  \nIndex ‘i’ is initialized to 0;   \nIndex ‘Step’ is initialized to 1;     \n \nStart Algorithm:   \n   while (Step ≤  2t) do  \n \n  begin  \n \n \n \nStep ← Step + 1; \n \n      i ← i + 1; \n \n \n \nai-1 ← leading coefficient of Ri-1(x) \n \n \n \nbi-1 ← leading coefficient of Qi-1(x)  \nif (deg(Ri(x)) < t) \n \n \n \nbegin \n \n \n \n \nRi(x) = Ri(x); \nQi(x) = Qi(x); \n \n \n \n \nLi(x) = Li(x); \n \n \n \n \nUi(x) = Ui(x); \n \nSkip the following statements & stop the algorithm.   \nend \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P002-B00029",
+    "paper_id": "R088",
+    "pdf_page": 2,
+    "bbox": [
+      313.9195861816406,
+      484.47637939453125,
+      565.5419921875,
+      722.9912109375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "if (li-1 ≥ 0) \n \n \n \n \nbegin \n \n \n \n \n \nRi(x) = [bi-1 Ri-1(x)] – x|li-1| [ai-1 Qi-1(x)];                (1a) \n \n \n \n \n \nQi(x) = Qi-1(x);                                                      (2a)  \nLi(x) = [bi-1 Li-1(x)] – x|li-1| [ai-1 Ui-1(x)];                (3a) \n \n \n \n \n \nUi(x) = Ui-1(x);                                                      (4a) \n \n \n \n \nend \n \n \n \nelse \n \n \n \n \nbegin \n \n \n \n \n \nRi(x) = [ai-1 Qi-1(x)] – x|li-1| [bi-1 Ri-1(x)];               (1b) \n \n \n \n \n \nQi(x) = Ri-1(x);                                                      (2b) \n \n \n \n \n \nLi(x) = [ai-1 Ui-1(x)] – x|li-1| [bi-1 Li-1(x)];               (3b) \n \n \n \n \n \nUi(x) = Li-1(x);                                                      (4b) \n \n \n \n \nend \n \n \n \nli-1 ← deg(Ri-1(x)) – deg(Qi-1(x));                                   (5) \n \n    end \nOutput:  σ(x), ω(x); \n \nIn i-th iteration, ai-1 and bi-1 are the leading coefficients of \nRi-1(x) and Qi-1(x), respectively, and the algorithm stops when \ndeg(Ri(x)) < t, where deg(•) denotes the degree of a \npolynomial. \n \n \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P003-B00030",
+    "paper_id": "R088",
+    "pdf_page": 3,
+    "bbox": [
+      174.59976196289062,
+      167.33050537109375,
+      230.6606903076172,
+      171.94761657714844
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "8\n8\n8\n8\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P003-B00031",
+    "paper_id": "R088",
+    "pdf_page": 3,
+    "bbox": [
+      64.19999694824219,
+      104.6431655883789,
+      77.59284973144531,
+      110.35236358642578
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Ri-1(x)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P003-B00032",
+    "paper_id": "R088",
+    "pdf_page": 3,
+    "bbox": [
+      64.68038177490234,
+      114.4831314086914,
+      78.31273651123047,
+      120.31238555908203
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Qi-1(x)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P003-B00033",
+    "paper_id": "R088",
+    "pdf_page": 3,
+    "bbox": [
+      65.64000701904297,
+      125.1629409790039,
+      79.03285217285156,
+      130.9922637939453
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Ui-1(x)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P003-B00034",
+    "paper_id": "R088",
+    "pdf_page": 3,
+    "bbox": [
+      65.52030181884766,
+      134.76290893554688,
+      78.31273651123047,
+      140.59230041503906
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Li-1(x)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P003-B00035",
+    "paper_id": "R088",
+    "pdf_page": 3,
+    "bbox": [
+      53.64039993286133,
+      58.563026428222656,
+      79.15296936035156,
+      64.39234161376953
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "deg(Ri-1(x))\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P003-B00036",
+    "paper_id": "R088",
+    "pdf_page": 3,
+    "bbox": [
+      54.24040985107422,
+      68.5231704711914,
+      79.99285888671875,
+      74.35236358642578
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "deg(Qi-1(x))\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P003-B00037",
+    "paper_id": "R088",
+    "pdf_page": 3,
+    "bbox": [
+      84.23999786376953,
+      102.29052734375,
+      86.42068481445312,
+      106.66758728027344
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "8\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P003-B00038",
+    "paper_id": "R088",
+    "pdf_page": 3,
+    "bbox": [
+      83.87995147705078,
+      112.25067138671875,
+      86.06063842773438,
+      116.62773132324219
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "8\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P003-B00039",
+    "paper_id": "R088",
+    "pdf_page": 3,
+    "bbox": [
+      83.5198974609375,
+      121.73077392578125,
+      85.7005844116211,
+      126.10783386230469
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "8\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P003-B00040",
+    "paper_id": "R088",
+    "pdf_page": 3,
+    "bbox": [
+      83.5198974609375,
+      132.77069091796875,
+      85.7005844116211,
+      137.1477508544922
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "8\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P003-B00041",
+    "paper_id": "R088",
+    "pdf_page": 3,
+    "bbox": [
+      85.08000183105469,
+      56.57049560546875,
+      87.26068878173828,
+      60.94755935668945
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "5\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P003-B00042",
+    "paper_id": "R088",
+    "pdf_page": 3,
+    "bbox": [
+      84.2398910522461,
+      66.8907470703125,
+      86.42057800292969,
+      71.26780700683594
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "5\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P003-B00043",
+    "paper_id": "R088",
+    "pdf_page": 3,
+    "bbox": [
+      140.39999389648438,
+      331.0142517089844,
+      141.61996459960938,
+      335.8630065917969
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "0\n1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P003-B00044",
+    "paper_id": "R088",
+    "pdf_page": 3,
+    "bbox": [
+      140.16000366210938,
+      339.17425537109375,
+      141.49998474121094,
+      344.2630310058594
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1\n0\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P003-B00045",
+    "paper_id": "R088",
+    "pdf_page": 3,
+    "bbox": [
+      100.31999969482422,
+      323.8680419921875,
+      107.90645599365234,
+      329.04193115234375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "R i-1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P003-B00046",
+    "paper_id": "R088",
+    "pdf_page": 3,
+    "bbox": [
+      100.80000305175781,
+      335.6280517578125,
+      108.62673950195312,
+      340.80194091796875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Q i-1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P003-B00047",
+    "paper_id": "R088",
+    "pdf_page": 3,
+    "bbox": [
+      153.47999572753906,
+      330.7742614746094,
+      154.8199920654297,
+      335.7430114746094
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1\n0\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P003-B00048",
+    "paper_id": "R088",
+    "pdf_page": 3,
+    "bbox": [
+      147.9600067138672,
+      323.9010925292969,
+      156.86874389648438,
+      327.57452392578125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "start1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P003-B00049",
+    "paper_id": "R088",
+    "pdf_page": 3,
+    "bbox": [
+      153.47999572753906,
+      341.3342590332031,
+      154.8199920654297,
+      346.3030090332031
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1\n0\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P003-B00050",
+    "paper_id": "R088",
+    "pdf_page": 3,
+    "bbox": [
+      147.72000122070312,
+      349.10107421875,
+      156.5085906982422,
+      352.7745056152344
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "start1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P003-B00051",
+    "paper_id": "R088",
+    "pdf_page": 3,
+    "bbox": [
+      140.5199737548828,
+      363.8942565917969,
+      141.85997009277344,
+      369.1030578613281
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "0\n1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P003-B00052",
+    "paper_id": "R088",
+    "pdf_page": 3,
+    "bbox": [
+      140.52000427246094,
+      372.17425537109375,
+      141.9800262451172,
+      377.50286865234375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1\n0\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P003-B00053",
+    "paper_id": "R088",
+    "pdf_page": 3,
+    "bbox": [
+      100.80000305175781,
+      356.988037109375,
+      107.90645599365234,
+      362.16192626953125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "L i-1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P003-B00054",
+    "paper_id": "R088",
+    "pdf_page": 3,
+    "bbox": [
+      100.68000030517578,
+      368.988037109375,
+      108.38655853271484,
+      374.16192626953125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "U i-1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P003-B00055",
+    "paper_id": "R088",
+    "pdf_page": 3,
+    "bbox": [
+      96.12000274658203,
+      273.4679260253906,
+      114.38150024414062,
+      278.64190673828125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "deg(R i-1)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P003-B00056",
+    "paper_id": "R088",
+    "pdf_page": 3,
+    "bbox": [
+      96.72000122070312,
+      299.3880310058594,
+      115.10150146484375,
+      304.5619201660156
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "deg(Q i-1)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P003-B00057",
+    "paper_id": "R088",
+    "pdf_page": 3,
+    "bbox": [
+      177.72000122070312,
+      275.4541320800781,
+      178.93997192382812,
+      280.3028869628906
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "0\n1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P003-B00058",
+    "paper_id": "R088",
+    "pdf_page": 3,
+    "bbox": [
+      177.72000122070312,
+      283.6142578125,
+      178.93997192382812,
+      288.5830078125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1\n0\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P003-B00059",
+    "paper_id": "R088",
+    "pdf_page": 3,
+    "bbox": [
+      195.72000122070312,
+      281.06109619140625,
+      202.57730102539062,
+      289.0992431640625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "-\n1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P003-B00060",
+    "paper_id": "R088",
+    "pdf_page": 3,
+    "bbox": [
+      208.67999267578125,
+      274.0142517089844,
+      209.89996337890625,
+      279.2228698730469
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1\n0\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P003-B00061",
+    "paper_id": "R088",
+    "pdf_page": 3,
+    "bbox": [
+      208.67999267578125,
+      286.4942626953125,
+      210.01998901367188,
+      291.8228759765625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1\n0\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P003-B00062",
+    "paper_id": "R088",
+    "pdf_page": 3,
+    "bbox": [
+      229.9199981689453,
+      266.6240234375,
+      231.55174255371094,
+      269.8992614746094
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "0\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P003-B00063",
+    "paper_id": "R088",
+    "pdf_page": 3,
+    "bbox": [
+      229.9199981689453,
+      273.5838623046875,
+      231.55174255371094,
+      276.8591003417969
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P003-B00064",
+    "paper_id": "R088",
+    "pdf_page": 3,
+    "bbox": [
+      229.9199981689453,
+      287.3840026855469,
+      231.55174255371094,
+      290.65924072265625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P003-B00065",
+    "paper_id": "R088",
+    "pdf_page": 3,
+    "bbox": [
+      229.7999725341797,
+      294.1037902832031,
+      231.4317169189453,
+      297.3790283203125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "0\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P003-B00066",
+    "paper_id": "R088",
+    "pdf_page": 3,
+    "bbox": [
+      153.83999633789062,
+      319.0639953613281,
+      155.47174072265625,
+      322.3392333984375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "8\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P003-B00067",
+    "paper_id": "R088",
+    "pdf_page": 3,
+    "bbox": [
+      221.75999450683594,
+      280.10107421875,
+      230.66873168945312,
+      283.7745056152344
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "start4\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P003-B00068",
+    "paper_id": "R088",
+    "pdf_page": 3,
+    "bbox": [
+      124.68012237548828,
+      283.3410949707031,
+      142.27503967285156,
+      291.2113037109375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "if (deg(Ri-1) \n< deg(Qi-1))\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P003-B00069",
+    "paper_id": "R088",
+    "pdf_page": 3,
+    "bbox": [
+      126.48013305664062,
+      291.2611999511719,
+      140.5974884033203,
+      294.93463134765625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "sw <= '1' \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P003-B00070",
+    "paper_id": "R088",
+    "pdf_page": 3,
+    "bbox": [
+      126.48013305664062,
+      295.22100830078125,
+      139.7452850341797,
+      302.85455322265625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "else \nsw <= '0'\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P003-B00071",
+    "paper_id": "R088",
+    "pdf_page": 3,
+    "bbox": [
+      177.95994567871094,
+      294.89837646484375,
+      193.4943389892578,
+      312.383544921875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Check \nLeading \nCoeff. of \nQi-1 == 0\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P003-B00072",
+    "paper_id": "R088",
+    "pdf_page": 3,
+    "bbox": [
+      156.36000061035156,
+      295.7383728027344,
+      166.18641662597656,
+      299.8097839355469
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "start3\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P003-B00073",
+    "paper_id": "R088",
+    "pdf_page": 3,
+    "bbox": [
+      109.80000305175781,
+      376.5810852050781,
+      111.63013458251953,
+      380.2545166015625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "8\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P003-B00074",
+    "paper_id": "R088",
+    "pdf_page": 3,
+    "bbox": [
+      66.72000122070312,
+      284.2183532714844,
+      80.0855484008789,
+      288.2897644042969
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "\"10000\"\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P003-B00075",
+    "paper_id": "R088",
+    "pdf_page": 3,
+    "bbox": [
+      66.72000122070312,
+      298.85821533203125,
+      80.0855484008789,
+      302.92962646484375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "\"01111\"\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P003-B00076",
+    "paper_id": "R088",
+    "pdf_page": 3,
+    "bbox": [
+      71.15985870361328,
+      381.17730712890625,
+      85.94819641113281,
+      385.24871826171875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "U[0] = '1'\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P003-B00077",
+    "paper_id": "R088",
+    "pdf_page": 3,
+    "bbox": [
+      72.12000274658203,
+      402.6583557128906,
+      88.11005401611328,
+      406.7297668457031
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Start = '1'\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P003-B00078",
+    "paper_id": "R088",
+    "pdf_page": 3,
+    "bbox": [
+      74.16000366210938,
+      358.30804443359375,
+      111.63013458251953,
+      368.6145324707031
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "SR\n\"0\"\n8\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P003-B00079",
+    "paper_id": "R088",
+    "pdf_page": 3,
+    "bbox": [
+      78.4800033569336,
+      339.2280578613281,
+      111.75012969970703,
+      347.2545166015625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "8\nSR\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P003-B00080",
+    "paper_id": "R088",
+    "pdf_page": 3,
+    "bbox": [
+      74.76000213623047,
+      330.12030029296875,
+      112.23013305664062,
+      335.37451171875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "8\nx16\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P003-B00081",
+    "paper_id": "R088",
+    "pdf_page": 3,
+    "bbox": [
+      78.4800033569336,
+      291.861083984375,
+      110.31013488769531,
+      297.446044921875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "5\nSR\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P003-B00082",
+    "paper_id": "R088",
+    "pdf_page": 3,
+    "bbox": [
+      108.23999786376953,
+      284.7809753417969,
+      110.07012939453125,
+      288.45440673828125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "5\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P003-B00083",
+    "paper_id": "R088",
+    "pdf_page": 3,
+    "bbox": [
+      92.87999725341797,
+      395.4542541503906,
+      94.0999755859375,
+      397.9029846191406
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "0\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P003-B00084",
+    "paper_id": "R088",
+    "pdf_page": 3,
+    "bbox": [
+      92.87999725341797,
+      399.2943115234375,
+      94.0999755859375,
+      401.7430419921875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P003-B00085",
+    "paper_id": "R088",
+    "pdf_page": 3,
+    "bbox": [
+      92.87999725341797,
+      375.05426025390625,
+      94.0999755859375,
+      377.50299072265625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "0\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P003-B00086",
+    "paper_id": "R088",
+    "pdf_page": 3,
+    "bbox": [
+      92.87999725341797,
+      379.01434326171875,
+      94.0999755859375,
+      381.46307373046875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P003-B00087",
+    "paper_id": "R088",
+    "pdf_page": 3,
+    "bbox": [
+      92.87999725341797,
+      359.2142639160156,
+      94.0999755859375,
+      361.6629943847656
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "0\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P003-B00088",
+    "paper_id": "R088",
+    "pdf_page": 3,
+    "bbox": [
+      92.87999725341797,
+      363.4141845703125,
+      94.0999755859375,
+      365.8629150390625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P003-B00089",
+    "paper_id": "R088",
+    "pdf_page": 3,
+    "bbox": [
+      92.87999725341797,
+      342.05426025390625,
+      94.0999755859375,
+      344.50299072265625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "0\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P003-B00090",
+    "paper_id": "R088",
+    "pdf_page": 3,
+    "bbox": [
+      92.87999725341797,
+      346.1341552734375,
+      94.0999755859375,
+      348.5828857421875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P003-B00091",
+    "paper_id": "R088",
+    "pdf_page": 3,
+    "bbox": [
+      92.87999725341797,
+      326.4542541503906,
+      94.0999755859375,
+      328.9029846191406
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "0\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P003-B00092",
+    "paper_id": "R088",
+    "pdf_page": 3,
+    "bbox": [
+      92.87999725341797,
+      330.5341491699219,
+      94.0999755859375,
+      332.9828796386719
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P003-B00093",
+    "paper_id": "R088",
+    "pdf_page": 3,
+    "bbox": [
+      92.87999725341797,
+      295.3742370605469,
+      94.0999755859375,
+      297.8229675292969
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "0\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P003-B00094",
+    "paper_id": "R088",
+    "pdf_page": 3,
+    "bbox": [
+      92.87999725341797,
+      299.57415771484375,
+      94.0999755859375,
+      302.02288818359375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P003-B00095",
+    "paper_id": "R088",
+    "pdf_page": 3,
+    "bbox": [
+      92.87999725341797,
+      278.8142395019531,
+      94.0999755859375,
+      281.2629699707031
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "0\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P003-B00096",
+    "paper_id": "R088",
+    "pdf_page": 3,
+    "bbox": [
+      92.87999725341797,
+      283.25421142578125,
+      94.0999755859375,
+      285.70294189453125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P003-B00097",
+    "paper_id": "R088",
+    "pdf_page": 3,
+    "bbox": [
+      139.9199981689453,
+      393.43084716796875,
+      251.11488342285156,
+      398.5307922363281
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "start1\nstart2\nstart3\nstart4\nstart5\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P003-B00098",
+    "paper_id": "R088",
+    "pdf_page": 3,
+    "bbox": [
+      201.24014282226562,
+      430.7383728027344,
+      221.9316864013672,
+      439.2496337890625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "8-bit \ncomparator \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P003-B00099",
+    "paper_id": "R088",
+    "pdf_page": 3,
+    "bbox": [
+      56.160301208496094,
+      496.94097900390625,
+      293.0197448730469,
+      517.2242431640625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "(b) \nFig. 4. Pipelined recursive modified Euclidean (PrME) algorithm \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P003-B00100",
+    "paper_id": "R088",
+    "pdf_page": 3,
+    "bbox": [
+      48.959529876708984,
+      567.9810180664062,
+      300.41815185546875,
+      686.5607299804688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "In the ME algorithm, only one syndrome polynomial is computed \nin the time interval of one codeword. As a consequence, a substantial \nportion of the conventional systolic-array structure in [3]-[5] is \nalways idling. This fact makes it possible for more efficient design \nusing a single recursive processing element (PE) without \ndeteriorating the data processing rate. Fig. 4 shows the block diagram \nof the low-complexity PrME algorithm block, which consists of a \npipelined Degree Computation (DC) Unit, Polynomial Arithmetic \n(PA) \nUnit, \nParallel \nDegree \nDetection \n(PDD) \nUnit, \nand \nShift-Registers (SRs) connected by means of recursive loop. Fig. 4(b) \nshows a detailed PrME algorithm block with the PDD unit. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P003-B00101",
+    "paper_id": "R088",
+    "pdf_page": 3,
+    "bbox": [
+      48.95970153808594,
+      687.3114624023438,
+      300.39617919921875,
+      730.8959350585938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Degree Computation: The first part of the DC unit compares the \ndegrees of the Ri-1(x) and Qi-1(x) polynomials using a 5-bit \ncomparator. This comparison determines when the polynomials, Ri(x) \nand Qi(x) equations (3&4) need to be exchanged. Therefore, the \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P003-B00102",
+    "paper_id": "R088",
+    "pdf_page": 3,
+    "bbox": [
+      313.9197082519531,
+      28.871702194213867,
+      565.388916015625,
+      104.06338500976562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "exchange from equations (1&2) and the two polynomials Li(x) and \nUi(x) from control circuit computes li-1 in equation (5). The second \npart of the DC unit computes the degrees of both the Ri(x) and Qi(x) \npolynomials for the next ME iteration. These polynomial degree \nvalues are held constant until the next iteration to avoid any \ndependency between the two successive iterations since a single \nhighly pipelined ME algorithm block is utilized recursively.  \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P003-B00103",
+    "paper_id": "R088",
+    "pdf_page": 3,
+    "bbox": [
+      313.9195861816406,
+      104.8316650390625,
+      565.4138793945312,
+      321.2627868652344
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Polynomial Arithmetic: The PA unit processes the finite-field \narithmetic on each of the polynomials Ri-1(x), Qi-1(x), Ui-1(x) and \nLi-1(x), and generate the updated coefficients of each polynomial \nserially which are fed back into the PA unit in the descending order. \nFor the first iteration, a parallel to serial converter is used between the \nsyndrome block and the PrME algorithm block to serialize the \nsyndrome polynomial. The “start” signal is always aligned with the \nleading coefficients ai-1 and bi-1 of Ri(x) and Qi(x) polynomials, \nrespectively, to indicate the beginning of the polynomials. The “start” \nsignal, as well as xQ0(x) and xU0(x), is delayed by one time unit in \nsuch a manner that the leading coefficients of R1(x), Q1(x), L1(x) and \nU1(x) are properly initiated by the start signal at first iteration step of \nthe ME algorithm. The PA unit processes finite-field multiplications \nand additions. One PA unit contains four fully-pipelined Galois-field \nmultipliers, two Galois-field adders, and ten multiplexers in order to \ncalculate the equations (1)-(4). The PA unit has five pipelining stages \nto provide significant improvement to the clock frequency. The \neleven stage shift-registers are used to store the output of each \nrecursive iteration step. Therefore, the PrME algorithm block has \ntotal of sixteen pipelining stages.  \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P003-B00104",
+    "paper_id": "R088",
+    "pdf_page": 3,
+    "bbox": [
+      313.9197082519531,
+      322.03167724609375,
+      565.33447265625,
+      463.2959899902344
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Parallel Degree Detection: The proposed PDD structure detects \nand compares the degree of the Ri(x) and Qi(x) polynomials in parallel \nto generate the “stop” signal. At the end of each iteration step, the \n5-bit degree value in the DC unit is used to address the select line of \nthe multiplexers. These multiplexers are used to align the coefficients \nof both the Ri(x) and the Qi(x) polynomials. If 8-most significant \ncoefficients of both the polynomials are zeros, 8-least significant \ncoefficients are compared and then “stop” signal is generated. The \n“stop” signal is used as a second level synchronous reset for all the \nregisters in the PrME algorithm block and thus consequently puts the \nPA unit and the DC unit in the low-power mode. If Ri(x) > Qi(x), in \nwhich case error-locator polynomial σ(x) is Li(x) and the error value \npolynomial ω(x) is Ri(x), otherwise σ(x) is Ui(x) and ω(x) is Qi(x).  \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P003-B00105",
+    "paper_id": "R088",
+    "pdf_page": 3,
+    "bbox": [
+      340.5596923828125,
+      475.0946960449219,
+      542.1298828125,
+      485.1839904785156
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "IV. 80-GB/S 16-CHANNEL REED-SOLOMON DECODER   \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P003-B00106",
+    "paper_id": "R088",
+    "pdf_page": 3,
+    "bbox": [
+      313.9195861816406,
+      489.6210021972656,
+      565.391357421875,
+      716.7890625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "As the data rate reach 40-Gb/s and beyond, the hardware \ncomplexity and power consumption of the RS decoders can become \nthe barriers to integrate them at a low cost. Therefore, the proposed \nRS decoder using PrME algorithm block can be used in a multiple \nchannel configuration to obtain the desired throughput.  \nThe proposed RS decoder is a fully pipelined structure, running at \nmuch faster clock rate. Taking advantage of the low-complexity and \nhigh-speed of the proposed 5-Gb/s RS decoder channel, we can \nimplement the 16-channel RS decoder with capability to handle \n80-Gb/s data processing rates as shown in Fig. 5. The proposed \n16-channel RS decoder has sixteen RS decoders working \nindependently with respect to the core decoder logic, but sharing the \ncontrollers. A simple brute-force replicated implementation is chosen \nto keep the control logic in its simplest form. As the bandwidth of all \nthe key components of the RS decoder is fully utilized, the \ntime-multiplexing of the proposed RS decoder is not possible without \ndedicating multiple ME algorithm blocks in the single channel. For \nthis reason the multiple channel RS decoder structure proposed in this \npaper is implemented using identical RS decoder fingers. \n \n \n \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P004-B00107",
+    "paper_id": "R088",
+    "pdf_page": 4,
+    "bbox": [
+      159.36000061035156,
+      136.01943969726562,
+      207.63284301757812,
+      141.31289672851562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "16 x 522 x  8-bit D-FF FIFO\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P004-B00108",
+    "paper_id": "R088",
+    "pdf_page": 4,
+    "bbox": [
+      53.04011154174805,
+      52.20295715332031,
+      71.87389373779297,
+      62.094425201416016
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "16-Bytes\n@ 625 MHz\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P004-B00109",
+    "paper_id": "R088",
+    "pdf_page": 4,
+    "bbox": [
+      48.96030044555664,
+      143.90098571777344,
+      268.78533935546875,
+      164.30398559570312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 5. 80-Gb/s 16-channel Reed-Solomon decoder. \n \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P004-B00110",
+    "paper_id": "R088",
+    "pdf_page": 4,
+    "bbox": [
+      48.95970153808594,
+      178.9413299560547,
+      300.4595947265625,
+      271.7041931152344
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The proposed ultra high-speed RS decoder using PrME algorithm \nblock was first modeled in Verilog HDL and functionally verified \nusing CADENCE NC-Verilog simulator. The outputs from the \nVerilog coded architecture are validated against a bit-accurate \nC-coded model. After functional validation, the architecture was \nsynthesized for appropriate time and area constraints using \nSYNOPSYS Design Compiler. TSMC 0.13-µm CMOS technology \nand standard cell library optimized for a 1.2V supply voltage was \nused. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P004-B00111",
+    "paper_id": "R088",
+    "pdf_page": 4,
+    "bbox": [
+      48.95970153808594,
+      272.0614929199219,
+      300.4043273925781,
+      542.6609497070312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Table I shows the comparison of critical path delay and latency for \nvarious KES blocks. The critical path of the proposed RS decoder is \nthe 5-bit comparator in the DC unit, and thus the critical path delay is \ndefined as 3Tor2+Txnor2+Tmux2+Tff. The initial latency for the proposed \nRS decoder is 2n+12 clock cycles, after a corrected codeword is \ngenerated every n clock cycles. Table II summarizes the hardware \ncomplexity of the various KES architectures. It can be seen that, in \ncomparison to the conventional KES blocks [5]-[8], the proposed \nPrME algorithm block requires only 4 finite-field multipliers, 2 \nfinite-field adders and 170 D-FFs. As a result, it shows significantly \nreduced hardware-complexity as compared to the conventional ME \nalgorithm [5][8], Euclidean algorithm [6], and BM algorithm [7] \nblocks. Table III compares the gate count, clock rate, latency and \nthroughput of several RS decoders. Comparing the core logic for the \nRS decoders (without FIFO memory), the proposed RS decoder \nrequires only 20% and 44% of the gate count of the RS decoders using \nprevious systolic-array ME algorithm [5] and Euclidean algorithm \n[6], respectively. It is seen that comparing with the RS decoder using \nparallel MEA block [8], the proposed RS decoder requires only 63% \nof the gate count. Table IV compares the gate count for the \n16-channel RS decoders. Our proposed 16-channel RS decoder using \nPrME algorithm block has 80-Gb/s data processing rate and a gate \ncount of 393 K. As a result, the proposed 80-Gb/s RS decoder core \nlogic complexity is similar to that of the 40-Gb/s design, while its data \nprocessing rate is significantly higher. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P004-B00112",
+    "paper_id": "R088",
+    "pdf_page": 4,
+    "bbox": [
+      48.96030044555664,
+      569.9009399414062,
+      300.4104919433594,
+      699.2623901367188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "In this paper, the ultra high-speed RS decoder using the PrME \nalgorithm block is presented. A high-speed, low-complexity PrME \nalgorithm block is proposed and applied to the design of ultra \nhigh-speed RS decoder architecture. The pipelined recursive structure \nenables us to implement the high-speed, low-complexity PrME \nalgorithm block, which has only one processing element. As a result, \nthe proposed 80-Gb/s 16-channel RS decoder has a hardware \ncomplexity comparable to a previously published 40-Gb/s RS \ndecoder design [8]. The proposed 80-Gb/s 16-channel RS decoder is \nthe highest throughput implementation to date and is projected \ntowards the next generation FEC devices for optical communications \nwith a data rate of 40-Gb/s and beyond. \n",
+    "overlapping_table_regions": [
+      "R088-P004-F01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P004-B00113",
+    "paper_id": "R088",
+    "pdf_page": 4,
+    "bbox": [
+      313.9200134277344,
+      53.676387786865234,
+      565.17236328125,
+      112.10397338867188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Proposed PrME  \n3Tor2+Txnor2+Tmux2 +Tff \n2n+12 \nSystolic ME [5] \n3Tor2+Txnor2+Tmux2+Tff \n10t \nEA [6] \nTrom+Tand2+2Tmult+Tadd+2Tmux2+Tff \n2t \nRiBM [7] \nTmult+Tadd+Tff \n2t \nParallel ME [8] \nTmult+Tadd+Tff \n2t+2 \n \n",
+    "overlapping_table_regions": [
+      "R088-P004-T01",
+      "R088-P004-T02",
+      "R088-P004-T03"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P004-B00114",
+    "paper_id": "R088",
+    "pdf_page": 4,
+    "bbox": [
+      419.76031494140625,
+      123.99504852294922,
+      519.2119750976562,
+      142.01593017578125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "ME [5] \nEA [6] \nRiBM \n",
+    "overlapping_table_regions": [
+      "R088-P004-T03"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P004-B00115",
+    "paper_id": "R088",
+    "pdf_page": 4,
+    "bbox": [
+      501.9604797363281,
+      133.1148681640625,
+      513.329833984375,
+      142.01513671875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "[7] \n",
+    "overlapping_table_regions": [
+      "R088-P004-T03"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P004-B00116",
+    "paper_id": "R088",
+    "pdf_page": 4,
+    "bbox": [
+      536.1610107421875,
+      133.1148681640625,
+      562.5313720703125,
+      142.01513671875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "ME [8] \n",
+    "overlapping_table_regions": [
+      "R088-P004-T03"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P004-B00117",
+    "paper_id": "R088",
+    "pdf_page": 4,
+    "bbox": [
+      313.9200134277344,
+      146.31658935546875,
+      558.231201171875,
+      195.14401245117188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Multipliers \n4 \n8t \n3t+1 \n6t+2 \n6t+2 \nAdders \n2 \n8t \n4t+1 \n3t+1 \n3t+1 \nD-FFs \n170 \n78t+4 \n14t+6 \n6t+2 \n6t+4 \nMUXes \n30 \n40t+2 \n11t+4 \n3t+1 \nN/A \n \n",
+    "overlapping_table_regions": [
+      "R088-P004-T03",
+      "R088-P004-T04"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P004-B00118",
+    "paper_id": "R088",
+    "pdf_page": 4,
+    "bbox": [
+      341.1600036621094,
+      195.996337890625,
+      537.6655883789062,
+      204.8966064453125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Table III. Implementation Results of RS(255,239) Decoders. \n",
+    "overlapping_table_regions": [
+      "R088-P004-T04"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P004-B00119",
+    "paper_id": "R088",
+    "pdf_page": 4,
+    "bbox": [
+      450.4798889160156,
+      215.436279296875,
+      476.850341796875,
+      224.3365478515625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "ME [5] \n",
+    "overlapping_table_regions": [
+      "R088-P004-T04"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P004-B00120",
+    "paper_id": "R088",
+    "pdf_page": 4,
+    "bbox": [
+      493.2004089355469,
+      210.75616455078125,
+      559.6469116210938,
+      224.3365478515625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "ME [8] \nEA [6] \n",
+    "overlapping_table_regions": [
+      "R088-P004-T04"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P004-B00121",
+    "paper_id": "R088",
+    "pdf_page": 4,
+    "bbox": [
+      316.9200134277344,
+      226.716552734375,
+      559.4442749023438,
+      295.61700439453125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Syndrome \n3,000 \n3,000 \n2,500 \n3,000 \nKES \n17,000 \n117,500 \n21,000 \n44,700 \nChien, Forney, Error \n4,600 \n4,600 \n15,000 \n4,600 \nTotal # of Gates \n24,600 \n124,600 \n38,500 \n55,600 \nClock Rate (MHz) \n625 \n625 \n112 \n300 \nLatency (clocks) \n522 \n(0.83µs) \n",
+    "overlapping_table_regions": [
+      "R088-P004-T04",
+      "R088-P004-T05"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P004-B00122",
+    "paper_id": "R088",
+    "pdf_page": 4,
+    "bbox": [
+      449.1600341796875,
+      276.8761901855469,
+      478.1682434082031,
+      295.61663818359375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "355 \n(0.57µs) \n",
+    "overlapping_table_regions": [
+      "R088-P004-T04",
+      "R088-P004-T05"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P004-B00123",
+    "paper_id": "R088",
+    "pdf_page": 4,
+    "bbox": [
+      493.79962158203125,
+      276.8761901855469,
+      518.8482055664062,
+      295.61663818359375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "168 \n(1.5µs) \n",
+    "overlapping_table_regions": [
+      "R088-P004-T04",
+      "R088-P004-T05"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P004-B00124",
+    "paper_id": "R088",
+    "pdf_page": 4,
+    "bbox": [
+      321.239990234375,
+      276.8761901855469,
+      561.8081665039062,
+      324.6564025878906
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "287 \n(0.96µs) \nThroughput (Gb/s) \n5 \n5 \n2.5 \n2.4 \n \nTable IV. Implementation Results of 16-Channel RS Decoders. \n",
+    "overlapping_table_regions": [
+      "R088-P004-T04",
+      "R088-P004-T05"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P004-B00125",
+    "paper_id": "R088",
+    "pdf_page": 4,
+    "bbox": [
+      468.83984375,
+      326.0754699707031,
+      497.2347106933594,
+      344.0954895019531
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Systolic \n ME [5] \n",
+    "overlapping_table_regions": [
+      "R088-P004-T05"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P004-B00126",
+    "paper_id": "R088",
+    "pdf_page": 4,
+    "bbox": [
+      525.3602294921875,
+      327.8756103515625,
+      554.1386108398438,
+      345.8956604003906
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Parallel \n ME [8] \n",
+    "overlapping_table_regions": [
+      "R088-P004-T05"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P004-B00127",
+    "paper_id": "R088",
+    "pdf_page": 4,
+    "bbox": [
+      316.79998779296875,
+      350.1965637207031,
+      562.5164794921875,
+      418.85662841796875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Syndrome \n48,000 \n48,000 \n40,000 \nKES  \n272,000 \n468,000 \n84,000 \nChien, Forney, Error \n73,000 \n73,000 \n240,000 \nTotal # of Gates \n393,000 \n589,000 \n364,000 \nClock Rate (MHz) \n625 \n625 \n112 \nThroughput (Gb/s) \n80 \n80 \n40 \nTechnology \n0.13µm, 1.2V \n0.13µm, 1.2V \n0.16µm, 1.5V \n",
+    "overlapping_table_regions": [
+      "R088-P004-T05"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P004-B00128",
+    "paper_id": "R088",
+    "pdf_page": 4,
+    "bbox": [
+      313.9195861816406,
+      445.935302734375,
+      565.3634033203125,
+      507.74420166015625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "[1] “Forward \nError \nCorrection \nfor \nSubmarine \nSystems,” \nTelecommunication Standardization Section, International \nTelecom. Union, ITU-T Recommendation G.975, Oct. 2000. \n[2] S. \nB. \nWicker, \n“Error \nControl \nSystems \nfor \nDigital \nCommunication and Storage,”   Prentice Hall, 1995. \n[3] H. M. Shao, T. K. Truong, L. J. Deutsch, J. H. Yuen and I. S. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P004-B00129",
+    "paper_id": "R088",
+    "pdf_page": 4,
+    "bbox": [
+      313.9200134277344,
+      508.1014709472656,
+      565.372314453125,
+      549.1441650390625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Reed, “A VLSI Design of a Pipeline Reed-Solomon Decoder,” \nIEEE Trans. on Computers, vol. C-34, no.5, pp.393-403, May. \n1985. \n[4] W. Wilhelm, “A New Scalable VLSI Architecture for \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P004-B00130",
+    "paper_id": "R088",
+    "pdf_page": 4,
+    "bbox": [
+      313.9198913574219,
+      549.4315795898438,
+      567.571533203125,
+      611.1844482421875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Reed-Solomon Decoders,” IEEE Jour. of Solid-State Circuits, \nvol. 34, no. 3, Mar. 1999. \n[5] H. \nLee, \n“High-Speed \nVLSI \nArchitecture \nfor \nParallel \nReed-Solomon Decoder,” IEEE Trans. On VLSI Systems, vol. 11, \nno. 2, pp. 288-294, April. 2003. \n[6] H. Lee, “An Area-Efficient Euclidean Algorithm Block for \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P004-B00131",
+    "paper_id": "R088",
+    "pdf_page": 4,
+    "bbox": [
+      313.9197082519531,
+      611.4716796875,
+      565.3381958007812,
+      642.144287109375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Reed-Solomon Decoder,” IEEE Computer Society Annual \nSymposium on VLSI, pp. 209-210, Feb. 2003. \n[7] D. V. Sarwate and N. R. Shanbhag, “High-Speed Architecture \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P004-B00132",
+    "paper_id": "R088",
+    "pdf_page": 4,
+    "bbox": [
+      313.9195861816406,
+      642.5516967773438,
+      565.2896118164062,
+      673.2245483398438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "for Reed-Solomon Decoders,” IEEE Trans. on VLSI Systems, \nvol. 9, no. 5, pp. 641-655, Oct. 2001. \n[8] L. Song, M-L. Yu and M. S. Shaffer, “10 and 40-Gb/s Forward \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  },
+  {
+    "evidence_id": "R088-P004-B00133",
+    "paper_id": "R088",
+    "pdf_page": 4,
+    "bbox": [
+      331.9193115234375,
+      673.5115966796875,
+      565.3134155273438,
+      704.1842651367188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Error Correction Devices for Optical Communications,” IEEE \nJournal of Solid-State Circuits, vol. 37, no. 11, pp. 1565-1573, \nNov. 2002.  \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R088-0.pdf",
+    "source_sha256": "6d5a4c8d19b466395af93286c1acca5f40d52e7540f3f8132f0c2a5ca458c1e8"
+  }
+]

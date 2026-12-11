@@ -1,0 +1,164 @@
+TABLE II
+COMPLEXITY AND CRITICAL PATH COMPARISONS FOR RESOURCE-SHAREABLE ENCODERS WITH DIFFERENT PARALLELISMS FOR A
+13-ERROR-CORRECTING RS (255,229) CODE
+p
+Design
+Encoding
+Syndrome computation
+Total area
+Critical path
+ATP
+Latency
+(# of XORs)
+(# of XORs)
+(normalized)
+(# of gates)
+(normalized)
+(# of clks)
+13
+[1] unfolded
+13208
+-
+13208 (1)
+676
+8928608 (65)
+20
+[5]⋆†
+32528
+11583
+44111 (3.34)
+4
+176444 (1.29)
+22
+[8]†
+11706
+10959
+22665 (1.72)
+8
+181320 (1.32)
+20
+Proposed⋆
+34285
+-
+34285 (2.60)
+4
+137140 (1)
+22
+26
+[1] unfolded
+25792
+-
+25792 (1)
+1352
+34870784 (190)
+10
+[5]⋆†
+43199
+23151
+66350 (2.57)
+4
+265400 (1.45)
+13
+[8]†
+22388
+21903
+44291 (1.72)
+8
+354328 (1.93)
+10
+Proposed⋆
+45853
+-
+45853 (1.78)
+4
+183412 (1)
+13
+52
+[1] unfolded
+50960
+-
+50960 (1)
+2704
+137795840 (510)
+5
+[5]⋆†
+64156
+44820
+108976 (2.14)
+4
+435904 (1.61)
+8
+[8]†
+43786
+43572
+87358 (1.71)
+8
+698864 (2.59)
+5
+Proposed⋆
+67522
+-
+67522 (1.33)
+4
+270088 (1)
+8
+⋆Pipelining is applied to reduce the critical path
+† Extra units are added to enable syndrome computation
+and 2t −1 q-bit AND gates. In a p-unfolded architecture, p
+times more computation units are needed while the number
+of registers remains the same [10]. Hence, the p-unfolded
+architecture of the encoder in Fig. 3 requires 2tp constant
+multipliers, p(4t −1) adders, 2t q-bit registers, and p(2t −1)
+q-bit AND gates. Due to the concatenation, the computations
+carried out by the XOR and AND gates at the bottom of Fig.
+3 can not be implemented in a tree structure. Accordingly, as
+mentioned in Section II, the iteration bound of this architecture
+is T∞= (2t + 1)TXOR + (2t −1)TAND, which is around
+4tTXOR. As a result, the iteration bound of the p-unfolded
+architecture is pT∞= 4tpTXOR.
+The RS codes utilized in practical applications are typically
+constructed over moderate or smaller ﬁnite ﬁelds, such as
+GF(28), and have non-trivial error-correcting capability t. In
+this case, it can be observed from Table I that our proposed
+design apparently has much lower iteration bound and hence
+can achieve much shorter critical path compared to the p-
+unfolded version of the design in [1]. Also unlike the design
+in [1], the iteration bound of our architecture does not change
+with p or t. Hence, the speed advantage of our design would
+be even more signiﬁcant for higher parallelism and/or codes
+with higher error-correcting capability.
+The complexity of each constant multiplier is dependent on
+the constant. The multiplication with αi when i is not small
+requires more XOR gates than an adder. Hence, the areas of
+both the proposed design and that from [1] are dominated by
+the multipliers. For highly parallel design such that p is much
+larger than t, the area of the proposed encoder would become
+close to that of the unfolded version of the encoder from [1].
+V. COMPLEXITY AND ITERATION BOUND COMPARISONS
+FOR EXAMPLE RS ENCODERS
+To further illustrate the advantages of the proposed resource-
+shareable RS encoder, this section compares the proposed
+design with different parallelisms to the unfolded version of
+the design in [1] for an example (255, 229) RS code over
+GF(28) with t = (n−k)/2 = 13. There are no other existing
+design for resource-shareable RS encoder that can implement
+both encoding and syndrome computation. Hence, the combi-
+nation of traditional parallel LFSR RS encoders and syndrome
+computation units are utilized for further comparison.
+The complexities of our proposed design with p
+=
+13, 26, 52 are listed in Table II. The numbers of XOR gates
+are derived according to the actual numbers of ‘1’s in the
+binary constant matrices for the involved ﬁnite ﬁeld element
+multiplications. It is also assumed that the area of a register is
+around 3 times the area of an XOR gate. The iteration bound of
+our architecture is 4TXOR for codes over GF(28) regardless
+of p or t. Since the data paths in the non-feedback parts
+of Gi and the V matrix multiplication are longer, pipelining
+registers can be inserted into each part to reduce the critical
+path to 4 XOR gates. The total area in Table II includes the
+complexity of the pipelining registers. Similarly, the numbers
+of XOR gates for the unfolded versions of [1] listed in Table
+II are also derived according to the actual numbers of ‘1’s in
+156
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 11:10:11 UTC from IEEE Xplore.  Restrictions apply. 

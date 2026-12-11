@@ -1,0 +1,1752 @@
+[
+  {
+    "evidence_id": "R151-P001-B00001",
+    "paper_id": "R151",
+    "pdf_page": 1,
+    "bbox": [
+      219.58709716796875,
+      142.58984375,
+      400.47509765625,
+      207.11923217773438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Stefan Scholl, Norbert Wehn\nMicroelectronic Systems Design Research Group\nUniversity of Kaiserslautern\n67663 Kaiserslautern, Germany\nEmail: {scholl, wehn}@eit.uni-kl.de\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P001-B00002",
+    "paper_id": "R151",
+    "pdf_page": 1,
+    "bbox": [
+      48.95909881591797,
+      219.76075744628906,
+      301.0679931640625,
+      358.2601623535156
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Abstract—Soft decision decoding of Reed-Solomon codes can\nlargely improve frame errors rates over currently used hard\ndecision decoding. In this paper, we present a new hardware\nimplementation for soft decoding of Reed-Solomon codes based\non information set decoding. To our best knowledge this is the ﬁrst\nhardware implementation of information set decoding for long\nReed-Solomon codes. We propose a reduced complexity version\nof the decoding algorithm, that is optimized for efﬁcient hardware\nimplementation and enables high throughput. The decoder was\nimplemented on a Virtex 7 FPGA, achieving a gain of 0.75\ndB compared to conventional hard decision decoding and a\nthroughput of up to 1.19 GBit/s for the widely used RS(255,239).\nThis gain in FER is achieved with less complexity and more than\n15x larger throughput than other state-of-the-art architectures.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P001-B00003",
+    "paper_id": "R151",
+    "pdf_page": 1,
+    "bbox": [
+      48.959110260009766,
+      386.9404296875,
+      301.06317138671875,
+      463.3343811035156
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Forward error correction is an essential component of\ntoday’s communication systems. In many applications and\ncommunication standards Reed-Solomon (RS) codes are uti-\nlized, either as a standalone channel code or in concatenation\nwith convolutional codes, e.g. [2]. In this paper, we will put\nour main focus on the RS(255,239) code, because of its capital\nimportance for real world communication systems.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P001-B00004",
+    "paper_id": "R151",
+    "pdf_page": 1,
+    "bbox": [
+      48.95899963378906,
+      469.30255126953125,
+      301.0688171386719,
+      534.7363891601562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Traditionally Reed-Solomon codes are decoded with a\nhard decision decoder (HDD), using e.g. the well known\nBerlekamp-Massey algorithm [17]. In contrast to hard decision\ndecoding, soft decision decoding uses probabilistic information\non the received bits, which can lead to large improvements in\nframe error rate (FER) over HDD [8].\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P001-B00005",
+    "paper_id": "R151",
+    "pdf_page": 1,
+    "bbox": [
+      48.95899963378906,
+      540.7045288085938,
+      301.063232421875,
+      649.9747924804688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Soft decoding for block codes gained a lot of attraction\nin the last 20 years driven by Turbo and LDPC codes [11].\nThese codes have previously demonstrated the advantage of\nsoft decoding. RS codes are mainly hard decoded with HDD,\nbecause the decoding heuristics for Turbo and LDPC codes can\nnot directly be applied to RS codes (due to the dense struc-\nture of RS codes). However recently soft decoding heuristics\nhave been proposed using different approaches, that exhibit\nvery different FER and complexity. A selection of interesting\nalgorithms can be found in [5], [6], [8], [9], [14], [16], [19].\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P001-B00006",
+    "paper_id": "R151",
+    "pdf_page": 1,
+    "bbox": [
+      318.99658203125,
+      257.24371337890625,
+      571.1014404296875,
+      366.5134582519531
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Up to now, few hardware implementations on ASICs\nand FPGAs have been proposed for soft decoding of the\nRS(255,239) code. One trend becoming apparent are imple-\nmentations based on Chase decoding [6], especially the closely\nrelated low-complexity chase (LCC) algorithm [5]. These\nhardware implementations feature low hardware complexity\n[4] [10] [13]. However, this low complexity comes at the\nexpense of a rather poor FER. Implementations based on LCC\nprovide only little FER gain over HDD in the order of 0.3−0.4\ndB.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P001-B00007",
+    "paper_id": "R151",
+    "pdf_page": 1,
+    "bbox": [
+      318.9962158203125,
+      372.974609375,
+      571.1055297851562,
+      547.9974975585938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Another trend are implementations, that provide larger\ngains in FER. In [15] a FPGA implementation of a soft\ndecoder for a (shortened) RS(255,239) was presented based\non the adaptive belief propagation (ABP) algorithm [14]. It\nfeatures 0.75 dB gain (@FER = 10−4) and a throughput of\n32 MBit/s on a Stratix II FPGA. Another implementation based\non the stochastic Chase algorithm in [12] features 0.7 dB gain\n(@FER = 10−4) at a throughput of 50 MBit/s on a Virtex 5\nFPGA. Although the implementations based on ABP [15] and\nthe stochastic Chase algorithm [12] feature a comparatively\nlarge gain in FER, they achieve only small throughputs. So it\nis desirable to look for new algorithms, that provide a more\nefﬁcient approach and lead to implementations with a large\nFER gain and high throughput. Hardware implementations that\nprovide larger gains in FER and high throughput are yet not\nknown.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P001-B00008",
+    "paper_id": "R151",
+    "pdf_page": 1,
+    "bbox": [
+      318.99664306640625,
+      554.458251953125,
+      571.1060180664062,
+      707.88330078125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "In this paper, we present a new hardware implementation\nbased on a different algorithmic approach, that was so far not\nconsidered for RS codes. We implement a decoder based on\ninformation set decoding [7] called ordered-statistics decoding\n(OSD) [9] in a reduced complexity version (a modiﬁcated ver-\nsion of [3]). To our best knowledge this is the ﬁrst implementa-\ntion of information set decoding for long Reed-Solomon codes.\nInstead of implementing the OSD algorithm straightforward,\nwe consider a simpliﬁed version, which considerably reduces\nthe hardware complexity. We present a FPGA implementation\nfor the RS(255,239) and RS(63,55) code. For the RS(255,239)\nwe achieve a gain of 0.75 dB at a throughput of 1.19 GBit/s.\nFor the RS(63,55) code FER gain is 1.4 dB at a throughput\nof 690 MBit/s.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P001-B00009",
+    "paper_id": "R151",
+    "pdf_page": 1,
+    "bbox": [
+      150.20970153808594,
+      714.0244140625,
+      571.1000366210938,
+      735.6234741210938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The paper is structured as follows: In Section II we will\nintroduce the necessary notation. Section III reviews original\n978-3-9815370-2-4/DATE14/ c⃝2014 EDAA\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P002-B00010",
+    "paper_id": "R151",
+    "pdf_page": 2,
+    "bbox": [
+      48.95899963378906,
+      56.49077606201172,
+      301.06298828125,
+      110.96676635742188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "OSD and its reduced complexity version for hardware imple-\nmentation. The proposed hardware architecture can be found\nin detail in Section IV. Implementation results for a Xilinx\nVirtex 7 FPGA and a comparison with other state-of-the-art\ndecoders are presented in Section V.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P002-B00011",
+    "paper_id": "R151",
+    "pdf_page": 2,
+    "bbox": [
+      48.958900451660156,
+      214.8517303466797,
+      301.06536865234375,
+      352.33673095703125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "In the assumed transmission system, a binary vector of\ninformation bits u = (u0, u1, ..., uK−1), ui ∈GF(2) is\nencoded to obtain a binary code word x = (x0, x1, ..., xN−1),\nxi ∈GF(2), which is modulated using BPSK and transmitted\nover an additive white Gaussian noise (AWGN) channel. After\ndemodulation the received bits are described as a vector of log\nlikelihood ratios (LLRs) y = (y0, y1, ..., yN−1), yi ∈R, with\nyi = ln\n\u0010\np(xi=0)\np(xi=1)\n\u0011\nLet ¯y be the hard decision vector of y.\nThe reliabilities of the received LLRs are given by |y|. The\ntransmission can be interpreted as an addition of a binary error\nvector e, such that ¯y = x+e. The syndrome vector is denoted\nby s = H¯yT = HeT.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P002-B00012",
+    "paper_id": "R151",
+    "pdf_page": 2,
+    "bbox": [
+      181.20037841796875,
+      406.6136169433594,
+      198.45362854003906,
+      433.2890319824219
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "N−1\nX\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P002-B00013",
+    "paper_id": "R151",
+    "pdf_page": 2,
+    "bbox": [
+      183.37542724609375,
+      416.7618408203125,
+      301.0647888183594,
+      438.72216796875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "i=0\nxiyi\n(1)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P002-B00014",
+    "paper_id": "R151",
+    "pdf_page": 2,
+    "bbox": [
+      122.54441833496094,
+      454.8958435058594,
+      301.0647277832031,
+      473.2966613769531
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "xML = argmin\nx∈C\nW(x, y)\n(2)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P002-B00015",
+    "paper_id": "R151",
+    "pdf_page": 2,
+    "bbox": [
+      48.95906066894531,
+      485.2735595703125,
+      301.0679931640625,
+      627.42041015625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Note, that RS codes are non-binary codes, which are\ndeﬁned over a Galois Field (GF) GF\n\u0000\n2P \u0001\nof size q = 2P .\nHowever, the non-binary code words and parity check matrix\ncan be transformed into the binary domain. To transform the\nnon-binary parity check matrix to its binary counterpart, binary\nimage expansion is used. In binary image expansion the non-\nbinary matrix entries of the original RS parity check matrix\nare replaced by P × P binary matrices [8]. E.g. the non-\nbinary RS(255,239) code (P = 8) can be described as a binary\n(2040, 1912) code, having a 128 × 2040 parity check matrix\nH. In the remainder of this paper we treat the RS code as a\nbinary code, so the decoding algorithms for binary codes can\nbe applied.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P002-B00016",
+    "paper_id": "R151",
+    "pdf_page": 2,
+    "bbox": [
+      48.95888137817383,
+      659.2302856445312,
+      301.06341552734375,
+      735.6235961914062
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "This section investigates the algorithm, which is the basis\nof our hardware implementation. First, we review the original\nOSD algorithm, as proposed by Fossorier et al. [9]. Then, we\nreview a reduced complexity version of OSD using syndrome\nweights [3]. We demonstrate the advantages of this modiﬁed\nOSD for hardware implementations and propose further im-\nprovements.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P002-B00017",
+    "paper_id": "R151",
+    "pdf_page": 2,
+    "bbox": [
+      318.99700927734375,
+      120.91088104248047,
+      571.100830078125,
+      130.61846923828125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 1.\nH after Gaussian elimination with sorted bit positions, resp. columns\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P002-B00018",
+    "paper_id": "R151",
+    "pdf_page": 2,
+    "bbox": [
+      318.99700927734375,
+      169.1619110107422,
+      571.1011962890625,
+      190.76095581054688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "OSD has been proposed in [9] and belongs to the class of\ninformation set decoders, that originate from [7].\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P002-B00019",
+    "paper_id": "R151",
+    "pdf_page": 2,
+    "bbox": [
+      318.9974365234375,
+      258.3037109375,
+      571.1051025390625,
+      346.25335693359375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "In a ﬁrst step OSD erases the M LRIPs. Then the remaining\nK MRPs are used to reconstruct the M erased LRIPs using\nthe M parity check equations. To perform the reconstruction,\nthe parity check matrix has to be put into a diagonalized form\nˆH by Gaussian elimination, see Fig.1. This process always\noutputs a valid code word and is called order-0 reprocessing\nor OSD(0). OSD(0) corrects all errors in the low reliable part,\nif the K MRPs are correct.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P002-B00020",
+    "paper_id": "R151",
+    "pdf_page": 2,
+    "bbox": [
+      318.9977111816406,
+      352.7138366699219,
+      571.1053466796875,
+      429.1078186035156
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "To perform successful correction in the case of one error\nin the K MRPs, the reconstruction process is repeated several\ntimes, each time with exactly one of the MRPs ﬂipped. This\nresults in a list of K + 1 possible code words from which\nthe best code word is chosen by evaluating the metric of Eq.\n(1). This improved decoding is called order-1 reprocessing or\nOSD(1).\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P002-B00021",
+    "paper_id": "R151",
+    "pdf_page": 2,
+    "bbox": [
+      318.99798583984375,
+      435.6407775878906,
+      571.1018676757812,
+      468.1988220214844
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "High order reprocessings, like OSD(2), further improve\nFER, but are not considered in this paper, because of their\ncomputational complexity.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P002-B00022",
+    "paper_id": "R151",
+    "pdf_page": 2,
+    "bbox": [
+      336.77972412109375,
+      486.8367919921875,
+      574.4929809570312,
+      607.7887573242188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1)\nSorting: determine M independent bit positions with\nlowest reliability |y| (LRIPs)\n2)\nErasure: erase the M LRIPs\n3)\nGaussian Elimination: diagonalize H at the LRIP\ncolumns to obtain ˆH\n4)\nOSD(0): reconstruct the LRIPs using ˆH to obtain a\ncode word x\n5)\nOSD(1): ﬂip every bit in the MRP once and recon-\nstruct again to obtain K code words x\n6)\nList decoding: among all code words found: select\nthe one with the smallest metric W(x, y) (Eq. 1)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P002-B00023",
+    "paper_id": "R151",
+    "pdf_page": 2,
+    "bbox": [
+      318.99700927734375,
+      624.5903930664062,
+      532.4522094726562,
+      633.1024780273438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 2.\nOriginal OSD algorithm, here with order-1 reprocessing\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P002-B00024",
+    "paper_id": "R151",
+    "pdf_page": 2,
+    "bbox": [
+      318.99700927734375,
+      670.1901245117188,
+      571.10107421875,
+      735.6239624023438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The computational bottleneck of the original algorithm are\nthe dynamic reconstructions of the M LRIPs. E.g. in case of\ndecoding a RS(255,239) with OSD(1) this operation is required\n2041 times. To overcome this problem we use a reduced\ncomplexity algorithm which makes use of the syndrome weight\n[3].\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P003-B00025",
+    "paper_id": "R151",
+    "pdf_page": 3,
+    "bbox": [
+      63.35520553588867,
+      163.6644744873047,
+      301.0638732910156,
+      196.22171020507812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "•\nThe syndrome weight is small: In this case, it can be\nassumed, that only errors in the LRIPs are present, i.e.\nOSD(0) processing is sufﬁcient.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P003-B00026",
+    "paper_id": "R151",
+    "pdf_page": 3,
+    "bbox": [
+      63.35520935058594,
+      204.5304412841797,
+      301.0635070800781,
+      237.08847045898438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "•\nThe syndrome weight is large: In this case, it can be\nassumed, that also errors in the MRP are present. Then\nOSD(1) processing is performed.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P003-B00027",
+    "paper_id": "R151",
+    "pdf_page": 3,
+    "bbox": [
+      48.959102630615234,
+      278.3034362792969,
+      301.06304931640625,
+      321.8204650878906
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "OSD(0) (small syndrome weight) is performed by simply\nﬂipping the LRIPs that have lead to the 1s in the syndrome\nvectors. Conducting OSD(1) (large syndrome weight) to cor-\nrect one MRP error is done by ﬁrst ﬂipping the bit position\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P003-B00028",
+    "paper_id": "R151",
+    "pdf_page": 3,
+    "bbox": [
+      115.77430725097656,
+      332.55523681640625,
+      234.2470703125,
+      354.1126403808594
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "j = argmin\ni=0,...,N−1\nwgt\n\u0010\nˆs ⊕ˆhi\n\u0011\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P003-B00029",
+    "paper_id": "R151",
+    "pdf_page": 3,
+    "bbox": [
+      48.95939636230469,
+      363.7625732421875,
+      301.06329345703125,
+      396.3205871582031
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "After ﬂipping the MRP error bit at j, the syndrome is calcu-\nlated again and the remaining LRIPs errors are corrected by\nperforming OSD(0).\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P003-B00030",
+    "paper_id": "R151",
+    "pdf_page": 3,
+    "bbox": [
+      48.95939636230469,
+      404.62933349609375,
+      301.0634460449219,
+      502.9404602050781
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "We have to point out, that the syndrome weight based\nOSD does not exactly perform OSD, but merely approximates\nOSD behaviour. The crucial part is the decision for OSD(0)\n(only LRIP errors) or OSD(1) (MRP and LRIP errors), which\ncan not always be accomplished correctly by the syndrome\nweight. However, as can be seen in Fig. 3, this approach\nworks well for the RS(255,239) code and considerably reduces\nthe complexity of OSD. For more detailed information on the\nsyndrome weight OSD please refer to [3].\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P003-B00031",
+    "paper_id": "R151",
+    "pdf_page": 3,
+    "bbox": [
+      48.959495544433594,
+      595.9922485351562,
+      301.06512451171875,
+      661.427734375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1) HDD aided decoding: One disadvantage of OSD is the\ntendency for a weak FER performance if SNR increases. To\nimprove FER we propose to extend OSD with a conventional\nHDD, which may provide an additional code word for the list\ndecoding. The FER gain for HDD aided decoding is shown in\nFig. 3.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P003-B00032",
+    "paper_id": "R151",
+    "pdf_page": 3,
+    "bbox": [
+      48.9595947265625,
+      670.1884155273438,
+      301.0644836425781,
+      735.62353515625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2) stopping criterion: The syndrome weight can also be\nused to decide early in the decoding process, if OSD(0)\nprocessing is sufﬁcient or also OSD(1), which is much more\ntime consuming, is necessary. Since in practical cases OSD(1)\nneeds to be executed only very rarely, this feature speeds up\ndecoding considerably.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P003-B00033",
+    "paper_id": "R151",
+    "pdf_page": 3,
+    "bbox": [
+      337.8890075683594,
+      212.14723205566406,
+      546.0479736328125,
+      224.0339813232422
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "5\n5.5\n6\n6.5\n7\n7.5\n10\n−5\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P003-B00034",
+    "paper_id": "R151",
+    "pdf_page": 3,
+    "bbox": [
+      337.8890075683594,
+      182.1646270751953,
+      348.3575134277344,
+      189.7930145263672
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "10\n−4\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P003-B00035",
+    "paper_id": "R151",
+    "pdf_page": 3,
+    "bbox": [
+      337.8890075683594,
+      152.1806182861328,
+      348.3575134277344,
+      159.8090057373047
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "10\n−3\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P003-B00036",
+    "paper_id": "R151",
+    "pdf_page": 3,
+    "bbox": [
+      337.8890075683594,
+      122.19722747802734,
+      348.3575134277344,
+      129.8259735107422
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "10\n−2\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P003-B00037",
+    "paper_id": "R151",
+    "pdf_page": 3,
+    "bbox": [
+      337.8890075683594,
+      92.2146224975586,
+      348.3575134277344,
+      99.84300231933594
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "10\n−1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P003-B00038",
+    "paper_id": "R151",
+    "pdf_page": 3,
+    "bbox": [
+      337.8890075683594,
+      62.26027297973633,
+      346.17724609375,
+      69.88902282714844
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "10\n0\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P003-B00039",
+    "paper_id": "R151",
+    "pdf_page": 3,
+    "bbox": [
+      442.6260070800781,
+      222.8679962158203,
+      468.1451416015625,
+      230.94973754882812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Eb/N0 / dB\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P003-B00040",
+    "paper_id": "R151",
+    "pdf_page": 3,
+    "bbox": [
+      427.28399658203125,
+      57.78401565551758,
+      483.4686584472656,
+      63.38401412963867
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "RS(255,239), R=0.937\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P003-B00041",
+    "paper_id": "R151",
+    "pdf_page": 3,
+    "bbox": [
+      506.32598876953125,
+      73.32997131347656,
+      555.8021240234375,
+      109.00065612792969
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "HDD\nOSD(1)\nOSD(1), HDD aided\nreduced complexity\nalgorithm\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P003-B00042",
+    "paper_id": "R151",
+    "pdf_page": 3,
+    "bbox": [
+      318.99700927734375,
+      243.81044006347656,
+      504.9156799316406,
+      252.322509765625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 3.\nAlgorithmic considerations for the RS(255,239)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P003-B00043",
+    "paper_id": "R151",
+    "pdf_page": 3,
+    "bbox": [
+      318.9966735839844,
+      273.4535217285156,
+      571.1049194335938,
+      448.4775695800781
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "3) list decoding: Since OSD is a list decoding algorithm,\nit is usually required to calculate the sum in Eq. 1 for every\ncandidate code word. The candidate code words include the\nOSD(0) and the HDD code word as well as K code words\nfrom OSD(1). Calculating Eq. 1 is very costly in costly both\nin time and hardware resources. However here the calculation\nis avoided by evaluating syndrome weights. In OSD(1) the\nsyndrome weights after the bit ﬂips are immediately evaluated.\nAmong all K OSD(1) candidates the one with the smallest\nweight is selected (Step 4 in Fig. 4). If ﬁnally the syndrome\nweight falls below the weight threshold Θ additional OSD(0)\nis assumed to be successful, otherwise OSD is declared as\ndecoding error and the HDD solution is output (Step 5 in Fig.\n4). Since the syndrome weight is a sum of M 1 bit values,\nit is much less complex than evaluating the sum of N (ﬁxed\npoint) LLRs values in Eq. 1.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P003-B00044",
+    "paper_id": "R151",
+    "pdf_page": 3,
+    "bbox": [
+      318.9967041015625,
+      454.7945251464844,
+      571.100830078125,
+      487.3525695800781
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The reduced complexity OSD algorithm for our hardware\nimplementation is summarized in Fig. 4. An evaluation of the\nFER performance is shown in Fig. 3.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P003-B00045",
+    "paper_id": "R151",
+    "pdf_page": 3,
+    "bbox": [
+      336.7799987792969,
+      504.91082763671875,
+      566.9468994140625,
+      551.5755004882812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1)\nSorting:\ndetermine the M least reliable bit positions (LRP)\n2)\nGaussian Elimination:\ndiagonalize H at the LRIPs to obtain ˆH\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P003-B00046",
+    "paper_id": "R151",
+    "pdf_page": 3,
+    "bbox": [
+      336.7799987792969,
+      556.1323852539062,
+      499.3263854980469,
+      579.7228393554688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "3)\ncalculate the syndrome ˆs = ˆH¯yT\nand its binary weight wgt (ˆs)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P003-B00047",
+    "paper_id": "R151",
+    "pdf_page": 3,
+    "bbox": [
+      336.7799987792969,
+      585.3928833007812,
+      497.7156982421875,
+      628.4153442382812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "4)\nIf wgt (ˆs) > Θ: /* MRP errors */\nﬂip the received bit at position\nj = argmin\ni=0,...,N−1\nwgt\n\u0010\nˆs ⊕ˆhi\n\u0011\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P003-B00048",
+    "paper_id": "R151",
+    "pdf_page": 3,
+    "bbox": [
+      359.4751892089844,
+      628.2144165039062,
+      574.4854736328125,
+      642.2676391601562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "update the syndrome ˆs = ˆs⊕ˆhj and wgt (ˆs), goto 5\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P003-B00049",
+    "paper_id": "R151",
+    "pdf_page": 3,
+    "bbox": [
+      336.7801818847656,
+      646.5991821289062,
+      574.4893188476562,
+      702.3165283203125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "5)\nIf wgt (ˆs) ≤Θ: /* only LRIP errors remaining */\nFor all ˆsi = 1, ﬂip the LRIP l, for which ˆhil = 1\noutput OSD result, terminate\nelse\nperform HDD on ¯y and output HDD result, terminate\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P003-B00050",
+    "paper_id": "R151",
+    "pdf_page": 3,
+    "bbox": [
+      318.99700927734375,
+      715.985595703125,
+      571.09912109375,
+      733.4644775390625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 4.\nReduced complexity OSD(1) based on the syndrome weight, that we\nhave implemented\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P004-B00051",
+    "paper_id": "R151",
+    "pdf_page": 4,
+    "bbox": [
+      48.95903396606445,
+      72.98180389404297,
+      301.062744140625,
+      94.57968139648438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "In this section we present a hardware architecture based on\nthe previously introduced algorithm in Fig. 4.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P004-B00052",
+    "paper_id": "R151",
+    "pdf_page": 4,
+    "bbox": [
+      48.95941162109375,
+      122.64275360107422,
+      301.0642395019531,
+      199.03591918945312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 5 shows the overall hardware architecture. P LLRs\nare fed in parallel into the decoder and stored in the “I/O\nbit memory”. During data input the LLRs are sorted in a\nparallelized sorter and the low reliable bit positions (LRPs) are\nstored in the “LRP memory”. Simultaneously, the syndrome is\ncalculated and HDD is carried out, whose result is stored in\nthe ”HDD memory”.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P004-B00053",
+    "paper_id": "R151",
+    "pdf_page": 4,
+    "bbox": [
+      48.959381103515625,
+      276.171630859375,
+      301.0677185058594,
+      375.0077819824219
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "After determining the initial syndrome, the Correction Unit\ncalculates the syndrome weight and determines the decoding\nstrategy (OSD(0) or OSD(1)). If OSD(1) is executed, the\nColumn Generator outputs every column of H one after\nanother, which are then transformed into the columns of ˆH\nby the Gaussian Elimination Unit. Finally, the Correction Unit\ndetermines the erroneous bit positions and ﬂips these bits in the\n“I/O bits memory”. Furthermore, the Correction Unit decides\nif the best OSD code word or the HDD code word is output.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P004-B00054",
+    "paper_id": "R151",
+    "pdf_page": 4,
+    "bbox": [
+      48.95899963378906,
+      492.12640380859375,
+      178.13059997558594,
+      500.63848876953125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 5.\nDecoder architecture overview\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P004-B00055",
+    "paper_id": "R151",
+    "pdf_page": 4,
+    "bbox": [
+      48.958984375,
+      533.1508178710938,
+      301.06298828125,
+      642.420654296875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The ﬁrst step of decoding is ﬁnding the least reliable bit\npositions. This is accomplished by the Sorting Unit depicted\nin Fig. 6. Sorting is performed by using a shift register based\ninsertion sort. At every stage the “minimum” registers contain\nthe current minimum reliability value |yi| together with its bit\nposition. New received LLRs (and their corresponding position\nvalue) are shifted through the shift register from left to right\nand compared with each current minimum. If a new LLR is\nless than the content of the current “minimum” register the\nregister is updated with this new value.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P004-B00056",
+    "paper_id": "R151",
+    "pdf_page": 4,
+    "bbox": [
+      48.958984375,
+      648.2715454101562,
+      301.0688781738281,
+      735.942626953125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "To reduce the latency for sorting, this shift register is\npartitioned in P parts. Each part is calculated in parallel. The\nreduction in latency is achieved without any signiﬁcant in-\ncrease in hardware resources. However, the results provided by\nthe parallelized Sorting Unit are not exactly the overall LRPs,\nbut rather an approximation of the LRPs. This introduces a\nloss in FER, but simulations show, that this loss is less than\n0.1 dB (RS(255,239), P = 8).\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P004-B00057",
+    "paper_id": "R151",
+    "pdf_page": 4,
+    "bbox": [
+      318.99700927734375,
+      229.4394073486328,
+      429.486328125,
+      237.95147705078125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 6.\nParallelized Sorting Unit\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P004-B00058",
+    "paper_id": "R151",
+    "pdf_page": 4,
+    "bbox": [
+      318.99688720703125,
+      273.63726806640625,
+      571.1015625,
+      328.6756896972656
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The syndrome is determined by calculating s = H¯yT.\nFor RS codes this calculation can be done using Galois ﬁeld\narithmetic as it is well known in literature [17]. Our syndrome\nunit is a parallelized implementation, that can handle one\nreceived symbol (P bits) per clock cycle.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P004-B00059",
+    "paper_id": "R151",
+    "pdf_page": 4,
+    "bbox": [
+      318.99700927734375,
+      452.8724060058594,
+      556.028076171875,
+      461.3844909667969
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 7.\nSyndrome calculation using GF addition and GF multiplication\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P004-B00060",
+    "paper_id": "R151",
+    "pdf_page": 4,
+    "bbox": [
+      318.996826171875,
+      669.6651000976562,
+      571.1035766601562,
+      735.6964111328125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "A more elegant architecture for Gaussian elimination has\nbeen proposed in [18]. This architecture consists of a pipelined\narray, which eliminates the columns on the ﬂy. The columns\nof the original matrix H are input from the left and the\ncorresponding columns of the eliminated matrix ˆH are output\nat the right. Each of the M column eliminators is responsible\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P005-B00061",
+    "paper_id": "R151",
+    "pdf_page": 5,
+    "bbox": [
+      63.3551025390625,
+      103.87584686279297,
+      301.0684814453125,
+      180.26980590820312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1)\nThe Setup Phase: The M columns of the LRPs\nare passed into the array to dynamically set up the\nstructure for row adding in the column eliminators.\n2)\nThe Elimination Phase: Columns of the original ma-\ntrix are passed into the array. After a latency of M\nclock cycles the columns of the eliminated matrix are\noutput.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P005-B00062",
+    "paper_id": "R151",
+    "pdf_page": 5,
+    "bbox": [
+      48.959014892578125,
+      250.4155731201172,
+      301.06280517578125,
+      304.8915710449219
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "This two phase architecture has proven to be an efﬁcient\nsolution for this application and outperforms standard Gaus-\nsian elimination architectures, like systolic arrays. For more\ninformation on the functionality and the architecture of the\nGaussian elimination, please refer to [18].\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P005-B00063",
+    "paper_id": "R151",
+    "pdf_page": 5,
+    "bbox": [
+      48.95899963378906,
+      435.23162841796875,
+      245.1027374267578,
+      444.70147705078125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 8.\nArray for Gaussian elimination (here with M = 4)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P005-B00064",
+    "paper_id": "R151",
+    "pdf_page": 5,
+    "bbox": [
+      48.958892822265625,
+      481.7496643066406,
+      301.0632019042969,
+      547.1851806640625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The main task is to determine erroneous data positions. In\ncase of an error, the erroneous bits are read from the “I/O bits\nmemory”, ﬂipped and afterwards written back. The unit further\ndetermines if OSD(0) or OSD(1) has to be performed. To\ndetermine the decoding strategy and the erroneous bit positions\nsyndrome weights have to be calculated.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P005-B00065",
+    "paper_id": "R151",
+    "pdf_page": 5,
+    "bbox": [
+      48.958900451660156,
+      617.4279174804688,
+      301.0628356933594,
+      649.9859619140625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Here we use a HDD IP core for Reed-Solomon codes from\nXilinx [1]. It supports the considered codes and provides the\nnecessary throughput for our architecture.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P005-B00066",
+    "paper_id": "R151",
+    "pdf_page": 5,
+    "bbox": [
+      319.65667724609375,
+      52.6306266784668,
+      570.4456787109375,
+      79.07469940185547
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "TABLE I.\nIMPLEMENTATION RESULTS FOR THE RS(255,239) AND\nTHE RS(63,55) FOR A VIRTEX 7 DEVICE (NUMBER IN BRACKETS ARE FOR\nARCHITECTURE 2)\n",
+    "overlapping_table_regions": [
+      "R151-P005-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P005-B00067",
+    "paper_id": "R151",
+    "pdf_page": 5,
+    "bbox": [
+      427.1296691894531,
+      86.58649444580078,
+      533.5289306640625,
+      94.03450775146484
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "RS(255,239)\nRS(63,55)\n",
+    "overlapping_table_regions": [
+      "R151-P005-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P005-B00068",
+    "paper_id": "R151",
+    "pdf_page": 5,
+    "bbox": [
+      342.8570556640625,
+      99.76129913330078,
+      544.0053100585938,
+      147.05886840820312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "LUTs\n15.9k\n3100\nFFs\n41.7k\n7480\nBRAMs (36K/18K)\n7/8 (7/6)\n1/5 (1/3)\nfmax\n280 MHz\n300 MHz\nthroughput\n1190 (200) MBit/s\n690 (170) MBit/s\ngain\n0.75 dB\n1.4 dB\n",
+    "overlapping_table_regions": [
+      "R151-P005-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P005-B00069",
+    "paper_id": "R151",
+    "pdf_page": 5,
+    "bbox": [
+      318.99700927734375,
+      170.61180114746094,
+      571.1011352539062,
+      203.16983032226562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "a LLR quantization of 7 bits for the RS(255,239) and 5 bits\nfor the RS(63,55) code does not noticeable impact the FER\nperformance.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P005-B00070",
+    "paper_id": "R151",
+    "pdf_page": 5,
+    "bbox": [
+      318.99700927734375,
+      209.2324676513672,
+      571.1026000976562,
+      263.7076721191406
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Furthermore the threshold Θ for the syndrome weight\nis of major importance. Simulations show best results when\nchoosing Θ = 35 for the RS(255,239) and Θ = 10 for the\nRS(63,55). Parallelism in the Sorting Unit is chosen to be P,\nwhich equals the number of bits per GF symbol.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P005-B00071",
+    "paper_id": "R151",
+    "pdf_page": 5,
+    "bbox": [
+      333.3934020996094,
+      322.0914001464844,
+      546.3345336914062,
+      333.0502624511719
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "•\nArchitecture 1: variable latency with pipelining\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P005-B00072",
+    "paper_id": "R151",
+    "pdf_page": 5,
+    "bbox": [
+      333.3934020996094,
+      338.793701171875,
+      549.492431640625,
+      349.7525634765625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "•\nArchitecture 2: ﬁxed latency without pipelining.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P005-B00073",
+    "paper_id": "R151",
+    "pdf_page": 5,
+    "bbox": [
+      318.9974060058594,
+      357.2546081542969,
+      571.1016235351562,
+      466.5243835449219
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "In the proposed decoding architectures, performing OSD(0)\nand OSD(1) has a latency of 795 and 2838 clock cycles,\nrespectively (RS(255,239)). Therefore OSD(1) is much more\ncostly than OSD(0). In conjunction with the thresholding of\nthe syndrome weight (see Section III-C), decoding throughput\ncan be increased tremendously, if OSD(1) is only performed,\nif it is actually needed. This leads to a huge improvement of\nthroughput, especially for high SNR values. This approach is\nused for Architecture 1. Moreover, we propose to use a two\nstage pipelining for Architecture 1:\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P005-B00074",
+    "paper_id": "R151",
+    "pdf_page": 5,
+    "bbox": [
+      333.39349365234375,
+      474.3452453613281,
+      560.9185180664062,
+      485.3041076660156
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "•\nStage 1: LLR input, sorting, syndrome calc., HDD\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P005-B00075",
+    "paper_id": "R151",
+    "pdf_page": 5,
+    "bbox": [
+      333.39349365234375,
+      491.04833984375,
+      559.6242065429688,
+      502.0072021484375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "•\nStage 2: Gaussian elimination and error correction\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P005-B00076",
+    "paper_id": "R151",
+    "pdf_page": 5,
+    "bbox": [
+      318.99749755859375,
+      509.50921630859375,
+      571.1009521484375,
+      531.1083374023438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Architecture 2 has a ﬁxed latency, that equals the worst case,\ni.e. OSD(1). For this architecture no pipelining is considered.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P005-B00077",
+    "paper_id": "R151",
+    "pdf_page": 5,
+    "bbox": [
+      318.9976501464844,
+      560.0714721679688,
+      571.1016235351562,
+      614.5475463867188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "In this section, we present the implementation results for\nthe RS(255,239) and the RS(63,55) codes based on our new\narchitecture. FPGA implementations have been done on a\nVirtex 7 (xc7vx690t-3) device using Xilinx ISE 14.4. All\nresults have been obtained after place & route.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P005-B00078",
+    "paper_id": "R151",
+    "pdf_page": 5,
+    "bbox": [
+      318.9976501464844,
+      620.6094360351562,
+      571.1026611328125,
+      707.9625244140625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Implementation results for the RS(255,239) and for the\nRS(63,55) can be found in Table I. The results are obtained for\nArchitecture 1 and 2. The results for Architecture 2 are given\nin brackets. For throughput calculations for Architecture 1 we\nconsider FER=10−4. The communication performance of the\nproposed decoders is shown in Fig. 9. For the RS(255,239)\na gain of 0.75 dB and for the RS(63,55) a gain of 1.4 dB is\nachieved.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P006-B00079",
+    "paper_id": "R151",
+    "pdf_page": 6,
+    "bbox": [
+      48.95899963378906,
+      56.49077606201172,
+      301.0618591308594,
+      78.08981323242188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "elimination utilizes approximately 10.5k out of 15.9k LUTs\nand 35.7k out of 41.7k FFs.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P006-B00080",
+    "paper_id": "R151",
+    "pdf_page": 6,
+    "bbox": [
+      67.85160064697266,
+      243.85523986816406,
+      279.68157958984375,
+      255.5959930419922
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "4.5\n5\n5.5\n6\n6.5\n7\n7.5\n8\n10\n−7\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P006-B00081",
+    "paper_id": "R151",
+    "pdf_page": 6,
+    "bbox": [
+      67.85160064697266,
+      222.41725158691406,
+      78.32012176513672,
+      230.04600524902344
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "10\n−6\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P006-B00082",
+    "paper_id": "R151",
+    "pdf_page": 6,
+    "bbox": [
+      67.85160064697266,
+      200.98060607910156,
+      78.32012176513672,
+      208.60899353027344
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "10\n−5\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P006-B00083",
+    "paper_id": "R151",
+    "pdf_page": 6,
+    "bbox": [
+      67.85160064697266,
+      179.54261779785156,
+      78.32012176513672,
+      187.17100524902344
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "10\n−4\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P006-B00084",
+    "paper_id": "R151",
+    "pdf_page": 6,
+    "bbox": [
+      67.85160064697266,
+      158.10523986816406,
+      78.32012176513672,
+      165.73399353027344
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "10\n−3\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P006-B00085",
+    "paper_id": "R151",
+    "pdf_page": 6,
+    "bbox": [
+      67.85160064697266,
+      136.66725158691406,
+      78.32012176513672,
+      144.29600524902344
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "10\n−2\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P006-B00086",
+    "paper_id": "R151",
+    "pdf_page": 6,
+    "bbox": [
+      67.85160064697266,
+      115.2302474975586,
+      78.32012176513672,
+      122.85899353027344
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "10\n−1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P006-B00087",
+    "paper_id": "R151",
+    "pdf_page": 6,
+    "bbox": [
+      67.85160064697266,
+      93.82161712646484,
+      76.13984680175781,
+      101.44999694824219
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "10\n0\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P006-B00088",
+    "paper_id": "R151",
+    "pdf_page": 6,
+    "bbox": [
+      172.58900451660156,
+      254.4300079345703,
+      198.10818481445312,
+      262.5117492675781
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Eb/N0 / dB\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P006-B00089",
+    "paper_id": "R151",
+    "pdf_page": 6,
+    "bbox": [
+      106.99299621582031,
+      209.68800354003906,
+      163.63702392578125,
+      239.3500213623047
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "RS(255,239) HDD\nRS(63,55) HDD\nRS(255,239) hardware\nRS(63,55) hardware\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P006-B00090",
+    "paper_id": "R151",
+    "pdf_page": 6,
+    "bbox": [
+      210.7100067138672,
+      196.18397521972656,
+      230.01319885253906,
+      201.7839813232422
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "0.75 dB\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P006-B00091",
+    "paper_id": "R151",
+    "pdf_page": 6,
+    "bbox": [
+      221.55999755859375,
+      213.1590118408203,
+      237.7495880126953,
+      218.75901794433594
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1.4 dB\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P006-B00092",
+    "paper_id": "R151",
+    "pdf_page": 6,
+    "bbox": [
+      48.95899963378906,
+      275.3724060058594,
+      206.23272705078125,
+      283.8844909667969
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 9.\nFER for the hardware implementations\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P006-B00093",
+    "paper_id": "R151",
+    "pdf_page": 6,
+    "bbox": [
+      48.95899963378906,
+      301.2440185546875,
+      301.06268310546875,
+      355.7200012207031
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "A comparison with other state-of-the-art FPGA soft de-\ncoders for RS codes is shown in Table II. Since the other\ndecoders rely on older FPGAs, we implemented our design\nalso on Virtex 5, which provides a more fair comparison\nbetween the different architectures.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P006-B00094",
+    "paper_id": "R151",
+    "pdf_page": 6,
+    "bbox": [
+      76.82890319824219,
+      364.6563720703125,
+      272.99786376953125,
+      382.1344909667969
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "TABLE II.\nCOMPARISON WITH OTHER SOFT DECODER\nIMPLEMENTATIONS FOR RS(255,239) ON FPGA\n",
+    "overlapping_table_regions": [
+      "R151-P006-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P006-B00095",
+    "paper_id": "R151",
+    "pdf_page": 6,
+    "bbox": [
+      58.5579833984375,
+      389.6462707519531,
+      295.4504089355469,
+      405.28253173828125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "implementation\n(algorithm)\nFPGA\nLUTs\nFFs\nthroughput\n(MBit/s)\ngain over HDD\n(FER=10−4)\n",
+    "overlapping_table_regions": [
+      "R151-P006-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P006-B00096",
+    "paper_id": "R151",
+    "pdf_page": 6,
+    "bbox": [
+      65.53520202636719,
+      410.7132568359375,
+      284.7705078125,
+      418.1612854003906
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "[15] (ABP)\nStratix II\n43.7k\nn/a\n32\n0.75 dB\n",
+    "overlapping_table_regions": [
+      "R151-P006-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P006-B00097",
+    "paper_id": "R151",
+    "pdf_page": 6,
+    "bbox": [
+      63.796142578125,
+      421.51715087890625,
+      283.025146484375,
+      428.9651794433594
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "[12] (Chase)\nVirtex 5\n117k\n143k\n50\n0.7 dB\n",
+    "overlapping_table_regions": [
+      "R151-P006-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P006-B00098",
+    "paper_id": "R151",
+    "pdf_page": 6,
+    "bbox": [
+      55.01919174194336,
+      432.8724365234375,
+      285.04974365234375,
+      447.8161315917969
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "new proposed\n(information set)\nVirtex 5\n13.7k\n41.8k\n805\n0.75 dB\n",
+    "overlapping_table_regions": [
+      "R151-P006-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P006-B00099",
+    "paper_id": "R151",
+    "pdf_page": 6,
+    "bbox": [
+      48.95899963378906,
+      468.5727844238281,
+      301.0630798339844,
+      512.088623046875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "In terms of FER gain, our architecture is comparable to\nthe state-of-the-art implementations (gain of 0.7-0.75 dB).\nHowever our decoder achieves this FER gain with signiﬁcantly\nhigher throughput and considerably less resource utilization.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P006-B00100",
+    "paper_id": "R151",
+    "pdf_page": 6,
+    "bbox": [
+      48.959102630615234,
+      577.5277709960938,
+      301.0638122558594,
+      686.797607421875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "To our best knowledge we presented the ﬁrst soft decoder\nfor long RS codes based on information set decoding. We\nimplemented a reduced complexity version of ordered-statistics\ndecoding, that simpliﬁes the implementation and improves\nFER. The decoder has been implemented on a Xilinx Virtex\n7 FPGA. The decoder’s FER performance is state-of-the-art.\nThis is achieved with more than 15x higher throughput and\nless resource consumption than state-of-the-art solutions. It\nshows, that information set decoding is an efﬁcient approach\nfor hardware implementations of soft decision RS decoding.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P006-B00101",
+    "paper_id": "R151",
+    "pdf_page": 6,
+    "bbox": [
+      48.959110260009766,
+      714.0243530273438,
+      301.0631103515625,
+      735.6234130859375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "We gratefully acknowledge partially ﬁnancial support by\nthe DFG (project-ID: KI 1754/1-1) as well as by the Center of\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  },
+  {
+    "evidence_id": "R151-P006-B00102",
+    "paper_id": "R151",
+    "pdf_page": 6,
+    "bbox": [
+      318.99749755859375,
+      118.70692443847656,
+      571.1065673828125,
+      692.23046875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "[1]\nXilinx\nLogiCORE\nIP\nReed-Solomon\nDecoder.\nhttp://www.xilinx.com/products/intellectual-property/DO-DI-RSD.htm,\nMarch 2013.\n[2]\nIEEE 802.16.\nLocal and metropolitan area networks; Part 16: Air\nInterface for Fixed and Mobile Broadband Wireless Access Systems;\nAmendment 2:Physical and Medium Access Control Layers for Com-\nbined Fixed and Mobile Operation in Licensed Bands.\n[3]\nA. Ahmed, R. Koetter, and N. R. Shanbhag. Performance analysis of the\nadaptive parity check matrix based soft-decision decoding algorithm. In\nProc. Conf Signals, Systems and Computers Record of the Thirty-Eighth\nAsilomar Conf, volume 2, pages 1995–1999, 2004.\n[4]\nWei An. Complete VLSI Implementation of Improved Low Complexity\nChase Reed-Solomon Decoders. PhD thesis, Massachusetts Institute of\nTechnology, September 2010.\n[5]\nJ. Bellorado and A. Kavcic. A Low-Complexity Method for Chase-\nType Decoding of Reed-Solomon Codes. In Proc. IEEE Int Information\nTheory Symp, pages 2037–2041, 2006.\n[6]\nD. Chase. Class of algorithms for decoding block codes with channel\nmeasurement information. IEEE Transactions on Information Theory,\n18(1):170–182, 1972.\n[7]\nB. Dorsch.\nA decoding algorithm for binary block codes andJ-ary\noutput channels (Corresp.). IEEE Transactions on Information Theory,\n20(3):391–394, 1974.\n[8]\nM. El-Khamy and R. J. McEliece. Iterative algebraic soft-decision list\ndecoding of Reed-Solomon codes. IEEE Journal on Selected Areas in\nCommunications, 24(3):481–490, 2006.\n[9]\nM. P. C. Fossorier and Shu Lin. Soft-decision decoding of linear block\ncodes based on ordered statistics. IEEE Transactions on Information\nTheory, 41(5):1379–1396, 1995.\n[10]\nF. GarcÃa-Herrero, J. Valls, and P.K. Meher.\nHigh-Speed RS(255,\n239) Decoder Based on LCC Decoding. Circuits, Systems, and Signal\nProcessing, 30:1643–1669, 2011.\n[11]\nK. Gracie and M.-H. Hamon. Turbo and Turbo-Like Codes: Principles\nand Applications in Telecommunications.\nProceedings of the IEEE,\n95(6):1228–1254, June 2007.\n[12]\nR. Heloir, C. Leroux, S. Hemati, M. Arzel, and W.J. Gross. Stochastic\nchase decoder for reed-solomon codes. In New Circuits and Systems\nConference (NEWCAS), 2012 IEEE 10th International, pages 5 –8, june\n2012.\n[13]\nChih-Hsiang Hsu, Yi-Min Lin, Hsie-Chia Chang, and Chen-Yi Lee. A\n2.56 Gb/s soft RS (255,239) decoder chip for optical communication\nsystems. In Proc. ESSCIRC (ESSCIRC), pages 79–82, 2011.\n[14]\nJing Jiang. Advanced Channel Coding Techniques using Bit-Level Soft\nInformation. Dissertation, Texas A&M University, August 2007.\n[15]\nM. Kan, S. Okada, T. Maehara, K. Oguchi, T. Yokokawa, and\nT. Miyauchi. Hardware implementation of soft-decision decoding for\nReed-Solomon code. In Proc. 5th Int Turbo Codes and Related Topics\nSymp, pages 73–77, 2008.\n[16]\nR. Koetter and A. Vardy.\nAlgebraic soft-decision decoding of\nReed-Solomon codes.\nIEEE Transactions on Information Theory,\n49(11):2809–2825, 2003.\n[17]\nS. Lin and D.J. Costello Jr. Error Control Coding 2nd. Prentice Hall\nPTR, Upper Saddle River, New Jersey, USA, 2004.\n[18]\nS. Scholl, C. Stumm, and N. Wehn.\nHardware Implementations of\nGaussian Elimination over GF(2) for Channel Decoding Algorithms.\nIn Proc. IEEE AFRICON 2013.\n[19]\nJin Wenyi and M. Fossorier.\nTowards Maximum Likelihood Soft\nDecision Decoding of the (255,239) Reed Solomon Code.\nIEEE\nTransactions on Magnetics, 44(3):423–428, 2008.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R151-2014.pdf",
+    "source_sha256": "8470a8db9d3852723242e62a7679747d6ef17efb11e915465b31ca1246dd966e"
+  }
+]

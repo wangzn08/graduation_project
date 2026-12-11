@@ -13,5 +13,6 @@ python scripts/simulate.py --vectors build/v51/rtl_vectors --cases 100
 
 ```sh
 sh scripts/export_hqc51_decaps_stress.sh c_ref/model_v51 build/decoder_stress
+python scripts/simulate.py --operation decaps --decoder-stress --cases 6 --vectors build/decoder_stress
 ```
 

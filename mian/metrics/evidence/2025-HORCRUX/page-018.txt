@@ -1,0 +1,183 @@
+18
+HORCRUX
+Table 7: Kilo-Clock cycles for baseline and optimized KeyGen, Encaps/Sign, and
+Decaps/Verify. Optimized columns also include the corresponding speed-up.
+Algorithm
+Baseline [kCycles]
+Optimized [kCycles]
+KeyGen
+Encaps/
+Decaps/
+KeyGen
+Encaps/
+Decaps/
+Sign
+Verify
+Sign
+Verify
+ML-KEM-512
+1,250
+1,470
+1,805
+484
+[×2.58]
+509
+[×2.89]
+612
+[×2.95]
+ML-KEM-768
+2,068
+2,402
+2,842
+801
+[×2.58]
+849
+[×2.83]
+992
+[×2.86]
+ML-KEM-1024
+3,274
+3,657
+4,208
+1,260
+[×2.58]
+1,337
+[×2.74]
+1,518
+[×2.77]
+HQC-1
+57,647
+115,082
+174,718
+2,447
+[×23.6]
+4,689
+[×24.5]
+8,042
+[×21.7]
+HQC-3
+174,267
+348,111
+524,831
+6,947
+[×25.1]
+13,381
+[×26.0]
+21,246
+[×24.7]
+HQC-5
+439,928
+879,182
+1,324,315
+13,412
+[×32.8]
+25,800
+[×34.1]
+40,628
+[×32.6]
+ML-DSA-2
+3,713
+7,140
+3,853
+1,770
+[×2.09]
+3,579
+[×1.99]
+1,863
+[×2.07]
+ML-DSA-3
+6,522
+24,265
+6,530
+3,217
+[×2.03]
+13,712
+[×1.77]
+3,297
+[×1.98]
+ML-DSA-5
+11,058
+28,353
+11,245
+5,191
+[×2.13]
+14,156
+[×2.00]
+5,328
+[×2.11]
+SLH-DSA-128-fs
+148,920
+3,486,490
+204,805
+76,565
+[×1.94]
+1,793,416
+[×1.94]
+105,412
+[×1.94]
+SLH-DSA-128-fr
+286,087
+6,642,087
+370,937
+145,947
+[×1.96]
+3,387,032
+[×1.96]
+189,008
+[×1.96]
+SLH-DSA-192-fs
+221,042
+5,689,179
+303,500
+114,140
+[×1.94]
+2,957,600
+[×1.92]
+156,758
+[×1.94]
+SLH-DSA-256-fs
+585,456
+11,784,433
+321,355
+306,815
+[×1.91]
+6,188,240
+[×1.90]
+167,431
+[×1.91]
+nearly 2× gains across all operations. These results highlight the efficiency and broad
+applicability of our architecture across diverse post-quantum algorithm families. It is
+worth noting that the actual speedup achieved for each algorithm is higher than the values
+reported in Table 7. For instance, in the case of ML-KEM-512, the measured speedup for
+encryption and decryption was ×2.94 and ×3.42, respectively, compared to the reported
+×2.89 and ×2.95 for encapsulation and decapsulation. This difference stems from the fact
+that certain operations—such as memcpy routines and the management of intermediate
+variables exchanged between software functions—were not accelerated in hardware. A
+similar behavior was observed across all tested algorithms. All implementations were
+compiled using the GCC toolchain with the -O2 optimization flag.
+Area.
+Table 8 shows the resource utilization of the HORCRUX modules on a Zynq
+UltraScale+ FPGA (ZCU102) using Vivado 2022.2. The baseline X-HEEP SoC consumes
+33,642 LUTs and 27,314 registers, of which the RISC-V core alone accounts for 6,452 LUTs
+and 2,165 registers. HORCRUX adds 2,824 LUTs (≈8.4%) and 395 registers (≈1.4%),
+which is significantly smaller than the RISC-V core itself, highlighting the compactness and
+low overhead of the proposed architecture. The horcrux-core is the dominant contributor,
+while id_stage and commit_stage introduce minimal logic. Notably, no BRAMs or DSP
+blocks are instantiated in the HORCRUX design. All modules have been synthesized at
+15 MHz, matching the standard synthesis frequency of X-HEEP to enable full application
+testing with JTAG support. However, the system is capable of being synthesized at up
+to 50 MHz, and HORCRUX does not introduce any additional critical path delays, as
+it is not part of the timing-critical logic of the system. To preserve module hierarchy,
+reported values are obtained with Vivado’s unflatten option. If the flatten option
+is enabled, the HORCRUX logic is further optimized to 2,696 LUTs and 395 registers.
+This difference, although apparently minor, can become more significant when integrating
+additional modules, confirming the scalability and optimization margin of the design.
+The results prove that we achieve significant cryptographic functionality with minimal
+logic and register footprint, while preserving memory and DSP availability. This makes it
+an attractive extension for lightweight PQC support on embedded RISC-V platforms.
+5.1
+Final Comparison
+A comprehensive overview of the most relevant related works is reported in Table 9, where
+we collect and compare FPGA-based implementations previously analyzed in Section 4.
+The table highlights the area occupation and speedup results across multiple PQC schemes.
+The key observation is that all the coprocessors presented in Table 9, except ours,

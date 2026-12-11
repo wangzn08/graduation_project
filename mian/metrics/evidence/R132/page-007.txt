@@ -1,0 +1,118 @@
+1830
+IEICE TRANS. INF. & SYST., VOL.E93–D, NO.7 JULY 2010
+constraints are similar to ours. Although the two iBM ar-
+chitectures take a smaller hardware resource than ours, they
+demand a much larger critical path delay and longer latency
+for solving the key equation. Table 5 reveals that the pro-
+posed ME-R architecture has the shortest latency and the
+smallest AT complexity.
+Since the proposed architecture is a regular array struc-
+ture, we can apply the folding technique to develop an area-
+eﬃcient architecture, which consist of about ⌈(6t −2)/f⌉
+multipliers, ⌈(3t −1)/f⌉adders, 6t registers, and 2t + 2 +
+⌈(3t−1)/f⌉multiplexers, where ⌈⌉denotes the ceiling func-
+tion and f is the folding factor. Compared with the architec-
+ture in [14] which requires ⌈8t/f⌉multipliers, ⌈4t/f⌉adders,
+8t registers, and ⌈8t/f⌉multiplexers, the proposed folded
+architecture has lower hardware complexity with a compa-
+rable operating speed. The proposed folded architecture is
+also more cost-eﬀective than the pipeline recursive struc-
+tures in [13] and [19] if the pipelined multipliers used in
+their work are also employed in our design.
+5.
+Conclusion
+This paper presented a high-speed, low-complexity VLSI ar-
+chitecture based on the proposed ME-R algorithm and eval-
+uated its performance for an RS(255,239) decoder design.
+The proposed architecture can reduce hardware by 30.4%
+as compared to that developed using the original ME-T al-
+gorithm without sacriﬁcing throughput.
+We also showed
+how to shorten the latency when solving the key equa-
+tion using the proposed architecture. Experimental results
+demonstrated the eﬀectiveness of the developed algorithm
+and VLSI architecture. The proposed architecture is well
+suited for high-speed low-complexity RS decoder design.
+Acknowledgments
+This work was supported in part by the National Science
+Council of R.O.C. under contract NSC 96-2221-E-006-296.
+References
+[1] S.B. Wicker and V.K. Bhargava, Reed-Solomon Codes and Their
+Applications, IEEE Press, New York, 1994.
+[2] J.L. Massey, “Shift-register synthesis and BCH decoding,” IEEE
+Trans. Inf. Theory, vol.IT-15, no.1, pp.122–127, Jan. 1969.
+[3] H.C. Chang, C.B. Shung, and C.Y. Lee, “A Reed-Solomon product-
+code (RS-PC) decoder chip for DVD applications,” IEEE J. Solid-
+State Circuits, vol.36, no.2, pp.229–238, Feb. 2001.
+[4] D.V. Sarwate and N.R. Shanbhag, “High-speed architectures for
+Reed-Solomon decoders,” IEEE Trans. Very Large Scale Integr.
+(VLSI) Syst., vol.9, no.5, pp.641–655, Oct. 2001.
+[5] H.M. Shao, T.K. Truong, L.J. Deutsch, J.H. Yuen, and I.S. Reed,
+“A VLSI design of a pipeline Reed-Solomon decoder,” IEEE Trans.
+Comput., vol.C-34, no.5, pp.393–402, May 1985.
+[6] T.K. Truong, J.H. Jeng, and T.C. Cheng, “A new decoding algorithm
+for correcting both erasures and errors of Reed-Solomon codes,”
+IEEE Trans. Commun., vol.51, no.3, pp.381–388, March 2003.
+[7] Y.W. Chang, T.K. Truong, and J.H. Jeng, “VLSI architecture of
+modiﬁed Euclidean algorithm for Reed-Solomon code,” ELSEVIER
+J. Inform. Sciences, vol.155, pp.139–150, May 2003.
+[8] H. Lee, “High-speed VLSI architecture for parallel Reed-Solomon
+decoder,” IEEE Trans. Very Large Scale Integr. (VLSI) Syst., vol.11,
+no.2, pp.288–294, April 2003.
+[9] S. Lee, H. Lee, J. Shin, and J.S. Ko, “A high-speed pipelined
+degree-computationless modiﬁed Euclidean algorithm architecture
+for Reed-Solomon decoder,” Proc. IEEE Int. Symp. Circuits Syst.
+(ISCAS’2007), pp.901–904, May 2007.
+[10] J.H. Baek and M.H. Sunwoo, “New degree computationless mod-
+iﬁed Euclidean algorithm and architecture for Reed-Solomon de-
+coder,” IEEE Trans. Very Large Scale Integr. (VLSI) Syst., vol.14,
+no.8, pp.915–920, Aug. 2006.
+[11] J.H. Baek and M.H. Sunwoo, “Simpliﬁed degree computationless
+modiﬁed Euclid’s algorithm and its architecture,” Proc. IEEE Int.
+Symp. Circuits Syst. (ISCAS’2007), pp.905–908, May 2007.
+[12] J.H. Baek and M.H. Sunwoo, “Enhanced degree computationless
+modiﬁed Euclid’s algorithm for Reed-Solomon decoders,” IET Elec-
+tronics Letter, vol.43, no.3, pp.175–176, Feb. 2007.
+[13] H. Lee, “A high-speed low-complexity Reed-Solomon decoder for
+optical communications,” IEEE Trans. Circuits Syst. II, Express
+Briefs, vol.52, no.8, pp.461–465, Aug. 2005.
+[14] H.Y. Hsu, A.Y. Wu, and J.C. Yeo, “Area-eﬃcient VLSI design of
+Reed-Solomon decoder for 10 GBase-LX4 optical communication
+systems,” IEEE Trans. Circuits Syst. II, Express Briefs, vol.43, no.4,
+pp.1019–1027, Nov. 2006.
+[15] R.J. McEliece, The Theory of Information and Coding: A Math-
+ematical Framework for Communication, Addison-Wesley, MA,
+1977.
+[16] C.H. Wu, C.M. Wu, M.D. Shieh, and Y.T. Hwang, “High-speed,
+low-complexity systolic designs of novel iterative division algo-
+rithms in GF(2m),” IEEE Trans. Comput., vol.53, no.3, pp.375–380,
+March 2004.
+[17] Artisan Components, TSMC 0.18-μm Process 1.8-Volt SAGE-XTM
+Standard Cell Library Databook, Sunnyvale, CA, 2003.
+[18] W. Liu, J. Rho, and W. Sung, “Low-power high-throughput BCH
+error correction VLSI design for multi-level cell NAND ﬂash mem-
+ories,” Proc. IEEE Workshop on Signal Process. Syst. (SIPS ’06),
+pp.303–308, Oct. 2006.
+[19] B. Yuan, Z.F. Wang, L. Li, M.L. Gao, J. Sha, and C. Zhang,
+“Area-eﬃcient Reed-Solomon decoder design for optical communi-
+cations,” IEEE Trans. Circuits Syst. II, Express Briefs, vol.56, no.6,
+pp.469–473, June 2009.
+[20] I.S. Reed, M.T. Shih, and T.K. Truong, “VLSI design of inverse-
+free Berlekamp–Massey algorithm,” Proc. Inst. Elect. Eng., pt. E,
+vol.138, pp.295–298, Sept. 1991.
+[21] R.E. Blahut, Theory and Practice of Error-Control Codes, Reading,
+Addison-Wesley, MA, 1983.
+[22] E.R. Berlekamp, Algebraic Coding Theory, McGraw-Hill, New
+York, 1968. (revised ed.—Laguna Hills, Aegean Park, CA, 1984).
+Yung-Kuei Lu
+received the B.S. and
+M.S. degree in electrical engineering from Na-
+tional Cheng Kung University, Taiwan, in 2000
+and 2005 respectively.
+He is pursuing his
+Ph.D. degree in National Cheng Kung Univer-
+sity, Taiwan, since 2005.
+His research inter-
+ests include VLSI implementation in digital sig-
+nal processing architectures and error control
+coding.

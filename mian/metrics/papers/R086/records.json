@@ -1,0 +1,359 @@
+{
+  "paper": {
+    "paper_id": "R086",
+    "title": "VLSI design of Reed-Solomon decoder architectures",
+    "source_pdf": "references/RS/R086-0.pdf",
+    "source_sha256": "20d8abd03f2717a6a979d5a7d818532b9688f28001a4d4fd006f3383952bda30",
+    "pdf_pages": 4,
+    "tables": 0,
+    "rows": 0,
+    "metric_cells": 0,
+    "source_statements": 26,
+    "scanned_pages": [],
+    "bibliography_count": 0,
+    "record_status": "source_statements_available"
+  },
+  "tables": [],
+  "measurements": [],
+  "bibliography": {},
+  "source_statements": [
+    {
+      "paper_id": "R086",
+      "pdf_page": 1,
+      "bbox": [
+        133.3000030517578,
+        97.89989471435547,
+        477.38397216796875,
+        106.86788940429688
+      ],
+      "text": "ISCAS 2000 - IEEE International Symposium on Circuits and Systems, May 28-31, 2000, Geneva, Switzerland \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R086",
+      "pdf_page": 1,
+      "bbox": [
+        125.0,
+        206.24459838867188,
+        491.4296875,
+        232.16787719726562
+      ],
+      "text": "’Dept. of Electrical and Computer Engineering, University of Minnesota, Minneapolis, MN 55455, USA \n’DSP & VLSI Systems Research Dept., Bell Labs, Lucent Technologies, Holmdel, NJ 07733, USA \nhhlee@ece.umn.edu, {m yu, Ilson$@ilucent.com \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R086",
+      "pdf_page": 1,
+      "bbox": [
+        81.49998474121094,
+        266.9554748535156,
+        302.2608947753906,
+        371.38946533203125
+      ],
+      "text": "ABSTRACT \nThis paper presents VLSI implementations of an 8-error cor- \nrecting (255, 239) Reed-Solomon (RS) decoder architecture for \nthe optical fibre systems. We presen t the RS decoders using \nEuclidean and modified Euclidean algorithms which are regu- \nlar and simple, and naturally suitable for VLSI implementa- \ntion. We investigate h a r d w e  complexity, clock frequency and \ndata processing rate for those RS decoders. The RS decoder \nbased on the modified Euclidcan algorithm operates at a clock \nfrequency of 75 MHz and has a data processing rate of 600 \nMbits/s in 0.25-pm CMOS technology with a supply voltage \nof 2.5 V. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R086",
+      "pdf_page": 1,
+      "bbox": [
+        81.49868774414062,
+        387.02276611328125,
+        303.4892578125,
+        549.4838256835938
+      ],
+      "text": "1. INTRODUCTION \nReed-Solomon (RS) codes have been widely used in a mriety \nof communication systems to protect digital data against errors \noccurred in the transmissipmccss [I]. \nSince the decoding \nprocess for RS codes is rather computation-intensive, special- \npurpose hardware structures are often necessary to meet the \nreal-time requirements. \nA syndrome-based RS decoder consists of three components. \nFirst part is a syndrome alculator. It generates a syndrome \npolynomial that is used in the second component for solving \na key equation. Either the Berlek amp-Masseyalgorithm or \nthe Euclidean algorithm can be used to solve the key equation \nfor an error-locator polynomial and an error-value polynomial. \nThen in the third component, these t w o polynomials are used \nto find out the error locations and the corresponding error \nvalues according to the Chien search and Forney’s algorithm. \nIn addition, a FIFO memory is used in order to buffer the \nreceived symbols according to the latency of these components. \nA general RS code is represented by (n, k ,  t ) ,  where \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R086",
+      "pdf_page": 1,
+      "bbox": [
+        81.19943237304688,
+        593.109375,
+        301.3746032714844,
+        699.06787109375
+      ],
+      "text": "n - k = the number of check symbols. \nm = the number of bits per symbol. \nIn this paper, w e  presen t design and implemehtion of 8- \nerror correcting RS(255, 239) decoders, whic hare used for \nsubmarine system [2], using Euclidean algorithm and modified \nEuclidean algorithm. The methods based on Euclidean and \nmodified Euclidean algorithms are used because their regular \ndata flow structure can be easily implemented in VLSI [3]-[5]. \nThe proposed decodcrs shown in Fig. 1 are pipelined and con- \nsist of fiv e functional bloc ks, whic hare syndrome computa- \ntion, Euclidean algorithm (or modified Euclidean algorithm) \nprocesqing, Chien search: error correction, and FIFO memory. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R086",
+      "pdf_page": 1,
+      "bbox": [
+        317.29949951171875,
+        455.11187744140625,
+        538.2247924804688,
+        497.6678466796875
+      ],
+      "text": "This paper is organized as follows. Sections 2.-4. describe \nthe proposed architectures for the RS decoder components and \nillustrate the decoding process. The comparisons of these.tw o \nRS decoder realizations are described in Section 5. Finally, the \nconclusions are given in Section 6. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R086",
+      "pdf_page": 1,
+      "bbox": [
+        317.49847412109375,
+        516.5772705078125,
+        537.840576171875,
+        699.2678833007812
+      ],
+      "text": "Let C(z) and R(z) be the codeword polynomial and the \nreceived polynomial, respectively. The received polynomial \ncan be corrupted by channel noise during transmission. This \ncan be described as R(z) = C(z) + E(z) = Rn--lxn-’ + . .  + \nRlx + Ro, where E(z) is the error polynomial. \nThe first stepin the decoding algorithm i$o \ncalculate 2t \nsyndromes Si, 1 5 i <_ 16, which are used to correct correctable \nerrors. The syndrome polynomial S(x) is defined as S ( x )  = \nx:?ilSi \n. xi with Si = xy<i \nrj . aij, where a is root of a \nprimitive polynomial p ( z )  = x8 + z4 + x3 + x 2  + 1, hence \na primitive element in GF(28). ForRS(255, 239) code, a j s  \n(0 5 j 5 254) denote the possible error locations. The received \npolynomial R(z) is a valid codeword when and only when all \nthe syndromes Si (1 5 i 5 16) are zero. \nThe syndrome calculator shown in Fig. 2 accepts the re- \nceived symbols. It considers the symbol values as polynomial \ncoefficients and determines if the series of symbols contained \nin a data block form a valid codeword for the particular Reed- \nSolomon code chosen. It evaluates the polynomial for 2 syn- \ndrome values and detects whether the evaluations are zero (the \ndata block is a codeword) or non-zero (the data block is not a \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R086",
+      "pdf_page": 2,
+      "bbox": [
+        80.5999984741211,
+        346.29541015625,
+        301.0958251953125,
+        402.2077941894531
+      ],
+      "text": "3. \nSOLVING THE KEY EQUATION \nWe need to obtain the error locator U(.) \nand error value \nW ( Z )  polynomials by solving the key equations S(x)u(z) = \nU(.) \nmod x Z t .  The error locator and error value polynomi- \nals can be obtained by using Euclidean algorithm or modified \nEuclidean algorithm. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R086",
+      "pdf_page": 2,
+      "bbox": [
+        80.89997863769531,
+        449.0252990722656,
+        304.497802734375,
+        517.9497680664062
+      ],
+      "text": "In i-th iteration, compute Ri = Ri-2 - Ri-1Qi-1 and B, = \nBi-2 -Q,-lBi-l, until the degree of R, is less than t. Ri-1 = \nRiQi + R,+1 is the Euclidean division of Ri-1 by Ri; Qi is \nthe quotient and Ri+l is the remainder. 4 teach step, w e \nha veS(z) . Bi = R, mod zzt. For all i = 1,2, . . . , IC, we have \ndeg(R,+1) < deg(Ri), and deg(Q,) = tleg(Ri-1) - deg(Rt). \nTherefore, the algorithm always finishes in less than t steps. \nFinally w ehave Bk # 0, a(.) \n= Bk(z)/Bk(O) \nand ~ ( z )  \n= \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R086",
+      "pdf_page": 2,
+      "bbox": [
+        80.89796447753906,
+        518.2494506835938,
+        301.8019714355469,
+        643.7725830078125
+      ],
+      "text": "Rk ( z ) / B k  (0). \nThe Euclidean algorithm block consists of Euclidean divider \nmodule and Euclidean multiply module, as shown in Fig. 3. \nThe circuit for implementing the Euclidean algorithm contains \na first and a second register groups for storing the dividend \npolynomials and the divisor polynomials, respectively, a feed- \nback loop, and an exchanger for exchanging the coefficients \nof the dividend polynomials with coefficients of the divisor \npolynomials. The dividend R-l(z) and the divisor Ro(z) of \nthe first iteration step of the Euclidean algorithm are initial- \nized to zZt and s ( ~ ) .  \nAfter the division process of the i-th \niteration step is accomplished, the divisor R,-i(z) and the re- \nmainder Ri(x) become dividend and divisor for the (i + 1)th \niteration step. These polynomial division steps are repeated \nuntil deg(R,-I(x)) 2 t and deg(Ri(2)) < t. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R086",
+      "pdf_page": 2,
+      "bbox": [
+        80.99932861328125,
+        647.9518432617188,
+        300.602783203125,
+        697.0078125
+      ],
+      "text": "3.1.1. Euclidean divider module \nAn Euclidean divider module shown in Fig. 3(a) performs \nthe division 2 \nin each iteration. It generates the quo- \ntient Qi-1 and stores the new remainder R,. The quotient \nQi-1 is used in the Euclidean m ultiplymodule to compute \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R086",
+      "pdf_page": 2,
+      "bbox": [
+        316.79998779296875,
+        374.851806640625,
+        537.4171142578125,
+        392.2077941894531
+      ],
+      "text": "Figure 3. (a) Euclidean divider module, (b) Euclidean mul- \ntiply module, and (c) Euclidean algorithm block. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R086",
+      "pdf_page": 2,
+      "bbox": [
+        316.70001220703125,
+        397.705810546875,
+        541.211669921875,
+        594.4078369140625
+      ],
+      "text": "Bi = Bi-2 - Qi-1Bi-1. Ev entuallyafter k iterations, the \nR polynomial in the Euclidean divider module is the desired \n~ ( 5 ) ;  \nthe B polynomial in the Euclidean multiply module is \nthe u ( z ) .  \nThe Euclidean divider module is initialized by resetting all \nthe Ri registers to zero except for cell ( 2 t  - 1) Rz(2t-ll is set \nto “00000001”. Registers RA1 are for storing coefficients of a \ndividend Ri2 and registers RA2 are for storing coefficients of \na divisor Ril. Output data from the registers RA1 are sup- \nplied to adders and a multiplier, respectively, and also to data \ninputs of the registers RA2. Output data from the registers \nRA2 are supplied to multipliers and an inverse R OM, and also \nto the multiplexers M1. The multiplexer MO in the first cell \nis provided with 0 and a syndrome coefficient SO under the \ncontrol signals “LDO” and “LD1”. Similarly, the multiplexers \nMO in the cells (2-15) are pro vided with the outputs of the \nadders and the syndrome coefficients (SO - 515) at the previ- \nous stage, respectively. The inverse ROM outputs the inverse \nelement of the output from the registers RA2 in the final cell to \nan AND gate. The AND gate supplies the inverse element to \na multiplier when signal “QEN” is “High”. The last (higher \norder) cell computes the quotient Q(5) and feeds it to tho 15 \ncells at low er order position (cells(0-14)). \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R086",
+      "pdf_page": 2,
+      "bbox": [
+        316.99957275390625,
+        600.1517944335938,
+        538.52001953125,
+        696.5374145507812
+      ],
+      "text": "3.1.2. Euclidean multiply module \nAn Euclidean multiply block shown in Fig. 3(b) is used to \nobtain error locator polynomial u(z). Initially >the control \nsignal ”LD3” is “Low” and Bil registers are preset to ‘1’; Biz \nand RBi registers are cleared. The preset values inthe Bil \nregister are Bo=l, Bi=O, Bz=O, ..., Be=O. Then, during the \nfirst clock cycle, coefficients of the quotient Q ( z )  are’input \nsequen tially from the higher coeficieh. Here, when a signal \n“SFC” is “High’;, the data in the Bil and Biz registers are \nkept and RBi register active. In the third clock cycle, the \ncontrol signal “SFC” becomes “Low:’ to store the result of \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R086",
+      "pdf_page": 3,
+      "bbox": [
+        77.79869079589844,
+        517.5243530273438,
+        305.8084716796875,
+        577.512451171875
+      ],
+      "text": "product sum operation in the Bil registers .and the contents \nof the Bil registers are transferred to the Biz registers for \nthe next time calculation. During the fourth clock cycle, the \ncontrol signal ‘204’’ becomes “Low” and the RB, registers are \ncleared. In this doc k cycle, w get the output result of the first \ntime product operation sum Bl(z) = B-l(z) - Ql(z)Bo(z). \nIn the eighth clock cycle, w get the output Bz(z). \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R086",
+      "pdf_page": 3,
+      "bbox": [
+        77.3990478515625,
+        582.3243408203125,
+        299.6297607421875,
+        654.0496826171875
+      ],
+      "text": "3.2. \nModified Euclidean Algorithm \nAs shown in Fig. 3(a), Euclidean algorithm block requires \nthe ROM for finite field inversion, whih causes the path de- \nlay to be increased significantly, and can not be pipelined due \nto feedback connection. One proposal to ove7come this short- \ncoming is described in paper [4], which employs a division-free \nmodified Euclidean algorithm. \nThe algorithm is summarized as follows. Initially \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R086",
+      "pdf_page": 3,
+      "bbox": [
+        316.6000061035156,
+        194.4062042236328,
+        546.98046875,
+        222.7340850830078
+      ],
+      "text": "where ai-1 and bi-1 are the leading coefficients of Ri-l(z) \nand Q~-I(z), respectively, and \n1,-1 \n= deg(Ri-I(z)) - \ndeg(&i- 1 (z) 1 1  \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R086",
+      "pdf_page": 3,
+      "bbox": [
+        315.5987548828125,
+        272.0025634765625,
+        548.1674194335938,
+        604.7476806640625
+      ],
+      "text": "3.2.1. Modified Euclidean algorithm block \nFig. 4(a) shows one basic cell of the modified Euclidean algo- \nrithm block. The parallel in, serial out shift-register is added \nto allow the resulting syndromes from one code block to be \ntransferred to the modifieEuclidean \nalgorithm block while \nthe syndromes from the next code block are,being calculated, \nas shown in Fig. 2(b). \nA systolic array is designed to compute the error locator \npolynomial u ( z )  and error value polynomial U(.) \nby a modified \nEuclidean algorithm. The array requires 2t cells, twice the \nnumber of correctable errors, which are capable of performing \nthe modified Euclidean algorithm continuously .The basic cell \nconsists of a ”degree computation block” and a “polynomial \narithmetic block”, in which degree computation block includes \nan exc hange cotrol circuit. E,xchange control circuits control \nwhether the first (R,(z)) and second data lines (z&i(z)) are \nexchanged or not, and also control whether the third (Li(z)) \nand fourth data lines (zUi(z)) are exchanged or not. \nDegree computation block has the following tw o roles. First, \nit performs the control to determine when the polynomials of \ntwo systems are to be exchanged and when the initial polyno- \nmial and product polynomial are to be exchanged. Second, it \ndetects if the arithmetic operation stop condition of deg(w(z)) \n< deg(a(z)) or deg(Ri(z)) < t is satisfied. \nA “Start” signal is a timing signal used to indicate the be- \nginning of the polynomials, i.e., the leading coefficients. The \n“Start” signal, as w ellas zQo(z) and, z U ~ ( z ) ,  \nis delayed b y  \none time unit in such a manner that the leading coefficients of \nRl(z),.Ql(z), Ll(z) and Ul(z) are properly initiated by the \nstart signal at the output of cell 1. \nSignal “sw” is used to indicate whether the first ,and sec- \nond inputs are exchanged (sw = 1) or not (sw = 0) in the \nexchanger circuit. Signal “stopo” is used to indicate whether \nthe computation is stop (stopo=l) or not (stopo=O). Signal \n“2-lead” has to be generated in order to check whethekhe \nleading coefficients of Q2(z) is equal to ‘‘zero”. A serial in, \nparallel out shift-register is also included to receive outputs of \nmodified Euclidean algorithm block for the next Chien search \nblock. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R086",
+      "pdf_page": 3,
+      "bbox": [
+        315.3999938964844,
+        639.7916870117188,
+        511.8179931640625,
+        670.7124633789062
+      ],
+      "text": "the error locations and values are described as follows: \nFori = 1 to 255 \nIf ( m ( d )  == 0 ) then \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R086",
+      "pdf_page": 4,
+      "bbox": [
+        90.5999984741211,
+        395.13140869140625,
+        292.6146545410156,
+        403.9873962402344
+      ],
+      "text": "Figure 6. Forney’s algorithm and error corrector blo&. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R086",
+      "pdf_page": 4,
+      "bbox": [
+        80.99647521972656,
+        407.9961853027344,
+        311.800048828125,
+        563.2874145507812
+      ],
+      "text": "where d(x) is the deriv atia of U ( % ) ;  Ri and cci denote the i-th \nsymbol in the received polynomial and the corrected codeword \npolynomial, respectiv ely. Note that the computation of er- \nror locations and values in volv es evaluating three polynomials \n~ ( 0 % )  \n(of degree t), w(a’) (of degree t-1) and u‘(oz) \n(of degree \nt - 1). Rewriting U ( = )  as the sum of the even terms ueutn(z) \nand the odd terms uodd(z), \nwe haveu,dd(x) 7 \nx . u f ( x ) .  There- \nfore, first computing ueven(ai) \nand uqdd(az) \nand then u(ai) \ncan eliminate the computation of u’(a’). \nFig. 5 and Fig. 6 show the block diagrams of Chien search \nand F orney’s algorithm blocks. A straigh tforw archpproach \nfor computation of the inverse of a nonzero element in GF(2’) \nis to use a 256x8 ROM in which the inverse of field elements \nare stored. As eac h error v alue is computed, the corresponding \nreceived symbol is fetched from a FIFO memory, whic h buffers \nthe received symbols during the decoding process. Eac h error \nvalue is simply added to the receiwd symbol to produce the \ncorrected symbol. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R086",
+      "pdf_page": 4,
+      "bbox": [
+        80.59974670410156,
+        569.931396484375,
+        301.34906005859375,
+        607.2874145507812
+      ],
+      "text": "5. P E R F O R M A N C E  COMPARISON \nWe ha veimplemented the proposed RS decoder architec- \ntures using VHDL and synthesized them using Synopsys de- \nsign tool with 0.25-pm, 2.5V CMOS technology. Table l shows \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R086",
+      "pdf_page": 4,
+      "bbox": [
+        80.5999984741211,
+        618.2313842773438,
+        300.239990234375,
+        637.2094116210938
+      ],
+      "text": "T able 1. Hardware requirement, clock frequency and \ndata processing rate for RS(255, 239) decoders \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R086",
+      "pdf_page": 4,
+      "bbox": [
+        318.09637451171875,
+        139.1313934326172,
+        540.694091796875,
+        400.08740234375
+      ],
+      "text": "an estimate of the number of transistors, clock frequency and \ndata processing rate for the RS(255, 239) decoders using Eu- \nclidean algorithm and modified Euclidean algorithm from the \nsynthesized results. The modified Euclidean algorithm block \nrequires 1.8 times the complexity of the Euclidean algorithm \nblock. Th us,the RS decoder using Euclidean algorithm re- \nquires less complex hardware than an RS decoder using mod- \nified Euclidean algorithm. \nThe critical path of the decoder using Euclidean algorithm \nis (ROM+AND+2Mult+Add+2MUX) which exists in a feed- \nback loop of divider block, as shown in Fig. 3(a). The crit- \nical path of the decoder using modified Euclidean algorithm \nis (Mult+Add+MUX) which exists in the modified Euclidean \nalgorithm processing cell, as shown in Fig. 4(a). The length \nof the critical path inthe RS decoder using Euclidean algo- \nrithm is longer than that in the RS decoder using modified \nEuclidean algorithm. This reduces the maximum achievable \nclock frequency. However in practice the data processing rate \n(throughput) of the RS decoder based on the Euclidean algo- \nrithm is 1.8 time slower than the maximum data rate of that \nbased on the modified Euclidean algorithm. Thus, the clock \nfrequency for the RS decoder using modified Euclidean algo- \nrithm is much faster than that for the RS decoder using Eu- \nclidean algorithm. The RS decoder using modified Euclidean \nalgorithm takes in code blocks consecutively, performs the ap- \npropriate coding operation and outputs the data with a fixed \nlatency of n + 3t + 42 clock cycles, where n + 1 is the pro- \ncessing delay required for computing syndromes and 3t + 37 \nis the dela y required for the modified Euclidean algorithm in- \ncluding serial-parallel converter and 4 is the delay required for \nthe Chien search and Forney’s algorithm blocks. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R086",
+      "pdf_page": 4,
+      "bbox": [
+        317.49871826171875,
+        406.431396484375,
+        539.7403564453125,
+        509.88739013671875
+      ],
+      "text": "6 .  CONCLUSIONS \nIn this paper, the 8-error correcting RS(255, 239) decoders \nusing Euclidean algorithm and modified Euclidean algorithm \nw ere presented. We have investigated hardware complexity, \nclock frequency and data processing rate for RS decoders. It \nis shown that the RS decoder using Euclidean algorithm re- \nquires less complex hardware, but the critical path delay is \nlonger than that in the RS decoder using modified Euclidean \nalgorithm. The clock frequency and maximum data process- \ning rate are 75 MHz and 600 Mbit/s, respectively, under the \nw orst case condition for RS decoder using modified Euclidean \nalgorithm. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R086",
+      "pdf_page": 4,
+      "bbox": [
+        329.29949951171875,
+        516.2313842773438,
+        540.8953857421875,
+        692.4874267578125
+      ],
+      "text": "R E F E R E N C E S  \nS. B. Wicker and V. K. Bhargava, “Reed-Solomon CO des \nand Their Applications, ” New Tork, IEEE Press, 1994. \nF orw ardError Correction for Submarine Systems, “For- \nward Err OT Correction for Submarine Systems, ” ITU-T \nRecommendation G.975. \nP o Tong, “A ~ O - M H Z  Enc oder-De code6‘hzp Generated \nby a Reed-Solomon CO de Compiler,”Proc. of IEEE 1990 \nCustom Integrated Circuits Conference, pp. 13.5.1-13.5.4, \n1990. \nH. M. Shao, T. K. Truong, L. J .  Deutsch, J .  H. Yuen and \nI. S. Reed, “‘A VLSI Design of a Pip eline Red-Solomon \nDecoder,” IEEE Trans. on Computers, Vol. C-34, No. 5, \npp. 393-403, May 1985. \nW. Wilhelm, “A New Scalable VLSI Architecture for R eed- \nSolomon Decoders, ” IEEE Journal of Solid-state Circuits \n, Vol. 34, No. 3, March 1999. \nS. Lin, ‘%?or Control CO ding:Fundamentals and Appli- \ncations, ” Englewood cliffs., Prentice Hall, 1983. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    }
+  ]
+}

@@ -1,0 +1,109 @@
+16:20
+P. He et al.
+Table 3. The Comparison of Implementation Results between Proposed Designs and the Related Work on
+AMD-Xilinx UltraScale+ Device
+Design
+LUT
+FF
+CLB
+Fmax1 BRAM WCLB2 Latency3 Delay4 Thru.5 ADP6
+HQC-128 (n = 17,669, ω = 75)
+Extended from [32]
+215,508 45,923 38,575
+287
+278
+58,035
+225
+0.8
+22.09
+45.50
+Accelerator-I
+20,334
+4,942
+4,172
+403
+18
+5,612
+1,410
+3.5
+5.05
+19.64
+Accelerator-II (v=4)
+70,710
+53,320 12,173
+441
+0
+12,173
+1,800
+4
+4.33
+49.69
+BIKE Level 1 (n = 12,323, ω = 142)
+Extended from [32]
+148,229 32,702 25,610
+287
+194
+39,190
+426
+1.5
+8.22
+58.17
+Accelerator-I
+18,901
+5,317
+3,950
+404
+18
+5,210
+891
+2.2
+5.59
+11.49
+Accelerator-II (v=8)
+37,006
+37,187
+8,092
+444
+0
+8,092
+2,485
+5.6
+2.20
+45.29
+1: Unit for Fmax: MHz.
+2: WCLB (Weighted CLB) = #CLB+#BRAMs×70, where we have adopted the method presented in [17] (also used in
+[32]) that 1 BRAM(8k) is equivalent to 70 CLBs.
+3: Latency refers to the computation time (input loading and output delivery are not included).
+4: Calculated by Latency/Fmax. Unit: μs.
+5: Thru. (Throughput)=n/delay (×103).
+6: ADP=(WCLB)×Delay/1000, which is a normalized metric to measure the overall area-time complexities of a design.
+further efforts can be made to improve its performance better. Finally, as the two accelerators are
+originated from two completely different design concepts with their own unique features, they
+shall be evaluated in a balanced format.
+Note that from Table 2, we can see that the latency of Accelerator-II decreases linearly, which
+aligns the theoretical timing complexity analysis. However, the delay, being calculated by La-
+tency/Fmax, is affected by the dropping frequency, which decreases from 441 to 200 Mhz when
+it comes to v = 2. This is mainly because the number of signals being fed into the MUXes before
+every register (see Figure 9) increases as v decreases, which increases the size of the MUXes and
+the number of wires connecting different components in the accelerator, and thus prolongs the
+critical path when the design is being implemented. In summary, the theoretical computation time
+(latency) of Accelerator-II still drops linearly, and the tradeoff between v and computation time is
+still clear, but the actual delay increases due to the nearly cut-half frequency.
+Comparison Consideration. As mentioned in Sections I and II, the existing designs for sparse
+polynomial multiplications of HQC and BIKE are all memory-based compact designs with very
+long latency cycles [6, 24, 26, 32]. As the proposed accelerators are targeting high-throughput
+applications, we do not directly compare the proposed designs with them (different design style
+originated accelerators have different advantages over each other). Nevertheless, we consider the
+fact that: (i) the design of Reference [32] is the most recent compact structure for sparse polynomial
+multiplication in the literature and has shown its advantages over the other ones like [6, 9, 24, 26]
+(the one in Reference [7] did not consider the input memory usage, and we thus do not include
+it here, see Figure 1 of Reference [7]), (ii) Figure 1 is the extended high-speed version of the most
+recent work of [32], we thus decided to use the high-speed structure of Figure 1 (extended from
+Reference [32]) as our comparison counterpart.
+Again, we have faithfully coded the design of Figure 1 (extended from Reference [32]) with
+VHDL (with function verified through ModelSim) and have implemented it on the same UltraScale+
+XCZU9EG-2FFVB FPGA through the same Vivado 2020.2. We have obtained the corresponding
+area and time complexities, such as the number of LUTs, FFs, and CLBs, maximum frequency,
+BRAM usage, latency, and related ADPs in Table 3. Meanwhile, we have listed the complexities
+of the proposed Accelerator-I and Accelerator-II (v = 4/v = 8) in the same table. Note that the
+ACM Trans. Embedd. Comput. Syst., Vol. 24, No. 1, Article 16. Publication date: December 2024.

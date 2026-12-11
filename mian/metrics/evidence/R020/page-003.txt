@@ -1,0 +1,153 @@
+TABLE I
+THE RC IN IOTA OPERATION
+RC0
+0x0000000000000001
+RC12
+0x000000008000808B
+RC1
+0x0000000000008082
+RC13
+0x800000000000008B
+RC2
+0x800000000000808A
+RC14
+0x8000000000008089
+RC3
+0x8000000080008000
+RC15
+0x8000000000008003
+RC4
+0x000000000000808B
+RC16
+0x8000000000008002
+RC5
+0x0000000080000001
+RC17
+0x8000000000000080
+RC6
+0x8000000080008081
+RC18
+0x000000000000800A
+RC7
+0x8000000000008009
+RC19
+0x800000008000000A
+RC8
+0x000000000000008A
+RC20
+0x8000000080008081
+RC9
+0x0000000000000088
+RC21
+0x8000000000008080
+RC10
+0x0000000080008009
+RC22
+0x0000000080000001
+RC11
+0x000000008000000A
+RC23
+0x8000000080008008
+E. Method of Integration System
+The original image is grayscale and has a pixel size of 256×
+256 pixels. The SDRAM memory needs to store the input
+block.After that, the block is passed as input to the Keccak-256
+core. The SDRAM memory serves as the Keccak-256 core’s
+output block storage, and each component was developed in
+VHDL. We used several test benches to independently assess
+each VHDL ﬁle and conﬁrm its accuracy and functionality.
+Each VHDL ﬁle was subjected to all tests using the ModelSim
+10.6d simulator and legitimate input instances provided by
+NIST for the Keccak-256 algorithm in [8].
+Additionally, we implemented and planed the block dia-
+grams for every single VHDL ﬁle in the top module. Further,
+we used the accurate input benchmarks for the Keccak-256
+algorithm supplied by NIST to simulate the top module using
+ModelSim 10.6d in [9]. We advanced the design of the
+Nios II microprocessor to validate the simulation ﬁndings in
+ModelSim 10.6d.
+Fig. 3. The design on the Intel DE2-115 (EP4CE115F29C7) FPGA.
+Utilizing the designer platform, the Nios II microprocessor’s
+design was created. We employed the high-performance Nios
+II/fast microprocessor, which maximizes the fMAX function.
+A clock, PLL, DDR4 SDRAM controller, peripheral ID
+system, performance counter, on-chip RAM, JTAG-UART,
+and Keccak-256 are among the implemented components of
+the microprocessor architecture. On-chip RAM serves as the
+operating memory for the Nios II CPU. Figure 3 shows our
+strategy’s entire system as it was implemented using the Nios
+II microcontroller.
+IV. RESULTS FOR IMAGE HASHING
+The experiments were made using the FPGA Intel DE2-115.
+With the FP2 element and a 2-stage pipelined conﬁguration,
+we created a 2-stage pipelined structure.
+A. Entropy Metric
+An image’s entropy, a statistical measurement, is used to
+show how random the ciphered image is. Additionally, it
+describes the speciﬁc data from an image original. Equation
+(1) is used to compute the Entropy ENTROPY (X), where
+X displays the test image, xi represents the potential value in
+X, and Pr(xi) shows the likelihood of X = xi.
+Entropy(X) =
+n
+X
+i=1
+Pr (xi) log2 Pr (xi)
+(1)
+Several hashed images’ entropies were measured. Table II
+presents the ﬁndings and demonstrates that the hashed images’
+entropies are near 8. log2(256) = 8 is the highest possible
+entropy for a 256 grayscale image. The provided image
+hashing design is therefore resistant to entropy assaults.
+TABLE II
+IMAGES’ HASH ENTROPIES
+Images
+This
+Study
+Ref
+[4]
+Ref
+[5]
+Lena
+7.9912
+-
+7.990
+Cameraman
+7.9921
+-
+-
+Peppers
+7.9921
+7.991
+-
+Boat
+7.9972
+7.991
+7.991
+Baboon
+7.9943
+7.992
+7.992
+B. UACI / NPCR Metrics
+We are using the UACI and NPCR measurements to de-
+termine the impact of changing one pixel in both the plain
+and hashed images [10]. The UACI determines the average
+intensity, whereas the NPCR counts the number of distinct
+pixels in the two images. Equation (2) is used to calculate the
+NPCR, where W signiﬁes the bipolar state with equivalent
+size as the hashed image and authentic image, and X × Z
+deﬁne the image size.
+NPCR =
+X
+X
+i=1
+Z
+X
+j=1
+W(i, j) × 100%
+X × Z
+(2)
+Equation (3) is used to calculate the UACI, where Q1
+represents the authentic image, Q2 is the hashed image and
+X × Z deﬁne the image’s pixel resolution size.
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 11:04:27 UTC from IEEE Xplore.  Restrictions apply. 

@@ -1,0 +1,473 @@
+{
+  "paper": {
+    "paper_id": "R113",
+    "title": "High-speed decoder of Reed-Solomon codes",
+    "source_pdf": "references/RS/R113-1993.pdf",
+    "source_sha256": "d2d5be06dab77c12a3081a873ea16491e4a1f3cf35c3ab11735ebfcec93f6411",
+    "pdf_pages": 6,
+    "tables": 0,
+    "rows": 0,
+    "metric_cells": 0,
+    "source_statements": 31,
+    "scanned_pages": [],
+    "bibliography_count": 8,
+    "record_status": "source_statements_available"
+  },
+  "tables": [],
+  "measurements": [],
+  "bibliography": {
+    "l": {
+      "reference_key": "l",
+      "bibliography_text": "W. C. Gore, “Transmitting binary symbols with Reed-Solomon codes,” in Proc. Princeton Conf Inform. Sei. Syst., 1973, pp. 495-497.",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "2": {
+      "reference_key": "2",
+      "bibliography_text": "S. Lin and D. J. Costello: Jr., Error Control Coding. Englewood Cliffs, NJ: Prentice-Hall, 1983.",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "3": {
+      "reference_key": "3",
+      "bibliography_text": "R. E. Blahut, Theory and Practice of Error Control Codes. New York: Addison-Wesley, 1983.",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "4": {
+      "reference_key": "4",
+      "bibliography_text": "G. C. Clark and J. B. Cain, Error-Correcting Coding for Digital Com- munications. New York Plenum, 1981. syndrome calculation (y3 shown in Fig* 4* The ~ I I IEEE TRANSACTIONS ON COMMUNICATIONS, VOL. 41, NO. 11, NOVEMBER 1993 1 9 3 A.M. Michelson, and A.H. Levesque, Error-Control Techniques for Digital Communication. I. S. Reed, R. A. Scholtz, T. K. Truong, and L. R. Welch, ‘‘The fast decod- ing of Reed-Solomon codes using Fermat theoretic transforms and con- tinued fractions,” IEEE Trans. Inform. Theory, vol. IT-24, pp. 100- 106, Jan. 1978. H. Okano and H. Imai, “A construction method of high-speed decoder using ROM’s for Bose-Chaudhuri-Hocquenghem and Reed-Solomon codes,” IEEE Trans. Comput., vol. C-36, pp. 1165-1171, Oct. 1987.",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "8": {
+      "reference_key": "8",
+      "bibliography_text": "H.M. Shao, T.K. Truong, L. J. Deutsch, J.H. Yuen, and I.S. Reed, “A VLSI design of a pipeline Reed-Solomon decoder,” IEEE Trans. Comput., vol. C-34, pp. 393-402, May 1985.",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "9": {
+      "reference_key": "9",
+      "bibliography_text": "J. L. Massey, “Step-by-step decoding of the Bose-Chaudhuri-Hocqueng- hem codes,”IEEE Trans. Inform. Theory, vol. IT-11, pp. 580-585, Oct. 1965.",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "lo": {
+      "reference_key": "lo",
+      "bibliography_text": "S. W. Wei and C. H. Wei, “High speed hardware decoder for douhle- error-correcting binary BCH codes,” IEE Proc., vol. 136, Pt. I, pp. 227-231, June 1989. Cam- bridge, M A M.I.T. Press, 1972, 2nd ed. New York Wiley, 1985.",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    " l l ": {
+      "reference_key": " l l ",
+      "bibliography_text": "W. W. Peterson, and E. J. Weldon, Jr., Error-Correcting Codes.",
+      "matched_archive_ids": [],
+      "match_method": null
+    }
+  },
+  "source_statements": [
+    {
+      "paper_id": "R113",
+      "pdf_page": 1,
+      "bbox": [
+        74.49893188476562,
+        263.9026184082031,
+        299.6993408203125,
+        405.90313720703125
+      ],
+      "text": "HE Reed-Solomon (RS) codes are a special subclass of \nT \nthe nonbinary BCH codes in which the symbol field and \nthe locator field are the same. The RS codes that applied for \nbinary data transmission over GF(2\") can be implemented \nby simply treating successive m-bit blocks as 2\"-ary symbols, \nand will outperform binary codes with the same rate and block \nlength at low output error rates [l]. In general, two primary \napproaches, algebraic decoding method and transform method, \ncan be employed to decode the RS codes. The transform \nmethod is a fast decoding method for large t-error-correcting \nRS codes. However, since this method needs to perform the \ntransform operation, it is comparable to the standard algebraic \nmethod in algorithm and implementation for small t RS codes \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R113",
+      "pdf_page": 1,
+      "bbox": [
+        307.3001708984375,
+        145.1400604248047,
+        532.412841796875,
+        281.7036437988281
+      ],
+      "text": "Recently, a new step-by-step method for decoding double- \nerror-correcting binary BCH code has been presented by the \nauthors [lo]. In this paper, by modifying the conventional step- \nby-step algorithm, a high-speed decoding algorithm for RS \ncodes is presented in Section 111. A sequential decoder based \non the decoding algorithm is then proposed in Section IV. \nThe decoder comprises a syndrome calculation module, a \ncomparison module, a decision module, and a shift-control \nmodule. Furthermore, in Section V, a vector structure of line \nspeed decoder for short n small t RS codes is presented. The \noperation clock rate of the new vector decoder is equal to the \nline rate, and one complete received word can be decoded \nwithin only n clock cycles. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R113",
+      "pdf_page": 1,
+      "bbox": [
+        307.0998840332031,
+        309.7406005859375,
+        533.6651000976562,
+        499.6036071777344
+      ],
+      "text": "A t-error-correcting Reed-Solomon \ncode with symbols \nfrom the Galois field GF(2\") has the following parameters \nP I  - PI: \nBlock length = n = 2\" - 1. \nNumber of parity-check symbols = n - k = 2t. \nMinimum distance = dmin = 2t + 1. \nLet a be a primitive element in GF(2m). The generator \npolynomial g(z) of a t-error-correcting RS code of length \n2\" - 1 is the polynomial of degree n - k with coefficients \nfrom GF(2m), and has Q, a2,. . . , a2t as its roots. Let k ( z )  be \nthe information polynomial, then the encoded codeword c(z) \nin systematic form can be obtained as ~ ( z )  \n= k(z)z\"-' + \nMod{ k(z)z\"-'/g(z)} where Mod{ k(z)sn-'/g(z)} indi- \ncates the remainder polynomial of k(z)z\"-' divided by g(z). \nHereinafter, all the codewords are assumed to be in systematic \nform. \nLet e(s) be a received error pattern, then the received word \nis given by \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R113",
+      "pdf_page": 1,
+      "bbox": [
+        73.99935913085938,
+        500.6365966796875,
+        531.40234375,
+        574.9039306640625
+      ],
+      "text": "r(s) = c(z) + e(.) \n= To + T I 2  + T 2 2 2  + . . . + r,-/Jn--l. \n(1) \npattern is reduced to t - 1, then both the error location \nand the corresponding error value are found. 4) shift r(z) \none symbol and repeat step 3). The difference between the \nstep-by-step method and the standard algebraic method is \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R113",
+      "pdf_page": 1,
+      "bbox": [
+        73.99917602539062,
+        537.9951171875,
+        531.04736328125,
+        606.603271484375
+      ],
+      "text": "The coefficients of c(z), e(z), and r(z) are elements from \nGF(2m). The syndrome values of a received word can be \nobtained from \n.\n.\n - \n- \nthat the step-by-step method decodes every potential error \nlocation and value directly instead of searching the roots of \nerror location polynomial and evaluating the error values. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R113",
+      "pdf_page": 1,
+      "bbox": [
+        73.80012512207031,
+        611.8662109375,
+        298.1432800292969,
+        658.8934936523438
+      ],
+      "text": "Paper approved by M. Shahshahani, the Editor for Coding and Applications \nof the IEEE Communications Society. Manuscript received August 6, 1989; \nrevised March 18, 1992. \nThe authors are with the Institute of Electronics and Center for Telecom- \nmunications Research, National Chiao Tung University, Hsin Chu, Taiwan, \nRepublic of China. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R113",
+      "pdf_page": 1,
+      "bbox": [
+        81.0999984741211,
+        646.5733032226562,
+        531.2839965820312,
+        667.3035888671875
+      ],
+      "text": "where X j  is the error location of the jth error symbol and Yi \nis the corresponding error value. Therefore, the decoding task \nIEEE Log Number 9211382. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R113",
+      "pdf_page": 2,
+      "bbox": [
+        79.99935913085938,
+        121.55992126464844,
+        305.63897705078125,
+        247.78773498535156
+      ],
+      "text": "A modified step-by-step decoding algorithm is presented in \nthe following. The algorithm corrects the errors directly in \nterms of the differences between the original syndrome values \nand the temporarily changed syndrome values. This idea is \nbased on the fact that various weights of error patterns can be \ndistinguished from one another in terms of the relations among \nsyndrome values. The relations among syndrome values of the \nRS codes can be found by using property 5 of [9], theorem 9.9 \nof [ll], or theorem 7.2.2 of [3]. These theorems state the fact \nthat if the number of errors is j - 1 or less then the syndrome \nmatrix N! is singular, and if the number of errors is j then \nthe syndrome matrix Nj” is nonsingular, where \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R113",
+      "pdf_page": 2,
+      "bbox": [
+        80.4000015258789,
+        505.42535400390625,
+        307.7398986816406,
+        609.5164794921875
+      ],
+      "text": "where the submatrix N t  is the cofactor of element S,ot+, in \nmatrix N;+,. Clearly, det(N,+,) is composed of S;, j 5 2t. \nConse uently, if t - 1 or less errors have occurred, then \ndet(N,+,) = 0 because det(N;+,) = det(Nf) = 0; if t + 1 \nerrors have occurred and det(Nf) = 0, then det(N,+,) # 0 \nbecause det(N;+,) # 0. Since we are only concerned whether \nthe values of det(N!), \nj = l , 2 , . - . , t ,  and det(X;+,) are \nequal to zero, the results can be expressed by t + 1 binary \ndecision bits, hj” ( j  = 1,2, . . , t + l), defined by \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R113",
+      "pdf_page": 2,
+      "bbox": [
+        81.10008239746094,
+        650.7849731445312,
+        292.9158935546875,
+        667.3165283203125
+      ],
+      "text": "and, a (t + 1)-tuple decision vector Ho is then defined as \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R113",
+      "pdf_page": 2,
+      "bbox": [
+        312.599365234375,
+        67.86564636230469,
+        538.3883666992188,
+        157.3089599609375
+      ],
+      "text": "4 \nSuppose the det ( N f )  for j = 1,2,. . , t and (N,+,) can be \nfound, the decision vector of a general t-error-correcting RS \ncode can be determined as follows: \nIf there is no error, then Ho E $0 = { (1”+’)} \nwhere \nlt+l indicates t + 1 consecutively identical tuple of “1” For \nexample, vector ( i3) = (I, 1,l). \nIf there is one error, then Ho E 41 = ((0, It)}. \nIf there are p errors, 2 5 p < t, then Ho E dP = {(XP-’, \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R113",
+      "pdf_page": 2,
+      "bbox": [
+        312.69830322265625,
+        193.73745727539062,
+        538.4271850585938,
+        366.6229248046875
+      ],
+      "text": "Where, 4J (0 5 j 5 t + 1) is a set of all possibly happened \ndecision vectors that j errors have occurred. \nFrom the above rules, we find that a) for the error patterns \nwhose weights are t or less, the various weights of error \npatterns can be distinguished from one another b) the error \npattern with weight t + 1 can be distinguished from the \nerror pattern whose weight is t - 1 or less. Thus, the number \nof errors can be correctly determined in terms of the pattern \nof decision vector if and only if the weight of error pattern \nis t or less. It will be shown later that the above two \nstatements ensure that any combination of t errors or less can \nbe correctly decoded without ambiguity. Since the RS codes \nare an important subclass of cyclic codes, if the first symbol of \nr(x) can be decoded correctly for all correctable error patterns, \nthen the entire word can be decoded correctly with the same \ncircuitry [ll]. Let us first denote that \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R113",
+      "pdf_page": 2,
+      "bbox": [
+        313.7999267578125,
+        632.1599731445312,
+        537.9091186523438,
+        684.1223754882812
+      ],
+      "text": "Theorem 1: For a t-error-correcting RS code, if 4j \n( j  = 1,2, . . . , t )  can be distinguished from one another and \n4t+l can be distinguished from $ j  ( j  5 t - l), then any \nerror pattern whose weight is t or less can be corrected by \na step-by-step decoding algorithm. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R113",
+      "pdf_page": 3,
+      "bbox": [
+        70.69900512695312,
+        68.32035827636719,
+        304.5700378417969,
+        337.70013427734375
+      ],
+      "text": "Proof: 1) If the weight of the received error pattern is \n1, then Ho E 41. Consider temporarily changing the received \nsymbols ~ ~ - 1 ,  \n. \n+ \n+ , TO one at a time through all n possible error \nvalues (0 = a P , p  E (0,1,. . . , n - 1)). Suppose that r., is an \nerroneous symbol and ,tI is the error value, then changing T., \nwill reduce the weight of error pattern and hence H' E 40. \nSuppose T., is an erroneous symbol but p is not the error \nvalue, then only error value of r., is changed while the weight \nof error pattern is not changed, thus, H1 E $1. Suppose r., is \na correct symbol, then changing T., will increase the weight of \nerror pattern to two and hence H1 E 4 2 .  Since &,,&, and 4 2  \ncan be distinguished from one another, the error pattern can \nbe correctly decoded. \n2) If the weight of the received error pattern is 2, then \nHo E $2. Consider temporarily changing the received symbols \nrn- 1 ,  . . . , r1 one at a time through all n possible error values. \nSuppose T., is an erroneous symbol and p is the error value, \nthen changing T., will make H' \nE 41. Suppose rj is an \nerroneous symbol but p is not the error value, then H' E 4 2 .  \nSuppose r., is a correct symbol, then changing T., will make \nH1 E 43. Since 41, 4 2 ,  and 4 3  can be distinguished from one \nanother, the error symbol can be corrected. After the first error \nsymbol has been corrected, this case is reduced to case 1). \n. . \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R113",
+      "pdf_page": 3,
+      "bbox": [
+        70.0999984741211,
+        371.73126220703125,
+        296.35284423828125,
+        456.283447265625
+      ],
+      "text": "rn-l,...,rt-l one at a time through all n possible error \nvalues. Suppose T., is an erroneous symbol and ,B is the error \nvalue, then changing r3 will make H1 E \nSuppose T., \nis an erroneous symbol but p is not the error value, then \nH1 E dt. Suppose T., is a correct symbol, then changing rJ \nwill make H' E q5t+l. Since q5t and &+I can be distinguished \nfrom \nthe error symbol can be corrected. After the first \nerror symbol has been corrected, this case is reduced to case \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R113",
+      "pdf_page": 3,
+      "bbox": [
+        70.0999984741211,
+        489.03125,
+        296.9949951171875,
+        542.4925537109375
+      ],
+      "text": "From Theorem 1, we have the following corollary: \nCorollary I: a) If the error pattern whose weight is t - 1 \nor less, then we need only to consider changing the decoder \nsymbol T., ( j  5 n - 1) once with testing a nonzero element \n(say, a'). If Ho E q53 and H' E $.,+I ( j  < t), then the symbol \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R113",
+      "pdf_page": 3,
+      "bbox": [
+        69.5999984741211,
+        542.620361328125,
+        296.8699951171875,
+        682.0593872070312
+      ],
+      "text": "T., can be determined immediately as a correct symbol without \ntesting any other nonzero elements. (b) If the error pattern \nwhose weight is exactly equal to t, then consider changing the \ndecoding symbol r3 ( j  5 n - 1) with testing value /3 = a p ,  \np = 0,1,-.. ,n-1. If Ho E q5t and H1 E { (&', \n1,0)} for a \ntesting p with p < n- 1, then the symbol r3 can be determined \nas a correct symbol without testing the other nonzero elements. \nUsing Theorem 1 and Corollary 1, the modified step-by- \nstep decoding algorithm of a t-error-correcting RS code can \nbe described as follows: \n1) Calculate the initial syndrome values S,\" \n(z = 1, \n2,. .-, \n2t) and then obtain Ho. \n2) Shift r(z). \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R113",
+      "pdf_page": 3,
+      "bbox": [
+        312.6000061035156,
+        68.15303039550781,
+        494.48651123046875,
+        100.83138275146484
+      ],
+      "text": "3) Let j = 0. \n4) let p = aJ, then obtain S! = S! + p and H'. \n5) If H' E 4p and H1 E \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R113",
+      "pdf_page": 3,
+      "bbox": [
+        302.5997314453125,
+        109.42237854003906,
+        534.0411987304688,
+        680.883056640625
+      ],
+      "text": "If H' \nE q5t and H' E { (xt-', l,O)}, then go to step 10). \n7) If Ho E dP and H1 E \n(where, 1 5 p < t), then \nchange the magnitude of the first symbol of the shifted .(E) \nby adding the value p. Replace S,\" and Ho by S: and H1, \nrespectively, and go to step 10). \nthen change \nthe magnitude of the first symbol of shifted r(x). Replace S,\" \nand Ho by S: and H1, respectively, and go to step 10). \n9) If j 5 n - 2, the set j = j + 1 and go to step 4). \n10) If all the k information symbols have been checked and \ncorrected, then this algorithm is completed; otherwise, go to \nstep 2). \nThis modified step-by-step algorithm needs only n + k \nshift operations to decode one received word where n shift \noperations are used for calculating the initial syndrome values \nSi0 in step 1) and the other k shift operations are used for \ncorrecting the errors in information part. Furthermore, steps \n4)-9) constitute an iteration loop used to test the n or less \npossible nonzero error values for decoding a symbol of r(z). \nTheoretically, the number of total iterations for decoding a \nreceived word is in the range ( k , n  x k). However, the worst \ncase (i.e., the case with n x kiterations) occurs only when the \nfollowing two conditions are met: a) t errors have occurred, \nand the location of highest order error falls in the parity check \npart (i.e., Xt 5 an-'-' , or Xt = an-' and yt = an-'). \nb) H1 of Xt never belongs to { (2,. . . ,x, \n1,O)) in the testing \nfor all k information symbols. In fact, for most of the RS \ncodes, the probability of worst case is very small. Clearly, \nwhen the order of location of the tth error is higher, the \nrequired number of iterations is smaller. If the weight of the \nerror pattern is less than t, then the number of iterations \nwould be less than k + Y1 + Y2 + . . . + Yt-l. In practice, \nthe average number of iterations for a specified RS code over \nthe transmission medium can be estimated by using computer \nsimulation. The estimated average number of iterations is \nrelated to the decoding speed of the decoder and the required \nsize of the buffer that preceded the decoder. For example, \nconsider the (63, 59,7) RS code applied in a mobile fading \nchannel with a fading frequency fd = 20 Hz and signal-to- \nnoise ratio (SNR) = 20 dB, the average number of iterations \nis 317 per word, which is only eleventh of the worst case \n(i.e., 63 x 59 = 3591 iterations). Furthermore, as the SNR \nincreases to 27.5 dB, the average number of iterations is \nreduced to 114 per word because the occurrence probability of \nthree errors becomes smaller. Comparing this modified step- \nby-step decoding algorithm to the conventional step-by-step \nalgorithm, we find that the conventional decoding algorithm \nhas two drawbacks: 1) it needs an iteration loop to change \nthe received syndrome values to obtain an error pattern with \nexact weight t 2) it adds in order all the nonzero elements \nin GF(2\") \nto every correct symbols. That is, it requires \nn(k - t) + Y1 + Y2 + + . . + Yt iterations (nearby n x k for \nsmall t) for every received word. Therefore, the modified \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R113",
+      "pdf_page": 3,
+      "bbox": [
+        312.3999938964844,
+        163.6769561767578,
+        460.201904296875,
+        178.17935180664062
+      ],
+      "text": "8) If Ho $! {40, \n$1, \n+ . . , 4t-1) and H1 E \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R113",
+      "pdf_page": 4,
+      "bbox": [
+        77.89981079101562,
+        376.50103759765625,
+        303.81597900390625,
+        555.0638427734375
+      ],
+      "text": "Based on the modified step-by-step decoding algorithm, a \nstructure of sequential decoder is presented. Fig. 1 shows the \nfunctional block diagram of the decoder, which comprises \na syndrome calculation module, a comparison module, a \ndecision module and a shift-control module. The syndrome \ncalculation module is used to calculate the syndrome values \nSI, Sa, . . . , Szt. The comparison module is used to obtain the \ntemporarily changed syndrome values Si' and to determine \nthe decision bits hi, 1 = 0 , l ; j  = 1,2,. -. ,t + 1. From these \ndecision bits, the decision module can determine whether the \ndecoding symbol of ~ ( x )  \nwith a testing value p is an erroneous \nsymbol. If the corresponding erroneous symbol and its error \nvalue have been found, the decoder sends a correcting-bit E, to \nchange the magnitude of the decoding symbol; that is, adding \np to the decoding symbol. The syndrome calculation module \nhas been described well in [3] in detail while the design of the \nother three modules are described in the following. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R113",
+      "pdf_page": 4,
+      "bbox": [
+        77.600341796875,
+        579.0007934570312,
+        304.78125,
+        688.3285522460938
+      ],
+      "text": "The comparison module is used to obtain the temporarily \nchanged syndrome values and then to determine the corre- \nsponding decision vector. The block diagram of the compar- \nison module for a t-error-correcting RS code is illustrated \nin Fig. 2. In Fig. 2, the module first obtains the syndrome \nvalues 5'2 or Si, then, a matrix calculation circuit is used \nto calculate the determinant of syndrome matrices det ( N j )  \n{j = 1,2,. . . , t} and det(flT:+,) where 1 = 0 or 1. When the \ninput are S; (i.e., gate 3 is open), the matrix calculation obtains \ndet(Nj) and det(N,+,); when the input are Si (Le., gate 3 \n--o \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R113",
+      "pdf_page": 4,
+      "bbox": [
+        310.4001159667969,
+        362.43572998046875,
+        536.80615234375,
+        471.7853698730469
+      ],
+      "text": "finding the values of det(Nj) (j = 1,. . . , t) and det($+,), \nthe decision bits hi can be determined by using t + 1 simple \nzero-checkers, which are implemented by t + 1 pieces of \nm-input NOR gates. Besides, in Fig. 2, the decision bits hy \nmust be refreshed if an error value has been found, therefore \nt + 1 refresh-circuits are cascaded with the zero-checkers, \nrespectively. In each refresh circuit, gate 4 and the cascaded \nstorage stage are used to save the initial decision bit h; while \ngate 5 is used to perform the refreshing operation. That is, \nreplace hj\" by hi. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R113",
+      "pdf_page": 4,
+      "bbox": [
+        310.39935302734375,
+        496.6007385253906,
+        535.900146484375,
+        612.1640625
+      ],
+      "text": "The decision module is used to perform the operations in \nsteps 7) and 8) of the decoding algorithm. When the decision \nvectors Ho and H1 are determined in the comparison module, \nthe decision module can then decide whether or not the testing \nvalue p of the corresponding symbol is an error value in terms \nof the difference between Ho and H1. The decision module \ncan be easily implemented by employing a logical circuit or a \nROM of size 22t+2 x 1 bits. After the decision, the decision \nmodule sends a correcting bit E, = 1 or E, = 0 to control gate \n6 for correcting the corresponding symbol, and then refresh the \ndecision bits in the comparison module. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R113",
+      "pdf_page": 4,
+      "bbox": [
+        310.39910888671875,
+        636.1007690429688,
+        535.7908935546875,
+        688.4501342773438
+      ],
+      "text": "The shift-control module is used to perform the operations \nin steps 5) and - \n6) of the decoding algorithm. If the module's \noutput is true, C, = 1, the current decoding symbol must be \na correct symbol and then the decoder starts to decode the \nnext symbol. The inputs of the module are the same as that of \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R113",
+      "pdf_page": 5,
+      "bbox": [
+        303.1983642578125,
+        72.46049499511719,
+        528.6412963867188,
+        282.5238342285156
+      ],
+      "text": "By duplicating the syndrome calculation module, the de- \ncoder may work at an equal speed of line rate, with a group \ndelay of n clock cycles. The possible working data rate \nof this decoder is determined by the computation time of \nthe cell. For example, in the longest computation path of \ndouble-error-correcting RS codes, it needs only to perform one \naddition, one multiplication and several logic gate delays. By \nthe current technology, the calculation time of the comparison \nand decision modules can be accomplished within only a few \nhundred nanoseconds and thus, the decoder can work at a line \nrate up to several millions symbols per second, that is, about \nseveral tens of megabits per second. In practice, this decoder \nis suitable for the short block length RS codes @e., small m \nand n). Usually, a small n is enough to obtain a high code \nrate for small t RS codes (e.g., t = 2, and m = 5, n = 31, \ncode rate = 0.87). For these codes of small m, the circuit size \nof the comparison module and the decision module are very \nsmall. The vector decoder avoids the input buffer that required \nfor the sequential decoder and improves the decoding speed, \ntherefore, can work at higher data rate. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R113",
+      "pdf_page": 5,
+      "bbox": [
+        36.20000076293945,
+        505.0605163574219,
+        296.6680603027344,
+        626.2214965820312
+      ],
+      "text": "In the modified step-by-step decoding algorithm, the opera- \ntions in steps 4)-9) constitute an iteration loop for’ testing the \nn (or less) nonzero values p. If steps 3), 5), 6), and 9) are \nremoved, and the testing of nvalues of ,f3 are simultaneously \nperformed in parallel, then the algorithm can be modified as \na vector decoding algorithm since the symbols of received \nword are decoded one at a time with testing a n-tuple vector \nwhich is composed of the n possible error values. Based on the \nvector algorithm, a new vector structure of line speed decoder \nis presented. In this line speed decoder, the testing of n values \nof p can be performed in space instead of in time iteratively. \nl \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R113",
+      "pdf_page": 5,
+      "bbox": [
+        70.4000015258789,
+        620.6605224609375,
+        296.105224609375,
+        683.6234741210938
+      ],
+      "text": "The functional block diagram of the vector decoder, as shown \nin Fig* 37 is “posed \nOf \nand n pieces of identical cells where every cell is integrated \nby a comparison module and a decision module with a fixed \ntesting \nand \ndecision module are the same as that described in Section VI. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R113",
+      "pdf_page": 5,
+      "bbox": [
+        307.29937744140625,
+        621.842529296875,
+        527.183837890625,
+        683.7562866210938
+      ],
+      "text": "[l] W. C. Gore, “Transmitting binary symbols with Reed-Solomon codes,” \nin Proc. Princeton Conf Inform. Sei. Syst., 1973, pp. 495-497. \n[2] S. Lin and D. J. Costello: Jr., Error Control Coding. Englewood Cliffs, \nNJ: Prentice-Hall, 1983. \n[3] R. E. Blahut, Theory and Practice of Error Control Codes. New York: \nAddison-Wesley, 1983. \n[4] G. C. Clark and J. B. Cain, Error-Correcting Coding for Digital Com- \nmunications. New York Plenum, 1981. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R113",
+      "pdf_page": 6,
+      "bbox": [
+        94.19999694824219,
+        74.28611755371094,
+        302.7037658691406,
+        161.2563018798828
+      ],
+      "text": "A.M. Michelson, and A.H. Levesque, Error-Control Techniques for \nDigital Communication. \nI. S. Reed, R. A. Scholtz, T. K. Truong, and L. R. Welch, ‘‘The fast decod- \ning of Reed-Solomon codes using Fermat theoretic transforms and con- \ntinued fractions,” IEEE Trans. Inform. Theory, vol. IT-24, pp. 100- 106, \nJan. 1978. \nH. Okano and H. Imai, “A construction method of high-speed decoder \nusing ROM’s for Bose-Chaudhuri-Hocquenghem and Reed-Solomon \ncodes,” IEEE Trans. Comput., vol. C-36, pp. 1165-1171, Oct. 1987. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R113",
+      "pdf_page": 6,
+      "bbox": [
+        311.29998779296875,
+        73.12973022460938,
+        537.21875,
+        158.71267700195312
+      ],
+      "text": "[8] H.M. Shao, T.K. Truong, L. J. Deutsch, J.H. Yuen, and I.S. Reed, \n“A VLSI design of a pipeline Reed-Solomon decoder,” IEEE Trans. \nComput., vol. C-34, pp. 393-402, May 1985. \n[9] J. L. Massey, “Step-by-step decoding of the Bose-Chaudhuri-Hocqueng- \nhem codes,”IEEE Trans. Inform. Theory, vol. IT-11, pp. 580-585, Oct. \n1965. \n[lo] S. W. Wei and C. H. Wei, “High speed hardware decoder for douhle- \nerror-correcting binary BCH codes,” IEE Proc., vol. 136, Pt. I, \npp. 227-231, June 1989. \nCam- \nbridge, M A  M.I.T. Press, 1972, 2nd ed. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    }
+  ]
+}

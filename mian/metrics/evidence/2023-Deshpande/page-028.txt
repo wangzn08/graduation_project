@@ -1,0 +1,46 @@
+Among the other existing designs, a hardware design for BIKE has been pre-
+sented in [20]. The work investigated different strategies to efficiently implement
+the BIKE algorithm on FPGAs. The authors improved already existing polyno-
+mial multipliers, proposed efficient designs to realize polynomial inversions, and
+implement the Black-Gray-Flip (BGF) decoder. The authors provided VHDL
+designs for key generation, encapsulation, and decapsulation. For the fastest
+design, the authors showed 2.7ms for the key generation, 0.1ms for the encapsu-
+lation, and 1.9ms for the decapsulation, the times correspond to the high-speed
+implementation for the lowest security level. The authors also provide data for
+light-weight implementation for the lowest security level. Their paper further
+discusses Level 3 parameters for BIKE, but does not give final hardware data
+for the that security level. The authors provide free, non-commercial license
+for the hardware code.5 Another BIKE hardware implementation in [19] pro-
+vides similar results but at much smaller area for their high-speed version. Two
+key arithmetic components from BIKE, polynomial multiplication and inversion
+were improved by implementing a sparse polynomial multiplier and extended
+euclidean algorithm based inversion unit due to which substantial amount of
+improvement was seen in all the primitives. The authors provided verilog designs
+for key generation, encapsulation, and decapsulation and they are available free
+under non-commercial license. 6
+Apart from earlier mentioned BIKE hardware implementations, [11] presents
+a practical approach of client (decapsulation and keygen) - server(Encapsulation)
+based model for generating the shared secret using BIKE. The presented design
+outperforms [20] in terms of time for all primitives but has significantly larger
+area footprint. [18] presents a comparison between pure software implementation,
+pure HLS design, and HLS based HW/SW codesign for BIKE. However the
+performance of any of these design do not outperform the performance results
+tabulated in Table 15.
+Classic McEliece has been most recently implemented in [8]. This is the first
+complete implementation of Classic McEliece KEM. The design provided Ver-
+ilog code for encapsulation and decapsulation modules as well as key generation
+module with seed expansion. The authors presented three new algorithms that
+can be used for systemization of the public key matrix during key generation.
+The authors showed that the complete Classic McEliece design can perform key
+generation in 8.6ms, encapsulation in 0.3ms, and decapsulation in 0.9ms, the
+times correspond to the high-speed implementation for the lowest security level.
+The authors also provide hardware implementation for other security levels,
+and light-weight and high-speed versions for all the levels. The authors provide
+open-source code for the hardware.7 Apart from the earlier implementation, [27]
+presented a high-throughput and compact key generation module. The authors
+presented improvements in Gaussian elimination, sorting unit and other hard-
+ware optimizations such as algorithm level pipelining. Overall, 11% reduction in
+5 https://github.com/Chair-for-Security-Engineering/BIKE
+6 https://github.com/Chair-for-Security-Engineering/RacingBIKE
+7 https://caslab.csl.yale.edu/code/pqc-classic-mceliece/
+28

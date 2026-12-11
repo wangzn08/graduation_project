@@ -1,0 +1,327 @@
+9
+TABLE III: Comparison of Proposed Design With The State-of-the-art Designs.
+Design
+SCA
+LUT
+FF
+DSP
+BRAM
+Freq.
+Cycles 103
+time (µs)
+Cycles
+time (µs)
+Cycles
+time (µs)
+Protection
+36Kb
+MHz
+Keygen
+Encap
+Decap
+[16]
+×
+33701
+21806
+0
+148
+-
+3108.737
+-
+6302.661
+-
+11095.034
+-
+[13]
+×
+26561
+13636
+0
+28
+143
+5.557
+39
+11.440
+82
+18.304
+128
+[13]*
+×
+18310
+10989
+0
+27.5
+151
+4.530
+30
+11.939
+79
+17.969
+119
+[10]*
+×
+15214
+7293
+8
+24
+178
+16.020
+90
+23.140
+130
+37.380
+210
+Proposed HQC Design Without SCA Countermeasure
+HQC-128
+×
+11449
+6707
+4
+16
+139
+93.442
+672.245
+211.819
+1523.878
+414.802
+2984.187
+HQC-192
+×
+11449
+6707
+4
+16
+139
+271.070
+1950.144
+632.555
+4550.755
+1043.357
+7506.165
+HQC-256
+×
+11449
+6707
+4
+16
+139
+549.451
+3952.885
+1279.065
+9201.906
+2107.811
+15164.108
+Proposed HQC-128 Design With SCA Countermeasure
+HQC-128P
+✓
+11489
+6785
+4
+16
+139
+93.442
+672.245
+211.819
+1523.878
+414.864
+2984.633
+* Considered maximum resource utilization for fair comparison.
+TABLE IV: Breakdown of FPGA hardware resource usage by
+modules after post-implementation on an Artix-7 FPGA.
+Module
+LUT
+FF
+DSP
+BRAM
+Hash Function
+4993
+2747
+0
+0
+Multiplier-Adder
+959
+634
+0
+0
+Encoder
+555
+385
+0
+0
+Decoder
+2982
+1635
+0
+0
+Sampler
+728
+333
+4
+0
+Rejection K
+474
+347
+0
+0
+Noise Generator Helper
+40
+78
+0
+0
+Main Controller
+675
+626
+0
+0
+Hardware API
+83
+0
+0
+16
+Total
+11489
+6785
+4
+16
+the lowest-area designs, the proposed design uses 24.75%
+620
+fewer LUTs, 8% fewer FFs, 50% fewer DSPs, and 33.3%
+621
+fewer BRAMs. Although we reduce area, execution time
+622
+increases. For key generation, clock cycles are 4.6× higher,
+623
+encapsulation is 7.7× higher, and decapsulation is 9.7× higher
+624
+than the lowest-area design. The primary factors contributing
+625
+to this increased clock cycles are discussed below:
+626
+1) Updated HQC Specification Compliance: Recent algo-
+627
+rithmic and reference software implementation updates, such
+628
+as updates to the fixed-weight sampler, introduced additional
+629
+computational steps. To meet the latest specification and
+630
+ensure protocol compliance, these updates inherently added
+631
+extra cycles to the overall execution.
+632
+2) Architectural Choice: To achieve the smallest possible
+633
+hardware footprint, we prioritized single-port RAM over dual-
+634
+port or multi-port RAM. While dual-port RAMs allow parallel
+635
+read//write to overcome the read-write bottleneck and reduce
+636
+cycle count, they add significant silicon and routing area
+637
+overhead. By restricting our design to single-port RAM, we
+638
+achieved substantial BRAM utilization. However, the memory
+639
+read-write bottleneck directly contributed to the observed
+640
+clock cycle count.
+641
+3) Intentional Decoupling Operations: Rather than paral-
+642
+lelizing or pipelining interdependent sub-operations, we in-
+643
+tentionally decoupled major processing in hardware because
+644
+it can generate overlapping power signatures, including com-
+645
+bined power and EM side-channel leakage; this flattens peak
+646
+dynamic power consumption and reduces joint side-channel
+647
+information leakage, at the cost of additional execution time.
+648
+4) Intentional Sequential Operation: A crucial factor in
+649
+our execution-time trade-off is the serialized subroutines in
+650
+the decoder operation, since decoding is the primary target
+651
+for side-channel analysis in HQC. This reduces peak dynamic
+652
+power consumption per cycle, increasing the proposed noise
+653
+generator’s effectiveness in suppressing noise at the cost of a
+654
+higher observed clock-cycle count.
+655
+In constrained hardware accelerators, memory footprint is
+656
+the largest area consumer because PQC algorithms require
+657
+large amounts of memory, and multi-port RAM configurations
+658
+consume significant area and contribute to routing congestion.
+659
+Compared with traditional hardware-based hiding or masking
+660
+countermeasures, which require additional dedicated hardware
+661
+such as heavy noise generators that typically significantly
+662
+increase area, or masking-only hardware, which can double or
+663
+triple it, our proposed countermeasure increases area by less
+664
+than 0.5%. By adopting our architectural choices and operation
+665
+scheduling, we achieved an optimal balance among security,
+666
+area, and performance trade-offs.
+667
+D. Constant-Time Validation
+668
+Since constant-time execution is required to mitigate side-
+669
+channel attacks, we ensured that the operations are strictly
+670
+data-independent. To validate the constant-time behavior of the
+671
+hardware implementation, we use both simulation-based val-
+672
+idation and FPGA implementation. Our validation techniques
+673
+include initializing memory states with random numbers and
+674
+setting uninitialized memory states to all don’t-cares or all
+675
+zeros. Then we run the simulation and the FPGA hardware
+676
+and observe the time or clock cycles required to complete the
+677
+operation. We observe that the simulation produces the overall
+678
+done signal at the expected number of clock cycles or time,
+679
+regardless of the BRAM’s initial states or previously stored
+680
+values.
+681
+E. Functional Verification Through NIST KATs
+682
+We functionally verified the proposed hardware implemen-
+683
+tation using the NIST KATs API from the official software
+684
+implementation. We first generated the KATs, converted them
+685
+to the desired memory-map format, and then verified them
+686
+across all three security levels using the automated verification
+687
+scripts. To speed up the KAT verification process, which is
+688
+bottle-necked by simulation, we also used the physical FPGA
+689
+implementation to verify the KATs.
+690

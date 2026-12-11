@@ -1,0 +1,248 @@
+Performance Analysis of Parameterizable HQC Hardware Architecture
+21
+Table
+8:
+Comparison
+of
+Area
+and
+Timing
+for
+the
+encap
+module
+for
+HQC-1. All our experiments are performed targeting the Artix 7 board
+with xc7a200tfbv484-3 FPGA chip. Note that we have used eSlices =
+max{LUT/4 + 128 ∗BRAM + 100 ∗DSP, FF/8}.
+Design
+W
+Logic†
+Memory†
+eSlices
+Timing
+AT
+LUT DSP
+FF
+BRAM
+Fmax
+Cycles Time
+(MHz)
+(ms)
+Designs with no Key Compression Support
+HLS∗[4]
+16,487
+-
+13,390
+10
+5,402
+152
+89,110
+0.586 3,166
+HLS [4]
+9,544
+-
+9,544
+-
+2,122
+129
+1,482,332
+11.49
+-
+HW [12]
+128
+4,145
+4
+2128
+13.5
+2,765
+179
+33438
+0.286
+591
+HW [7]
+7,064
+-
+6,378
+20
+4,326
+168
+13,314
+0.079
+343
+Ours (S)
+4,316
+4
+2,611
+13.5
+3,207
+189
+27,371
+0.144
+464
+Ours (P)
+6,323
+4
+3,109
+11.5
+3,053
+187
+16,212
+0.086
+299
+Ours (S)
+256
+8,921
+4
+9,648
+15.5
+4,215
+180
+16,745
+0.093
+429
+Ours (P)
+11,501
+4
+10,526
+11.5
+4,348
+180
+10,899
+0.060
+287
+Ours (S)
+512 12,250
+4
+11,693
+19
+5,495
+188
+11,356
+0.060
+356
+Ours (P)
+15,721
+4
+13,316
+11.5
+5,403
+166
+8,205
+0.049
+287
+Ours (S) 1024 18,209
+4
+15,782
+26
+7,881
+185
+8,738
+0.047
+391
+Ours (P)
+24,007
+4
+18,962
+11.5
+7,474
+172
+6,896
+0.040
+315
+Design with Key Compression Support
+Ours (S)
+128
+4,316
+4
+2,611
+13.5
+3,207
+189
+28,871
+0.153
+490
+Ours (P)
+6,323
+4
+3,109
+11.5
+3,053
+187
+17,712
+0.095
+327
+Ours (S)
+256
+8,921
+4
+9,648
+15.5
+4,215
+180
+18,245
+0.101
+468
+Ours (P)
+11,501
+4
+10,526
+11.5
+4,348
+180
+12,399
+0.069
+327
+Ours (S)
+512 12,250
+4
+11,693
+19
+5,495
+188
+12,856
+0.068
+403
+Ours (P)
+15,721
+4
+13,316
+11.5
+5,403
+166
+9,705
+0.058
+339
+Ours (S) 1024 18,209
+4
+15,782
+26
+7,881
+185
+10,238
+0.055
+458
+Ours (P)
+24,007
+4
+18,962
+11.5
+7,474
+172
+8,396
+0.049
+383
+HLS: High-level Synthesis; HW: Pure Hardware; †Given resources does not include the area for
+SHAKE256 module. ∗Opt. Perf. (S): Standard Encrypt; (P) Parallel Encrypt.
+to date. Furthermore, our designs exhibit the best Area-Time Product among
+all implementations in the literature, while achieving the lowest latency over all
+the prior works. These improvements are attributed to the consistent operating
+frequencies maintained across all configurations of W, enabled by the pipelining
+strategy discussed in Section 4.1.
+An interesting observation from our results is that BRAM utilization re-
+mains constant across all configurations of W for the parallel encapsulation de-
+sign (employing two polynomial multipliers). While this configuration incurs a
+modest increase in logic resources, it reduces overall memory consumption. This
+behavior arises from a fundamental difference in data handling: in a standard
+encapsulation design with a single polynomial multiplier, the intermediate result
+u = r1+h·r2 must be copied to external memory before computing v = s·r2+e.

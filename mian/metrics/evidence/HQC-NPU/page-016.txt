@@ -1,0 +1,105 @@
+HQC
+Backend
+process CPU %
+CPU ms/decode
+CPU reduction
+HQC-128
+CPU scalar
+93.606
+0.0803125
+0.000%
+HQC-128
+NPU-supported
+1.498
+0.0006875
+99.145%
+HQC-192
+CPU scalar
+94.538
+0.1025625
+0.000%
+HQC-192
+NPU-supported
+0.678
+0.0004375
+99.575%
+HQC-256
+CPU scalar
+97.243
+0.2268750
+0.000%
+HQC-256
+NPU-supported
+0.606
+0.0007500
+99.669%
+Table 7: Process-level CPU utilization and CPU-time reduction on the real device.
+across all HQC parameter sets. This reduction is a host-side offload metric only; the NPU-supported
+decode still consumes Hexagon cycles, which are reflected in the latency and energy measurements above.
+We also isolate the FastRPC boundary cost. The batched row uses the same non-worker batched
+decode benchmark as the real-device latency table, while the “decode-one” experiment makes one FastRPC
+call per decode. Table 8 reports only the boundary-sensitive modes: a no-op ping, one-decode-per-RPC,
+and the batched path used to quantify boundary amortization.
+HQC
+Ping us/RPC
+Decode-one us/decode
+Batched us/decode
+Decode-one slowdown
+HQC-128
+552.804
+590.640
+39.205
+15.07x
+HQC-192
+530.990
+604.201
+56.234
+10.74x
+HQC-256
+535.708
+629.596
+116.104
+5.42x
+Table 8: FastRPC boundary overhead on the real device. Values are means over five runs; variability is
+summarized separately in Table 9.
+HQC
+Ping CV
+Decode-one CV
+Batched CV
+HQC-128
+1.47%
+1.93%
+0.08%
+HQC-192
+2.71%
+1.03%
+0.68%
+HQC-256
+2.73%
+2.10%
+0.11%
+Table 9: Run-to-run variability for the FastRPC boundary measurements, reported as coefficient of
+variation CV = σ/µ.
+The FastRPC no-op boundary alone is about 531–553 µs per call, which is much larger than the
+batched per-decode cost for all three HQC parameter sets. Calling FastRPC once per decapsulation is
+therefore 5.42× to 15.07× slower than batching the decode loop inside one remote call. Representative
+cached payload movement remains secondary to the boundary itself: the measured cached input overhead
+is on the order of 575–594 µs per RPC for the current build. Thus, the real-device NPU numbers should
+be interpreted as batched cDSP throughput with heavily amortized FastRPC overhead, not as the latency
+of an API that performs one remote call per decapsulation.
+5
+Conclusion
+This paper presented an optimized implementation of HQC decoding on Qualcomm Hexagon processors
+in NPU-integrated devices. We showed that HQC decoding is well matched to the Hexagon/HVX vector
+execution model, since its dominant Reed-Muller and Reed-Solomon components naturally operate on
+vector-structured data such as reliability vectors, Hadamard-transform coefficients, syndrome vectors,
+finite-field elements, and packed support points.
+Based on this observation, we redesigned the main
+decoding kernels around HVX-friendly data layouts and execution patterns, including a vectorized Reed-
+Muller Hadamard transform, scalar-equivalent peak selection, HVX-oriented finite-field multiplication
+vectorized syndrome computation, and shortened-support Chien search.
+Our evaluation demonstrates that the proposed Hexagon/HVX-assisted implementation substantially
+reduces the cost of HQC decoding. In Hexagon simulator measurements for HQC-128, the optimized
+implementation reduces the full decoding cost from 953,763 to 41,471 Pcycles per decode, corresponding
+to a 23.00× speedup and a 95.7% reduction in Pcycles; the same approach yields 26.40× and 34.03×
+16

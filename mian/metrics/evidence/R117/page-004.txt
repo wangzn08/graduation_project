@@ -1,0 +1,72 @@
+WILHELM: SCALABLE VLSI ARCHITECTURE FOR RS DECODERS
+391
+TABLE I
+COMPARISON OF GATE COMPLEXITIES FOR FFD/FFI ARCHITECTURES
+(a)
+(b)
+Fig. 6.
+Syndrome computation by (a) 2t MAC’s and (b) one multiplexed
+MAC for N = 2t.
+the multiply-accumulate operations are assigned to
+MAC’s with
+registers [see Fig. 6(b)]. In the time-
+shared architecture,
+registers remain outside each
+pipelined multiplier core after cut-set transformations in order
+to realize the pipeline scheme as described in Section II.
+If
+is smaller than the required number of pipeline
+registers, a parallelization has to be accomplished ﬁrst by
+modifying the Horner scheme, e.g., for
+(3)
+Subdividing the sequence of the received data into a sequence
+with odd indexed symbols and a sequence with even indexed
+symbols, the elements of both sequences have to be combined
+in a look-ahead component.
+The output of the look-ahead component feeds again a
+MAC component at half the sample rate in order to perform
+the Horner scheme. This doubles the number of multipliers
+as well as the reachable time-sharing factor. Thus, assigning
+modules, each containing a MAC and a look-ahead
+component, to a common modiﬁed module in the multiplexed
+architecture leads to the required number of pipeline registers
+for each multiplier. Fig. 7 shows the resulting architecture for
+the example of
+and
+The look-ahead component required to compute
+is highlighted in this ﬁgure. Alternate sampling and different
+delaying of the data
+in both paths of this component lead
+to the correct input sequence
+for the MAC component, thus
+computing eight DFT coefﬁcients.
+Fig. 8 shows a timing diagram for the signals
+and
+within this look-ahead component. As can be seen from
+Fig. 7, the ﬁrst symbol
+is fed directly to the FFM’s of
+Fig. 7.
+Syndrome computation for t = 8 and N = 4.
+Fig. 8.
+Timing diagram of a look-ahead component for t = 8 and N = 4.
+both MAC’s via an additional multiplexer in order to enable an
+alternated distribution of
+into both paths of each look-ahead
+component.
+In this example, eight constant factors
+or
+are re-
+spectively fed to the
+FFM’s. These factors are
+cyclically read from 8-byte ROM’s, which are controlled by a
+pointer signal realized as a 1-bit shift register.
+IV. SOLVING THE KEY EQUATION
+A minimum-degree error-location polynomial
+is de-
+ﬁned for the second step in decoding RS codes. Assuming
+errors, this polynomial is determined by the roots
+for
+each
+denoting the set of the corresponding
+error
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 11:08:14 UTC from IEEE Xplore.  Restrictions apply. 

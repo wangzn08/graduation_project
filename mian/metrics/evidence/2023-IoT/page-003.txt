@@ -1,0 +1,106 @@
+III. STATE OF THE ART
+Many works have been published which deal with hard-
+ware accelerations of new PQC primitives. Among these
+publications, the vast majority is focused on accelerators for
+lattice-based algorithms. A cryptographic co-processor was
+implemented in [9] as an ASIC to support various lattice
+based NIST schemes. Fritzmann et al. developed a HW/SW
+based co-design on a RISCV core for the lattice-based scheme
+NewHope [10]. In [11], FrodoKEM, an algorithm which has
+a high security conﬁdentiality due to its less structured lattice,
+was accelerated by using a HW/SW co-design approach.
+In contrast, the code-based KEMs have not yet been in-
+vestigated to the same depth. For BIKE, another code-based
+candidate with a comparable key size to HQC, an FPGA
+implementation has been proposed in [12]. So far, the only
+hardware implementation for HQC was presented by the
+original authors of HQC in [4] and is based on FPGA HLS.
+Therefore, in this work, we present the ﬁrst HW/SW co-design
+approach of HQC and implement our design both as ASIC and
+FPGA.
+IV. HW/SW CO-DESIGN
+There are three possibilities for implementation:
+1) Software.
+2) Custom processor instructions.
+3) Loosely coupled accelerators.
+In a ﬁrst step, the execution of the NIST reference software
+was proﬁled to determine the computational bottlenecks and
+the memory footprint. In a second step, we investigated for
+each bottleneck the most suitable approach to ﬁnd the optimum
+trade-off between the area, latency, memory footprint, and
+energy consumption. The highest priority was assigned to
+software optimization, as it offers high ﬂexibility without
+additional costs. Then, if this is not efﬁcient, custom processor
+instructions were considered as a second option, since they are
+still ﬂexible and require little additional hardware. Only when
+these two approaches were found to be ineffective a loosely-
+coupled accelerator was considered.
+A. IoT Processing System (IoT-PS)
+Our methodology requires a processing system that allows
+instruction set extensions and the efﬁcient interfacing of
+loosely-coupled accelerators. Therefore, we chose an adaptive
+platform that includes a RISC-V core whose instruction set
+architecture provides the ability to add custom instructions.
+Fig. 2 shows the ﬁnal architecture of the IoT-PS. Our custom,
+area optimized RISC-V core supports the RV32IC instruction
+set which features additional compressed instructions and,
+therefore, signiﬁcantly reduces the program size. The Direct
+Memory Access (DMA) controller features a memory copy
+(memcpy) and memory initialization (memset) function, of
+which both are able to operate on byte, half-word, and
+word granularity. The JTAG module provides access to the
+memories and the register ﬁle of the RISC-V core. It also can
+be used to start, stop, and reset the IoT-PS. Depending on
+the target platform, the data memory module was either based
+on an SRAM hard macro cell (ASIC) or Block RAM (Xilinx
+FPGA). Block RAM was also used for the instruction memory
+in case of an FPGA implementation. However, for the ASIC
+implementation we used a ROM macro cell, thus the program
+code is available after reset and does not need to be loaded
+via JTAG. The IoT-PS features no peripheral units except the
+I/O controller which is used to communicate via pin toggling.
+RISC-V
+JTAG
+DMA
+HQC Accelerator
+20 KB Instruction Memory
+32 KB Data Memory
+I/O Controller
+AXI4-Lite Interconnect
+Fig. 2. Architecture Overview
+B. Proﬁling of HQC-128
+The US NIST C reference implementation was used to
+identify the bottlenecks of the HQC-128 execution in our
+setup. The code was compiled with optimization level 2 (O2)
+and simulated cycle-accurately with the RTL model of our
+IoT-PS. Compared to Fig. 2, the size of ROM and RAM had
+to be increased for the analysis due to the large requirements
+of the reference implementation.
+The simulation results are shown in Table I. The speciﬁed
+clock cycles in the table refer to the processor cycles that
+the RISC-V core spends within the respective C function
+and excluding the time spent in sub-functions, e.g., gf mul is
+called during the computation of RS-Encode, but not included
+in its reported cycles. For all three KEM-functions, (1) the
+arithmetic in R, (2) the SHAKE-based hashing and (3) mem-
+ory operations are the main contributors to the total execution
+time. On top of that, the sampling operation, the RM-Decoding
+algorithm (4) and the ﬁnite ﬁeld multiplication (5) are further
+contributors to the computation time. The unsigned division,
+which is performed in software, is mostly used during the
+polynomial multiplication in (1).
+In (1), the largest part is accounted by the multiplication of
+the large polynomials (n = 17669 for HQC-128), which are
+represented as bit vectors. This includes the subsequent reduc-
+tion by Xn −1 of the intermediate result, and is performed,
+for example, in steps 3., 8. and 9. in Fig. 1. The multiplication
+complexity is reduced by the fact that one of the vectors is
+sparse and has a small, known hamming weight w ≤75,
+which allows to consider only the non-zero coefﬁcients in
+the sparse polynomial during processing. The execution of the
+multiplication consists mostly of XOR operations for adding
+the binary coefﬁcients of the same degrees and SHIFT / AND
+operations to determine the degree of the intermediate results.
+Due to the high degree of the polynomials, a large number
+of LOAD and STORE instructions is required during the
+computation.

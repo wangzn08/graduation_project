@@ -1,0 +1,68 @@
+606
+IEEE TRANSACTIONS ON VERY LARGE SCALE INTEGRATION (VLSI) SYSTEMS, VOL. 30, NO. 5, MAY 2022
+TABLE II
+REALIZATION OF SPACE AND TIME COMPLEXITY METRICS, SUCH AS AREA AND DELAY, IN TERMS OF THE TOTAL NUMBER OF XOR AND AND GATES
+CONSUMPTION AND CRITICAL PATH DELAY OF THE MULTIPLIERS
+partial products are calculated using submultipliers followed
+by reconstruction step. The coefﬁcients of the multiplication
+result polynomial are presented as R0, R1, . . . , RC, where
+C = 2M −2.
+(26)
+Using the equations in Table I, the theoretical boundaries
+for XOR and AND gates space and time complexities were
+determined and presented in Table II where the following
+holds.
+1) SXOR: Number of XOR gates required/additive cost.
+2) SAND: Number of AND gates required/multiplicative cost.
+3) TTotal: Combinational delay required to multiply the
+given operands.
+4) TG: Assume that both the combinational delay of AND
+and XOR gates are the same.
+5) Rec: Number of recurrent stage required.
+The total space complexity of the multiplier could be calcu-
+lated using the following equation:
+STotal = SXOR + SAND.
+(27)
+In
+Table
+II,
+Rec
+denotes
+the
+number
+of
+recurrence
+stages required. The main advantage of employing M-term
+Karatsuba-like functions is that it reduces the number of
+recurrence stages compared to KOM.
+C. Discussion of Theoretical Complexities
+The time and space complexities for M-term Karatsuba-like
+multipliers depend on the number of stages and submultipliers.
+It is obvious that, for each operand size of “n,” the number
+of recurrence stages required for larger values of “M” is
+smaller than the number of recurrent stages necessary for a
+two-term Karatsuba-like multiplier.
+Since each stage adds an extra delay to the total delay of
+the multiplier, it is expected that the delay of the two-term
+Karatsuba-like would be larger than multipliers with larger M.
+On the other hand, the size of the multiplier is smaller in
+two-term as it only has three submultipliers. For example,
+in the seven-term multiplier, 22 submultipliers have been
+employed, and as a result, it has a larger area than that of
+the two-term. The total number of gates (XOR and AND)
+and their corresponding delay are considered for theoretical
+evaluation of complexity. It is evident that the performance
+of each M-term Karatsuba-like varies depends on the size of
+the operands. However, the total number of gate utilization
+signiﬁcantly increases when the number of recurrence iter-
+ations drops. Every term M-term Karatsuba-like multipliers
+were accessed in Section III for different operand sizes, and
+the performance metrics, such as space and time complexities,
+were examined with a detailed comparison of theoretical data
+and FPGA implementation results.
+III. PROPOSED METHOD
+This work takes advantage of the low time complexity
+in SBM and low-space complexity in M-term Karatsuba by
+combining these two methods. Furthermore, the area–delay
+tradeoff was investigated.
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 11:05:21 UTC from IEEE Xplore.  Restrictions apply. 

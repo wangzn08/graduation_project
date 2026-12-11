@@ -1,0 +1,89 @@
+14
+HORCRUX
+Vivado 2022.2 on the AMD Zynq UltraScale+ ZCU102 platform. To evaluate hardware
+cost, multiple syntheses were performed: one for each instruction class and one for the
+complete HORCRUX coprocessor. The partial syntheses, reported in Table 3, Table 4,
+and Table 5, were conducted solely to compare individual units with state-of-the-art
+designs. Naturally, in these reduced configurations, the relative area of the id-stage is
+more pronounced, while it becomes negligible in the full integration reported in Table 8
+and discussed in Section 5.
+All baseline software implementations are taken from the official NIST submission
+website [Nat20, Nat25c]. These comparisons highlight the effectiveness of the instruction-
+level extensions in reducing runtime. It is essential to note that the same simulation
+conditions, including profiling and performance counters, apply to all evaluations presented
+here, ensuring consistency across the analysis in Section 5.
+Keccak.
+The Keccak-specific custom instructions are a direct hardware realization
+of the operations described in Section 3. Both rol32_h, rol32_l, and bcop32 are imple-
+mented as R4-type instructions, each operating on three source registers and producing
+a single 32-bit result. This design is fully compliant with the RISC-V scalar ISA, which
+supports three source registers through specialized formats like those used in floating-point
+instructions (e.g., fmadd.s [WA19]). Using more than three source operands requires
+extensions like RVV [Int21], which rely on a separate register file and encoding. By staying
+within the standard 32-bit format, our implementation remains compatible with existing
+toolchains and avoids non-standard encodings. Results are shown in Table 3.
+Table 3: Single-block Keccak clock cycles and implementation results.
+Ref.
+Scheme
+Baseline
+Optimized
+FPGA
+LUTs/FFs/DSPs/BRAMs
+[LKK23]
+Keccak
+11,722
+1,632
+[×7.18]
+-
+-
+[GLM24]
+SHA3-512
+30,197
+22,355
+[×1.35]
+-
+-
+[HDT+20]
+Keccak
+-
+-
+[×3]
+Xilinx VC707
+5,466 / 2,791 / 0 / 0
+[FSS20]
+SHAKE-256
+31,907
+308
+[×103]
+Zynq-7000
+3,847 / 0 / 0 / 0
+This work
+Keccak
+24,787
+9,061
+[×2.7]
+ZCU-102
+603 / 103 / 0 / 0
+[LKK23] proposes custom instructions for the Keccak-f permutation requiring five
+source registers—beyond the RISC-V scalar ISA limit of three—achieving a ×7.18 speed-up
+but with high area overhead from an added register buffer, and targeting an ASIC platform,
+making it not directly comparable to HORCRUX. [AMI+23] introduces a Keccak-based
+sampling unit for ML-KEM and ML-DSA, occupying 12,326 LUTs and 3,560 FFs on ZCU-
+102—over ×20 and ×34 our area, respectively. [HDT+20] presents a SHA-3 accelerator
+on VC707 (Rocket Chip) using secure write-only memory, with 5,466 LUTs and 2,791
+FFs—over nine times our area—and similar speed-up. [GLM24] achieves a modest ×1.35
+speed-up using only the Zknh/zKne extensions, without hardware optimization. [FSS20]
+exploits both FPR and GPR through non–RISC-V-compliant instructions invoking a PQ-
+ALU, reaching ×100 speed-up but consuming 3,847 LUTs on Zynq-7000 (excluding FPR).
+[Saa24] implements a memory-mapped Keccak-f [1600] unit on Artix-7 with 5,582 LUTs
+(over nine times our area). [LVC24] integrates a tightly coupled Keccak-f [1600] engine
+with a PQC register (PQCR), reporting 2,528 LUTs on Spartan-7 (excluding PQCR).
+[SOSK23] combines custom and bit-manipulation instructions with Wide Data Registers
+(WDR), achieving 40 cycles per Keccak round and using 1,312 LUTs on Kintex-7.
+Beyond standalone benchmarks, the Keccak ISE demonstrates consistent performance
+gains across all integrated PQC schemes. In ML-KEM, the hardware-accelerated hash-h
+and hash-g functions achieve speedups of ×2.34 and ×2.31, while the SHAKE-based rkprf
+reaches ×2.27. For HQC, the prng-get-bytes and xof-get-bytes functions both gain
+×2.62, and the hashing primitives (hash-i, hash-j, hash-g, hash-h) achieve speedups
+between ×2.04 and ×2.24. Similarly, in ML-DSA, the uniform-η and uniform-γ samplers
+see ×2 improvements, while SHAKE-based hashing accelerates by ×2.16. These results

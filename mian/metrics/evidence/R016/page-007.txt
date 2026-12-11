@@ -1,0 +1,92 @@
+The X1P3zz organizations were also implemented with this modiﬁcation and in the
+further discussion only results received on the X1b platform (the last 6 rows in Table 2)
+will be considered as the representative applications of the pipelined architectures.
+4
+Evaluation of the Results
+The two basic speed and size attributes of all 6 pipelined architectures – the maximum
+frequency of operation and the number of occupied slices in the FPGA array – are
+shown in Fig. 3. In all types of architectures considered here (X1, X1P2 and X1P3) the
+operational frequency is proportional by the same factor to the data throughput
+expressed e.g. in permutations per second so the shape of the left chart can serve also
+for comparison according to this criterion.
+Among the P2 cases, the fastest design was the one with the furthest pipeline
+register i.e. located at the p output but the second fastest – with stage boundary at h –
+was slower only by 4% (2.25 vs 2.16 ns). Both designs occupied very similar number
+of slices and were by *10% larger than the X1bP2D case but this increase was
+compensated by better speed. In the P3 architectures, the verdict is unquestionable: the
+winner is the X1bP3Dp variant which offers clearly the best speed and good size.
+Overall, adding the pipeline to the pure iterative X1 case did not signiﬁcantly
+increase size of the implementations: if subtract 2  1600 input/output storage ﬂipﬂops
+from the number of registers in Tables 1 and 2, their increases (by 2 or 3 times)
+correspond closely to the new pipeline ﬂipﬂops yet such large growth is not seen in
+slice occupancy. This conﬁrms that pipelining was very well absorbed by the slices
+Table 2. The pipelined architectures after optimizations in the overall control circuitry.
+Architecture Critical path
+Slices
+LUTs
+Registers
+Tclk
+[ns]
+Src :
+Dst(a)
+Logic
+delay
+Logic
+levels
+Tot.
+%
+Tot.
+%
+Tot.
+%
+X1aP2D
+2,64 F23:A
+19%
+1
+1388 17,0% 4641 14,2% 6740 10,3%
+X1aP2h
+2,49 E:A
+24%
+2
+1517 18,6% 5140 15,8% 6418 9,8%
+X1aP2p
+2,54 E:A
+21%
+1
+1611 19,8% 5139 15,8% 6417 9,8%
+X1bP2D
+2,36 D:A
+28%
+2
+1432 17,6% 4643 14,2% 6737 10,3%
+X1bP2h
+2,25 F23:A
+25%
+1
+1570 19,3% 5071 15,6% 6415 9,8%
+X1bP2p
+(b)
+2,16 A:p
+28%
+2
+1582 19,4% 5074 15,6% 6420 9,8%
+X1bP3hp
+2,10 A:h
+29%
+2
+1627 20,0% 5077 15,6% 8019 12,3%
+X1bP3hv
+2,24 A:h
+28%
+2
+1809 22,2% 5904 18,1% 8019 12,3%
+X1bP3Dp
+(b)
+1,93 CR:F23
+36%
+2
+1671 20,5% 5460 16,7% 8336 12,8%
+(a) F23 – dedicated ﬂipﬂop signaling condition CR = 23
+(b) The best case of all two- or three-stage pipelines
+612
+J. Sugier

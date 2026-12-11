@@ -1,0 +1,1321 @@
+[
+  {
+    "evidence_id": "2023-Sampler-P001-B00001",
+    "paper_id": "2023-Sampler",
+    "pdf_page": 1,
+    "bbox": [
+      10.940000534057617,
+      223.22998046875,
+      37.619998931884766,
+      568.77001953125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "arXiv:2309.16493v3  [cs.CR]  17 Jun 2025\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-Sampler.pdf",
+    "source_sha256": "7ebab0330a71ea2ac080d9f65e72280f1bacbe8bd1a5d7de1988d32d840756a0"
+  },
+  {
+    "evidence_id": "2023-Sampler-P001-B00002",
+    "paper_id": "2023-Sampler",
+    "pdf_page": 1,
+    "bbox": [
+      48.96400451660156,
+      219.4010772705078,
+      300.02459716796875,
+      448.6676025390625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Abstract—HQC is one of the code-based finalists in the last\nround of the NIST post quantum cryptography standardization\nprocess. In this process, security and implementation efficiency\nare key metrics for the selection of the candidates. A critical\ncompute kernel with respect to efficient hardware implemen-\ntations and security in HQC is the sampling method used to\nderive random numbers. Due to its security criticality, recently\nan updated sampling algorithm was presented to increase its\nrobustness against side-channel attacks.\nIn this paper, we pursue a cross layer approach to optimize this\nnew sampling algorithm to enable an efficient hardware imple-\nmentation without comprising the original algorithmic security\nand side-channel attack robustness.\nWe compare our cross layer based implementation to a\ndirect hardware implementation of the original algorithm and to\noptimized implementations of the previous sampler version. All\nimplementations are evaluated using the Xilinx Artix 7 FPGA.\nOur results show that our approach reduces the latency by a\nfactor of 24 compared to the original algorithm and by a factor\nof 28 compared to the previously used sampler with significantly\nless resources.\nIndex Terms—HQC, PQC, code-based cryptography, KEM,\nsampling\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-Sampler.pdf",
+    "source_sha256": "7ebab0330a71ea2ac080d9f65e72280f1bacbe8bd1a5d7de1988d32d840756a0"
+  },
+  {
+    "evidence_id": "2023-Sampler-P001-B00003",
+    "paper_id": "2023-Sampler",
+    "pdf_page": 1,
+    "bbox": [
+      50.6579704284668,
+      749.4275512695312,
+      561.3426513671875,
+      775.3306884765625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "We acknowledge that the key idea of this paper (performing the uniqueness check of the polynomials in explicit rather than support representation) was\npublished in Fast and Efficient Hardware Implementation of HQC, Appendix 1.B, by Deshpande et al. during the review process of this paper. Therefore,\nwe do not further pursue a conference publication.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-Sampler.pdf",
+    "source_sha256": "7ebab0330a71ea2ac080d9f65e72280f1bacbe8bd1a5d7de1988d32d840756a0"
+  },
+  {
+    "evidence_id": "2023-Sampler-P001-B00004",
+    "paper_id": "2023-Sampler",
+    "pdf_page": 1,
+    "bbox": [
+      48.96400833129883,
+      493.3224792480469,
+      300.02197265625,
+      718.85205078125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Quantum computers are expected to revolutionize sectors\nsuch as medicine, materials science, and artificial intelligence\nonce they reach maturity with adequate computing power.\nHowever, they also pose serious threats on communication\nsecurity, and it is expected that it is possible to break State\nof the Art (SoA) public key cryptography by the end of this\ndecade [1]. Therefore, the United States National Institute for\nStandards and Technology (US NIST) is currently conducting\na process to find new, quantum computer resistant crypto-\ngraphic algorithms (Post-Quantum Cryptography or PQC) [2].\nHamming Quasi Cyclic (HQC) [3] is one of the code-based\ncandidates for standardization that has advanced to the final\nround of the NIST PQC process. Compared to the already stan-\ndardized lattice-based algorithm KYBER, implementations\nof code-based algorithms have both a larger computational\ncomplexity and larger memory footprint. However, viable\nalternatives to lattice-based algorithms are already required\ntoday in case that the relatively new lattice-based algorithms\nturn out to be insecure in future (Crypto Agility). As a\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-Sampler.pdf",
+    "source_sha256": "7ebab0330a71ea2ac080d9f65e72280f1bacbe8bd1a5d7de1988d32d840756a0"
+  },
+  {
+    "evidence_id": "2023-Sampler-P001-B00005",
+    "paper_id": "2023-Sampler",
+    "pdf_page": 1,
+    "bbox": [
+      311.97802734375,
+      218.7274932861328,
+      563.03564453125,
+      718.8518676757812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "result, the application requirements in environments such as\nthe Industrial Internet of Things (IIoT), which are limited by\ncomputing power and available energy but have strict timing\nconstraints, can often only be met by using dedicated hardware\naccelerators.\nFor such applications, several papers on hardware imple-\nmentations have already been published. The authors of HQC\nproposed a High-Level Synthesis (HLS)-based design that\noutperforms the remaining code-based candidates in the final\nround of the NIST process [4]. A HW/SW co-design of HQC\nthat targets IoT applications was proposed in [5], and the\nauthors found that the memory and the sampling unit are the\nmain contributors to the area requirement. Furthermore, they\nshowed that sampling and polynomial multiplication are the\nmain drivers of the HQC latency. One of these bottlenecks,\nthe polynomial multiplication, was addressed by the LEAP\nmultiplier in [6].\nSecure and efficient sampling algorithms to derive random\nnumbers are still a subject of research, and a detailed study\nof different algorithms and protection measures with respect\nto power side channels was conducted in [7]. While their\nfocus was on algorithms rather than hardware implementations\nwhich ensure robustness against power SCAs, the authors also\nprovided a hardware implementation, which, however, requires\nsignificant computation time and was designed primarily for\nBIKE, the other code-based candidate in the NIST process.\nRecently, the authors of HQC introduced an updated,\nmore secure sampling procedure based on Sendrier’s modified\nFisher-Yates approach [8] as a response to successful timing\nSCAs on the HQC sampling procedure [9].\nIn conclusion, the focus of research so far has been mainly\non polynomial ring multiplication. But for the other critical\nfactor – the new sampling algorithm – an efficient solution\nhas yet to be explored. Existing implementations are either\nprone to timing SCAs or have high computation time.\nIn this paper, we present to the best of our knowledge\nthe first cross-layer approach for this new sampler. We in-\nvestigate how the interrelationships between the algorithmic\nlayer, which provides the base for a timing SCA-resistant\nimplementation, and the hardware implementation layer can\nbe exploited to maximize implementation efficiency without\ncomprising security. Our new contributions are:\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-Sampler.pdf",
+    "source_sha256": "7ebab0330a71ea2ac080d9f65e72280f1bacbe8bd1a5d7de1988d32d840756a0"
+  },
+  {
+    "evidence_id": "2023-Sampler-P002-B00006",
+    "paper_id": "2023-Sampler",
+    "pdf_page": 2,
+    "bbox": [
+      48.963993072509766,
+      51.35444641113281,
+      300.0219421386719,
+      363.3392333984375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1) A reduction of the computational complexity from\nO(n2) to O(n) through a new approach to represent\nthe polynomials during the sampling procedure.\n2) A hardware implementation with a pipelining scheme\nthat is robust against timing side channel attacks. The\nresource efficiency (latency / number of required FPGA\nresources) is increased by jointly considering the im-\nplementation of the sampling procedure and polynomial\nring arithmetic.\n3) A detailed comparison of implementation results of a\nstandard implementation, our cross layer approach and\noptimized implementations of the previous sampler on\na Xilinx Artix 7 FPGA.\nOur new algorithm requires an update of the original HQC\nspecification, as the random numbers derived from the same\nseed are not equal to the original algorithm. However, since\nstandardization is still in progress, we encourage to adopt\nthese changes as they do not add complexity to software\nimplementations nor reduce security.\nThis paper is structured as follows. In Section II, a back-\nground of HQC and the sampling algorithm will be provided.\nIn Section III, the algorithmic improvements will be explained.\nIn Section IV, the hardware design will be presented. In\nSection V, the results of the hardware implementation will be\nprovided, evaluated and compared with the SoA. In Section\nVI, we draw a conclusion.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-Sampler.pdf",
+    "source_sha256": "7ebab0330a71ea2ac080d9f65e72280f1bacbe8bd1a5d7de1988d32d840756a0"
+  },
+  {
+    "evidence_id": "2023-Sampler-P002-B00007",
+    "paper_id": "2023-Sampler",
+    "pdf_page": 2,
+    "bbox": [
+      48.9640007019043,
+      392.5096130371094,
+      300.0249328613281,
+      510.068115234375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "HQC [3] is a Key-Encapsulation Mechanism (KEM) and its\nsecurity is based on the hardness of the syndrome decoding\nproblem. Its design rational bases on concatenated Reed-\nMuller/Reed-Solomon code C and erroneous codewords are\ngenerated by adding and multiplying random values on the\nsecret message to hide the same. These arithmetic operations\nare performed on sparse (low hamming weight) and dense\n(high hamming weight) polynomials v in the ring R =\nF2[X]/(Xn −1), and v can be represented in two different\nways:\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-Sampler.pdf",
+    "source_sha256": "7ebab0330a71ea2ac080d9f65e72280f1bacbe8bd1a5d7de1988d32d840756a0"
+  },
+  {
+    "evidence_id": "2023-Sampler-P002-B00008",
+    "paper_id": "2023-Sampler",
+    "pdf_page": 2,
+    "bbox": [
+      48.9639892578125,
+      514.6029663085938,
+      300.02728271484375,
+      718.85205078125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1) Explicit representation: A bit array v of length n =\n17669 where each bit entry vi represents the coefficient\nvi in v = Pn−1\ni=0 vi · xi. The explicit representation is\nused for dense polynomials.\n2) Support representation: An array c of length ω ≤75,\nwhere each integer entry ci represents the coordinate\nof a non-zero coefficient in the corresponding v: v =\nPω−1\ni=0 xci. The support representation is used for sparse\npolynomials.\nHQC is available in three different parameter sets, in this\nwork we refer to HQC-128. Besides the arithmetic in R, the\nmajor contributor to the computational complexity of HQC is\nthe sampling procedure [5], where random error polynomials\nare generated through the expansion of a secretly, truly random\ngenerated seed using the Extendable Output Function (XOF)\nSHAKE [10]. For HQC to operate securely and correctly, the\nsampled error polynomials must fulfill two criteria. First, as\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-Sampler.pdf",
+    "source_sha256": "7ebab0330a71ea2ac080d9f65e72280f1bacbe8bd1a5d7de1988d32d840756a0"
+  },
+  {
+    "evidence_id": "2023-Sampler-P002-B00009",
+    "paper_id": "2023-Sampler",
+    "pdf_page": 2,
+    "bbox": [
+      311.97796630859375,
+      51.35548400878906,
+      563.0437622070312,
+      360.4730224609375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "the sampling procedure directly involves the computation of\nsecurity critical values, a constant execution time (independent\nfrom the sampled values) is a crucial countermeasure against\nSCAs. In addition, the sampled errors must meet strict require-\nments regarding their Hamming weight ω, since a too low\nHamming weight would allow attacks on the KEM, and a too\nlarge Hamming weight would mean that the original message\ncould not be decrypted by the communication partners as it\nwould exceed the error correction capability of C. Therefore,\nAlgorithm 1 has been proposed by the HQC authors based on\nthe previous works of Sendrier [8] to meet both requirements.\nThe algorithm operates with the error polynomials in their\nsupport form and, if required, converts them to explicit repre-\nsentation once the sampling is completed (Line 12). An array\nwith ω random words is generated through the expansion\nof seed with SHAKE in Line 1. This randomwords array\nis further processed in the mod loop, which implements\nthe ”sampling with bias” as introduced by Sendrier [8]. In\nunique check loop, each of the sampled values in support\nare compared with all previously sampled values. If there is a\nduplicated value, the found flag is set and support[i] receives\nthe loop iterator i as a value instead. Because of the biased\nsample in Line 3 and the fact that unique check loop iterates\nbackwards, the condition support[i] ≥i is always satisfied.\nThese measures guarantee that the hamming weight of the\nresulting polynomial is exactly ω.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-Sampler.pdf",
+    "source_sha256": "7ebab0330a71ea2ac080d9f65e72280f1bacbe8bd1a5d7de1988d32d840756a0"
+  },
+  {
+    "evidence_id": "2023-Sampler-P002-B00010",
+    "paper_id": "2023-Sampler",
+    "pdf_page": 2,
+    "bbox": [
+      316.9590148925781,
+      376.1195068359375,
+      538.1297607421875,
+      435.5210266113281
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Algorithm 1: Constant weight sampling algorithm\nbased on [8] with modifications by the authors of\nHQC. Note that word refers to 32-bit values. The\n”\n$←−” operator refers to sampling bytes from a random\ndistribution.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-Sampler.pdf",
+    "source_sha256": "7ebab0330a71ea2ac080d9f65e72280f1bacbe8bd1a5d7de1988d32d840756a0"
+  },
+  {
+    "evidence_id": "2023-Sampler-P002-B00011",
+    "paper_id": "2023-Sampler",
+    "pdf_page": 2,
+    "bbox": [
+      321.94000244140625,
+      437.1429138183594,
+      526.7531127929688,
+      471.24603271484375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Data: n = 17669, seed, ω\nResult: v ∈R = F2[X]/(Xn −1) with hamming\nweight ω\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-Sampler.pdf",
+    "source_sha256": "7ebab0330a71ea2ac080d9f65e72280f1bacbe8bd1a5d7de1988d32d840756a0"
+  },
+  {
+    "evidence_id": "2023-Sampler-P002-B00012",
+    "paper_id": "2023-Sampler",
+    "pdf_page": 2,
+    "bbox": [
+      313.4720153808594,
+      471.7731018066406,
+      460.58453369140625,
+      485.1170349121094
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1 randomwords\n$←−prng(seed, ω);\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-Sampler.pdf",
+    "source_sha256": "7ebab0330a71ea2ac080d9f65e72280f1bacbe8bd1a5d7de1988d32d840756a0"
+  },
+  {
+    "evidence_id": "2023-Sampler-P002-B00013",
+    "paper_id": "2023-Sampler",
+    "pdf_page": 2,
+    "bbox": [
+      313.471923828125,
+      486.74981689453125,
+      457.989501953125,
+      497.07208251953125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2 mod loop: for 0 ≤i ≤ω −1 do\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-Sampler.pdf",
+    "source_sha256": "7ebab0330a71ea2ac080d9f65e72280f1bacbe8bd1a5d7de1988d32d840756a0"
+  },
+  {
+    "evidence_id": "2023-Sampler-P002-B00014",
+    "paper_id": "2023-Sampler",
+    "pdf_page": 2,
+    "bbox": [
+      313.8699951171875,
+      498.7048034667969,
+      548.0926513671875,
+      509.0270690917969
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "3\nsupport[i] ←i + (randomwords[i] mod (n −i));\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-Sampler.pdf",
+    "source_sha256": "7ebab0330a71ea2ac080d9f65e72280f1bacbe8bd1a5d7de1988d32d840756a0"
+  },
+  {
+    "evidence_id": "2023-Sampler-P002-B00015",
+    "paper_id": "2023-Sampler",
+    "pdf_page": 2,
+    "bbox": [
+      313.4720458984375,
+      510.928466796875,
+      337.4418640136719,
+      520.8910522460938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "4 end\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-Sampler.pdf",
+    "source_sha256": "7ebab0330a71ea2ac080d9f65e72280f1bacbe8bd1a5d7de1988d32d840756a0"
+  },
+  {
+    "evidence_id": "2023-Sampler-P002-B00016",
+    "paper_id": "2023-Sampler",
+    "pdf_page": 2,
+    "bbox": [
+      313.4720458984375,
+      522.6148071289062,
+      506.12347412109375,
+      532.9370727539062
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "5 unique check loop: for (ω −1) ≥i ≥0 do\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-Sampler.pdf",
+    "source_sha256": "7ebab0330a71ea2ac080d9f65e72280f1bacbe8bd1a5d7de1988d32d840756a0"
+  },
+  {
+    "evidence_id": "2023-Sampler-P002-B00017",
+    "paper_id": "2023-Sampler",
+    "pdf_page": 2,
+    "bbox": [
+      313.8699951171875,
+      534.5697631835938,
+      388.1785888671875,
+      544.8920288085938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "6\nfound ←0;\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-Sampler.pdf",
+    "source_sha256": "7ebab0330a71ea2ac080d9f65e72280f1bacbe8bd1a5d7de1988d32d840756a0"
+  },
+  {
+    "evidence_id": "2023-Sampler-P002-B00018",
+    "paper_id": "2023-Sampler",
+    "pdf_page": 2,
+    "bbox": [
+      313.8699951171875,
+      546.5247802734375,
+      451.2654724121094,
+      556.756103515625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "7\nfor (i + 1) ≤j ≤ω −1 do\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-Sampler.pdf",
+    "source_sha256": "7ebab0330a71ea2ac080d9f65e72280f1bacbe8bd1a5d7de1988d32d840756a0"
+  },
+  {
+    "evidence_id": "2023-Sampler-P002-B00019",
+    "paper_id": "2023-Sampler",
+    "pdf_page": 2,
+    "bbox": [
+      314.2690124511719,
+      558.4807739257812,
+      534.66064453125,
+      568.8030395507812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "8\nfound ←compare(support[i], support[j]);\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-Sampler.pdf",
+    "source_sha256": "7ebab0330a71ea2ac080d9f65e72280f1bacbe8bd1a5d7de1988d32d840756a0"
+  },
+  {
+    "evidence_id": "2023-Sampler-P002-B00020",
+    "paper_id": "2023-Sampler",
+    "pdf_page": 2,
+    "bbox": [
+      313.87005615234375,
+      570.7045288085938,
+      352.7848815917969,
+      580.6671142578125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "9\nend\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-Sampler.pdf",
+    "source_sha256": "7ebab0330a71ea2ac080d9f65e72280f1bacbe8bd1a5d7de1988d32d840756a0"
+  },
+  {
+    "evidence_id": "2023-Sampler-P002-B00021",
+    "paper_id": "2023-Sampler",
+    "pdf_page": 2,
+    "bbox": [
+      310.3840637207031,
+      582.3908081054688,
+      491.7366943359375,
+      592.7130737304688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "10\nsupport[i] ←found ? i : support[i];\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-Sampler.pdf",
+    "source_sha256": "7ebab0330a71ea2ac080d9f65e72280f1bacbe8bd1a5d7de1988d32d840756a0"
+  },
+  {
+    "evidence_id": "2023-Sampler-P002-B00022",
+    "paper_id": "2023-Sampler",
+    "pdf_page": 2,
+    "bbox": [
+      309.985107421875,
+      594.614501953125,
+      337.4419250488281,
+      604.5770874023438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "11 end\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-Sampler.pdf",
+    "source_sha256": "7ebab0330a71ea2ac080d9f65e72280f1bacbe8bd1a5d7de1988d32d840756a0"
+  },
+  {
+    "evidence_id": "2023-Sampler-P002-B00023",
+    "paper_id": "2023-Sampler",
+    "pdf_page": 2,
+    "bbox": [
+      309.985107421875,
+      606.30078125,
+      435.3216857910156,
+      616.623046875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "12 v ←transform(support);\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-Sampler.pdf",
+    "source_sha256": "7ebab0330a71ea2ac080d9f65e72280f1bacbe8bd1a5d7de1988d32d840756a0"
+  },
+  {
+    "evidence_id": "2023-Sampler-P002-B00024",
+    "paper_id": "2023-Sampler",
+    "pdf_page": 2,
+    "bbox": [
+      309.985107421875,
+      618.5255126953125,
+      357.7453918457031,
+      628.5790405273438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "13 return v\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-Sampler.pdf",
+    "source_sha256": "7ebab0330a71ea2ac080d9f65e72280f1bacbe8bd1a5d7de1988d32d840756a0"
+  },
+  {
+    "evidence_id": "2023-Sampler-P002-B00025",
+    "paper_id": "2023-Sampler",
+    "pdf_page": 2,
+    "bbox": [
+      420.4519958496094,
+      682.671142578125,
+      563.0364379882812,
+      696.0150756835938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "h\n$←−R,\n(1)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-Sampler.pdf",
+    "source_sha256": "7ebab0330a71ea2ac080d9f65e72280f1bacbe8bd1a5d7de1988d32d840756a0"
+  },
+  {
+    "evidence_id": "2023-Sampler-P002-B00026",
+    "paper_id": "2023-Sampler",
+    "pdf_page": 2,
+    "bbox": [
+      409.531982421875,
+      705.5081176757812,
+      563.0364379882812,
+      718.85205078125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "(x, y)\n$←−R2,\n(2)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-Sampler.pdf",
+    "source_sha256": "7ebab0330a71ea2ac080d9f65e72280f1bacbe8bd1a5d7de1988d32d840756a0"
+  },
+  {
+    "evidence_id": "2023-Sampler-P003-B00027",
+    "paper_id": "2023-Sampler",
+    "pdf_page": 3,
+    "bbox": [
+      144.80099487304688,
+      50.994773864746094,
+      300.0223388671875,
+      61.31704330444336
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "z ←h · y + x,\n(3)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-Sampler.pdf",
+    "source_sha256": "7ebab0330a71ea2ac080d9f65e72280f1bacbe8bd1a5d7de1988d32d840756a0"
+  },
+  {
+    "evidence_id": "2023-Sampler-P003-B00028",
+    "paper_id": "2023-Sampler",
+    "pdf_page": 3,
+    "bbox": [
+      48.963958740234375,
+      69.72386169433594,
+      300.0223083496094,
+      115.78305053710938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "where h is a dense polynomial which is directly sampled\nthrough seed expansion by using SHAKE, and x and y are\nsparse (error) polynomials with hamming weight ω sampled\nwith Algorithm 1.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-Sampler.pdf",
+    "source_sha256": "7ebab0330a71ea2ac080d9f65e72280f1bacbe8bd1a5d7de1988d32d840756a0"
+  },
+  {
+    "evidence_id": "2023-Sampler-P003-B00029",
+    "paper_id": "2023-Sampler",
+    "pdf_page": 3,
+    "bbox": [
+      48.96391296386719,
+      208.93548583984375,
+      300.0273132324219,
+      637.36083984375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Description: The uniqueness check during the sampling\nprocedure ensures that each of the sampled values occurs only\nonce, thus guaranteeing the Hamming weight of the result.\nIn the support representation in Algorithm 1, each element\nof the array holds the coordinate of a ”1” coefficient in the\npolynomial. To ensure that the same coordinate only occurs\nonce in the array, a comparison with all previously sampled\ncoordinates in the array is required, as all of them could hold\nthe same coordinate. This causes the computational complexity\nof the algorithm to be O(ω2).\nImprovement: We propose to store the sampled values\nin explicit representation instead. There, a single comparison\nwith the currently stored coefficient bit vi at the sampled\ncoordinate ci is necessary to determine the uniqueness of this\nvalue, thus significantly reducing the complexity from O(ω2)\nto O(ω).\nSecurity: On our target platform (FPGA), the polynomials\nare stored in Block Random Access Memory (BRAM) or\nLook Up Tables (LUTs) without any intermediate cache, thus\nguaranteeing a memory address independent access latency.\nOn other platforms, this measure can induce side channel at-\ntack possibilities depending on the hardware architecture. For\narchitectures with address dependent memory access latency\nsecret information (in this case the location of the word inside\nthe corresponding array) can be leaked. This is for example the\ncase for software implementations on cache-based computer\narchitectures.\nHardware: The major drawback of this method is that it\nincreases the memory requirement for the polynomial by a\nfactor of 15.7 (17669 bits instead of 1125 bits), thus memory\nhas to be traded-off against runtime. Furthermore, for the\nsubsequent polynomial multiplication in R to be efficient, one\nof the polynomials (y, see Equation 3) needs to be available\nin support representation.\nCompatibility: This optimization is bit-true, thus it main-\ntains seed compatibility.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-Sampler.pdf",
+    "source_sha256": "7ebab0330a71ea2ac080d9f65e72280f1bacbe8bd1a5d7de1988d32d840756a0"
+  },
+  {
+    "evidence_id": "2023-Sampler-P003-B00030",
+    "paper_id": "2023-Sampler",
+    "pdf_page": 3,
+    "bbox": [
+      48.96392822265625,
+      660.9773559570312,
+      300.0258483886719,
+      718.8518676757812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Description: The algorithm can be further improved to\nenable an efficient pipelining scheme that increases the hard-\nware throughput, i.e. number of coordinates sampled per\ntime. In Algorithm 1, the mod_loop requires the first ele-\nment, randomwords[0], to calculate support[0], whereas the\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-Sampler.pdf",
+    "source_sha256": "7ebab0330a71ea2ac080d9f65e72280f1bacbe8bd1a5d7de1988d32d840756a0"
+  },
+  {
+    "evidence_id": "2023-Sampler-P003-B00031",
+    "paper_id": "2023-Sampler",
+    "pdf_page": 3,
+    "bbox": [
+      311.9779357910156,
+      50.845252990722656,
+      563.041259765625,
+      398.8730773925781
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "unique_check_loop requires support[ω −1] in its first\niteration, thus introducing a data dependency between both\nloops which prohibits efficient pipelining.\nImprovement:\nWe\nsuggest\nan\nimplicit\ninversion\nof\nthe randomwords array, where the first word returned\nby prng\nis used as randomwords[ω −1] instead of\nrandomwords[0]. Using this approach, the mod_loop and\nunique_check_loop loops can be combined into a single\nloop, allowing efficient pipelining. Since SHAKE (the prng\nalgorithm) returns random values sequentially, it is possible\nto operate directly on the returned word in the pipelined loop\ninstead of waiting for the random array to be returned as a\nwhole, as described in our improved Algorithm 2.\nSecurity: Given that SHAKE is a cryptographically secure\nXOF [10], it holds that prng returns uniformly randomly dis-\ntributed words. Hence, from a security perspective, the quality\nof the content in randomwords[i] and randomwords[i + 1]\nis equivalent ∀i in the given context.\nHardware: Pipelining and concurrent execution can signif-\nicantly reduce the time it takes to sample a polynomial. In\naddition, including random words and support computation in\nthe same pipeline loop eliminates the BRAM required to store\nthese arrays as a whole.\nCompatibility: Seed compatibility is not given since the\nsame seed yield to different sampled polynomials compared to\nthe reference implementation supplied by the authors of HQC.\nTherefore, it requires an update of the original algorithmic\nspecification, e.g. by replacing randomwords[i] in Line 3 in\nAlgorithm 1 with randomwords[ω −1 −i].\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-Sampler.pdf",
+    "source_sha256": "7ebab0330a71ea2ac080d9f65e72280f1bacbe8bd1a5d7de1988d32d840756a0"
+  },
+  {
+    "evidence_id": "2023-Sampler-P003-B00032",
+    "paper_id": "2023-Sampler",
+    "pdf_page": 3,
+    "bbox": [
+      316.9590148925781,
+      415.988525390625,
+      538.1324462890625,
+      426.0420837402344
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Algorithm 2: Our proposal for the sampling algorithm\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-Sampler.pdf",
+    "source_sha256": "7ebab0330a71ea2ac080d9f65e72280f1bacbe8bd1a5d7de1988d32d840756a0"
+  },
+  {
+    "evidence_id": "2023-Sampler-P003-B00033",
+    "paper_id": "2023-Sampler",
+    "pdf_page": 3,
+    "bbox": [
+      321.94000244140625,
+      429.7069396972656,
+      526.7531127929688,
+      463.81005859375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Data: n = 17669, seed, ω\nResult: v ∈R = F2[X]/(Xn −1) with hamming\nweight ω\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-Sampler.pdf",
+    "source_sha256": "7ebab0330a71ea2ac080d9f65e72280f1bacbe8bd1a5d7de1988d32d840756a0"
+  },
+  {
+    "evidence_id": "2023-Sampler-P003-B00034",
+    "paper_id": "2023-Sampler",
+    "pdf_page": 3,
+    "bbox": [
+      313.4720153808594,
+      465.4427795410156,
+      421.8404846191406,
+      475.674072265625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1 for (ω −1) ≥i ≥0 do\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-Sampler.pdf",
+    "source_sha256": "7ebab0330a71ea2ac080d9f65e72280f1bacbe8bd1a5d7de1988d32d840756a0"
+  },
+  {
+    "evidence_id": "2023-Sampler-P003-B00035",
+    "paper_id": "2023-Sampler",
+    "pdf_page": 3,
+    "bbox": [
+      313.8699951171875,
+      477.7221374511719,
+      483.3166198730469,
+      491.0650634765625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2\nrandomwords[i]\n$←−prng(seed, 1);\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-Sampler.pdf",
+    "source_sha256": "7ebab0330a71ea2ac080d9f65e72280f1bacbe8bd1a5d7de1988d32d840756a0"
+  },
+  {
+    "evidence_id": "2023-Sampler-P003-B00036",
+    "paper_id": "2023-Sampler",
+    "pdf_page": 3,
+    "bbox": [
+      313.8700256347656,
+      492.69879150390625,
+      548.0926513671875,
+      503.02105712890625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "3\nsupport[i] ←i + (randomwords[i] mod (n −i));\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-Sampler.pdf",
+    "source_sha256": "7ebab0330a71ea2ac080d9f65e72280f1bacbe8bd1a5d7de1988d32d840756a0"
+  },
+  {
+    "evidence_id": "2023-Sampler-P003-B00037",
+    "paper_id": "2023-Sampler",
+    "pdf_page": 3,
+    "bbox": [
+      313.87005615234375,
+      504.78289794921875,
+      440.71246337890625,
+      514.8850708007812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "4\nif v[support[i]] = 1 then\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-Sampler.pdf",
+    "source_sha256": "7ebab0330a71ea2ac080d9f65e72280f1bacbe8bd1a5d7de1988d32d840756a0"
+  },
+  {
+    "evidence_id": "2023-Sampler-P003-B00038",
+    "paper_id": "2023-Sampler",
+    "pdf_page": 3,
+    "bbox": [
+      314.2690124511719,
+      516.7379150390625,
+      387.8135986328125,
+      526.9310302734375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "5\nv[i] = 1;\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-Sampler.pdf",
+    "source_sha256": "7ebab0330a71ea2ac080d9f65e72280f1bacbe8bd1a5d7de1988d32d840756a0"
+  },
+  {
+    "evidence_id": "2023-Sampler-P003-B00039",
+    "paper_id": "2023-Sampler",
+    "pdf_page": 3,
+    "bbox": [
+      313.8699951171875,
+      528.83251953125,
+      352.7848205566406,
+      538.7951049804688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "6\nend\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-Sampler.pdf",
+    "source_sha256": "7ebab0330a71ea2ac080d9f65e72280f1bacbe8bd1a5d7de1988d32d840756a0"
+  },
+  {
+    "evidence_id": "2023-Sampler-P003-B00040",
+    "paper_id": "2023-Sampler",
+    "pdf_page": 3,
+    "bbox": [
+      313.8699951171875,
+      540.7874755859375,
+      352.77484130859375,
+      550.7500610351562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "7\nelse\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-Sampler.pdf",
+    "source_sha256": "7ebab0330a71ea2ac080d9f65e72280f1bacbe8bd1a5d7de1988d32d840756a0"
+  },
+  {
+    "evidence_id": "2023-Sampler-P003-B00041",
+    "paper_id": "2023-Sampler",
+    "pdf_page": 3,
+    "bbox": [
+      314.2690124511719,
+      552.6029663085938,
+      426.9446105957031,
+      562.7960815429688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "8\nv[support[i]] = 1;\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-Sampler.pdf",
+    "source_sha256": "7ebab0330a71ea2ac080d9f65e72280f1bacbe8bd1a5d7de1988d32d840756a0"
+  },
+  {
+    "evidence_id": "2023-Sampler-P003-B00042",
+    "paper_id": "2023-Sampler",
+    "pdf_page": 3,
+    "bbox": [
+      313.8700256347656,
+      564.698486328125,
+      352.78485107421875,
+      574.6610717773438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "9\nend\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-Sampler.pdf",
+    "source_sha256": "7ebab0330a71ea2ac080d9f65e72280f1bacbe8bd1a5d7de1988d32d840756a0"
+  },
+  {
+    "evidence_id": "2023-Sampler-P003-B00043",
+    "paper_id": "2023-Sampler",
+    "pdf_page": 3,
+    "bbox": [
+      309.9850158691406,
+      576.6535034179688,
+      337.44183349609375,
+      586.6160888671875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "10 end\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-Sampler.pdf",
+    "source_sha256": "7ebab0330a71ea2ac080d9f65e72280f1bacbe8bd1a5d7de1988d32d840756a0"
+  },
+  {
+    "evidence_id": "2023-Sampler-P003-B00044",
+    "paper_id": "2023-Sampler",
+    "pdf_page": 3,
+    "bbox": [
+      309.9850158691406,
+      588.6085205078125,
+      357.74530029296875,
+      598.6620483398438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "11 return v\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-Sampler.pdf",
+    "source_sha256": "7ebab0330a71ea2ac080d9f65e72280f1bacbe8bd1a5d7de1988d32d840756a0"
+  },
+  {
+    "evidence_id": "2023-Sampler-P003-B00045",
+    "paper_id": "2023-Sampler",
+    "pdf_page": 3,
+    "bbox": [
+      311.9779968261719,
+      631.3839721679688,
+      563.0355224609375,
+      654.0885620117188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "C. Decreasing memory footprint: Joint consideration of the\nsampling and arithmetic in R = F2[X]/(Xn −1)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-Sampler.pdf",
+    "source_sha256": "7ebab0330a71ea2ac080d9f65e72280f1bacbe8bd1a5d7de1988d32d840756a0"
+  },
+  {
+    "evidence_id": "2023-Sampler-P003-B00046",
+    "paper_id": "2023-Sampler",
+    "pdf_page": 3,
+    "bbox": [
+      311.97796630859375,
+      660.9775390625,
+      563.0384521484375,
+      718.85205078125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Description: In SoA implementations, sampling and the\narithmetic in R are treated as separated functions without\nconsidering synergies between both to increase their efficiency\n(number of hardware resources and latency). Memories are\nused in the following way for these two functions (e.g. [4] [5]):\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-Sampler.pdf",
+    "source_sha256": "7ebab0330a71ea2ac080d9f65e72280f1bacbe8bd1a5d7de1988d32d840756a0"
+  },
+  {
+    "evidence_id": "2023-Sampler-P004-B00047",
+    "paper_id": "2023-Sampler",
+    "pdf_page": 4,
+    "bbox": [
+      58.925994873046875,
+      51.12388610839844,
+      300.0269775390625,
+      180.86917114257812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1) h is sampled and stored in the Random Access Memory\n(RAM) (RAM0) in explicit representation.\n2) x is sampled and stored in RAM1 in explicit represen-\ntation.\n3) y is sampled and stored in RAM2 in support represen-\ntation.\n4) z′, the product of h and y, is computed and stored in\nRAM3. The product of h and y requires twice the\nstorage of the explicit representation.\n5) z is calculated by the modular reduction of z′ and adding\nx.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-Sampler.pdf",
+    "source_sha256": "7ebab0330a71ea2ac080d9f65e72280f1bacbe8bd1a5d7de1988d32d840756a0"
+  },
+  {
+    "evidence_id": "2023-Sampler-P004-B00048",
+    "paper_id": "2023-Sampler",
+    "pdf_page": 4,
+    "bbox": [
+      48.963985443115234,
+      186.1055450439453,
+      300.02191162109375,
+      232.52713012695312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Thus, four RAMs are required to execute this procedure.\nNotably, memory has been shown to be the major contributor\nto the area requirement of the HQC implementation [5].\nImprovement: We propose the following procedure instead:\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-Sampler.pdf",
+    "source_sha256": "7ebab0330a71ea2ac080d9f65e72280f1bacbe8bd1a5d7de1988d32d840756a0"
+  },
+  {
+    "evidence_id": "2023-Sampler-P004-B00049",
+    "paper_id": "2023-Sampler",
+    "pdf_page": 4,
+    "bbox": [
+      58.926971435546875,
+      237.53294372558594,
+      300.02655029296875,
+      379.2330322265625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1) x is sampled and stored in RAM0 in explicit represen-\ntation.\n2) y is sampled and stored in RAM1 in explicit repre-\nsentation during the uniqueness check, and concurrently\nstored in RAM2 in support representation. The support\nrepresentation of y is later required for the dense-sparse\npolynomial multiplication.\n3) h is sampled and stored in RAM1, thus overwriting the\nno longer required explicit representation of y.\n4) z is computed and stored in RAM0. Each intermediate\nresult of z is reduced modulo Xn −1, thereby only\nrequiring storage for single explicit representation.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-Sampler.pdf",
+    "source_sha256": "7ebab0330a71ea2ac080d9f65e72280f1bacbe8bd1a5d7de1988d32d840756a0"
+  },
+  {
+    "evidence_id": "2023-Sampler-P004-B00050",
+    "paper_id": "2023-Sampler",
+    "pdf_page": 4,
+    "bbox": [
+      58.92698669433594,
+      400.26141357421875,
+      300.02685546875,
+      625.4168701171875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1) It eliminates the need for an additional RAM when sam-\npling the sparse polynomial y in explicit representation\n(see Section III-A), since RAM1 can be reused for h\nafter sampling y.\n2) x can directly be stored inside the result RAM for z,\nthus removing its requirement for an additional RAM.\n3) The required memory size for z is halved.\n4) The schoolbook approach in [4] and [5] multiplies h · y\nwordwise, i.e. each memory word in h is multiplied by\neach coordinate in y based on a windowing method. The\nintermediate results are stored in RAM0 and repeatedly\nadded to the subsequent intermediate results (which\ncorresponds to an XOR operation since the elements\nof the polynomial are in F2). This procedure can be\nused to implicitly add x during the multiplication steps\nby preloading x instead of zeros into RAM0, thus\neliminating the need for an additional computation step.\nThis requires to use the schoolbook approach instead of\nthe optimized LEAP multiplier [6].\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-Sampler.pdf",
+    "source_sha256": "7ebab0330a71ea2ac080d9f65e72280f1bacbe8bd1a5d7de1988d32d840756a0"
+  },
+  {
+    "evidence_id": "2023-Sampler-P004-B00051",
+    "paper_id": "2023-Sampler",
+    "pdf_page": 4,
+    "bbox": [
+      311.97802734375,
+      51.264339447021484,
+      563.0354614257812,
+      135.41293334960938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1) latency reduction through the optimizations described in\nSections III-A and III-B, and\n2) hardware resources reduction through the optimiza-\ntions described in Sections III-B and III-C.\nIn this chapter, we present the challenges and solutions of\nour hardware design which incorporates the above optimiza-\ntions.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-Sampler.pdf",
+    "source_sha256": "7ebab0330a71ea2ac080d9f65e72280f1bacbe8bd1a5d7de1988d32d840756a0"
+  },
+  {
+    "evidence_id": "2023-Sampler-P004-B00052",
+    "paper_id": "2023-Sampler",
+    "pdf_page": 4,
+    "bbox": [
+      311.97796630859375,
+      161.3343048095703,
+      563.0401000976562,
+      350.8009033203125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The major challenge of a pipeline schedule for Algorithm 2\nis to ensure that no secret information gets leaked through\nthe execution time. Here, the two critical operations are\nthe modulo operation in Line 3 and the uniqueness check\nprocedure and its measures.\nFor fixed modulus, the Barrett Reduction [11] is often\nused in hardware implementations to ensure constant time\ncalculation and resource efficiency. This replaces the division\nwith two multiplications, subtractions and shifts using a pre-\ncomputed reduction factor R instead, see Algorithm 3. How-\never, the modulus of the sampling algorithm is not fixed, but\nis in the range [n, n −ω], and therefore requires the storage\nof ω precomputed 18-bit values of R. For the given range\nwith ω = 75, we observed the following dependency, which\ndrastically reduces the required storage from 18 · ω bits to\nω + 18 bits at the cost of one addition and subtraction:\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-Sampler.pdf",
+    "source_sha256": "7ebab0330a71ea2ac080d9f65e72280f1bacbe8bd1a5d7de1988d32d840756a0"
+  },
+  {
+    "evidence_id": "2023-Sampler-P004-B00053",
+    "paper_id": "2023-Sampler",
+    "pdf_page": 4,
+    "bbox": [
+      380.9229736328125,
+      365.3466491699219,
+      563.0364379882812,
+      376.933349609375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Ri−1 = Ri −14 + LUT[i],\n(4)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-Sampler.pdf",
+    "source_sha256": "7ebab0330a71ea2ac080d9f65e72280f1bacbe8bd1a5d7de1988d32d840756a0"
+  },
+  {
+    "evidence_id": "2023-Sampler-P004-B00054",
+    "paper_id": "2023-Sampler",
+    "pdf_page": 4,
+    "bbox": [
+      311.97796630859375,
+      384.9377746582031,
+      563.0360107421875,
+      409.9785461425781
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "where LUT is a precomputed one-bit array of length ω and\nR0 =\n232\nn−(ω−1).\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-Sampler.pdf",
+    "source_sha256": "7ebab0330a71ea2ac080d9f65e72280f1bacbe8bd1a5d7de1988d32d840756a0"
+  },
+  {
+    "evidence_id": "2023-Sampler-P004-B00055",
+    "paper_id": "2023-Sampler",
+    "pdf_page": 4,
+    "bbox": [
+      316.9590148925781,
+      425.8265075683594,
+      538.1292114257812,
+      447.8350524902344
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Algorithm 3: Barret reduction algorithm used in the\nhardware implementation based on [11]\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-Sampler.pdf",
+    "source_sha256": "7ebab0330a71ea2ac080d9f65e72280f1bacbe8bd1a5d7de1988d32d840756a0"
+  },
+  {
+    "evidence_id": "2023-Sampler-P004-B00056",
+    "paper_id": "2023-Sampler",
+    "pdf_page": 4,
+    "bbox": [
+      321.94000244140625,
+      451.6839599609375,
+      419.0245666503906,
+      464.9130859375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Data: W, M, R ←⌊232\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-Sampler.pdf",
+    "source_sha256": "7ebab0330a71ea2ac080d9f65e72280f1bacbe8bd1a5d7de1988d32d840756a0"
+  },
+  {
+    "evidence_id": "2023-Sampler-P004-B00057",
+    "paper_id": "2023-Sampler",
+    "pdf_page": 4,
+    "bbox": [
+      313.47198486328125,
+      478.50079345703125,
+      462.2805480957031,
+      488.82305908203125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1 X ←W −M · ((W · R) >> 32);\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-Sampler.pdf",
+    "source_sha256": "7ebab0330a71ea2ac080d9f65e72280f1bacbe8bd1a5d7de1988d32d840756a0"
+  },
+  {
+    "evidence_id": "2023-Sampler-P004-B00058",
+    "paper_id": "2023-Sampler",
+    "pdf_page": 4,
+    "bbox": [
+      313.4719543457031,
+      490.4557800292969,
+      386.8913269042969,
+      500.68707275390625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2 if X ≥M then\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-Sampler.pdf",
+    "source_sha256": "7ebab0330a71ea2ac080d9f65e72280f1bacbe8bd1a5d7de1988d32d840756a0"
+  },
+  {
+    "evidence_id": "2023-Sampler-P004-B00059",
+    "paper_id": "2023-Sampler",
+    "pdf_page": 4,
+    "bbox": [
+      313.8699951171875,
+      502.41180419921875,
+      396.5486145019531,
+      512.7340698242188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "3\nX ←X −M;\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-Sampler.pdf",
+    "source_sha256": "7ebab0330a71ea2ac080d9f65e72280f1bacbe8bd1a5d7de1988d32d840756a0"
+  },
+  {
+    "evidence_id": "2023-Sampler-P004-B00060",
+    "paper_id": "2023-Sampler",
+    "pdf_page": 4,
+    "bbox": [
+      313.4720153808594,
+      514.635498046875,
+      337.44183349609375,
+      524.5980834960938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "4 end\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-Sampler.pdf",
+    "source_sha256": "7ebab0330a71ea2ac080d9f65e72280f1bacbe8bd1a5d7de1988d32d840756a0"
+  },
+  {
+    "evidence_id": "2023-Sampler-P004-B00061",
+    "paper_id": "2023-Sampler",
+    "pdf_page": 4,
+    "bbox": [
+      313.4720153808594,
+      526.5904541015625,
+      359.9580078125,
+      536.6439819335938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "5 return X\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-Sampler.pdf",
+    "source_sha256": "7ebab0330a71ea2ac080d9f65e72280f1bacbe8bd1a5d7de1988d32d840756a0"
+  },
+  {
+    "evidence_id": "2023-Sampler-P004-B00062",
+    "paper_id": "2023-Sampler",
+    "pdf_page": 4,
+    "bbox": [
+      311.9779357910156,
+      553.471435546875,
+      563.0384521484375,
+      718.85205078125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "For the uniqueness checking procedure, we ensure a con-\nstant time implementation as follows. We assume that the\npolynomial v is stored in w words of length mw in a BRAM\nthat allows simultaneous reads and writes, and that one word\nholds multiple coordinates. If a new coordinate is to be\nwritten, the currently stored data must be read first to prevent\noverwriting. In a pipelined architecture, this means that in\ncycle i, reads belonging to the current iteration are performed,\nand in cycle i+1, the corresponding bit in the word is set and\nwritten to memory. This causes two challenges. First, a read-\nafter-write hazard could occur if the same address is written\nand read in the same cycle (i.e., by two successive sampled\nvalues), which leads to reading obsolete data in the second\naccess. We solve this by detecting and storing the last word\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-Sampler.pdf",
+    "source_sha256": "7ebab0330a71ea2ac080d9f65e72280f1bacbe8bd1a5d7de1988d32d840756a0"
+  },
+  {
+    "evidence_id": "2023-Sampler-P005-B00063",
+    "paper_id": "2023-Sampler",
+    "pdf_page": 5,
+    "bbox": [
+      239.49000549316406,
+      211.35357666015625,
+      372.5109558105469,
+      219.32366943359375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 1. Sketch of the sampling pipeline.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-Sampler.pdf",
+    "source_sha256": "7ebab0330a71ea2ac080d9f65e72280f1bacbe8bd1a5d7de1988d32d840756a0"
+  },
+  {
+    "evidence_id": "2023-Sampler-P005-B00064",
+    "paper_id": "2023-Sampler",
+    "pdf_page": 5,
+    "bbox": [
+      48.96400451660156,
+      242.05348205566406,
+      300.0221862792969,
+      540.9857788085938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "written in a register, which is used for the next write if a\nhazard is detected, instead of the word read from memory.\nSecond, in most cases, if a non-unique value is found, it\nrequires a write to a different memory word than the one\npreviously read. However, stalling the pipeline to perform this\nrequired read would reveal secret information due to the non-\nconstant execution time. Therefore, we locally keep record of\nthe memory words belonging to the first ω coordinates and\nwrite them to memory at the end of the sampling procedure.\nThe actual writing to memory is performed independently of\nthe uniqueness of the respective values, so as not to leak\ninformation about the power.\nThe operation principle of the pipelined sampler is presented\nin Figure 1. All stages are designed such that they are able to\noperate in parallel. The first stage of the pipeline implements\nthe PRNG word generation. The words are generated by\nthe SHAKE function, which works by permuting and then\nsqueezing the internal state of the Keccak [10]. Our design\nuses an Intellectual Property (IP) core from the authors of\nKeccak to perform the state permutation [12], the squeezing\nis executed on a 64-bit boundary. Three pipeline stages are\nused to calculate the Barret Reduction, as we use a Karazuba\nbased approach to efficiently map the multiplication to the\nDSP slices of our FPGA. The last two stages implement the\nuniqueness check and memory accesses.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-Sampler.pdf",
+    "source_sha256": "7ebab0330a71ea2ac080d9f65e72280f1bacbe8bd1a5d7de1988d32d840756a0"
+  },
+  {
+    "evidence_id": "2023-Sampler-P005-B00065",
+    "paper_id": "2023-Sampler",
+    "pdf_page": 5,
+    "bbox": [
+      48.96400451660156,
+      588.9775390625,
+      300.0248107910156,
+      718.851806640625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The polynomial multiplication in R is implemented using\na similar approach as in [4] and [5], with modifications to\nincorporate our proposed improvements such that addition,\nmultiplication and reduction are executed simultaneously. To\nreduce the hardware complexity, we do not read and add\nthe intermediate results in the arithmetic module as in the\ncited works, but instead, we implemented a modify access that\nXORs the data currently stored in memory with the incoming\ndata in our memory module. This approach ensures that\nour hardware has similar performance (resource utilization,\nfrequency and clock cycles) like the LEAP multiplier [6].\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-Sampler.pdf",
+    "source_sha256": "7ebab0330a71ea2ac080d9f65e72280f1bacbe8bd1a5d7de1988d32d840756a0"
+  },
+  {
+    "evidence_id": "2023-Sampler-P005-B00066",
+    "paper_id": "2023-Sampler",
+    "pdf_page": 5,
+    "bbox": [
+      317.9549865722656,
+      317.91156005859375,
+      550.2106323242188,
+      334.84765625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "HW/SW [5]*\n3074 / 30.7\n100\n925\n192\n0\nHLS [4]\n3726 / 24.35\n153\n1472\n1021\n1\n",
+    "overlapping_table_regions": [
+      "2023-Sampler-P005-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-Sampler.pdf",
+    "source_sha256": "7ebab0330a71ea2ac080d9f65e72280f1bacbe8bd1a5d7de1988d32d840756a0"
+  },
+  {
+    "evidence_id": "2023-Sampler-P005-B00067",
+    "paper_id": "2023-Sampler",
+    "pdf_page": 5,
+    "bbox": [
+      317.9549865722656,
+      341.049560546875,
+      550.2106323242188,
+      357.91290283203125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Original Alg.\n2602 / 20.82\n125\n469\n265\n0\nNew Alg.\n115 / 0.86\n133\n453\n170\n0\n",
+    "overlapping_table_regions": [
+      "2023-Sampler-P005-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-Sampler.pdf",
+    "source_sha256": "7ebab0330a71ea2ac080d9f65e72280f1bacbe8bd1a5d7de1988d32d840756a0"
+  },
+  {
+    "evidence_id": "2023-Sampler-P005-B00068",
+    "paper_id": "2023-Sampler",
+    "pdf_page": 5,
+    "bbox": [
+      311.9779968261719,
+      404.45947265625,
+      563.03564453125,
+      522.0179443359375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "An objective comparison for hardware implementations\nin the US NIST PQC process is difficult because the US\nNIST only specified the Xilinx Artix 7 product family as\ntarget platform. However, the devices within this family still\ndiffer significantly in terms of available resources and speed\nlevel, and comparing results from different devices (as done\nseveral times in the SoA) is not objective. Therefore, in our\ncomparison, the same device was used as in the original HQC\nimplementation [4], Xilinx Artix xc7a100tftg256-1 FPGA with\nthe Xilinx Vivado 2020.1 software version.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-Sampler.pdf",
+    "source_sha256": "7ebab0330a71ea2ac080d9f65e72280f1bacbe8bd1a5d7de1988d32d840756a0"
+  },
+  {
+    "evidence_id": "2023-Sampler-P005-B00069",
+    "paper_id": "2023-Sampler",
+    "pdf_page": 5,
+    "bbox": [
+      311.9779968261719,
+      552.8843994140625,
+      563.0401611328125,
+      718.8519897460938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "In Table I we compare four different implementations to\nevaluate the efficiency of optimization III-A and III-B. For all\nimplementations, we considered the hamming weight ω = 66\nas required during the key generation procedure of HQC128.\nHW/SW and HLS refer to implementations of the previously\nused sampling algorithm that is susceptible to timing SCAs\nas described in [9]. Original Alg. and New Alg. present the\nresults of our implementations of the original, new sampling\nprocedure and our optimized one. In all implementations, the\nhardware of the SHAKE module is not included. However,\nHW/SW used the same IP block for it as the one employed in\nour design.\nAs shown in the table, the implementation of the new\nalgorithm requires less clock cycles than the two preceding\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-Sampler.pdf",
+    "source_sha256": "7ebab0330a71ea2ac080d9f65e72280f1bacbe8bd1a5d7de1988d32d840756a0"
+  },
+  {
+    "evidence_id": "2023-Sampler-P006-B00070",
+    "paper_id": "2023-Sampler",
+    "pdf_page": 6,
+    "bbox": [
+      57.55699920654297,
+      52.865535736083984,
+      291.4380798339844,
+      87.734619140625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "TABLE II\nCOMPARISON OF LATENCY IN CLOCK CYCLES AND TIME IN\nMICROSECONDS, FREQUENCY AND FPGA RESOURCES OF DIFFERENT\nIMPLEMENTATIONS FOR THE HQC-128 KEYGEN FUNCTION.\n",
+    "overlapping_table_regions": [
+      "2023-Sampler-P006-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-Sampler.pdf",
+    "source_sha256": "7ebab0330a71ea2ac080d9f65e72280f1bacbe8bd1a5d7de1988d32d840756a0"
+  },
+  {
+    "evidence_id": "2023-Sampler-P006-B00071",
+    "paper_id": "2023-Sampler",
+    "pdf_page": 6,
+    "bbox": [
+      54.94099426269531,
+      119.56053924560547,
+      295.7845764160156,
+      164.77166748046875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "HLS [4]\n40427 / 269.5\n150\n11484\n8798\n6\n⊢Poly-Mult.\n⊢21418 / 142.79\n150\n⊢6175\n⊢3701\n0\nHW/SW [5]\n56000 / 560\n100\n8000\n2400\n3\nThis work\n6492 / 46\n141\n13834\n6963\n2.5\n⊢R-Module\n⊢4885 / 34.65\n141\n⊢2956\n⊢862\n0\n",
+    "overlapping_table_regions": [
+      "2023-Sampler-P006-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-Sampler.pdf",
+    "source_sha256": "7ebab0330a71ea2ac080d9f65e72280f1bacbe8bd1a5d7de1988d32d840756a0"
+  },
+  {
+    "evidence_id": "2023-Sampler-P006-B00072",
+    "paper_id": "2023-Sampler",
+    "pdf_page": 6,
+    "bbox": [
+      54.941001892089844,
+      170.97259521484375,
+      292.7952880859375,
+      178.94268798828125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "KYBER [13]\n3800 / 23.75\n160\n7412\n4644\n3\n",
+    "overlapping_table_regions": [
+      "2023-Sampler-P006-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-Sampler.pdf",
+    "source_sha256": "7ebab0330a71ea2ac080d9f65e72280f1bacbe8bd1a5d7de1988d32d840756a0"
+  },
+  {
+    "evidence_id": "2023-Sampler-P006-B00073",
+    "paper_id": "2023-Sampler",
+    "pdf_page": 6,
+    "bbox": [
+      48.9640007019043,
+      205.75148010253906,
+      300.0252990722656,
+      311.3551025390625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "versions, while increasing the security via constant time imple-\nmentation. The reason for this is that the old algorithm requires\nmore random numbers to be sampled with SHAKE due to\nrejections, and that it operates on a non-optimal 24-bit rather\nthan 32-bit boundary for its random values, which complicates\nthe access pattern for typical 32-bit or 64-bit memories as used\nin [5]. Furthermore, the results in the table show that more than\none order of magnitude (24×) of latency decrease is achieved\nthrough our optimizations III-B and III-A over Original Alg..\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-Sampler.pdf",
+    "source_sha256": "7ebab0330a71ea2ac080d9f65e72280f1bacbe8bd1a5d7de1988d32d840756a0"
+  },
+  {
+    "evidence_id": "2023-Sampler-P006-B00074",
+    "paper_id": "2023-Sampler",
+    "pdf_page": 6,
+    "bbox": [
+      48.964019775390625,
+      337.52349853515625,
+      300.0273132324219,
+      574.6339111328125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "A conclusive evaluation of the optimizations presented in\nthis paper requires a view of the entire HQC cryptosystem,\nnot just the sampler. Therefore, we included the joint design\nwith the R arithmetic module in the implementation of the\nHQC key generation function by [4]. For the integration,\nthe sampler module has been further modified to support the\nSHAKE-based seed expansion to sample h. The results of this\nintegration are illustrated in Table II. As presented, our R\nmodule provides a comparable resource efficiency (latency /\nnumber of resources) like the LEAP multiplier [6]. In addition,\noptimization III-C leads to a notable reduction in the amount\nof memory required, which has previously been shown to\nbe the largest area contributor in the Application Specific\nIntegrated Circuit (ASIC) implementation of HQC [5]. When\nall optimizations are combined, the HQC key generation\nfunction is substantially faster than SoA implementations.\nMost importantly, the results show that our optimizations\nsignificantly reduce the performance gap between code-based\nand lattice-based algorithms, as shown by comparing the\nKYBER512 hardware implementation [13] to our design.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-Sampler.pdf",
+    "source_sha256": "7ebab0330a71ea2ac080d9f65e72280f1bacbe8bd1a5d7de1988d32d840756a0"
+  },
+  {
+    "evidence_id": "2023-Sampler-P006-B00075",
+    "paper_id": "2023-Sampler",
+    "pdf_page": 6,
+    "bbox": [
+      48.964027404785156,
+      601.2922973632812,
+      300.02239990234375,
+      718.8519287109375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "In this work, we presented to the best of our knowledge\nthe first in-depth study on the efficient implementation of the\nnew, more secure HQC sampling procedure. We introduced\nnovel methodologies to implement the sampling algorithm\nthat substantially enhances the efficiency of its hardware\nimplementation and reduces the algorithmic complexity from\nO(n2) to O(n). The changes were carefully evaluated not\nto induce any new side channel attack possibilities or to\ncomprise the security of the implementation. Our results show\nthat these improvements reduce the latency of the sampling\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-Sampler.pdf",
+    "source_sha256": "7ebab0330a71ea2ac080d9f65e72280f1bacbe8bd1a5d7de1988d32d840756a0"
+  },
+  {
+    "evidence_id": "2023-Sampler-P006-B00076",
+    "paper_id": "2023-Sampler",
+    "pdf_page": 6,
+    "bbox": [
+      311.97802734375,
+      51.35536193847656,
+      563.03564453125,
+      204.78012084960938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "algorithm by a factor of 24, while the hardware resources\nrequired remain comparable to those of the original sampling\nalgorithm, particularly when implemented jointly with the ring\narithmetic in HQC. Based on these changes, and the fact\nthat HQC was already shown to be the most efficient code-\nbased cryptosystem in the NIST process, the performance gap\nbetween code-based and lattice-based algorithms substantially\ndecreases - from a factor of 10.5 to a factor of 1.7 in terms\nof execution time - by integrating our proposals into a SoA\nhardware design of the HQC-128 key generation function. To\nconclude, HQC is a very competitive alternative to KYBER\nin case it turns out to be insecure in the future in terms of\nresource efficiency.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-Sampler.pdf",
+    "source_sha256": "7ebab0330a71ea2ac080d9f65e72280f1bacbe8bd1a5d7de1988d32d840756a0"
+  },
+  {
+    "evidence_id": "2023-Sampler-P006-B00077",
+    "paper_id": "2023-Sampler",
+    "pdf_page": 6,
+    "bbox": [
+      311.9779052734375,
+      229.8026123046875,
+      563.0399169921875,
+      614.36083984375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "[1] M. Mosca, “Cybersecurity in an Era with Quantum Computers: Will We\nBe Ready?” IEEE Security & Privacy, vol. 16, no. 5, pp. 38–41, 2018.\n[2] National\nInstitute\nfor\nStandards\nand\nTechnology,\nU.S.\nDepartement of Commerce, “Post-Quantum Cryptography,” 2023,\nhttps://csrc.nist.gov/projects/post-quantum-cryptography,\n2023,\nRetrieved 2023-06-07.\n[3] C. A. Melchor, N. Aragon, S. Bettaieb, L. Bidoux, O. Blazy, J.-\nC. Deneuville, P. Gaborit, E. Persichetti, G. Z´emor, and I. Bourges,\n“Hamming Quasi-Cyclic (HQC),” 2021.\n[4] C. Aguilar-Melchor, J.-C. Deneuville, A. Dion, J. Howe, R. Malmain,\nV. Migliore, M. Nawan, and K. Nawaz, “Towards Automating Crypto-\ngraphic Hardware Implementations: A Case Study of HQC,” in Code-\nBased Cryptography Workshop.\nSpringer, 2022, pp. 62–76.\n[5] M. Sch¨offel, J. Feldmann, and N. Wehn, “Code-based Cryptography in\nIoT: A HW/SW Co-Design of HQC,” in 2022 IEEE 8th World Forum\non Internet of Things (WF-IoT).\nIEEE, 2022, pp. 1–7.\n[6] Y. Tu, P. He, C¸ . K. Koc¸, and J. Xie, “LEAP: Lightweight and Effi-\ncient Accelerator for Sparse Polynomial Multiplication of HQC,” IEEE\nTransactions on Very Large Scale Integration (VLSI) Systems, 2023.\n[7] M. Krausz, G. Land, J. Richter-Brockmann, and T. G¨uneysu, “A Holistic\nApproach Towards Side-Channel Secure Fixed-Weight Polynomial Sam-\npling,” in IACR International Conference on Public-Key Cryptography.\nSpringer, 2023, pp. 94–124.\n[8] N. Sendrier, “Secure Sampling of Constant-Weight Words–Application\nto BIKE,” Cryptology ePrint Archive, 2021.\n[9] Q. Guo, C. Hlauschek, T. Johansson, N. Lahr, A. Nilsson, and\nR. L. Schr¨oder, “Don’t reject this: Key-recovery timing attacks due to\nrejection-sampling in HQC and BIKE,” IACR Transactions on Crypto-\ngraphic Hardware and Embedded Systems, pp. 223–263, 2022.\n[10] National Institute of Standards and Technology, “FIPS PUB 202\n-SHA-3 Standard: Permutation-Based Hash and Extendable-Output\nFunctions,”\nhttps://csrc.nist.gov/Projects/post-quantum-cryptography,\nRetrieved 2022-02-17.\n[11] H. Becker, V. Hwang, M. J. Kannwischer, B.-Y. Yang, and S.-Y. Yang,\n“Neon NTT: Faster Dilithium, Kyber, and Saber on Cortex-A72 and\nApple M1,” Cryptology ePrint Archive, 2021.\n[12] Bertoni, G. and Daemen, J. and Peeters, M. and Van Assche, G., “Keccak\nin VHDL,” https://keccak.team/hardware.html, 2022, Retrieved 2023-06-\n07.\n[13] Y. Xing and S. Li, “A compact hardware implementation of CCA-\nsecure key exchange mechanism CRYSTALS-KYBER on FPGA,” IACR\nTransactions on Cryptographic Hardware and Embedded Systems, pp.\n328–356, 2021.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-Sampler.pdf",
+    "source_sha256": "7ebab0330a71ea2ac080d9f65e72280f1bacbe8bd1a5d7de1988d32d840756a0"
+  }
+]

@@ -1,0 +1,118 @@
+604
+IEEE TRANSACTIONS ON VERY LARGE SCALE INTEGRATION (VLSI) SYSTEMS, VOL. 30, NO. 5, MAY 2022
+It has been theoretically proven that M-term Karatsuba
+multipliers, where M
+= 3, 4, 5, 6, and 7, have better
+performance for large degree polynomials since it reduces the
+number of recurrence stages and can be recommended as a
+viable alternative to the regular KOM [36], [37]. However,
+these Karatsuba-like formulas contain combinations of the
+submultipliers, and the total delay and area are not linear,
+especially when physically implemented on the hardware.
+To optimize the combinational delay of these Karatsuba-like
+multipliers, a new methodology is proposed and veriﬁed with
+ﬁeld-programmable gate array (FPGA) implementation.
+The main contributions of this article are given as follows.
+1) We investigated the gate-level space and time complexity
+analyses for a larger number of terms, such as ﬁve-, six-,
+and seven-term Karatsuba-like algorithms.
+2) We designed a road map to achieve an efﬁcient ﬁnite
+ﬁeld multiplier using the M-term Karatsuba-like algo-
+rithm.
+3) We experimentally evaluated the proposed hardware
+on FPGA where the result indicated the average of
+26% delay reduction and 15% lower area–delay product
+compared to standard KOM.
+In this article, ﬁrst, the performance of M-term Karatsuba-
+like polynomial multipliers is evaluated both theoretically and
+based on implementation results. Furthermore, the hardware
+design space is explored for the various operand sizes in terms
+of area [number of look up tables (LUTs)], delay, and ADP.
+We have six degrees of freedom to select the most efﬁcient
+M-term Karatsuba-like multiplier for each operand size in this
+step. Second, an improved composite model based on M-term
+Karatsuba-like and SBM is proposed.
+This composite solution uses the M-term Karatsuba-like
+at the higher level of recurrence and utilizes single-step
+conventional SBM in a lower recurrence stage. The design
+has three degrees of freedom for selecting the most efﬁcient
+composite model. Overall, there are 18 degrees of freedom in
+the proposed road map to select the number of terms in M-term
+Karatsuba-like and combination levels. The proposed design
+was ﬁrst validated against Python results, described in VHDL,
+synthesized, and implemented on various FPGA devices, and
+furthermore, performance metrics and implementation costs
+were determined.
+The proposed multiplier demonstrated roughly 26% reduc-
+tion in combinational delay and collectively has 15% lower
+ADP compared to the standard KOM method. Comparison
+with state of the art also indicated the effectiveness of the
+design.
+The rest of this article is organized as follows. The gen-
+eralization of M-term Karatsuba-like algorithms is presented
+in Section II. The implementation of the M-term Karatsuba-
+like model on FPGAs has been introduced in Section III.
+Discussions and signiﬁcance of the proposed method are given
+in Section IV. Finally, Section V concludes this article.
+II. BACKGROUND
+In the ﬁnite ﬁeld arithmetic, multiplication requires a binary
+polynomial multiplier followed by the modular reduction
+operation with an irreducible polynomial. The multiplicative
+cost and additive cost determine the space complexity of
+implementing this multiplier. The number of combinational
+gates required to implement the multiplier is used to assess
+space complexity, while delay complexity is determined by
+the linear addition of standard gate delays. In this section,
+the space and delay complexities of the SBM and M-term
+Karatsuba-like are assessed.
+A. SBM Algorithm
+Considering A and B as two degree one binomial, the
+polynomial multiplier using SBM could be realized as
+A(x) = A1x + A0
+(1)
+B(x) = B1x + B0
+(2)
+where A and B is split into two parts of (A0, A1) and (B0,
+B1)
+A(x).B(x) = A1.B1x2 + (A1.B0 + A0.B1)x + A0.B0.
+(3)
+The polynomial multiplication of two degrees one binomial
+could be calculated, as described in trinomial (3), by employ-
+ing four point multiplications and three point additions. The
+theoretical complexities for hardware implementation of this
+multiplier are given by the number of AND and XOR gates
+utilized. The maximum delay is the total number of gates in
+the critical path of the multiplier. The theoretical complexities
+are given as follows:
+SXOR = (n −1)2
+(4)
+SAND = (n)2
+(5)
+STotal = SXOR + SAND
+(6)
+TTotal = TAND + TXOR.
+(7)
+SXOR (4) and SAND (5) gives the space complexity in terms of
+number of XOR and AND gates for operand size of n. STotal
+(6) provides overall space complexity of the SBM multiplier.
+TXOR and TAND denote the linear addition of the combinational
+delay of XOR and AND gates. TTotal (7) represents the total
+delay in the critical path of the multiplier.
+B. M-term Karatsuba-Like Multipliers
+An M-term Karatsuba-like multiplier breaks the operands
+into smaller size operands and uses a number of submultipliers
+to recursively calculate the product. M-term Karatsuba uses a
+similar concept as KOM but splits to a higher number of equal
+parts. For the rest of this article, we assume that each operand
+is split into M number of polynomials with equal length.
+Table I presents recursive products and reconstruction steps
+required for M-term Karatsuba-like multipliers from M = 2
+to M = 7 for different operand sizes (n). Here, for simplicity,
+we chose n and M to be equal. Each operand polynomials
+are ﬁrst split into M equal parts denoted as A0, A1, . . . , AM
+and
+B0, B1, . . . , BM. Partial products are represented as
+P0, P1, . . . , Pk, where “k” is the number of partial products.
+The recursive products and reconstruction steps required for
+each M-term are tabulated in this table. In each recursion, the
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 11:05:21 UTC from IEEE Xplore.  Restrictions apply. 

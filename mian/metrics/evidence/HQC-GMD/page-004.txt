@@ -1,0 +1,215 @@
+4
+Algorithm 1 One-Pass GMD Erasure Addition Algorithm [26]
+1: Input: Λ(X), B(X), (α0, α1, . . . , α2t−1).
+2: Initialization: Λ(0)(X) ←Λ(X),
+B(0)(X) ←XB(X).
+3: for i = 0, . . . , 2t −1 do
+4:
+Polynomial evaluation:
+5:
+Λi ←Λ(i)(α−1
+i
+),
+Bi ←B(i)(α−1
+i
+)
+6:
+Polynomial updating:
+7:
+if Λi = 0 ∨
+(
+Λi ̸= 0 ∧Bi ̸= 0 ∧L(i)
+Λ ≥L(i)
+B
+)
+:
+8:
+Λ(i+1)(X) ←Bi · Λ(i)(X) −Λi · B(i)(X)
+9:
+B(i+1)(X) ←(X −α−1
+i
+) B(i)(X)
+10:
+L(i+1)
+Λ
+←L(i)
+Λ , L(i+1)
+B
+←L(i)
+B + 1
+11:
+else if Bi = 0 ∨(Λi ̸= 0 ∧Bi ̸= 0 ∧L(i)
+Λ < L(i)
+B ):
+12:
+Λ(i+1)(X) ←(X −α−1
+i
+) Λ(i)(X)
+13:
+B(i+1)(X) ←Bi · XΛ(i)(X) −α−1
+i
+Λi · B(i)(X)
+14:
+L(i+1)
+Λ
+←L(i)
+Λ + 1, L(i+1)
+B
+←L(i)
+B
+(a)
+(b)
+𝓑(i)(X)
+Λ(i)(X)
+ 
+D
+𝓑i
+Λi
+ 
+D
+D
+ 
+𝓑iΛ(i)(X)
+Λi𝓑(i)(X)
+αi
+αi
+-1
+D
+Λ(i), …,Λ(i)
+Λi
+αi
+-1
+D
+Λ(i), …,Λ(i)
+Λi
+αi
+-1
+D
+𝓑i
+αi
+-1
+D
+𝓑i
+αi
+-1
+𝓑(i), …,𝓑(i)
+2t
+0
+2t
+0
+𝓑(i+1)(X)
+Λ(i+1)(X)
+Fig. 3. Implementation architectures for GMD erasure addition: (a) polyno-
+mial evaluation, (b) polynomial updating.
+two bivariate polynomials and require an extra complicated
+factorization step for the low-rate codes utilized in HQC. Both
+the Kötter’s [25] and Wu’s [26] schemes start from the error-
+only decoding and the ePIBM architecture can be utilized.
+Compared to Kötter’s design, Wu’s one-pass GMD procedure
+has the advantage that it can start directly from the ePIBM
+results instead of requiring another polynomial multiplication
+step. This algorithm is listed in Algorithm 1. Here, Λ(i+1)(X)
+and B(i+1)(X) denote the updated polynomials in the i-th
+iteration, and they are initialized as Λ(0)(X) = Λ(X) and
+B(0)(X) = XB(X), respectively. L(i)
+Λ
+and L(i)
+B
+denote the
+lengths of Λ(i)(X) and B(i)(X), respectively.
+For the ﬁrst time, efﬁcient implementation architectures are
+proposed in this paper for Algorithm 1 as shown in Fig. 3.
+First, Λi and Bi can be computed by using two multiplier-
+adder feedback loops as shown in Fig. 3(a) according to the
+Horner’s rule in 2t+1 clock cycles. The polynomial updating
+in rows 8-9 and 12-13 of Algorithm 1 can be implemented
+by the serial architecture in Fig. 3(b) starting from the most
+signiﬁcant coefﬁcients. Line 9 and 12 can share the multiplier,
+adder, and register on the bottom of Fig. 3(b) to implement the
+multiplication with (X −α−1
+i ). The adder and two multipliers
+in the left part of Fig. 3(b) compute Λ(i+1)(X) in Line 8.
+The intermediate results, BiΛ(i)(X) and ΛiB(i)(X), can be re-
+used for computing B(i+1)(X) in Line 13. The multiplication
+of α−1
+i
+with ΛiB(i)(X) in this line would lead to one extra
+multiplier in the critical path. To solve this issue, this line can
+be scaled by αi to become B(i+1)(X) ←αi ·Bi ·XΛ(i)(X)−
+Λi·B(i)(X). The multiplication of BiΛ(i)(X) by X means that
+a delay element is added after BiΛ(i)(X). This delay separates
+the multiplication of αi from the data path. Because of this
+scaling, B(i+1)(X) and Λ(i+1)(X) may have different scaling
+Time (clock cycle)
+eval. 1
+Poly. sel. 0
+⌈(2t+1)/Le⌉
+…
+⌈(2t+1)/Le⌉+ξ
+⌈nRS/Lc⌉
+eval. 2
+upd. 1
+upd. 2
+eval. 3
+upd. 3
+Poly. sel. 1
+eval. 2t-1
+upd. 2t-1
+upd. 2t
+Poly. sel. t
+eval. 2t
+…
+…
+Fig. 4.
+Computation scheduling of the proposed erasure addition and
+polynomial selection.
+factors. This can be compensated by modifying the Horiguchi-
+Kötter formula for error/erasure magnitude computation.
+The scheduling of the computations in the erasure addition
+and polynomial selection is shown in Fig. 4. The degree of
+B(X) from the ePIBM algorithm for error-only decoding
+can be as high as 2t. Hence, each iteration of Algorithm
+1 needs to process polynomails with degree up to 2t. In
+an Le-parallel design, the polynomial evaluation for each
+iteration takes ⌈(2t + 1)/Le⌉clock cycles. The polynomial
+updating units have ξ = 2 pipelining stages. Hence, it takes
+⌈(2t + 1)/Le⌉+ ξ clock cycles to ﬁnish in an Le-parallel
+design. However, both the polynomial evaluation and updating
+process the coefﬁcients in the order of the most signiﬁcant to
+the least signiﬁcant. Hence, the polynomial evaluation for the
+next iteration of Algorithm 1 can start after the ﬁrst pair of
+coefﬁcients are updated in the current iteration.
+In Fig. 4, the polynomial selection for vector 0 is for
+the error-only decoding. For the one-pass GMD process,
+polynomial selection is carried out on Λ(X) to count its root
+number once after every two erasure addition iterations. To
+match the speed of the erasure addition, the Chien search needs
+to be completed in 2(⌈(2t + 1)/Le⌉+ ξ) clock cycles and its
+parallelism, Lc, can be set accordingly. The Λ(X) whose root
+number equals its degree is considered to be the correct error-
+and-erasure locator polynomial. The coefﬁcients of Λ(X) are
+split into the even and odd parts. The nRS outputs of the
+Chien search on the odd parts are stored to be utilized in
+the error/erasure magnitude computation using the Horiguchi-
+Kötter formula. The B(α−l) in this formula can be computed
+by reusing the Chien search engine.
+The parallel processing/folding factors of different blocks
+can be adjusted to trade off area and latency. Finite ﬁeld
+multipliers are expensive hardware units. Each multiplier over
+GF(28) needs the area of 100 XOR gates to implement [24].
+The parallel ePIBM architecture requires 2(2t+1) multipliers
+and has a short latency of 2t clock cycles. On the other
+hand, the serial erasure addition architecture in Fig. 3 has
+long latency and requires a small number of multipliers. The
+overall HQC decryption latency can be effectively reduced
+by applying folding to the ePIBM architecture and using the
+saved multipliers to achieve parallel implementation of erasure
+addition. For HQC-128, it is found that using a folding factor
+of 3 on the ePIBM architecture and parallel-processing factor
+of Le = 6 on the erasure addition leads to the best tradeoff.
+From Le = 6, choosing Lc = 3 for the Chien search avoids
+data buildup. Table II lists the hardware requirement and
+latency of each module in the proposed GMD RS decoder.
+The HQC-128 decryption with the proposed GMD de-
+coder, prior erasure-only decoder [15], and prior hard-decision
+decoder [12], [13] are synthesized using GlobalFoundries

@@ -1,0 +1,121 @@
+We can directly implement this algorithm in hardware
+in the special case of ADPS given in Section 4. The
+corresponding space complexity is equal to the space
+complexity of the reduction modulo m  cðÞ plus the
+complexity of RedCoeff.
+.
+Complexity of Polynomial reduction. For the reduction
+modulo m  cðÞ, we have m=2 multiplications by
+cðÞ, and, at most m=2 additions of coefficients of
+degree 2r  2. A multiplication by cðÞ has a cost in
+space of ðdeg cðÞÞð2r  1Þ XOR gates and a cost in
+time of log2ðdeg cðÞÞTX.
+.
+Complexity of coefficient reduction. We have already
+evaluated this cost in the previous section, and it is
+given in Table 2.
+The resulting cost of the squarer is equal to
+ðNmrðHWðZÞ  1Þ þ ðNðm  1Þr
+þ m=2ð2r  1Þðdeg cðÞÞ þ m=2ð2r  1ÞÞ
+XOR for the space complexity and Nðlog2ðHWðZÞÞ þ
+ðN þ 1Þ log2ðdeg cðÞ þ 1ÞTX in time. When deg cðÞ and
+HWðZÞ are small, i.e., of order Oð1Þ, the space complexity
+is OðrmÞ XOR and the time complexity is equal to Oð1ÞTX.
+7.2
+Conversion between ADPS to Standard
+Polynomial
+Let us represent an element expressed in an ADPS S as
+US ¼ Pm1
+i¼0
+Pr1
+j¼0 ui;jij. We get its standard polynomial
+representation by replacing each ij by their correspond-
+ing standard polynomial expression ðXÞ and ðXÞ
+U ¼
+X
+n
+i¼0
+ui;jðXÞjðXÞi
+mod p:
+We can perform this using a precomputed expression of
+ðXÞiðXÞj mod p since these elements are constant. This
+strategy requires mr additions of degree n polynomial.
+For the reverse conversion, i.e., from standard poly-
+nomial to ADPS, we use an ADPS representation of X:
+XS ¼
+X
+r1
+i¼0
+X
+m1
+j¼0
+xi;jij:
+Let UðXÞ be an element of IF2n in standard polynomial
+representation. We compute US by substituting X by XS in
+UðXÞ. This method is developed in Algorithm 3.
+The complexity of this method is equal to n calls of
+Algorithm 1.
+Algorithm 6. Conversion from polynomial to ADPS
+Require: A degree n  1 polynomial UðXÞ in X.
+Ensure: USðXÞ the representation of U in S.
+US  0
+for i ¼ n  1 to 0 do
+US  ui þ ADPS MultiplicationðXS; USÞ,
+(Algorithm 1)
+end for
+7.3
+Comparison of Elements
+An ADPS is, in general, a redundant system. This means
+that a field element U can have different representations in
+this system. Consequently, the following question can occur
+during a computation: let US and VS be two elements
+expressed in S, are they equal? US and VS could be two
+different DPS representations of one unique field element.
+For equality, we consider a basis extracted from S.
+Indeed, from linear algebra theory, we can extract a basis
+from each generating system of a vector space. Let
+B ¼
+i1j1; . . . ; injn
+	
+
+be a basis extracted from an ADPS S. In this basis, each
+element in IF2n has a unique expression. Specifically, for
+ij such that ði; jÞ 62 fði1; j1Þ; . . . ; ðin; jnÞg, we have
+ij ¼
+X
+n
+k¼1
+ði;jÞ
+k
+ikjk:
+To get a representation of an element U in B, we just have
+to replace ij by their corresponding expression in B in the
+DPS representation of U. Consequently, U is equal to V if
+the representation of U  V in B is equal to 0.
+7.4
+Inversion
+We do not know any method exploiting ADPS representa-
+tion really efficiently. We mention here two methods. The
+first one uses the classical exponentiation method based on
+Fermat theorem. Using a square and multiply method, we
+compute U1 ¼ U2n2.
+The second method uses extended euclidean algorithm
+in standard polynomial multiplication. Specifically, if we
+have conversion operator, one can compute inversion of an
+element U as follows:
+.
+Convert U expressed in ADPS to standard poly-
+nomial UðXÞ.
+.
+Compute the inverse U1 of U modulo pðXÞ using
+the extended euclidean algorithm.
+.
+Convert U1 to the ADPS.
+1596
+IEEE TRANSACTIONS ON COMPUTERS,
+VOL. 59,
+NO. 12,
+DECEMBER 2010
+TABLE 5
+LR-ADPS Examples
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 11:05:21 UTC from IEEE Xplore.  Restrictions apply. 

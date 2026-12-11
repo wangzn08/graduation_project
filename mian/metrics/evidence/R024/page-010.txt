@@ -1,0 +1,40 @@
+Micromachines 2023, 14, 1129
+10 of 15
+Figure 7. Fault injection/detection process.
+Errors are introduced at several target places:
+•
+Injection of errors into the initial messages;
+•
+Injection of errors into all KECCAK rounds FKH1,j and SKH2,j;
+•
+Injection of errors into the fault detection data ﬂow, including the error detection ﬂags
+and comparator;
+•
+Injection of errors into all multiplexers, demultiplexers and registers.
+It is noted that the same error can be injected twice in the same position during a single
+KECCAK round. In addition, we have taken into consideration any and all transient and
+permanent faults in our architecture. The proposed scheme uses only one error detection
+ﬂag for KECCAK error veriﬁcation.
+We are able to divide the proposed design’s output into four classes:
+•
+False positive: the round output is the anticipated integrity message, but an inserted
+error was identiﬁed.
+•
+Silent fault: the inserted faults have no effect on our design because the round output
+is the expected integrity message and no mistake is recognized in the integrity process.
+•
+Undetected error: the detection mechanism failed to identify the occurrence or intro-
+duction of faults, despite the fact that the round output was incorrect.
+•
+Detected error: an error is discovered and the output message is different from the
+expected integrity process, indicating that the fault detection mechanism has identiﬁed
+the occurrence or injection of an error.
+In order to lessen the appearance of errors, an effective KECCAK fault detection mecha-
+nism is required. It also cannot permit the formation of false positives if the output message
+is the projected value. The quiet deception is mostly determined by the characteristics of
+the design.
+Transient single faults: The suggested fault detection technique was initially tested for
+its resistance to single-fault assaults. For this fault model, we suppose a single-bit transient
+fault is injected into one of the aforementioned locations. A total of 2,000,000 errors are
+used to ensure the security of the simulation. Our simulation ﬁndings for the suggested
+KECCAK architecture’s security are displayed in Table 4.

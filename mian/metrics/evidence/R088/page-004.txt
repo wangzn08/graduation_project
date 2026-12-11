@@ -1,0 +1,262 @@
+SYNDROME GENERATOR
+RECURSIVE MODIFIED EUCLIDEAN (ME) CELL
+SYNDROME GENERATOR
+RECURSIVE MODIFIED EUCLIDEAN (ME) CELL
+SYNDROME GENERATOR
+RECURSIVE MODIFIED EUCLIDEAN (ME) CELL
+SYNDROME GENERATOR
+RECURSIVE MODIFIED EUCLIDEAN (ME) CELL
+SYNDROME GENERATOR
+RECURSIVE MODIFIED EUCLIDEAN (ME) CELL
+16 x 522 x  8-bit D-FF FIFO
+SYNDROME
+CONTROLLER
+EUCLIDEAN CELL
+CONTROLLER
+CHIEN SEARCH
+CONTROLLER
+16-Bytes
+@ 625 MHz
+CHIEN SEARCH + EC
+CHIEN SEARCH + EC
+CHIEN SEARCH + EC
+CHIEN SEARCH + EC
+CHIEN SEARCH + EC
+Fig. 5. 80-Gb/s 16-channel Reed-Solomon decoder. 
+ 
+V. RESULT AND COMPARISON 
+The proposed ultra high-speed RS decoder using PrME algorithm 
+block was first modeled in Verilog HDL and functionally verified 
+using CADENCE NC-Verilog simulator. The outputs from the 
+Verilog coded architecture are validated against a bit-accurate 
+C-coded model. After functional validation, the architecture was 
+synthesized for appropriate time and area constraints using 
+SYNOPSYS Design Compiler. TSMC 0.13-µm CMOS technology 
+and standard cell library optimized for a 1.2V supply voltage was 
+used. 
+Table I shows the comparison of critical path delay and latency for 
+various KES blocks. The critical path of the proposed RS decoder is 
+the 5-bit comparator in the DC unit, and thus the critical path delay is 
+defined as 3Tor2+Txnor2+Tmux2+Tff. The initial latency for the proposed 
+RS decoder is 2n+12 clock cycles, after a corrected codeword is 
+generated every n clock cycles. Table II summarizes the hardware 
+complexity of the various KES architectures. It can be seen that, in 
+comparison to the conventional KES blocks [5]-[8], the proposed 
+PrME algorithm block requires only 4 finite-field multipliers, 2 
+finite-field adders and 170 D-FFs. As a result, it shows significantly 
+reduced hardware-complexity as compared to the conventional ME 
+algorithm [5][8], Euclidean algorithm [6], and BM algorithm [7] 
+blocks. Table III compares the gate count, clock rate, latency and 
+throughput of several RS decoders. Comparing the core logic for the 
+RS decoders (without FIFO memory), the proposed RS decoder 
+requires only 20% and 44% of the gate count of the RS decoders using 
+previous systolic-array ME algorithm [5] and Euclidean algorithm 
+[6], respectively. It is seen that comparing with the RS decoder using 
+parallel MEA block [8], the proposed RS decoder requires only 63% 
+of the gate count. Table IV compares the gate count for the 
+16-channel RS decoders. Our proposed 16-channel RS decoder using 
+PrME algorithm block has 80-Gb/s data processing rate and a gate 
+count of 393 K. As a result, the proposed 80-Gb/s RS decoder core 
+logic complexity is similar to that of the 40-Gb/s design, while its data 
+processing rate is significantly higher. 
+VI. CONCLUSION 
+In this paper, the ultra high-speed RS decoder using the PrME 
+algorithm block is presented. A high-speed, low-complexity PrME 
+algorithm block is proposed and applied to the design of ultra 
+high-speed RS decoder architecture. The pipelined recursive structure 
+enables us to implement the high-speed, low-complexity PrME 
+algorithm block, which has only one processing element. As a result, 
+the proposed 80-Gb/s 16-channel RS decoder has a hardware 
+complexity comparable to a previously published 40-Gb/s RS 
+decoder design [8]. The proposed 80-Gb/s 16-channel RS decoder is 
+the highest throughput implementation to date and is projected 
+towards the next generation FEC devices for optical communications 
+with a data rate of 40-Gb/s and beyond. 
+ 
+Table I. Comparison of Critical Path Delay and Latency for KES Blocks. 
+Architecture 
+Critical path delay 
+Latency 
+Proposed PrME  
+3Tor2+Txnor2+Tmux2 +Tff 
+2n+12 
+Systolic ME [5] 
+3Tor2+Txnor2+Tmux2+Tff 
+10t 
+EA [6] 
+Trom+Tand2+2Tmult+Tadd+2Tmux2+Tff 
+2t 
+RiBM [7] 
+Tmult+Tadd+Tff 
+2t 
+Parallel ME [8] 
+Tmult+Tadd+Tff 
+2t+2 
+ 
+Table II. Comparison of Hardware Complexity for KES Blocks. 
+Architecture 
+Proposed 
+PrME 
+Systolic
+ME [5] 
+EA [6] 
+RiBM 
+[7] 
+Parallel  
+ME [8] 
+Multipliers 
+4 
+8t 
+3t+1 
+6t+2 
+6t+2 
+Adders 
+2 
+8t 
+4t+1 
+3t+1 
+3t+1 
+D-FFs 
+170 
+78t+4 
+14t+6 
+6t+2 
+6t+4 
+MUXes 
+30 
+40t+2 
+11t+4 
+3t+1 
+N/A 
+ 
+Table III. Implementation Results of RS(255,239) Decoders. 
+Design 
+Propsoed 
+PrME  
+Systolic 
+ME [5] 
+Parallel 
+ME [8] 
+EA [6] 
+Syndrome 
+3,000 
+3,000 
+2,500 
+3,000 
+KES 
+17,000 
+117,500 
+21,000 
+44,700 
+Chien, Forney, Error 
+4,600 
+4,600 
+15,000 
+4,600 
+Total # of Gates 
+24,600 
+124,600 
+38,500 
+55,600 
+Clock Rate (MHz) 
+625 
+625 
+112 
+300 
+Latency (clocks) 
+522 
+(0.83µs) 
+355 
+(0.57µs) 
+168 
+(1.5µs) 
+287 
+(0.96µs) 
+Throughput (Gb/s) 
+5 
+5 
+2.5 
+2.4 
+ 
+Table IV. Implementation Results of 16-Channel RS Decoders. 
+Design 
+Proposed 
+PrME 
+Systolic 
+ ME [5] 
+Parallel 
+ ME [8] 
+Syndrome 
+48,000 
+48,000 
+40,000 
+KES  
+272,000 
+468,000 
+84,000 
+Chien, Forney, Error 
+73,000 
+73,000 
+240,000 
+Total # of Gates 
+393,000 
+589,000 
+364,000 
+Clock Rate (MHz) 
+625 
+625 
+112 
+Throughput (Gb/s) 
+80 
+80 
+40 
+Technology 
+0.13µm, 1.2V 
+0.13µm, 1.2V 
+0.16µm, 1.5V 
+REFERENCES 
+[1] “Forward 
+Error 
+Correction 
+for 
+Submarine 
+Systems,” 
+Telecommunication Standardization Section, International 
+Telecom. Union, ITU-T Recommendation G.975, Oct. 2000. 
+[2] S. 
+B. 
+Wicker, 
+“Error 
+Control 
+Systems 
+for 
+Digital 
+Communication and Storage,”   Prentice Hall, 1995. 
+[3] H. M. Shao, T. K. Truong, L. J. Deutsch, J. H. Yuen and I. S. 
+Reed, “A VLSI Design of a Pipeline Reed-Solomon Decoder,” 
+IEEE Trans. on Computers, vol. C-34, no.5, pp.393-403, May. 
+1985. 
+[4] W. Wilhelm, “A New Scalable VLSI Architecture for 
+Reed-Solomon Decoders,” IEEE Jour. of Solid-State Circuits, 
+vol. 34, no. 3, Mar. 1999. 
+[5] H. 
+Lee, 
+“High-Speed 
+VLSI 
+Architecture 
+for 
+Parallel 
+Reed-Solomon Decoder,” IEEE Trans. On VLSI Systems, vol. 11, 
+no. 2, pp. 288-294, April. 2003. 
+[6] H. Lee, “An Area-Efficient Euclidean Algorithm Block for 
+Reed-Solomon Decoder,” IEEE Computer Society Annual 
+Symposium on VLSI, pp. 209-210, Feb. 2003. 
+[7] D. V. Sarwate and N. R. Shanbhag, “High-Speed Architecture 
+for Reed-Solomon Decoders,” IEEE Trans. on VLSI Systems, 
+vol. 9, no. 5, pp. 641-655, Oct. 2001. 
+[8] L. Song, M-L. Yu and M. S. Shaffer, “10 and 40-Gb/s Forward 
+Error Correction Devices for Optical Communications,” IEEE 
+Journal of Solid-State Circuits, vol. 37, no. 11, pp. 1565-1573, 
+Nov. 2002.  
+1039
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 11:07:05 UTC from IEEE Xplore.  Restrictions apply. 

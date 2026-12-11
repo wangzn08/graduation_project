@@ -1,0 +1,120 @@
+2
+mnRMnRS bits of c′ are ﬁrst partitioned into nRS segments,
+each of length mnRM-bit. The mnRM bits are further divided
+into m groups. The ‘1’ and ‘0’ in each group are mapped to
++1 and -1, respectively, and the values in the m groups are
+added up component-wise to generate the inputs to the RM
+decoder. Each RM decoding outputs a kRM-bit value, which
+is interpreted as one symbol over ﬁnite ﬁeld GF(2kRM ). After
+all nRS RM decoding is ﬁnished, the resulting nRS symbols
+form the input vector over GF(2kRM ) for the RS decoder,
+whose output symbols are converted to binary format as the
+decrypted message.
+For the RM code, efﬁcient decoding can be achieved by
+a fast Hadamard transform (FHT)-based algorithm [17]. It
+calculates a set of 2kRM −1 = nRM integer values, each
+representing the correlation between the received vector and
+a valid RM codeword. Then, the kRM-bit decoding output
+is the concatenation of the sign bit and index of the entry
+with the largest magnitude. The conventional hard-decision
+RS decoding can correct t = (nRS −kRS)/2 errors, and
+it is composed of three major steps: syndrome computation,
+key equation solver (KES) for obtaining the error locator and
+evaluator polynomials, and Chien search for identifying the
+error locations and computing the magnitudes. The syndrome
+computation and Chien search are implementable by constant
+ﬁnite ﬁeld multipliers and adders [15]. The most efﬁcient KES
+architecture is the enhanced parallel inversionless Berlekamp-
+Massey (ePIBM) architecture [18]. For an (nRS, kRS) RS
+code, a parallel ePIBM architecture consists of 2t+1 identical
+processing elements and has a latency of 2t clock cycles.
+For HQC of security level λ, the product of the DFRs of
+RM and RS decoding must not exceed 2−λ to avoid attacks
+that exploit decoding failures [4]. kRS is set to λ/kRM. To
+reduce the key size of HQC, 2n, the RS code with the smallest
+nRS achieving the DFR requirement should be utilized. The
+parameters listed in Table I are decided based on hard-decision
+RS decoding. On the other hand, the magnitudes of the integers
+computed by the FHT serve as metrics of reliability. They
+can be utilized to carry out soft-decision RS decoding, which
+achieves better error-correcting performance and hence needs
+smaller nRS to reach the same DFR as hard-decision decoding.
+III. GMD RS DECODING FOR HQC
+This section investigates hardware-friendly soft-decision RS
+decoding algorithms, including erasure-only, Chase, and GMD
+decoding, for HQC decryption to reduce the RS codeword
+length. Different from those in conventional communication
+systems, the soft inputs to the RS decoder are generated
+from RM decoding in HQC. From analyses and conﬁrmed by
+simulations, it will be shown that the GMD decoding achieves
+the lowest DFR in this scenario.
+The FHT for RM decoding computes a set of 2kRM −1 =
+nRM integers. As mentioned previously, the sign and index of
+the integer with the largest magnitude form an input symbol
+to the RS decoder. This largest magnitude, denoted by max1,
+can be utilized as the reliability of the symbol. Erasure-only
+decoding is exploited in [15]. An (nRS, kRS) RS code can
+correct up to nRS −kRS = 2t erasures and the design in
+20
+25
+30
+35
+40
+45
+Reed-Solomon codeword length nRS
+10-40
+10-30
+10-20
+10-10
+100
+Overall DFR = DFRRM DFRRS
+Hard decision decoding
+Erasure-only decoding, simulation & extrapolation
+Chase decoding, simulation
+GMD decoding, simulation
+GMD decoding, upper bound
+18
+19
+20
+10-5
+Fig. 1. DFRs of the concatenated RM (128, 8) and RS (nRS, 16) code for
+HQC-128.
+[15] sets the 2t symbols with the smallest max1 as erasures.
+It succeeds only when the erasure set covers all the errors.
+Hence, its achievable coding gain over hard-decision decoding
+is limited as shown by the simulation and extrapolation results
+in Fig. 1. For HQC with λ = 128, it reduces the required RS
+codeword length from 46 to 40.
+The Chase decoding [19] tries the two most likely symbols
+for each of the η least reliable code positions. In total, it carries
+out 2η decoding trials. To reduce the complexity, a small η
+is typically used. Similar to that in erasure-only decoding,
+the η least reliable positions can be decided based on the
+max1 values. From RM decoding, the best possible guess of
+the second most likely symbol is the one corresponding to
+the integer with the second largest magnitude among all the
+nRM integers computed, denoted as max2. However, from
+simulations over 109 RM decoding samples, it was found that
+the correct symbol does not correspond to either max1 or
+max2 with a probability of 2.39× 10−4. The Chase decoding
+may correct more errors than hard-decision decoding only
+when the second most likely symbols in some of the η least
+reliable positions are actual correct symbols. As a result, the
+Chase decoding with η = 3 has even higher DFR than erasure-
+only decoding as shown in Fig. 1.
+To further reduce the DFR, this paper proposes to use
+the GMD decoding [20], which carries out t + 1 decoding
+trials. In the i-th trial (0 ≤i ≤t), the 2i symbols with the
+smallest max1 values are assigned as erasures. The erasure-
+only decoding is the last decoding trial in the GMD decoding.
+The decoding trial with 2i erasures can correct t−i extra errors
+outside of the erasure set. If some errors fail to be included
+in the erasure set, they can still potentially be corrected in
+such error-and-erasure decoding. As shown in the simulation
+results in Fig. 1, the GMD decoding achieves noticeable DFR
+reduction compared to the Chase and erasure-only decoding
+for HQC even for the short (18, 16) and (20, 16) RS codes.
+IV. UPPER BOUND OF GMD DFR FOR HQC
+Simulations for reaching the target DFR of 2−λ required
+by HQC cannot be completed in reasonable time. This section
+derives an upper bound of the DFR of the proposed GMD

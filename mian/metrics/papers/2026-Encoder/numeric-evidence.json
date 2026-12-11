@@ -1,0 +1,1581 @@
+[
+  {
+    "evidence_id": "2026-Encoder-P001-B00001",
+    "paper_id": "2026-Encoder",
+    "pdf_page": 1,
+    "bbox": [
+      216.00355529785156,
+      146.97442626953125,
+      378.818359375,
+      161.9128875732422
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "¨Omer ¨Ust¨un1 and Muhammed C¸ elik2\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Encoder.pdf",
+    "source_sha256": "7f8a1fa373426aa50b316ae563ca2afa138939dd128531f98f4cf86e89ea5094"
+  },
+  {
+    "evidence_id": "2026-Encoder-P001-B00002",
+    "paper_id": "2026-Encoder",
+    "pdf_page": 1,
+    "bbox": [
+      211.56007385253906,
+      163.6733856201172,
+      386.00250244140625,
+      187.2384796142578
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1Istanbul Technical University, Istanbul, T¨urkiye\n2Bo˘gazic¸i University, Istanbul, T¨urkiye\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Encoder.pdf",
+    "source_sha256": "7f8a1fa373426aa50b316ae563ca2afa138939dd128531f98f4cf86e89ea5094"
+  },
+  {
+    "evidence_id": "2026-Encoder-P001-B00003",
+    "paper_id": "2026-Encoder",
+    "pdf_page": 1,
+    "bbox": [
+      73.71932220458984,
+      282.0511169433594,
+      521.6065673828125,
+      400.6181945800781
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Abstract:\nHamming Quasi-Cyclic (HQC) is a code-based post-quantum cryptography (PQC) scheme selected by NIST\nfor standardization as a key encapsulation mechanism (KEM). Efficient hardware implementation of HQC is\nimportant for deployment in resource-constrained devices. This paper presents an area-efficient standalone\nHQC encoder that supports all three HQC security levels through a unified datapath with runtime parameter\nselection. The architecture combines a configurable Reed-Solomon encoder with a single-cycle Reed-Muller\nstage and a direct stage interface that avoids intermediate buffering. Because a single unified instance replaces\nthree separate encoder cores, the design reduces aggregate resources by up to 2.9× compared to deploying\none fixed-level encoder per parameter set. On a per-level basis, experimental post-synthesis results show\nLUT-ADP comparable to the best prior standalone encoder at HQC-128—where the unified datapath is over-\nprovisioned relative to a dedicated design—and up to 1.65× better at HQC-256, with improvements up to\n2.55× over single-level encoder components extracted from full-KEM implementations.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Encoder.pdf",
+    "source_sha256": "7f8a1fa373426aa50b316ae563ca2afa138939dd128531f98f4cf86e89ea5094"
+  },
+  {
+    "evidence_id": "2026-Encoder-P001-B00004",
+    "paper_id": "2026-Encoder",
+    "pdf_page": 1,
+    "bbox": [
+      73.68231964111328,
+      432.2985534667969,
+      196.34432983398438,
+      445.2512512207031
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1\nINTRODUCTION\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Encoder.pdf",
+    "source_sha256": "7f8a1fa373426aa50b316ae563ca2afa138939dd128531f98f4cf86e89ea5094"
+  },
+  {
+    "evidence_id": "2026-Encoder-P001-B00005",
+    "paper_id": "2026-Encoder",
+    "pdf_page": 1,
+    "bbox": [
+      73.68231964111328,
+      458.0980224609375,
+      286.325439453125,
+      720.1417846679688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Large-scale quantum computers threaten the public-\nkey infrastructure based on integer factorization and\ndiscrete logarithms, since Shor’s algorithm can solve\nthese problems efficiently on a sufficiently capable\nquantum computer (Shor, 1994).\nThe NIST post-\nquantum cryptography process therefore selected new\ncryptographic standards resistant to classical and\nquantum attacks (National Institute of Standards\nand Technology, 2016).\nHamming Quasi-Cyclic\n(HQC), a code-based key encapsulation mechanism\n(KEM) derived from the McEliece/Niederreiter line\nof work (McEliece, 1978; Niederreiter, 1986), was se-\nlected for standardization as an additional KEM and is\ncurrently progressing toward FIPS 207 (Gaborit et al.,\n2025; National Institute of Standards and Technology,\n2025).\nHardware acceleration is important for HQC de-\nployments in constrained and real-time systems be-\ncause encapsulation and decapsulation involve long\nbinary-polynomial operations and a concatenated\nerror-correcting code. Existing HQC hardware has\nmostly targeted complete KEM accelerators or fixed-\nsecurity-level encoder blocks (Aguilar-Melchor et al.,\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Encoder.pdf",
+    "source_sha256": "7f8a1fa373426aa50b316ae563ca2afa138939dd128531f98f4cf86e89ea5094"
+  },
+  {
+    "evidence_id": "2026-Encoder-P001-B00006",
+    "paper_id": "2026-Encoder",
+    "pdf_page": 1,
+    "bbox": [
+      308.99981689453125,
+      434.63372802734375,
+      521.6428833007812,
+      719.6437377929688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2023; Sch¨offel et al., 2022; Deshpande et al., 2024;\nLi et al., 2023; Antognazza et al., 2024; Tu et al.,\n2024).\nThis is inconvenient for crypto-agile sys-\ntems, where a protocol or device may need to switch\namong HQC-128, HQC-192, and HQC-256 without\nre-synthesizing the FPGA image (Barker et al., 2023;\nRas et al., 2025). Although a recent full-KEM ac-\ncelerator supports all three levels (Antognazza et al.,\n2025), it does not report isolated encoder metrics.\nThis paper presents a standalone HQC encoder IP\nwith runtime security-level selection. The main ar-\nchitectural contribution is a direct Reed-Solomon-to-\nReed-Muller (RS-to-RM) pipeline: RS output sym-\nbols are fed to a single-cycle RM encoder while the\nRS Linear Feedback Shift Register (LFSR) contin-\nues updating, eliminating the intermediate shift reg-\nister or buffering used in prior encoder designs (Tu\net al., 2024; Antognazza et al., 2024). This direct cou-\npling reduces RS-stage latency, while a unified datap-\nath sized for HQC-256 reuses the same hardware for\nall three NIST parameter sets.\nWe focus specifically on the encoder because it is\na reusable cryptographic IP block within every HQC\nKEM accelerator. Encoding is not merely data for-\nmatting: it performs both RS and RM computation,\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Encoder.pdf",
+    "source_sha256": "7f8a1fa373426aa50b316ae563ca2afa138939dd128531f98f4cf86e89ea5094"
+  },
+  {
+    "evidence_id": "2026-Encoder-P001-B00007",
+    "paper_id": "2026-Encoder",
+    "pdf_page": 1,
+    "bbox": [
+      73.6916732788086,
+      761.6781005859375,
+      379.44683837890625,
+      816.3323364257812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Üstün, Ö. and Çelik, M.\nArea-Time Efﬁcient Hardware Implementation of HQC Encoder with Selectable Security Levels.\nDOI: 10.5220/0015165600004103\nPaper published under CC license (CC BY-NC-ND 4.0)\nIn Proceedings of the 23rd International Conference on Security and Cryptography (SECRYPT 2026) - Volume 1, pages 351-357\nISBN: 978-989-758-858-7; ISSN: 2184-7711\nProceedings Copyright © 2026 by SCITEPRESS – Science and Technology Publications, Lda.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Encoder.pdf",
+    "source_sha256": "7f8a1fa373426aa50b316ae563ca2afa138939dd128531f98f4cf86e89ea5094"
+  },
+  {
+    "evidence_id": "2026-Encoder-P001-B00008",
+    "paper_id": "2026-Encoder",
+    "pdf_page": 1,
+    "bbox": [
+      506.6432800292969,
+      744.5126953125,
+      521.5879516601562,
+      756.5182495117188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "351\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Encoder.pdf",
+    "source_sha256": "7f8a1fa373426aa50b316ae563ca2afa138939dd128531f98f4cf86e89ea5094"
+  },
+  {
+    "evidence_id": "2026-Encoder-P002-B00009",
+    "paper_id": "2026-Encoder",
+    "pdf_page": 2,
+    "bbox": [
+      73.68235778808594,
+      97.9137191772461,
+      286.32379150390625,
+      116.84500122070312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Table 1:\nEncoding Parameters for HQC Security Lev-\nels (Gaborit et al., 2025).\n",
+    "overlapping_table_regions": [
+      "2026-Encoder-P002-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Encoder.pdf",
+    "source_sha256": "7f8a1fa373426aa50b316ae563ca2afa138939dd128531f98f4cf86e89ea5094"
+  },
+  {
+    "evidence_id": "2026-Encoder-P002-B00010",
+    "paper_id": "2026-Encoder",
+    "pdf_page": 2,
+    "bbox": [
+      79.52576446533203,
+      122.05933380126953,
+      278.2850646972656,
+      160.58834838867188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Level\nk\nn1\nParity\nf\nn1n2\nn\nHQC-128\n16\n46\n30\n3\n17,664\n17,669\nHQC-192\n24\n56\n32\n5\n35,840\n35,851\nHQC-256\n32\n90\n58\n5\n57,600\n57,637\n",
+    "overlapping_table_regions": [
+      "2026-Encoder-P002-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Encoder.pdf",
+    "source_sha256": "7f8a1fa373426aa50b316ae563ca2afa138939dd128531f98f4cf86e89ea5094"
+  },
+  {
+    "evidence_id": "2026-Encoder-P002-B00011",
+    "paper_id": "2026-Encoder",
+    "pdf_page": 2,
+    "bbox": [
+      73.68235778808594,
+      170.85545349121094,
+      286.3274230957031,
+      396.788330078125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "affects codec area budgeting, and determines when\nthe encoded message is available to the rest of the\nencapsulation datapath. Isolated encoder metrics are\ntherefore useful for SoC integration even when the fi-\nnal product is a complete KEM accelerator.\nThe contributions are:\n• A direct RS-to-RM encoder pipeline that reaches\nn1 +1 RS-stage cycles, the lowest latency among\nthe compared encoder implementations.\n• A unified standalone encoder supporting HQC-\n128, HQC-192, and HQC-256 through runtime\nconfiguration, replacing three single-level en-\ncoder instances.\n• Post-synthesis Artix-7 results showing LUT-ADP\ncomparable to the best prior standalone encoder\nat HQC-128 and up to 1.65× better at HQC-\n256; compared with encoder components ex-\ntracted from a full-KEM implementation, the im-\nprovement reaches 2.55×.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Encoder.pdf",
+    "source_sha256": "7f8a1fa373426aa50b316ae563ca2afa138939dd128531f98f4cf86e89ea5094"
+  },
+  {
+    "evidence_id": "2026-Encoder-P002-B00012",
+    "paper_id": "2026-Encoder",
+    "pdf_page": 2,
+    "bbox": [
+      73.68235778808594,
+      422.7393798828125,
+      282.51861572265625,
+      450.6375732421875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2\nBACKGROUND AND RELATED\nWORK\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Encoder.pdf",
+    "source_sha256": "7f8a1fa373426aa50b316ae563ca2afa138939dd128531f98f4cf86e89ea5094"
+  },
+  {
+    "evidence_id": "2026-Encoder-P002-B00013",
+    "paper_id": "2026-Encoder",
+    "pdf_page": 2,
+    "bbox": [
+      73.68235778808594,
+      462.9253234863281,
+      286.3261413574219,
+      623.5239868164062
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "HQC combines a code-based KEM with a concate-\nnated error-correcting code. The encoder first applies\na shortened systematic Reed-Solomon (RS) code over\nF28 and then maps every RS byte to a duplicated first-\norder Reed-Muller (RM) codeword (Gaborit et al.,\n2025; Lin and Costello, 2004). The RM(1,7) base\ncode has length 128 and dimension 8, so it naturally\nconsumes one RS symbol per invocation. Each RM\noutput is duplicated f times; the resulting n1 ×128f-\nbit word is padded to the ring dimension n.\nThe RS parity symbols are the remainder of\nxn1−km(x) divided by g(x) = ∏n1−k\ni=1 (x+αi), where α\nis the primitive element of F28 (Gaborit et al., 2025).\nEquivalently,\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Encoder.pdf",
+    "source_sha256": "7f8a1fa373426aa50b316ae563ca2afa138939dd128531f98f4cf86e89ea5094"
+  },
+  {
+    "evidence_id": "2026-Encoder-P002-B00014",
+    "paper_id": "2026-Encoder",
+    "pdf_page": 2,
+    "bbox": [
+      78.66387176513672,
+      626.7850341796875,
+      286.3201599121094,
+      640.0327758789062
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "xn1−km(x) = q(x)g(x)+b(x),\ndeg(b) < n1−k. (1)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Encoder.pdf",
+    "source_sha256": "7f8a1fa373426aa50b316ae563ca2afa138939dd128531f98f4cf86e89ea5094"
+  },
+  {
+    "evidence_id": "2026-Encoder-P002-B00015",
+    "paper_id": "2026-Encoder",
+    "pdf_page": 2,
+    "bbox": [
+      308.9998474121094,
+      97.04582977294922,
+      521.6429443359375,
+      290.3392639160156
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Early HQC hardware used HLS or HW/SW co-\ndesign (Aguilar-Melchor et al., 2023; Sch¨offel et al.,\n2022).\nLater RTL accelerators improved complete\nKEM latency through optimized sparse polynomial\nmultiplication, decoding, and codec datapaths (Desh-\npande et al., 2024; Li et al., 2023; Antognazza et al.,\n2024; He et al., 2024).\nThe full-KEM design of\nAntognazza et al. (Antognazza et al., 2024) is rel-\nevant because it reports per-component RS-RM en-\ncoder metrics. Their subsequent unified RTL accel-\nerator supports all three HQC levels in one full-KEM\ndatapath (Antognazza et al., 2025), but it does not iso-\nlate the encoder resource/latency tradeoff. The LTE\nencoder (Tu et al., 2024) is the closest standalone\nbaseline: it provides efficient fixed-level RS-RM en-\ncoding, but requires a different synthesized instance\nfor each security level.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Encoder.pdf",
+    "source_sha256": "7f8a1fa373426aa50b316ae563ca2afa138939dd128531f98f4cf86e89ea5094"
+  },
+  {
+    "evidence_id": "2026-Encoder-P002-B00016",
+    "paper_id": "2026-Encoder",
+    "pdf_page": 2,
+    "bbox": [
+      308.9998474121094,
+      316.8493957519531,
+      507.59063720703125,
+      329.8020935058594
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "3\nPROPOSED ARCHITECTURE\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Encoder.pdf",
+    "source_sha256": "7f8a1fa373426aa50b316ae563ca2afa138939dd128531f98f4cf86e89ea5094"
+  },
+  {
+    "evidence_id": "2026-Encoder-P002-B00017",
+    "paper_id": "2026-Encoder",
+    "pdf_page": 2,
+    "bbox": [
+      308.9998474121094,
+      412.7665710449219,
+      424.5106201171875,
+      424.72296142578125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "3.1\nTop-Level Design\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Encoder.pdf",
+    "source_sha256": "7f8a1fa373426aa50b316ae563ca2afa138939dd128531f98f4cf86e89ea5094"
+  },
+  {
+    "evidence_id": "2026-Encoder-P002-B00018",
+    "paper_id": "2026-Encoder",
+    "pdf_page": 2,
+    "bbox": [
+      308.9998474121094,
+      436.8053283691406,
+      521.6429443359375,
+      515.5184936523438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Figure 1 illustrates the top-level architecture of the\nproposed HQC encoder. The design consists of two\nmain processing blocks—the RS Encoder and the RM\nEncoder—connected through a simple valid/symbol\ninterface. Both encoders receive a 2-bit configuration\nsignal (i conf sec level) that selects the active se-\ncurity level at runtime.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Encoder.pdf",
+    "source_sha256": "7f8a1fa373426aa50b316ae563ca2afa138939dd128531f98f4cf86e89ea5094"
+  },
+  {
+    "evidence_id": "2026-Encoder-P002-B00019",
+    "paper_id": "2026-Encoder",
+    "pdf_page": 2,
+    "bbox": [
+      308.9998474121094,
+      660.141845703125,
+      521.6412963867188,
+      679.0731201171875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Figure 1: Top-level architecture of the proposed security-\nlevel-selectable HQC encoder.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Encoder.pdf",
+    "source_sha256": "7f8a1fa373426aa50b316ae563ca2afa138939dd128531f98f4cf86e89ea5094"
+  },
+  {
+    "evidence_id": "2026-Encoder-P002-B00020",
+    "paper_id": "2026-Encoder",
+    "pdf_page": 2,
+    "bbox": [
+      308.9998474121094,
+      688.9942016601562,
+      521.6427612304688,
+      721.8740844726562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The input interface accepts message data via a\n32-bit AXI4-Stream bus, providing standardized flow\ncontrol through tvalid/tready handshaking.\nThe\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Encoder.pdf",
+    "source_sha256": "7f8a1fa373426aa50b316ae563ca2afa138939dd128531f98f4cf86e89ea5094"
+  },
+  {
+    "evidence_id": "2026-Encoder-P002-B00021",
+    "paper_id": "2026-Encoder",
+    "pdf_page": 2,
+    "bbox": [
+      73.69168090820312,
+      54.97235870361328,
+      327.0498352050781,
+      64.5768051147461
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "SECRYPT 2026 - 23rd International Conference on Security and Cryptography\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Encoder.pdf",
+    "source_sha256": "7f8a1fa373426aa50b316ae563ca2afa138939dd128531f98f4cf86e89ea5094"
+  },
+  {
+    "evidence_id": "2026-Encoder-P002-B00022",
+    "paper_id": "2026-Encoder",
+    "pdf_page": 2,
+    "bbox": [
+      73.69168090820312,
+      744.5126953125,
+      88.6363296508789,
+      756.5182495117188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "352\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Encoder.pdf",
+    "source_sha256": "7f8a1fa373426aa50b316ae563ca2afa138939dd128531f98f4cf86e89ea5094"
+  },
+  {
+    "evidence_id": "2026-Encoder-P003-B00023",
+    "paper_id": "2026-Encoder",
+    "pdf_page": 3,
+    "bbox": [
+      73.6823501586914,
+      97.04607391357422,
+      286.3254089355469,
+      255.96517944335938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "RS encoder buffers incoming 32-bit words in a single\nregister and processes them byte-by-byte, simultane-\nously feeding each symbol to both the internal LFSR\n(for parity computation) and the RM encoder. This\nparallel data flow eliminates the need for intermedi-\nate shift registers between the two encoding stages—a\nkey differentiator from prior designs (Tu et al., 2024;\nAntognazza et al., 2024).\nThe RM encoder receives 8-bit symbols from the\nRS encoder and produces 128-bit RM codewords in\na single clock cycle. These codewords are written to\nan asymmetric dual-port RAM and subsequently read\nout with the appropriate multiplicity factor through a\n32-bit AXI4-Stream output interface.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Encoder.pdf",
+    "source_sha256": "7f8a1fa373426aa50b316ae563ca2afa138939dd128531f98f4cf86e89ea5094"
+  },
+  {
+    "evidence_id": "2026-Encoder-P003-B00024",
+    "paper_id": "2026-Encoder",
+    "pdf_page": 3,
+    "bbox": [
+      73.6823501586914,
+      270.28668212890625,
+      221.14056396484375,
+      297.1885681152344
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "3.2\nReed-Solomon Encoder\nArchitecture\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Encoder.pdf",
+    "source_sha256": "7f8a1fa373426aa50b316ae563ca2afa138939dd128531f98f4cf86e89ea5094"
+  },
+  {
+    "evidence_id": "2026-Encoder-P003-B00025",
+    "paper_id": "2026-Encoder",
+    "pdf_page": 3,
+    "bbox": [
+      73.68231964111328,
+      309.27093505859375,
+      286.3304748535156,
+      605.6890869140625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The RS encoder uses a unified 58-stage LFSR, sized\nfor the HQC-256 parity length and reused for the\nlower levels by selecting the active feedback tap and\ngenerator-coefficient set at runtime. The coefficient\nROM stores 30, 32, and 58 coefficients for HQC-128,\nHQC-192, and HQC-256, respectively; unused stages\nreceive zero coefficients for the lower levels. Figure 2\nshows the resulting parallel feedback network.\nDuring message processing, each incoming byte is\nXORed with the last active parity register (R29, R31, or\nR57) to form the feedback value. The same symbol is\nalso sent directly to the RM encoder in that cycle. Af-\nter all k message bytes are consumed, one wait cycle\nallows the final LFSR update to settle, and the n1 −k\nparity bytes are streamed to the RM encoder. This\nschedule is the source of the n1 + 1 RS-stage latency\nused in Section 3.6.\nEach LFSR stage contains one GF(28) multiplier,\nan 8-bit parity register, and an XOR with the pre-\nvious stage.\nMultiplication uses schoolbook poly-\nnomial multiplication followed by reduction modulo\nthe HQC primitive polynomial 1 + α2 + α3 + α4 +\nα8 (Gaborit et al., 2025). We use dynamic multipli-\ners rather than single-level constant-coefficient mul-\ntipliers because the active coefficient set changes at\nruntime.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Encoder.pdf",
+    "source_sha256": "7f8a1fa373426aa50b316ae563ca2afa138939dd128531f98f4cf86e89ea5094"
+  },
+  {
+    "evidence_id": "2026-Encoder-P003-B00026",
+    "paper_id": "2026-Encoder",
+    "pdf_page": 3,
+    "bbox": [
+      73.68232727050781,
+      620.0106201171875,
+      279.45184326171875,
+      631.9669799804688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "3.3\nReed-Muller Encoder Architecture\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Encoder.pdf",
+    "source_sha256": "7f8a1fa373426aa50b316ae563ca2afa138939dd128531f98f4cf86e89ea5094"
+  },
+  {
+    "evidence_id": "2026-Encoder-P003-B00027",
+    "paper_id": "2026-Encoder",
+    "pdf_page": 3,
+    "bbox": [
+      73.68232727050781,
+      644.04931640625,
+      286.3254089355469,
+      722.7617797851562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The RM encoder implements RM(1,7) as a single-\ncycle combinational mask-and-XOR network.\nIt\ncomputes all 128 output bits for one RS byte in paral-\nlel, then writes the codeword to an asymmetric dual-\nport RAM with a 128-bit write port and a 32-bit read\nport. The output controller implements the HQC du-\nplication factor by re-reading each stored codeword\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Encoder.pdf",
+    "source_sha256": "7f8a1fa373426aa50b316ae563ca2afa138939dd128531f98f4cf86e89ea5094"
+  },
+  {
+    "evidence_id": "2026-Encoder-P003-B00028",
+    "paper_id": "2026-Encoder",
+    "pdf_page": 3,
+    "bbox": [
+      337.0846252441406,
+      97.9143295288086,
+      493.55487060546875,
+      106.88162231445312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Table 2: Architectural Feature Comparison.\n",
+    "overlapping_table_regions": [
+      "2026-Encoder-P003-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Encoder.pdf",
+    "source_sha256": "7f8a1fa373426aa50b316ae563ca2afa138939dd128531f98f4cf86e89ea5094"
+  },
+  {
+    "evidence_id": "2026-Encoder-P003-B00029",
+    "paper_id": "2026-Encoder",
+    "pdf_page": 3,
+    "bbox": [
+      312.5605773925781,
+      112.14912414550781,
+      518.08251953125,
+      146.38385009765625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Feature\nThis Work\nLTE (Tu et al., 2024)\n(Antognazza et al., 2024)\nRS→RM Interface\nDirect\nShift Reg.\nBuffer\nRM Processing\n128-bit/cyc\n128-bit/cyc\n32-bit/cyc\nSecurity Levels\nAll three\nSingle\nSingle\nConfiguration\nRuntime\nDesign-time\nDesign-time\n",
+    "overlapping_table_regions": [
+      "2026-Encoder-P003-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Encoder.pdf",
+    "source_sha256": "7f8a1fa373426aa50b316ae563ca2afa138939dd128531f98f4cf86e89ea5094"
+  },
+  {
+    "evidence_id": "2026-Encoder-P003-B00030",
+    "paper_id": "2026-Encoder",
+    "pdf_page": 3,
+    "bbox": [
+      308.9998779296875,
+      156.1340789794922,
+      521.6429443359375,
+      247.39767456054688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "f times rather than storing multiple copies.\nThus\nthe RM memory footprint is independent of f, while\nthe output stream remains compatible with a 32-bit\nAXI4-Stream interface.\nOur stored generator-row basis matches the HQC\nreference implementation (Gaborit et al., 2025). In\nparticular, rows G[5] and G[6] store complemented\nevaluation vectors, so the final mask uses b5⊕b6⊕b7:\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Encoder.pdf",
+    "source_sha256": "7f8a1fa373426aa50b316ae563ca2afa138939dd128531f98f4cf86e89ea5094"
+  },
+  {
+    "evidence_id": "2026-Encoder-P003-B00031",
+    "paper_id": "2026-Encoder",
+    "pdf_page": 3,
+    "bbox": [
+      358.42486572265625,
+      252.4722442626953,
+      380.23187255859375,
+      269.7504577636719
+    ],
+    "source_method": "pdf_text",
+    "text_raw": " 6\nM\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Encoder.pdf",
+    "source_sha256": "7f8a1fa373426aa50b316ae563ca2afa138939dd128531f98f4cf86e89ea5094"
+  },
+  {
+    "evidence_id": "2026-Encoder-P003-B00032",
+    "paper_id": "2026-Encoder",
+    "pdf_page": 3,
+    "bbox": [
+      367.53277587890625,
+      262.2216491699219,
+      447.52587890625,
+      283.1982116699219
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "i=0\n{128{bi}}∧G[i]\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Encoder.pdf",
+    "source_sha256": "7f8a1fa373426aa50b316ae563ca2afa138939dd128531f98f4cf86e89ea5094"
+  },
+  {
+    "evidence_id": "2026-Encoder-P003-B00033",
+    "paper_id": "2026-Encoder",
+    "pdf_page": 3,
+    "bbox": [
+      358.70086669921875,
+      286.6770935058594,
+      489.9356689453125,
+      298.18487548828125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "⊕({128{b5 ⊕b6 ⊕b7}}∧G[7]).\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Encoder.pdf",
+    "source_sha256": "7f8a1fa373426aa50b316ae563ca2afa138939dd128531f98f4cf86e89ea5094"
+  },
+  {
+    "evidence_id": "2026-Encoder-P003-B00034",
+    "paper_id": "2026-Encoder",
+    "pdf_page": 3,
+    "bbox": [
+      510.0209045410156,
+      270.17413330078125,
+      521.6384887695312,
+      280.1377258300781
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "(2)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Encoder.pdf",
+    "source_sha256": "7f8a1fa373426aa50b316ae563ca2afa138939dd128531f98f4cf86e89ea5094"
+  },
+  {
+    "evidence_id": "2026-Encoder-P003-B00035",
+    "paper_id": "2026-Encoder",
+    "pdf_page": 3,
+    "bbox": [
+      308.99981689453125,
+      303.6970520019531,
+      521.6389770507812,
+      336.9366149902344
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Expanding xi = 1 ⊕xi shows that the extra b5 and\nb6 constant terms cancel, producing the standard\nRM(1,7) codeword.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Encoder.pdf",
+    "source_sha256": "7f8a1fa373426aa50b316ae563ca2afa138939dd128531f98f4cf86e89ea5094"
+  },
+  {
+    "evidence_id": "2026-Encoder-P003-B00036",
+    "paper_id": "2026-Encoder",
+    "pdf_page": 3,
+    "bbox": [
+      308.9998474121094,
+      351.0080871582031,
+      488.56097412109375,
+      362.9644775390625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "3.4\nKey Architectural Differences\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Encoder.pdf",
+    "source_sha256": "7f8a1fa373426aa50b316ae563ca2afa138939dd128531f98f4cf86e89ea5094"
+  },
+  {
+    "evidence_id": "2026-Encoder-P003-B00037",
+    "paper_id": "2026-Encoder",
+    "pdf_page": 3,
+    "bbox": [
+      308.9998474121094,
+      374.7958068847656,
+      521.6429443359375,
+      487.8826904296875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Relative to the LTE encoder (Tu et al., 2024), the pro-\nposed design removes the RS-to-RM shift register and\nmakes security-level selection a runtime configuration\nrather than a synthesis-time choice. Relative to the\nencoder component in (Antognazza et al., 2024), it\nuses full-width 128-bit RM generation rather than 32-\nbit-at-a-time RM processing. The tradeoff is a uni-\nfied RS datapath sized for HQC-256, which increases\nLUT use at the lower levels but avoids three separate\nencoder instances.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Encoder.pdf",
+    "source_sha256": "7f8a1fa373426aa50b316ae563ca2afa138939dd128531f98f4cf86e89ea5094"
+  },
+  {
+    "evidence_id": "2026-Encoder-P003-B00038",
+    "paper_id": "2026-Encoder",
+    "pdf_page": 3,
+    "bbox": [
+      308.9998474121094,
+      501.95318603515625,
+      427.88226318359375,
+      513.9095458984375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "3.5\nSecurity Remarks\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Encoder.pdf",
+    "source_sha256": "7f8a1fa373426aa50b316ae563ca2afa138939dd128531f98f4cf86e89ea5094"
+  },
+  {
+    "evidence_id": "2026-Encoder-P003-B00039",
+    "paper_id": "2026-Encoder",
+    "pdf_page": 3,
+    "bbox": [
+      308.9998474121094,
+      525.7418823242188,
+      521.6430053710938,
+      650.2869262695312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "For a fixed public security level, the encoder control\nflow is independent of the message: the RS stage al-\nways takes n1 + 1 cycles and the RM stage performs\none combinational encoding per byte. The total time\ndiffers across HQC-128/192/256 because the selected\nsecurity level changes public parameters, not because\nof secret data. This addresses timing leakage, but not\nphysical leakage. Recent work shows that HQC RM\nencoding can leak through power side channels (Jeon\net al., 2026); adding masking to the RM and RS data-\npaths is therefore left as future work.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Encoder.pdf",
+    "source_sha256": "7f8a1fa373426aa50b316ae563ca2afa138939dd128531f98f4cf86e89ea5094"
+  },
+  {
+    "evidence_id": "2026-Encoder-P003-B00040",
+    "paper_id": "2026-Encoder",
+    "pdf_page": 3,
+    "bbox": [
+      308.9998779296875,
+      664.357421875,
+      423.25518798828125,
+      676.3137817382812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "3.6\nLatency Analysis\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Encoder.pdf",
+    "source_sha256": "7f8a1fa373426aa50b316ae563ca2afa138939dd128531f98f4cf86e89ea5094"
+  },
+  {
+    "evidence_id": "2026-Encoder-P003-B00041",
+    "paper_id": "2026-Encoder",
+    "pdf_page": 3,
+    "bbox": [
+      308.9998779296875,
+      688.1461181640625,
+      521.6428833007812,
+      724.86083984375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The RS-stage latency determines when the last sym-\nbol is delivered to the RM stage:\nLRS = n1 +1 clock cycles\n(3)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Encoder.pdf",
+    "source_sha256": "7f8a1fa373426aa50b316ae563ca2afa138939dd128531f98f4cf86e89ea5094"
+  },
+  {
+    "evidence_id": "2026-Encoder-P003-B00042",
+    "paper_id": "2026-Encoder",
+    "pdf_page": 3,
+    "bbox": [
+      506.643310546875,
+      744.5126953125,
+      521.5880126953125,
+      756.5182495117188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "353\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Encoder.pdf",
+    "source_sha256": "7f8a1fa373426aa50b316ae563ca2afa138939dd128531f98f4cf86e89ea5094"
+  },
+  {
+    "evidence_id": "2026-Encoder-P004-B00043",
+    "paper_id": "2026-Encoder",
+    "pdf_page": 4,
+    "bbox": [
+      78.34782409667969,
+      272.0762023925781,
+      516.9733276367188,
+      282.7875061035156
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Figure 2: Reed-Solomon encoder architecture with a 58-stage LFSR and runtime-selectable GF(28) generator coefficients.\n",
+    "overlapping_table_regions": [
+      "2026-Encoder-P004-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Encoder.pdf",
+    "source_sha256": "7f8a1fa373426aa50b316ae563ca2afa138939dd128531f98f4cf86e89ea5094"
+  },
+  {
+    "evidence_id": "2026-Encoder-P004-B00044",
+    "paper_id": "2026-Encoder",
+    "pdf_page": 4,
+    "bbox": [
+      73.68235778808594,
+      550.5858764648438,
+      286.3238220214844,
+      579.4801635742188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Figure 3: Reed-Muller encoder architecture with single-\ncycle 128-bit encoding and asymmetric RAM-based output\nserialization.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Encoder.pdf",
+    "source_sha256": "7f8a1fa373426aa50b316ae563ca2afa138939dd128531f98f4cf86e89ea5094"
+  },
+  {
+    "evidence_id": "2026-Encoder-P004-B00045",
+    "paper_id": "2026-Encoder",
+    "pdf_page": 4,
+    "bbox": [
+      73.68235778808594,
+      589.8905029296875,
+      286.325439453125,
+      634.4024047851562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "This consists of k message cycles, one final LFSR-\nupdate cycle, and n1 −k parity cycles. The end-to-\nend wall-clock time also includes the 32-bit output\nreadout of the duplicated RM codewords:\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Encoder.pdf",
+    "source_sha256": "7f8a1fa373426aa50b316ae563ca2afa138939dd128531f98f4cf86e89ea5094"
+  },
+  {
+    "evidence_id": "2026-Encoder-P004-B00046",
+    "paper_id": "2026-Encoder",
+    "pdf_page": 4,
+    "bbox": [
+      100.17501068115234,
+      640.1387939453125,
+      286.321533203125,
+      651.6395874023438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Twall = (n1 +1)+4fn1 +1 clock cycles\n(4)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Encoder.pdf",
+    "source_sha256": "7f8a1fa373426aa50b316ae563ca2afa138939dd128531f98f4cf86e89ea5094"
+  },
+  {
+    "evidence_id": "2026-Encoder-P004-B00047",
+    "paper_id": "2026-Encoder",
+    "pdf_page": 4,
+    "bbox": [
+      73.6823501586914,
+      656.2989501953125,
+      286.3254699707031,
+      723.5542602539062
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The latency metric in Table 4 is the RS-stage latency,\nsince it captures the datapath effect of direct RS-to-\nRM coupling. LTE first completes k RS cycles and\nthen loads the codeword through an intermediate shift\nregister, giving k + n1 RS-stage cycles; our direct in-\nterface removes that loading phase. The wall-clock\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Encoder.pdf",
+    "source_sha256": "7f8a1fa373426aa50b316ae563ca2afa138939dd128531f98f4cf86e89ea5094"
+  },
+  {
+    "evidence_id": "2026-Encoder-P004-B00048",
+    "paper_id": "2026-Encoder",
+    "pdf_page": 4,
+    "bbox": [
+      308.9998474121094,
+      297.1576843261719,
+      521.6414184570312,
+      316.0889587402344
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Table 3: Measured End-to-End Encoding Throughput at\n250 MHz.\n",
+    "overlapping_table_regions": [
+      "2026-Encoder-P004-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Encoder.pdf",
+    "source_sha256": "7f8a1fa373426aa50b316ae563ca2afa138939dd128531f98f4cf86e89ea5094"
+  },
+  {
+    "evidence_id": "2026-Encoder-P004-B00049",
+    "paper_id": "2026-Encoder",
+    "pdf_page": 4,
+    "bbox": [
+      313.9447021484375,
+      321.4665222167969,
+      516.6980590820312,
+      358.6119384765625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Level\nTwall (cyc)\nTime (µs)\nThroughput (Mbit/s)\nHQC-128\n600\n2.40\n7,360\nHQC-192\n1,178\n4.71\n7,604\nHQC-256\n1,892\n7.57\n7,610\n",
+    "overlapping_table_regions": [
+      "2026-Encoder-P004-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Encoder.pdf",
+    "source_sha256": "7f8a1fa373426aa50b316ae563ca2afa138939dd128531f98f4cf86e89ea5094"
+  },
+  {
+    "evidence_id": "2026-Encoder-P004-B00050",
+    "paper_id": "2026-Encoder",
+    "pdf_page": 4,
+    "bbox": [
+      308.99981689453125,
+      368.86724853515625,
+      521.6428833007812,
+      516.3285522460938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "time in Table 3 is dominated by RM readout, so ef-\nfective throughput approaches 32Fmax for all levels.\nThe distinction between RS-stage latency and\nwall-clock throughput is important for interpreting\nthe results.\nRS-stage latency is the metric that re-\nflects the architecture of the encoder datapath and de-\ntermines when an upstream KEM controller can treat\nthe RS/RM computation as complete.\nWall-clock\nthroughput, in contrast, is constrained mainly by the\n32-bit output interface and multiplicity re-reading.\nThe LUT-ADP improvements in Section 4 are there-\nfore driven primarily by the reduced RS-stage latency\nrather than by a wider external output stream.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Encoder.pdf",
+    "source_sha256": "7f8a1fa373426aa50b316ae563ca2afa138939dd128531f98f4cf86e89ea5094"
+  },
+  {
+    "evidence_id": "2026-Encoder-P004-B00051",
+    "paper_id": "2026-Encoder",
+    "pdf_page": 4,
+    "bbox": [
+      308.99981689453125,
+      542.8377075195312,
+      510.8805847167969,
+      555.7904052734375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "4\nIMPLEMENTATION RESULTS\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Encoder.pdf",
+    "source_sha256": "7f8a1fa373426aa50b316ae563ca2afa138939dd128531f98f4cf86e89ea5094"
+  },
+  {
+    "evidence_id": "2026-Encoder-P004-B00052",
+    "paper_id": "2026-Encoder",
+    "pdf_page": 4,
+    "bbox": [
+      308.99981689453125,
+      568.63818359375,
+      521.6429443359375,
+      624.4343872070312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "This section compares the proposed encoder with the\nLTE standalone encoder (Tu et al., 2024) and the\nencoder component of the full HQC implementation\nin (Antognazza et al., 2024), whose component-level\nbreakdown is reported in Table IV of that work.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Encoder.pdf",
+    "source_sha256": "7f8a1fa373426aa50b316ae563ca2afa138939dd128531f98f4cf86e89ea5094"
+  },
+  {
+    "evidence_id": "2026-Encoder-P004-B00053",
+    "paper_id": "2026-Encoder",
+    "pdf_page": 4,
+    "bbox": [
+      308.99981689453125,
+      638.7559204101562,
+      437.8658752441406,
+      650.7122802734375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "4.1\nExperimental Setup\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Encoder.pdf",
+    "source_sha256": "7f8a1fa373426aa50b316ae563ca2afa138939dd128531f98f4cf86e89ea5094"
+  },
+  {
+    "evidence_id": "2026-Encoder-P004-B00054",
+    "paper_id": "2026-Encoder",
+    "pdf_page": 4,
+    "bbox": [
+      308.99981689453125,
+      662.7946166992188,
+      521.642822265625,
+      718.5907592773438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The architecture was implemented in SystemVer-\nilog and evaluated with Xilinx Vivado 2024.1 tar-\ngeting an Artix-7 xc7a200tfbg484-3 FPGA. Latency\nand throughput were confirmed by repeated top-level\nXSIM runs. To align with prior encoder papers, Ta-\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Encoder.pdf",
+    "source_sha256": "7f8a1fa373426aa50b316ae563ca2afa138939dd128531f98f4cf86e89ea5094"
+  },
+  {
+    "evidence_id": "2026-Encoder-P004-B00055",
+    "paper_id": "2026-Encoder",
+    "pdf_page": 4,
+    "bbox": [
+      73.69168090820312,
+      54.97235870361328,
+      327.0498352050781,
+      64.5768051147461
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "SECRYPT 2026 - 23rd International Conference on Security and Cryptography\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Encoder.pdf",
+    "source_sha256": "7f8a1fa373426aa50b316ae563ca2afa138939dd128531f98f4cf86e89ea5094"
+  },
+  {
+    "evidence_id": "2026-Encoder-P004-B00056",
+    "paper_id": "2026-Encoder",
+    "pdf_page": 4,
+    "bbox": [
+      73.69168090820312,
+      744.5126953125,
+      88.6363296508789,
+      756.5182495117188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "354\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Encoder.pdf",
+    "source_sha256": "7f8a1fa373426aa50b316ae563ca2afa138939dd128531f98f4cf86e89ea5094"
+  },
+  {
+    "evidence_id": "2026-Encoder-P005-B00057",
+    "paper_id": "2026-Encoder",
+    "pdf_page": 5,
+    "bbox": [
+      73.68235778808594,
+      97.9137191772461,
+      521.6436767578125,
+      106.88101196289062
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Table 4: Post-Synthesis Comparison of RS-Stage Latency, Resource Utilization, and LUT-ADP across HQC Security Levels.\n",
+    "overlapping_table_regions": [
+      "2026-Encoder-P005-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Encoder.pdf",
+    "source_sha256": "7f8a1fa373426aa50b316ae563ca2afa138939dd128531f98f4cf86e89ea5094"
+  },
+  {
+    "evidence_id": "2026-Encoder-P005-B00058",
+    "paper_id": "2026-Encoder",
+    "pdf_page": 5,
+    "bbox": [
+      79.64115142822266,
+      140.77139282226562,
+      120.45894622802734,
+      163.57797241210938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "HQC-128\n(n1 = 46)\n",
+    "overlapping_table_regions": [
+      "2026-Encoder-P005-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Encoder.pdf",
+    "source_sha256": "7f8a1fa373426aa50b316ae563ca2afa138939dd128531f98f4cf86e89ea5094"
+  },
+  {
+    "evidence_id": "2026-Encoder-P005-B00059",
+    "paper_id": "2026-Encoder",
+    "pdf_page": 5,
+    "bbox": [
+      152.2508544921875,
+      135.69259643554688,
+      505.24334716796875,
+      168.54872131347656
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "This Work\n47\n249\n951\n664\n2\n179.5\nLTE (Tu et al., 2024)\n62\n228\n680\n617\n2\n184.9\n(Antognazza et al., 2024)\n148\n374\n532\n620\n2\n210.5\n",
+    "overlapping_table_regions": [
+      "2026-Encoder-P005-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Encoder.pdf",
+    "source_sha256": "7f8a1fa373426aa50b316ae563ca2afa138939dd128531f98f4cf86e89ea5094"
+  },
+  {
+    "evidence_id": "2026-Encoder-P005-B00060",
+    "paper_id": "2026-Encoder",
+    "pdf_page": 5,
+    "bbox": [
+      79.64115142822266,
+      175.42282104492188,
+      120.45894622802734,
+      198.22952270507812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "HQC-192\n(n1 = 56)\n",
+    "overlapping_table_regions": [
+      "2026-Encoder-P005-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Encoder.pdf",
+    "source_sha256": "7f8a1fa373426aa50b316ae563ca2afa138939dd128531f98f4cf86e89ea5094"
+  },
+  {
+    "evidence_id": "2026-Encoder-P005-B00061",
+    "paper_id": "2026-Encoder",
+    "pdf_page": 5,
+    "bbox": [
+      152.2508544921875,
+      170.34402465820312,
+      505.24334716796875,
+      203.2001495361328
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "This Work\n57\n249\n951\n664\n2\n217.7\nLTE (Tu et al., 2024)\n80\n235\n906\n845\n2\n308.4\n(Antognazza et al., 2024)\n290\n394\n570\n644\n2\n419.3\n",
+    "overlapping_table_regions": [
+      "2026-Encoder-P005-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Encoder.pdf",
+    "source_sha256": "7f8a1fa373426aa50b316ae563ca2afa138939dd128531f98f4cf86e89ea5094"
+  },
+  {
+    "evidence_id": "2026-Encoder-P005-B00062",
+    "paper_id": "2026-Encoder",
+    "pdf_page": 5,
+    "bbox": [
+      79.64115142822266,
+      210.08029174804688,
+      120.45894622802734,
+      232.87692260742188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "HQC-256\n(n1 = 90)\n",
+    "overlapping_table_regions": [
+      "2026-Encoder-P005-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Encoder.pdf",
+    "source_sha256": "7f8a1fa373426aa50b316ae563ca2afa138939dd128531f98f4cf86e89ea5094"
+  },
+  {
+    "evidence_id": "2026-Encoder-P005-B00063",
+    "paper_id": "2026-Encoder",
+    "pdf_page": 5,
+    "bbox": [
+      152.2508544921875,
+      204.99655151367188,
+      505.24334716796875,
+      237.8526153564453
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "This Work\n91\n249\n951\n664\n2\n347.6\nLTE (Tu et al., 2024)\n112\n236\n1205\n1329\n2\n571.9\n(Antognazza et al., 2024)\n460\n386\n743\n854\n2\n885.1\n",
+    "overlapping_table_regions": [
+      "2026-Encoder-P005-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Encoder.pdf",
+    "source_sha256": "7f8a1fa373426aa50b316ae563ca2afa138939dd128531f98f4cf86e89ea5094"
+  },
+  {
+    "evidence_id": "2026-Encoder-P005-B00064",
+    "paper_id": "2026-Encoder",
+    "pdf_page": 5,
+    "bbox": [
+      73.6823501586914,
+      256.93804931640625,
+      286.325439453125,
+      507.5225524902344
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "ble 4 and Table 5 report clean post-synthesis figures;\nthe constrained post-route implementation closes tim-\ning at 250 MHz.\nFunctional correctness was verified against the of-\nficial HQC reference C implementation using NIST\nKAT vectors for all three security levels, an inde-\npendently written Python model following the HQC\nspecification (Gaborit et al., 2025), and directed all-\nzero/all-one corner cases.\nPost-route power was also estimated at 250 MHz.\nVivado reported 0.274 W total on-chip power, includ-\ning 0.142 W dynamic power and 0.131 W device\nstatic power. Because this estimate used vectorless\nactivity propagation and Vivado reported low overall\nconfidence, we treat it only as indicative and do not\nuse it for cross-work comparison.\nFor fair comparison, we report LUT Area-Delay\nProduct (LUT-ADP). All compared designs use 2\nBRAMs for codeword buffering, so a BRAM-to-LUT\nconversion would add the same memory term to ev-\nery row. The compared 7-series designs are also LUT-\nlimited rather than flip-flop-limited:\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Encoder.pdf",
+    "source_sha256": "7f8a1fa373426aa50b316ae563ca2afa138939dd128531f98f4cf86e89ea5094"
+  },
+  {
+    "evidence_id": "2026-Encoder-P005-B00065",
+    "paper_id": "2026-Encoder",
+    "pdf_page": 5,
+    "bbox": [
+      182.99127197265625,
+      521.2274780273438,
+      286.3199462890625,
+      539.5208129882812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fmax (MHz)\n(5)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Encoder.pdf",
+    "source_sha256": "7f8a1fa373426aa50b316ae563ca2afa138939dd128531f98f4cf86e89ea5094"
+  },
+  {
+    "evidence_id": "2026-Encoder-P005-B00066",
+    "paper_id": "2026-Encoder",
+    "pdf_page": 5,
+    "bbox": [
+      73.6823501586914,
+      580.340087890625,
+      226.13833618164062,
+      592.2964477539062
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "4.2\nResults and Comparison\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Encoder.pdf",
+    "source_sha256": "7f8a1fa373426aa50b316ae563ca2afa138939dd128531f98f4cf86e89ea5094"
+  },
+  {
+    "evidence_id": "2026-Encoder-P005-B00067",
+    "paper_id": "2026-Encoder",
+    "pdf_page": 5,
+    "bbox": [
+      73.6823501586914,
+      604.3787841796875,
+      286.3254089355469,
+      717.4666748046875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Table 4 compares RS-stage latency, resource utiliza-\ntion, and LUT-ADP. The “This Work” rows use one\nunified post-synthesis encoder instance: 951 LUTs,\n664 flip-flops, 2 BRAMs, and 249 MHz estimated\nmaximum frequency.\nThe final constrained imple-\nmentation closes at 250 MHz after place and route;\nthe critical path traverses the RS feedback multiplexer\nnetwork. The coefficient ROM occupies distributed\nLUT memory, while both BRAMs are used by the\nRM output buffer.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Encoder.pdf",
+    "source_sha256": "7f8a1fa373426aa50b316ae563ca2afa138939dd128531f98f4cf86e89ea5094"
+  },
+  {
+    "evidence_id": "2026-Encoder-P005-B00068",
+    "paper_id": "2026-Encoder",
+    "pdf_page": 5,
+    "bbox": [
+      308.9998474121094,
+      256.8471374511719,
+      488.54388427734375,
+      266.81072998046875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "4.2.1\nComparison with the LTE Encoder\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Encoder.pdf",
+    "source_sha256": "7f8a1fa373426aa50b316ae563ca2afa138939dd128531f98f4cf86e89ea5094"
+  },
+  {
+    "evidence_id": "2026-Encoder-P005-B00069",
+    "paper_id": "2026-Encoder",
+    "pdf_page": 5,
+    "bbox": [
+      308.9998474121094,
+      278.3592529296875,
+      521.6429443359375,
+      402.90521240234375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "LTE is a single-level design, so each LTE row repre-\nsents a different synthesized instance, while all “This\nWork” rows use the same hardware. The unified data-\npath is larger than LTE at HQC-128 and HQC-192 be-\ncause it is sized for HQC-256, but the lower RS-stage\nlatency gives comparable LUT-ADP at HQC-128 and\n1.42×/1.65× improvement at HQC-192/HQC-256.\nFor a system requiring all three levels, three LTE in-\nstances would require 2,791 LUTs, 2,791 FFs, and 6\nBRAMs, versus 951 LUTs, 664 FFs, and 2 BRAMs\nfor the unified encoder.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Encoder.pdf",
+    "source_sha256": "7f8a1fa373426aa50b316ae563ca2afa138939dd128531f98f4cf86e89ea5094"
+  },
+  {
+    "evidence_id": "2026-Encoder-P005-B00070",
+    "paper_id": "2026-Encoder",
+    "pdf_page": 5,
+    "bbox": [
+      308.9998474121094,
+      414.27178955078125,
+      488.3345947265625,
+      424.2353820800781
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "4.2.2\nComparison with Antognazza et Al\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Encoder.pdf",
+    "source_sha256": "7f8a1fa373426aa50b316ae563ca2afa138939dd128531f98f4cf86e89ea5094"
+  },
+  {
+    "evidence_id": "2026-Encoder-P005-B00071",
+    "paper_id": "2026-Encoder",
+    "pdf_page": 5,
+    "bbox": [
+      308.9998474121094,
+      435.784912109375,
+      521.6528930664062,
+      514.4973754882812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Against the single-level encoder components reported\nby Antognazza et al. (Antognazza et al., 2024), our\nLUT-ADP improves by 1.17×, 1.93×, and 2.55×\nfor HQC-128/192/256, respectively. These gains are\nprimarily latency-driven: that design reaches higher\nfrequency, but its 32-bit-at-a-time RM processing in-\ncreases the RS-RM encoder latency.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Encoder.pdf",
+    "source_sha256": "7f8a1fa373426aa50b316ae563ca2afa138939dd128531f98f4cf86e89ea5094"
+  },
+  {
+    "evidence_id": "2026-Encoder-P005-B00072",
+    "paper_id": "2026-Encoder",
+    "pdf_page": 5,
+    "bbox": [
+      308.9998474121094,
+      528.81884765625,
+      505.2999572753906,
+      555.7207641601562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "4.3\nRuntime Security Level Selection\nBenefits\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Encoder.pdf",
+    "source_sha256": "7f8a1fa373426aa50b316ae563ca2afa138939dd128531f98f4cf86e89ea5094"
+  },
+  {
+    "evidence_id": "2026-Encoder-P005-B00073",
+    "paper_id": "2026-Encoder",
+    "pdf_page": 5,
+    "bbox": [
+      308.9998474121094,
+      567.8031005859375,
+      521.642822265625,
+      623.5992431640625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Beyond area, runtime selectability lets a protocol or\nSoC controller change the HQC level through a 2-\nbit configuration signal without FPGA re-synthesis,\nwhile keeping one fixed encoder IP interface for sys-\ntem integration.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Encoder.pdf",
+    "source_sha256": "7f8a1fa373426aa50b316ae563ca2afa138939dd128531f98f4cf86e89ea5094"
+  },
+  {
+    "evidence_id": "2026-Encoder-P005-B00074",
+    "paper_id": "2026-Encoder",
+    "pdf_page": 5,
+    "bbox": [
+      308.9998474121094,
+      637.9207763671875,
+      444.6093444824219,
+      649.8771362304688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "4.4\nResource Breakdown\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Encoder.pdf",
+    "source_sha256": "7f8a1fa373426aa50b316ae563ca2afa138939dd128531f98f4cf86e89ea5094"
+  },
+  {
+    "evidence_id": "2026-Encoder-P005-B00075",
+    "paper_id": "2026-Encoder",
+    "pdf_page": 5,
+    "bbox": [
+      308.9998474121094,
+      661.95947265625,
+      521.6428833007812,
+      717.755615234375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Table 5 shows the post-synthesis hierarchical resource\nutilization, consistent with the totals reported in Ta-\nble 4. The RS encoder dominates the logic footprint,\nconsuming 96.3% of the total LUTs and 76.7% of\nthe flip-flops, which is expected given its 58 parallel\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Encoder.pdf",
+    "source_sha256": "7f8a1fa373426aa50b316ae563ca2afa138939dd128531f98f4cf86e89ea5094"
+  },
+  {
+    "evidence_id": "2026-Encoder-P005-B00076",
+    "paper_id": "2026-Encoder",
+    "pdf_page": 5,
+    "bbox": [
+      506.643310546875,
+      744.5126953125,
+      521.5880126953125,
+      756.5182495117188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "355\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Encoder.pdf",
+    "source_sha256": "7f8a1fa373426aa50b316ae563ca2afa138939dd128531f98f4cf86e89ea5094"
+  },
+  {
+    "evidence_id": "2026-Encoder-P006-B00077",
+    "paper_id": "2026-Encoder",
+    "pdf_page": 6,
+    "bbox": [
+      73.68235778808594,
+      97.9137191772461,
+      286.3237609863281,
+      116.84500122070312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Table 5: Post-Synthesis Hierarchical Resource Utilization\nBreakdown.\n",
+    "overlapping_table_regions": [
+      "2026-Encoder-P006-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Encoder.pdf",
+    "source_sha256": "7f8a1fa373426aa50b316ae563ca2afa138939dd128531f98f4cf86e89ea5094"
+  },
+  {
+    "evidence_id": "2026-Encoder-P006-B00078",
+    "paper_id": "2026-Encoder",
+    "pdf_page": 6,
+    "bbox": [
+      78.81179809570312,
+      122.07379150390625,
+      279.2712097167969,
+      164.6526336669922
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Module\nLUT\nFF\nBRAM\nRS Encoder\n916\n509\n0\nRM Encoder (incl. buffer)\n35\n155\n2\nAsymmetric RAM (included above)\n2\n0\n2\nTotal (hqc encoder top)\n951\n664\n2\n",
+    "overlapping_table_regions": [
+      "2026-Encoder-P006-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Encoder.pdf",
+    "source_sha256": "7f8a1fa373426aa50b316ae563ca2afa138939dd128531f98f4cf86e89ea5094"
+  },
+  {
+    "evidence_id": "2026-Encoder-P006-B00079",
+    "paper_id": "2026-Encoder",
+    "pdf_page": 6,
+    "bbox": [
+      73.6823501586914,
+      173.19212341308594,
+      286.32537841796875,
+      253.55612182617188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "GF(28) multipliers and parity register chain. The RM\nencoder remains compact (35 LUTs, 155 FFs, includ-\ning the output buffer control), confirming that single-\ncycle 128-bit encoding is achievable with minimal\ncombinational logic. The two Block RAMs reside en-\ntirely within the RM encoder’s asymmetric dual-port\noutput buffer.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Encoder.pdf",
+    "source_sha256": "7f8a1fa373426aa50b316ae563ca2afa138939dd128531f98f4cf86e89ea5094"
+  },
+  {
+    "evidence_id": "2026-Encoder-P006-B00080",
+    "paper_id": "2026-Encoder",
+    "pdf_page": 6,
+    "bbox": [
+      73.6823501586914,
+      267.877685546875,
+      154.39996337890625,
+      279.8340759277344
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "4.5\nDiscussion\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Encoder.pdf",
+    "source_sha256": "7f8a1fa373426aa50b316ae563ca2afa138939dd128531f98f4cf86e89ea5094"
+  },
+  {
+    "evidence_id": "2026-Encoder-P006-B00081",
+    "paper_id": "2026-Encoder",
+    "pdf_page": 6,
+    "bbox": [
+      73.6823501586914,
+      291.9163818359375,
+      286.3254699707031,
+      508.1275634765625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The main limitation is the cost of sizing the datap-\nath for HQC-256.\nThe unified encoder uses more\nLUTs than LTE at HQC-128 and HQC-192, and its\n249 MHz post-synthesis frequency is lower than the\n374–394 MHz reported for (Antognazza et al., 2024)\nbecause of the longer feedback-multiplexer path. This\ntradeoff is unfavorable if a device will only ever sup-\nport one level, but beneficial when one reusable en-\ncoder must support all three HQC parameter sets. We\nalso report FPGA-only results; ASIC area and mea-\nsured power characterization remain outside the scope\nof this encoder-focused study.\nThe same observation motivates a complementary\ndesign direction: an ultra-compact fixed-level HQC-\n128 encoder for IoT-class deployments where area is\nthe dominant constraint and the security parameter is\nfixed at deployment. Such a design would intention-\nally trade runtime security-level agility for a lower\nLUT and memory footprint.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Encoder.pdf",
+    "source_sha256": "7f8a1fa373426aa50b316ae563ca2afa138939dd128531f98f4cf86e89ea5094"
+  },
+  {
+    "evidence_id": "2026-Encoder-P006-B00082",
+    "paper_id": "2026-Encoder",
+    "pdf_page": 6,
+    "bbox": [
+      73.6823501586914,
+      534.6366577148438,
+      180.90475463867188,
+      547.58935546875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "5\nCONCLUSION\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Encoder.pdf",
+    "source_sha256": "7f8a1fa373426aa50b316ae563ca2afa138939dd128531f98f4cf86e89ea5094"
+  },
+  {
+    "evidence_id": "2026-Encoder-P006-B00083",
+    "paper_id": "2026-Encoder",
+    "pdf_page": 6,
+    "bbox": [
+      73.6823501586914,
+      560.4361572265625,
+      286.32562255859375,
+      719.3556518554688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "This paper presented a security-level-selectable stan-\ndalone hardware encoder for HQC, supporting all\nthree NIST parameter sets through a unified RS/RM\ndatapath with runtime configuration.\nThe main architectural result is that this selectabil-\nity incurs minimal overhead and achieves a core RS-\nstage latency of n1 +1 clock cycles, the lowest among\nthe compared standalone implementations.\nFor stage-aligned post-synthesis comparison on a\nXilinx Artix-7 FPGA, the best standalone result uses\n951 LUTs, 664 flip-flops, 2 Block RAMs, and an es-\ntimated maximum frequency of 249 MHz; the con-\nstrained implementation closes timing at 250 MHz af-\nter place and route. The design achieves LUT-ADP\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Encoder.pdf",
+    "source_sha256": "7f8a1fa373426aa50b316ae563ca2afa138939dd128531f98f4cf86e89ea5094"
+  },
+  {
+    "evidence_id": "2026-Encoder-P006-B00084",
+    "paper_id": "2026-Encoder",
+    "pdf_page": 6,
+    "bbox": [
+      308.9998474121094,
+      97.04589080810547,
+      521.6429443359375,
+      336.1718444824219
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "comparable to the best prior standalone encoder (Tu\net al., 2024) at HQC-128 and up to 1.65× better at\nHQC-256, with improvements of 1.17–2.55× over\nthe single-level encoder components reported in (An-\ntognazza et al., 2024).\nBecause the generator polynomial coefficients and\ncounter widths are stored in ROM and parameterized\nby the configuration signal, the design can accom-\nmodate future parameter updates (e.g., from the fi-\nnal FIPS 207 standard (National Institute of Standards\nand Technology, 2025)) by updating the coefficient\nROM contents and counter bounds without modify-\ning the datapath logic.\nFuture work will extend the encoder into a com-\nplete HQC-KEM accelerator with runtime security-\nlevel selection and investigate the HQC decoder,\nwith the longer-term goal of a fully security-level-\nselectable HQC codec.\nA second direction is the\nfixed-level HQC-128 encoder discussed above, target-\ning IoT deployments where minimum area is more\nimportant than post-deployment parameter agility.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Encoder.pdf",
+    "source_sha256": "7f8a1fa373426aa50b316ae563ca2afa138939dd128531f98f4cf86e89ea5094"
+  },
+  {
+    "evidence_id": "2026-Encoder-P006-B00085",
+    "paper_id": "2026-Encoder",
+    "pdf_page": 6,
+    "bbox": [
+      308.9998474121094,
+      388.4814758300781,
+      521.6428833007812,
+      478.6520690917969
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "This\nwork\nhas\nreceived\npartial\nfunding\nfrom\nthe European Union’s Horizon Europe research\nand\ninnovation\nprogramme\nunder\ngrant\nagree-\nment No. 101308630 (project QUASAR – Post-\nQUAntum Side-Channel Secure and Fault-Resistant\nArchitectures for RISC-V Platforms), funded un-\nder\nthe\ncall\nHORIZON-CL3-2025-02-CS-ECCC\n(HORIZON-RIA action).\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Encoder.pdf",
+    "source_sha256": "7f8a1fa373426aa50b316ae563ca2afa138939dd128531f98f4cf86e89ea5094"
+  },
+  {
+    "evidence_id": "2026-Encoder-P006-B00086",
+    "paper_id": "2026-Encoder",
+    "pdf_page": 6,
+    "bbox": [
+      308.9998474121094,
+      530.2221069335938,
+      521.6431884765625,
+      714.5499877929688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Aguilar-Melchor, C., Deneuville, J.-C., Dion, A., Howe, J.,\nMalmain, R., Migliore, V., Nawan, M., and Nawaz,\nK. (2023). Towards Automating Cryptographic Hard-\nware Implementations: A Case Study of HQC.\nIn\nCode-Based Cryptography – CBCrypto 2022, volume\n13839 of Lecture Notes in Computer Science, pages\n62–76. Springer.\nAntognazza, F., Barenghi, A., and Pelosi, G. (2025). An\nefficient and unified RTL accelerator design for HQC-\n128, HQC-192, and HQC-256. IEEE Transactions on\nComputers, 74(7):2306–2320.\nAntognazza, F., Barenghi, A., Pelosi, G., and Susella, R.\n(2024).\nA high efficiency hardware design for the\npost-quantum KEM HQC.\nIn 2024 IEEE Interna-\ntional Symposium on Hardware Oriented Security and\nTrust (HOST), pages 431–441.\nBarker, W., Polk, W., and Souppaya, M. (2023). Migra-\ntion to post-quantum cryptography. Technical Report\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Encoder.pdf",
+    "source_sha256": "7f8a1fa373426aa50b316ae563ca2afa138939dd128531f98f4cf86e89ea5094"
+  },
+  {
+    "evidence_id": "2026-Encoder-P006-B00087",
+    "paper_id": "2026-Encoder",
+    "pdf_page": 6,
+    "bbox": [
+      73.69168090820312,
+      54.97235870361328,
+      327.0498352050781,
+      64.5768051147461
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "SECRYPT 2026 - 23rd International Conference on Security and Cryptography\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Encoder.pdf",
+    "source_sha256": "7f8a1fa373426aa50b316ae563ca2afa138939dd128531f98f4cf86e89ea5094"
+  },
+  {
+    "evidence_id": "2026-Encoder-P006-B00088",
+    "paper_id": "2026-Encoder",
+    "pdf_page": 6,
+    "bbox": [
+      73.69168090820312,
+      744.5126953125,
+      88.6363296508789,
+      756.5182495117188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "356\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Encoder.pdf",
+    "source_sha256": "7f8a1fa373426aa50b316ae563ca2afa138939dd128531f98f4cf86e89ea5094"
+  },
+  {
+    "evidence_id": "2026-Encoder-P007-B00089",
+    "paper_id": "2026-Encoder",
+    "pdf_page": 7,
+    "bbox": [
+      73.68236541748047,
+      97.8016586303711,
+      286.3255615234375,
+      720.529296875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "NIST CSWP 26, National Institute of Standards and\nTechnology.\nDeshpande, S., Xu, C., Nawan, M., Nawaz, K., and Sze-\nfer, J. (2024). Fast and Efficient Hardware Implemen-\ntation of HQC.\nIn Carlet, C., Mandal, K., and Ri-\njmen, V., editors, Selected Areas in Cryptography –\nSAC 2023, volume 14201 of Lecture Notes in Com-\nputer Science, pages 298–324. Springer.\nGaborit, P., Aguilar-Melchor, C., Aragon, N., Bettaieb, S.,\nBidoux, L., Blazy, O., Deneuville, J.-C., Persichetti,\nE., Z´emor, G., Bos, J., Dion, A., Lacan, J., Robert,\nJ.-M., V´eron, P., Barreto, P. L., Ghosh, S., Gueron,\nS., G¨uneysu, T., Misoczki, R., Richter-Brokmann, J.,\nSendrier, N., Tillich, J.-P., and Vasseur, V. (2025).\nHamming Quasi-Cyclic (HQC). Specification, NIST\nPQC Standardization.\nHe, P., Tu, Y., Bao, T., Koc¸, C¸ . K., and Xie, J. (2024).\nHSPA: High-throughput sparse polynomial multipli-\ncation accelerators for code-based post-quantum cryp-\ntography. ACM Transactions on Embedded Comput-\ning Systems, 24(1):1–24.\nJeon, J., Kim, D., Lee, S., and Kim, Y.-S. (2026). Reed-\nMuller Encoding Leakage Enables Single-Trace Mes-\nsage Recovery in HQC. Cryptology ePrint Archive,\nPaper 2026/071.\nLi, C., Song, S., Tian, J., Wang, Z., and Koc¸, C¸ . K. (2023).\nAn efficient hardware design for fast implementation\nof HQC. In 2023 IEEE 36th International System-on-\nChip Conference (SOCC), pages 1–6.\nLin, S. and Costello, Jr., D. J. (2004). Error Control Cod-\ning: Fundamentals and Applications. Computer ap-\nplications in electrical engineering series. Pearson-\nPrentice Hall.\nMcEliece, R. J. (1978). A Public-Key Cryptosystem Based\non Algebraic Coding Theory. DSN Progress Report\n42-44, Jet Propulsion Laboratory. Deep Space Net-\nwork Progress Report.\nNational Institute of Standards and Technology (2016).\nSubmission requirements and evaluation criteria for\nthe post-quantum cryptography standardization pro-\ncess.\nNational Institute of Standards and Technology (2025).\nFIPS 207: HQC-KEM (Initial Public Draft). Federal\nInformation Processing Standard (Draft). Initial pub-\nlic draft released 2025.\nNiederreiter, H. (1986). Knapsack-type cryptosystems and\nalgebraic coding theory. Problems of Control and In-\nformation Theory, 15(2):159–166.\nRas, A., Loiseau, A., Carmona, M., Ponti´e, S., Renault,\nG., Smith, B., and Valea, E. (2025).\nPHOENIX:\nCrypto-Agile Hardware Sharing for ML-KEM and\nHQC. Cryptology ePrint Archive, Paper 2025/601.\nSch¨offel, M., Feldmann, J., and Wehn, N. (2022). Code-\nbased Cryptography in IoT: A HW/SW Co-Design of\nHQC. In 2022 IEEE 8th World Forum on Internet of\nThings (WF-IoT), pages 1–6, Yokohama, Japan.\nShor, P. W. (1994). Algorithms for quantum computation:\nDiscrete logarithms and factoring.\nIn Proceedings\n35th Annual Symposium on Foundations of Computer\nScience, pages 124–134. IEEE.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Encoder.pdf",
+    "source_sha256": "7f8a1fa373426aa50b316ae563ca2afa138939dd128531f98f4cf86e89ea5094"
+  },
+  {
+    "evidence_id": "2026-Encoder-P007-B00090",
+    "paper_id": "2026-Encoder",
+    "pdf_page": 7,
+    "bbox": [
+      308.9998474121094,
+      97.8017807006836,
+      521.64306640625,
+      136.66006469726562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Tu, Y., He, P., Chang, C.-H., and Xie, J. (2024).\nLTE:\nLightweight and time-efficient hardware encoder for\npost-quantum scheme HQC. IEEE Computer Archi-\ntecture Letters, 23(2):187–190.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Encoder.pdf",
+    "source_sha256": "7f8a1fa373426aa50b316ae563ca2afa138939dd128531f98f4cf86e89ea5094"
+  },
+  {
+    "evidence_id": "2026-Encoder-P007-B00091",
+    "paper_id": "2026-Encoder",
+    "pdf_page": 7,
+    "bbox": [
+      506.643310546875,
+      744.5126953125,
+      521.5880126953125,
+      756.5182495117188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "357\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-Encoder.pdf",
+    "source_sha256": "7f8a1fa373426aa50b316ae563ca2afa138939dd128531f98f4cf86e89ea5094"
+  }
+]

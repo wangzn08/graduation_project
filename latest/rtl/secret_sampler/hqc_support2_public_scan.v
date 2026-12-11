@@ -1,3 +1,7 @@
+// hqc_support2_public_scan.v
+// 作用：独立固定工作量采样实验使用。扫描并输出 Support2 的支撑索引，处理随机字输入和索引写出。
+// 迭代：v5.1 源快照 b10fdf6，经 sv2v v0.0.13 转换。 原 SV 文件最近变更 b77e05a。
+
 module hqc_support2_public_scan (
 	clk,
 	rst_n,

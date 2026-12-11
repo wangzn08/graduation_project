@@ -1,0 +1,167 @@
+TABLE XI  
+THE BEST ERROR LOCATOR & MAGNITUDE POLYNOMIAL 
+ 
+Tool 
+Architecture 
+Thrghpt (MBps) 
+Δ × clk 
+Xilinx 
+Serial PB 
+160 
+2,5 × 5 
+Parallel NB 
+148,20 
+13,49 × 1 
+Serial DB 
+181,02 
+2,76 × 4 
+Altium 
+Serial PB 
+189,5 
+2,11 × 5 
+Parallel NB 
+174 
+11,94 × 1 
+Serial DB 
+196,50 
+2,55 × 4 
+ 
+TABLE XII  
+THE BEST ERROR CORRECTOR 
+ 
+Tool 
+Basis 
+Thrghpt (MBps) 
+Δ × clk 
+Xilinx 
+PB 
+2586 
+2,9 × 1 
+NB 
+2586 
+2,9 × 1 
+DB 
+2586 
+2,9 × 1 
+Altium 
+PB 
+2778 
+2,7 × 1 
+NB 
+2778 
+2,7 × 1 
+DB 
+2778 
+2,7 × 1 
+ 
+TABLE XIII  
+OPTIMAL DECODER 
+ 
+Tool 
+Basis 
+δ/clk 
+#cycle 
+Δ (ns) 
+Thrghpt 
+(MBps) 
+Xilinx 
+PB 
+2,5 
+75+20+5+1 
+252,5 
+29,70 
+NB 
+13,49 
+16+4+1+1 
+296,87 
+25,26 
+DB 
+2,76 
+60+16+4+1 
+223,72 
+33,52 
+Altium 
+PB 
+2,11 
+75+20+5+1 
+213,2 
+35,18 
+NB 
+11,94 
+16+4+1+1 
+262,68 
+28,55 
+DB 
+2,55 
+60+16+4+1 
+206,15 
+36,38 
+ 
+ 
+VIII. OPTIMIZATION BY THE SYNTHESIS TOOL 
+Experiment result shows that employing the best operators 
+does not automatically produce the most efficient applications. 
+This phenomenon is shown consistently by Xilinx and Altium 
+synthesis tools. Simple and common logic saying that parallel 
+process is faster than serial does not hold. This is caused by the 
+fact that the synthesis tool does some improvement or limited 
+optimization to the VHDL structural design. 
+ 
+Multiplication is obviously the dominant process in RS 
+Codec. Examination on the results shows that multiplication 
+with fixed bit operands is optimized by removing unnecessary 
+components in the system. For specific configuration of RS 
+Codes, P(x) and g(x) are fixed during the system lifecycle. g(x) 
+is one of the operand performing as a(x) in Fig.1. Fixed values 
+of pi and gi cause the content of block Ei that was originally 
+shown as in Fig.4a can be simplified becoming the circuits 
+shown in Fig.4b-c-d-e. All combination of ai and pi results in 
+internal block Ei without any AND gate. By omitting AND 
+gates, Xilinx saves significantly the delay so that the minimum 
+period is 2,5 ns. Hence, processing 4 bit requires 10 ns, which 
+is smaller than parallel multiplication delay 12,69 ns.  
+ 
+ 
+Fig. 4. Internal component of Ei in PB Serial Multiplier.  
+ 
+It is examined that optimization was not applied to parallel 
+multiplications although they also have constant operands. It is 
+due to the fact that the tools optimize constant bit only, 
+whereas parallel multiplier signal is implemented as an m-bit 
+bus. 
+ 
+DB multiplier is superior over the PB and NB variants in 
+term of fully serial delivery of the product. With constant 
+values of P(x) and A(x), DB serial multiplier delivers the 
+product bit by bit as the operand bi enters from MSB to LSB. 
+Therefore, variant 6 saves 1 cycle compared to variant 2 and 4 
+that deliver the product after the whole cycle for m-bit 
+completes. For that reason, variant 6 based systems can 
+proceed addition serially as the product is delivered from index 
+m-1 to 0. 
+ 
+With constant P(x) = x4 + x + 1, optimization steps applied 
+to serial DB multiplication is shown by Fig.5. In general this 
+finding supports several statements in the literature that 
+multiplication with constant operands can be more efficient 
+[10]. It was examined as well that optimization does not apply 
+to serial NB multiplier. In serial NB multiplication, the values 
+of both operands change dynamically during the lifecycle of 
+the system due to the rotation of internal registers. 
+ 
+IX. CONCLUSION 
+ 
+This paper reports that an optimal performance of RS Codec 
+does not always require the best variants or the most efficient 
+GF operators. Combining all operators, each of which is the 
+most efficient variant, is not a simple mechanistic conversion 
+process. Obtaining synergic efficiency at system level requires 
+careful considerations on several factors such as: the operator 
+composition and distribution, interaction between them and 
+types of internal process within the system. In addition, when 
+implemented in FPGA, efficiency improvement is also 
+contributed by the synthesis tool that optimizes serial operators 
+whose operands are constant. This explains why the 
+experimental results show the superiority of serial based 
+system over parallel ones.  
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 11:05:11 UTC from IEEE Xplore.  Restrictions apply. 

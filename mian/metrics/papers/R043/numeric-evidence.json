@@ -1,0 +1,2910 @@
+[
+  {
+    "evidence_id": "R043-P001-B00001",
+    "paper_id": "R043",
+    "pdf_page": 1,
+    "bbox": [
+      56.3492546081543,
+      238.3180389404297,
+      296.926513671875,
+      464.5480651855469
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Abstract—Galois ﬁelds (also called ﬁnite ﬁelds) play an\nessential role in the areas of cryptography and coding the-\nory. They are the foundation of various error- and erasure-\ncorrecting codes and therefore central to the design of reliable\nstorage systems. The efﬁciency and performance of these\nsystems depend considerably on the implementation of Galois\nﬁeld arithmetic, in particular on the implementation of the\nmultiplication. In current software implementations multipli-\ncation is typically performed by using pre-calculated lookup\ntables for the logarithm and its inverse or even for the full\nmultiplication result. However, today the memory subsystem\nhas become one of the main bottlenecks in commodity systems\nand relying on large in-memory data structures accessed from\ninner loop code can severely impact the overall performance\nand deteriorate scalability. In this paper, we study the execution\nof Galois ﬁeld multiplication on modern processor architectures\nwithout using lookup tables. Instead we propose to trade\ncomputation for memory references and, therefore, to perform\nfull polynomial multiplication with modular reduction using\nthe generator polynomial of the Galois ﬁeld. We present a\nSIMDized (vectorized) implementation of the polynomial mul-\ntiplication algorithm in GF(2ˆ16) and show the performance\non commodity processors and on GPGPU accelerators.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P001-B00002",
+    "paper_id": "R043",
+    "pdf_page": 1,
+    "bbox": [
+      56.34816360473633,
+      498.36944580078125,
+      296.93402099609375,
+      721.2750244140625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Finite ﬁelds are generally identiﬁed with the notation\nGF(pr), where p is a prime and r is a positive integer.\nThe Galois ﬁelds of the form GF(2r) are called binary\nextension ﬁelds and are of particular interest in storage\napplications due to the byte-based nature of most memory\nsystems. While addition of two elements of GF(2r) can\nbe carried out by a comparatively inexpensive bitwise XOR\nof the elements, multiplication of two elements is deﬁned\nby a multiplication of two polynomials which represent the\nelements. To avoid the computational cost of a polynomial\nmultiplication, implementations usually use pre-calculated\nlookup tables for the logarithm and its inverse or even 2-\ndimensional tables that store the multiplication of any two\nelements. However, on modern computer architectures the\ntable-based strategy has serious shortcomings: Due to the\ngrowing disparity between the speed of the CPU and the\ndynamic access random memory (DRAM) latencies, also\nknown as the “memory wall” [1], modern processing units\nare able to execute several hundreds of instructions during\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P001-B00003",
+    "paper_id": "R043",
+    "pdf_page": 1,
+    "bbox": [
+      314.7397155761719,
+      237.98829650878906,
+      555.3175048828125,
+      697.6068115234375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "the time required to service an uncached memory load [2].\nThe situation gets worse for modern multiprocessors systems\ncommonly employing cache coherent non-uniform memory\narchitectures (NUMA). In this case DRAM latencies can\nbe in the order of a thousand processor instructions [3].\nAs a consequence, modern operating systems are equipped\nwith various mechanisms to ensure optimal process place-\nment and memory allocation and even allow for migration\nof pages between memory domains to minimize NUMA\nlatencies [4]. Another problem arises from the increas-\ning number of individual cores in multiprocessors paired\nwith the stagnation of processor clock frequencies. The\narchitecture of the memory subsystem, including memory\ncontrollers and caches, necessarily becomes more complex\nand the resulting limitations and performance implications\nhave to be well understood in order to achieve reasonable\nefﬁciency. In addition to the scaling in terms of processor\ncores, modern processors allow for the vectorization of\napplications by extending previously implemented scalar\ninstructions [5] according to the Single Instruction, Multi-\nple Data (SIMD) [6] paradigm. In particular applications\nprocessing large bit streams can beneﬁt from using such\nSIMD instructions, while certain classes of (ﬂow-control\nheavy) algorithms cannot be efﬁciently vectorized. A trend\nof growing vector units (in terms of elements that can be\nprocessed in parallel) in commodity processors can be fore-\nseen for the the next years [7]. Finally, external accelerators\nhave to be considered. Graphics processing units capable of\nperforming general purpose computations (GPGPUs) have\nbeen established as versatile co-processors in the recent\nyears. GPGPUs are massively parallel many-core devices\nthat are attached to a host system (typically via PCI Express)\nand operate in a separate address space. In a typical co-\nprocessor model, data has to be transferred from the host\nmemory to the GPGPU memory, then processed on the\ndevice, and subsequently results have to be transferred back.\nDue to exceptionally high numbers of execution units, robust\nprogramming models, and relatively low prices, GPGPUs\nhave become a popular accelerator platform.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P001-B00004",
+    "paper_id": "R043",
+    "pdf_page": 1,
+    "bbox": [
+      187.24000549316406,
+      44.36783981323242,
+      424.7598876953125,
+      54.36783981323242
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2011 IEEE International Conference on Cluster Computing\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P001-B00005",
+    "paper_id": "R043",
+    "pdf_page": 1,
+    "bbox": [
+      50.0,
+      740.894287109375,
+      312.0,
+      758.894287109375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "978-0-7695-4516-5/11 $26.00 © 2011 IEEE\nDOI 10.1109/CLUSTER.2011.40\n290\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P002-B00006",
+    "paper_id": "R043",
+    "pdf_page": 2,
+    "bbox": [
+      56.254512786865234,
+      159.79139709472656,
+      296.8328552246094,
+      398.784912109375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "II. FAULT-TOLERANCE IN STORAGE APPLICATIONS\nThere is an overwhelming need for multiple erasure\ncorrecting codes in modern distributed storage applications.\nWhile storage capacity has doubled every year for more than\na decade, disk reliability in terms of failure rate has not\nimproved on the same scale. Furthermore, it has been shown\nthat ﬁeld replacement rates within large scale system have\nbeen signiﬁcantly higher than the data sheet values for their\nfailure rates suggest [8]. The ability to tolerate an adjustable\nnumber of failures is crucial for future storage systems, since\nincreasing requirements in capacity and bandwidth will lead\nto drastically increasing sizes of arrays of storage devices.\nA basic reliability model for disk arrays and single error-\ncorrecting RAID systems was given in the original RAID\npublication [9]. For a system that tolerates k failures the\nmodel was extended in [10], where MTTDLk is the mean\ntime to data loss for the k-error-tolerant array, MTTFDisk\nis the mean time to failure for a single disk, N is the total\nnumber of disks partitioned into groups containing G disks,\nand MTTRDisk is the mean time to repair a faulty disk:\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P002-B00007",
+    "paper_id": "R043",
+    "pdf_page": 2,
+    "bbox": [
+      158.27719116210938,
+      419.62567138671875,
+      202.41726684570312,
+      431.856201171875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "i=1(G −i)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P002-B00008",
+    "paper_id": "R043",
+    "pdf_page": 2,
+    "bbox": [
+      285.3248596191406,
+      411.41375732421875,
+      296.8250732421875,
+      421.2767333984375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "(1)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P002-B00009",
+    "paper_id": "R043",
+    "pdf_page": 2,
+    "bbox": [
+      56.25435256958008,
+      434.9458312988281,
+      296.8295593261719,
+      515.8228149414062
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The beneﬁt of deploying multiple erasure correcting codes\nis evident. The MTTDL for the system is multiplied by the\nratio of MTTFDisk and MTTRDisk for every additional error\nthe system can cope with. The MTTRDisk is usually of the\norder of several hours, while the MTTFDisk of a modern disk\nranges from 105 to 106 hours. Hence, the repeated division\nby the group size is small compared to the additional factor.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P002-B00010",
+    "paper_id": "R043",
+    "pdf_page": 2,
+    "bbox": [
+      56.25418472290039,
+      517.4639892578125,
+      296.8244323730469,
+      598.34033203125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "A variant of the widely used Reed-Solomon codes [11]\nfor RAID-like storage systems has been proposed [12]: For\nn data words d = d0, d1, . . . , dn−1, k checksum words\nc = c1, c2, . . . , ck−1 need to be calculated. Using a special\ngenerator matrix G = gi,j derived from the Vandermonde\nmatrix fi,j = ij the encoding operation is represented by\nthe following matrix vector multiplication:\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P002-B00011",
+    "paper_id": "R043",
+    "pdf_page": 2,
+    "bbox": [
+      132.36097717285156,
+      631.0775146484375,
+      141.42352294921875,
+      653.1358032226562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "d0\nd1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P002-B00012",
+    "paper_id": "R043",
+    "pdf_page": 2,
+    "bbox": [
+      126.84111022949219,
+      653.3063354492188,
+      146.94287109375,
+      683.3267211914062
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "...\ndn−1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P002-B00013",
+    "paper_id": "R043",
+    "pdf_page": 2,
+    "bbox": [
+      183.3704833984375,
+      604.1431274414062,
+      192.43228149414062,
+      626.204833984375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "d0\nd1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P002-B00014",
+    "paper_id": "R043",
+    "pdf_page": 2,
+    "bbox": [
+      177.85086059570312,
+      626.3753662109375,
+      197.9523162841797,
+      656.3958740234375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "...\ndn−1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P002-B00015",
+    "paper_id": "R043",
+    "pdf_page": 2,
+    "bbox": [
+      183.80335998535156,
+      658.0096435546875,
+      191.99964904785156,
+      680.0667724609375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "c0\nc1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P002-B00016",
+    "paper_id": "R043",
+    "pdf_page": 2,
+    "bbox": [
+      178.540283203125,
+      680.2372436523438,
+      197.26165771484375,
+      710.2577514648438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "...\nck−1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P002-B00017",
+    "paper_id": "R043",
+    "pdf_page": 2,
+    "bbox": [
+      241.52792358398438,
+      652.1135864257812,
+      296.8256530761719,
+      662.0486450195312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": ",\n(2)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P002-B00018",
+    "paper_id": "R043",
+    "pdf_page": 2,
+    "bbox": [
+      418.44720458984375,
+      120.17752075195312,
+      427.5097351074219,
+      142.2343292236328
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "d0\nd1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P002-B00019",
+    "paper_id": "R043",
+    "pdf_page": 2,
+    "bbox": [
+      412.9283142089844,
+      142.4049835205078,
+      433.02978515625,
+      172.42543029785156
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "...\ndn−1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P002-B00020",
+    "paper_id": "R043",
+    "pdf_page": 2,
+    "bbox": [
+      543.7144775390625,
+      141.21705627441406,
+      555.2147216796875,
+      151.0800323486328
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "(3)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P002-B00021",
+    "paper_id": "R043",
+    "pdf_page": 2,
+    "bbox": [
+      381.2337646484375,
+      245.86187744140625,
+      411.2875061035156,
+      257.9573059082031
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "(G∗)−1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P002-B00022",
+    "paper_id": "R043",
+    "pdf_page": 2,
+    "bbox": [
+      464.9163513183594,
+      226.98263549804688,
+      473.9783630371094,
+      249.0415802001953
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "d0\nd1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P002-B00023",
+    "paper_id": "R043",
+    "pdf_page": 2,
+    "bbox": [
+      459.3969421386719,
+      249.21205139160156,
+      479.49871826171875,
+      279.23260498046875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "...\ndn−1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P002-B00024",
+    "paper_id": "R043",
+    "pdf_page": 2,
+    "bbox": [
+      479.9945068359375,
+      236.22442626953125,
+      555.215576171875,
+      264.2352294921875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "⎟\n⎟\n⎟\n⎠\n(4)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P002-B00025",
+    "paper_id": "R043",
+    "pdf_page": 2,
+    "bbox": [
+      451.8973388671875,
+      331.3741149902344,
+      555.2147216796875,
+      343.6754455566406
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "j −dj)\n(5)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P002-B00026",
+    "paper_id": "R043",
+    "pdf_page": 2,
+    "bbox": [
+      314.64385986328125,
+      352.2193603515625,
+      555.2224731445312,
+      563.3605346679688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "All data words, check words, and matrix elements are ele-\nments of a Galois ﬁeld GF(2r) and all arithmetic operations\nare deﬁned over that ﬁeld. The ﬁeld is deﬁned by an irre-\nducible generator polynomial of degree r with coefﬁcients in\nGF(2) = {0, 1}. It is composed of 2r unique elements and it\nis closed under addition and multiplication. GF(2r) may be\nrepresented by the set of all polynomials of maximum degree\nr−1 with coefﬁcients in GF(2). A complete introduction to\nthe theory of Galois ﬁelds would be beyond the scope of this\npaper. A comprehensive introduction can be found in [13].\nWhile addition of elements in GF(2r) can be carried out\nwith the bitwise XOR operator, multiplication is deﬁned as\npolynomial multiplication modulo an irreducible generator\npolynomial. The regular encoding step (Eq. 2) requires n\nGalois ﬁeld multiplications and n −1 additions for every\ncheck symbol cj. In case of differential encoding (Eq. 5)\nonly one multiplication and two additions are required\n(addition and subtraction are equivalent in GF(2r)).\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P002-B00027",
+    "paper_id": "R043",
+    "pdf_page": 2,
+    "bbox": [
+      314.6451110839844,
+      593.0490112304688,
+      555.2339477539062,
+      709.43310546875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Prior implementations have regarded the polynomial mul-\ntiplication as too costly and utilized lookup tables for the\nlogarithm and its inverse as shown in Fig. 1. Alternatively,\nlookup tables for the full multiplication have been used. The\ntable sizes are dependent on the size of the used Galois Field\n(Tab. I). Due to the increasing limitations of the memory\nsubsystem the lookup strategy can only be efﬁcient if a large\nfraction of the tables can be kept in the processor cache.\nWith current L2 cache sizes in the order of several MiBytes\nit is evident that this approach is limited to symbol sizes of\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P002-B00028",
+    "paper_id": "R043",
+    "pdf_page": 2,
+    "bbox": [
+      300.0,
+      740.894287109375,
+      312.0,
+      748.894287109375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "291\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P003-B00029",
+    "paper_id": "R043",
+    "pdf_page": 3,
+    "bbox": [
+      61.178245544433594,
+      79.33147430419922,
+      190.954345703125,
+      124.70092010498047
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1: procedure GFMULT(a, b)\n2:\nif a = 0 OR b = 0 then\n3:\nreturn 0\n4:\nend if\n",
+    "overlapping_table_regions": [
+      "R043-P003-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P003-B00030",
+    "paper_id": "R043",
+    "pdf_page": 3,
+    "bbox": [
+      57.23309326171875,
+      126.26092529296875,
+      192.038330078125,
+      195.71458435058594
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "5:\nsum ←log[a] + log[b]\n6:\nif sum ≥2l −1 then\n7:\nsum ←sum −2l −1\n8:\nend if\n9:\nreturn inv log[sum]\n10: end procedure\n",
+    "overlapping_table_regions": [
+      "R043-P003-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P003-B00031",
+    "paper_id": "R043",
+    "pdf_page": 3,
+    "bbox": [
+      55.481781005859375,
+      218.94363403320312,
+      296.0520935058594,
+      235.70994567871094
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Figure 1.\nMultiplication in a Galois ﬁeld using pre-computed lookup\ntables. The modulo operation is implemented as subtraction.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P003-B00032",
+    "paper_id": "R043",
+    "pdf_page": 3,
+    "bbox": [
+      114.86495208740234,
+      293.4630126953125,
+      232.1975860595703,
+      311.80133056640625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "GF(2r)\nLog/Log−1\nFull\nr =\n(KiB)\n(KiB)\n",
+    "overlapping_table_regions": [
+      "R043-P003-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P003-B00033",
+    "paper_id": "R043",
+    "pdf_page": 3,
+    "bbox": [
+      125.42726135253906,
+      316.46160888671875,
+      226.93722534179688,
+      324.35198974609375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "8\n0.5\n64\n",
+    "overlapping_table_regions": [
+      "R043-P003-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P003-B00034",
+    "paper_id": "R043",
+    "pdf_page": 3,
+    "bbox": [
+      123.45419311523438,
+      329.30499267578125,
+      237.12826538085938,
+      338.7673645019531
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "16\n256\n8.4 · 106\n",
+    "overlapping_table_regions": [
+      "R043-P003-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P003-B00035",
+    "paper_id": "R043",
+    "pdf_page": 3,
+    "bbox": [
+      123.45419311523438,
+      343.7193908691406,
+      238.93692016601562,
+      353.1817626953125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "32\n33.6 · 106\n7.2 · 1016\n",
+    "overlapping_table_regions": [
+      "R043-P003-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P003-B00036",
+    "paper_id": "R043",
+    "pdf_page": 3,
+    "bbox": [
+      55.481781005859375,
+      379.89410400390625,
+      296.0495300292969,
+      401.5926208496094
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "8-bit or 16-bit which is only a small fraction of the native\nsymbol size of modern processors (typically 64-bit).\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P003-B00037",
+    "paper_id": "R043",
+    "pdf_page": 3,
+    "bbox": [
+      55.481781005859375,
+      403.461669921875,
+      296.0594177246094,
+      484.33905029296875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The basis for the vectorized polynomial multiplication\nis the well known Russian peasant multiplication algo-\nrithm [14] (also known as Egyptian multiplication). Fig. 2\nand Fig. 3 illustrate the manual multiplication of two integers\nby only using integer doubling, halving, and addition. The\nclassical multiplication tables for numbers from one to ten\nare not required.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P003-B00038",
+    "paper_id": "R043",
+    "pdf_page": 3,
+    "bbox": [
+      88.24559020996094,
+      502.0185852050781,
+      141.01052856445312,
+      576.5353393554688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "21\n39\n10\n78\n5\n156\n2\n312\n1\n624\n0\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P003-B00039",
+    "paper_id": "R043",
+    "pdf_page": 3,
+    "bbox": [
+      197.7556610107422,
+      500.3739929199219,
+      263.2803039550781,
+      576.534912109375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "21\n39\n+\n10\n78\n5\n156\n+\n2\n312\n1\n624\n=\n819\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P003-B00040",
+    "paper_id": "R043",
+    "pdf_page": 3,
+    "bbox": [
+      55.481781005859375,
+      598.861083984375,
+      296.05999755859375,
+      660.0132446289062
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Figure 2.\nRussian peasant multiplication: to multiply two integers (e.g.\n21 · 39) they are written next to each other and then the left-hand column\nis successively halved (rounding down), while the right-hand column is\ndoubled, until 1 is reached in the left-hand column. Now each line with\neven numbers in the left-hand column is crossed out and the remaining\nrows of the right-hand column are added up. The sum corresponds to the\nproduct of the two integers (21 · 39 = 819).\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P003-B00041",
+    "paper_id": "R043",
+    "pdf_page": 3,
+    "bbox": [
+      55.48210144042969,
+      673.2290649414062,
+      296.0499572753906,
+      706.7630615234375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "This concept can be extended to multiplication of two\npolynomials in GF(2r) [15] as shown in Fig. 4. Halving and\ndoubling is performed with single left (line 8) and right shifts\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P003-B00042",
+    "paper_id": "R043",
+    "pdf_page": 3,
+    "bbox": [
+      372.0914001464844,
+      71.4475326538086,
+      377.02288818359375,
+      81.31050872802734
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "7\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P003-B00043",
+    "paper_id": "R043",
+    "pdf_page": 3,
+    "bbox": [
+      327.1899108886719,
+      105.12239837646484,
+      332.12139892578125,
+      114.9853744506836
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "5\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P003-B00044",
+    "paper_id": "R043",
+    "pdf_page": 3,
+    "bbox": [
+      485.0246276855469,
+      74.2530746459961,
+      494.8876037597656,
+      84.11605072021484
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "14\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P003-B00045",
+    "paper_id": "R043",
+    "pdf_page": 3,
+    "bbox": [
+      414.1861877441406,
+      96.70333099365234,
+      419.11767578125,
+      106.5663070678711
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P003-B00046",
+    "paper_id": "R043",
+    "pdf_page": 3,
+    "bbox": [
+      431.7041015625,
+      147.21717834472656,
+      441.56707763671875,
+      157.0801544189453
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "28\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P003-B00047",
+    "paper_id": "R043",
+    "pdf_page": 3,
+    "bbox": [
+      314.4902038574219,
+      211.86105346679688,
+      555.0606689453125,
+      246.38145446777344
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Figure 3.\nGraphical illustration of a Russian peasant multiplication for\n5 · 7: groups of 7 are reordered by halving and doubling. If the halving\nstep leaves a remainder (empty dots), it has to be summed up with all other\nremainders to obtain the ﬁnal result.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P003-B00048",
+    "paper_id": "R043",
+    "pdf_page": 3,
+    "bbox": [
+      320.1876525878906,
+      266.0989074707031,
+      459.34765625,
+      276.0770263671875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1: procedure GFMULT POLY(a, b)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P003-B00049",
+    "paper_id": "R043",
+    "pdf_page": 3,
+    "bbox": [
+      320.1866455078125,
+      277.5218505859375,
+      467.3117370605469,
+      335.14007568359375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2:\np ←0\n3:\nwhile a ̸= 0 AND b ̸= 0 do\n4:\nif LSB(b) = 1 then\n5:\np ←p ⊕a\n6:\nend if\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P003-B00050",
+    "paper_id": "R043",
+    "pdf_page": 3,
+    "bbox": [
+      320.1866455078125,
+      336.6991271972656,
+      449.5270690917969,
+      347.0916748046875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "7:\nmsb set ←MSB(a)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P003-B00051",
+    "paper_id": "R043",
+    "pdf_page": 3,
+    "bbox": [
+      316.24151611328125,
+      348.5355529785156,
+      474.2070617675781,
+      406.2689208984375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "8:\na ←LeftShiftByOne(a)\n9:\nif msb set = 1 then\n10:\na ←a ⊕PP\n11:\nend if\n12:\nb ←RightShiftByOne(b)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P003-B00052",
+    "paper_id": "R043",
+    "pdf_page": 3,
+    "bbox": [
+      316.24249267578125,
+      408.12725830078125,
+      392.98040771484375,
+      441.6611328125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "13:\nend while\n14:\nreturn p\n15: end procedure\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P003-B00053",
+    "paper_id": "R043",
+    "pdf_page": 3,
+    "bbox": [
+      314.4902038574219,
+      464.88916015625,
+      555.076416015625,
+      499.4104309082031
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Figure 4.\nModiﬁed Russian peasant algorithm for polynomial multiplica-\ntion in a Galois Field. LSB(x) gives the least signiﬁcant bit of x, whereas\nMSB(x) returns the most signiﬁcant bit of x. PP denotes the primitive\npolynomial that generates the Galois ﬁeld.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P003-B00054",
+    "paper_id": "R043",
+    "pdf_page": 3,
+    "bbox": [
+      314.4902038574219,
+      533.9042358398438,
+      555.0689697265625,
+      579.3469848632812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "(line 12) and addition of the uneven lines with bitwise XOR\n(line 5). The modular reduction by the generator polynomial\n(line 10) ensures that the result will again be a polynomial\nof degree less than r.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P003-B00055",
+    "paper_id": "R043",
+    "pdf_page": 3,
+    "bbox": [
+      314.4902038574219,
+      582.3383178710938,
+      555.0618896484375,
+      710.5599365234375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Since only XOR, AND and shift operations are used,\nthe algorithm can be vectorized with the integer part of\nthe Streaming SIMD Extensions (SSE) [5]. The presented\nimplementation uses SSE compiler API extensions, the so\ncalled intrinsics [16]. The core multiplication code uses\nonly integer SIMD instructions available in SSE version 2,\nbut some instructions from SSE version 3 and 4 (shufﬂe,\nmin/max, extract) can be beneﬁcial for reducing the number\nof loop cycles. The full implementation therefore mixes in-\ntrinsics of various SSE versions with inlined scalar assembly.\nThe selection of an appropriate Galois ﬁeld strongly depends\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P003-B00056",
+    "paper_id": "R043",
+    "pdf_page": 3,
+    "bbox": [
+      300.0,
+      740.894287109375,
+      312.0,
+      748.894287109375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "292\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P004-B00057",
+    "paper_id": "R043",
+    "pdf_page": 4,
+    "bbox": [
+      55.90214157104492,
+      72.30257415771484,
+      296.4806823730469,
+      343.57196044921875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "on the available SIMD instructions for the corresponding\nelement size. As a result the ﬁeld GF(216) was chosen\nsuch that eight 16-bit ﬁeld elements can be processed in\nparallel inside the 128-bit wide SSE registers. Since the\ncheck of the break condition after every loop cycle imposes\na severe branch overhead, it is more efﬁcient to simply\nexecute the while loop 16 times (which is the worst case\nfor a minimal value of a and a maximum value of b).\nIt would be desirable to choose the element size even\nsmaller (GF(28)) to reduce the maximum number of loop\ncycles to 8. However, current SSE versions do not support\nthe required shift instructions for less than 16-bit wide\nintegers and emulation of the missing shift instruction is\nnot expedient. A more efﬁcient approach is to determine\nthe number of loop cycles dynamically and in advance.\nFig. 5 illustrates the vectorized search for the maximum loop\ncycles Lmax for two vectors ai and bi where i ∈{0, . . . , 7}:\nDue to the commutative nature of the multiplication it is\npossible to interchange multiplier and multiplicand, such\nthat the vector bi holds the smaller of both elements and\nthe vector ai holds the larger. Now the number of loops\nthat have to be calculated depends on the highest bit of any\nbi = b15\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P004-B00058",
+    "paper_id": "R043",
+    "pdf_page": 4,
+    "bbox": [
+      80.802734375,
+      331.0181884765625,
+      101.25184631347656,
+      345.1886291503906
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "i b14\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P004-B00059",
+    "paper_id": "R043",
+    "pdf_page": 4,
+    "bbox": [
+      93.39157104492188,
+      331.0181884765625,
+      124.70338439941406,
+      345.1886291503906
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "i . . . b0\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P004-B00060",
+    "paper_id": "R043",
+    "pdf_page": 4,
+    "bbox": [
+      68.55425262451172,
+      349.1569519042969,
+      195.54714965820312,
+      368.07537841796875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Lmax = max(\nmax\nm∈{0,...,15} m · bm\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P004-B00061",
+    "paper_id": "R043",
+    "pdf_page": 4,
+    "bbox": [
+      188.55332946777344,
+      350.8617248535156,
+      296.4734191894531,
+      363.1633605957031
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "i )\n∀i ∈{0, . . . , 7}\n(6)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P004-B00062",
+    "paper_id": "R043",
+    "pdf_page": 4,
+    "bbox": [
+      123.09949493408203,
+      453.2745361328125,
+      194.46353149414062,
+      476.5754699707031
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "MSBw =\n1\n2w −1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P004-B00063",
+    "paper_id": "R043",
+    "pdf_page": 4,
+    "bbox": [
+      197.29107666015625,
+      449.9855041503906,
+      213.2753448486328,
+      460.439453125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "w−1\n\u000b\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P004-B00064",
+    "paper_id": "R043",
+    "pdf_page": 4,
+    "bbox": [
+      198.8968505859375,
+      473.950439453125,
+      211.67005920410156,
+      480.8544921875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "i=0\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P004-B00065",
+    "paper_id": "R043",
+    "pdf_page": 4,
+    "bbox": [
+      214.9219970703125,
+      458.2411193847656,
+      296.4730224609375,
+      470.33843994140625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "i2i.\n(7)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P004-B00066",
+    "paper_id": "R043",
+    "pdf_page": 4,
+    "bbox": [
+      55.901737213134766,
+      486.54913330078125,
+      296.4794006347656,
+      709.4581298828125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "For uniformly distributed 16-bit words (without the zero\nword) the mean MSB position is therefore equal to\nMSB16 ≈14. Since many ﬁle storage formats display\na high entropy (e.g. through compression or encryption)\nit is more promising to focus on the generator matrix\nelements. Fig. 6 shows the MSB distribution of the non-\nidentity matrix elements for different values of n and k.\nCertain combinations lead to elements with a lower average\nMSB position and are therefore particularly suited for this\nalgorithm. The Shift, XOR, and AND steps of the actual\nmultiplication are performed analogous to the scalar algo-\nrithm in Fig. 4. Since the calculation of the independent\nvector components can take differing branches while bound\nto the same SIMD execution path, masking of individual\nvector components is extensively used. Fig. 7 shows the\nvectorized implementation of the while loop (lines 4 to 12\nin the scalar algorithm). For the full encoding and decoding\noperations (multiplication of a matrix row with a vector)\nthe vectorized multiplications and additions can be easily\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P004-B00067",
+    "paper_id": "R043",
+    "pdf_page": 4,
+    "bbox": [
+      359.659912109375,
+      73.75238800048828,
+      524.4447021484375,
+      81.24893188476562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "a0\na1\na2\na3\na4\na5\na6\na7\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P004-B00068",
+    "paper_id": "R043",
+    "pdf_page": 4,
+    "bbox": [
+      360.0648193359375,
+      97.11432647705078,
+      524.039794921875,
+      104.61007690429688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "b0\nb1\nb2\nb3\nb4\nb5\nb6\nb7\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P004-B00069",
+    "paper_id": "R043",
+    "pdf_page": 4,
+    "bbox": [
+      358.2996826171875,
+      118.65387725830078,
+      525.804931640625,
+      126.14938354492188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "m0\nm1\nm2\nm3\nm4\nm5\nm6\nm7\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P004-B00070",
+    "paper_id": "R043",
+    "pdf_page": 4,
+    "bbox": [
+      359.9381103515625,
+      141.1041259765625,
+      524.16748046875,
+      148.59963989257812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "s0\ns1\ns2\ns3\ns4\ns5\ns6\ns7\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P004-B00071",
+    "paper_id": "R043",
+    "pdf_page": 4,
+    "bbox": [
+      357.62945556640625,
+      153.69488525390625,
+      526.9334716796875,
+      171.04983520507812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "OR\nOR\nOR\nOR\nOR\nOR\nOR\nOR\nm0\nm1\nm2\nm3\nm4\nm5\nm6\nm7\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P004-B00072",
+    "paper_id": "R043",
+    "pdf_page": 4,
+    "bbox": [
+      358.2996826171875,
+      186.00457763671875,
+      525.804931640625,
+      193.50003051757812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "m0\nm1\nm2\nm3\nm4\nm5\nm6\nm7\nm0\nm1\nm4\nm5\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P004-B00073",
+    "paper_id": "R043",
+    "pdf_page": 4,
+    "bbox": [
+      359.9381103515625,
+      208.454833984375,
+      524.16650390625,
+      215.95022583007812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "s0\ns1\ns2\ns3\ns4\ns5\ns6\ns7\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P004-B00074",
+    "paper_id": "R043",
+    "pdf_page": 4,
+    "bbox": [
+      357.62945556640625,
+      221.04559326171875,
+      526.9334716796875,
+      238.40151977539062
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "OR\nOR\nOR\nOR\nOR\nOR\nOR\nOR\nm0\nm1\nm2\nm3\nm4\nm5\nm6\nm7\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P004-B00075",
+    "paper_id": "R043",
+    "pdf_page": 4,
+    "bbox": [
+      358.2996826171875,
+      253.35528564453125,
+      525.804931640625,
+      260.8517150878906
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "m0\nm1\nm2\nm3\nm4\nm5\nm6\nm7\nm0\nm4\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P004-B00076",
+    "paper_id": "R043",
+    "pdf_page": 4,
+    "bbox": [
+      359.9381103515625,
+      275.8053894042969,
+      524.16650390625,
+      283.30206298828125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "s0\ns1\ns2\ns3\ns4\ns5\ns6\ns7\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P004-B00077",
+    "paper_id": "R043",
+    "pdf_page": 4,
+    "bbox": [
+      357.62945556640625,
+      288.3971862792969,
+      526.9334716796875,
+      305.7522888183594
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "OR\nOR\nOR\nOR\nOR\nOR\nOR\nOR\nm0\nm1\nm2\nm3\nm4\nm5\nm6\nm7\nm0\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P004-B00078",
+    "paper_id": "R043",
+    "pdf_page": 4,
+    "bbox": [
+      412.181396484375,
+      331.5158386230469,
+      460.78021240234375,
+      341.3788146972656
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "m0\nbsr(\n)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P004-B00079",
+    "paper_id": "R043",
+    "pdf_page": 4,
+    "bbox": [
+      314.90106201171875,
+      355.79437255859375,
+      555.4715576171875,
+      408.06982421875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Figure 5.\nIllustration of the SIMD instructions to ﬁnd the required number\nif loop cycles. White boxes represent the values in the vector registers, the\ngrey boxes indicate which remaining elements need to be ORed and the\nhatched boxes represent the bitwise SIMD instructions. The arrows show\nthe order of the SIMD shufﬂe instructions. Dashed arrows indicate the\nsubsequent reuse of the contents of the vector register.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P004-B00080",
+    "paper_id": "R043",
+    "pdf_page": 4,
+    "bbox": [
+      314.90142822265625,
+      526.9744873046875,
+      555.4793090820312,
+      714.3739624023438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "In addition to the SIMD instruction extensions of com-\nmodity processors, the use of graphics processing units\n(GPUs) for non-graphics algorithms has evolved rapidly.\nOriginally, GPUs could only be used for general purpose\ncomputation by exploiting pure graphics APIs such as\nOpenGL and DirectX with serious constraints on ﬂexibil-\nity and portability. With the introduction of the Compute\nUniﬁed Device Architecture (CUDA) [17] by NIVIDA in\n2006, a comprehensive programing model together with de-\nvelopment tools and compilers became available. In 2009 the\nOpen Computing Language (OpenCL) [18] was standard-\nized deﬁning a framework for executing programs across\nheterogeneous systems containing CPUs, GPGPUs and other\nkinds of processors (e.g. DSPs and FPGAs). Today, GPGPUs\ndisplay a much higher performance per price ratio than\ncommodity processors, with typically hundreds or thousands\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P004-B00081",
+    "paper_id": "R043",
+    "pdf_page": 4,
+    "bbox": [
+      300.0,
+      740.894287109375,
+      312.0,
+      748.894287109375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "293\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P005-B00082",
+    "paper_id": "R043",
+    "pdf_page": 5,
+    "bbox": [
+      95.3139419555664,
+      75.89423370361328,
+      298.57708740234375,
+      83.38980102539062
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "b0\nb1\nb2\nb3\nb4\nb5\nb6\nb7\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P005-B00083",
+    "paper_id": "R043",
+    "pdf_page": 5,
+    "bbox": [
+      97.0078353881836,
+      98.66425323486328,
+      297.37701416015625,
+      105.56831359863281
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1\n1\n1\n1\n1\n1\n1\n1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P005-B00084",
+    "paper_id": "R043",
+    "pdf_page": 5,
+    "bbox": [
+      97.00684356689453,
+      126.72675323486328,
+      297.37701416015625,
+      133.6308135986328
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1\n1\n1\n1\n1\n1\n1\n1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P005-B00085",
+    "paper_id": "R043",
+    "pdf_page": 5,
+    "bbox": [
+      93.54877471923828,
+      142.3331298828125,
+      300.3421630859375,
+      149.82870483398438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "m0\nm1\nm2\nm3\nm4\nm5\nm6\nm7\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P005-B00086",
+    "paper_id": "R043",
+    "pdf_page": 5,
+    "bbox": [
+      398.89654541015625,
+      111.49212646484375,
+      503.71160888671875,
+      136.4453887939453
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "0x0000\nif LSB(bi) = 0\n0xFFFF\nif LSB(bi) = 1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P005-B00087",
+    "paper_id": "R043",
+    "pdf_page": 5,
+    "bbox": [
+      95.01496124267578,
+      158.99188232421875,
+      298.87506103515625,
+      166.48837280273438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "p0\np1\np2\np3\np4\np5\np6\np7\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P005-B00088",
+    "paper_id": "R043",
+    "pdf_page": 5,
+    "bbox": [
+      91.68559265136719,
+      172.02792358398438,
+      302.7008361816406,
+      189.11581420898438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "XOR\nXOR\nXOR\nXOR\nXOR\nXOR\nXOR\nXOR\na0\na1\na2\na3\na4\na5\na6\na7\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P005-B00089",
+    "paper_id": "R043",
+    "pdf_page": 5,
+    "bbox": [
+      91.49551391601562,
+      200.05093383789062,
+      302.8905029296875,
+      217.17825317382812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "AND\nAND\nAND\nAND\nAND\nAND\nAND\nAND\nm0\nm1\nm2\nm3\nm4\nm5\nm6\nm7\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P005-B00090",
+    "paper_id": "R043",
+    "pdf_page": 5,
+    "bbox": [
+      95.5584716796875,
+      227.1573486328125,
+      298.3325500488281,
+      234.65280151367188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "t0\nt1\nt2\nt3\nt4\nt5\nt6\nt7\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P005-B00091",
+    "paper_id": "R043",
+    "pdf_page": 5,
+    "bbox": [
+      355.02435302734375,
+      174.1329345703125,
+      523.406982421875,
+      197.76698303222656
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Calculate pi ⊕ai and use mi to mask out\nall results ti for all i with LSB(bi) = 0:\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P005-B00092",
+    "paper_id": "R043",
+    "pdf_page": 5,
+    "bbox": [
+      93.54877471923828,
+      243.357666015625,
+      300.3421630859375,
+      250.85324096679688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "m0\nm1\nm2\nm3\nm4\nm5\nm6\nm7\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P005-B00093",
+    "paper_id": "R043",
+    "pdf_page": 5,
+    "bbox": [
+      89.0036849975586,
+      256.1759338378906,
+      305.38330078125,
+      273.12628173828125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "ANDN\nANDN\nANDN\nANDN\nANDN\nANDN\nANDN\nANDN\np0\np1\np2\np3\np4\np5\np6\np7\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P005-B00094",
+    "paper_id": "R043",
+    "pdf_page": 5,
+    "bbox": [
+      95.5584716796875,
+      294.50799560546875,
+      298.3325500488281,
+      302.00360107421875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "t0\nt1\nt2\nt3\nt4\nt5\nt6\nt7\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P005-B00095",
+    "paper_id": "R043",
+    "pdf_page": 5,
+    "bbox": [
+      95.01496124267578,
+      310.5301513671875,
+      298.87506103515625,
+      318.0257568359375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "p0\np1\np2\np3\np4\np5\np6\np7\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P005-B00096",
+    "paper_id": "R043",
+    "pdf_page": 5,
+    "bbox": [
+      94.9090347290039,
+      327.5452880859375,
+      298.98199462890625,
+      335.0418701171875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "a0\na1\na2\na3\na4\na5\na6\na7\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P005-B00097",
+    "paper_id": "R043",
+    "pdf_page": 5,
+    "bbox": [
+      93.54877471923828,
+      394.89599609375,
+      300.3421630859375,
+      402.3915710449219
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "m0\nm1\nm2\nm3\nm4\nm5\nm6\nm7\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P005-B00098",
+    "paper_id": "R043",
+    "pdf_page": 5,
+    "bbox": [
+      355.0243225097656,
+      328.0255432128906,
+      513.4818115234375,
+      361.99114990234375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Check for the most signiﬁcant bit of\nai using a HighBit mask (0x8000) and\ncreate a mask mi.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P005-B00099",
+    "paper_id": "R043",
+    "pdf_page": 5,
+    "bbox": [
+      396.44024658203125,
+      369.91082763671875,
+      506.17669677734375,
+      394.8650817871094
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "0x0000\nif MSB(ai) = 0\n0xFFFF\nif MSB(ai) = 1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P005-B00100",
+    "paper_id": "R043",
+    "pdf_page": 5,
+    "bbox": [
+      94.9090347290039,
+      411.73291015625,
+      298.98199462890625,
+      419.2294921875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "a0\na1\na2\na3\na4\na5\na6\na7\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P005-B00101",
+    "paper_id": "R043",
+    "pdf_page": 5,
+    "bbox": [
+      91.95289611816406,
+      423.9287109375,
+      302.4309997558594,
+      430.832763671875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "≪1\n≪1\n≪1\n≪1\n≪1\n≪1\n≪1\n≪1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P005-B00102",
+    "paper_id": "R043",
+    "pdf_page": 5,
+    "bbox": [
+      94.9090347290039,
+      439.7954406738281,
+      298.98199462890625,
+      447.2920227050781
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "a0\na1\na2\na3\na4\na5\na6\na7\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P005-B00103",
+    "paper_id": "R043",
+    "pdf_page": 5,
+    "bbox": [
+      411.5378723144531,
+      432.72186279296875,
+      466.88092041015625,
+      444.06488037109375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "ai ←ai ≪1.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P005-B00104",
+    "paper_id": "R043",
+    "pdf_page": 5,
+    "bbox": [
+      94.9090347290039,
+      456.63336181640625,
+      298.98199462890625,
+      464.12896728515625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "a0\na1\na2\na3\na4\na5\na6\na7\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P005-B00105",
+    "paper_id": "R043",
+    "pdf_page": 5,
+    "bbox": [
+      91.49551391601562,
+      497.5132141113281,
+      302.8905029296875,
+      514.6416625976562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "AND\nAND\nAND\nAND\nAND\nAND\nAND\nAND\nm0\nm1\nm2\nm3\nm4\nm5\nm6\nm7\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P005-B00106",
+    "paper_id": "R043",
+    "pdf_page": 5,
+    "bbox": [
+      95.5584716796875,
+      524.62060546875,
+      298.3325500488281,
+      532.1162109375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "t0\nt1\nt2\nt3\nt4\nt5\nt6\nt7\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P005-B00107",
+    "paper_id": "R043",
+    "pdf_page": 5,
+    "bbox": [
+      355.0243225097656,
+      460.0953674316406,
+      523.3990478515625,
+      507.4012451171875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Calculate (ai ⊕PP) with PP being the\nprimitive polynomial of the used Galois\nField and use mi to mask out all results\nti for all i with MSB(ai) = 0:\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P005-B00108",
+    "paper_id": "R043",
+    "pdf_page": 5,
+    "bbox": [
+      93.54877471923828,
+      540.8209838867188,
+      300.3421630859375,
+      548.3165283203125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "m0\nm1\nm2\nm3\nm4\nm5\nm6\nm7\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P005-B00109",
+    "paper_id": "R043",
+    "pdf_page": 5,
+    "bbox": [
+      89.0036849975586,
+      553.6383666992188,
+      305.38330078125,
+      570.7667846679688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "ANDN\nANDN\nANDN\nANDN\nANDN\nANDN\nANDN\nANDN\na0\na1\na2\na3\na4\na5\na6\na7\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P005-B00110",
+    "paper_id": "R043",
+    "pdf_page": 5,
+    "bbox": [
+      95.5584716796875,
+      591.9703369140625,
+      298.3325500488281,
+      599.4658813476562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "t0\nt1\nt2\nt3\nt4\nt5\nt6\nt7\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P005-B00111",
+    "paper_id": "R043",
+    "pdf_page": 5,
+    "bbox": [
+      94.9090347290039,
+      608.1707153320312,
+      298.98199462890625,
+      615.6672973632812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "a0\na1\na2\na3\na4\na5\na6\na7\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P005-B00112",
+    "paper_id": "R043",
+    "pdf_page": 5,
+    "bbox": [
+      91.95289611816406,
+      625.91943359375,
+      302.4309997558594,
+      644.1074829101562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "b0\nb1\nb2\nb3\nb4\nb5\nb6\nb7\n≫1\n≫1\n≫1\n≫1\n≫1\n≫1\n≫1\n≫1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P005-B00113",
+    "paper_id": "R043",
+    "pdf_page": 5,
+    "bbox": [
+      95.3139419555664,
+      653.98193359375,
+      298.57708740234375,
+      661.4774780273438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "b0\nb1\nb2\nb3\nb4\nb5\nb6\nb7\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P005-B00114",
+    "paper_id": "R043",
+    "pdf_page": 5,
+    "bbox": [
+      412.51934814453125,
+      646.9697265625,
+      465.90081787109375,
+      658.312744140625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "bi ←bi ≫1.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P005-B00115",
+    "paper_id": "R043",
+    "pdf_page": 5,
+    "bbox": [
+      56.48416519165039,
+      675.9796142578125,
+      555.4414672851562,
+      692.7467041015625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Figure 7.\nSSE adaption of the loop body of algorithm 4 using 128-bit wide XMM registers. SSE instructions are hatched, masks are colored grey. Dashed\narrows indicate the subsequent reuse of the contents of the vector register.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P005-B00116",
+    "paper_id": "R043",
+    "pdf_page": 5,
+    "bbox": [
+      300.0,
+      740.894287109375,
+      312.0,
+      748.894287109375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "294\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P006-B00117",
+    "paper_id": "R043",
+    "pdf_page": 6,
+    "bbox": [
+      56.11274719238281,
+      368.64447021484375,
+      296.6849060058594,
+      394.2889099121094
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Figure 6. MSB distribution in the non-identity matrix elements for given n\nand k in GF(216). The ﬁeld was constructed with the primitive polynomial\nh(x) = 1 + x4 + x13 + x15 + x16.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P006-B00118",
+    "paper_id": "R043",
+    "pdf_page": 6,
+    "bbox": [
+      56.11274719238281,
+      429.128662109375,
+      296.6904296875,
+      699.3820190429688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "of execution units. In general, applications with a high\ndegree of data level parallelism can achieve high perfor-\nmance speedups on these particular many-core architectures.\nHowever, the cost of the data transfers between host and\nGPU, the memory and cache hierarchies inside the GPU and\ntheir limitations, as well as the hardware architecture itself\nand ﬁnally the execution model have to be well understood\nin order to develop efﬁcient parallel algorithms. Fig. 8\ndepicts the architecture of the NVIDA Fermi Streaming Mul-\ntiprocessor (SM), which consists of 32 CUDA cores, each\nequipped with an integer and a ﬂoating point unit. Each SM\nhas 16 load/store units (LD/ST) and a special function unit\n(SFU) to execute transcendental instructions. The Streaming\nMultiprocessors are the basic building blocks of a GPU\nand, depending on the intended performance, multiple of\nthem form the GPU together with the required amount of\non-board memory and further supporting hardware. From\na developer’s perspective the GPU appears as a highly\nmulti-threaded compute device which executes threads in\na single-instruction, multiple-thread fashion (SIMT) [20].\nThreads are mapped to the scalar cores and execute the same\nsequence of instructions, the so called kernel, independently.\nKernels are designed with minimal extensions to the C/C++\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P006-B00119",
+    "paper_id": "R043",
+    "pdf_page": 6,
+    "bbox": [
+      393.8254089355469,
+      178.59576416015625,
+      476.7078857421875,
+      184.35301208496094
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "64KB Share Memory / L1 Cache\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P006-B00120",
+    "paper_id": "R043",
+    "pdf_page": 6,
+    "bbox": [
+      380.16876220703125,
+      142.8525390625,
+      510.8341064453125,
+      152.80796813964844
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "16 x\n16 x\n16 x\n4 x\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P006-B00121",
+    "paper_id": "R043",
+    "pdf_page": 6,
+    "bbox": [
+      314.50274658203125,
+      278.8305969238281,
+      555.0733032226562,
+      286.7209777832031
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Figure 8.\nArchitecture of the Fermi Streaming Multiprocessor (SM)[19].\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P006-B00122",
+    "paper_id": "R043",
+    "pdf_page": 6,
+    "bbox": [
+      314.50274658203125,
+      370.3822021484375,
+      555.0802612304688,
+      593.285400390625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "In principle GPUs also suffer from the high access\nlatencies of their onboard memory, but they pursue vari-\nous strategies to overcome this limitation and to enable a\nmassively parallel throughput: GPGPUs typically use large\nregister ﬁles which are shared between the active threads\nand additionally offer explicitly managed caches to keep\ndata local to the computation. Ideally, the execution units\nare overcommitted to a high degree. In conjunction with\nthe ability to perform very fast thread context switches,\nthis enables an effective hiding of memory access latencies.\nA prerequisite is the abundance of arithmetic operations\nthat can be quickly switched to, if a previous load or\nstore instruction incurred a long latency. Consequently, the\npolynomial multiplication algorithm in Fig. 4 is ideal for\nthe use with a GPGPU accelerator. Unlike the lookup based\nalgorithm, it uses only arithmetic operations which help\nhiding the necessary latencies of the load operations of\nmultiplier and multiplicand as well as the store operation\nof the result.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P006-B00123",
+    "paper_id": "R043",
+    "pdf_page": 6,
+    "bbox": [
+      314.50274658203125,
+      596.9258422851562,
+      555.0805053710938,
+      713.3099365234375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "For the use as an accelerator for storage applications the\nperformance of the data transfer to the GPU and back to the\nhost is crucial. The bandwidth is limited by the maximum\nbandwidth of the PCIe interface which strongly depends on\nthe maximum packet payload size that is supported by the\nPCIe controller. With typical efﬁciencies between 80% and\n85% [21] the theoretically achievable PCIe 2.0 bidirectional\nbandwidth of 8 GB/s is already signiﬁcantly reduced. Fig. 9\nshows the PCIe bandwidth of a NVIDIA GTX580 GPU\ndepending on the size of the transferred block using page-\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P006-B00124",
+    "paper_id": "R043",
+    "pdf_page": 6,
+    "bbox": [
+      300.0,
+      740.894287109375,
+      312.0,
+      748.894287109375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "295\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P007-B00125",
+    "paper_id": "R043",
+    "pdf_page": 7,
+    "bbox": [
+      56.52000045776367,
+      72.30257415771484,
+      297.08782958984375,
+      188.68861389160156
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "locked memory. This bandwidth sets the upper theoretical\nlimit for differential encoding, for full encoding or decoding\nsigniﬁcantly more data has to be transferred from the host to\nthe GPU than back and the overall performance is reduced\naccordingly. To hide PCIe latencies kernel execution and\ntransfer can be overlapped by deﬁning multiple streams.\nFig. 10 shows the asynchronous execution of a multiplication\nkernel with four overlapping streams. In this case two third\nof the communication can be hidden behind the kernel\nexecution.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P007-B00126",
+    "paper_id": "R043",
+    "pdf_page": 7,
+    "bbox": [
+      56.52000045776367,
+      397.3926086425781,
+      297.0903015136719,
+      414.16046142578125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Figure 9.\nPCI express bandwidth in both directions (host to GPU and\nGPU to host) using page-locked memory.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P007-B00127",
+    "paper_id": "R043",
+    "pdf_page": 7,
+    "bbox": [
+      71.04824829101562,
+      480.1974182128906,
+      107.37357330322266,
+      523.7362060546875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Stream 1\nStream 2\nStream 3\nStream 4\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P007-B00128",
+    "paper_id": "R043",
+    "pdf_page": 7,
+    "bbox": [
+      56.52000045776367,
+      558.9774169921875,
+      297.0982360839844,
+      593.4987182617188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Figure 10.\nAsynchronous execution of a multiplication kernel with four\nstreams. Empty boxes represent transfers from the host to the GPU, boxes\nﬁlled grey indicate kernel execution time and hatched boxes represent\ntransfers from the GPU back to the host.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P007-B00129",
+    "paper_id": "R043",
+    "pdf_page": 7,
+    "bbox": [
+      56.52000045776367,
+      652.2484741210938,
+      297.0877380371094,
+      709.4537353515625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The performance of the vectorized polynomial multipli-\ncation strongly depends on the number of loop cycles that\nhave to be calculated. Fig. 12 shows the multiplication\nperformance with pseudo-random numbers depending on\nthe number of necessary loop cycles for four different\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P007-B00130",
+    "paper_id": "R043",
+    "pdf_page": 7,
+    "bbox": [
+      314.9090270996094,
+      72.25454711914062,
+      555.494873046875,
+      366.2280578613281
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "implementations: Lmax can be determined dynamically as\ndescribed in Fig. 5 which introduces a ﬁxed number of\nSSE instructions before the actual multiplication. In case\nof differential encoding the multiplicand is a ﬁxed matrix\nelement and the number of loop cycles can be identiﬁed in\nadvance for a large number of elements and simply passed to\nthe multiplication routine as an argument. In the latter case\nall branches can be eliminated for maximum performance\nby providing fully unrolled versions of the multiplication\nfunction for every possible number of loop cycles. The most\nstraightforward implementation uses a conditional branch to\nbreak out of the loop in case one of the vector registers\nis zero. All implementations (except the latter) showed a\nslightly better performance than a logarithm based lookup ta-\nble multiplication in the worst case. Depending on the actual\nnumber of loop cycles the performance becomes drastically\nbetter. All measurements were performed with buffer sizes\nof 50 MiB, so that the table-based implementation could\nfully beneﬁt from the processor caches, while the polynomial\nimplementation works largely cache-independent (except for\nread-ahead of the multiplication arguments). SSE also allows\nto store non-temporal data directly to the memory without\nwriting to the caches ﬁrst. This is ideal for the ﬁnal encoding\nresult which is very unlikely to be used again in the CPU\ndomain.\nFig. 11 shows the behavior of both algorithms\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P007-B00131",
+    "paper_id": "R043",
+    "pdf_page": 7,
+    "bbox": [
+      314.9100036621094,
+      555.7608642578125,
+      555.4884033203125,
+      599.158935546875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Figure 11.\nPerformance of both algorithms during startup. Cold cache\nmisses are visible in the beginning. Polynomial multiplication perfor-\nmance is afterwards stable, while lookup multiplication performance slowly\nincreases until the logarithm tables are fully cached. The polynomial\nalgorithm performs the full 16 loop cycles.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P007-B00132",
+    "paper_id": "R043",
+    "pdf_page": 7,
+    "bbox": [
+      314.9100036621094,
+      616.6931762695312,
+      555.4807739257812,
+      709.4541015625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "at startup by periodically sampling the 64-bit Time Stamp\nCounter available on x86 processors [22]. In every time\nstep 32 multiplications are performed and the number of\nprocessor cycles are measured (processes are pinned to a\nﬁxed CPU core and executed with real-time priority). Cold\ncache misses affect both algorithms in the very beginning.\nPolynomial multiplication performance then immediately\nstabilizes, whereas the table-based multiplication slowly\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P007-B00133",
+    "paper_id": "R043",
+    "pdf_page": 7,
+    "bbox": [
+      300.0,
+      740.894287109375,
+      312.0,
+      748.894287109375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "296\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P008-B00134",
+    "paper_id": "R043",
+    "pdf_page": 8,
+    "bbox": [
+      57.3697509765625,
+      241.27389526367188,
+      556.3262329101562,
+      258.0409851074219
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Figure 12.\nMultiplication performance for different implementations depending on the number of loop cycles. Measurements were performed on a single\ncore of an Intel Core i7 CPU clocked at 2.80 GHz.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P008-B00135",
+    "paper_id": "R043",
+    "pdf_page": 8,
+    "bbox": [
+      56.73554611206055,
+      323.52154541015625,
+      297.3033447265625,
+      357.0556335449219
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The polynomial multiplication was implemented with\nthe CUDA framework (version 3.2) and executed on a\nNVIDIA GTX580 GPU (Tab. II). Two buffers containing the\n",
+    "overlapping_table_regions": [
+      "R043-P008-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P008-B00136",
+    "paper_id": "R043",
+    "pdf_page": 8,
+    "bbox": [
+      94.12871551513672,
+      367.34503173828125,
+      259.9133605957031,
+      384.1120910644531
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Table II\nFEATURES OF THE NVIDIA GTX 580 GPU [23].\n",
+    "overlapping_table_regions": [
+      "R043-P008-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P008-B00137",
+    "paper_id": "R043",
+    "pdf_page": 8,
+    "bbox": [
+      109.36493682861328,
+      399.17547607421875,
+      244.67739868164062,
+      462.6939697265625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "No. of SMs\n16\nNo. of cores\n512\nProcessor clock\n1544 MHz\nGDDR5 Memory\n1536 MB\nMemory clock\n2004 MHz\nPeak memory bandwidth\n192.4 GB/s\nInterface\nPCIe 2.0 x16\n",
+    "overlapping_table_regions": [
+      "R043-P008-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P008-B00138",
+    "paper_id": "R043",
+    "pdf_page": 8,
+    "bbox": [
+      56.73554611206055,
+      479.3934326171875,
+      297.3132019042969,
+      643.1187744140625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "multiplication arguments are transferred to the GPU. Every\nindividual multiplication is then mapped to one thread and\nexecuted and the buffer containing the result is transferred\nback. Since divergent execution paths of threads on the same\nmultiprocessor lead to strict serialization, the multiplication\nis performed with the full number of loop cycles. Fig. 13\nshows the overall performance (including all communication\noverhead) for up to four overlapping streams depending\non the block size of the argument and result buffers. As\nexpected the cost for setup and transfer of kernel and buffers\nis signiﬁcant, but can be amortized by using large block sizes\nbeyond 1MiB. For comparison a table-based implementation\n(log/invlog) with four streams is shown (tables are stored on\nthe GPU beforehand).\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P008-B00139",
+    "paper_id": "R043",
+    "pdf_page": 8,
+    "bbox": [
+      56.73594284057617,
+      665.7905883789062,
+      297.3037414550781,
+      711.1602783203125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The use of GPGPUs for Reed-Solomon coding with a\nlog/antilog-based multiplication has been demonstrated by\nCurry et al. [24]. Optimization of Galois ﬁeld arithmetic\nhas also been studied by Greenan et al. [25]. The authors\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P008-B00140",
+    "paper_id": "R043",
+    "pdf_page": 8,
+    "bbox": [
+      315.124755859375,
+      466.7855529785156,
+      555.6970825195312,
+      536.8147583007812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Figure 13.\nGPGPU implementation of gfmult poly running on a Nvidia\nGTX 580 GPU with page-locked host memory. The product ai · bi = ci\nis calculated by #streams kernels for chunks of blocksize/#streams.\nThroughput is the amount of result data divided by the total time. The total\ntime includes the time to transfer buffers a and b to the GPU, the time to\nperform the multiplication on the GPU and the time to transfer buffer c\nback to the host. For comparison the performance of a table-based kernel\nis also shown.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P008-B00141",
+    "paper_id": "R043",
+    "pdf_page": 8,
+    "bbox": [
+      315.1248779296875,
+      571.1050415039062,
+      555.7036743164062,
+      711.2321166992188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "propose the use of composite ﬁelds where multiplication in\nGF((2r)2) is performed with a series of multiplications in\nGF(2r) (which still use table lookups). They observe a large\ninﬂuence of the cache size and the frequent cache eviction of\nthe tables in real application scenarios. Huang and Xu [26]\nshow improvements of the table-based multiplications by\naugmentation which even increases the table sizes. A bit-\nmatrix representation of the Reed-Solomon generator matrix\nhas been proposed by Plank and Xu [27], where multi-\nplication is transformed into a larger sequence of XOR\noperations. However, performance of this scheme decreases\nwith increasing n.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P008-B00142",
+    "paper_id": "R043",
+    "pdf_page": 8,
+    "bbox": [
+      300.0,
+      740.894287109375,
+      312.0,
+      748.894287109375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "297\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P009-B00143",
+    "paper_id": "R043",
+    "pdf_page": 9,
+    "bbox": [
+      55.78726577758789,
+      87.1765365600586,
+      296.37371826171875,
+      416.6067810058594
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "In this paper we studied the performance of Galois ﬁeld\nmultiplication based on a polynomial multiplication algo-\nrithm instead of using pre-computed lookup tables. We pre-\nsented a vectorized implementation for the Streaming SIMD\nunits of modern x86 processors. The worst case performance\nexceeds the performance of the table-based multiplication\n(except when the vector register is tested for zero in every\nloop cycle). Depending on the most signiﬁcant bit of the\ninput data the performance can be improved by a factor\nof up to 20 compared to the table-based implementation.\nWith a suitable choice of the generator matrix the average\nnumber of loop cycles can be signiﬁcantly reduced. We\nhave also shown that the algorithm’s performance is stable\nafter the initial cold cache misses, whereas the table-based\nvariant requires a signiﬁcant amount of time to populate the\ncaches with the lookup table entries. Bypassing the caches\ncan also be beneﬁcial for the power consumption and allow\nmodern CPUs to dynamically increase the clock frequency\nwhich in return increases the multiplication performance.\nWe furthermore presented a GPGPU implementation of the\npolynomial multiplication using the CUDA framework and\nbenchmarked it against a table-based multiplication kernel.\nA factor of 6 could be achieved against the table-based\nCPU version including all communication overhead and\nindependent on the MSB distribution in the input data.\nAgain the beneﬁt of replacing memory references with ALU\noperations became evident and the results support the use of\nGPGPUs as coding co-processors.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P009-B00144",
+    "paper_id": "R043",
+    "pdf_page": 9,
+    "bbox": [
+      55.78726577758789,
+      418.579345703125,
+      296.3767395019531,
+      534.9713134765625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "As a future work, we would like to investigate whether\nthe generator matrix can be preconditioned, such that the\nrelevant matrix elements perform best with polynomial\nmultiplication. We also plan to adapt the vectorized code\nto wider vector instruction sets which have been recently\nintroduced [7][28]. For novel storage systems we envision\nthe use of both approaches depending on the amount of data\nand the type of coding operation. Future architectures where\nGPU and CPU are combined on a single chip are also an\ninteresting ﬁeld of application for the presented concepts.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P009-B00145",
+    "paper_id": "R043",
+    "pdf_page": 9,
+    "bbox": [
+      60.225040435791016,
+      560.259765625,
+      296.35504150390625,
+      569.1365356445312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "[1] W. A. Wulf and S. A. McKee, “Hitting the Memory Wall:\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P009-B00146",
+    "paper_id": "R043",
+    "pdf_page": 9,
+    "bbox": [
+      60.225040435791016,
+      570.07861328125,
+      296.3559875488281,
+      598.725341796875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Implications of the Obvious,” Computer Architecture News,\nvol. 23, no. 1, pp. 20–24, 1995.\n[2] U. Drepper. (2007) What Every Programmer Should Know\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P009-B00147",
+    "paper_id": "R043",
+    "pdf_page": 9,
+    "bbox": [
+      60.225040435791016,
+      599.7106323242188,
+      296.3595886230469,
+      628.3132934570312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "About Memory. [Online]. Available: http://www.akkadia.org/\ndrepper/cpumemory.pdf\n[3] J. A. Kahle, M. N. Day, H. P. Hofstee, C. R. Johns, T. R.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P009-B00148",
+    "paper_id": "R043",
+    "pdf_page": 9,
+    "bbox": [
+      60.225929260253906,
+      629.30029296875,
+      296.3604736328125,
+      697.3538818359375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Maeurer, and D. Shippy, “Introduction to the Cell multipro-\ncessor,” IBM Journal of Research and Development, vol. 49,\nno. 4/5, pp. 589–604, 2005.\n[4] C.\nLameter.\n(2006)\nLocal\nand\nRemote\nMem-\nory:\nMemory\nin\na\nLinux/NUMA\nSystem.\n[On-\nline].\nAvailable:\nhttp://www.kernel.org/pub/linux/kernel/\npeople/christoph/pmig/numamemory.pdf\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P009-B00149",
+    "paper_id": "R043",
+    "pdf_page": 9,
+    "bbox": [
+      318.6182556152344,
+      72.34242248535156,
+      554.7572021484375,
+      91.08213806152344
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "[5] Intel Corporation. (2007) Intel SSE4 Programming Reference.\n[6] M. J. Flynn, “Some Computer Organizations and Their Effec-\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P009-B00150",
+    "paper_id": "R043",
+    "pdf_page": 9,
+    "bbox": [
+      318.6182556152344,
+      92.02600860595703,
+      554.7571411132812,
+      110.80802917480469
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "tiveness,” IEEE Transactions on Computers, vol. C-21, 1972.\n[7] Firasta Nadeem, Buxton Mark, Jinbo Paula, Nasri Kaveh,\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P009-B00151",
+    "paper_id": "R043",
+    "pdf_page": 9,
+    "bbox": [
+      318.6182556152344,
+      111.79505920410156,
+      554.7528686523438,
+      150.26060485839844
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "and Kuo Shihjong. (2008) Intel AVX: New Frontiers in\nPerformance Improvements and Energy Efﬁciency. [Online].\nAvailable: http://software.intel.com/ﬁle/16820\n[8] B. Schroeder and G. A. Gibson, “Disk failures in the real\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P009-B00152",
+    "paper_id": "R043",
+    "pdf_page": 9,
+    "bbox": [
+      318.6182556152344,
+      151.24684143066406,
+      554.7529296875,
+      189.71238708496094
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "world: What does an MTTF of 1,000,000 hours mean to you,”\nin Proceedings of the 5th USENIX Conference on File and\nStorage Technologies FAST.\nUSENIX Association, 2007.\n[9] D. A. Patterson, G. Gibson, and R. H. Katz, “A case for re-\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P009-B00153",
+    "paper_id": "R043",
+    "pdf_page": 9,
+    "bbox": [
+      314.1799011230469,
+      190.65447998046875,
+      554.7484130859375,
+      219.2994842529297
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "dundant arrays of inexpensive disks (RAID),” ACM SIGMOD\nRecord, vol. 17, no. 3, pp. 109–116, 1988.\n[10] G. A. Gibson, “Redundant disk arrays: Reliable, parallel\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P009-B00154",
+    "paper_id": "R043",
+    "pdf_page": 9,
+    "bbox": [
+      314.1799011230469,
+      220.28651428222656,
+      554.74853515625,
+      239.02622985839844
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "secondary storage,” Tech. Rep., 1990.\n[11] I. S. Reed and G. Solomon, “Polynomial codes over certain\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P009-B00155",
+    "paper_id": "R043",
+    "pdf_page": 9,
+    "bbox": [
+      314.1799011230469,
+      239.96832275390625,
+      554.7528076171875,
+      268.6150207519531
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "ﬁnite ﬁelds,” Journal of the Society for Industrial and Applied\nMathematics, vol. 8, no. 2, pp. 300–304, 1960.\n[12] J. S. Plank, “A tutorial on Reed-Solomon coding for fault-\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P009-B00156",
+    "paper_id": "R043",
+    "pdf_page": 9,
+    "bbox": [
+      314.1799011230469,
+      269.55712890625,
+      554.7518920898438,
+      298.203857421875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "tolerance in RAID-like systems,” Software Practice and Ex-\nperience, vol. 27, no. 9, pp. 995–1012, 1997.\n[13] R. Lidl and H. Nierreiter, Introduction to ﬁnite ﬁelds and their\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P009-B00157",
+    "paper_id": "R043",
+    "pdf_page": 9,
+    "bbox": [
+      314.1799011230469,
+      299.1459655761719,
+      554.748291015625,
+      317.9288635253906
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "applications.\nCambridge University Press, 1994.\n[14] B. J. Gimmestad, “The Russian Peasant Multiplication Algo-\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P009-B00158",
+    "paper_id": "R043",
+    "pdf_page": 9,
+    "bbox": [
+      314.1799011230469,
+      318.8718566894531,
+      554.7571411132812,
+      347.5168151855469
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "rithm: A Generalization,” The Mathematical Gazette, vol. 75,\nno. 472, pp. 169 – 171, 1991.\n[15] National Institute of Standards and Technology (NIST),\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P009-B00159",
+    "paper_id": "R043",
+    "pdf_page": 9,
+    "bbox": [
+      314.1799011230469,
+      348.5030212402344,
+      554.74853515625,
+      377.1056213378906
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "“FIPS-197: Advanced Encryption Standard,” 2001.\n[16] Intel Corporation. (2007) Intel C++ Intrinsics Reference.\n[17] NVIDIA Corporation. (2007) NIVIDIA CUDA: Compute\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P009-B00160",
+    "paper_id": "R043",
+    "pdf_page": 9,
+    "bbox": [
+      314.1799011230469,
+      378.0909729003906,
+      554.7573852539062,
+      406.6953125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Uniﬁed Device Architecture Programming Guide.\n[18] Khronos Group. (2009) OpenCL Speciﬁcation.\n[19] NVIDIA Corporation, “NVIDIAs Next Generation CUDA\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P009-B00161",
+    "paper_id": "R043",
+    "pdf_page": 9,
+    "bbox": [
+      314.1799011230469,
+      407.6806640625,
+      554.7483520507812,
+      426.42034912109375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Compute Architecture: Fermi,” 2009.\n[20] J. Nickolls, I. Buck, M. Garland, and K. Skadron, “Scalable\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P009-B00162",
+    "paper_id": "R043",
+    "pdf_page": 9,
+    "bbox": [
+      314.1795959472656,
+      427.3633117675781,
+      554.7528686523438,
+      485.60406494140625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "parallel programming with CUDA,” Queue, vol. 6, 2008.\n[21] PLX\nTechnology\nInc.\n(2007)\nChoosing\nPCI\nExpress\nPacket\nPayload\nSize.\n[Online].\nAvailable:\nhttp://www.mindshare.com/ﬁles/resources/PLX\nChoosing PCIe Packet Payload Size.pdf\n[22] Intel Corporation, “Using the RDTSC Instruction for Perfor-\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P009-B00163",
+    "paper_id": "R043",
+    "pdf_page": 9,
+    "bbox": [
+      314.1795959472656,
+      486.59033203125,
+      554.7481689453125,
+      505.3308410644531
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "mance Monitoring,” 1997.\n[23] NVIDIA Corporation. (2010) NVIDIA GeForce GTX 580\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P009-B00164",
+    "paper_id": "R043",
+    "pdf_page": 9,
+    "bbox": [
+      314.1797790527344,
+      506.3161926269531,
+      554.7523803710938,
+      534.9198608398438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "GPU Datasheet. [Online]. Available: http://www.nvidia.com/\ndocs/IO/100940/GeForce GTX 580 Datasheet.pdf\n[24] M. L. Curry, A. Skjellum, and R. Brightwell, “Accelerating\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P009-B00165",
+    "paper_id": "R043",
+    "pdf_page": 9,
+    "bbox": [
+      314.1797790527344,
+      535.8619384765625,
+      554.752685546875,
+      574.369873046875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Reed-Solomon coding in RAID systems with GPUs,” in 2008\nIEEE International Symposium on Parallel and Distributed\nProcessing, 2008.\n[25] K. M. Greenan, E. L. Miller, and T. J. E. Schwarz, “Opti-\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P009-B00166",
+    "paper_id": "R043",
+    "pdf_page": 9,
+    "bbox": [
+      314.1797790527344,
+      575.3560180664062,
+      554.7703247070312,
+      623.6828002929688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "mizing Galois Field Arithmetic for Diverse Processor Archi-\ntectures and Applications,” in 2008 IEEE International Sym-\nposium on Modeling Analysis and Simulation of Computers\nand Telecommunication Systems, 2008.\n[26] C. Huang and L. Xu, “Fast software implementation of ﬁnite\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P009-B00167",
+    "paper_id": "R043",
+    "pdf_page": 9,
+    "bbox": [
+      314.1788635253906,
+      624.6266479492188,
+      554.7562255859375,
+      643.4095458984375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "ﬁeld operations,” Technical report, 2003.\n[27] J. S. Plank and L. Xu, “Optimizing Cauchy Reed-Solomon\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P009-B00168",
+    "paper_id": "R043",
+    "pdf_page": 9,
+    "bbox": [
+      314.1788635253906,
+      644.3948364257812,
+      554.7518310546875,
+      682.8595581054688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "codes for fault-tolerant network storage applications,” in\nNCA2006 5th IEEE International Symposium on Network\nComputing Applications, 2006, pp. 173–180.\n[28] AMD, “AMD64 Architecture Programmers Manual Volume\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P009-B00169",
+    "paper_id": "R043",
+    "pdf_page": 9,
+    "bbox": [
+      333.8985290527344,
+      683.845703125,
+      554.751953125,
+      702.58544921875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "6: 128-Bit and 256-Bit XOP, FMA4 and CVT16 Instructions,”\n2009.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  },
+  {
+    "evidence_id": "R043-P009-B00170",
+    "paper_id": "R043",
+    "pdf_page": 9,
+    "bbox": [
+      300.0,
+      740.894287109375,
+      312.0,
+      748.894287109375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "298\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+  }
+]

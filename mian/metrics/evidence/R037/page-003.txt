@@ -1,0 +1,57 @@
+Fast Less Recursive Hardware for Large Number Multiplication
+45
+Algorithm 1. KO(X, Y)
+if |X| = 1 then KO := OneBitMultiplier(X, Y)
+else P1 := KO(High(X), High(Y));
+P2 := KO(Low(X), Low(Y));
+P3 := KO(High(X) + Low(X), High(Y) + Low(Y));
+KO := RShift(P1,|X|) + RShift(P3 - P1- P2, |X|/2) + P2;
+end.
+The algorithm above requires 3 n-bits multiplications to compute the product
+P as shown in Equation (9), wherein δ′n is a number of one-bit operations to
+compute all the additions, subtractions and shift operations. Considering that
+T(1) = 1, we ﬁnd that the Karatsuba-Ofman’s algorithm has the complexity
+stipulated in Equation (10), and so is asymptotically faster than the standard
+multiplication algorithm.
+T(k) = 2T(n) + T(n + 1) + δ′k ≈3T(n) + δ′k,
+(9)
+T(k) ≈θ
+
+klog23
+= θ
+
+k1.58
+(10)
+3
+Adapted and Less Recursive Algorithm
+We now modify Algorithm 1 so that the third multiplication is performed eﬃ-
+ciently. For this, consider the arguments of the third recursive call, which com-
+putes P3. They have |X|/2+1 bits. Let Z and U be these arguments left-padded
+with |X|/2 −1 zeros. Now Z and U have |X| bits. So we can write the third
+product P3 as follows, wherein |X| = 2n, ZH and UH are the high parts of Z
+and U respectively and ZL and UL are the low parts of Z and U respectively.
+Note that ZH and UH are equal to 0 or 1.
+P3 = ZU = (ZH2n + ZL) (UH2n + UL)
+(11)
+P3 = 22n (ZHUH) + 2n (ZHUL + ZLUH) + ZLUL
+(12)
+Depending on the value of ZH and UH, the above expression can be obtained
+using one of the alternatives of Table 1. As it is clear from Table 1, computing
+the third product requires one multiplication of size n and some extra adding,
+shifting and multiplexing operations.
+Table 1. Computing the third product
+ZH
+UH
+Product3
+0
+0
+ZLYL
+0
+1
+2nZL + ZLYL
+1
+0
+2nUL + ZLYL
+1
+1
+22n + 2n(UL + ZL) + ZLYL

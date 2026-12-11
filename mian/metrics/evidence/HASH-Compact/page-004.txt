@@ -1,0 +1,41 @@
+constant key. The output of e8 output is then once again xor-ed with M (i).
+This paper considers the round 3 version of the jh speciﬁcations submitted to
+the nist, in which the number of rounds has been increased from 35.5 to 42.
+Keccak. Keccak [6] is a family of sponge functions [7], characterized by two
+parameters: a bitrate r, and a capacity c. The sponge construction uses r + c
+bits of state and essentially works in two steps. In a ﬁrst absorbing phase, r
+bits are updated by xoring them with message bits and applying the Keccak
+permutation (called f). Next, during the squeezing phase, r bits are output after
+each application of the same permutation. The remaining c bits are not directly
+aﬀected by message bits, nor taken as output. The version of the Keccak function
+proposed as sha standard operates on a 1600-bit state, organized in words. The
+function f is iterated a number of times determined by the size of the state
+and it is composed of ﬁve operations. Theta consists of a parity computation, a
+rotation of one position, and a bitwise xor. Rho is a rotation by an oﬀset which
+depends on the word position. Pi is a permutation. Chi consists of bitwise xor,
+not and and gates. Finally, iota is a round constant addition.
+Skein. Skein [2] is built out of a tweakable block cipher [23] which allows hashing
+conﬁguration data along with the input text in every block, and makes every
+instance of the compression function unique. The underlying primitive of Skein
+is the Treeﬁsh block cipher: it contains no S-box and implements a non-linear
+layer using a combination of 64-bit rotations, xors and additions (i.e. operations
+that are very eﬃcient on 64-bit processors). The Unique Block Iteration (ubi)
+chaining mode uses Threeﬁsh to build a compression function that maps an
+arbitrary input size to a ﬁxed output size. Skein supports internal state sizes
+of 256, 512 and 1024 bits, and arbitrary output sizes. The proposition was last
+updated in October of 2010 (version 1.3) [13].
+2
+Related works
+Table 1 provides a partial overview of existing low area fpga implementations
+for the sha-3 candidates, as reported in the sha-3 Zoo [1]. Namely, since our
+following results were obtained for Virtex-6 and Spartan-6 devices (as will be
+motivated in the next section), we list only the most relevant implementations
+on similar fpgas.
+blake has been implemented in two diﬀerent ways. The ﬁrst one, designed by
+Aumasson et al. [3], consists in the core functionality (cf) with one g function.
+This implementation oﬀers a light version of the algorithm but does not really
+exploit fpga speciﬁcities. On the other hand, the second blake implementation,
+by Beuchat et al. [9], consists in a fully autonomous implementation (fa) and
+is designed to perfectly ﬁt the Xilinx fpga architecture : the slice’s carry-chain
+logic is exploited to build a adder/xor operator within the same slices. The
+authors also harness the 18-kbit embedded ram blocks (ramb) to implement

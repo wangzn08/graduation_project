@@ -1,0 +1,193 @@
+Buschkowski et al.
+17
+Table 2. Our masked multiplication for HQC-1 without and with hiding. Left: ASIC results
+(Yosys, NanGate45). Right: FPGA results (Vivado 2024.2, XC7A100T-2) and prior designs.
+C
+Area [kGE]
+RAM Latency [kcycles]
+no hid. hiding
+[kbit] no hid.
+hiding
+1
+24.5
+29.8
+53.2
+19.05
+19.39
+2
+32.0
+39.1
+70.9
+9.55
+9.72
+4
+46.8
+57.1
+106.4
+4.95
+5.04
+8
+77.3
+94.1
+177.3
+2.67
+2.71
+16
+137.3
+166.8
+319.1
+1.55
+1.57
+32
+257.1
+313.0
+602.8
+1.03
+1.05∗
+75
+576.2
+702.3 1 365.1
+0.65
+0.67∗
+Design
+LUT
+FF
+fmax
+Lat. Time
+[MHz]
+[kcyc.]
+[µs]
+[DXN+23]a
+620
+245
+270
+18.48
+68.5
+[JLK+25a]b
+657
+159
+–
+29.33
+–
+Ours
+2 280 1 232
+179
+19.05
+106.7
+Ours, hiding
+2 817 1 672
+169
+19.39
+114.4
+a Unmasked, XC7A200T-3.
+b Hiding only, XC7A200T (unknown speed grade).
+Table 3. ASIC results (Synopsys DC, NanGate45) for the all HQC-1 algorithms. Average latency
+over 100 executions. Memory is excluded from area and reported in the SRAM column.
+Algorithm
+Opt.
+Area
+SRAM
+Rand.
+Lat.
+Freq.
+Delay
+[kGE]
+[kB]
+[bit]
+[kcycles]
+[MHz]
+[µs]
+Key Generation
+ACP
+209.1
+4.8
+1532
+64.0
+483
+132.5
+ACLP
+274.3
+15.9
+1982
+11.2
+442
+25.3
+ACLRP
+400.2
+15.9
+444
+13.5
+518
+26.1
+Encapsulation
+ACP
+260.6
+4.9
+1956
+123.0
+377
+326.0
+ACLP
+356.2
+27.0
+2306
+18.2
+461
+39.5
+ACLRP
+594.0
+27.0
+456
+21.7
+375
+58.0
+Decapsulation
+ACP
+450.6
+5.0
+3278
+226.8
+361
+628.2
+ACLP
+320.8
+18.3
+5098
+62.3
+362
+171.9
+ACLRP
+793.1
+18.3
+1210
+112.6
+315
+357.0
+1.7 to 1.8 % for C ≤16 and the area by 21 to 22 %. The updated specification [GMA+26]
+increases the weights by one, which has no significant impact on the performance.
+The right part of Table 2 compares our multiplication cores with C = 1 against prior
+designs. Using an identical 64-bit RAM width, our first-order masked design requires only
+3 % more cycles than the unprotected design by Deshpande et al. [DXN+23], while using
+3.7 times more LUTs and 5 times more flip-flops. Furthermore, our masked multiplication
+is 34 % faster than the hiding-only multiplier by Jeon et al. [JLK+25a].
+6.3
+Performance Evaluation of the Masked HQC Designs
+Performance metrics for HQC-1 designs targeting ASICs are reported in Table 3. We want
+to highlight that all designs run at more than 300 MHz while some even exceed 500 MHz. For
+all three algorithms, the ACP-optimized design uses a multiplication parallelism of C = 1,
+which results in low area at the expense of high latency. Additionally optimizing for latency
+increases this parallelism and therefore SRAM utilization, while only having a moderate
+impact on area and randomness demand. As a result of the faster multiplication, overall
+latency improves by a factor of 6 for key generation and encapsulation, while decapsulation
+only improves by a factor of 3 since sampling and decoding outweigh the time spent during
+multiplication. Lastly, ACLRP-optimized designs use the same multiplication configuration
+while using only 25 % as much randomness, at the cost of significantly increased area
+requirements, mostly caused by the usage of inherently larger HPC2 gadgets instead of
+HPC3 and the additional pipelining registers due to their longer latency. Notably, the
+ideal multiplication parallelism differs between key generation (6), encapsulation (11),
+and decapsulation (7), since encapsulation performs twice the amount of multiplications
+compared to key generation while spending a comparable amount of time sampling values.
+Comparison with unprotected designs.
+We compare the performance for our designs
+on an Artix-7 FPGA with the unprotected designs of Deshpande et al. in Table 4. Since
+the synthesized designs were generated in a separate DSE run, some configurations can

@@ -1,0 +1,84 @@
+0
+0.5
+1
+1.5
+2
+2.5
+3
+Reed–Muller Hadamard
+Reed–Muller find peak
+Reed–Solomon syndrome
+Reed–Solomon ELP
+Pcycles/decode (×105)
+Scalar
+NPU-supported
+Figure 5: Comparison of selected optimized decoding substages between the scalar baseline and the NPU-
+supported backend (ELP is abbreviated for error locator polynomial). Lower is better.
+each run performs 32,000 decodes. The NPU-supported backend uses the current non-worker FastRPC
+path, where one batched remote call executes the full decode loop on the cDSP. Energy is measured
+from Android power-supply voltage/current samples with qprof disabled. Here, qprof refers to Qual-
+comm’s profiler for DSP/NPU utilization and clock-state diagnostics; its measurements are used only as
+diagnostic evidence and are not used for the energy claims.
+The speedup, decodes/s/W, and energy-gain columns are computed per run and then averaged over the five runs.
+Therefore, the reported speedup and energy-gain values are means of per-run ratios, not ratios recomputed from the
+rounded mean latency or mean energy columns. In particular, the energy-gain column can differ from ECPU/ENPU
+because direct-energy measurements have higher run-to-run variability.
+HQC
+Backend
+us/decode
+uJ/decode
+decodes/s/W
+Speedup
+Energy gain
+HQC-128
+CPU scalar
+81.144
+189.108
+5,641.362
+1.00x
+1.0x
+HQC-128
+NPU-supported
+39.173
+10.593
+110,083.297
+2.07x
+18.13x
+HQC-192
+CPU scalar
+103.531
+246.480
+4,258.922
+1.00x
+1.0x
+HQC-192
+NPU-supported
+56.065
+23.645
+53,040.740
+1.85x
+11.77x
+HQC-256
+CPU scalar
+228.082
+584.573
+1,747.860
+1.00x
+1.0x
+HQC-256
+NPU-supported
+116.333
+36.078
+30,497.824
+1.96x
+16.81x
+Table 5: Real-device latency, energy, and throughput-per-watt measurements across HQC parameter sets.
+Values are means over five runs; run-to-run variability is summarized separately in Table 6.
+The decodes/s/W column is the per-run throughput (decodes/s, from the reported per-decode latency)
+divided by the net active power (run minus idle power); like the energy-gain column, it is computed per run
+and then averaged over the five runs. Across all three HQC parameter sets, the NPU-supported backend
+improves both latency and energy efficiency over the scalar CPU baseline. The measured speedup is
+1.85× to 2.07×, and the energy gain is 11.77× to 18.13×. On the current device run, NPU-supported
+latency increases with the HQC parameter set size, while still reducing both wall-clock time and energy
+per decode relative to the CPU baseline.
+14

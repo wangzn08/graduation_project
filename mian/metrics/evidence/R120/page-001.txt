@@ -1,0 +1,140 @@
+New 
+Reed Solomon Encoder Design 
+Using Galois Subfield Multiplier 
+4 
+n symbols 
+? 
+. unchanged data 
+. 
+I 
+parity 
+Hyeong-Keon An*, Jin-Young Kim** 
+*Dept. of Information & Communications Engineering, Tongmyong University of Information Technology, 
+Busan 608-711, KOREA, Tel: +82-51-6104377, Fax: 82-5 1-610-8846, E-mail: hkan@tit.ac.kr 
+**Dept. of Mechatronics Engineering, Tongmyong University of Information Technology; 
+Busan 608-71 1, KOREA, Tel: +82-5 1-610-8360, Fax: 82-51-610-8845, E-mail: kjy97@tit.ac.kr 
+Abstract-A 
+new 
+RS(Reed 
+Solomon) Encoder 
+design method, using Galois Subfield GF(2') Multiplier, 
+is describe& The Encoder is designed 
+using Erasure 
+Correction 
+method. Here 
+New 
+Multiplier 
+in 
+GF(2&) is designed, which is simpler 
+and 
+faster 
+than 
+the 
+classical 
+GF(2') Multiplier, 
+using 
+the 
+Galois Subfield GF(2') Multiplier. 
+Keywords: RS(Reed Solomon), Syndrome, Encoder, 
+Decoder, Erasure, Galois Field(GF) 
+1. Introduction 
+. . Reed Solomon coding theory is very famous well known 
+nonbinary error correction method for Digital. Electronic 
+Devices (Consumer and Communication products.)[3]. 
+In 
+this 
+paper, 
+new RS(Reed 
+Solomon) 
+Encoder design 
+method is proposed 
+using Erasure 
+correction algorithm of 
+RS 
+decoder[2]. 
+Especially 
+new Multiplier in 
+GF(2') is 
+implemented 
+using its 
+Galois Subfield GF(2') Multiplier. The new 
+Subfield 
+Multiplier is much . simpler and faster than before, 
+So 
+More 
+efficient 
+RS 
+Encoder 
+design 
+is 
+Possible[ 11. 
+In chapter 2, we briefly described RS(Reed Solomon) 
+ECC method For example we describe how to calculate 
+syndromes, design RS encoder & decoder. Also Galois 
+Field product, addition (subtraction) methods are briefly 
+described with table and Diagram. In chapter 3, we show 
+the New RS Encoder design method is described. Here 
+Erasure Correction method of RS decoder is used. 
+Example is 
+showing 
+the 
+resultant 
+syndromes are 
+zeros as expected. In CDP(Compact Disc Player) , 4 
+erasure values are the desired 4 Parities of its RS 
+Encoder. 
+In chapter 4, the new Multiplier, in CF(27, design 
+method is 
+described. Inversing 
+and 
+Dividing 
+can 
+be 
+done using 
+Multiplier only. Definitely the 
+new 
+Multiplier, using Galois subfield GF(2') Multiplier, is 
+much 
+more 
+efficient 
+than 
+the 
+direct 
+GF(2*) 
+Multiplier 
+In chapter 5 conclusions are made. Gate 
+counts 
+Comparison between the new Multiplier' and the old 
+one is 
+shown. 
+Also 
+Brief 
+algorithms 
+how 
+the 
+Inversing 
+and Dividing is 
+done 
+using 
+Galois 
+Multiplier are described. 
+2. Reed Solomon coding theory 
+An RS(Recd Solomon) codes are based on finite fields, 
+often called Galois fields. 
+In CDP, RSC(32,28), on GF(Z8) field, codes is used and 
+up to 2 symbol errors can be corrected. 
+An RS code with 8bit symbols will use a Galois field 
+GF(2*), consisting of 256 symbols. Thus every possible 8bit 
+value is in the field. The order in which the symbols appear 
+depends on the generator polynomial. This polynomial is 
+used in a simple iterative algorithm to generate each 
+element of the field. Different polynomials 'will generate 
+different fields. For instance, the generator polynomial for 
+DVB is p(x)=1+x2+x3+w4+x8. This can be given the 
+shorthand 285, from the binary value of the coefficients 
+1000t1101[3]. 
+As an example, take the Gatois field GF(24) using 4bit 
+symbok, polynomial is the p(x)=l+x3+x?. The Galois field 
+consists of 16 symbols shown in Table 1. 
+- 381 - 
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 11:08:23 UTC from IEEE Xplore.  Restrictions apply. 

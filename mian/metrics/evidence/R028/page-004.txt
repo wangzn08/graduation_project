@@ -1,0 +1,102 @@
+Instead of a 0-bit rotation as in F2, a 96-bit rotation is applied as 
+in F5 (see Table 3). Additionally, after the rotation, an XOR 
+operation is performed with the constant C5 (see Table 2). The 
+architecture of F2 and F5 is illustrated in Fig. 5. 
+ 
+ 
+Fig. 5. Structure of F2 and F5 in 5G-AKA-FS. 
+ 
+The processes for F3 and F4 are identical to those of F2 and F5. 
+The key difference lies in the rotation of the block before the 
+final encryption (see Table 3). Additionally, after the rotation, 
+an XOR operation is performed with the constants C3 and C4, 
+respectively (see Table 2). Fig. 6 shows the F3 function.  
+ 
+ 
+Fig. 6. Structure of F3 in 5G-AKA-FS. 
+ 
+And finally, the structure of F4 is depicted in Fig. 7.  
+ 
+ 
+Fig. 7. Structure of F4 in 5G-AKA-FS. 
+ 
+The constants that are used to the implementation of 
+functions describes in hex in Table 2 while the rotation values 
+are described in Table 3. 
+ 
+TABLE 2: Constant Values 
+Constant 
+Value 
+C1 
+0x0 
+C2 
+0x1 
+C3 
+0x2 
+C4 
+0x4 
+C5 
+0x8 
+OP 
+0xCDC202D5123E20F62B6D676AC72CB318 
+ 
+TABLE 3: Rotate Values 
+Rotation 
+Bits 
+R1 
+64 bits 
+R2 
+0 bits 
+R3 
+32 bits 
+R4 
+64 bits 
+R5 
+96 bits 
+ 
+The main components that were implemented and constitute 
+the core of the system are, the ΚMAC-Keccak, which 
+incorporates the basic Keccak Core module, and the OP 
+Computation, which integrates KMAC-Keccak. The structure 
+of these two main components is analyzed in the following 
+diagrams. The KMAC-Keccak is depicted in Fig. 8.  
+ 
+ 
+Fig. 8. Structure of KMAC- Keccak. 
+ 
+The architecture of OPc computation is depicted in Fig. 9.  
+ 
+ 
+ 
+Fig. 9. Structure of OPc Computation. 
+ 
+IV. PROPOSED ARCHITECTURE AND IMPLEMENTATION  
+From the structural diagrams of the five basic functions, it 
+was observed that 90 percent of them are identical. Therefore, 
+it was proposed that the final architecture be unified, and each 
+function can be selected via Mode Select signals. Thus, the 
+following diagram of the final architecture and the selection 
+signals for each function of the system arises. The selection 
+Signal values are described in Table 4. 
+ 
+TABLE 4: Mode Select Values 
+Operation 
+Logic Vector Values 
+F1 
+100 
+F2  
+000 
+F3 
+001 
+F4 
+010 
+F5 
+011 
+ 
+The proposed architecture of the Authentication and Key 
+Agreement architecture is illustrated in Fig. 10. The numbers 
+on the interfaces indicate the amount of information transferred 
+in bits. 
+ 
+239
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 11:04:51 UTC from IEEE Xplore.  Restrictions apply. 

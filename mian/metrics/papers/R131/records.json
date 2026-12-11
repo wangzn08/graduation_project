@@ -1,0 +1,389 @@
+{
+  "paper": {
+    "paper_id": "R131",
+    "title": "Design and Implementation of Reed-Solomon Encoder in CMMB System",
+    "source_pdf": "references/RS/R131-2010.pdf",
+    "source_sha256": "3d336a37861089c621cf5bdb41425643d9ee656f69879ed00817a2a155bbc8bf",
+    "pdf_pages": 4,
+    "tables": 0,
+    "rows": 0,
+    "metric_cells": 0,
+    "source_statements": 25,
+    "scanned_pages": [],
+    "bibliography_count": 7,
+    "record_status": "source_statements_available"
+  },
+  "tables": [],
+  "measurements": [],
+  "bibliography": {
+    "1": {
+      "reference_key": "1",
+      "bibliography_text": "Jie Meng, Min Shen, Min Zhang, “New Application of Reed-Solomon Codes in China Mobile Multimedia Broadcasting System,” IEEE Computer Society, vol.1, pp.511-514, 2009.",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "2": {
+      "reference_key": "2",
+      "bibliography_text": "Xinmei Wang and Guozhen Xiao,“Error-correcting codes-principles and methods,” Publish of Electronic Science and Technology University , Xi'an, 2002.",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "3": {
+      "reference_key": "3",
+      "bibliography_text": "The standard GY/T 220.1-2006 of Radio, Film and TV industry in China, “The broadcasting channel frame structure, channel coding and modulation in CMMB,” 2006.",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "4": {
+      "reference_key": "4",
+      "bibliography_text": "Qiuyang He,“The Design and Implementation of RS encoder based on FPGA,” Electronic Science and Technology, vol.22,no.8,pp.44-46,2009.",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "5": {
+      "reference_key": "5",
+      "bibliography_text": "Laws Jr BA, Rushforth C K.,“A cellular-array multiplier for GF(2m),” IEEE Trans Computer, 1971.",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "6": {
+      "reference_key": "6",
+      "bibliography_text": "Wang C C.,“VLSI architectures for computing multiplications and inverses in GF(2m) ,” IEEE Trans Computer, vol.34, no.8,1985.",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "7": {
+      "reference_key": "7",
+      "bibliography_text": "Berlekamp E R., “Bit-serial Reed-Solomon encoders,” IEEE Trans Information Theory, vol.28, no.6,1982.",
+      "matched_archive_ids": [],
+      "match_method": null
+    }
+  },
+  "source_statements": [
+    {
+      "paper_id": "R131",
+      "pdf_page": 1,
+      "bbox": [
+        61.560001373291016,
+        165.36532592773438,
+        264.74798583984375,
+        210.83074951171875
+      ],
+      "text": "1. College of Physics and Electronic Engineerings \nChongqing Three Gorges University \nWanZhou, P.R.China , 404100 \ne-mail: xiehonglunwen@126.com \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R131",
+      "pdf_page": 1,
+      "bbox": [
+        36.720001220703125,
+        165.36532592773438,
+        552.5399780273438,
+        358.3464050292969
+      ],
+      "text": "2. Key Laboratory of Mobile Communication Technology \nChongqing University of Posts and Telecommunications \nChongqing, P.R.China, 400065 \ne-mail:lmx8526@163.com\n \n \nAbstract—In this paper, we designed a Reed-Solomon(240,K) \nstructure for CMMB system, which was based on  analyzing the \ncoding theory of Reed-Solomon (RS) code in CMMB system,  the \ndesign of encoder was taking advantage of FPGA, could complete \ncoding for data stream from the upper layer quickly and \nefficiently. We also analyzed the structure of multipliers in RS \nencoder, that are simple and can achieve high speed operation. \nFinally, under the ModelSim6.2b, the coding function was \nsimulated, The simulation results show that the designed \nstructure has such advantages as high efficiency and low \ncomplexity with good coding performance, it is consistent with \nthe theoretical analysis.  \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R131",
+      "pdf_page": 1,
+      "bbox": [
+        36.71989822387695,
+        408.0056457519531,
+        291.3214111328125,
+        485.3918762207031
+      ],
+      "text": "With the digitization of radio and television broadcasting \nand the convergence with mobile technology, China’s mobile \nTV service has been developing rapidly. Mobile TV service \nsupported by China Mobile Multimedia Broadcasting (CMMB) \ntechnology has aroused great interest from users during the \n2008 Beijing Olympic Games, which has become a hot topic \nduring these years． \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R131",
+      "pdf_page": 1,
+      "bbox": [
+        306.7196044921875,
+        234.00845336914062,
+        561.3411865234375,
+        332.395263671875
+      ],
+      "text": "of its coding is simple, its structure is easily, and the algebraic \nstructure is very strict, so under the same coding redundancy, \nRS code’s error-correcting ability is strongest, especially in the \nlength of short medium code, its coding performance is almost \nclose to the theoretical value [2]. Therefore, it obtains a very \nwidespread application in wireless communication. In this \npaper, we have discussed RS coding theory in CMMB system, \nand then according to its theory, we have given RS encoder’s \ndesign process and simulation results based on the FPGA \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R131",
+      "pdf_page": 1,
+      "bbox": [
+        306.72021484375,
+        443.64654541015625,
+        563.5296630859375,
+        563.8736572265625
+      ],
+      "text": "In CMMB system, RS encoder is not completely independ-\nent, usually used in conjunction with byte interleaver, as shown \nin Figure1. Byte data stream from superstructure is divided into \nbytes by way of low priority, filling out the information area \n(white area in Figure 1)in interleaver from left to right by \nbytes, and then carrying out RS coding in the row, the check  \narea (gray area in Figure 1) in byte interleaver is RS code’s \ncheck bytes, the check and information sequence of each RS \nare in the same row, when complete the coding, the data in byte \ninterleaver are removed by bytes from left to right in the \ncolumn. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R131",
+      "pdf_page": 1,
+      "bbox": [
+        352.55999755859375,
+        690.2453002929688,
+        515.2498779296875,
+        701.2710571289062
+      ],
+      "text": "           Figure 1. Byte interleaving and RS coding \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R131",
+      "pdf_page": 1,
+      "bbox": [
+        36.720001220703125,
+        740.5560913085938,
+        530.5175170898438,
+        758.5763549804688
+      ],
+      "text": "This work was supported by the Science and Technology Research Project of Chongqing Municipal Education Commission in China (KJ091111) and the \nCreative Team of Chongqing Three Gorges College in China \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R131",
+      "pdf_page": 2,
+      "bbox": [
+        36.71971893310547,
+        538.6654663085938,
+        291.2813415527344,
+        717.5933837890625
+      ],
+      "text": "III. \nTHE DESIGN OF RS ENCODER IN CMMB \nIn some particular application fields, the design and \nimplementation of RS code are quite difficult. Because RS \ncarries on the algebraic operation is based on galois field, thus \nit’s different from other common binary systems, realizing \nrelatively complex, its complexity mainly depends on the size \nof galois field, the length of codeword, the adoption of coding \nalgorithm and so on. The encoder’s implementations have \nmicroprocessor implementation, DSP implementation, ASIC \nimplementation and FPGA implementation [4]. In CMMB \nsystem, the easiest way to finish RS coding is using FPGA, \nFPGA is both fast and economical way to turn circuit \ndescription into hardware, moreover, it is also quite convenient \nto revise the design. Usually, the design of ASIC needs a long \ntime, high cost and poor flexibility. Therefore, this design is \nbased on FPGA. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R131",
+      "pdf_page": 2,
+      "bbox": [
+        306.719482421875,
+        115.41673278808594,
+        561.2931518554688,
+        179.0938720703125
+      ],
+      "text": "240\nk\n−to obtain the polynomial \n( ) 240-k\nm x x\n, Then divided by \nthe generator polynomial (3), getting the coded polynomial \n( )\nc x , denoted by (5), where ( )\nr x  is check polynomial, that is \nalso the remainder function of division algorithm, the degree of \npolynomial is lower than 240\nk\n−\n. And only if the vector \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R131",
+      "pdf_page": 2,
+      "bbox": [
+        306.7196350097656,
+        406.5458068847656,
+        399.81622314453125,
+        420.0475158691406
+      ],
+      "text": "where\n1\n240\ng\nk =\n−\n, and \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R131",
+      "pdf_page": 2,
+      "bbox": [
+        306.7196044921875,
+        662.3860473632812,
+        561.2306518554688,
+        711.5955810546875
+      ],
+      "text": "(1)Clear all registers 0\n239\n,\n,\n,\n1\nk\nb b\nb\n−\n\"\n,open gate1, close gate2, \nand then send the information code group \n0\n1\n1\n,\n,\n,\nk\nm\nm\nm −\n\"\n to \nthese registers. Information code group is divided into two \ngroups in the circuit, one group is output through data selector, \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R131",
+      "pdf_page": 3,
+      "bbox": [
+        36.720001220703125,
+        56.1295051574707,
+        291.2271728515625,
+        80.27547454833984
+      ],
+      "text": "the other group is multiplied by \n240 k\nx\n−\n, then enters the \ndivision circuit and shifts, each clock moves one byte.  \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R131",
+      "pdf_page": 3,
+      "bbox": [
+        36.71989440917969,
+        86.14563751220703,
+        291.2410583496094,
+        134.3959503173828
+      ],
+      "text": "(2)After k shifts, all information codes enter the circuit, and \nthen complete the division operation, the data in shift registers \nare coefficient of remainder ( )\nr x , which are the check group of \nRS code.   \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R131",
+      "pdf_page": 3,
+      "bbox": [
+        36.71989440917969,
+        140.26612854003906,
+        293.69122314453125,
+        194.9951934814453
+      ],
+      "text": "(3)When k+1clocks arriving, pause the input of information \ncode group, and close gate 1, open gate 2, all data are shifted \nout after going through 240-k shifts, obtain a check code group,  \nthat follows the information code group to compose a code \n(240,k), this has completed one group of RS coding. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R131",
+      "pdf_page": 3,
+      "bbox": [
+        36.71954345703125,
+        234.9459228515625,
+        291.2991638183594,
+        369.5941162109375
+      ],
+      "text": "B. The Multipliers  in RS Encoder \nFrom the structure of RS encoder, the encoder contains \n240-k galois field multipliers, they are the key to achieve RS \nencoder. It generally uses look-up table, linear feedback shift \nregister method [5], Messey-Omura method [6] and Berlekamp \nbyte-string method [2] [7] to achieve. In order to achieve the \ncalculation in fast and reliable, the multipliers used in this \npaper are parallel structure, the multiplications and multipli-\ncands are both use a standard basis, which do not need the \nconversion between the base and base, its application is \nwidespread, the structure is simple, and it is easy to expand to \nthe higher order in galois field. As follows: \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R131",
+      "pdf_page": 3,
+      "bbox": [
+        36.720916748046875,
+        409.2552795410156,
+        291.2469787597656,
+        434.5248718261719
+      ],
+      "text": "8\n(\n)\n2\n, ,\nGF\na b c ∈\n, and c\na\nb\n=\n×\n,  any elements can be expressed \nas the 0~7th power combination of x , if  \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R131",
+      "pdf_page": 3,
+      "bbox": [
+        55.560001373291016,
+        483.89508056640625,
+        257.25396728515625,
+        504.7383117675781
+      ],
+      "text": "0\ni\ni\ni\na\nb\nx\nd\n=\n×\n= ∑\n，where \ni\nm n\nm n i\nd\na b\n+ =\n=\n∑\n , and    \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R131",
+      "pdf_page": 3,
+      "bbox": [
+        306.720947265625,
+        100.98870086669922,
+        561.2472534179688,
+        167.28549194335938
+      ],
+      "text": "This design is based on Altera’s Cyclone Ⅱ series EP2C70, \ncarrying on the coding for RS (240,224) in CMMB system. \nUnder the ModelSim6.2b, we use hardware language Verilog-\nHDL to complete the simulation. The simulation results can be \nseen from Figure3-4, the test data are composed of 224 inform-\nation codes and 16 check codes. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R131",
+      "pdf_page": 3,
+      "bbox": [
+        306.720947265625,
+        173.1099853515625,
+        561.3306274414062,
+        238.80709838867188
+      ],
+      "text": "In these Figures, clrn is reset signal, clk is signal clock, \nvalid expresses the effective coding, and begins to encode, \nnoise is the noise joined in the input side, datein is the effective \ninformation input codes, each codeword is composed of 8bit \ninformation, dateout is the codes generated by coding, includ- \ning information codes and check codes. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R131",
+      "pdf_page": 3,
+      "bbox": [
+        306.720947265625,
+        244.7508544921875,
+        561.3132934570312,
+        365.0494079589844
+      ],
+      "text": "Coding shown in Figure3 is the most ideal coding without \nany delay and noise interference, coding and error-correcting \nrates are very high, this coding result is pursued in \ncommunications project, especially in the field of military \ncommunications. In fact, it is difficult to achieve, almost \nimpossible, the general encoders are all subject to the influence \nof surrounding environment, resulting in delay, as shown in \nFigure 4, we can see that there is a delay phenomenon in the \ncoding process, but under this algorithm , the delay interval of \ncoding is less than half-cycle, comparing with other algorithm, \nit is more efficient, and easy to implement. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R131",
+      "pdf_page": 3,
+      "bbox": [
+        306.720947265625,
+        371.2337341308594,
+        561.2869262695312,
+        451.32806396484375
+      ],
+      "text": "If the information input codes add some noise in this \nencoder in Figure 2 (i.e. add some errors), these information \ncodes through the encoder will present some errors, we can see \nfrom Figure 4, delay and errors exist at the same time, this is a \ngeneral phenomenon, so it needs to carry out error correction \nwhen RS decoder works, finally obtains the correct information \ncodes. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R131",
+      "pdf_page": 3,
+      "bbox": [
+        315.239990234375,
+        675.1890258789062,
+        560.8657836914062,
+        697.1507568359375
+      ],
+      "text": " \nFigure.4. The RS (240,224) coding simulation with some noise and delay \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R131",
+      "pdf_page": 4,
+      "bbox": [
+        36.720306396484375,
+        69.18901824951172,
+        293.818359375,
+        266.0488586425781
+      ],
+      "text": "When transmit the data stream of CMMB signal, there are \nall sorts of interference in transmission channel, which can \naffect the quality of transmission signal quality seriously. In \norder to improve anti-jamming ability of data and transmittal \nreliability, the signal data must be handled by carrying on RS \nerror-correcting coding, this kind of coding can discover and \ncorrect the signal that has errors in the transmission process, \nthus it can improve the quality of communication in CMMB \nsystem. This paper implemented the encoder RS (240,K) in  \nCMMB system, the design of encoder was based on FPGA, \naccording to the design, we got the simulation results, the \noutput results by simulation are basically consistent with the \ntheoretical analysis, the RS coding circuit is implemented by \nFPGA is simpler, the cost is lower. The multipliers are a key \npart of the circuit, a reasonable choice for multipliers can be \nfast and reliable to complete multiplication operation, and \nultimately completed the RS coding that the error rate is low, \nthe delay is small. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R131",
+      "pdf_page": 4,
+      "bbox": [
+        306.7201843261719,
+        69.18901824951172,
+        561.2621459960938,
+        102.12527465820312
+      ],
+      "text": "All authors wish to thank the WiCOM2010 Organizing \nCommittee for providing this template and all colleagues who \npreviously provided technical support. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R131",
+      "pdf_page": 4,
+      "bbox": [
+        306.7198181152344,
+        131.6835174560547,
+        560.8400268554688,
+        299.5906982421875
+      ],
+      "text": "[1] Jie Meng, Min Shen, Min Zhang, “New Application of Reed-Solomon \nCodes in China Mobile Multimedia Broadcasting System,” IEEE \nComputer Society, vol.1, pp.511-514, 2009. \n[2] Xinmei Wang and Guozhen Xiao,“Error-correcting codes-principles and \nmethods,” Publish of Electronic Science and Technology University , \nXi'an, 2002. \n[3] The standard GY/T 220.1-2006 of Radio, Film and TV industry in \nChina, “The broadcasting channel frame structure, channel coding and \nmodulation in CMMB,” 2006. \n[4] Qiuyang He,“The Design and Implementation of RS encoder based on \nFPGA,” Electronic Science and Technology, vol.22,no.8,pp.44-46,2009. \n[5] Laws Jr BA, Rushforth C K.,“A cellular-array multiplier for GF(2m),” \nIEEE Trans Computer, 1971. \n[6] Wang C C.,“VLSI architectures for computing multiplications and \ninverses in GF(2m) ,”  IEEE Trans Computer, vol.34, no.8,1985. \n[7] Berlekamp E R., “Bit-serial Reed-Solomon encoders,” IEEE Trans \nInformation Theory, vol.28, no.6,1982. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    }
+  ]
+}

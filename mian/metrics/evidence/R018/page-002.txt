@@ -1,0 +1,118 @@
+ 
+Fig. 1. Proposed KECCAK architecture 
+The proposed KECCAK Round includes five operations 
+as shown in figure 1. The five operation are Theta, Rho, Pi, 
+Chi and Iota. 
+• 
+Theta component θ: it applies XOR operation 
+between the lines columns of the input round bits 
+which corresponding to five xored columns. Then, all 
+state columns are left rotated by one bit and xored 
+again with the previous operation results. Then, those 
+results are xored again with the input lanes of 
+component θ. 
+• Rho component ρ: this component executes the left 
+rotations for each lane with different number of 
+position. The rotation number position is the division 
+remainder of fixed values by the component ρ lanes 
+length. 
+• Pi component π: this component is implemented to 
+modify the Keccak columns lanes position according 
+to the specifications. In addition, the component π 
+applies logic operations (AND, XOR and NOT) to 
+lanes for each row. 
+• Chi component χ: it consists of five rows of five lanes 
+and implements 25 XOR, 25 AND and 25 NOT of 64-
+bit logic gates. 
+• IOTA component ι: this component performs XOR 
+operation between the first lane (1599-1536) and the 
+round constant value. 
+As seen in figure 1, the KECCAK round consists of two 
+registers. The first register is implemented after the π 
+component where the KECCAK critical path is divided into 
+two equivalent parts. The second register is inserted at the 
+KECCAK round output. It must be noted that implementing 
+those registers in the hash path resulting in increased the 
+maximum frequency. 
+Figure 2 present the timing diagram implemented to 
+perform the KECCAK process. 
+ 
+Fig. 2. 
+KECCAK timing diagram  
+As seen in figure 2, the processing of message (i) and the 
+padding of message (i+1) are executed simultaneously which 
+allows reducing the clock cycles number and increasing the 
+data processing. 
+The proposed design has been modeled using VHDL 
+hardware language, simulated and synthesized with 
+ModelSim simulator and XILINX ISE respectively. The 
+hardware implementation was performed on FPGA Virtex-5 
+family and the results in terms of Area, Frequency, 
+Throughput and Efficiency are presented in table 1. 
+TABLE 1.     KECCAK FPGA IMPLEMENTATION 
+Design 
+Area  
+(Slice) 
+Frequency 
+(MHz) 
+Throughput 
+(Gbps) 
+Efficiency 
+(Mbps/Slice) 
+KECCAK 
+1350 
+252.4 
+10.1 
+7.658 
+ 
+The throughput and the efficiency are computed by using 
+the following equations: 
+#
+#
+bit
+frequency
+Throughput
+clock cycles
+×
+=
+                                        (1) 
+Throughput
+Effeciency
+Area
+=
+                                                  (2) 
+The KECCAK FPGA implementation takes 1350 slices 
+for 252.4 MHz frequency. This proposed design achieves 10.1 
+Gbps throughput for 7.658 Mbps/Slice efficiency. 
+III. 
+PROPOSED FAULT DETECTION SCHEME 
+In this section, we proposed a new fault detection scheme 
+to secure the KECCAK hardware implementation against the 
+fault injection attacks and the faults occur during the hash 
+execution. For this purpose, we modified the KECCAK 
+architecture so that the KECCAK round is divided into two 
+blocks where each block process is executed twice and the 
+hash output are checked to detect all injected and occurred 
+fault. In order to store the output of each block for checking, 
+two registers are implemented in the KECCAK architecture 
+which increases the maximal frequency. The fault detection 
+and the KECCAK processing are simultaneously performed 
+which improvement the data processing speed. 
+The proposed 
+KECCAK 
+fault detection 
+scheme 
+architecture is presented in figure 3. 
+The KECCAK-512 round processing is executed in 24 
+times to perform the input message. The critical path of 
+KECCAK round is divided into two part using a stage register. 
+As presented in figure 3, 4 registers are presented. 
+CLK
+Input Buffer
+Output Buffer
+Padder Unit
+Mode_IN
+Mode_OUT
+Mode_P
+2020 32nd International Conference on Microelectronics (ICM)
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 11:04:24 UTC from IEEE Xplore.  Restrictions apply. 

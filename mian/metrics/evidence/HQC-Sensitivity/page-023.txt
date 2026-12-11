@@ -1,0 +1,190 @@
+Goy G. et al.
+23
+models, NI and MIMO-SNI, to estimate the impact of increased security on performance.
+The results of the benchmarks are shown in Table 6 for the MIMO-SNI security model and
+in Table 7 for the NI security model. We also provide scaled values, with reference 1 for
+masking order 0, for easier comparison of the impact of masking orders.
+The order-0 masking configuration corresponds to an implementation using a single
+share per variable. While this configuration provides no protection for sensitive variables,
+it serves as a baseline for comparing execution time scaling across implementations with
+masking structures.
+Table 6: Benchmarks of MIMO-SNI HQC masked implementation (in millions of cycles)
+with -O0 optimization flag.
+Order
+0
+1
+2
+3
+4
+5
+6
+7
+HQC-128
+KeyGen
+43.8
+140.9
+305.8
+603.8
+909.6
+1224.2
+1717.5
+2265.7
+KeyGen scaled
+×1.0
+×3.2
+×7.0
+×13.8
+×20.8
+×28.0
+×39.2
+×51.8
+Encaps
+79.3
+263.7
+571.1
+1120.6
+1696.6
+2289.0
+3217.5
+4232.4
+Encaps scaled
+×1.0
+×3.3
+×7.2
+×14.1
+×21.4
+×28.8
+×40.6
+×53.3
+Decaps
+132.3
+414.6
+885.4
+1732.9
+2605.5
+3497.4
+4917.5
+6455.8
+Decaps scaled
+×1.0
+×3.1
+×6.7
+×13.1
+×19.7
+×26.4
+×37.2
+×48.8
+HQC-192
+KeyGen
+121.9
+389.9
+862.8
+1691.7
+2497.8
+3466.0
+4871.1
+6371.4
+KeyGen scaled
+×1.0
+×3.2
+×7.1
+×13.9
+×20.5
+×28.4
+×40.0
+×52.3
+Encaps
+221.8
+733.3
+1610.8
+3126.5
+4680.7
+6450.7
+9074.0
+11893.3
+Encaps scaled
+×1.0
+×3.3
+×7.3
+×14.1
+×21.1
+×29.1
+×40.9
+×53.6
+Decaps
+338.2
+1077.5
+2352.1
+4593.9
+6867.2
+9480.0
+13263.3
+17245.3
+Decaps scaled
+×1.0
+×3.2
+×7.0
+×13.6
+×20.3
+×28.0
+×39.2
+×51.0
+HQC-256
+KeyGen
+233.0
+758.7
+1655.9
+3292.2
+4880.5
+6693.6
+9198.3
+12179.9
+KeyGen scaled
+×1.0
+×3.3
+×7.1
+×14.1
+×20.9
+×28.7
+×39.5
+×52.3
+Encaps
+429.6
+1401.1
+3035.6
+6073.3
+8958.1
+12291.4
+17056.4
+22614.3
+Encaps scaled
+×1.0
+×3.3
+×7.1
+×14.1
+×20.9
+×28.6
+×39.7
+×52.6
+Decaps
+646.0
+2056.2
+4433.9
+8794.2
+12998.6
+17867.4
+24738.1
+32703.0
+Decaps scaled
+×1.0
+×3.2
+×6.9
+×13.6
+×20.1
+×27.7
+×38.3
+×50.6
+Scaling
+Figure 10 represents the scaling of the number of cycles of our implementation
+with the masking order. We use the execution time of our order-0 masked implementation
+as the reference value to construct the plot.

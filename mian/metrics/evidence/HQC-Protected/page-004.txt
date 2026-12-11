@@ -1,0 +1,213 @@
+4
+Main Controller
+RAM
+Sampler
+Multiplier
+Adder
+addr
+data
+wen
+clk
+mode
+ADDR
+DATA
+ack
+clk
+clock
+address-bus (13-bit)
+data-bus (64-bit)
+control-signals
+clk
+dataHQC
+addrHQC
+ctrl
+//
+Encoder
+random
+CtrlS
+CtrlE
+Rejection K
+Decoder
+Hash
+Operation
+Noise 
+Generator
+Helper
+DataH
+SCA 
+Countermeasure
+AddrH
+CtrlH
+DataE
+AddrE
+CtrlM
+DataM
+AddrM
+CtrlS
+DataS
+AddrS
+CtrlR
+DataR
+AddrR
+CtrlD
+DataD
+AddrD
+Key Generation
+FSM
+Decapsulation
+FSM
+Encapsulation
+FSM
+//
+Hardware
+API
+Fig. 1: Proposed HQC Hardware Architecture With Low-Cost Side-Channel Attack Countermeasure.
+III. PROPOSED HARDWARE ARCHITECTURE
+270
+To reduce side-channel leakage risk and meet area con-
+271
+straints in low-area applications, we adopted the hardware-
+272
+and-memory-resharing approach. Additionally, to maintain
+273
+scalability across all parameter sets, we added dedicated
+274
+hardware modules that take the parameters as input, process
+275
+the HQC algorithms, and generate the desired output. By
+276
+using single-port RAM to store intermediate values, hardware
+277
+resource sharing, dedicated hardware address mapping, and
+278
+reusing the KECCAK core to generate noise, we designed
+279
+a low-area, power SCA-protected architecture. Fig. 1 shows
+280
+the proposed design’s hardware architecture with power SCA
+281
+protection.
+282
+A. Hardware Modules
+283
+To design the scalable hardware, we identified the oper-
+284
+ations that can be computed with hardware modules, de-
+285
+signed hardware modules that accept parameter inputs, and
+286
+interconnected them with the central controller. The central
+287
+controller generates the desired constants parameters based on
+288
+the parameters sets. The different hardware modules used in
+289
+the proposed hardware architecture are given below:
+290
+1) Hardware API: The algorithm requires desired inputs
+291
+before processing, such as seed, public key, secret key, and
+292
+ciphertext. These data need to be transferred to the core’s
+293
+internal RAM. The hardware API uses a multiplexer to connect
+294
+the external address and data buses to the internal address and
+295
+data buses, allowing the desired data to be transferred. We used
+296
+the custom hardware API to speed up function verification,
+297
+with an option to migrate to a standard interface like AXI. By
+298
+using the low-cost, UART-based custom hardware API, we
+299
+reduce the significant effort required for function verification
+300
+after FPGA implementation.
+301
+2) Main Controller: The main controller module connects
+302
+all the modules with a central interconnection with the shared
+303
+BRAM and the finite state machine (FSM) scheduler. This
+304
+1-Round
+KECCAK
+Permulation
+Permutation Controller
+24-Round KECCAK Permutation
+enable
+clear
+State Reg (1600-bit)
+Rate Reg (1088-bit)
+rate-in
+clk
+enable
+rate-out
+reset
+done-f
+start-perm
+clk
+1088
+1088
+//
+//
+1088
+//
+1088
+64
+1600
+512
+//
+//
+//
+//
+//
+1088
+clear
+clk
+Fig. 2: KECCAK function-f architecture for hash function
+module design for HQC hardware implementation.
+module also generates all the constants required for the dif-
+305
+ferent parameter sets listed in TABLE I. By separating the
+306
+main controller from the other modules and keeping it as the
+307
+central module, we made it easier to centralize configuration
+308
+for updating the hardware with the different parameter sets,
+309
+and this also allows us to reuse the pre-designed hardware like
+310
+SHA-3 hardware, with minor changes, resulting in a significant
+311
+reduction in the time required to design the overall hardware.
+312
+3) Hash Function: The HQC algorithm uses the KECCAK
+313
+SHAKE-XOF to sample random vectors across all three
+314
+algorithms. It also uses the SHA-3 operation to compute
+315
+the ciphertext and secret key. The proposed design uses the
+316
+KECCAK permutation module from the official KECCAK
+317
+hardware implementation. This permutation module has a
+318
+1600-bit input-output port, and it computes one permutation
+319
+per clock cycle. This module serves as the base for designing
+320
+SHAKE-XOF and SHA modules, as well as the proposed
+321
+noise generator for SCA protection.
+322
+As shown in Fig. 2, the permutation module takes input
+323
+from the rate register, feeds the remaining bytes from the
+324
+state register back to the permutation circuit, and uses the
+325

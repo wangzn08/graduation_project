@@ -1,5 +1,6 @@
 """Compile Verilog RTL and run the matching SystemVerilog testbench."""
 import argparse
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -28,6 +29,15 @@ def sources():
     return files
 
 def run(args):
+    if args.decoder_stress:
+        if args.operation != 'decaps' or args.cases != 6 or args.first_case:
+            raise SystemExit('--decoder-stress requires --operation decaps --cases 6 starting at zero.')
+    for rom, digest in INFO['roms'].items():
+        path = ROOT / 'rtl/data' / rom
+        if not path.is_file():
+            raise SystemExit(f'Missing decoder ROM: {path}')
+        if hashlib.sha256(path.read_bytes()).hexdigest() != digest:
+            raise SystemExit(f'Decoder ROM checksum mismatch: {path}')
     BUILD.mkdir(exist_ok=True)
     if not (BUILD / 'work').exists():
         invoke('vlib', 'work')
@@ -56,6 +66,9 @@ def run(args):
             plusargs.append(f'+first_case={args.first_case}')
         tests = [(f'tb_hqc51_{op}', op, f'HQC51 {op.upper()} PASS: cases={args.cases} ', plusargs)
                  for op in operations]
+        if args.decoder_stress:
+            plusargs.append('+decoder_stress')
+            tests = [('tb_hqc51_decaps', 'stress', 'HQC51 DECAPS DECODER STRESS PASS: cases=6 ', plusargs)]
     else:
         if args.operation != 'all':
             raise SystemExit('--operation is supported by the HQC v5.1 testbenches.')
@@ -89,13 +102,14 @@ def run(args):
         expected = 1 if modern else 3
         missing_reject = '+RUN_REJECT' in plusargs and 'SIM RESULT: FO REJECT PASSED' not in result
         if (result.count(marker) != expected or missing_reject or
-                '# Errors: 0,' not in result):
+                'Failed to open readmem file' in result or '# Errors: 0,' not in result):
             raise SystemExit(f'FAIL {top}. See {log}')
         print(f'PASS {top} {name}', flush=True)
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--compile-only', action='store_true')
+    parser.add_argument('--decoder-stress', action='store_true', help='Run six decoder stress vectors from --vectors.')
     parser.add_argument('--operation', choices=('all','keygen','encaps','decaps'), default='all')
     parser.add_argument('--cases', type=int, choices=range(1,101), metavar='1..100', default=1)
     parser.add_argument('--first-case', type=int, choices=range(100), metavar='0..99', default=0)

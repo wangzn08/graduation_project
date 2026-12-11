@@ -1,0 +1,524 @@
+{
+  "paper": {
+    "paper_id": "R140",
+    "title": "Reliability analysis of a Reed-Solomon decoder",
+    "source_pdf": "references/RS/R140-2012.pdf",
+    "source_sha256": "496f612961e9a64055ee898444df47a0c77e75ea0f8e70795c9b89cc7f639fb6",
+    "pdf_pages": 4,
+    "tables": 0,
+    "rows": 0,
+    "metric_cells": 0,
+    "source_statements": 34,
+    "scanned_pages": [],
+    "bibliography_count": 10,
+    "record_status": "source_statements_available"
+  },
+  "tables": [],
+  "measurements": [],
+  "bibliography": {
+    "1": {
+      "reference_key": "1",
+      "bibliography_text": "I. S. Reed and G. Solomon, “Polynomial codes over certain ﬁnite ﬁelds,” Journal of the Society for Industrial and Applied Mathematics, vol. 8, pp. 300–304, 1960.",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "2": {
+      "reference_key": "2",
+      "bibliography_text": "S. B. Wicker and V. K. Bhargava, Reed-Solomon Codes and Their Application. New York: IEEE Press, 1994.",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "3": {
+      "reference_key": "3",
+      "bibliography_text": "C. B. et al., “The u.s. hdtv standard the grand.”",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "4": {
+      "reference_key": "4",
+      "bibliography_text": "M. Nicolaidis, “Design for soft error mitigation,” IEEE Trans. Device Mater. Rel., vol. 5, pp. 405 –418, Sep. 2005.",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "5": {
+      "reference_key": "5",
+      "bibliography_text": "D. T. Franco, J. F. Naviner, and L. Naviner, “Yield and reliability issues in nanoelectronic technologies,” ANNALS OF TELECOMMUNI- CATIONS, vol. 61(11-12), pp. 1422–1457, 2006.",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "6": {
+      "reference_key": "6",
+      "bibliography_text": "O. Pretzel, Error-correctiong codes and ﬁnite ﬁelds. Oxford: Clarendon Press, 1992.",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "7": {
+      "reference_key": "7",
+      "bibliography_text": "E. Berlekamp, Algebraic Coding Theory. New York: McGraw-Hill, 1968.",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "8": {
+      "reference_key": "8",
+      "bibliography_text": "R. T. Chien, “Cyclic decoding procedures for bose-chaudhuri- hocquenghem codes,” IEEE Trans. Inf. Theory, vol. 10, pp. 357–363, Oct. 1964.",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "9": {
+      "reference_key": "9",
+      "bibliography_text": "G. J. Forney, “Generalized minimum distance decoding,” IEEE Trans. Inf. Theory, vol. 12, pp. 125–131, Apr. 1966.",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "10": {
+      "reference_key": "10",
+      "bibliography_text": "N. Metropolis and S. Ulam, “The monte carlo method,” Journal of the American Statistical Association, vol. 44, pp. 335–341, Sep. 1949. 441",
+      "matched_archive_ids": [],
+      "match_method": null
+    }
+  },
+  "source_statements": [
+    {
+      "paper_id": "R140",
+      "pdf_page": 1,
+      "bbox": [
+        53.95608901977539,
+        293.3197021484375,
+        300.041015625,
+        608.6668701171875
+      ],
+      "text": "Reed-Solomon (RS) codes [1] are a class of error-correcting\ncodes based on Galois Field 𝐺𝐹(2𝑚) which have been ap-\nplied in many ﬁelds [2], [3]. With the dimension shrinking\nand supply voltage decreasing, the gates in CMOS devices\nbased on deep submicron technologies (DSM) [4] become\nprobabilistic [5] and prone to soft errors. Therefore, the\ncorresponding RS decoder is also probabilistic and then less\nreliable. Decreasing reliability of the processor implementing\nRS algorithm leads to reduce the expected performances of\nthe decoding process.\nThe basic method to improve the reliability is adding redun-\ndancy, which increases the cost implementation. Identifying\nthe most critical blocks in the processor allows the designer to\nimplement a selective hardening strategy and then to minimize\nthe additional costs.\nThis work presents a model to simulate the behavior of a RS\ndecoder prone to transient faults. The simulation environment\ndeveloped allows analysis of the inﬂuence of each of decoder’s\nsub-blocks on the overall reliability of the decoder.\nThis paper is organized as follows. Section II recalls the\npreliminaries on RS decoder. The model to simulate the\nprobabilistic RS decoder is presented in Section III, which\nincludes the models of probabilistic gates and the arithmetic\noperations on 𝐺𝐹(2𝑚). Section IV shows the simulation\nand analysis methods used in this paper. Discussions on this\nsimulations are given in Section V. Finally, conclusions are\noutlined in Section VI.\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R140",
+      "pdf_page": 1,
+      "bbox": [
+        53.9552116394043,
+        634.9515380859375,
+        300.0198059082031,
+        705.97119140625
+      ],
+      "text": "Assume that the RS code over Galois Field 𝐺𝐹(2𝑚) is\n𝑅𝑆(𝑛, 𝑘), where 𝑛= 2𝑚−1 is the codeword length and\n𝑘is the message length of 𝑚bit symbols. Denote the\ncodeword as 𝑐= [𝑐0 𝑐1 . . . 𝑐𝑛−1], and the error vector as\n𝑒= [𝑒0 𝑒1 . . . 𝑒𝑛−1]. Then the received code at the RS decoder\nis 𝑟= 𝑐+ 𝑒= [𝑟0 𝑟1 . . . 𝑟𝑛−1]. The minimum distance of\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R140",
+      "pdf_page": 1,
+      "bbox": [
+        311.7364501953125,
+        167.46592712402344,
+        557.7862548828125,
+        189.30487060546875
+      ],
+      "text": "𝑅𝑆(𝑛, 𝑘) is 𝑑= 𝑛−𝑘+1, and the number of errors 𝑅𝑆(𝑛, 𝑘)\ncan detect and erase is 𝑡= 𝑑−1\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R140",
+      "pdf_page": 1,
+      "bbox": [
+        311.73797607421875,
+        331.1097106933594,
+        557.804443359375,
+        470.6812438964844
+      ],
+      "text": "In Fig. 1, the 𝑆𝑦𝑛𝐶𝑎𝑙(𝑆𝐶) is the syndromes calculation\nmodule and the 𝐵𝑀[7] module attains the error locator\npolynomial. The decoder utilizes the module 𝐶ℎ𝑖𝑒𝑛[8] to\nﬁnd the error locations and the module 𝐹𝑜𝑟𝑛𝑒𝑦[9] to get the\nerror values. 𝑅𝑖represents the input RS codes, 𝑆𝑖and 𝑈𝑖are\nthe internal parameters and 𝐸𝑙, 𝐸𝑣are the output results of the\nerror locations and error values. The error-corrected codes can\nbe easily obtained by adding the error values 𝐸𝑣to received\ncodes 𝑅𝑖at the error locations 𝐸𝑙.\nFor the 𝑆𝐶module, assume that 𝛼is a primitive element\nof 𝐺𝐹(2𝑚). The equation to ﬁnd the syndromes 𝑆𝑖of the\nreceived codes is\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R140",
+      "pdf_page": 1,
+      "bbox": [
+        311.7384948730469,
+        491.903076171875,
+        557.8245239257812,
+        586.2881469726562
+      ],
+      "text": "𝑆𝑖= 𝑆(𝛼𝑖) = 𝑒(𝛼𝑖) = 𝑟(𝛼𝑖)−𝑐(𝛼𝑖) = 𝑟(𝛼𝑖), 𝑖= 1, . . . , 𝑑−1\n(1)\nwhere 𝑆𝑖(𝑖= 1, . . . , 𝑑−1) are the syndromes calculated for\nthe received codes.\nThe 𝐵𝑀module takes the 𝑠𝑖as inputs and calculates the\nerror locator polynomial, whose roots (or the roots’ recipro-\ncals) are the error locations. The error locator polynomial is\ngiven as\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R140",
+      "pdf_page": 1,
+      "bbox": [
+        311.7377014160156,
+        623.3809814453125,
+        557.8101196289062,
+        707.4292602539062
+      ],
+      "text": "where 𝑈𝑖, 𝑖= 0, . . . , 𝑑−1 are coefﬁcients of the error locator\npolynomial.\nAfter obtaining the error locator polynomial, the module\n𝐶ℎ𝑖𝑒𝑛[8] uses 𝑈𝑖, 𝑖= 0, . . . , 𝑑−1 as its inputs and attains\nthe error locations 𝐸𝑙of the codewords. Elements of 𝐺𝐹(2𝑚)\nmaking the error locator polynomial to be 0 are the roots. Here\nwe denote the root as 𝑥𝑖. Then 𝑥𝑖= 𝐸𝑙or 𝑥𝑖=\n1\n𝐸𝑙.\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R140",
+      "pdf_page": 2,
+      "bbox": [
+        53.95608901977539,
+        57.847957611083984,
+        300.0321960449219,
+        126.201416015625
+      ],
+      "text": "Notice that syndromes computation block(SC) and Chien\nblock need constant multiplications in the decoding process.\nFig. 2 illustrates the procedure of syndromes calculation and\nChien algorithm. Both of them are realized by utilizing a\nnumber of multiplications and additions. We will discuss this\nin Section V.\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R140",
+      "pdf_page": 2,
+      "bbox": [
+        53.95560836791992,
+        215.2651824951172,
+        300.0466613769531,
+        267.3840637207031
+      ],
+      "text": "Fig. 2.\nThe procedure of syndromes calculation(top) and Chien Algo-\nrithm(bottom). 𝑆𝑖is the 𝑖𝑡ℎsyndrome with 𝑖= 0, 1, . . . , 𝑑−1, 𝑟𝑘is\nthe received code with 𝑘= 𝑛−1, 𝑛−2, . . . , 0 and 𝛼is a primitive\nelement of 𝐺𝐹(2𝑚). 𝑈𝑗is the coefﬁcient of error locator polynomial with\n𝑗= 0, 1, . . . , 𝑑−1, 𝑒𝑙is the 𝑙𝑡ℎelement of 𝐺𝐹(2𝑚) and 𝑅𝑙is the\ncomputation result. Here 𝑙= 0, 1, . . . , 𝑛−1.\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R140",
+      "pdf_page": 2,
+      "bbox": [
+        53.95649719238281,
+        421.2528991699219,
+        300.0199890136719,
+        537.4727172851562
+      ],
+      "text": "In equations (4) and (5), 𝑥𝑖is the root of the error locator\npolynomial calculated by 𝐶ℎ𝑖𝑒𝑛module. 𝑈′(𝑥𝑖) is the formal\nderivative polynomial of the error locator polynomial 𝑈(𝑥𝑖),\nand 𝑉is the degree of error locator polynomial 𝑈(𝑥𝑖). Thus\nthe error value at the error location 𝑥𝑖can be obtained with (3)\nand denoted as 𝑌𝑖, 𝑌𝑖= 𝐸𝑣.\nAfter attaining the error locations and their corresponding\nerror values, the modiﬁed or error-erased codewords can be\nachieved by adding the error values 𝐸𝑣to the received codes\nat the error locations 𝐸𝑙.\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R140",
+      "pdf_page": 2,
+      "bbox": [
+        53.95608901977539,
+        562.1122436523438,
+        300.01751708984375,
+        607.0282592773438
+      ],
+      "text": "To analyze the reliability of the Reed Solomon decoder,\na reliability analysis model which can simulate the behavior\nof probabilistic gates and the arithmetic operations of Galois\nField 𝐺𝐹(2𝑚) is set up.\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R140",
+      "pdf_page": 2,
+      "bbox": [
+        53.95597457885742,
+        631.8673706054688,
+        300.0243225097656,
+        712.0668334960938
+      ],
+      "text": "Blocks in decoder structure of Fig. 1 are based on basic\nlogic gates: AND, OR, XOR and NOT. Probabilistic behaviour\nof the RS decoder is obtained by introducing probabilistic\nbehaviour of these four logic gates.\nFig. 3 presents the model to simulate a probabilistic logic\ngate. It has the same input 𝐼as an ideal gate, but produces a\nprobabilistic output with a probability 𝑞= 1 −𝑝, where 𝑝is\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R140",
+      "pdf_page": 2,
+      "bbox": [
+        311.737548828125,
+        57.48955154418945,
+        557.8057861328125,
+        161.35498046875
+      ],
+      "text": "the probability of fault occurrence. In this ﬁgure, 𝐼𝑑𝑒𝑎𝑙𝐺𝑎𝑡𝑒\nproduces the right 0 or 1. The 𝑅𝑎𝑛𝑑can produce a pseudoran-\ndom number 𝑚drawn from the standard uniform distribution\non the open interval (0, 1). If 𝑚> 𝑝, meaning that an error\nhappens at this gate, the block 𝐶𝑜𝑚will give out a 1 as one\nof the input of the exclusive or gate. The output 𝑂will be the\ninverse of the output of 𝐼𝑑𝑒𝑎𝑙𝐺𝑎𝑡𝑒. Otherwise the 𝐶𝑜𝑚will\nproduce a 0 and the output 𝑂will remain the same with the\noutput of 𝐼𝑑𝑒𝑎𝑙𝐺𝑎𝑡𝑒.\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R140",
+      "pdf_page": 2,
+      "bbox": [
+        372.6900939941406,
+        266.5851135253906,
+        496.8616943359375,
+        274.3966064453125
+      ],
+      "text": "Fig. 3.\nThe Probabilistic Gate Model\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R140",
+      "pdf_page": 2,
+      "bbox": [
+        311.7377014160156,
+        312.36572265625,
+        557.8077392578125,
+        474.88299560546875
+      ],
+      "text": "For simplicity but without losing generality, this paper\nfocuses on a 𝑅𝑆(7, 3) decoder based on 𝐺𝐹(23). It can\nanalyze seven message symbols in one time and can erase\nat most (7 −3)/2 = 2 errors.\nFor the 𝐺𝐹based on primitive 2, the arithmetic operations\ncan be converted to bit-to-bit operations AND, OR or XOR.\nThus, in order to model the arithmetic operations of 𝐺𝐹(23),\nthe operands are converted to bits ﬁrst of all. Then the\nprobabilistic gates can be employed to realize the bit-to-bit\noperations. Because the addition operation is the same as\nthe subtraction operation in 𝐺𝐹and the inverse operation\ncan be realized with the multiplication, only the addition and\nmultiplication arithmetic operations are simulated in this paper.\nThe addition of 𝐺𝐹(23) can be realized as\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R140",
+      "pdf_page": 2,
+      "bbox": [
+        311.7377014160156,
+        515.3978881835938,
+        557.79541015625,
+        560.8860473632812
+      ],
+      "text": "where 𝑎𝑖, 𝑏𝑖, 𝑖= 0, 1, 2 are the binary expression of 𝑎, 𝑏and\n(𝑎𝑖)𝑝𝑥𝑜𝑟(𝑏𝑖) represents the probabilistic 𝑥𝑜𝑟operation of 𝑎𝑖\nand 𝑏𝑖.\nThe multiplication of 𝐺𝐹(23) is given as in\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R140",
+      "pdf_page": 3,
+      "bbox": [
+        53.9556999206543,
+        57.4876594543457,
+        300.01263427734375,
+        91.5673828125
+      ],
+      "text": "𝑎𝑖, 𝑏𝑖, 𝑖\n=\n0, 1, 2 are the binary expression of 𝑎, 𝑏and\n(𝑎𝑖)𝑝𝑎𝑛𝑑(𝑏𝑖) and (𝑎𝑖)𝑝𝑥𝑜𝑟(𝑏𝑖) represent the probabilistic 𝑎𝑛𝑑\nand 𝑥𝑜𝑟operations of 𝑎𝑖and 𝑏𝑖.\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R140",
+      "pdf_page": 3,
+      "bbox": [
+        53.95608901977539,
+        116.35693359375,
+        300.01556396484375,
+        161.27301025390625
+      ],
+      "text": "This section presents the simulation methods to verify\nthe probabilistic models mentioned in Section III. All the\nsimulation methods are based on Monte Carlo Method [10]\nand the simulation results will be given in Section V.\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R140",
+      "pdf_page": 3,
+      "bbox": [
+        53.956092834472656,
+        185.8751678466797,
+        300.03997802734375,
+        301.454833984375
+      ],
+      "text": "Monte Carlo Method (𝑀𝐶𝑀) is a statistical method pro-\nposed in [10], which is based on the repeated random inputs,\nthe physical model needed to simulate and the statistical\nanalysis of the outputs. The accuracy of the analysis results\ndepends on the number of random inputs and the precision of\nphysical model. For the reliability analysis of RS decoder, with\nthe probabilistic gates and arithmetic operations, the results are\nalso probabilistic with the same random inputs. But when the\nnumber of random inputs is large enough, the statistical results\ncan evaluate the reliability of the RS decoder.\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R140",
+      "pdf_page": 3,
+      "bbox": [
+        63.72043991088867,
+        324.51983642578125,
+        299.5286865234375,
+        336.1817321777344
+      ],
+      "text": "To simulate the probabilistic gates, 𝑀𝐶𝑀generates 2×104\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R140",
+      "pdf_page": 3,
+      "bbox": [
+        53.9556999206543,
+        338.1407775878906,
+        300.0230407714844,
+        383.0567321777344
+      ],
+      "text": "operands (or operands pairs) as random inputs. Then the mod-\neled probabilistic gate calculates the results of these operands\nwith the gate reliability of 𝑝. The reliability of the modeled\nprobabilistic gate is given by (9):\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R140",
+      "pdf_page": 3,
+      "bbox": [
+        53.95658874511719,
+        478.84332275390625,
+        300.02099609375,
+        547.5490112304688
+      ],
+      "text": "In order to simulate arithmetic operations of 𝐺𝐹, the\n𝑀𝐶𝑀also produced 2 × 104 operands (or operands pairs).\nThese operands are operated by the modeled arithmetic op-\nerations and the ideal arithmetic operations sequently. The\nreliabilities of the modeled arithmetic operations are calculated\nin\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R140",
+      "pdf_page": 3,
+      "bbox": [
+        53.955989837646484,
+        643.3532104492188,
+        300.0242919921875,
+        712.0668334960938
+      ],
+      "text": "For the 𝑅𝑆(7, 3) decoder, the messages contain three 3-bit\nsymbols and the number of codes is 8 × 8 × 8 = 256. In the\nencoding process, the three message symbols are encoded with\nanother four symbols to construct the 7-symbol codeword. So\nthe decoder can detect and erase at most (7 −3)/2 = 2 errors.\nThe simulation process is shown in Fig. 4.\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R140",
+      "pdf_page": 3,
+      "bbox": [
+        311.73785400390625,
+        237.9530029296875,
+        557.822265625,
+        400.9895324707031
+      ],
+      "text": "Based on the Monte Carlo Method, the random producer\ngenerates 2×104 random RS codes, each of which may contain\n0, 1 or 2 errors. Then each of these random RS codes with\nerrors is decoded by the probabilistic RS decoder (represented\nin dashed line) and the ideal RS decoder respectively. With the\ngate reliability 𝑝( 𝑝= 1 −𝜖, 𝜖is the gate error probability\nin the range of [0, 10−1]) in the range of [0.9, 1], the output\nresults of each module are compared with the ideal decoded\nresults, which can be seen in Fig. 6.\nAnother simulation of the decoding process is applied to\nevaluate the inﬂuences of these four modules. The evaluation\nprocess of inﬂuences sets only one module to be probabilistic\neach time to calculate the reliability of the decoder. The results\nare shown in Fig. 7.\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R140",
+      "pdf_page": 4,
+      "bbox": [
+        63.720436096191406,
+        82.51243591308594,
+        300.021240234375,
+        201.4759521484375
+      ],
+      "text": "∙as illustrated in Fig. 2, the calculation of syndrome 𝑆𝑖\ncontains multiple constant multiplications and additions.\nIn particular, it needs 𝑛−1 constant multiplication and the\nsame number of additions for a single syndrome 𝑠𝑖. Thus\nthe total number of constant multiplication and addition\nfor syndromes is (𝑛−1)×(𝑑−1). Denote the reliability of\na multiplication block and an addition block as 𝑞𝑚and 𝑞𝑎,\nrespectively. For a single 𝑠𝑖, its reliability can be denoted\nas 𝑅𝑠𝑖= (𝑞𝑚𝑞𝑎)𝑛−1. The reliability of 𝑆𝐶module can\nbe expressed as 𝑅𝑆𝐶=\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R140",
+      "pdf_page": 4,
+      "bbox": [
+        63.720436096191406,
+        237.6986541748047,
+        300.0197448730469,
+        282.9749450683594
+      ],
+      "text": "∙in the gate reliability range of 0.9 to 0.98, the reliability\nof 𝐵𝑀module and 𝐹𝑜𝑟𝑛𝑒𝑦module nearly do not\nchange. So the reliabilities of these two modules cannot\nbe improved in this gate reliability range;\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R140",
+      "pdf_page": 4,
+      "bbox": [
+        63.720436096191406,
+        284.5639953613281,
+        299.9875183105469,
+        329.8402404785156
+      ],
+      "text": "∙in the gate reliability range of 0.9 to 0.965, the 𝑆𝐶\nmodule has the lowest reliability of all four modules,\nwhile if the reliability is higher than 0.965, the 𝐵𝑀\nbecomes the most unreliable module.\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R140",
+      "pdf_page": 4,
+      "bbox": [
+        100.19182586669922,
+        345.0682678222656,
+        261.63189697265625,
+        350.9488525390625
+      ],
+      "text": "Modules reliability with different gate reliabilities (20000 times)\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R140",
+      "pdf_page": 4,
+      "bbox": [
+        53.95608901977539,
+        546.3846435546875,
+        300.02728271484375,
+        591.1854248046875
+      ],
+      "text": "Fig. 7 shows the simulation results of inﬂuence of different\nmodules on the 𝑅𝑆decoder.\nFrom the simulation results shown in Fig. 6 and Fig. 7, it\ncan be concluded that:\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R140",
+      "pdf_page": 4,
+      "bbox": [
+        63.720436096191406,
+        594.3716430664062,
+        300.0274963378906,
+        627.9336547851562
+      ],
+      "text": "∙in the gate reliability range of 0.9 to 0.98, the critical\nblock of 𝑅𝑆decoder is the syndromes calculation mod-\nule;\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R140",
+      "pdf_page": 4,
+      "bbox": [
+        63.720436096191406,
+        629.5228881835938,
+        298.96417236328125,
+        651.36181640625
+      ],
+      "text": "∙when the gate reliability is higher than 0.98, the 𝐵𝑀\nmodule becomes the critical module;\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R140",
+      "pdf_page": 4,
+      "bbox": [
+        63.720436096191406,
+        652.9600830078125,
+        300.02850341796875,
+        709.9506225585938
+      ],
+      "text": "∙in the gate reliability range of 0.9 to 0.96, the inﬂuences\nof the module 𝑆𝐶, 𝐵𝑀and 𝐹𝑜𝑟𝑛𝑒𝑦on the reliability of\n𝑅𝑆decoder are almost the same, which means that we\ncan not improve the 𝑅𝑆decoder reliability during this\nrange only by making these three modules more reliable.\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R140",
+      "pdf_page": 4,
+      "bbox": [
+        354.74468994140625,
+        58.19508743286133,
+        522.729736328125,
+        64.07569122314453
+      ],
+      "text": "The impact of modules with different gate reliability(20000 times)\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R140",
+      "pdf_page": 4,
+      "bbox": [
+        311.7371826171875,
+        283.2130126953125,
+        557.8065795898438,
+        457.0123291015625
+      ],
+      "text": "This paper addressed the problem of probabilistic behavior\nof processors implementing the RS decoding algorithm. The\nsimulation results illustrate that several aspects should be\nconsidered to improve the RS decoder reliability. Firstly, the\nnumber of the arithmetic multiplication operations should be\ndecreased. Secondly, 𝑆𝐶module is the critical block in the\nrange of gate reliability from 0.9 to 0.98 while 𝐵𝑀becomes\nthe critical module when the gate reliability is higher than\n0.98. At last, the reliabilities of 𝐵𝑀module and 𝐹𝑜𝑟𝑛𝑒𝑦\nmodule and their inﬂuences almost do not change in the range\nof gate reliability of 0.9 to 0.985. As a result, there is no\nnecessity to make these two modules more reliable in order to\nimprove the decoder reliability. Next step of this study includes\na model linking code parameters and reliability constraints\nimposed on the processor.\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R140",
+      "pdf_page": 4,
+      "bbox": [
+        311.7392883300781,
+        481.55010986328125,
+        557.8276977539062,
+        673.9019165039062
+      ],
+      "text": "[1] I. S. Reed and G. Solomon, “Polynomial codes over certain ﬁnite ﬁelds,”\nJournal of the Society for Industrial and Applied Mathematics, vol. 8,\npp. 300–304, 1960.\n[2] S. B. Wicker and V. K. Bhargava, Reed-Solomon Codes and Their\nApplication.\nNew York: IEEE Press, 1994.\n[3] C. B. et al., “The u.s. hdtv standard the grand.”\n[4] M. Nicolaidis, “Design for soft error mitigation,” IEEE Trans. Device\nMater. Rel., vol. 5, pp. 405 –418, Sep. 2005.\n[5] D. T. Franco, J. F. Naviner, and L. Naviner, “Yield and reliability\nissues in nanoelectronic technologies,” ANNALS OF TELECOMMUNI-\nCATIONS, vol. 61(11-12), pp. 1422–1457, 2006.\n[6] O. Pretzel, Error-correctiong codes and ﬁnite ﬁelds. Oxford: Clarendon\nPress, 1992.\n[7] E. Berlekamp, Algebraic Coding Theory.\nNew York: McGraw-Hill,\n1968.\n[8] R.\nT.\nChien,\n“Cyclic\ndecoding\nprocedures\nfor\nbose-chaudhuri-\nhocquenghem codes,” IEEE Trans. Inf. Theory, vol. 10, pp. 357–363,\nOct. 1964.\n[9] G. J. Forney, “Generalized minimum distance decoding,” IEEE Trans.\nInf. Theory, vol. 12, pp. 125–131, Apr. 1966.\n[10] N. Metropolis and S. Ulam, “The monte carlo method,” Journal of the\nAmerican Statistical Association, vol. 44, pp. 335–341, Sep. 1949.\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    }
+  ]
+}

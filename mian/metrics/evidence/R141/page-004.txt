@@ -1,0 +1,167 @@
+This work
+[16]
+Ns
+1
+8
+16
+-
+τ
+64
+512
+1024
+-
+LUT
+117,283
+-
+Flip-Flops
+142,572
+-
+fclk(MHz)
+100
+100
+100
+320
+T(Mb/s)
+800
+100
+50
+2560
+Coding gain (dB) at FER=10−4
+0.45
+0.65
+0.70
+0.33
+TABLE I
+PERFORMANCE THROUGHPUT TRADE-OFF FOR Np = 64
+decision unit. Latencies are expressed in terms of number of
+clock cycles. As mentionned in section III-A, Ns parameter
+allows to explore the trade-off between throughput (decreasing
+with Ns) and decoding performance (increasing with Ns).
+Table I provides the coding gain at FER=10−4 and the
+associated throughput for different Ns values and Np = 64.
+The throughput and FER performance were measured directly
+on the prototype by dynamically changing the Ns value. The
+reported results shows how our decoder can easily explore the
+trade-off between speed and decoding performance.
+We compare our results with the only implemented soft-
+decision RS(255,239) decoder [16]. This decoder was im-
+plemented in ASIC standard cells technology. If we assume
+that our decoder can be clocked at f = 320MHz on an
+ASIC, 0.12dB extra coding gain can be achieved with the
+same thoughput. One should notice that improving the coding
+gain at such a high rate is a real challenge. For applications
+where throughput is not a constraint, we can increase Ns
+to improve the coding gain. We pushed Ns value up to 16.
+The corresponding coding gain is then 0.7dB, which is, to
+the best of our knowledge, the highest reported coding gain
+for a hardware implementation of a RS(255,239) soft-decision
+decoder.
+In this paper, we apply our stochastic method to HDD-
+RS decoders. The proposed stochastic method can be easily
+enhanced by replacing HDD by soft decision decoders, similar
+to what is done in [17]. In future work, instead of using the
+BM-HDD-RS decoder as a core decoder, low complexity de-
+coders such as [16],[18] will be associated with our stochastic
+generation unit in order to improve even further the efﬁciency
+of the decoder.
+V. CONCLUSION
+In this paper, we proposed a hardware implementation of
+the Stochastic Chase decoding algorithm for the soft-decision
+decoding of the (255,239) Reed-Solomon code. We exploited
+the parallelism of the algorithm and explored the trade-off be-
+tween performance and throughput. The resulting decoder was
+implemented on an FPGA target, and it provides a measured
+coding gain of 0.7dB at FER=10−4 in comparison with hard-
+decision decoding which, to the best of our knowledge, is the
+highest reported coding gain for a hardware implementation
+of a soft-decision RS(255,239) decoder.
+REFERENCES
+[1] E. R. Berlekamp, Algebraic Coding Theory, Aegean, 1984.
+5
+5.5
+6
+6.5
+7
+7.5
+10−5
+10−4
+10−3
+10−2
+10−1
+100
+Eb
+N0 (dB)
+FER
+BM-HDD
+[16]
+SC τ = 64
+SC τ = 512
+SC τ = 1024
+Fig. 4.
+Measured FER performance on AWGN channel with BPSK
+modulation
+[2] J. L. Massey, “Shift-register synthesis and BCH decoding,” IEEE Trans.
+on Inform. Theory, vol. IT-15, pp. 122–127, Jan. 1969.
+[3] R. Koetter and A. Vardy, “Algebraic soft-decision decoding of Reed-
+Solomon codes,” IEEE Trans. on Inform. Theory, vol. 49, no. 11, pp.
+2809–2825, Nov. 2003.
+[4] Jing Jiang and K.R. Narayanan,
+“Algebraic Soft-Decision Decoding
+of Reed-Solomon Codes Using Bit-Level Soft Information,”
+IEEE
+Transactions on Information Theory, vol. 54, no. 9, pp. 3907 –3928,
+Sept. 2008.
+[5] Sudan M.,
+“Decoding of Reed-Solomon codes beyond the error
+correction bound,” Journal of complexity, vol. 12, pp. 180–193, 1997.
+[6] V. Guruswami and M. Sudan, “Improved decoding of Reed-Solomon and
+algebraic-geometry codes,” IEEE Transactions on Information Theory,
+vol. 45, no. 6, pp. 1757 –1767, Sept. 1999.
+[7] J. Bellorado and A. Kavcic, “A Low-Complexity Method for Chase-
+Type Decoding of Reed-Solomon Codes,”
+in IEEE International
+Symposium on Information Theory, July 2006, pp. 2037 –2041.
+[8] Xinmiao Zhang,
+“High-speed VLSI architecture for low-complexity
+chase soft-decision Reed-Solomon decoding,”
+in Information Theory
+and Applications Workshop, Feb. 2009, pp. 422 –430.
+[9] D. Chase, “Class of algorithms for decoding block codes with channel
+measurement information,” IEEE Trans. on Inform. Theory, vol. 18, no.
+1, pp. 170–182, Jan. 1972.
+[10] G. D. Forney Jr.,
+“Generalized minimum distance decoding,”
+IEEE
+Trans. on Inform. Theory, vol. 12, no. 2, pp. 125–131, April 1966.
+[11] C. Leroux, S. Hemati, S. Mannor, and W.J. Gross, “Stochastic Chase
+Decoding of Reed-Solomon Codes,” IEEE Communications Letters, vol.
+14, no. 9, pp. 863 –865, Sept. 2010.
+[12] S. ShariﬁTehrani, W.J. Gross, and S. Mannor, “Stochastic decoding of
+LDPC codes,” IEEE Commun. Lett., vol. 10, pp. 716–718, Oct. 2006.
+[13] “Xilinx
+Reed-Solomon
+Decoder
+IP
+Core,”
+http://www.xilinx.com/
+support/documentation/ip documentation/rs decoder ds252.pdf.
+[14] “HAPS52 Virtex-5 Motherboard,” http://www.synopsys.com/cgi-bin/sld/
+pdfdla/pdfr1.cgi?ﬁle=HAPS52-Virtex5-Motherboard-ds.pdf.
+[15] E. Boutillon, J.L. Danger, and A. Ghazel, “Design of High Speed AWGN
+Communication Channel Emulator,” in Analog Integrated Circuits and
+Signal Processing. 2003, pp. 133–142, Kluwer Press.
+[16] H.C. Chang C.H. Hsu, Y.M Lin and C.Y. Lee,
+“A 2.56 Gb/s soft
+RS (255,239) decoder chip for optical communication systems,”
+in
+Proceedings of the ESSCIRC, Sept. 2011, pp. 79 –82.
+[17] F. Leduc-Primeau, S. Hemati, S. Mannor, and W.J. Gross, “Dithered
+Belief Propagation Decoding,” Accepted for publication in IEEE Trans.
+on Comm., 2012.
+[18] F. Garcia-Herrero, J. Valls, and P. Meher, “High-Speed RS(255, 239)
+Decoder Based on LCC Decoding,”
+Circuits, Systems, and Signal
+Processing, vol. 30, pp. 1643–1669, 2011.
+ 
+8
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 11:09:09 UTC from IEEE Xplore.  Restrictions apply. 

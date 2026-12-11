@@ -1,0 +1,51 @@
+Kђѐѐюј implementation overview
+5. Protection against side-channel aĴacks
+a NOT and a XOR for each bit of the state, χ′ requires three AND gates, one NOT and three
+XOR for a single share. So roughly, the protected nonlinear part is expected to be nine times
+larger than the unprotected χ.
+5.4.2
+Three-cycle round architecture
+A second architecture reduces the amount of silicon at the cost of performance and is de-
+picted in Figure 5.2. Since the round logic is composed of three equal blocks for λ and three
+equal blocks for χ′, we instantiate only one block of each and try to use them as much as
+possible.
+Instead of three registers this architecture requires four registers, some multiplexing and
+a careful schedule. The schedule has some similarity to pipelining techniques.
+For explaining the schedule we refer to Table 5.1. We use λ(R0) to denote the application
+of λ to register R0, and χ′(R1, R2) to denote the application of χ′ using registers R1 and R2
+as inputs. The three initial values of the shares are indicated as A, B and C. The values aĞer
+the ﬁrst round by A′, B′ and C′, aĞer the second round by A′′, etc. At clock cycle zero the
+registers do not yet contain any relevant data, as indicated with a −. Instead of loading the
+three shares in parallel, as done in the previous architecture, one share per clock cycle is
+loaded into register R0 during the three initial clock cycle.
+The content of R1 is in general the result of λ applied to R0, with the Din enabled and
+XORed at the input of λ(R0) before an initial Kђѐѐюј-f round.
+The content of R0 is the result of χ′ applied to either the couple R2 and R1 or R2 and R3.
+While in the one-cycle round architecture ι was applied only to one of the three shares, here
+it is applied to all of the three shares. This does not change the result of the computation and
+simpliﬁes the control logic.
+The registers R2 and R3 are used for maintaining the values required for the computation
+of χ′. In the second clock cycle B is loaded into R0, and R1 receives λ(A). In the third clock
+cycle C is loaded into R0, R1 receives λ(A) and λ(A) is moved from R1 to R2. In the fourth
+clock cycle no more shares need to be loaded. Instead R0 receives χ′ applied to the content
+of R1 and R2, which means λ(A) and λ(B). It follows that R0 now contains the share C′ aĞer
+the ﬁrst round. R1 receives λ(C), λ(B) is moved from R1 to R2 and λ(A) is moved from R2 to
+R3. In the ﬁĞh clock cycle R0 receives χ′ applied to the content of R1 and R2, being λ(B) and
+λ(C) and hence contains the share A aĞer the ﬁrst round. R1 receives λ(C′), λ(C) is moved
+from R1 to R2, while λ(A) remains in R3. Since shares A′ and C′ as input of the second round
+have already been computed, in the next clock cycle share B′ must be computed, requiring
+λ(A) and λ(C), and they are in R1 and R3 respectively before clock cycle ﬁve. Thus we have
+described also what will be computed in the next clock cycle and this is basically the end of
+a round. Starting from the next clock cycle there will be a loop of three clock cycles where
+the alternation of data contained in the registers are those for computing a round.
+Using this circuit, a Kђѐѐюј computation takes 3 initial cycles plus 24 cycles per execution
+of Kђѐѐюј-f.
+5.4.3
+Synthesis results
+We have implemented both architectures in VHDL and synthesized it for understanding the
+maximum frequency and silicon area demand. We have used the same technology library
+adopted for the unprotected implementation reported in Section 4.2, a 130 nm general pur-
+pose library from STMicroelectronics, and the Synopsys Design Compiler.
+Table 5.2 summarizes the gate count and performance numbers of the diﬀerent imple-
+mentations, together with the numbers for the one-cycle round unprotected architecture de-
+50 / 59

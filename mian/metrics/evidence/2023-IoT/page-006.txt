@@ -1,0 +1,184 @@
+TABLE III
+CYCLE COUNT OF THE HQC-KEM IN OUR SETUP WITH THE DIFFERENT HARDWARE MODULES. THE IMPROVEMENT REFERS TO SPEEDUP WITH
+RESPECT TO THE NIST C REFERENCE IMPLEMENTATION WITHOUT ANY HARDWARE ACCELERATORS.
+Keygen
+Encaps
+Decaps
+Cycles
+Improvement
+Cycles
+Improvement
+Cycles
+Improvement
+Reference
+5609k
+-
+13850k
+19903k
+-
+DMA + SW OPT
+3587k
+36.0%
+7044k
+49.1%
+10851k
+45.5%
++ R-Unit
+1862k
+66.8%
+5183k
+62.6%
+7245k
+63.6%
++ Sampling-Unit
+1623k
+71.1%
+1955k
+85.9%
+5176k
+74.0%
++ RM-Decoder
+n.A.
+n.A.
+n.A.
+n.A.
+9636k
+51.6%
++ F28-Instruction
+n.A.
+n.A.
+7028k
+49.3%
+10722k
+46.1%
++ All Modules
+56k
+98.9%
+131k
+99%
+557k
+97.2%
+Code Size
+1.5 KB
+86.1%
+6.6 KB
+61.2%
+13.362 KB
+40.3%
+Stack Memory
+10 KB
+81.1%
+24 KB
+65.7%
+31 KB
+60.1%
+A. Impact of individual optimizations on the overall run time
+Table III shows the extent to which the presented hardware
+modules accelerate the computation time of the three KEM
+functions. As illustrated, the use of a DMA and the software
+optimization already provide a signiﬁcant speed up between
+36% and 49% over the reference implementation. This shows
+that the NIST C reference implementation is not meant to
+be used in IoT devices without optimizations. The loosely
+coupled Sampling-Unit is the accelerator that provides the a
+runtime reduction of at least 50% compared to the optimized
+software implementation with DMA in all KEM functions. The
+R-Unit, however, reduces the runtime only between 26.5%
+and 48% depending on the KEM function. The RM-Decoder
+has the least impact on the performance since it is only used
+in Decaps. Also it is able to achieve a runtime reduction of
+11.2%. The F28-Instructions give only a minor speedup on its
+own, but shows its potential in combination with all loosely
+coupled accelerators.
+B. Resource distribution of the individual hardware modules
+Figure 5 shows a qualitative area distribution of the distinct
+modules for ASIC, while Table IV shows a quantitative
+distribution for FPGA. The R-Unit shows the highest area
+efﬁciency among all loosely coupled accelerators. Although
+this unit has a lower runtime reduction compared to the
+Fig. 5.
+Layout; RISC-V - blue; JTAG - cyan; Interconnect - lime; I/O
+Controller - purple; DMA - pink; Sampling Unit - red; RM-Decoder - orange;
+R-Unit - yellow; HQC Control Unit, SRAM0, SRAM1 - green; ROM - white,
+horizontal strips; RAM - white, cross pattern
+Sampling-Unit, it needs less than 10% of its FPGA resources.
+The RM-Decoder, however, requires fewer resources than the
+R-Unit, but also offers the least performance gain and is only
+used in Decaps. Therefore, it is far less efﬁcient compared to
+both R-Unit and Sampling-Unit. The F28-Unit, which is used
+by the custom instructions, requires only negligible resources.
+However, the decoding of these instructions as well as the
+controlling of the unit requires additional resources which are
+hidden inside the RISC-V core.
+TABLE IV
+RESOURCE UTILIZATION ON FPGA (ARTIX7)
+LUTs
+Registers
+Block RAM
+RISC-V
+2210
+1682
+0
+⌞F28-Unit
+27
+0
+0
+Interconnect
+2775
+1919
+0
+Memories
+53
+6
+24
+HQC Accelerator
+7920
+2370
+3
+⊢R-Unit
+565
+117
+0
+⊢RM-Decoder
+435
+63
+0
+⌞Sampling Unit
+5610
+1814
+0
+⌞Keccak Permute
+4685
+1622
+0
+DMA
+489
+412
+0
+JTAG
+452
+546
+0
+I/O Controller
+41
+68
+0
+IoT-PS
+13934
+7003
+27
+C. Comparison to State of the Art
+Table V presents the required clock cycles for the different
+KEM functions of SoA implementations and of our work. We
+use the number of clock cycles as metric rather than absolute
+computation time. This is, for our our work, a pessimistic
+comparison due to the high achievable clock frequency. How-
+ever, even under this assumption, our implementation requires
+a comparable number of clock cycles as the low-latency HQC
+implementation, while it requires less hardware than its low
+area hardware implementation. Compared to BIKE, the other
+code-based KEM, our implementation requires about the same
+amount of clock cycles like the low latency implementation
+while using signiﬁcantly less hardware resources. The imple-
+mentation of FrodoKEM, which would be an alternative if
+structured lattice-based KEMs like Kyber and NewHope are

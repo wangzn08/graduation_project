@@ -1,0 +1,128 @@
+ANTOGNAZZA et al.: EFFICIENT AND UNIFIED RTL ACCELERATOR DESIGN FOR HQC-128, HQC-192 AND HQC-256
+2319
+performance goes, the execution times of the key generation,
+encap. and decap. operations results to be from 6.8× to
+67× slower than ours. Our HQC design can compete with
+hardware designs for lattice-based Streamlined NTRU Prime,
+roughly positioning itself somewhere between the low area and
+high-performance solutions of [33]. As for any NTRU-derived
+scheme, the key generation is the most expensive operation and
+not compare favorably with HQC. Table V shows the results of
+the syntheses of the designs of two distinct accelerators meant to
+be used by a client and a server, respectively (e.g., to execute the
+cryptographic operations mandated by a TLS communication
+handshake). The BIKE designs in [34] maximized the
+parallelism of the computing modules to ﬁll the entire FPGA
+fabric of an Artix-7 50 (lightweight variant) and an Artix-7 200
+(high-speed variant), providing top level designs specialized
+for the parameter sets having security margins of AES-128
+and AES-192. Due to the expensive inversion operation in
+the keygen, the server designs are penalized both in terms of
+latency and, by a larger margin, in efﬁciency with respect to our
+HQC design. On the other end, the lightweight client designs
+show ≈2× better latency and efﬁciency ﬁgures than our
+design, partially due to the larger number of operations carried
+out during the HQC encapsulation. Finally, the CRYSTALS-
+Kyber client and server designs in [14] have from 2.3× to
+4.7× better latency than ours, with an efﬁciency improved
+by 7× to 21×. For the sake of completeness, we evaluated
+our design using an ASIC toolchain composed of Yosys and
+OpenROAD for synthesis and place-and-route, respectively.
+We used the FreePDK45 technology library to complete the
+open-source ASIC toolchain, and evaluated using the typical
+process corner of 1.1V at 25 ◦C. Due to the current lack of
+maturity of the OpenRAM memory compiler we resorted to
+exposing the memory buses as I/O pins of the chip. Despite
+this fact, the resulting design reached a maximum operating
+frequency of 419 MHz, occupying an area of 0.496mm2.
+Finally, we brieﬂy comment on the implementation of a HSM
+employing either our accelerator or a software realization of
+HQC running on a general purpose CPU. We compare the
+latency of our hardware design with the runtime on a Rockchip
+RK3288 ARM Cortex-A17 CPU at 1.8MHz, produced with a
+28nm HKMG process node technology (similar to the 28nm
+HPL used for the AMD Artix-7 XC7A35T), both having a
+similar bulk price of 20 US $. We note that our design can
+be accommodated in each platform of the Artix-7 lineup
+(XC7A12T–XC7A200T), and the XC7A35T one is the least
+expensive. The sum of the runtime execution of key generation,
+encapsulation, and decapsulation algorithm amounts to (4.94,
+10.2, 17.7) ms, for the three parameter sets, while our FPGA
+uniﬁed accelerator takes (0.25, 0.60, 1.13) ms, which makes it
+19.8×, 16.9×, and 15.6× faster than the execution on the said
+CPU.
+V. CONCLUDING REMARKS
+We presented a uniﬁed and versatile HQC hardware ac-
+celerator supporting all KEM operations and parameter sets,
+reporting the best latency, area and efﬁciency ﬁgures among
+the available HQC and other code-based designs. Our design
+can be enhanced with countermeasures against power-based
+and fault-based side-channel attacks (SCAs). Since HQC is not
+conceived to minimize the SCA attack surface (as, e.g., Rac-
+coon [35] does), applying SCA protections to it must consider
+not only the polynomial operations and the details related to
+the HHK transformation, but also the structures of encoder and
+decoder. Further developments can consider a broader design
+exploration to obtain the least silicon area with given time con-
+straints, which can be interesting for some IoT devices where an
+acceptable latency for each KEM operation is in the few tenths
+of ms.
+REFERENCES
+[1] “SHA-3 Standard: Permutation-based hash and extendable-output func-
+tions,” NIST standard FIPS 202, 2015. doi: 10.6028/NIST.FIPS.202.
+[2] NIST Information Technology Laboratory, “NIST post-quantum stan-
+dardization contest,” Accessed: Apr. 8, 2025. [Online]. Available: https://
+csrc.nist.gov/pqc-standardization
+[3] “Module-lattice-based key-encapsulation mechanism standard,” RFC
+NIST standard FIPS 203, Aug. 2023. doi: 10.6028/NIST.FIPS.203.ipd.
+[4] “Announcing Approval of Three Federal Information Processing Stan-
+dards (FIPS) for Post-Quantum Cryptography,” Accessed: Feb. 2025,
+Aug. 2024. Accessed: Apr. 8, 2025. [Online]. Available: https://csrc.
+nist.gov/news/2024/postquantum-cryptography-ﬁps-approved
+[5] N. Aragon et al., “BIKE supporting documentation,” 2022. Accessed:
+Apr. 8, 2025. [Online]. Available: https://bikesuite.org/ﬁles/v5.0/BIKE_
+Spec.2022.10.10.1.pdf
+[6] D. J. Bernstein et al., “Classic McEliece supporting documentation,”
+2022. Accessed: Apr. 8, 2025. [Online]. Available: https://classic.
+mceliece.org/mceliece-spec-20221023.pdf
+[7] C. Aguilar Melchor et al., “HQC (Hamming Quasi-Cyclic) speciﬁca-
+tion,” 2024. Accessed: Apr. 8, 2025, [Online]. Available: https://pqc-
+hqc.org/doc/hqc-speciﬁcation_2024-10-30.pdf
+[8] C. M. Chung et al., “NTT Multiplication for NTT-unfriendly rings new
+speed records for saber and NTRU on cortex-M4 and AVX2,” IACR
+Trans. Cryptogr. Hardw. Embed. Syst., vol. 2021, no. 2, pp. 159–188,
+2021, doi: 10.46586/tches.v2021.i2.159-188.
+[9] C. Aguilar Melchor et al., “Optimized HQC implementation for AVX2,”
+Accessed: Feb. 2025. [Online]. Available: https://pqc-hqc.org/doc/hqc-
+optimized-implementation_2024-02-23.zip
+[10] R. Aissaoui, J. Deneuville, C. Guerber, and A. Pirovano, “A performant
+quantum-resistant KEM for constrained hardware: Optimized HQC,” in
+Proc. 21st Int. Conf. Secur. Cryptogr., SECRYPT, Dijon, France. Rijeka,
+Croatia: SciTech, 2024, pp. 668–673, doi: 10.5220/0012757800003767.
+[11] R. L. Schröder, S. Gast, and Q. Guo, “Divide and surrender: Ex-
+ploiting variable division instruction timing in HQC key recovery
+attacks,” in Proc. 33rd USENIX Secur. Symp., USENIX Secur., Philadel-
+phia, PA, USA. Setúbal, Portugal: Science and Technology Publi-
+cations, 2024. [Online]. Available: https://www.usenix.org/conference/
+usenixsecurity24/presentation/schr%C3%B6der
+[12] G. Goy, J. Maillard, P. Gaborit, and A. Loiseau, “Single trace
+HQC shared key recovery with SASCA,” IACR Trans. Cryptogr.
+Hardw. Embed. Syst., vol. 2024, no. 2, pp. 64–87, 2024, doi:
+10.46586/tches.v2024.i2.64-87.
+[13] V. B. Dang, K. Mohajerani, and K. Gaj, “High-speed hardware archi-
+tectures and FPGA benchmarking of CRYSTALS-Kyber, NTRU, and
+Saber,” IEEE Trans. Comput., vol. 72, no. 2, pp. 306–320, Feb. 2023,
+doi: 10.1109/TC.2022.3222954.
+[14] Y. Xing and S. Li, “A compact hardware implementation of CCA-secure
+key exchange mechanism CRYSTALS-KYBER on FPGA,” IACR Trans.
+Cryptogr. Hardw. Embed. Syst., vol. 2021, no. 2, pp. 328–356, 2021, doi:
+10.46586/tches.v2021.i2.328-356.
+[15] C. Paquin, D. Stebila, and G. Tamvada, “Benchmarking post-quantum
+cryptography in TLS,” in Proc. Post-Quantum Cryptography - 11th Int.
+Conf., PQCrypto 2020, Paris, France, vol. 12100, Berlin, Germany:
+Springer Verlag, 2020, pp. 72–91, doi: 10.1007/978-3-030-44223-1_5.
+[16] Y. Tu, P. He, Ç. K. Koç, and J. Xie, “LEAP: Lightweight and efﬁcient
+accelerator for sparse polynomial multiplication of HQC,” IEEE Trans.
+Very Large Scale Integr. Syst., vol. 31, no. 6, pp. 892–896, Jun. 2023,
+doi: 10.1109/TVLSI.2023.3246923.
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 10:53:14 UTC from IEEE Xplore.  Restrictions apply. 

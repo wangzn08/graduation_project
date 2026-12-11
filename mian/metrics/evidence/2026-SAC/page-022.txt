@@ -1,0 +1,221 @@
+22
+N. Pandey et al.
+Table
+9:
+Comparison
+of
+Area
+and
+Timing
+for
+the
+decap
+module
+for
+HQC-1. All our experiments are performed targeting the Artix 7 board
+with xc7a200tfbv484-3 FPGA chip. Note that we have used eSlices =
+max{LUT/4 + 128 ∗BRAM + 100 ∗DSP, FF/8}.
+Design
+W
+Logic†
+Memory†
+eSlices
+Timing
+AT
+LUT DSP
+FF
+BRAM
+Fmax
+Cycles Time
+(MHz)
+(ms)
+Designs with no Key Compression Support
+HLS∗[4]
+18,739
+-
+15,243
+18
+6,989
+152
+193,082 1.270
+8,877
+HLS§ [4]
+9,544
+-
+9,544
+21
+5,074
+130
+2,152,313 16.55 84,006
+HW [12]
+128
+8,984
+4
+6,596
+20.5
+5,270
+172
+48,212 0.280
+1,586
+HW [7]
+13,327
+-
+9,488
+20.5
+5,956
+167
+19,880 0.119
+738
+Ours (S)
+9,182
+4
+7,477
+16.5
+4,808
+186
+42,282 0.227
+1,075
+Ours (P)
+10,991
+4
+7,675
+14.5
+5,004
+186
+31,123 0.167
+837
+Ours (S)
+256 14,392
+4
+14,745
+18.5
+5,966
+185
+26,668 0.144
+917
+Ours (P)
+16,906
+4
+15,596
+14.5
+6,083
+187
+20,842 0.111
+722
+Ours (S)
+512 18,986
+4
+17,776
+22
+7,563
+186
+18,879 0.105
+808
+Ours (P)
+22,265
+4
+19,403
+14.5
+7,822
+176
+15,628 0.089
+694
+Ours (S) 1024 26,605
+4
+23,903
+29 10,364
+186
+14,937 0.080
+864
+Ours (P)
+32,578
+4
+27,068
+14.5 10,001
+160
+13,095 0.081
+851
+Design with Key Compression Support
+Ours (S)
+128
+9,182
+4
+7,477
+16.5
+4,808
+186
+44,282 0.238
+1,145
+Ours (P)
+10,991
+4
+7,675
+14.5
+5,004
+186
+33,123 0.178
+891
+Ours (S)
+256 14,392
+4
+14,745
+18.5
+5,966
+185
+28,668 0.155
+925
+Ours (P)
+16,906
+4
+15,596
+14.5
+6,483
+187
+22,842 0.122
+743
+Ours (S)
+512 18,986
+4
+17,776
+22
+7,563
+186
+20,879 0.112
+849
+Ours (P)
+22,265
+4
+19,403
+14.5
+7,822
+176
+17,628 0.101
+768
+Ours (S) 1024 26,605
+4
+23,903
+29 10,364
+186
+16,937 0.091
+944
+Ours (P)
+32,578
+4
+27,068
+14.5 10,001
+160
+15,095 0.094
+941
+HLS: High-level Synthesis; HW: Pure Hardware; †Given resources does not include the area for
+SHAKE256 module. ∗Opt. Perf. (S): Standard Encrypt; (P) Parallel Encrypt.
+In contrast, the parallel configuration stores u and v in their respective multi-
+pliers’ internal memories, eliminating this overhead.
+We note that the design proposed in [12] employs a similar dual-multiplier
+strategy; however, their implementation incurs significant BRAM utilization in
+both single and parallel configurations. Since our polynomial multipliers do not
+utilize BRAM internally (as described in Section 4.1), the total BRAM count
+for parallel encapsulation remains independent of W, making our design highly
+efficient and scalable.
+Decapsulation Similar to encapsulation, the decapsulation operation performs a
+complete encapsulation following the initial decrypt step, along with computing
+a rejection key in the event of an empty K value or mismatched ciphertext (as

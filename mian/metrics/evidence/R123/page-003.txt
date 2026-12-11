@@ -1,0 +1,183 @@
+Horner
+Modified Euclidean
+Berlekamp-Masey
+Chien+Forney
+Extrapolate+FF-IDFT
+CS
+FEP
+DEP
+Time-domain 
+Frequency-domain
+Received word
+Decoded word
+Fig. 1.
+Existing Algorithms for Decoding RS Codes
+Initialization:
+1) Λ(0)(x) = 1, Γ (0)(x) = 1, l(0) = 0, θ(0) = 1, k = 0.
+Recurrence:
+2) If k = δ −1, end; otherwise, compute
+d(k+1) = l(k)
+j=0 λ(k)
+j
+sk−j.
+3) Λ(k+1)(x)=θ(k)Λ(k)(x) −xd(k+1)Γ (k)(x).
+4) If d(k+1) ̸=0 and 2l(k) ⩽k:
+Γ (k+1)(x) = Λ(k)(x), l(k+1) =k+1−l(k), θ(k+1) =d(k+1);
+otherwise:
+Γ (k+1)(x)=xΓ (k)(x), l(k+1) = l(k), θ(k+1) = θ(k).
+5) k = k + 1, go back to 2).
+Fig. 2.
+Pseudocode of iBM Algorithm
+Horner
+iBM
+Buffer
+Buffer
+Received
+word
+Decoded
+word
+Forney
+R(x)
+R(x)
+S(x)
+S(x)
+( )
+x
+-
+( )
+x
+8
+Polynomial
+multiplication
+Chien
+E(x)
+ˆ( )
+C x
+Fig. 3.
+The Flow Chart for Proposed RS Decoder
+A. Low-Complexity RS Decoding Algorithms
+Performances of ME [4] and iBM [6] are summarized in
+Table I. It can be observed that ME could compute at a
+higher speed, while iBM achieves lower hardware complexity.
+Maintaining polynomials with lower degrees, iBM could save
+up to 50% multipliers, compared with ME. Thus, iBM is
+preferred in our FEP block.
+Equation (3) can be interpreted as a LFSR generating
+the syndrome sequence with feedback coefﬁcients λi. BM
+algorithm iteratively synthesizes the minimum-length LFSR
+that can produce the given syndrome sequence, and thus ﬁnds
+the minimum-order error-locator polynomial [5]. Divisions in
+BM are eliminated by iBM for simpliﬁcation. The pseudocode
+of iBM algorithm is described in Fig. 2. The algorithm only
+consists of addition, multiplication, shift, and comparison
+operations, and, thus, is suitable for hardware implementation.
+When k = δ −1, the iBM algorithm ends with Λ(δ−1)(x) =
+φΛ(x), where φ is a multiplying constant [6]. Afterward, Ω(x)
+can be computed as polynomial multiplication in (4).
+For the frequency-domain method of FEP, after extrap-
+olating the syndrome sequence to complete error pattern
+in frequency domain, FF-IDFT, evaluating a polynomial of
+degree N−1 for K times, is required. However, the degrees of
+TABLE I
+COMPARISON FOR COMPLEXITIES AND DELAYS OF FEP ALGORITHMS
+Clock
+Critical Path
+Algorithm
+Multipliers
+Registers
+Cycles
+Delay
+ME
+8t + 8
+4t + 4
+2t
+Tadd + Tmult + Tmux
+iBM
+3t + 3
+3t + 3
+4t
+>2(Tadd+Tmult)
+(Tadd, Tmult and Tmux are the delays of adder, multiplier, and multiplexer.)
+TABLE II
+HARDWARE COMPLEXITIES OF DECODING BLOCKS AND DECODERS
+Block/Algorithm
+Multipliers
+Adders
+Registers
+Multiplexers
+CS/Horner
+2t
+2t
+2t
+2t
+FEP/iBM
+3t + 3
+2t + 1
+3t + 3
+t
+DEP/Chien&Forney
+2t + 1
+2t + 1
+2t + 1
+0
+3-block decoder
+7t + 4
+6t + 2
+7t + 4
+3t
+Proposed decoder
+3t + 3
+4t + 2
+3t + 3
+8t + 8
+Λ(x) and Ω(x), evaluated in Chien and Forney’s algorithms,
+are no more than t. Besides, the constant φ contained in
+Λ(x) of iBM must be eliminated for frequency-domain method
+with t extra ﬁnite-ﬁeld divisions, but it will not affect Chien
+and Forney’s algorithms. Obviously, the time-domain method
+can solve DEP with considerably lower hardware complexity.
+Therefore, Chien and Forney’s algorithms are adopted in our
+low-complexity decoder.
+Introducing the periodicity of ﬁnite ﬁeld, αi = α−(N−i),
+Chien algorithm can ﬁnd out all the roots of Λ(x) expediently.
+The procedure of Chien algorithm is: from i = 0 to N −1,
+test whether Λ(x) equals to zero at αi one by one, and, if
+it does at αi, declare that an error has occurred at the code
+symbol rN−i. At the same time, the error magnitude for rN−i
+is determined by Forney algorithm:
+YN−i = Ω
+
+α−(N−i)
+Λ′
+α−(N−i) =
+t−1
+j=0 ωj
+
+αij
+⌊t/2⌋
+k=1 λ2k−1 (αi)2k−2 ,
+(5)
+where Λ′(x) is the ﬁnite-ﬁeld derivative of Λ(x). In order
+to reduce computation, Λ′
+α−(N−i)
+, which is calculated
+in Forney algorithm, can be used to obtain the value of
+Λ
+
+α−(N−i)
+for Chien algorithm.
+According to the investigation above, the ﬂow chart for
+proposed RS decoder using low-complexity algorithms is
+illustrated in Fig. 3.
+B. Proposed Low-Complexity RS Decoder
+The very large scale integration (VLSI) implementation of
+iBM was proposed by Reed [6], which arranges registers with
+multipliers and adders in a simple and regular order. Mean-
+while, Horner’s rule, Chien algorithm and Forney algorithm
+can be implemented by registers equipped with multipliers
+and adders [8], [9]. It could be observed that the architectures
+for Horner, iBM, and Chien & Forney are fairly similar.
+Accordingly, the proposed decoder compresses CS and DEP
+blocks into FEP block of iBM to reduce hardware complexity.
+290
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 11:08:30 UTC from IEEE Xplore.  Restrictions apply. 

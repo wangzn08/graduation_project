@@ -1,0 +1,45 @@
+20
+PHOENIX: Crypto-Agile Hardware Sharing for ML-KEM and HQC
+5.1
+PHOENIX integration
+We connect Phoenix to the internal communication bus of our Xilinx Zybo Z7-20 board
+using an AXI4-Lite hardware slave interface. Although this is not well-suited to high-
+bandwidth communication compared to the full AXI4 protocol, it offers a lightweight
+solution for integrating accelerators. The full SoC, depicted in Figure 10, runs at a working
+frequency of 125MHz.
+Cortex ARM A9
+32-bit AMBA Interconnect
+DRAM Controller
+UART
+JTAG
+S
+S
+M
+M
+S
+AXI4-Lite
+PHOENIX
+cmd, dataIN
+status, dataOUT
+Figure 10: Overall System-on-Chip FPGA integration of Phoenix.
+Phoenix supports the hardware operations listed in Table 6. The CPU configures
+Phoenix for these operations using the instruction set sketched in Figure 11.
+[4:1]
+6
+0
+[8:7]
+1
+addr
+opcode
+up/down
+security level
+algo
+9 config bits
+Figure 11: The Phoenix instruction set. The configuration fields are labelled as follows:
+algo selects the cryptosystem (ML-KEM or HQC); security level specifies the security
+level of the chosen cryptosystem; u/d selects operation on Memory-up, Memory-down, or
+both; addr: defines the pre-compute starting memory address for ML-KEM operations
+involving polynomial error; and opcode: encodes the value of the operation to be executed.
+Remark 2. We note that in ML-KEM, all three security levels use the same polynomial
+size (n = 256, variable parameters are the vector and matrix dimensions: k and k × k), so
+the execution of a single NTT, INTT, or PWM is the same for each level (see §6.1). In HQC,

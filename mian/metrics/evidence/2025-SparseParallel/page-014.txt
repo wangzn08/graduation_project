@@ -1,0 +1,97 @@
+14
+Parallel and Power-Secure Sparse Multiplier for HQC
+Table 2: Area and performance results of the dummy insertion module on Xilinx
+Artix-7 xc7a200t FPGA. Left value corresponds to ω (secret weight) and right value to ωr
+(ephemeral weight).
+Param Set
+nd
+FPGA Utilization
+Latency
+Slices
+LUT (×103)
+FF (×103)
+BRAM
+(cycles)
+HQC-1
+(18, 14)
+42
+240
+38
+1
+(212, 230)
+HQC-3
+(36, 34)
+47
+278
+39
+1
+(346, 378)
+HQC-5
+(58, 54)
+48
+301
+38
+1
+(534, 572)
+4.2
+Parallel Multiplier
+Overview.
+After dummy insertion, the multiplier operates on a 50-word sparse_BRAM
+(each 32-bit word packs two 16-bit indices) together with dense_BRAM. A permutation of
+the 50 words is applied so that two indices (packed in one word) are processed in parallel
+via a shift-register–based datapath, while the dense stream remains deterministic.
+sparse
+BRAM
+[49:0]
+[31:0]
+dense
+BRAM
+[552:0]
+[31:0]
+acc
+BRAM
+[1104:0]
+[31:0]
+sparse_addr[5:0]
+controller.v
+reg0
+[31:0]
+reg1
+[31:0]
+reg16
+[31:0]
+shift-register.v
+SHAKE
+256
+dense_in[31:0]
+shifted2[31:0]
+shifted1[31:0]
+xor_result[31:0]
+acc_in[31:0]
+bit_shift_1[4:0]
+bit_shift_2[4:0]
+word_shift[3:0]
+req
+idx[5:0]
+sparse_in[31:0]
+start
+done
+dense_addr[9:0]
+acc_addr[10:0]
+Figure 7: Shuffle + shift-register datapath overview. A SHAKE256-driven shuffle supplies
+randomized idx ∈[0, 49] to fetch sparse_in (two packed indices). The controller de-
+rives per-index shifts word_shift_1, bit_shift_1 and word_shift_2, bit_shift_2; the
+shift-register aligns the two dense contributions in parallel before XOR accumulation
+into acc_BRAM at the corresponding word addresses.
+Shuffle via SHAKE256.
+The controller derives pseudorandom indices from the HQC-
+internal SHAKE256 stream and enforces a permutation using a 50-bit visited bitmap. It
+draws 16-bit candidates from SHAKE256, reduces each modulo 50 to obtain idx ∈[0, 49],
+and accepts the first candidate whose bitmap bit is clear (otherwise, it discards the
+candidate and continues scanning). Crucially, this candidate generation runs in parallel
+with the datapath: while the current index word is being processed, the SHAKE256 engine
+streams candidates into a small FIFO and the bitmap filter resolves the next unused idx
+in the background. By the time the datapath finishes the current iteration, a ready idx is
+already available, so sparse_addr←idx can be issued without wait states. This overlap
+hides any internal rejections, preventing rejection-induced timing variation on the critical
+path and preserving identical functionality while degrading trace-to-trace cycle alignment.

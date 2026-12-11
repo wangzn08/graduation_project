@@ -1,0 +1,67 @@
+J. Richter-Brockmann et al.
+5
+Table 1: BIKE parameters.
+Security
+r
+w
+t
+Level 1
+12 323
+142
+134
+Level 3
+24 659
+206
+199
+Level 5
+40 973
+274
+264
+H : {0, 1}ℓ→{0, 1}2r
+[t]
+K : {0, 1}r+2ℓ→{0, 1}ℓ
+L : {0, 1}2r →{0, 1}ℓ
+The latest speciﬁcation [ABB+21] uniﬁes the three random oracles to hash functions
+based on Keccak [BDPA13]. H maps an ℓ-bit string into a 2r-bit string with Hamming
+weight t. It is implemented by a SHAKE256-based Pseudo-Random Number Generator
+(PRNG) while it was realized by AES-256 in previous versions. K and L uses a SHA3-384
+implementation replacing the SHA2-384 of previous versions.
+Parameters.
+Table 1 summarizes the parameters of BIKE for various security levels
+of NIST’s PQC standardization process. As already introduced above, the parameter
+r represents the length of polynomials used in BIKE. The parameter w speciﬁes the
+Hamming weight of the private key polynomials (h0, h1), satisfying |h0| = |h1| = w/2. The
+parameter t deﬁnes the decoding radius, i.e., the Hamming weight of the errors randomly
+sampled in the encapsulations. Eventually, ℓspeciﬁes the length of the shared key of the
+KEM, which is ﬁxed to 256 bits for all security levels.
+2.3
+Polynomial Multiplication by Sparse Polynomials
+In BIKE, all multiplications in R comprise a sparse operand f ∈R with |f| ≪r. For
+the key generation, h1 is the sparse polynomial in the multiplication h1 · h−1
+0 . For the
+encapsulation, e1 is sparse in e1 · h. For the decapsulation, h0 is sparse in c0 · h0. The
+decoder contains some additional multiplications by the sparse polynomials (h0, h1) which
+are part of the private key.
+We represent a sparse polynomial as a set of indexes corresponding to its non-zero terms.
+For example, the set If = {i1, . . . , it} represents the sparse polynomial f = Xi1 +· · ·+Xit
+with the Hamming weight |f| = t.
+Multiplying a dense polynomial g by the sparse
+polynomial f simply accumulates t products of multiplications g · Xi for i ∈If. Since g
+is represented as a bit sequence, multiplication by Xi shifts the bit sequence i-bit to the
+left and modulo by Xr −1 moves the shifted bit segment exceeding the r-th bit to the
+empty bit segment starting from the 0-th bit. In other words, the multiplication simply
+accumulates t rotated g by i1, . . . , it bits.
+2.4
+Polynomial Inversion with the Extended Euclidean Algorithm
+The key generation (cf. Algorithm 1) computes the multiplicative inverse of a secret
+polynomial h0 ∈R. Previous works, e.g., [ABB+20,HWCW19,RBMG21], computed the
+inversion by raising h0 to the power of 2r −2 (Fermat’s little theorem).
+In this work, we compute the inversion with the extended Euclidean algorithm
+(extGCD). The extGCD takes two input polynomials (f, g) and outputs three poly-
+nomials (gcd (f, g), u, v), where gcd (f, g) is the great common divisor of f and g and
+gcd (f, g) = u · f −v · g. All polynomials are in F2[X] in the context of BIKE.
+In a nutshell, we compute extGCD(Xr−1, h0) for the inverse h−1
+0 . Under the parameters
+of BIKE, the polynomial Xr −1 has two factors Xr −1 = (X −1)(Pr−1
+i=0 Xi). Since
+|h0| = w/2 is an odd number, h0 is not a multiple of X −1. Since |h0| ̸= r, h0 is also

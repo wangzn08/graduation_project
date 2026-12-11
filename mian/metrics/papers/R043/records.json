@@ -1,0 +1,1861 @@
+{
+  "paper": {
+    "paper_id": "R043",
+    "title": "Accelerating Galois Field Arithmetic for Reed-Solomon Erasure Codes in Storage Applications",
+    "source_pdf": "references/POLY_GF/R043-2011.pdf",
+    "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2",
+    "pdf_pages": 9,
+    "tables": 3,
+    "rows": 14,
+    "metric_cells": 16,
+    "source_statements": 58,
+    "scanned_pages": [],
+    "bibliography_count": 29,
+    "record_status": "source_rows_available"
+  },
+  "tables": [
+    {
+      "table_id": "R043-P003-T01",
+      "paper_id": "R043",
+      "pdf_page": 3,
+      "caption_raw": "Table I",
+      "table_number_raw": "I",
+      "bbox": [
+        53.481781005859375,
+        30.75347900390625,
+        298.0517883300781,
+        208.89056396484375
+      ],
+      "image": "papers/R043/R043-P003-T01.png",
+      "columns": [
+        {
+          "column": 1,
+          "header_raw": "1: procedure",
+          "metric": null,
+          "unit": null,
+          "x_range": [
+            53.481781005859375,
+            117.08069515228271
+          ],
+          "assignment_status": "geometric_header_assignment"
+        },
+        {
+          "column": 2,
+          "header_raw": "GFMULT(a,",
+          "metric": null,
+          "unit": null,
+          "x_range": [
+            117.08069515228271,
+            158.47598838806152
+          ],
+          "assignment_status": "geometric_header_assignment"
+        },
+        {
+          "column": 3,
+          "header_raw": "b)",
+          "metric": null,
+          "unit": null,
+          "x_range": [
+            158.47598838806152,
+            298.0517883300781
+          ],
+          "assignment_status": "geometric_header_assignment"
+        }
+      ],
+      "rows": [
+        {
+          "record_id": "R043-P003-T01-R001",
+          "raw_text": "2: if a = 0 OR b = 0 then",
+          "cells": [
+            "2: if a =",
+            "0 OR b =",
+            "0 then"
+          ],
+          "context_rows_before": [],
+          "reference_keys": [],
+          "result_origin": "unspecified",
+          "bbox": [
+            61.178245544433594,
+            90.75360107421875,
+            190.954345703125,
+            101.1451644897461
+          ],
+          "paper_id": "R043",
+          "table_id": "R043-P003-T01",
+          "pdf_page": 3,
+          "table_number_raw": "I",
+          "source_method": "pdf_text",
+          "source_value_status": "verbatim_pdf_text",
+          "bibliography": []
+        },
+        {
+          "record_id": "R043-P003-T01-R002",
+          "raw_text": "7: sum ←sum −2l −1",
+          "cells": [
+            "7: sum",
+            "←sum",
+            "−2l −1"
+          ],
+          "context_rows_before": [
+            "3: return 0",
+            "4: end if",
+            "5: sum ←log[a] + log[b]",
+            "6: if sum ≥2l −1 then"
+          ],
+          "reference_keys": [
+            "a",
+            "b"
+          ],
+          "result_origin": "cited",
+          "bbox": [
+            61.178245544433594,
+            148.7200927734375,
+            192.038330078125,
+            160.32339477539062
+          ],
+          "paper_id": "R043",
+          "table_id": "R043-P003-T01",
+          "pdf_page": 3,
+          "table_number_raw": "I",
+          "source_method": "pdf_text",
+          "source_value_status": "verbatim_pdf_text",
+          "bibliography": []
+        }
+      ],
+      "source_method": "pdf_text",
+      "source_pdf": "references/POLY_GF/R043-2011.pdf",
+      "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2",
+      "region_method": "horizontal_rules",
+      "status": "raw_rows_transcribed; column_semantics_pending"
+    },
+    {
+      "table_id": "R043-P003-T02",
+      "paper_id": "R043",
+      "pdf_page": 3,
+      "caption_raw": "Table I",
+      "table_number_raw": "I",
+      "bbox": [
+        104.18562316894531,
+        249.10391235351562,
+        247.3489227294922,
+        358.0716857910156
+      ],
+      "image": "papers/R043/R043-P003-T02.png",
+      "columns": [
+        {
+          "column": 1,
+          "header_raw": "LOOKUP MULTIPLICATION",
+          "metric": "LUT",
+          "unit": "count",
+          "x_range": [
+            104.18562316894531,
+            119.09630393981934
+          ],
+          "assignment_status": "geometric_header_assignment"
+        },
+        {
+          "column": 2,
+          "header_raw": "TABLES GF(2r) r =",
+          "metric": null,
+          "unit": null,
+          "x_range": [
+            119.09630393981934,
+            151.01187896728516
+          ],
+          "assignment_status": "geometric_header_assignment"
+        },
+        {
+          "column": 3,
+          "header_raw": "Table I FOR LOGARITHM DEPENDING ON FIELDS. Log/Log−1 (KiB)",
+          "metric": null,
+          "unit": null,
+          "x_range": [
+            151.01187896728516,
+            198.8079605102539
+          ],
+          "assignment_status": "geometric_header_assignment"
+        },
+        {
+          "column": 4,
+          "header_raw": "AND THE SIZE OF Full (KiB)",
+          "metric": null,
+          "unit": null,
+          "x_range": [
+            198.8079605102539,
+            247.3489227294922
+          ],
+          "assignment_status": "geometric_header_assignment"
+        }
+      ],
+      "rows": [
+        {
+          "record_id": "R043-P003-T02-R001",
+          "raw_text": "8 0.5 64",
+          "cells": [
+            "",
+            "8",
+            "0.5",
+            "64"
+          ],
+          "context_rows_before": [],
+          "reference_keys": [],
+          "result_origin": "unspecified",
+          "bbox": [
+            125.42726135253906,
+            316.46160888671875,
+            226.93722534179688,
+            324.35198974609375
+          ],
+          "paper_id": "R043",
+          "table_id": "R043-P003-T02",
+          "pdf_page": 3,
+          "table_number_raw": "I",
+          "source_method": "pdf_text",
+          "source_value_status": "verbatim_pdf_text",
+          "bibliography": []
+        },
+        {
+          "record_id": "R043-P003-T02-R002",
+          "raw_text": "16 256 8.4 · 106",
+          "cells": [
+            "",
+            "16",
+            "256",
+            "8.4 · 106"
+          ],
+          "context_rows_before": [],
+          "reference_keys": [],
+          "result_origin": "unspecified",
+          "bbox": [
+            123.45419311523438,
+            329.30499267578125,
+            237.12826538085938,
+            338.7673645019531
+          ],
+          "paper_id": "R043",
+          "table_id": "R043-P003-T02",
+          "pdf_page": 3,
+          "table_number_raw": "I",
+          "source_method": "pdf_text",
+          "source_value_status": "verbatim_pdf_text",
+          "bibliography": []
+        },
+        {
+          "record_id": "R043-P003-T02-R003",
+          "raw_text": "32 33.6 · 106 7.2 · 1016",
+          "cells": [
+            "",
+            "32",
+            "33.6 · 106",
+            "7.2 · 1016"
+          ],
+          "context_rows_before": [],
+          "reference_keys": [],
+          "result_origin": "unspecified",
+          "bbox": [
+            123.45419311523438,
+            343.7193908691406,
+            238.93692016601562,
+            353.1817626953125
+          ],
+          "paper_id": "R043",
+          "table_id": "R043-P003-T02",
+          "pdf_page": 3,
+          "table_number_raw": "I",
+          "source_method": "pdf_text",
+          "source_value_status": "verbatim_pdf_text",
+          "bibliography": []
+        }
+      ],
+      "source_method": "pdf_text",
+      "source_pdf": "references/POLY_GF/R043-2011.pdf",
+      "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2",
+      "region_method": "horizontal_rules",
+      "status": "raw_rows_transcribed; column_semantics_pending"
+    },
+    {
+      "table_id": "R043-P008-T01",
+      "paper_id": "R043",
+      "pdf_page": 8,
+      "caption_raw": "Table II",
+      "table_number_raw": "II",
+      "bbox": [
+        101.44671630859375,
+        353.6294860839844,
+        252.59437561035156,
+        467.5828857421875
+      ],
+      "image": "papers/R043/R043-P008-T01.png",
+      "columns": [
+        {
+          "column": 1,
+          "header_raw": "原始符号或文字行",
+          "metric": null,
+          "unit": null,
+          "x_range": [
+            101.44671630859375,
+            252.59437561035156
+          ],
+          "assignment_status": "symbolic_or_text_row"
+        }
+      ],
+      "rows": [
+        {
+          "record_id": "R043-P008-T01-R001",
+          "raw_text": "Table II",
+          "cells": [
+            "Table II"
+          ],
+          "context_rows_before": [],
+          "reference_keys": [],
+          "result_origin": "unspecified",
+          "bbox": [
+            164.34458923339844,
+            367.34503173828125,
+            189.69644165039062,
+            375.23541259765625
+          ],
+          "paper_id": "R043",
+          "table_id": "R043-P008-T01",
+          "pdf_page": 8,
+          "table_number_raw": "II",
+          "source_method": "pdf_text",
+          "source_value_status": "verbatim_pdf_text",
+          "bibliography": []
+        },
+        {
+          "record_id": "R043-P008-T01-R002",
+          "raw_text": "FEATURES OF THE NVIDIA GTX 580 GPU [23].",
+          "cells": [
+            "FEATURES OF THE NVIDIA GTX 580 GPU [23]."
+          ],
+          "context_rows_before": [],
+          "reference_keys": [
+            "23"
+          ],
+          "result_origin": "unspecified",
+          "bbox": [
+            94.12871551513672,
+            376.2213439941406,
+            259.9133605957031,
+            384.1120910644531
+          ],
+          "paper_id": "R043",
+          "table_id": "R043-P008-T01",
+          "pdf_page": 8,
+          "table_number_raw": "II",
+          "source_method": "pdf_text",
+          "source_value_status": "verbatim_pdf_text",
+          "bibliography": [
+            {
+              "reference_key": "23",
+              "bibliography_text": "NVIDIA Corporation. (2010) NVIDIA GeForce GTX 580 GPU Datasheet. [Online]. Available: http://www.nvidia.com/ docs/IO/100940/GeForce GTX 580 Datasheet.pdf",
+              "matched_archive_ids": [],
+              "match_method": null
+            }
+          ]
+        },
+        {
+          "record_id": "R043-P008-T01-R003",
+          "raw_text": "No. of SMs 16",
+          "cells": [
+            "No. of SMs 16"
+          ],
+          "context_rows_before": [],
+          "reference_keys": [],
+          "result_origin": "unspecified",
+          "bbox": [
+            109.36493682861328,
+            399.17547607421875,
+            244.67739868164062,
+            407.06585693359375
+          ],
+          "paper_id": "R043",
+          "table_id": "R043-P008-T01",
+          "pdf_page": 8,
+          "table_number_raw": "II",
+          "source_method": "pdf_text",
+          "source_value_status": "verbatim_pdf_text",
+          "bibliography": []
+        },
+        {
+          "record_id": "R043-P008-T01-R004",
+          "raw_text": "No. of cores 512",
+          "cells": [
+            "No. of cores 512"
+          ],
+          "context_rows_before": [],
+          "reference_keys": [],
+          "result_origin": "unspecified",
+          "bbox": [
+            109.36493682861328,
+            408.4468688964844,
+            244.67739868164062,
+            416.3372497558594
+          ],
+          "paper_id": "R043",
+          "table_id": "R043-P008-T01",
+          "pdf_page": 8,
+          "table_number_raw": "II",
+          "source_method": "pdf_text",
+          "source_value_status": "verbatim_pdf_text",
+          "bibliography": []
+        },
+        {
+          "record_id": "R043-P008-T01-R005",
+          "raw_text": "Processor clock 1544 MHz",
+          "cells": [
+            "Processor clock 1544 MHz"
+          ],
+          "context_rows_before": [],
+          "reference_keys": [],
+          "result_origin": "unspecified",
+          "bbox": [
+            109.36493682861328,
+            417.71820068359375,
+            244.67735290527344,
+            425.60858154296875
+          ],
+          "paper_id": "R043",
+          "table_id": "R043-P008-T01",
+          "pdf_page": 8,
+          "table_number_raw": "II",
+          "source_method": "pdf_text",
+          "source_value_status": "verbatim_pdf_text",
+          "bibliography": []
+        },
+        {
+          "record_id": "R043-P008-T01-R006",
+          "raw_text": "GDDR5 Memory 1536 MB",
+          "cells": [
+            "GDDR5 Memory 1536 MB"
+          ],
+          "context_rows_before": [],
+          "reference_keys": [],
+          "result_origin": "unspecified",
+          "bbox": [
+            109.36493682861328,
+            426.9895324707031,
+            244.6773681640625,
+            434.8799133300781
+          ],
+          "paper_id": "R043",
+          "table_id": "R043-P008-T01",
+          "pdf_page": 8,
+          "table_number_raw": "II",
+          "source_method": "pdf_text",
+          "source_value_status": "verbatim_pdf_text",
+          "bibliography": []
+        },
+        {
+          "record_id": "R043-P008-T01-R007",
+          "raw_text": "Memory clock 2004 MHz",
+          "cells": [
+            "Memory clock 2004 MHz"
+          ],
+          "context_rows_before": [],
+          "reference_keys": [],
+          "result_origin": "unspecified",
+          "bbox": [
+            109.36493682861328,
+            436.26092529296875,
+            244.67735290527344,
+            444.15130615234375
+          ],
+          "paper_id": "R043",
+          "table_id": "R043-P008-T01",
+          "pdf_page": 8,
+          "table_number_raw": "II",
+          "source_method": "pdf_text",
+          "source_value_status": "verbatim_pdf_text",
+          "bibliography": []
+        },
+        {
+          "record_id": "R043-P008-T01-R008",
+          "raw_text": "Peak memory bandwidth 192.4 GB/s",
+          "cells": [
+            "Peak memory bandwidth 192.4 GB/s"
+          ],
+          "context_rows_before": [],
+          "reference_keys": [],
+          "result_origin": "unspecified",
+          "bbox": [
+            109.36493682861328,
+            445.5322570800781,
+            244.67735290527344,
+            453.4226379394531
+          ],
+          "paper_id": "R043",
+          "table_id": "R043-P008-T01",
+          "pdf_page": 8,
+          "table_number_raw": "II",
+          "source_method": "pdf_text",
+          "source_value_status": "verbatim_pdf_text",
+          "bibliography": []
+        },
+        {
+          "record_id": "R043-P008-T01-R009",
+          "raw_text": "Interface PCIe 2.0 x16",
+          "cells": [
+            "Interface PCIe 2.0 x16"
+          ],
+          "context_rows_before": [],
+          "reference_keys": [],
+          "result_origin": "unspecified",
+          "bbox": [
+            109.36493682861328,
+            454.8035888671875,
+            244.67739868164062,
+            462.6939697265625
+          ],
+          "paper_id": "R043",
+          "table_id": "R043-P008-T01",
+          "pdf_page": 8,
+          "table_number_raw": "II",
+          "source_method": "pdf_text",
+          "source_value_status": "verbatim_pdf_text",
+          "bibliography": []
+        }
+      ],
+      "source_method": "pdf_text",
+      "source_pdf": "references/POLY_GF/R043-2011.pdf",
+      "source_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2",
+      "region_method": "horizontal_rules",
+      "status": "raw_rows_transcribed; column_semantics_pending"
+    }
+  ],
+  "measurements": [
+    {
+      "record_id": "R043-P003-T01-R001",
+      "column": 2,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "0",
+      "cell_raw": "0 OR b =",
+      "value": 0.0,
+      "suffix_raw": null,
+      "bbox": [
+        114.88813018798828,
+        90.75360107421875,
+        119.81961822509766,
+        100.6165771484375
+      ],
+      "header_raw": "GFMULT(a,",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R043",
+      "table_id": "R043-P003-T01",
+      "pdf_page": 3,
+      "source_method": "pdf_text",
+      "pdf_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+    },
+    {
+      "record_id": "R043-P003-T01-R001",
+      "column": 3,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "0",
+      "cell_raw": "0 then",
+      "value": 0.0,
+      "suffix_raw": null,
+      "bbox": [
+        163.19992065429688,
+        90.75360107421875,
+        168.87112426757812,
+        100.6165771484375
+      ],
+      "header_raw": "b)",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R043",
+      "table_id": "R043-P003-T01",
+      "pdf_page": 3,
+      "source_method": "pdf_text",
+      "pdf_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+    },
+    {
+      "record_id": "R043-P003-T01-R002",
+      "column": 3,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "−2l",
+      "cell_raw": "−2l −1",
+      "value": -2.0,
+      "suffix_raw": "l",
+      "bbox": [
+        157.22996520996094,
+        148.7200927734375,
+        174.51695251464844,
+        159.7947998046875
+      ],
+      "header_raw": "b)",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R043",
+      "table_id": "R043-P003-T01",
+      "pdf_page": 3,
+      "source_method": "pdf_text",
+      "pdf_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+    },
+    {
+      "record_id": "R043-P003-T01-R002",
+      "column": 3,
+      "token_index": 1,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "−1",
+      "cell_raw": "−2l −1",
+      "value": -1.0,
+      "suffix_raw": null,
+      "bbox": [
+        177.24386596679688,
+        149.93182373046875,
+        192.038330078125,
+        159.7947998046875
+      ],
+      "header_raw": "b)",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R043",
+      "table_id": "R043-P003-T01",
+      "pdf_page": 3,
+      "source_method": "pdf_text",
+      "pdf_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+    },
+    {
+      "record_id": "R043-P003-T02-R001",
+      "column": 2,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "8",
+      "cell_raw": "8",
+      "value": 8.0,
+      "suffix_raw": null,
+      "bbox": [
+        125.42726135253906,
+        316.46160888671875,
+        129.37246704101562,
+        324.35198974609375
+      ],
+      "header_raw": "TABLES GF(2r) r =",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R043",
+      "table_id": "R043-P003-T02",
+      "pdf_page": 3,
+      "source_method": "pdf_text",
+      "pdf_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+    },
+    {
+      "record_id": "R043-P003-T02-R001",
+      "column": 3,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "0.5",
+      "cell_raw": "0.5",
+      "value": 0.5,
+      "suffix_raw": null,
+      "bbox": [
+        169.69239807128906,
+        316.46160888671875,
+        179.55538940429688,
+        324.35198974609375
+      ],
+      "header_raw": "Table I FOR LOGARITHM DEPENDING ON FIELDS. Log/Log−1 (KiB)",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R043",
+      "table_id": "R043-P003-T02",
+      "pdf_page": 3,
+      "source_method": "pdf_text",
+      "pdf_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+    },
+    {
+      "record_id": "R043-P003-T02-R001",
+      "column": 4,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "64",
+      "cell_raw": "64",
+      "value": 64.0,
+      "suffix_raw": null,
+      "bbox": [
+        219.0468292236328,
+        316.46160888671875,
+        226.93722534179688,
+        324.35198974609375
+      ],
+      "header_raw": "AND THE SIZE OF Full (KiB)",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R043",
+      "table_id": "R043-P003-T02",
+      "pdf_page": 3,
+      "source_method": "pdf_text",
+      "pdf_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+    },
+    {
+      "record_id": "R043-P003-T02-R002",
+      "column": 2,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "16",
+      "cell_raw": "16",
+      "value": 16.0,
+      "suffix_raw": null,
+      "bbox": [
+        123.45419311523438,
+        330.8769836425781,
+        131.34458923339844,
+        338.7673645019531
+      ],
+      "header_raw": "TABLES GF(2r) r =",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R043",
+      "table_id": "R043-P003-T02",
+      "pdf_page": 3,
+      "source_method": "pdf_text",
+      "pdf_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+    },
+    {
+      "record_id": "R043-P003-T02-R002",
+      "column": 3,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "256",
+      "cell_raw": "256",
+      "value": 256.0,
+      "suffix_raw": null,
+      "bbox": [
+        168.7056121826172,
+        330.8769836425781,
+        180.5412139892578,
+        338.7673645019531
+      ],
+      "header_raw": "Table I FOR LOGARITHM DEPENDING ON FIELDS. Log/Log−1 (KiB)",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R043",
+      "table_id": "R043-P003-T02",
+      "pdf_page": 3,
+      "source_method": "pdf_text",
+      "pdf_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+    },
+    {
+      "record_id": "R043-P003-T02-R002",
+      "column": 4,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "8.4",
+      "cell_raw": "8.4 · 106",
+      "value": 8.4,
+      "suffix_raw": null,
+      "bbox": [
+        208.36119079589844,
+        330.51177978515625,
+        219.07162475585938,
+        338.4021911621094
+      ],
+      "header_raw": "AND THE SIZE OF Full (KiB)",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R043",
+      "table_id": "R043-P003-T02",
+      "pdf_page": 3,
+      "source_method": "pdf_text",
+      "pdf_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+    },
+    {
+      "record_id": "R043-P003-T02-R002",
+      "column": 4,
+      "token_index": 2,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "106",
+      "cell_raw": "8.4 · 106",
+      "value": 106.0,
+      "suffix_raw": null,
+      "bbox": [
+        225.12828063964844,
+        329.30499267578125,
+        237.12826538085938,
+        338.4021911621094
+      ],
+      "header_raw": "AND THE SIZE OF Full (KiB)",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R043",
+      "table_id": "R043-P003-T02",
+      "pdf_page": 3,
+      "source_method": "pdf_text",
+      "pdf_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+    },
+    {
+      "record_id": "R043-P003-T02-R003",
+      "column": 2,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "32",
+      "cell_raw": "32",
+      "value": 32.0,
+      "suffix_raw": null,
+      "bbox": [
+        123.45419311523438,
+        345.2913818359375,
+        131.34458923339844,
+        353.1817626953125
+      ],
+      "header_raw": "TABLES GF(2r) r =",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R043",
+      "table_id": "R043-P003-T02",
+      "pdf_page": 3,
+      "source_method": "pdf_text",
+      "pdf_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+    },
+    {
+      "record_id": "R043-P003-T02-R003",
+      "column": 3,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "33.6",
+      "cell_raw": "33.6 · 106",
+      "value": 33.6,
+      "suffix_raw": null,
+      "bbox": [
+        157.8981475830078,
+        344.9261779785156,
+        172.8007354736328,
+        352.81658935546875
+      ],
+      "header_raw": "Table I FOR LOGARITHM DEPENDING ON FIELDS. Log/Log−1 (KiB)",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R043",
+      "table_id": "R043-P003-T02",
+      "pdf_page": 3,
+      "source_method": "pdf_text",
+      "pdf_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+    },
+    {
+      "record_id": "R043-P003-T02-R003",
+      "column": 3,
+      "token_index": 2,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "106",
+      "cell_raw": "33.6 · 106",
+      "value": 106.0,
+      "suffix_raw": null,
+      "bbox": [
+        178.85740661621094,
+        343.7193908691406,
+        190.85765075683594,
+        352.81658935546875
+      ],
+      "header_raw": "Table I FOR LOGARITHM DEPENDING ON FIELDS. Log/Log−1 (KiB)",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R043",
+      "table_id": "R043-P003-T02",
+      "pdf_page": 3,
+      "source_method": "pdf_text",
+      "pdf_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+    },
+    {
+      "record_id": "R043-P003-T02-R003",
+      "column": 4,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "7.2",
+      "cell_raw": "7.2 · 1016",
+      "value": 7.2,
+      "suffix_raw": null,
+      "bbox": [
+        206.55380249023438,
+        344.9261779785156,
+        217.263427734375,
+        352.81658935546875
+      ],
+      "header_raw": "AND THE SIZE OF Full (KiB)",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R043",
+      "table_id": "R043-P003-T02",
+      "pdf_page": 3,
+      "source_method": "pdf_text",
+      "pdf_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+    },
+    {
+      "record_id": "R043-P003-T02-R003",
+      "column": 4,
+      "token_index": 2,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "1016",
+      "cell_raw": "7.2 · 1016",
+      "value": 1016.0,
+      "suffix_raw": null,
+      "bbox": [
+        223.32168579101562,
+        343.7193908691406,
+        238.93692016601562,
+        352.81658935546875
+      ],
+      "header_raw": "AND THE SIZE OF Full (KiB)",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R043",
+      "table_id": "R043-P003-T02",
+      "pdf_page": 3,
+      "source_method": "pdf_text",
+      "pdf_sha256": "199a820904fcecce1df329fb63fdafa35bbdcea261efb8e0fb9eeb114f0ff1d2"
+    }
+  ],
+  "bibliography": {
+    "1": {
+      "reference_key": "1",
+      "bibliography_text": "W. A. Wulf and S. A. McKee, “Hitting the Memory Wall: Implications of the Obvious,” Computer Architecture News, vol. 23, no. 1, pp. 20–24, 1995.",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "2": {
+      "reference_key": "2",
+      "bibliography_text": "U. Drepper. (2007) What Every Programmer Should Know About Memory. [Online]. Available: http://www.akkadia.org/ drepper/cpumemory.pdf",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "3": {
+      "reference_key": "3",
+      "bibliography_text": "J. A. Kahle, M. N. Day, H. P. Hofstee, C. R. Johns, T. R. Maeurer, and D. Shippy, “Introduction to the Cell multipro- cessor,” IBM Journal of Research and Development, vol. 49, no. 4/5, pp. 589–604, 2005.",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "4": {
+      "reference_key": "4",
+      "bibliography_text": "C. Lameter. (2006) Local and Remote Mem- ory: Memory in a Linux/NUMA System. [On- line]. Available: http://www.kernel.org/pub/linux/kernel/ people/christoph/pmig/numamemory.pdf",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "5": {
+      "reference_key": "5",
+      "bibliography_text": "Intel Corporation. (2007) Intel SSE4 Programming Reference.",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "6": {
+      "reference_key": "6",
+      "bibliography_text": "M. J. Flynn, “Some Computer Organizations and Their Effec- tiveness,” IEEE Transactions on Computers, vol. C-21, 1972.",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "7": {
+      "reference_key": "7",
+      "bibliography_text": "Firasta Nadeem, Buxton Mark, Jinbo Paula, Nasri Kaveh, and Kuo Shihjong. (2008) Intel AVX: New Frontiers in Performance Improvements and Energy Efﬁciency. [Online]. Available: http://software.intel.com/ﬁle/16820",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "8": {
+      "reference_key": "8",
+      "bibliography_text": "B. Schroeder and G. A. Gibson, “Disk failures in the real world: What does an MTTF of 1,000,000 hours mean to you,” in Proceedings of the 5th USENIX Conference on File and Storage Technologies FAST. USENIX Association, 2007.",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "9": {
+      "reference_key": "9",
+      "bibliography_text": "D. A. Patterson, G. Gibson, and R. H. Katz, “A case for re- dundant arrays of inexpensive disks (RAID),” ACM SIGMOD Record, vol. 17, no. 3, pp. 109–116, 1988.",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "10": {
+      "reference_key": "10",
+      "bibliography_text": "G. A. Gibson, “Redundant disk arrays: Reliable, parallel secondary storage,” Tech. Rep., 1990.",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "11": {
+      "reference_key": "11",
+      "bibliography_text": "I. S. Reed and G. Solomon, “Polynomial codes over certain ﬁnite ﬁelds,” Journal of the Society for Industrial and Applied Mathematics, vol. 8, no. 2, pp. 300–304, 1960.",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "12": {
+      "reference_key": "12",
+      "bibliography_text": "J. S. Plank, “A tutorial on Reed-Solomon coding for fault- tolerance in RAID-like systems,” Software Practice and Ex- perience, vol. 27, no. 9, pp. 995–1012, 1997.",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "13": {
+      "reference_key": "13",
+      "bibliography_text": "R. Lidl and H. Nierreiter, Introduction to ﬁnite ﬁelds and their applications. Cambridge University Press, 1994.",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "14": {
+      "reference_key": "14",
+      "bibliography_text": "B. J. Gimmestad, “The Russian Peasant Multiplication Algo- rithm: A Generalization,” The Mathematical Gazette, vol. 75, no. 472, pp. 169 – 171, 1991.",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "15": {
+      "reference_key": "15",
+      "bibliography_text": "National Institute of Standards and Technology (NIST), “FIPS-197: Advanced Encryption Standard,” 2001.",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "16": {
+      "reference_key": "16",
+      "bibliography_text": "Intel Corporation. (2007) Intel C++ Intrinsics Reference.",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "17": {
+      "reference_key": "17",
+      "bibliography_text": "NVIDIA Corporation. (2007) NIVIDIA CUDA: Compute Uniﬁed Device Architecture Programming Guide.",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "18": {
+      "reference_key": "18",
+      "bibliography_text": "Khronos Group. (2009) OpenCL Speciﬁcation.",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "19": {
+      "reference_key": "19",
+      "bibliography_text": "NVIDIA Corporation, “NVIDIAs Next Generation CUDA Compute Architecture: Fermi,” 2009.",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "20": {
+      "reference_key": "20",
+      "bibliography_text": "J. Nickolls, I. Buck, M. Garland, and K. Skadron, “Scalable parallel programming with CUDA,” Queue, vol. 6, 2008.",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "21": {
+      "reference_key": "21",
+      "bibliography_text": "PLX Technology Inc. (2007) Choosing PCI Express Packet Payload Size.",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "Online": {
+      "reference_key": "Online",
+      "bibliography_text": ". Available: http://www.mindshare.com/ﬁles/resources/PLX Choosing PCIe Packet Payload Size.pdf",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "22": {
+      "reference_key": "22",
+      "bibliography_text": "Intel Corporation, “Using the RDTSC Instruction for Perfor- mance Monitoring,” 1997.",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "23": {
+      "reference_key": "23",
+      "bibliography_text": "NVIDIA Corporation. (2010) NVIDIA GeForce GTX 580 GPU Datasheet. [Online]. Available: http://www.nvidia.com/ docs/IO/100940/GeForce GTX 580 Datasheet.pdf",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "24": {
+      "reference_key": "24",
+      "bibliography_text": "M. L. Curry, A. Skjellum, and R. Brightwell, “Accelerating Reed-Solomon coding in RAID systems with GPUs,” in 2008 IEEE International Symposium on Parallel and Distributed Processing, 2008.",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "25": {
+      "reference_key": "25",
+      "bibliography_text": "K. M. Greenan, E. L. Miller, and T. J. E. Schwarz, “Opti- mizing Galois Field Arithmetic for Diverse Processor Archi- tectures and Applications,” in 2008 IEEE International Sym- posium on Modeling Analysis and Simulation of Computers and Telecommunication Systems, 2008.",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "26": {
+      "reference_key": "26",
+      "bibliography_text": "C. Huang and L. Xu, “Fast software implementation of ﬁnite ﬁeld operations,” Technical report, 2003.",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "27": {
+      "reference_key": "27",
+      "bibliography_text": "J. S. Plank and L. Xu, “Optimizing Cauchy Reed-Solomon codes for fault-tolerant network storage applications,” in NCA2006 5th IEEE International Symposium on Network Computing Applications, 2006, pp. 173–180.",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "28": {
+      "reference_key": "28",
+      "bibliography_text": "AMD, “AMD64 Architecture Programmers Manual Volume 6: 128-Bit and 256-Bit XOP, FMA4 and CVT16 Instructions,” 2009. 298",
+      "matched_archive_ids": [],
+      "match_method": null
+    }
+  },
+  "source_statements": [
+    {
+      "paper_id": "R043",
+      "pdf_page": 1,
+      "bbox": [
+        56.3492546081543,
+        238.3180389404297,
+        296.926513671875,
+        464.5480651855469
+      ],
+      "text": "Abstract—Galois ﬁelds (also called ﬁnite ﬁelds) play an\nessential role in the areas of cryptography and coding the-\nory. They are the foundation of various error- and erasure-\ncorrecting codes and therefore central to the design of reliable\nstorage systems. The efﬁciency and performance of these\nsystems depend considerably on the implementation of Galois\nﬁeld arithmetic, in particular on the implementation of the\nmultiplication. In current software implementations multipli-\ncation is typically performed by using pre-calculated lookup\ntables for the logarithm and its inverse or even for the full\nmultiplication result. However, today the memory subsystem\nhas become one of the main bottlenecks in commodity systems\nand relying on large in-memory data structures accessed from\ninner loop code can severely impact the overall performance\nand deteriorate scalability. In this paper, we study the execution\nof Galois ﬁeld multiplication on modern processor architectures\nwithout using lookup tables. Instead we propose to trade\ncomputation for memory references and, therefore, to perform\nfull polynomial multiplication with modular reduction using\nthe generator polynomial of the Galois ﬁeld. We present a\nSIMDized (vectorized) implementation of the polynomial mul-\ntiplication algorithm in GF(2ˆ16) and show the performance\non commodity processors and on GPGPU accelerators.\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R043",
+      "pdf_page": 1,
+      "bbox": [
+        56.34816360473633,
+        498.36944580078125,
+        296.93402099609375,
+        721.2750244140625
+      ],
+      "text": "Finite ﬁelds are generally identiﬁed with the notation\nGF(pr), where p is a prime and r is a positive integer.\nThe Galois ﬁelds of the form GF(2r) are called binary\nextension ﬁelds and are of particular interest in storage\napplications due to the byte-based nature of most memory\nsystems. While addition of two elements of GF(2r) can\nbe carried out by a comparatively inexpensive bitwise XOR\nof the elements, multiplication of two elements is deﬁned\nby a multiplication of two polynomials which represent the\nelements. To avoid the computational cost of a polynomial\nmultiplication, implementations usually use pre-calculated\nlookup tables for the logarithm and its inverse or even 2-\ndimensional tables that store the multiplication of any two\nelements. However, on modern computer architectures the\ntable-based strategy has serious shortcomings: Due to the\ngrowing disparity between the speed of the CPU and the\ndynamic access random memory (DRAM) latencies, also\nknown as the “memory wall” [1], modern processing units\nare able to execute several hundreds of instructions during\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R043",
+      "pdf_page": 1,
+      "bbox": [
+        314.7397155761719,
+        237.98829650878906,
+        555.3175048828125,
+        697.6068115234375
+      ],
+      "text": "the time required to service an uncached memory load [2].\nThe situation gets worse for modern multiprocessors systems\ncommonly employing cache coherent non-uniform memory\narchitectures (NUMA). In this case DRAM latencies can\nbe in the order of a thousand processor instructions [3].\nAs a consequence, modern operating systems are equipped\nwith various mechanisms to ensure optimal process place-\nment and memory allocation and even allow for migration\nof pages between memory domains to minimize NUMA\nlatencies [4]. Another problem arises from the increas-\ning number of individual cores in multiprocessors paired\nwith the stagnation of processor clock frequencies. The\narchitecture of the memory subsystem, including memory\ncontrollers and caches, necessarily becomes more complex\nand the resulting limitations and performance implications\nhave to be well understood in order to achieve reasonable\nefﬁciency. In addition to the scaling in terms of processor\ncores, modern processors allow for the vectorization of\napplications by extending previously implemented scalar\ninstructions [5] according to the Single Instruction, Multi-\nple Data (SIMD) [6] paradigm. In particular applications\nprocessing large bit streams can beneﬁt from using such\nSIMD instructions, while certain classes of (ﬂow-control\nheavy) algorithms cannot be efﬁciently vectorized. A trend\nof growing vector units (in terms of elements that can be\nprocessed in parallel) in commodity processors can be fore-\nseen for the the next years [7]. Finally, external accelerators\nhave to be considered. Graphics processing units capable of\nperforming general purpose computations (GPGPUs) have\nbeen established as versatile co-processors in the recent\nyears. GPGPUs are massively parallel many-core devices\nthat are attached to a host system (typically via PCI Express)\nand operate in a separate address space. In a typical co-\nprocessor model, data has to be transferred from the host\nmemory to the GPGPU memory, then processed on the\ndevice, and subsequently results have to be transferred back.\nDue to exceptionally high numbers of execution units, robust\nprogramming models, and relatively low prices, GPGPUs\nhave become a popular accelerator platform.\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R043",
+      "pdf_page": 2,
+      "bbox": [
+        56.254512786865234,
+        159.79139709472656,
+        296.8328552246094,
+        398.784912109375
+      ],
+      "text": "II. FAULT-TOLERANCE IN STORAGE APPLICATIONS\nThere is an overwhelming need for multiple erasure\ncorrecting codes in modern distributed storage applications.\nWhile storage capacity has doubled every year for more than\na decade, disk reliability in terms of failure rate has not\nimproved on the same scale. Furthermore, it has been shown\nthat ﬁeld replacement rates within large scale system have\nbeen signiﬁcantly higher than the data sheet values for their\nfailure rates suggest [8]. The ability to tolerate an adjustable\nnumber of failures is crucial for future storage systems, since\nincreasing requirements in capacity and bandwidth will lead\nto drastically increasing sizes of arrays of storage devices.\nA basic reliability model for disk arrays and single error-\ncorrecting RAID systems was given in the original RAID\npublication [9]. For a system that tolerates k failures the\nmodel was extended in [10], where MTTDLk is the mean\ntime to data loss for the k-error-tolerant array, MTTFDisk\nis the mean time to failure for a single disk, N is the total\nnumber of disks partitioned into groups containing G disks,\nand MTTRDisk is the mean time to repair a faulty disk:\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R043",
+      "pdf_page": 2,
+      "bbox": [
+        56.25435256958008,
+        434.9458312988281,
+        296.8295593261719,
+        515.8228149414062
+      ],
+      "text": "The beneﬁt of deploying multiple erasure correcting codes\nis evident. The MTTDL for the system is multiplied by the\nratio of MTTFDisk and MTTRDisk for every additional error\nthe system can cope with. The MTTRDisk is usually of the\norder of several hours, while the MTTFDisk of a modern disk\nranges from 105 to 106 hours. Hence, the repeated division\nby the group size is small compared to the additional factor.\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R043",
+      "pdf_page": 2,
+      "bbox": [
+        314.64385986328125,
+        352.2193603515625,
+        555.2224731445312,
+        563.3605346679688
+      ],
+      "text": "All data words, check words, and matrix elements are ele-\nments of a Galois ﬁeld GF(2r) and all arithmetic operations\nare deﬁned over that ﬁeld. The ﬁeld is deﬁned by an irre-\nducible generator polynomial of degree r with coefﬁcients in\nGF(2) = {0, 1}. It is composed of 2r unique elements and it\nis closed under addition and multiplication. GF(2r) may be\nrepresented by the set of all polynomials of maximum degree\nr−1 with coefﬁcients in GF(2). A complete introduction to\nthe theory of Galois ﬁelds would be beyond the scope of this\npaper. A comprehensive introduction can be found in [13].\nWhile addition of elements in GF(2r) can be carried out\nwith the bitwise XOR operator, multiplication is deﬁned as\npolynomial multiplication modulo an irreducible generator\npolynomial. The regular encoding step (Eq. 2) requires n\nGalois ﬁeld multiplications and n −1 additions for every\ncheck symbol cj. In case of differential encoding (Eq. 5)\nonly one multiplication and two additions are required\n(addition and subtraction are equivalent in GF(2r)).\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R043",
+      "pdf_page": 2,
+      "bbox": [
+        314.6451110839844,
+        593.0490112304688,
+        555.2339477539062,
+        709.43310546875
+      ],
+      "text": "Prior implementations have regarded the polynomial mul-\ntiplication as too costly and utilized lookup tables for the\nlogarithm and its inverse as shown in Fig. 1. Alternatively,\nlookup tables for the full multiplication have been used. The\ntable sizes are dependent on the size of the used Galois Field\n(Tab. I). Due to the increasing limitations of the memory\nsubsystem the lookup strategy can only be efﬁcient if a large\nfraction of the tables can be kept in the processor cache.\nWith current L2 cache sizes in the order of several MiBytes\nit is evident that this approach is limited to symbol sizes of\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R043",
+      "pdf_page": 3,
+      "bbox": [
+        55.481781005859375,
+        403.461669921875,
+        296.0594177246094,
+        484.33905029296875
+      ],
+      "text": "The basis for the vectorized polynomial multiplication\nis the well known Russian peasant multiplication algo-\nrithm [14] (also known as Egyptian multiplication). Fig. 2\nand Fig. 3 illustrate the manual multiplication of two integers\nby only using integer doubling, halving, and addition. The\nclassical multiplication tables for numbers from one to ten\nare not required.\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R043",
+      "pdf_page": 3,
+      "bbox": [
+        55.481781005859375,
+        598.861083984375,
+        296.05999755859375,
+        660.0132446289062
+      ],
+      "text": "Figure 2.\nRussian peasant multiplication: to multiply two integers (e.g.\n21 · 39) they are written next to each other and then the left-hand column\nis successively halved (rounding down), while the right-hand column is\ndoubled, until 1 is reached in the left-hand column. Now each line with\neven numbers in the left-hand column is crossed out and the remaining\nrows of the right-hand column are added up. The sum corresponds to the\nproduct of the two integers (21 · 39 = 819).\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R043",
+      "pdf_page": 3,
+      "bbox": [
+        55.48210144042969,
+        673.2290649414062,
+        296.0499572753906,
+        706.7630615234375
+      ],
+      "text": "This concept can be extended to multiplication of two\npolynomials in GF(2r) [15] as shown in Fig. 4. Halving and\ndoubling is performed with single left (line 8) and right shifts\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R043",
+      "pdf_page": 3,
+      "bbox": [
+        314.4902038574219,
+        211.86105346679688,
+        555.0606689453125,
+        246.38145446777344
+      ],
+      "text": "Figure 3.\nGraphical illustration of a Russian peasant multiplication for\n5 · 7: groups of 7 are reordered by halving and doubling. If the halving\nstep leaves a remainder (empty dots), it has to be summed up with all other\nremainders to obtain the ﬁnal result.\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R043",
+      "pdf_page": 3,
+      "bbox": [
+        320.1866455078125,
+        277.5218505859375,
+        467.3117370605469,
+        335.14007568359375
+      ],
+      "text": "2:\np ←0\n3:\nwhile a ̸= 0 AND b ̸= 0 do\n4:\nif LSB(b) = 1 then\n5:\np ←p ⊕a\n6:\nend if\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R043",
+      "pdf_page": 3,
+      "bbox": [
+        314.4902038574219,
+        533.9042358398438,
+        555.0689697265625,
+        579.3469848632812
+      ],
+      "text": "(line 12) and addition of the uneven lines with bitwise XOR\n(line 5). The modular reduction by the generator polynomial\n(line 10) ensures that the result will again be a polynomial\nof degree less than r.\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R043",
+      "pdf_page": 3,
+      "bbox": [
+        314.4902038574219,
+        582.3383178710938,
+        555.0618896484375,
+        710.5599365234375
+      ],
+      "text": "Since only XOR, AND and shift operations are used,\nthe algorithm can be vectorized with the integer part of\nthe Streaming SIMD Extensions (SSE) [5]. The presented\nimplementation uses SSE compiler API extensions, the so\ncalled intrinsics [16]. The core multiplication code uses\nonly integer SIMD instructions available in SSE version 2,\nbut some instructions from SSE version 3 and 4 (shufﬂe,\nmin/max, extract) can be beneﬁcial for reducing the number\nof loop cycles. The full implementation therefore mixes in-\ntrinsics of various SSE versions with inlined scalar assembly.\nThe selection of an appropriate Galois ﬁeld strongly depends\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R043",
+      "pdf_page": 4,
+      "bbox": [
+        55.90214157104492,
+        72.30257415771484,
+        296.4806823730469,
+        343.57196044921875
+      ],
+      "text": "on the available SIMD instructions for the corresponding\nelement size. As a result the ﬁeld GF(216) was chosen\nsuch that eight 16-bit ﬁeld elements can be processed in\nparallel inside the 128-bit wide SSE registers. Since the\ncheck of the break condition after every loop cycle imposes\na severe branch overhead, it is more efﬁcient to simply\nexecute the while loop 16 times (which is the worst case\nfor a minimal value of a and a maximum value of b).\nIt would be desirable to choose the element size even\nsmaller (GF(28)) to reduce the maximum number of loop\ncycles to 8. However, current SSE versions do not support\nthe required shift instructions for less than 16-bit wide\nintegers and emulation of the missing shift instruction is\nnot expedient. A more efﬁcient approach is to determine\nthe number of loop cycles dynamically and in advance.\nFig. 5 illustrates the vectorized search for the maximum loop\ncycles Lmax for two vectors ai and bi where i ∈{0, . . . , 7}:\nDue to the commutative nature of the multiplication it is\npossible to interchange multiplier and multiplicand, such\nthat the vector bi holds the smaller of both elements and\nthe vector ai holds the larger. Now the number of loops\nthat have to be calculated depends on the highest bit of any\nbi = b15\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R043",
+      "pdf_page": 4,
+      "bbox": [
+        55.901737213134766,
+        486.54913330078125,
+        296.4794006347656,
+        709.4581298828125
+      ],
+      "text": "For uniformly distributed 16-bit words (without the zero\nword) the mean MSB position is therefore equal to\nMSB16 ≈14. Since many ﬁle storage formats display\na high entropy (e.g. through compression or encryption)\nit is more promising to focus on the generator matrix\nelements. Fig. 6 shows the MSB distribution of the non-\nidentity matrix elements for different values of n and k.\nCertain combinations lead to elements with a lower average\nMSB position and are therefore particularly suited for this\nalgorithm. The Shift, XOR, and AND steps of the actual\nmultiplication are performed analogous to the scalar algo-\nrithm in Fig. 4. Since the calculation of the independent\nvector components can take differing branches while bound\nto the same SIMD execution path, masking of individual\nvector components is extensively used. Fig. 7 shows the\nvectorized implementation of the while loop (lines 4 to 12\nin the scalar algorithm). For the full encoding and decoding\noperations (multiplication of a matrix row with a vector)\nthe vectorized multiplications and additions can be easily\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R043",
+      "pdf_page": 4,
+      "bbox": [
+        314.90106201171875,
+        355.79437255859375,
+        555.4715576171875,
+        408.06982421875
+      ],
+      "text": "Figure 5.\nIllustration of the SIMD instructions to ﬁnd the required number\nif loop cycles. White boxes represent the values in the vector registers, the\ngrey boxes indicate which remaining elements need to be ORed and the\nhatched boxes represent the bitwise SIMD instructions. The arrows show\nthe order of the SIMD shufﬂe instructions. Dashed arrows indicate the\nsubsequent reuse of the contents of the vector register.\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R043",
+      "pdf_page": 4,
+      "bbox": [
+        314.90142822265625,
+        526.9744873046875,
+        555.4793090820312,
+        714.3739624023438
+      ],
+      "text": "In addition to the SIMD instruction extensions of com-\nmodity processors, the use of graphics processing units\n(GPUs) for non-graphics algorithms has evolved rapidly.\nOriginally, GPUs could only be used for general purpose\ncomputation by exploiting pure graphics APIs such as\nOpenGL and DirectX with serious constraints on ﬂexibil-\nity and portability. With the introduction of the Compute\nUniﬁed Device Architecture (CUDA) [17] by NIVIDA in\n2006, a comprehensive programing model together with de-\nvelopment tools and compilers became available. In 2009 the\nOpen Computing Language (OpenCL) [18] was standard-\nized deﬁning a framework for executing programs across\nheterogeneous systems containing CPUs, GPGPUs and other\nkinds of processors (e.g. DSPs and FPGAs). Today, GPGPUs\ndisplay a much higher performance per price ratio than\ncommodity processors, with typically hundreds or thousands\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R043",
+      "pdf_page": 5,
+      "bbox": [
+        91.68559265136719,
+        172.02792358398438,
+        302.7008361816406,
+        189.11581420898438
+      ],
+      "text": "XOR\nXOR\nXOR\nXOR\nXOR\nXOR\nXOR\nXOR\na0\na1\na2\na3\na4\na5\na6\na7\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R043",
+      "pdf_page": 5,
+      "bbox": [
+        91.49551391601562,
+        200.05093383789062,
+        302.8905029296875,
+        217.17825317382812
+      ],
+      "text": "AND\nAND\nAND\nAND\nAND\nAND\nAND\nAND\nm0\nm1\nm2\nm3\nm4\nm5\nm6\nm7\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R043",
+      "pdf_page": 5,
+      "bbox": [
+        355.02435302734375,
+        174.1329345703125,
+        523.406982421875,
+        197.76698303222656
+      ],
+      "text": "Calculate pi ⊕ai and use mi to mask out\nall results ti for all i with LSB(bi) = 0:\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R043",
+      "pdf_page": 5,
+      "bbox": [
+        355.0243225097656,
+        328.0255432128906,
+        513.4818115234375,
+        361.99114990234375
+      ],
+      "text": "Check for the most signiﬁcant bit of\nai using a HighBit mask (0x8000) and\ncreate a mask mi.\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R043",
+      "pdf_page": 5,
+      "bbox": [
+        91.49551391601562,
+        497.5132141113281,
+        302.8905029296875,
+        514.6416625976562
+      ],
+      "text": "AND\nAND\nAND\nAND\nAND\nAND\nAND\nAND\nm0\nm1\nm2\nm3\nm4\nm5\nm6\nm7\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R043",
+      "pdf_page": 5,
+      "bbox": [
+        355.0243225097656,
+        460.0953674316406,
+        523.3990478515625,
+        507.4012451171875
+      ],
+      "text": "Calculate (ai ⊕PP) with PP being the\nprimitive polynomial of the used Galois\nField and use mi to mask out all results\nti for all i with MSB(ai) = 0:\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R043",
+      "pdf_page": 6,
+      "bbox": [
+        56.11274719238281,
+        368.64447021484375,
+        296.6849060058594,
+        394.2889099121094
+      ],
+      "text": "Figure 6. MSB distribution in the non-identity matrix elements for given n\nand k in GF(216). The ﬁeld was constructed with the primitive polynomial\nh(x) = 1 + x4 + x13 + x15 + x16.\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R043",
+      "pdf_page": 6,
+      "bbox": [
+        56.11274719238281,
+        429.128662109375,
+        296.6904296875,
+        699.3820190429688
+      ],
+      "text": "of execution units. In general, applications with a high\ndegree of data level parallelism can achieve high perfor-\nmance speedups on these particular many-core architectures.\nHowever, the cost of the data transfers between host and\nGPU, the memory and cache hierarchies inside the GPU and\ntheir limitations, as well as the hardware architecture itself\nand ﬁnally the execution model have to be well understood\nin order to develop efﬁcient parallel algorithms. Fig. 8\ndepicts the architecture of the NVIDA Fermi Streaming Mul-\ntiprocessor (SM), which consists of 32 CUDA cores, each\nequipped with an integer and a ﬂoating point unit. Each SM\nhas 16 load/store units (LD/ST) and a special function unit\n(SFU) to execute transcendental instructions. The Streaming\nMultiprocessors are the basic building blocks of a GPU\nand, depending on the intended performance, multiple of\nthem form the GPU together with the required amount of\non-board memory and further supporting hardware. From\na developer’s perspective the GPU appears as a highly\nmulti-threaded compute device which executes threads in\na single-instruction, multiple-thread fashion (SIMT) [20].\nThreads are mapped to the scalar cores and execute the same\nsequence of instructions, the so called kernel, independently.\nKernels are designed with minimal extensions to the C/C++\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R043",
+      "pdf_page": 6,
+      "bbox": [
+        314.50274658203125,
+        370.3822021484375,
+        555.0802612304688,
+        593.285400390625
+      ],
+      "text": "In principle GPUs also suffer from the high access\nlatencies of their onboard memory, but they pursue vari-\nous strategies to overcome this limitation and to enable a\nmassively parallel throughput: GPGPUs typically use large\nregister ﬁles which are shared between the active threads\nand additionally offer explicitly managed caches to keep\ndata local to the computation. Ideally, the execution units\nare overcommitted to a high degree. In conjunction with\nthe ability to perform very fast thread context switches,\nthis enables an effective hiding of memory access latencies.\nA prerequisite is the abundance of arithmetic operations\nthat can be quickly switched to, if a previous load or\nstore instruction incurred a long latency. Consequently, the\npolynomial multiplication algorithm in Fig. 4 is ideal for\nthe use with a GPGPU accelerator. Unlike the lookup based\nalgorithm, it uses only arithmetic operations which help\nhiding the necessary latencies of the load operations of\nmultiplier and multiplicand as well as the store operation\nof the result.\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R043",
+      "pdf_page": 6,
+      "bbox": [
+        314.50274658203125,
+        596.9258422851562,
+        555.0805053710938,
+        713.3099365234375
+      ],
+      "text": "For the use as an accelerator for storage applications the\nperformance of the data transfer to the GPU and back to the\nhost is crucial. The bandwidth is limited by the maximum\nbandwidth of the PCIe interface which strongly depends on\nthe maximum packet payload size that is supported by the\nPCIe controller. With typical efﬁciencies between 80% and\n85% [21] the theoretically achievable PCIe 2.0 bidirectional\nbandwidth of 8 GB/s is already signiﬁcantly reduced. Fig. 9\nshows the PCIe bandwidth of a NVIDIA GTX580 GPU\ndepending on the size of the transferred block using page-\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R043",
+      "pdf_page": 7,
+      "bbox": [
+        56.52000045776367,
+        72.30257415771484,
+        297.08782958984375,
+        188.68861389160156
+      ],
+      "text": "locked memory. This bandwidth sets the upper theoretical\nlimit for differential encoding, for full encoding or decoding\nsigniﬁcantly more data has to be transferred from the host to\nthe GPU than back and the overall performance is reduced\naccordingly. To hide PCIe latencies kernel execution and\ntransfer can be overlapped by deﬁning multiple streams.\nFig. 10 shows the asynchronous execution of a multiplication\nkernel with four overlapping streams. In this case two third\nof the communication can be hidden behind the kernel\nexecution.\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R043",
+      "pdf_page": 7,
+      "bbox": [
+        56.52000045776367,
+        397.3926086425781,
+        297.0903015136719,
+        414.16046142578125
+      ],
+      "text": "Figure 9.\nPCI express bandwidth in both directions (host to GPU and\nGPU to host) using page-locked memory.\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R043",
+      "pdf_page": 7,
+      "bbox": [
+        56.52000045776367,
+        558.9774169921875,
+        297.0982360839844,
+        593.4987182617188
+      ],
+      "text": "Figure 10.\nAsynchronous execution of a multiplication kernel with four\nstreams. Empty boxes represent transfers from the host to the GPU, boxes\nﬁlled grey indicate kernel execution time and hatched boxes represent\ntransfers from the GPU back to the host.\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R043",
+      "pdf_page": 7,
+      "bbox": [
+        56.52000045776367,
+        652.2484741210938,
+        297.0877380371094,
+        709.4537353515625
+      ],
+      "text": "The performance of the vectorized polynomial multipli-\ncation strongly depends on the number of loop cycles that\nhave to be calculated. Fig. 12 shows the multiplication\nperformance with pseudo-random numbers depending on\nthe number of necessary loop cycles for four different\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R043",
+      "pdf_page": 7,
+      "bbox": [
+        314.9090270996094,
+        72.25454711914062,
+        555.494873046875,
+        366.2280578613281
+      ],
+      "text": "implementations: Lmax can be determined dynamically as\ndescribed in Fig. 5 which introduces a ﬁxed number of\nSSE instructions before the actual multiplication. In case\nof differential encoding the multiplicand is a ﬁxed matrix\nelement and the number of loop cycles can be identiﬁed in\nadvance for a large number of elements and simply passed to\nthe multiplication routine as an argument. In the latter case\nall branches can be eliminated for maximum performance\nby providing fully unrolled versions of the multiplication\nfunction for every possible number of loop cycles. The most\nstraightforward implementation uses a conditional branch to\nbreak out of the loop in case one of the vector registers\nis zero. All implementations (except the latter) showed a\nslightly better performance than a logarithm based lookup ta-\nble multiplication in the worst case. Depending on the actual\nnumber of loop cycles the performance becomes drastically\nbetter. All measurements were performed with buffer sizes\nof 50 MiB, so that the table-based implementation could\nfully beneﬁt from the processor caches, while the polynomial\nimplementation works largely cache-independent (except for\nread-ahead of the multiplication arguments). SSE also allows\nto store non-temporal data directly to the memory without\nwriting to the caches ﬁrst. This is ideal for the ﬁnal encoding\nresult which is very unlikely to be used again in the CPU\ndomain.\nFig. 11 shows the behavior of both algorithms\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R043",
+      "pdf_page": 7,
+      "bbox": [
+        314.9100036621094,
+        555.7608642578125,
+        555.4884033203125,
+        599.158935546875
+      ],
+      "text": "Figure 11.\nPerformance of both algorithms during startup. Cold cache\nmisses are visible in the beginning. Polynomial multiplication perfor-\nmance is afterwards stable, while lookup multiplication performance slowly\nincreases until the logarithm tables are fully cached. The polynomial\nalgorithm performs the full 16 loop cycles.\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R043",
+      "pdf_page": 7,
+      "bbox": [
+        314.9100036621094,
+        616.6931762695312,
+        555.4807739257812,
+        709.4541015625
+      ],
+      "text": "at startup by periodically sampling the 64-bit Time Stamp\nCounter available on x86 processors [22]. In every time\nstep 32 multiplications are performed and the number of\nprocessor cycles are measured (processes are pinned to a\nﬁxed CPU core and executed with real-time priority). Cold\ncache misses affect both algorithms in the very beginning.\nPolynomial multiplication performance then immediately\nstabilizes, whereas the table-based multiplication slowly\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R043",
+      "pdf_page": 8,
+      "bbox": [
+        57.3697509765625,
+        241.27389526367188,
+        556.3262329101562,
+        258.0409851074219
+      ],
+      "text": "Figure 12.\nMultiplication performance for different implementations depending on the number of loop cycles. Measurements were performed on a single\ncore of an Intel Core i7 CPU clocked at 2.80 GHz.\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R043",
+      "pdf_page": 8,
+      "bbox": [
+        56.73554611206055,
+        323.52154541015625,
+        297.3033447265625,
+        357.0556335449219
+      ],
+      "text": "The polynomial multiplication was implemented with\nthe CUDA framework (version 3.2) and executed on a\nNVIDIA GTX580 GPU (Tab. II). Two buffers containing the\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R043",
+      "pdf_page": 8,
+      "bbox": [
+        109.36493682861328,
+        399.17547607421875,
+        244.67739868164062,
+        462.6939697265625
+      ],
+      "text": "No. of SMs\n16\nNo. of cores\n512\nProcessor clock\n1544 MHz\nGDDR5 Memory\n1536 MB\nMemory clock\n2004 MHz\nPeak memory bandwidth\n192.4 GB/s\nInterface\nPCIe 2.0 x16\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R043",
+      "pdf_page": 8,
+      "bbox": [
+        56.73554611206055,
+        479.3934326171875,
+        297.3132019042969,
+        643.1187744140625
+      ],
+      "text": "multiplication arguments are transferred to the GPU. Every\nindividual multiplication is then mapped to one thread and\nexecuted and the buffer containing the result is transferred\nback. Since divergent execution paths of threads on the same\nmultiprocessor lead to strict serialization, the multiplication\nis performed with the full number of loop cycles. Fig. 13\nshows the overall performance (including all communication\noverhead) for up to four overlapping streams depending\non the block size of the argument and result buffers. As\nexpected the cost for setup and transfer of kernel and buffers\nis signiﬁcant, but can be amortized by using large block sizes\nbeyond 1MiB. For comparison a table-based implementation\n(log/invlog) with four streams is shown (tables are stored on\nthe GPU beforehand).\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R043",
+      "pdf_page": 8,
+      "bbox": [
+        315.124755859375,
+        466.7855529785156,
+        555.6970825195312,
+        536.8147583007812
+      ],
+      "text": "Figure 13.\nGPGPU implementation of gfmult poly running on a Nvidia\nGTX 580 GPU with page-locked host memory. The product ai · bi = ci\nis calculated by #streams kernels for chunks of blocksize/#streams.\nThroughput is the amount of result data divided by the total time. The total\ntime includes the time to transfer buffers a and b to the GPU, the time to\nperform the multiplication on the GPU and the time to transfer buffer c\nback to the host. For comparison the performance of a table-based kernel\nis also shown.\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R043",
+      "pdf_page": 8,
+      "bbox": [
+        315.1248779296875,
+        571.1050415039062,
+        555.7036743164062,
+        711.2321166992188
+      ],
+      "text": "propose the use of composite ﬁelds where multiplication in\nGF((2r)2) is performed with a series of multiplications in\nGF(2r) (which still use table lookups). They observe a large\ninﬂuence of the cache size and the frequent cache eviction of\nthe tables in real application scenarios. Huang and Xu [26]\nshow improvements of the table-based multiplications by\naugmentation which even increases the table sizes. A bit-\nmatrix representation of the Reed-Solomon generator matrix\nhas been proposed by Plank and Xu [27], where multi-\nplication is transformed into a larger sequence of XOR\noperations. However, performance of this scheme decreases\nwith increasing n.\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R043",
+      "pdf_page": 9,
+      "bbox": [
+        55.78726577758789,
+        87.1765365600586,
+        296.37371826171875,
+        416.6067810058594
+      ],
+      "text": "In this paper we studied the performance of Galois ﬁeld\nmultiplication based on a polynomial multiplication algo-\nrithm instead of using pre-computed lookup tables. We pre-\nsented a vectorized implementation for the Streaming SIMD\nunits of modern x86 processors. The worst case performance\nexceeds the performance of the table-based multiplication\n(except when the vector register is tested for zero in every\nloop cycle). Depending on the most signiﬁcant bit of the\ninput data the performance can be improved by a factor\nof up to 20 compared to the table-based implementation.\nWith a suitable choice of the generator matrix the average\nnumber of loop cycles can be signiﬁcantly reduced. We\nhave also shown that the algorithm’s performance is stable\nafter the initial cold cache misses, whereas the table-based\nvariant requires a signiﬁcant amount of time to populate the\ncaches with the lookup table entries. Bypassing the caches\ncan also be beneﬁcial for the power consumption and allow\nmodern CPUs to dynamically increase the clock frequency\nwhich in return increases the multiplication performance.\nWe furthermore presented a GPGPU implementation of the\npolynomial multiplication using the CUDA framework and\nbenchmarked it against a table-based multiplication kernel.\nA factor of 6 could be achieved against the table-based\nCPU version including all communication overhead and\nindependent on the MSB distribution in the input data.\nAgain the beneﬁt of replacing memory references with ALU\noperations became evident and the results support the use of\nGPGPUs as coding co-processors.\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R043",
+      "pdf_page": 9,
+      "bbox": [
+        55.78726577758789,
+        418.579345703125,
+        296.3767395019531,
+        534.9713134765625
+      ],
+      "text": "As a future work, we would like to investigate whether\nthe generator matrix can be preconditioned, such that the\nrelevant matrix elements perform best with polynomial\nmultiplication. We also plan to adapt the vectorized code\nto wider vector instruction sets which have been recently\nintroduced [7][28]. For novel storage systems we envision\nthe use of both approaches depending on the amount of data\nand the type of coding operation. Future architectures where\nGPU and CPU are combined on a single chip are also an\ninteresting ﬁeld of application for the presented concepts.\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R043",
+      "pdf_page": 9,
+      "bbox": [
+        60.225040435791016,
+        560.259765625,
+        296.35504150390625,
+        569.1365356445312
+      ],
+      "text": "[1] W. A. Wulf and S. A. McKee, “Hitting the Memory Wall:\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R043",
+      "pdf_page": 9,
+      "bbox": [
+        60.225929260253906,
+        629.30029296875,
+        296.3604736328125,
+        697.3538818359375
+      ],
+      "text": "Maeurer, and D. Shippy, “Introduction to the Cell multipro-\ncessor,” IBM Journal of Research and Development, vol. 49,\nno. 4/5, pp. 589–604, 2005.\n[4] C.\nLameter.\n(2006)\nLocal\nand\nRemote\nMem-\nory:\nMemory\nin\na\nLinux/NUMA\nSystem.\n[On-\nline].\nAvailable:\nhttp://www.kernel.org/pub/linux/kernel/\npeople/christoph/pmig/numamemory.pdf\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R043",
+      "pdf_page": 9,
+      "bbox": [
+        318.6182556152344,
+        72.34242248535156,
+        554.7572021484375,
+        91.08213806152344
+      ],
+      "text": "[5] Intel Corporation. (2007) Intel SSE4 Programming Reference.\n[6] M. J. Flynn, “Some Computer Organizations and Their Effec-\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R043",
+      "pdf_page": 9,
+      "bbox": [
+        318.6182556152344,
+        111.79505920410156,
+        554.7528686523438,
+        150.26060485839844
+      ],
+      "text": "and Kuo Shihjong. (2008) Intel AVX: New Frontiers in\nPerformance Improvements and Energy Efﬁciency. [Online].\nAvailable: http://software.intel.com/ﬁle/16820\n[8] B. Schroeder and G. A. Gibson, “Disk failures in the real\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R043",
+      "pdf_page": 9,
+      "bbox": [
+        318.6182556152344,
+        151.24684143066406,
+        554.7529296875,
+        189.71238708496094
+      ],
+      "text": "world: What does an MTTF of 1,000,000 hours mean to you,”\nin Proceedings of the 5th USENIX Conference on File and\nStorage Technologies FAST.\nUSENIX Association, 2007.\n[9] D. A. Patterson, G. Gibson, and R. H. Katz, “A case for re-\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R043",
+      "pdf_page": 9,
+      "bbox": [
+        314.1799011230469,
+        220.28651428222656,
+        554.74853515625,
+        239.02622985839844
+      ],
+      "text": "secondary storage,” Tech. Rep., 1990.\n[11] I. S. Reed and G. Solomon, “Polynomial codes over certain\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R043",
+      "pdf_page": 9,
+      "bbox": [
+        314.1799011230469,
+        239.96832275390625,
+        554.7528076171875,
+        268.6150207519531
+      ],
+      "text": "ﬁnite ﬁelds,” Journal of the Society for Industrial and Applied\nMathematics, vol. 8, no. 2, pp. 300–304, 1960.\n[12] J. S. Plank, “A tutorial on Reed-Solomon coding for fault-\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R043",
+      "pdf_page": 9,
+      "bbox": [
+        314.1799011230469,
+        269.55712890625,
+        554.7518920898438,
+        298.203857421875
+      ],
+      "text": "tolerance in RAID-like systems,” Software Practice and Ex-\nperience, vol. 27, no. 9, pp. 995–1012, 1997.\n[13] R. Lidl and H. Nierreiter, Introduction to ﬁnite ﬁelds and their\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R043",
+      "pdf_page": 9,
+      "bbox": [
+        314.1799011230469,
+        318.8718566894531,
+        554.7571411132812,
+        347.5168151855469
+      ],
+      "text": "rithm: A Generalization,” The Mathematical Gazette, vol. 75,\nno. 472, pp. 169 – 171, 1991.\n[15] National Institute of Standards and Technology (NIST),\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R043",
+      "pdf_page": 9,
+      "bbox": [
+        314.1799011230469,
+        407.6806640625,
+        554.7483520507812,
+        426.42034912109375
+      ],
+      "text": "Compute Architecture: Fermi,” 2009.\n[20] J. Nickolls, I. Buck, M. Garland, and K. Skadron, “Scalable\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R043",
+      "pdf_page": 9,
+      "bbox": [
+        314.1797790527344,
+        506.3161926269531,
+        554.7523803710938,
+        534.9198608398438
+      ],
+      "text": "GPU Datasheet. [Online]. Available: http://www.nvidia.com/\ndocs/IO/100940/GeForce GTX 580 Datasheet.pdf\n[24] M. L. Curry, A. Skjellum, and R. Brightwell, “Accelerating\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R043",
+      "pdf_page": 9,
+      "bbox": [
+        314.1797790527344,
+        535.8619384765625,
+        554.752685546875,
+        574.369873046875
+      ],
+      "text": "Reed-Solomon coding in RAID systems with GPUs,” in 2008\nIEEE International Symposium on Parallel and Distributed\nProcessing, 2008.\n[25] K. M. Greenan, E. L. Miller, and T. J. E. Schwarz, “Opti-\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R043",
+      "pdf_page": 9,
+      "bbox": [
+        314.1797790527344,
+        575.3560180664062,
+        554.7703247070312,
+        623.6828002929688
+      ],
+      "text": "mizing Galois Field Arithmetic for Diverse Processor Archi-\ntectures and Applications,” in 2008 IEEE International Sym-\nposium on Modeling Analysis and Simulation of Computers\nand Telecommunication Systems, 2008.\n[26] C. Huang and L. Xu, “Fast software implementation of ﬁnite\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R043",
+      "pdf_page": 9,
+      "bbox": [
+        314.1788635253906,
+        624.6266479492188,
+        554.7562255859375,
+        643.4095458984375
+      ],
+      "text": "ﬁeld operations,” Technical report, 2003.\n[27] J. S. Plank and L. Xu, “Optimizing Cauchy Reed-Solomon\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R043",
+      "pdf_page": 9,
+      "bbox": [
+        333.8985290527344,
+        683.845703125,
+        554.751953125,
+        702.58544921875
+      ],
+      "text": "6: 128-Bit and 256-Bit XOP, FMA4 and CVT16 Instructions,”\n2009.\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    }
+  ]
+}

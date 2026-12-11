@@ -1,0 +1,136 @@
+SUBMITTED TO IEEE TRANSACTIONS ON CIRCUITS AND SYSTEMS-I IN JULY 2023 – REVISED IN AUGUST 2023
+3.5
+4
+4.5
+5
+10−5
+10−4
+10−3
+10−2
+10−1
+Eb/No dB
+FER
+1.5
+2
+2.5
+3
+3.5
+4
+Eb/No dB
+(a)
+(b)
+RM(6, 3)
+RM(7, 2)
+Floating-point
+Fixed-point Q(3 : 2)
+Fixed-point Q(2 : 2)
+Fixed-point Q(3 : 3)
+Fixed-point Q(3 : 1)
+Fig. 12: FER comparison between floating-point and different
+fixed-point implementation of IPA decoding.
+3.5
+4
+4.5
+5
+10−5
+10−4
+10−3
+10−2
+10−1
+Eb/No dB
+FER
+1.5
+2
+2.5
+3
+3.5
+4
+Eb/No dB
+(a)
+(b)
+RM(6, 3) and Polar(64, 42)
+RM(7, 2) and Polar(128, 29)
+IPA (Q(3 : 2))
+SCL (L = 32)
+SCL (L = 16)
+SCL (L = 64)
+Fig. 13: FER comparison between 5-bit fixed-point IPA
+decoding and floating-point SCL decoding.
+required hardware and the latency by 33% and 50% for each
+code, respectively.
+3) Quantization bit-width: For the fixed-point implementa-
+tion, we quantized all LLRs using a Q(qi : qf) quantization
+scheme, where qi and qf is the number of integer and fractional
+bits, respectively. We increase the bit-width by one at each
+stage of the FHT inside the FOD because it is very sensitive
+to saturation. The results of all other operations are always
+clipped to remain within the representable range. Fig. 12
+shows the results for the different values of qi and qf. We
+observe that the 5-bit quantized IPA decoder with qi = 3 and
+qf = 2 is almost as accurate as the floating-point IPA decoder
+for both considered codes. Therefore, we present hardware
+implementation results using 5-bit LLRs.
+4) IPA decoding of RM codes vs SCL decoding of polar
+codes: For the final comparison, we compare the performance
+of our selected 5-bit quantized IPA with 2 iterations to the
+floating-point SCL decoding of 5G polar codes with 11-bit
+CRC. As Fig. 13 demonstrates, the quantized IPA decoder for
+RM(6, 3) outperforms the floating-point SCL decoder for a
+polar code of the same blocklength and rate with list sizes
+of L = 16, L = 32, and L = 64. Moreover, the quantized
+IPA decoder for RM(7, 2) outperforms the floating-point SCL
+decoder for a polar code of the same blocklength and rate with
+list size of L = 16 and L = 32, but has worse performance
+for L = 64.
+B. ASIC synthesis results
+In this section, we present synthesis results for our pro-
+posed IPA decoder architecture. The IPA decoder has been
+implemented in VHDL and synthesized using the Cadence
+Genus RTL compiler with the STM 28nm FD-SOI technology
+in the slow-slow corner and at 25o C.
+To obtain accurate
+power measurements, we performed gate-level (GL) simulations
+by generating a standard delay file (SDF) through synthesis.
+Subsequently, we utilized the SDF to perform GL simulations
+in the Cadence Xcelium simulator. To ensure an accurate power
+estimate, we incorporated the switching activity obtained from
+the GL simulation for 103 frames into our analysis. We show
+the synthesis results for the IPA decoder for RM(7, 2) and
+RM(6, 3) codes. As concluded from Fig. 12, the IPA decoder
+has been implemented for 5-bit input LLRs, i.e., Q(3 : 2) and
+two decoding iterations. Furthermore, we provide the synthesis
+results for different numbers of PUs employed in the IPA
+decoder to show the trade-off between area consumption and
+latency as well as throughput.
+Since, to the best of our knowledge, there are no other hard-
+ware implementations of soft-decision projection-aggregation
+based RM decoders in the literature, we compare the area
+consumption, latency, and throughput of the IPA decoder
+against the state-of-the-art SCL decoder of [32] synthesized
+for polar codes with the same blocklength and information rate
+and with the same technology and settings. The SCL decoder
+has been synthesized for 6-bit quantization to ensure that there
+is minimal performance loss between the SCL decoder with
+quantized LLRs and the floating-point LLRs [32]. Additionally,
+we select the list sizes based on Fig. 13 and we allow the SCL
+decoder to have slightly worse error-correcting performance if
+necessary to be as conservative in our comparison as possible.
+We also synthesized the fully-parallel HD-IPA decoder [29] for
+comparison. To ensure a fair comparison with the soft-decision
+IPA, we also synthesized the HD-IPA decoder for 2 iterations.
+Table I presents the synthesis results for soft-decision IPA
+decoders with various numbers of PUs and fully-parallel HD-
+IPA for RM(6, 3) code. It also compares the IPA decoders with
+the SCL decoder of [32] for the 5G polar code with n = 64
+and k = 42, which has the same rate and blocklenth as the RM
+code. The second-order decoder instantiated in the IPA decoder
+for the RM(6, 3) code performs 32 projections, resulting in 32
+PUs in case of a fully-parallel implementation. Therefore, we
+synthesized the IPA decoder for 16 and 32 PUs to show the
+effects of the partially-parallel and fully-parallel second-order
+decoder used in the IPA decoder for decoding a third-order
+code. In addition, Table I also includes synthesis results for
+64 PUs, meaning that two fully-parallel second-order decoders
+are employed in the third-order IPA decoder. The results show
+that increasing the number of PUs from 16 to 32 results in
+a 58% increase in the area while the latency decreases by

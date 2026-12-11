@@ -1,0 +1,136 @@
+multiplier, and GDI technique were implemented using this 
+adder [18].  
+This paper proposes three composite multipliers which are 
+improved as compared to existing composite multiplier [12] in 
+terms of area, power, and delay.  
+The main contributions of this paper are as follows: 
+1)
+Three methods are introduced to the existing SBM-
+Karatsuba algorithms based Composite multiplier –
+Kogge-Stone 
+Adder, 
+Kogge-Stone 
+Adder 
+with 
+Counter, Multiple adders with counter. 
+2)
+Investigated area, power, and delay for the three levels 
+of the composite multiplier and compared them with 
+the existing composite multiplier. 
+The rest of the paper is organized as follows. Section II 
+provides a background of the major algorithms used in this 
+article. Section III focuses on the proposed methodology that 
+was followed to improve the previously existing composite 
+multiplier. Section IV presents the results and discussions. 
+Finally, section V concludes this article. 
+II.
+BACKGROUND 
+In this section, two different algorithms, used for 
+multiplication, are explained. The Schoolbook multiplication 
+algorithm has less time complexity, and the M-term Karatsuba 
+multiplication algorithm has less area complexity. A composite 
+method is discussed to achieve a less time and less area 
+complex multiplier. This composite solution uses the M-term 
+Karatsuba-like multiplier at the higher level of recurrence and 
+utilizes single-step conventional SBM in a lower recurrence 
+stage.
+A. Schoolbook Multiplication 
+Consider two polynomials A and B 
+ܣൌܣ଴ݔ൅ܣଵ
+ܤൌܤ଴ݔ൅ܤଵ
+The multiplication of these two polynomials using the SBM 
+algorithm would involve the following steps: 
+ 
+ 
+ 
+ܣ଴ܣଵ
+ 
+× 
+ܤ଴ܤଵ
+ 
+               ܤͳǤ ܣ଴ܤଵǤ ܣଵ
+        
+ܤ଴Ǥ ܣ଴
+ܤ଴Ǥ ܣଵ               0 
+ܤͲǤ ܣ଴(ܤͲǤ ܣଵ൅ܤଵǤ ܣ଴ሻܤଵǤ ܣଵ
+Hence, the product of the two polynomials A and B would be: 
+ܣǤ ܤൌܤ଴Ǥ ܣ଴ݔଶ൅ሺܤ଴Ǥ ܣଵ൅ܤଵǤ ܣ଴ሻݔ൅ܤଵǤ ܣଵ ---- (1) 
+Schoolbook multiplication has a high space complexity as 
+it must store the values of the intermediate products to combine 
+them and obtain the final output. Even though the operation is 
+fast, while multiplying two large numbers, the number of 
+intermediate values that must be stored would be large, hence 
+increasing the space complexity [12]. 
+B. Karatsuba Multiplication Algorithm 
+Karatsuba multiplication algorithm uses the divide and 
+conquer approach to perform multiplication. This algorithm is 
+generally used for numbers with a large operand size. The 
+Karatsuba algorithm generates partial products based on the 
+operand size to make it easier to perform multiplication. This
+algorithm reduces coefficient multiplications at the cost of 
+multiple additions and partial product generation. Karatsuba 
+algorithm has three stages: Dividing the operands into M parts, 
+generating the partial products, and reconstruction. 
+Consider two large polynomials A and B. In the first stage 
+of the Karatsuba algorithm, the operands are divided into 
+different parts. Let N be the size of operands and M be the 
+number of parts the operands are divided into. Assuming N = 8
+and M = 2, the operands A and B are divided into 2 parts - ܣ଴,
+ܣଵ and ܤ଴, ܤଵ. Partial products ܲ଴ǡ ܲଵǥ ǥ Ǥ Ǥ ܲ௞are generated, 
+where k represents the number of partial products generated. 
+After obtaining the partial products, reconstruction values (R0,
+R1, R2……Rk) are generated to construct the final product. 
+Table I depicts the partial product and reconstruction terms 
+obtained for M = 2. Karatsuba Algorithm has less space 
+complexity as it reduces the coefficients multiplications. In 
+contrast to the SBM algorithm, it has a high time complexity 
+due to the divide and conquer approach [12]. 
+TABLE I 
+PARTIAL PRODUCT GENERATION AND RECONSTRUCTION STAGE
+OF A KARASTUBA MULTIPLIER FOR M = 2
+C. M-Term Composite Multiplier 
+To combine the advantages of the SBM algorithm and 
+the Karatsuba multiplication algorithm, an area, and delay-
+efficient composite multiplier is designed [12]. This composite 
+multiplier utilizes the Karatsuba multiplication algorithm to 
+split the operand of size N into M different parts and uses the 
+SBM algorithm to generate the partial products. After 
+obtaining these partial products, reconstruction is done using 
+Karatsuba Algorithm.  
+ 
+As shown in Fig. 1., the composite multiplier can be run on 
+3 levels. For composite level 1, the Karatsuba algorithm is 
+applied to the N terms. Then SBM algorithm is applied on  
+ܰܯ
+ൗ terms to obtain the partial products. For composite level 
+2, after the application of Karatsuba on N terms, the algorithm 
+is applied once again on  ܰܯ
+ൗ
+terms, following which SBM is 
+applied on ܰ
+ܯଶ
+ൗ
+ terms. Level 3 follows the same steps as 
+level 2 for the first two stages. For the third stage, Karatsuba is 
+once again applied on ܰ
+ܯଶ
+ൗ
+ terms. In the final stage, the SBM 
+algorithm is applied on ܰ
+ܯଷ
+ൗ
+ terms. 
+The Fig. 2. depicts composite level-3 for operands of size N 
+with M = 2. In the first stage, Karatsuba is applied on N terms 
+M
+Partial Product
+Reconstruction
+2
+ܲ଴ൌܣ଴ܤ଴
+ܲଵൌሺܣ଴൅ܣଵሻሺܤ଴൅ܤଵሻ
+ܲଶൌܣଵܤଵ
+ܴ଴ൌܲ଴
+ܴଶൌܲଶ
+ܴଵൌܲ଴ْ ܲଵْ ܲଶ
+2
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 11:05:23 UTC from IEEE Xplore.  Restrictions apply. 

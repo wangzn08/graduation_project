@@ -1,0 +1,123 @@
+ 
+Fig 1.Transmission model showing RS as FEC Code 
+ 
+A. Types of eror correction codes 
+The block and convolutional coding are two important classes 
+of error control or channel control coding. Block codes work 
+on fixed-size blocks (packets) of bits or symbols of 
+predetermined size. Practical block codes can generally be 
+decoded in polynomial time to their block length. 
+Convolutional codes work on bit or symbol streams of 
+arbitrary. There are many types of block codes, but among the 
+classical ones the most notable is Reed-Solomon coding 
+because of its widespread use on the Compact disc, the DVD, 
+and in hard disk drives. Other examples of block codes include 
+BCH, Hamming, Turbo, Turbo Product, LDPC, fountain 
+codes and BICM codes. 
+B. Reed Solomon Codes 
+RS code is short for Reed-Solomon encoder, which is a kind 
+of non-binary BCH codes, and is particularly applicable in 
+correcting burst errors. Reed Solomon codes have higher error 
+correcting capability that any other codes have. The 
+parameters of RS code are: 
+ 
+m= the number of bits per symbol 
+n= the block length 
+k = the uncoded message length in symbols 
+(n- k) = the parity check symbols (check bytes) 
+t= the number of correctable symbol errors. 
+ 
+Reed Solomon (RS) codes are a subset of BCH codes and also 
+in a class of linear block codes. A RS code is specified as 
+RS(n, k) with s-bit symbols. This means that the encoder takes 
+k data symbols of s bits each and adds parity symbols to make 
+an n symbol codeword. There are n – k parity symbols of s  
+bits each. A RS decoder can correct up to t symbols that 
+contain errors in a codeword, where 2t = n – k. Figure 2 shows 
+a typical RS codeword which is also known as a systematic 
+code.  
+ 
+ 
+ 
+DATA 
+PARITY 
+k 
+2t 
+ 
+Fig .2  Typical RS Codeword 
+RS codes are particularly suitable to correct burst errors where 
+a series of bits in the codeword are received in error. The RS 
+algebraic decoding procedure can correct errors as well as 
+erasures. An erasure occurs when the position of an error 
+symbol is identified at the decoder by the external circuitry. 
+ 
+In general, an RS decoder can detect and correct up to (t = r/2) 
+incorrect symbols if there are (r = n-k) redundant symbols in 
+the encoded message. One redundant symbol is used in 
+identifying the precise value of that error. If the RS decoder 
+has been instructed that a specific message symbol is in error, 
+it only has to use one redundant symbol to correct that error 
+and does not have to use an additional redundant symbol to 
+determine the location of the error .2t erasures can be 
+corrected if the locations of all the errors are given to the RS 
+codec by the control logic of the system, 
+III. PROPOSED RS DECODER DESIGN 
+A. Reed Solomon Decoder Theory 
+A decoder can correct up to t errors or up to 2t erasures. At 
+decoder, there are three possible conditions when a codeword 
+is decoded a) If 2s+r<2t, (s errors r erasures), then the original 
+transmitted codeword always be recovered. b) The decoder 
+detects that it cannot recover the original codeword and 
+indicates this fact. c) The decoder misses to decode and 
+recover an incorrect codeword without any indication. The 
+probability of each of these three possibilities depends on the 
+particular RS code chosen, the number of errors and the 
+distribution of errors. Table I summarizes the RS Code 
+specification for 802.16 Network Standard. 
+ 
+Table I: RS Code Specification for 802.16 Network Standard 
+ 
+Code specification 
+ 
+Symbol 
+width 
+(Bits /Symbol) 
+m 
+8 
+Field Generator 
+polynomial 
+P(x)= x8+x4+x3+x2+1 
+ 
+Code Generator 
+polynomial 
+ 
+g(x)=( x+µ1 )( x+µ2)…. )( x+µ2T), 
+where µ=02 hex 
+ 
+Symbol 
+per 
+block 
+( 
+code 
+length) 
+n 
+255 
+Range 4:255 
+Data 
+symbols 
+(message 
+length) 
+k 
+239 
+Range 
+127:253 
+ 
+The error correcting ability could be defined as t= (n-k)/2 in 
+RS (n, k), in which n is the length of codeword and k is the 
+length of source data. So a typical system RS codeword is 
+comprised of k symbols source data and n-k symbols 
+redundancy (parity check). RS encoder could be designed by a 
+LFSR, but the decoder is more complex. A common decoder 
+is made of syndrome computation (SC), key equation solver 
+n 
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 11:09:04 UTC from IEEE Xplore.  Restrictions apply. 

@@ -1,0 +1,145 @@
+1
+ 
+Abstract—Galois Field has received a lot of attention because of 
+their important and particular applications in cryptography, 
+channel coding, etc. This paper presents the Reconfigurable 
+Galois Field multiplier used to calculate the Galois field 
+multiplication of different lengths which consists of AND gates 
+and special cells. The special cell makes multiplier architecture 
+easier to extend and calculate arbitrarily length multiplication. 
+The 
+Reconfigurable 
+Galois 
+Field 
+multiplier 
+only 
+uses 
+combinational logic circuits which have been implemented on 
+Xilinx FPGA. The results prove that this work has better 
+performances than other previous similar works. 
+Keywords: Reconfigurable; Galois; Field; Multiplier
+I. INTRODUCTION
+Galois Field (GF) is widely used in digital signal processing, 
+cryptography and channel coding. In the fields every GF stands 
+alone and GF multiplication is inconvenient operation in  
+different GF. Therefore a particular circuit is designed 
+according to different GF lengths. In order to reduce the time of
+designing but increase applicability, this paper proposes the 
+Reconfigurable Galois Field multiplier (RGFMUL) which is 
+applicable in various GF. 
+RGFMUL has currently used a combination logic circuit and 
+sequential logic circuit [1]-[4], while this paper provides a 
+RGFMUL only using combinational logic circuits that is 
+important because the circuit can reduce delay time and gate 
+count. 
+This work provides the RGFMUL architecture is similar to 
+the implementation presented in [5]-[7]. But the RGFMUL of 
+this paper reduces the area and easier extend requirement of 
+operation. This work provides a special cell which calculates 
+general multiplication and Linear Polynomial Reduction (LPR) 
+at the same time. 
+II. GALOIS FIELD MULTIPLICATION
+GF is a field with finite number of elements that can be 
+expressed as  !"#$% &'()'% is extended to  !"#*$ by primitive 
+polynomial as shown in table 1. 
+In principle the arithmetic of GF is different from general 
+arithmetic, GF addition and GF multiplication can be viewed as 
+Exclusive-or gate and multiplication modulo p(x). Example 
+two symbols a multiply b then mod primitive polynomial
+[8].GF multiplication is calculated by AND gate and products X
+are added which is similar to general multiplication as shown 
+below:
++,
++-
++.
++/
+0,
+0-
+0.
+0/
++/0,
++/0-
++/0.
++/0/
++.0,
++.0-
++.0.
++.0/
++-0,
++-0-
++-0.
++-0/
++,0,
++,0-
++,0.
++,0/
+12
+13
+14
+1,
+1-
+1.
+1/
+After products X is obtained, the results are divided by p(x) 
+to obtain reduction R, namely LPR as shown below: 
+12
+13
+14
+1,
+1-
+1.
+1/
+54
+5,
+5-
+5.
+5/
+163
+164
+16,
+16-
+1.
+1/
+54
+5,
+5-
+5.
+5/
+1664
+166,
+166-
+166.
+1/
+54
+5,
+5-
+5.
+5/
+7,
+7-
+7.
+7/
+Table 1 Primitive polynomial.
+m
+Polynomial
+4
+8 9 1 9 14
+5
+8 9 1- 9 13
+6
+8 9 1 9 12
+2014 International Symposium on Biometrics and Security Technologies
+Reconfigurable Galois Field multiplier
+Rong-Jian Chen*, Senior Member, IEEE, Jhen-Wun Fan and Chin-Hao Liao
+Department of Electronic Engineering, National United University
+No. 1 Lienda, Kungching Li, Miaoli City, 36003, Miaoli County, Taiwan
+Office: +886-37-381509
+Fax: +886-37-362809
+Cellphone: +886-928-973815
+1
+978-1-4799-6444-4/14/$31.00 ©2014 IEEE 
+2014 International Symposium on Biometrics and Security Technologies (ISBAST) 
+ 
+ 
+113 112
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 11:05:12 UTC from IEEE Xplore.  Restrictions apply. 

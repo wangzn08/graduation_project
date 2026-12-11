@@ -1,0 +1,160 @@
+J. Richter-Brockmann et al.
+17
+Table 2: Comparison of KEM functions w.r.t. diﬀerent random oracle settings (r = 12 323).
+Resources
+Performance
+Logic
+Memory
+Area
+Cycles
+Freq.
+Latency
+b
+LUT
+DSP
+FF
+BRAM
+Slices
+Cycles
+MHz
+ms
+Encapsulation with adapted random oracles
+32 bit
+6 604
+0
+2 409
+3
+1 906
+151 587
+121.95
+1.24
+64 bit
+8 388
+0
+2 444
+5
+2 408
+39 264
+121.95
+0.32
+128 bit
+15 135
+0
+2 625
+10
+4 268
+11 136
+119.05
+0.094
+Encapsulation of the previous speciﬁcation from [RBMG21]
+32 bit
+6 730
+0
+3 298
+3
+2 143
+152 694
+121.95
+1.25
+64 bit
+8 253
+0
+3 327
+5
+2 538
+40 368
+121.95
+0.33
+128 bit
+14 829
+0
+3 471
+10
+4 540
+12 240
+121.95
+0.10
+Decapsulation with adapted random oracles
+32 bit
+9 070
+7
+3 055
+10
+2 570
+1 624 402
+125
+13
+64 bit
+14 011
+9
+3 415
+15
+3 933
+515 823
+116.28
+4.44
+128 bit
+29 697
+13
+4 170
+29
+8 234
+186 364
+100
+1.86
+Decapsulation of the previous speciﬁcation from [RBMG21]
+32 bit
+9 380
+7
+3 943
+10
+2 971
+1 626 674
+125
+13.01
+64 bit
+16 140
+9
+4 307
+15
+4 942
+518 105
+116.28
+4.46
+128 bit
+30 430
+13
+5 063
+29
+8 785
+188 646
+100
+1.89
+in the encapsulation in constant time. To this end, the hardware utilization is slightly
+higher as for the general sparse multiplier. Note, for the second multiplier design, we
+report performance numbers for the multiplication performed in the encapsulation, i.e.,
+|psparse| = t = 134. The number of clock cycles for diﬀerent Hamming weights follows
+Equation 1.
+Table 3 also lists the results of the schoolbook-based (dense) multiplier from [RBMG21]
+and of the sparse multiplier design from [HWCW19]. Since the authors of [RBMG21] only
+reported implementation results for r = 10 163, we extracted the multiplier from their code
+and synthesized it for r = 12 323. As expected, the sparse multiplier clearly outperforms
+the schoolbook-based design with respect to area. For a ﬁxed Hamming weight of 71,
+the sparse multiplier also achieves better performance results. However, for b = 128 the
+schoolbook multiplier achieves slightly better performance results than the tailored sparse
+multiplier which it trades with a huge area footprint. Therefore, the sparse multiplier is
+clearly superior with respect to the Area-Time (AT) product.
+Compared to the multiplier from [HWCW19], our design achieves a considerably lower
+latency albeit our results were generated for a larger parameter set. Our design mainly
+diﬀerentiates from their implementation in two parts. First, we decided to instantiate two
+memories to store the intermediate results of the multiplication’s product. This allows us to
+perform a read and write access in the same clock cycle while the implementation by Hu et
+al. requires two clock cycles. Note, for Xilinx FPGAs one could exploit the read-then-write
+option allowing to perform a read and write access in the same clock cycle to the same
+address reducing the amount of required BRAM modules. However, we decided not to
+use this option but rather instantiate two memories since it is a more generic approach
+which is universally applicable to other hardware devices as well. Second, our rotation
+unit performs the whole rotation within one clock cycle while the design by [HWCW19]
+requires ⌈log b⌉clock cycles. Even though our multiplier architectures consume slightly
+more slices, it clearly improves the AT product.
+We also tried to compare our results to the design proposed in [BFG+19] but we were

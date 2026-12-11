@@ -1,0 +1,226 @@
+4-POINT
+HT
+4-POINT
+HT
+8-POINT ADD/SUBTRACT UNIT
+x(0)
+x(1)
+x(2)
+x(3)
+X(0)
+X(1)
+X(2)
+X(3)
+x(4)
+x(5)
+x(6)
+x(7)
+a(0)= x(0) + x(4)
+a(1)= x(1) + x(5)
+a(3)= x(3) + x(7)
+a(2)= x(2) + x(6)
+b(0)= x(0) −x(4)
+b(1)= x(1) −x(5)
+b(3)= x(3) −x(7)
+b(2)= x(2) −x(6)
+X(4)
+X(5)
+X(6)
+X(7)
+Figure 5. Proposed linear systolic array for 8-
+point discrete Hadamard transform.
+⎡
+⎢⎣
+X(0)
+X(1)
+X(2)
+X(3)
+⎤
+⎥⎦=
+⎡
+⎢⎣
+1
+1
+1
+1
+1
+−1
+1
+−1
+1
+1
+−1
+−1
+1
+−1
+−1
+1
+⎤
+⎥⎦
+⎡
+⎢⎣
+x(0) + x(4)
+x(1) + x(5)
+x(2) + x(6)
+x(3) + x(7)
+⎤
+⎥⎦(16)
+⎡
+⎢⎣
+X(4)
+X(5)
+X(6)
+X(7)
+⎤
+⎥⎦=
+⎡
+⎢⎣
+1
+1
+1
+1
+1
+−1
+1
+−1
+1
+1
+−1
+−1
+1
+−1
+−1
+1
+⎤
+⎥⎦
+⎡
+⎢⎣
+x(0) −x(4)
+x(1) −x(5)
+x(2) −x(6)
+x(3) −x(7)
+⎤
+⎥⎦(17)
+The proposed structure for implementation of 8-point
+HT according to (16) and (17) is shown in Fig.5. Two 4-
+point input sequences a(i) and b(i) for 0 ≤i ≤3 are de-
+rived from the input sequence x(i) for 0 ≤i ≤7 by an
+input add/subtract unit and latched to two 4-pint HT mod-
+ule which produces the deisred output after two cycles of
+duration T = TA. Similarly, using (9) we ﬁnd that a 16-
+point HT can be computed from four modules of 4-point
+HT along with two add/subtract units to generate the input
+for the 4-point modules. It can further be derived from (2)
+that for N = M 2 and M = 2n, the N-point transform
+can be computed in two stages, where in the ﬁrst stage M
+number of M-point HT can be computed to ﬁnd an inter-
+mediate matrix of size M × M; and in the second stage
+again M number of M-point HT of the transposed inter-
+mediate matrix are performed to obtain the desired N-point
+HT components.
+The proposed structures for 16-point HT is shown in
+Fig.6.
+In the structure of Fig.6(a), 16-point HT is ob-
+tained from four number of 4-point HT modules using
+two pipelined-stages of add/subtract unit. The structure of
+Fig.6(b), consists of two-pipelined stages. Stage-1 consists
+of four 4-point HT modules and similarly, stage-2 consists
+of four 4-point HT module. Both these structures yield all
+the 16 output values per cycle, after a latency of 4 cycles.
+The duration of cycle period of the structure is T = TA,
+which is the same as that of the 4-point and 8-point designs.
+4
+FPGA Implementation
+To study the performance of the proposed architectures
+for FPGA implementation of the HT, the proposed designs
+are coded in VHDL and simulated by using Xilinx ISE tool.
+The word-length of both input and the output words are
+taken to be 8-bit wide. The latching between the differ-
+ent pipelined stages are performed by one D ﬂip-ﬂop per
+bit. The proposed designs are synthesized for implemen-
+tation in Virtex-E, Virtex-II Pro and Virtex-4 devices. The
+area-complexity of the proposed design in terms of number
+of slices are obtained from the synthesis results for N=4, 8
+and 16. The speed-performance of the structures in terms
+of best-achievable-frequency (BAF) are obtained after per-
+forming place-and-route by using the place-and-route tool
+available in the Xilinx ISE package. The area and timing
+results for the structures of Figs.4, 5, and 6(a), for N=4, 8
+and 16, respectively, are listed in Table-I along with those
+of the recently published results of [13]. It is found that
+the proposed structures involve signiﬁcantly less number of
+slices and offer higher BAF for in all the devices for HT
+of different lengths. The number of slices required by the
+proposed structures are found to the same in different de-
+vices, but the BAF is found to change with the devices in
+accordance with the general expectation.
+5
+Conclusions
+Simple and efﬁcient fully-pipelined structures are de-
+signed for implementation of the HT. Four different
+pipelined and modular designs are presented for transform
+Table 1. Implementation Results for Different
+FPGA Platforms
+device
+length
+proposed
+structure of [13]
+N
+area
+BAF
+area
+BAF
+(slices)
+(MHz)
+(slices)
+(MHz)
+4
+32
+179
+82
+127
+Virtex-E
+8
+96
+203
+162
+115
+16
+256
+205
+335
+67
+4
+32
+294
+83
+204
+Virtex-II P
+8
+96
+283
+163
+183
+16
+256
+288
+377
+100
+4
+32
+294
+82
+227
+Virtex-4
+8
+96
+471
+163
+212
+16
+256
+418
+358
+121
+47
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 11:06:00 UTC from IEEE Xplore.  Restrictions apply. 

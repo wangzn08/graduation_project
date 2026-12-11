@@ -1,0 +1,171 @@
+A. Sideris et al., Acceleration of Image Processing with SHA-3
+Table 8: Throughput - Efficiency results and comparison for the SHA-3 algorithm
+Work
+FPGA Device
+Frequency
+(MHz)
+Area
+(Slices)
+Throughput
+(Gbps)
+(r = 1088)
+Efficiency
+(Mbps/Slices)
+(r = 1088)
+Kitsos P. et al. (2010) [14]
+-
+215
+4745
+11.9
+2.50
+Akin A. et al. (2010) [15]
+Virtex-4
+509
+4356
+22.33
+5.13
+Kaps J. P. et al. (2012) [21]
+Virtex-6
+299
+106
+0.136
+1.28
+Provelengios G. et al. (2012) [20]
+Virtex-5
+285
+2573
+5.70
+2.21
+Gaj K. et al. (2010) [12]
+Virtex-6
+282.7
+1272
+12.817
+10.08
+Jararweh Y. et al. (2012) [11]
+Virtex-5
+271
+1414
+12.28
+8.68
+Sideris A.et al. (2022) [7]
+Arria 10 GX
+458
+2984
+35.593
+11.92
+Gholipour A. et al. (2012) [18]
+Altera Stratix III
+212.49
+5633
+13.59
+2.41
+Baldwin B. et al. (2010) [13]
+Virtex-5
+189
+1117
+6.263
+3.17
+Kobayashi K. et al. (2010) [22]
+Virtex-5
+205
+1433
+8.40
+5.86
+Homsirikamol E. et al. (2011) [10]
+Virtex-6
+-
+1446
+16.236
+11.23
+Jungk B. (2011) [9]
+Virtex-6
+197
+397
+1.071
+2.69
+Proposed design
+with FPH-2
+Arria 10 GX
+472
+2764
+36.681
+13.27
+show a larger area and smaller frequency than we achieved
+with our architectures. In our architectures, the primary
+purpose was not to use an excessive growth of the cost of the
+area (Slices) so that the throughput (Gbps) and efficiency
+(Mbps/Slices) are not burdened.
+5. Conclusions and Future Work
+The optimal performance of hashing images with a size of
+256×256 pixels using the SHA-3 algorithm with the Nios
+II/f (fast) soft-core processor in the FPGA Intel Arria 10 GX
+is presented in this study.
+We choose the SHA-3 algorithm, which has a 256-bit
+output length, because it provides the best security and
+performance. Our testing using the proposed two-staged
+pipelined design and the bespoke FPH-2 component re-
+vealed that the SHA-3 algorithm had a 14.38% percent
+improvement in throughput and a 13.95% percent gain in-
+efficiency. At the same time, we increased the minimum
+area by 10.30% (slices), the max clock signal by 10.92% (fre-
+quency), and by 12.85% the number of clock cycles. The
+suggested approach combines speed, performance, and se-
+curity to produce the optimum solution for hashing images
+with a dimension of 256×256 pixels.
+In the future, we’ll experiment with picture hashing
+using Tree Hashing and a simpler design with fewer rounds
+(12 instead of the 24 in SHA-3).
+Conflict of Interest
+The authors declare no conflict of
+interest.
+References
+[1] S. Agarwal, “Secure image transmission using fractal and 2d-
+chaotic map”, Journal of Imaging, vol. 4, no. 1, p. 17, 2018, doi:
+10.3390/jimaging4010017.
+[2] A. Girdhar, H. Kapur, V. Kumar, “A novel grayscale image encryption
+approach based on chaotic maps and image blocks”, Applied Physics
+B, vol. 127, no. 3, pp. 1–12, 2021, doi:10.1007/s00340-021-07585-x.
+[3] X. Kang, R. Tao, “Color image encryption using pixel scrambling
+operator and reality-preserving mpfrht”, IEEE Transactions on Circuits
+and Systems for Video Technology, vol. 29, no. 7, pp. 1919–1932, 2018,
+doi:10.1109/TCSVT.2018.2859253.
+[4] A. Swaminathan, Y. Mao, M. Wu, “Robust and secure image hashing”,
+IEEE Transactions on Information Forensics and security, vol. 1, no. 2, pp.
+215–230, 2006, doi:10.1109/TIFS.2006.873601.
+[5] V. Monga, A. Banerjee, B. L. Evans, “A clustering based approach to per-
+ceptual image hashing”, IEEE Transactions on Information Forensics and
+Security, vol. 1, no. 1, pp. 68–79, 2006, doi:10.1109/TIFS.2005.863502.
+[6] G. Ye, H. Zhao, H. Chai, “Chaotic image encryption algorithm us-
+ing wave-line permutation and block diffusion”, Nonlinear Dynamics,
+vol. 83, no. 4, pp. 2067–2077, 2016, doi:10.1007/s11071-015-2465-7.
+[7] A. Sideris, T. Sanida, D. Tsiktsiris, M. Dasygenis, “Image hashing
+based on sha-3 implemented on fpga”, “Recent Advances in Manu-
+facturing Modelling and Optimization”, pp. 521–530, Springer, 2022,
+doi:10.1007/978-981-16-9952-8_44.
+[8] G. Ye, X. Huang, “A secure image encryption algorithm based on
+chaotic maps and SHA-3”, Security and Communication Networks, vol. 9,
+no. 13, pp. 2015–2023, 2016, doi:10.1002/sec.1458.
+[9] B. Jungk, J. Apfelbeck, “Area-efficient fpga implementations of
+the sha-3 finalists”, “2011 International Conference on Reconfig-
+urable Computing and FPGAs”, pp. 235–241, IEEE, 2011, doi:
+10.1109/ReConFig.2011.16.
+[10] E. Homsirikamol, M. Rogawski, K. Gaj, “Comparing hardware per-
+formance of round 3 sha-3 candidates using multiple hardware
+architectures in xilinx and altera fpgas”, “Ecrypt II Hash Workshop”,
+vol. 2011, pp. 1–15, 2011, doi:10.1001/ICT-2007-216676.
+[11] Y. Jararweh, H. Tawalbeh, A. Moh’d, et al., “Hardware performance
+evaluation of sha-3 candidate algorithms”, Journal of Information
+Security, 2012, doi:10.4236/jis.2012.32008.
+[12] K. Gaj, E. Homsirikamol, M. Rogawski, “Fair and comprehensive
+methodology for comparing hardware performance of fourteen round
+two sha-3 candidates using fpgas”, “International Workshop on Cryp-
+tographic Hardware and Embedded Systems”, pp. 264–278, Springer,
+2010, doi:10.1007/978-3-642-15031-9_18.
+[13] B. Baldwin, A. Byrne, L. Lu, M. Hamilton, N. Hanley, M. O’Neill, W. P.
+Marnane, “Fpga implementations of the round two sha-3 candidates”,
+“2010 International Conference on Field Programmable Logic and
+Applications”, pp. 400–407, IEEE, 2010, doi:10.1109/FPL.2010.84.
+www.jenrs.com
+Journal of Engineering Research and Sciences, 1(7): 20-28, 2022
+26

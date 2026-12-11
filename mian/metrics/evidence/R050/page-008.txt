@@ -1,0 +1,73 @@
+1516
+IEEE TRANSACTIONS ON VERY LARGE SCALE INTEGRATION (VLSI) SYSTEMS, VOL. 31, NO. 10, OCTOBER 2023
+Fig. 5.
+Charts comparing the combinational delay of the M-term existing KM and proposed OFKM in terms of theoretical critical path delay. Delay
+improvements achieved for the most commonly used NIST binary fields are illustrated for the M-Term-based multipliers such as (a) five-term (five KM versus
+five OFKM), (b) six-term (six KM versus six OFKM), (c) seven-term (seven KM versus seven OFKM), and (d) eight-term (eight KM versus eight OFKM).
+Fig. 6.
+Comparison charts showing the ADP of the existing M-Term and proposed design in terms of critical path delay required. The ADP improvements
+achieved for the most commonly used NIST binary fields are illustrated for the M-term based multipliers such as (a) five-term (five KM versus five OFKM),
+(b) six-term (six KM versus six OFKM), (c) seven-term (seven KM versus seven OFKM), and (d) eight-term (eight KM versus eight OFKM).
+are equal, and it mainly depends on the number of recurrent
+stages and AND and XOR gates required for each recurrent
+stage for the operand size n. It has been shown that the
+two-term and three-term OFKM has lower critical path delays
+than the two-term and three-term traditional KM [17], [30].
+Moreover, in developed recursive M-term-based multipliers,
+some cases are found where delay reduction was done
+heuristically rather than systematically [26], [27], [29], [32].
+In Table VII, the critical path delays were given for KM and
+OFKM of M-term multipliers using the prefound equation
+tabulated in Tables IV and VI for the commonly used binary
+fields.
+In Table VII, D⊕denotes the combinational delay of XOR
+gates whereas D⊗represents the combinational delay of AND
+gates. Table VII shows that if there is an increase in the
+sizes of the operands, the critical path delays of both M-term
+KM- and OFKM-based multipliers also increase. However,
+there is a huge difference in delay complexities between the
+M-term KM- and OFKM-based multipliers. This difference
+is significantly larger for larger input operands because of the
+need for more recursions. From Table VII, it is evident that the
+efficiency of OFKM compared to KM in terms of D⊕becomes
+more prominent with an increasing number of recursions. For
+instance, for n = 64 and M = 5, the difference in critical path
+delay between five-term KM and OFKM is 4D⊕whereas for
+n = 571, the delay difference between the five-term KM and
+five-term OFKM is 6D⊕because of the higher number of
+recurrent stages.
+From Fig. 5, it is obvious that the number of the recurrent
+stages between the realizations for different values of M and
+the critical path delay of each recurrent stage are important
+factors that determine the speed of the multiplication.
+B. Area-Delay Product of the Proposed Work
+To compare the efficiency of M-term traditional KM and
+M-term OFKM-based multipliers, ADP was calculated for
+both the algorithms and plotted in Fig. 6. The ADP metric has
+been widely used in many previous works and is considered
+a main efficiency evaluation which combines both the area
+overhead and combinational delay [11], [16], [17], [18], [19],
+[20], [35]
+ADP = Gates × Delay.
+(41)
+For n = 64 to 571, the required number of XOR and AND
+gates to implement M-term traditional KM and OFKM-based
+multipliers are calculated along with the critical path delay.
+Using (41), ADP was computed and plotted in Fig. 6. From
+Fig. 6, it has been observed that the ADP increases for both the
+algorithms as the number of recurrent stages increases. There
+is a significant difference between these curves. The red plot
+indicates the ADP of M-term traditional KM-based multipliers
+while the blue plot represents the proposed M-term OFKM.
+On average, our proposed M-term OFKM-based multipliers
+have lower ADPs than the traditional method due to the
+reduction of delay by the overlap-free reconstruction.
+V. FPGA IMPLEMENTATIONS OF PROPOSED MULTIPLIERS
+The number of gates, gate delay, and ADP are the theoret-
+ical boundaries which are typically determined to assess an
+efficiency of the algorithm.
+It is evident that the M-term OFKM-based multipliers are
+more efficient than the traditional M-term KM-based multi-
+pliers. However, this achievement may not be the same when
+implementing these algorithms on hardware. Such theoretical
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 11:05:26 UTC from IEEE Xplore.  Restrictions apply. 

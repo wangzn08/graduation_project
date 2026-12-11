@@ -1,0 +1,97 @@
+A. Sideris et al., Acceleration of Image Processing with SHA-3
+While compile a multi-block message, the multiplexer
+is used to provide feedback. The Xor Input bitrate element
+combines the XOR bits of the bitrate state matrix with the
+bits of the Input block, which are the result of the infill
+procedure. The control, coordination and communication
+of the data flow within the design is the responsibility of
+the control unit. The Control Unit signal enables the meter.
+The Keccak RC is described in the following subsection.
+Figure 3: The design of the whole system for the SHA3-256 Core.
+3.5. The SHA-3 Pipelined Design
+The SHA-3 has 24 modification phases, each of which is
+made up of five phases: θ, ρ, π, χ and ι, signified as theta,
+rho, pi, chi, and iota respectively. SHA-3 (Keccak) takes the
+state array per step and produces a newly updated state
+array after using the related state function. Figure 4 shows
+the Keccak Round’s two-staged pipelined design.
+Figure 4: Two-staged pipelined design of the Keccak Round.
+There is a 2-in-1 multiplexer for the round’s feedback at
+the start of the round. In each round, we use the pipelined
+approach to enter two registers. Between portions, the first
+register is located θ and ρ in order to separate the crucial
+path by nearly half. The second register is located just before
+the feedback unit at the end of the round. The clock and
+reset are the control signals of the two registers. The RC is
+put in the ι procedure produced by the RC generator and is
+shown in Table 3.
+3.6. System Integration
+The original grayscale image had a resolution of 256×256
+pixels. The SDRAM memory stores the input block. The
+block is then fed into the SHA-3 core as input. The SHA-3
+core’s output block is saved in SDRAM memory. VHDL was
+used to implement all of the components. Using a variety
+of test benches, we inspected each VHDL file to ensure its
+validity and usefulness. The ModelSim 10.6d simulator was
+used to run all of the tests on each VHDL file, with valid
+input data sheets given by NIST for the SHA-3 algorithm
+in [31].
+In addition, we used ModelSim 10.6d to simulate the top
+module using legitimate input examples for the SHA-3 algo-
+rithm provided by NIST in [32]. We moved on to the design
+of the Nios II CPU after correctly verifying the simulation
+outcomes in ModelSim 10.6d.
+Table 3: The RC Generator RCi in Iota function
+RC0
+0x0000000000000001
+RC12
+0x000000008000808B
+RC1
+0x0000000000008082
+RC13
+0x800000000000008B
+RC2
+0x800000000000808A
+RC14
+0x8000000000008089
+RC3
+0x8000000080008000
+RC15
+0x8000000000008003
+RC4
+0x000000000000808B
+RC16
+0x8000000000008002
+RC5
+0x0000000080000001
+RC17
+0x8000000000000080
+RC6
+0x8000000080008081
+RC18
+0x000000000000800A
+RC7
+0x8000000000008009
+RC19
+0x800000008000000A
+RC8
+0x000000000000008A
+RC20
+0x8000000080008081
+RC9
+0x0000000000000088
+RC21
+0x8000000000008080
+RC10
+0x0000000080008009
+RC22
+0x0000000080000001
+RC11
+0x000000008000000A
+RC23
+0x8000000080008008
+Figure 5: Avalon Switch Fabric and SHA3-256 Core data transfer.
+Figure 6: The whole chart of the system on the FPGA.
+www.jenrs.com
+Journal of Engineering Research and Sciences, 1(7): 20-28, 2022
+23

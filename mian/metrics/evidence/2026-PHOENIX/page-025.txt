@@ -1,0 +1,145 @@
+Ras, Loiseau, Carmona, Pontié, Renault, Smith, Valea
+25
+implementation using the FAFFT, and in particular with Phoenix, where it requires no
+new instructions.) This alternative data representation doubles the public key size, but
+the efficiency benefits should still make this approach interesting for applications where
+public keys are rarely transmitted, e.g. with static or pre-shared public keys.
+We define a procedure FAFFTf(·) that converts to novelpoly, and encodes and evaluates
+an input polynomial using the new evaluation point sets imposed by Frobenius map. The
+inverse procedure FAFFT−1
+f (·) interpolates back, decodes, and converts back to the original
+basis. Recall that in HQC, the secret key is (x, y) and the public key is pk = (h, s = x+h·y).
+If we precompute pk = (¨h = FAFFTf(h), ¨s = FAFFTf(s)), then we can save two FAFFTf(·)s
+in the Encrypt function in the underlying PKE scheme:
+u = r1 + FAFFT−1
+f (¨h × FAFFTf(r2)) ,
+(12)
+v = mG + FAFFT−1
+f (¨s × FAFFTf(r2)) + e .
+(13)
+Precomputing ¨y = FAFFTf(y) saves a further FAFFTf(·) in the Decrypt function:
+m = Decode(v −FAFFT−1
+f (FAFFTf(u) × ¨y)) .
+(14)
+6.2
+HQC with PHOENIX
+Table 10 shows the integration results for HQC-128, HQC-192, and HQC-256 using FAFFT
+for polynomial multiplication. We use the PQClean reference as a baseline software
+implementation, as there is no state of the art that includes hardware implementations on
+the FAFFT applied to HQC. We consider “standard” HQC (compatible with the NIST
+Round-4 submission specification), and “optimized HQC” proposed in §6.1.2 (with keys in
+the AFFT domain). Since the “optimized” version targets applications with long-term
+keys, we only report times for Encaps and Decaps.
+For standard HQC, using the FAFFT in software already gives a substantial improve-
+ment: for example, Encaps for HQC-128, -192, and -256 runs 3.8, 5.2, and 8.2 times
+faster, respectively. Integrating Phoenix brings further improvements: looking at Encaps
+again, the HW-SW codesign runs HQC-128, -192, and -256 9.0, 12.6, and 16.7 times faster,
+respectively. For “optimized” HQC, we can see further improvements in the performance
+of Encaps and Decaps, both in the software and with Phoenix.
+Table 10: Comparison of KEM performance, in number of clock cycles: PQClean reference
+implementation (SW) vs. this work (SW-based FAFFT multiplication, and HW-SW using
+Phoenix). The optimized version of HQC is defined in §6.1.2. Values are in MCycles,
+with speedups over baseline implementation in italics.
+Standard HQC
+Optimized HQC
+Ref.
+FAFFT
+PHOENIX
+FAFFT
+PHOENIX
+HQC-128
+KeyGen
+28.9
+7.3
+3.9×
+2.8
+10.3×
+-
+-
+-
+-
+Encaps
+58.7
+15.5
+3.8×
+6.5
+9.0×
+9.6
+6.1×
+5.1
+11.5×
+Decaps
+91.9
+27.0
+3.4×
+13.6
+6.8×
+20.6
+4.5×
+13.1
+7.0×
+HQC-192
+KeyGen
+85.1
+15.8
+5.4×
+6.0
+14.2×
+-
+-
+-
+-
+Encaps
+171.9
+33.3
+5.2×
+13.7
+12.6×
+20.7
+8.3×
+10.9
+15.8×
+Decaps
+262.4
+54.4
+4.8×
+25.2
+10.4×
+39.9
+6.6×
+23.7
+11.1×
+HQC-256
+KeyGen
+155.8
+17.7
+8.8×
+7.9
+19.7×
+-
+-
+-
+-
+Encaps
+314.6
+38.4
+8.2×
+18.8
+16.7×
+25.5
+12.3×
+15.6
+20.2×
+Decaps
+483.4
+69.1
+7.0×
+39.8
+12.1×
+52.4
+9.2×
+36.1
+13.4×
+We emphasize that all of these results include significant overhead from the slow data
+exchange between the CPU and our loosely-coupled accelerator, with long polynomi-
+als pushed through an AXI-4 Lite interface that does not offer high-performance data

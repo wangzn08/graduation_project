@@ -1,0 +1,175 @@
+TABLE 5: Hardware Resources Zynq 7020 
+Site Type 
+Used 
+Available 
+Util% 
+LUT 
+7806 
+53200 
+14.67 
+Slice Registers 
+7678 
+106400 
+7.22 
+MUXFX 
+0 
+50800 
+0 
+IO 
+512 
+512 
+100 
+ 
+ 
+As the Table 5 shows the hardware implementation of the 
+proposed system covers a very small number of FPGA 
+resources.  
+ 
+To evaluate the hardware efficiency of the proposed 
+architecture, its implementation results were compared with 
+those of the previous FPGA implementation on the same Zynq-
+7020 device [9]. Table 6 summarizes the resource utilization of 
+both implementations. 
+ 
+TABLE 6: Implementation Comparison 
+Site Type 
+Implementation 
+in [9] 
+Proposed 
+implementation 
+Improvement 
+LUT 
+25,377 
+7,806 
+69.2% fewer 
+LUTs 
+Slice 
+Registers 
+17,290 
+7,678 
+55.6% fewer 
+Registers 
+MUXFX 
+6,096 
+0 
+100% 
+reduction 
+IO 
+512 
+512 
+Same 
+ 
+The comparison demonstrates a significant reduction in the 
+required FPGA resources. More specifically, the proposed 
+architecture reduces the LUT utilization from 25,377 to 7,806, 
+corresponding to a 69.2% reduction. Similarly, the number of 
+Slice Registers is reduced from 17,290 to 7,678, representing a 
+55.6% reduction. In addition, the proposed implementation 
+completely eliminates the use of MUXFX resources, whereas 
+the previous implementation required 6,096 MUXFX elements. 
+Overall, the proposed architecture achieves substantially higher 
+hardware efficiency than the previous implementation while 
+preserving the same functionality. The considerable reduction in 
+logic resource utilization leaves a significant amount of 
+programmable logic available for integrating additional 
+cryptographic modules or application-specific functionality 
+without requiring a larger FPGA device. 
+ 
+Finally, Table 7 describes the time characteristics of the 
+proposed architecture e.g. the completion time, and the output 
+throughput. The Zedboard FPGA clock is 100 MHz and the 
+output bits are equal to 256 bits. 
+ 
+TABLE 7: Timing Report 
+Function 
+Time 
+# Clocks 
+Throughput 
+(Mbps) 
+F1 
+1,55 μs 
+155 
+165,16 
+F2 
+1,55 μs 
+155 
+165,16 
+F3 
+1,55 μs 
+155 
+165,16 
+F4 
+1,55 μs 
+155 
+165,16 
+F5 
+1,55 μs 
+155 
+165,16 
+ 
+ 
+A throughput of 165,16 Mbps at 100 MHz is achieved for all 
+functions. The I/O limitation observed in the current 
+implementation is mainly related to the direct connection of the 
+internal signals of the architecture to the FPGA external pins. 
+This approach increases the number of required I/O resources 
+and limits the scalability of the design when additional modules 
+or functionalities need to be integrated. This limitation can be 
+effectively addressed by adapting the system interconnection 
+scheme and adopting appropriate interface configurations. The 
+conversion of the proposed architecture into a reusable IP block 
+can provide significant advantages in I/O management by 
+replacing direct external connections with standardized on-chip 
+communication interfaces, such as AXI. This approach reduces 
+the number of required FPGA pins, improves system 
+integration, and increases the flexibility and portability of the 
+design. Furthermore, an IP-based implementation enables easier 
+integration with embedded processors or other hardware 
+accelerators within the Zynq processing system, allowing the 
+proposed architecture to be efficiently reused in different 
+application scenarios without modifying the core design. 
+V. CONCLUSION 
+    This work presents the implementation of a secure 5G system 
+on FPGA platforms, highlighting notable improvements in both 
+data protection and processing efficiency. Exploiting the high 
+performance and reconfigurability of FPGAs, the proposed 
+architecture 
+effectively 
+addresses 
+modern 
+security 
+requirements while offering a scalable foundation for future 
+developments in next-generation 5G communication systems. 
+ACKNOWLEDGEMENT 
+This article describes work undertaken in the context of the 
+SAND5G project, “Security Assessments for Networks anD 
+services in 5G” which has received funding from the European 
+Union’s Digital Europe programme under grant agreement No 
+101127979 and is supported by European Cybersecurity 
+Competence Center. Views and opinions expressed are 
+however those of the author(s) only and do not necessarily 
+reflect those of the European Union. Neither the European 
+Union nor the granting authority can be held responsible for 
+them. 
+REFERENCES 
+[1] N. Panwar, S. Sharma, A.K. Singh, A survey on 5G: The next generation of 
+mobile communication, Phys. Commun. 18 (2016) 64–84. 
+[2] O.O. Erunkulu, A.M. Zungeru, C.K. Lebekwe, M. Mosalaosi, J.M. Chuma, 
+5G mobile communication applications: A survey and comparison of use cases, 
+IEEE Access 9 (2021) 97251–97295. 
+[3] T.S.G. Services, S.A. (SA3), TS 33.501: Security architecture and 
+procedures fo 5G system (release 16). Technical specification, 3rd generation 
+partnership project (3GPP), 2020. 
+[4] A. Braeken, M. Liyanage, P. Kumar, J. Murphy, Novel 5G authentication 
+protocol to improve the resistance against active attacks and malicious serving 
+networks, Ieee Access 7 (2019) 64040–64052. 
+[5] M. Mehic, L. Michalek, E. Dervisevic, P. Burdiak, M. Plakalovic, J. 
+Rozhon, N. Mahovac, F. Richter, E. Kaljic, F. Lauterbach, et al., Quantum 
+cryptography in 5G networks: a comprehensive overview, IEEE Commun. 
+Surv. & Tutorials (2023). 
+[6] 3GPP. Security Architecture and Procedures for 5G System TS 33.501 
+v18.2.0. Technical Report, 3rd Generation Partnership Project, 2023. 
+[7] ETSI SAGE Task Force for 3GPP Authentication Function Algorithms. 
+Specification of The Milenage Algorithm Set: An Example Algorithm Set for 
+242
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 11:04:51 UTC from IEEE Xplore.  Restrictions apply. 

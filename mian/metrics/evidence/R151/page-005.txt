@@ -1,0 +1,128 @@
+for carrying out the operations needed to eliminate exactly one
+of the M columns corresponding to the LRIPs.
+The array works in two phases:
+1)
+The Setup Phase: The M columns of the LRPs
+are passed into the array to dynamically set up the
+structure for row adding in the column eliminators.
+2)
+The Elimination Phase: Columns of the original ma-
+trix are passed into the array. After a latency of M
+clock cycles the columns of the eliminated matrix are
+output.
+Note, that linear independency of LRPs is inherently
+checked in during the setup phase. If a LRP turns out to be
+dependent on some other LRP it is simply discarded, resulting
+is neglectable loss in correction performance. Hence ﬁnally ˆH
+is diagonalized at independent positions (at LRIPs).
+This two phase architecture has proven to be an efﬁcient
+solution for this application and outperforms standard Gaus-
+sian elimination architectures, like systolic arrays. For more
+information on the functionality and the architecture of the
+Gaussian elimination, please refer to [18].
+
+
+
+
+	
+	
+	
+		
+		
+
+
+
+Fig. 8.
+Array for Gaussian elimination (here with M = 4)
+Correction Unit
+The main task is to determine erroneous data positions. In
+case of an error, the erroneous bits are read from the “I/O bits
+memory”, ﬂipped and afterwards written back. The unit further
+determines if OSD(0) or OSD(1) has to be performed. To
+determine the decoding strategy and the erroneous bit positions
+syndrome weights have to be calculated.
+The weight calculation of binary vectors is accomplished
+by an adder tree of P stages. Several pipeline stages have been
+added between the adder stages to reduce the critical path.
+Hard Decision Decoder
+Here we use a HDD IP core for Reed-Solomon codes from
+Xilinx [1]. It supports the considered codes and provides the
+necessary throughput for our architecture.
+Quantization Issues and Parameters
+Since soft information (LLRs) is only processed in the
+Sorting Unit, quantization of the LLR values affects only this
+small part of the decoder. Yet the number of quantization bits
+is to be chosen as low as possible to reduce the complexity
+in the Sorting Unit. By simulations we have determined that
+TABLE I.
+IMPLEMENTATION RESULTS FOR THE RS(255,239) AND
+THE RS(63,55) FOR A VIRTEX 7 DEVICE (NUMBER IN BRACKETS ARE FOR
+ARCHITECTURE 2)
+RS(255,239)
+RS(63,55)
+LUTs
+15.9k
+3100
+FFs
+41.7k
+7480
+BRAMs (36K/18K)
+7/8 (7/6)
+1/5 (1/3)
+fmax
+280 MHz
+300 MHz
+throughput
+1190 (200) MBit/s
+690 (170) MBit/s
+gain
+0.75 dB
+1.4 dB
+a LLR quantization of 7 bits for the RS(255,239) and 5 bits
+for the RS(63,55) code does not noticeable impact the FER
+performance.
+Furthermore the threshold Θ for the syndrome weight
+is of major importance. Simulations show best results when
+choosing Θ = 35 for the RS(255,239) and Θ = 10 for the
+RS(63,55). Parallelism in the Sorting Unit is chosen to be P,
+which equals the number of bits per GF symbol.
+Pipelining and Latency Issues
+We present two different implementations of our RS de-
+coder:
+•
+Architecture 1: variable latency with pipelining
+•
+Architecture 2: ﬁxed latency without pipelining.
+In the proposed decoding architectures, performing OSD(0)
+and OSD(1) has a latency of 795 and 2838 clock cycles,
+respectively (RS(255,239)). Therefore OSD(1) is much more
+costly than OSD(0). In conjunction with the thresholding of
+the syndrome weight (see Section III-C), decoding throughput
+can be increased tremendously, if OSD(1) is only performed,
+if it is actually needed. This leads to a huge improvement of
+throughput, especially for high SNR values. This approach is
+used for Architecture 1. Moreover, we propose to use a two
+stage pipelining for Architecture 1:
+•
+Stage 1: LLR input, sorting, syndrome calc., HDD
+•
+Stage 2: Gaussian elimination and error correction
+Architecture 2 has a ﬁxed latency, that equals the worst case,
+i.e. OSD(1). For this architecture no pipelining is considered.
+V.
+IMPLEMENTATION RESULTS
+In this section, we present the implementation results for
+the RS(255,239) and the RS(63,55) codes based on our new
+architecture. FPGA implementations have been done on a
+Virtex 7 (xc7vx690t-3) device using Xilinx ISE 14.4. All
+results have been obtained after place & route.
+Implementation results for the RS(255,239) and for the
+RS(63,55) can be found in Table I. The results are obtained for
+Architecture 1 and 2. The results for Architecture 2 are given
+in brackets. For throughput calculations for Architecture 1 we
+consider FER=10−4. The communication performance of the
+proposed decoders is shown in Fig. 9. For the RS(255,239)
+a gain of 0.75 dB and for the RS(63,55) a gain of 1.4 dB is
+achieved.
+It should be mentioned, that the major part of resource
+utilization is contributed by the Gaussian elimination. Gaussian

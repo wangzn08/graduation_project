@@ -1,0 +1,188 @@
+A. Sideris et al., Acceleration of Image Processing with SHA-3
+The designer platform was used to create the Nios II pro-
+cessor’s scheme. We utilised the Nios II fast soft-core, which
+has a high-performance speed and maximises the processor
+core’s fMAX performance. Clock, On-chip RAM, controller
+of SDRAM, a counter of performance, PLL, Peripheral ID
+System, JTAG-UART, and custom component SHA-3-256 are
+among the Nios II system’s implemented components. The
+operating memory for the Nios II CPU is on-chip RAM. As
+demonstrated in Figure 5, all information is sent from Nios
+II to the SHA-3 feature via the Avalon Switch Fabric.
+Figure 6 displays the whole structure of our architecture
+that we built using the Nios II soft-core.
+4. Experimental Results
+The test were carried out using the Arria 10 GX FPGA.
+We designed a novel two-staged pipelined design with the
+FPH-2 component and a two-staged pipelined design.
+4.1. Image and Histogram Analysis
+Figure 7 (b) shows the histogram of the classical images
+(“Lena”, “Camera man” and “Pepper”) in Figure 7 (a). In the
+histogram, the horizontal axis denotes the gray level, and
+the vertical axis denotes the pixel number of each gray level.
+After being encrypted by the SHA3-256 (Keccak) algorithm,
+the histogram of the cipher-image is completely uniform
+and absolutely different from that of the plain-image as
+shown in Figure 7 (d).
+4.2. Entropy Analysis
+The entropy of a photograph is a statistical metric for de-
+termining how random a coded image is. It also describes
+the median information of an image origin. The entropy
+E(X) is calculated in (1), where X represents the test photo,
+xi symbolizes the cost in X, and Pr(xi) indicates the chance
+of X = xi.
+E(X) =
+n
+X
+i=1
+Pr(xi)log2 Pr(xi)
+(1)
+Table 4: The entropies of fragmented images and comparison
+Images
+This
+Work
+Ref.[6]
+Ref.[7]
+Ref.[8]
+Boat
+7.9994
+7.991
+7.9993
+7.991
+Lena
+7.9990
+7.990
+7.9989
+-
+Cameraman
+7.9992
+-
+7.9991
+-
+Peppers
+7.9995
+-
+7.9994
+7.991
+Baboon
+7.9996
+7.992
+7.9995
+7.992
+The entropy of a large number of hashed photos was cal-
+culated. The results are presented in Table 4, which shows
+that the hashed image entropy’s are extremely near to 8. For
+a 256 gray-scale photo, the max entropy is log2(256) = 8. As
+a result, the suggested picture hashing approach has a high
+resistance against entropy attacks.
+4.3. Correlation Analysis
+Pixels should have a strong neighborhood correlation, which
+is one of the most important properties of an image. For the
+design to be considered secure and effective, there must be
+no correlation between pixels in an encrypted image. The
+correlation coefficient is given by in (2), where xi and yi is a
+pair of neighboring pixels that are horizontally, vertically,
+and diagonally adjacent, M signifies the total number of
+neighboring pixel pairs.
+rxy =
+PM
+i=1
+
+xi −1
+M
+PM
+j=1 x j
+
+yi −1
+M
+PM
+j=1 yj
+
+qPM
+i=1
+
+xi −1
+M
+PM
+j=1 xj
+2 qPM
+i=1
+
+yi −1
+M
+PM
+j=1 yj
+2
+(2)
+Table 5 shows the correlation coefficients in the three
+orientations, demonstrating that the encrypted image cor-
+relation coefficients are very close to 0. As a result, the
+suggested model is resistant to statistical attacks.
+Table 5: Correlations coefficients of encrypted images
+Image
+Direction
+Correlation
+Lena
+Horizontal
+Vertical
+Diagonal
+0.001214
+0.006210
+0.003216
+Camera man
+Horizontal
+Vertical
+Diagonal
+0.001368
+0.007410
+0.004126
+Peppers
+Horizontal
+Vertical
+Diagonal
+0.001424
+0.007128
+0.005210
+4.4. NPCR and UACI Metrics Analysis
+We use the Number of Pixel Change Rates (NPCR) and
+Unified Average Changing Intensity (UACI) to calculate
+the result of switching one pixel in both plain and hashed
+photos. [33]. The NPCR measures the number of individual
+pixels between the two images, and the UACI measures the
+average intensity. The NPCR is computed using (3), where
+D represents the bipolarity array with comparable size as
+the prototype image and hashes image, M × N define the
+size of the picture.
+NPCR =
+M
+X
+i=1
+N
+X
+j=1
+D(i,j)× 100%
+M×N
+(3)
+The UACI calculated using (4), where C1 denotes the
+original image, C2 is the hashed picture and M × N define
+the size of the picture in pixels.
+UACI =
+
+M
+X
+i=1
+N
+X
+j=1
+|C1(i, j)−C2(i, j)|
+255
+× 100%
+M × N
+(4)
+The findings of the NPCR and the UACI are shown in
+Table 6. The high values of the NPCR and UACI measure-
+ments imply that hashing is more secure and more resistant
+to differential assaults.
+www.jenrs.com
+Journal of Engineering Research and Sciences, 1(7): 20-28, 2022
+24

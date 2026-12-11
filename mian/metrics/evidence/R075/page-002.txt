@@ -1,0 +1,53 @@
+Efﬁcient Reed-Solomon Iterative Decoder
+127
+Channel State Information (CSI) from the convolutional decoder is used to declare
+the erasures iteratively, as presented in [7] and in our previous work [8], such that the
+error correction capabilities of the RS decoder is maximized. Most of the erroneous
+data packets contain less than t errors per packet. In these cases, only the less computa-
+tionally demanding Peterson-Gorenstein-Zierler RS decoding algorithm is used (see [4]
+for details). If there are more that t errors in a data packet, a more complex decoding al-
+gorithm is employed. We start with two erasures, based on the observation that erasure
+reliability information is inversely proportional to the number of erasures. Our decision
+to increase the number of erasures and start a new iteration is based on the degree of the
+error locator polynomial, as described in [8]. The rest of the paper is organized as fol-
+lows: Section 2 describes the erasure iterative decoding algorithms. Section 3 describes
+the GF instruction set. The numerical simulations are given in Section 4 followed by
+conclusions in Section 5.
+2
+Erasure Iterative Decoding
+The error and erasure decoding algorithm described in this section is applicable to any
+communication protocol utilizing RS GF(2m) ﬁelds. It also applies for any GF(2m)
+ﬁeld for either full length or shortened codes. The total number of errors and erasures
+the algorithm can correct for is shown in Table 1. For most, if not all communication
+protocols, the link budget assumed in the standard is such that if the SNR at the receiver
+is in the bounds speciﬁed by the conformance testing, most of the time the RS packets
+have no errors at all. For example, based on our simulations for the DVB-T/H protocols,
+in the Quasi Error Free (QEF) transmission mode, on average only 0.02% of the packets
+have errors and the average number of erroneous symbols per packet is less than four.
+As the SNR further decreases, the number of packets with errors grows exponentially.
+For an average of 99.98% of the time, there are no errors in the packets. For the
+remaining 0.02% of the time, if there are eight or less errors per packet, we use the
+Peterson-Gorenstein-Zierler [4] error-only correction algorithm. For low SNR, when
+more than eight erroneous symbols per packet are encountered, the error and erasure
+algorithm we developed, which is described below, becomes useful. In our previous
+Table 1. Combinations of the number of errors and erasures
+Errors (r)
+Erasures (s)
+8
+0
+7
+2
+6
+4
+5
+6
+4
+8
+3
+10
+2
+12
+1
+14
+0
+16

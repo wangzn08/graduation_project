@@ -1,0 +1,175 @@
+ 
+ 
+The throughput is obtained by using the following equation  
+Eq. 3 
+ 
+ 
+ܶℎݎ݋ݑ݃ℎ݌ݑݐ= ܾ݈݋ܿ݇ ݏ݅ݖ݁(ݎ) × ݂ݎ݁ݍݑ݁݊ܿݕ
+ܮܽݐ݁݊ܿݕ
+ 
+  
+The efficiency is calculated by using equation Eq.4 
+ 
+ܧ݂݂݅ܿ݅݁݊ܿݕ= ܶℎݎ݋ݑ݃ℎ݌ݑݐ 
+ܣݎ݁ܽ
+ 
+ 
+TABLE II.  
+COMPARISON RESULTS OF KECCAK -512 ON VIRTEX 5 
+Device:xc5vlx110-1ff1760 
+References 
+Area 
+(slices) 
+Frequency 
+(MHz) 
+Throughpt 
+(Gbps) 
+Efficiency 
+(Mbps/slices) 
+[11] 
+4793 
+317.11 
+12.68 
+2.71 
+[7] 
+1702 
+389 
+18.7 
+10.99 
+[12] 
+1647 
+137.01 
+2.39 
+1.45 
+[13] 
+1192 
+223 
+5.35 
+4.49 
+[8] 
+1388 
+287.39 
+11.50 
+8.28 
+[3] 
+240 
+301  
+7.224 
+30.1 
+[14] 
+2573 
+285 
+5.70 
+2.21 
+  Our Results  
+1304 
+312.98 
+7.511 
+5.75 
+ 
+ 
+To implement and synthesize the proposed design we 
+opted for Xilinx ISE design suite 12.1 This design 
+accomplishes a greatest operating frequency at 312.98 MHz 
+on virtex 5 which is one of the most elevated of the previous 
+proposed architectures, with output of 512 bit per 24 clock 
+cycle gives a throughput of 7.511Gbps on Virtex-5 devices. In 
+terms of area consumption Keccak design requires 1304 slices 
+on virtex 5. [15] are focused on improving the speed 
+(throughput ) of keccak by increasing the number of clock 
+cycles needed to produce a hash value, while the work 
+presented in this paper presents a trade-off between the 
+maximum frequency and the occupied area. And in order to 
+ameliorate the throughput, Athanasiou et al. in  [7] proposed 
+a two-staged pipelined architecture,this implementation 
+achieve a higher frequency than our implementation ,but our 
+design requires less area than [7]. 
+As it can be seen, the proposed implementation of 
+KECCAK achieves a  significant results comparing with the 
+previous published works in term of maximum frequency 
+comparing to existing FPGA implementations on virtex 5,   it 
+allows us to design data paths of SHA-3 with minimum 
+resources and higher clock frequencies. So accordingly, our 
+implementation permits a trade-off between the maximum 
+frequency and the area occupied by the function. 
+ 
+VI. 
+CONCLUSION 
+This work has as objective to implement the recent hash 
+function SHA-3. This architecture permits a tradeoff between 
+zone utilization and frequency. we are basically diminishing 
+circuit complexity for increasing the performance of the 
+algorithm. We reported the performance values of our 
+implementations in terms of area, frequency, throughput and 
+efficiency and compared them with the implementations 
+already done. This went described in VHDL and implemented 
+in a FPGA Virtex 5. 
+ 
+REFFERENCES: 
+[1] 
+D.-S. Kundi, A. Aziz, and K. Latif, “Resource Efficient 
+Implementation of the Keccak, Skein & JH Algorithms on a 
+Reconfigurable Platform,” no. 1, p. 18, 2016. 
+[2] 
+“7 Series FPGAs Configurable Logic Block User Guide (UG474),” p. 
+74, 2016. 
+[3] 
+A. Arshad, D.-S. Kundi, and A. Aziz, “Compact implementation of 
+SHA3-512 on FPGA,” in 2014 Conference on Information Assurance 
+and Cyber Security (CIACS), Rawalpindi, Pakistan, 2014, pp. 29–33. 
+[4] 
+A. Akin, A. Aysu, O. C. Ulusel, and E. Savaş, “Efficient hardware 
+implementations of high throughput SHA-3 candidates keccak, luffa 
+and blue midnight wish for single- and multi-message hashing,” in 
+Proceedings of the 3rd international conference on Security of 
+information and networks - SIN ’10, Taganrog, Rostov-on-Don, 
+Russian Federation, 2010, p. 168. 
+[5] 
+H. Mestiri, F. Kahri, M. Bedoui, B. Bouallegue, and M. Machhout, 
+“High throughput pipelined hardware implementation of the 
+KECCAK hash function,” in 2016 International Symposium on Signal, 
+Image, Video and Communications (ISIVC), Tunis, Tunisia, 2016, pp. 
+282–286. 
+[6] 
+F. D. Pereira, E. D. M. Ordonez, I. D. Sakai, and A. M. de Souza, 
+“Exploiting Parallelism on Keccak: FPGA and GPU Comparison,” 
+Cloud Co mputing, p. 6, 2013. 
+[7] 
+G. S. Athanasiou, G.-P. Makkas, and G. Theodoridis, “High 
+throughput pipelined FPGA implementation of the new SHA-3 
+cryptographic hash algorithm,” in 2014 6th International Symposium 
+on Communications, Control and Signal Processing (ISCCSP), 
+Athens, Greece, 2014, pp. 538–541. 
+[8] 
+F. Kahri, H. Mestiri, B. Bouallegue, and M. Machhout, “High Speed 
+FPGA Implementation of Cryptographic KECCAK Hash Function 
+Crypto-Processor,” J CIRCUIT SYST COMP, vol. 25, no. 04, p. 
+1650026, Apr. 2016. 
+[9] 
+C. Paar and J. Pelzl, Understanding Cryptography: A Textbook for 
+Students and Practitioners. Berlin, Heidelberg: Springer Berlin 
+Heidelberg, 2010. 
+[10] M. J. Dworkin, “SHA-3 Standard: Permutation-Based Hash and 
+Extendable-Output Functions,” National Institute of Standards and 
+Technology, NIST FIPS 202, Jul. 2015. 
+[11] H. Mestiri, F. Kahri, B. Bouallegue, and M. Machhout, “An Efficient 
+Hardware Implementation of KECCAK Algorithm,” vol. 3, no. 12, p. 
+5, 2017. 
+[12] T. Honda, H. Guntur, and A. Satoh, “FPGA implementation of new 
+standard hash function Keccak,” in 2014 IEEE 3rd Global Conference 
+on Consumer Electronics (GCCE), Tokyo, Japan, 2014, pp. 275–279. 
+[13] M. Sundal and R. Chaves, “Efficient FPGA Implementation of the 
+SHA-3 Hash Function,” in 2017 IEEE Computer Society Annual 
+Symposium on VLSI (ISVLSI), Bochum, Germany, 2017, pp. 86–91. 
+[14] G. Provelengios, P. Kitsos, N. Sklavos, and C. Koulamas, “FPGA-
+based Design Approaches of Keccak Hash Function,” in 2012 15th 
+Euromicro Conference on Digital System Design, Cesme, Izmir, 
+Turkey, 2012, pp. 648–653. 
+[15] S. El Moumni, M. Fettach, and A. Tragha, “High throughput 
+implementation of SHA3 hash algorithm on field programmable gate 
+array (FPGA),” Microelectronics Journal, vol. 93, p. 104615, Nov. 
+2019. 
+ 
+Eq.3 
+Eq.4 
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 11:04:17 UTC from IEEE Xplore.  Restrictions apply. 

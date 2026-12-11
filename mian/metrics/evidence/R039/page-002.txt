@@ -1,0 +1,136 @@
+the Fast Fourier Transform. Therefore, our multiplier
+fully beneﬁts from the FFT process which is highly
+parallelizable and provides a subquadratic space com-
+plexity.
+Hence, we propose a binary ﬁeld multiplier which
+has a delay of (16log3(k)+20)TX +8TA and a space
+complexity of O(k1.31), where TX and TA correspond
+respectively to the delay of one XOR gate and one
+AND gate.
+Let us brieﬂy give the outline of the paper. We
+ﬁrst introduce the DPS representation for binary ﬁelds
+F2k (Section 2). We present the DPS multiplication in
+Section 3 and discuss the problem of ﬁnding a suit-
+able polynomial to achieve our Montgomery-like co-
+efﬁcient reduction in Section 4.
+Then, we present
+in Section 5 a modiﬁed version of our multiplica-
+tion introducing Lagrange basis. We recall in Sec-
+tion 6 some basic facts on the architecture design of a
+ternary FFT. We ﬁnally conclude this paper by a de-
+tailed explanation of the complete architecture for our
+DPS-Lagrange multiplier and its complexity analysis
+and comparison (Section 7).
+2
+DPS REPRESENTATION
+A binary ﬁeld F2k is generally constructed as the set
+of polynomials modulo an irreducible polynomial P ∈
+F2[t] of degree k
+F2k
+=
+F2[t]/(P(t))
+=
+{A(t) ∈F2[t] s.t. degA(t) < k}
+We introduce a novel binary ﬁeld representation,
+the Double Polynomial System (DPS), inspired from
+AMNS number system of Bajard et al. (J.-C. Bajard,
+2005).
+Deﬁnition 1 (DPS representation). A Double Poly-
+nomial System (DPS) is a quintuplet B = (P,γ,n,r,λ)
+such that
+• P(t) ∈F2[t] is an irreducible polynomial of degree
+k,
+• γ(t),λ(t) ∈F2[t]/(P(t)) satisfy
+γ(t)n ≡λ(t) mod P,
+and λ(t) has a low degree in t.
+A DPS representation of an element A(t) ∈F2[t]/(P)
+is a polynomial AB(t,Y) ∈F2[t,Y] such that
+AB(t,Y) =
+n−1
+∑
+i=0
+ai(t)Y i with degt ai(t) < r
+and AB(t,γ(t)) ≡A(t) mod P
+In the sequel we will often omit the subscript B to
+denote the DPS form of an element A. In some cases,
+when it is clear from the context, we may discard the
+variables t,Y to deﬁne the DPS representation of an
+element. We will also denote by E the polynomial
+E = Y n −λ.
+Example 1. Let us consider the ﬁeld F24, then the
+quintuplet B = (P = t4 +t3 +t2 +t +1,γ = t3 +t2 +
+t,n = 3,r = 2,λ = t) is a DPS for this ﬁeld. We can
+check this with Table 1 which gives the DPS expres-
+sion of each element in F24.
+Table 1: Elements of F24 in B.
+A(t)
+0
+t2
+t3 +t2 +t +1
+t3 +t
+AB
+0
+(t +1)Y 2
+Y +1
+Y 2 +t +1
+A(t)
+1
+t2 +1
+t3 +t2 +t
+t3 +t +1
+AB
+1
+(t +1)Y 2 +1
+Y
+Y 2 +t
+A(t)
+t
+t2 +t
+t3 +t2
+t3 +1
+AB
+t
+Y 2 +Y +1
+Y +t
+Y 2
+A(t)
+t +1
+t2 +t +1
+t3 +t2 +1
+t3
+AB
+t +1
+Y 2 +Y
+Y +t +1
+Y 2 +1
+In particular, we can verify that if we evaluate (t +
+1)Y 2 +1 in γ, we get (t +1)γ2 +1 = (t +1)(t3 +t2 +
+t)2+1 = t2+1 mod P, as expected. One can also see
+that degY((t + 1)Y 2 + 1) = 2 < 3 = n and degt((t +
+1)Y 2 +1) = 1 < 2 = r.
+♦
+Remark 1. The DPS can be seen as a generalization
+of the polynomial representation of double extensions
+F2rn. Such extensions are usually constructed ﬁrst as
+F2r = F2[t]/(P(t)) and then as F2rn = F2r[Y]/(Y n −λ)
+with λ ∈F2r, see (Guajardjo and Paar, 1997). How-
+ever, this construction is not possible when the degree
+k of the ﬁeld F2k is prime. DPS provides an alternative
+for double extension in this situation.
+Remark 2. As in classical polynomial representa-
+tion, the addition in DPS is just a parallel bitwise
+XOR on the coefﬁcients.
+We proceed now by considering the problem of
+the multiplication of two elements expressed in a
+DPS. This can be done in two steps as described in
+Algorithm 1.
+The ﬁrst step of the algorithm consists of a clas-
+sical polynomial multiplication modulo the binomial
+E(Y) = (Y n −λ). The resulting polynomial C(t,Y)
+satisﬁesC(t,γ) = A(t,γ)B(t,γ) mod P(t) since E(γ) ≡
+0 mod P(t) by deﬁnition of the DPS.
+The second step computes an element R(t,Y) such
+that it becomes a valid DPS representation of A×B:
+R(t,γ) = A(t,γ)B(t,γ) mod P(t) and degt(R) < r.
+SECRYPT 2007 - International Conference on Security and Cryptography
+230

@@ -1,0 +1,201 @@
+delay than the design in [6]. To have a better feel of the 
+comparison, Table II lists the performance of various 
+RS(255,239) decoder designs. Although the results in [4] and 
+[5] show faster throughput rates than ours, their designs reveal 
+much higher hardware complexities because of the use of 
+pipelined multipliers to reduce the critical path delays. 
+Compared with the results in [6], the proposed design exhibits 
+a reduction of about 38% in the hardware requirement and can 
+also operate at a higher frequency for obtaining a higher 
+throughput. For a fair comparison, we define the area-time 
+(AT) complexity as follows: 
+AT = (# Gates / Clock rate) × (0.09μm / Technology). 
+Compared with all the designs listed in Table II, the proposed 
+RS decoder consumes the least gate count and has the smallest 
+AT complexity. Note that the comparison of the total gate 
+counts of decoders was conducted by excluding the effect of 
+the FIFO used to buffer the received input symbols. The 
+layout view of the proposed RS(255,239) decoder designed 
+with FIFO for buffering input symbols is shown in Fig. 6, 
+which has a core size of about 0.72×0.72 mm2. 
+TABLE I 
+COMPARISON OF HARDWARE COMPLEXITY, CRITICAL PATH DELAY, AND 
+LATENCY OF KES UNIT FOR RS(255,239) DECODERS 
+ 
+[4] 
+[5] 
+[6] 
+[8] 
+Ours 
+Multipliers 
+64(a) 
+4(a) 
+4 
+36 
+4 
+Adders 
+64 
+2 
+2 
+18 
+2 
+DFFs 
+628 
+170 
+64 
+36 
+61 
+Muxs 
+322 
+30 
+4 
+36 
+5 
+Critical path 
+delay 
+3Tor2+Txnor2
++Tmux2 
+3Tor2+Txnor2
++Tmux2 
+Tmux2+Tmult
++Txor2 
+Tmux3+Tmult
++Txor2 
+Tmult 
+Latency of KES 
+80 
+255 
+255 
+16 
+224 
+(a) 3-stage pipelined multiplier. 
+TABLE II 
+PERFORMANCE COMPARISON WITH VARIOUS RS(255,239) DECODER 
+DESIGNS 
+ 
+[4] 
+[5] 
+[6] 
+[7](a) 
+[8] 
+Ours 
+Technology (μm) 
+0.13 
+0.13 
+0.18 
+0.16 
+0.09 
+0.18 
+# Gates of Decoder 
+(w/o FIFO) 
+115500 
+24600 
+20614 
+38500 
+19700 
+12668 
+Clock rate (MHz) 
+770 
+625 
+400 
+112 
+400 
+425 
+Latency (cycles) 
+355 
+522 
+502 
+168 
+271 
+483 
+Throughput 
+(Mbps) 
+6160 
+5000 
+3200 
+40 
+3200 
+3400 
+AT complexity 
+104 
+27.3 
+27.9 
+193.4 
+49.25 
+14.9 
+(a) Chip results, estimated in [5]. 
+V. 
+CONCLUSION 
+In this paper, we described the design of a low-complexity 
+RS(255,239) decoder based on the proposed FRiBM 
+architecture for optical communication systems. Simulation 
+results reveal that the throughput rate of the proposed RS 
+decoder is not affected when applying the presented folded 
+architecture to reduce the hardware complexity. Compared 
+with the related studies, the proposed decoder possesses the 
+features of lower area and AT complexities. Moreover, the 
+high-speed structure and simple control scheme of our design 
+make it very suitable for high-performance implementations. 
+The proposed RS decoder thus provides a cost-effective 
+solution for optical communications applications. 
+ 
+ 
+ 
+ 
+Technology TSMC 0.18 μm
+ 
+Clock rate 
+425MHz 
+ 
+Throughput 
+3400Mbps 
+ 
+Gate count 
+33164 
+ 
+Core size 
+0.72×0.72 mm2
+ 
+ 
+ 
+ Figure 6. Layout view of the proposed RS decoder. 
+REFERENCES 
+[1] S. B. Wicker and V. K. Bhargava, Reed-Solomon Codes and Their 
+Applications, New York: IEEE Press, 1994. 
+[2] H. M. Shao, T. K. Truong, L. J. Deutsch, J. H. Yuen, and I. S. Reed, “A 
+VLSI Design of a Pipeline Reed-Solomon Decoder,” IEEE Trans. 
+Comput., vol. C-34, no. 5, pp. 393-402, May 1985. 
+[3] J. H. Baek and M. H. Sunwoo, “New Degree Computationless 
+Modified Euclidean Algorithm and Architecture for Reed-Solomon 
+Decoder,” IEEE Trans. VLSI Syst., vol. 14, no. 8, pp. 915-920. Aug. 
+2006. 
+[4] H. Lee, “High-Speed VLSI Architecture for Parallel Reed-Solomon 
+Decoder,” IEEE Trans. VLSI Syst., vol. 11, no. 2, pp. 288-294, Apr. 
+2003. 
+[5] H. Lee, “A High-speed Low-complexity Reed-Solomon Decoder for 
+Optical Communications,” IEEE Trans. Circuits Syst. Part II, vol. 52, 
+no. 8, pp. 461-465, Aug. 2005. 
+[6] H. Y. Hsu, A. Y. Wu and J. C. Yeo,  “Area-efficient VLSI Design of 
+Reed-Solomon Decoder for 10GBase-LX4 Optical Communication 
+Systems,” IEEE Trans. Circuits Syst. Part II, vol. 43, no. 4, pp. 1019-
+1027, Nov. 2006. 
+[7] L. Song, M.-L. Yu, and M. S. Shaffer, “10 and 40-Gb/s Forward error 
+correction devices for optical communications,” IEEE J. Solid-State 
+Circuits, vol. 37, no. 11, pp. 1565–1573, Nov. 2002. 
+[8] H. Lee, “Area-efficient truncated Berlekamp-Massey architecture for 
+Reed-Solomon decoder,” IET Electronics Letters, vol. 47, no. 4, pp. 
+241-243, Feb. 2011. 
+[9] J. L. Massey, “Shift-register Synthesis and BCH Decoding,” IEEE 
+Trans.  Inform. Theory, vol. IT-15, no. 1, pp. 122-127, Jan. 1969. 
+[10] M. D. Shieh, Y. K. Lu, S. M. Chung, and J. H. Chen, “Design and 
+implementation of efficient Reed-Solomon decoders for multi-mode 
+applications,” in Proc. IEEE Int. Symp. Circuits Syst., May 2006, pp. 
+289-292. 
+[11] D. V. Sarwate and N. R. Shanbhag, “High-speed Architectures for 
+Reed-Solomon Decoders,” IEEE Trans. VLSI Syst., vol. 9, no. 5, pp. 
+641-655. Oct. 2001. 
+[12] Telecommunication Standardization Section, International Telecom. 
+Union, “Forward Error Correction for Submarine Systems,” ITU, 
+Geneva, Switzerland, ITU-T Recommendation G.975, Oct. 2000. 
+ 
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 11:09:16 UTC from IEEE Xplore.  Restrictions apply. 

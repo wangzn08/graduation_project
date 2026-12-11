@@ -1,0 +1,45 @@
+20
+N. Pandey et al.
+board with the xc7a200tfbv484-3 FPGA. To ensure a fair comparison with exist-
+ing implementations, in addition to LUTs, flip-flops, BRAM, and DSPs, we also
+adopt the Area-Time Product (AT) as our evaluation metric, computed using
+the equivalent slices (eSlice) metric, as defined in Equation 1. We report the AT
+product in eslices·nS, where eSlices encapsulates the effective area due to LUTs,
+flip-flops, BRAMs, and DSP blocks. A relation for eSlices has been given by [7]
+in their work, however we further include the term corresponding to DSP blocks,
+with the conversion factor of 1 DSP = 100 eSlices. Thus, the relation for eSlices
+becomes:
+eSlices = max{LUT/4 + 128 ∗BRAM + 100 ∗DSP, FF/8}.
+(1)
+As described in Section 2.2, our design supports the key compression mech-
+anism. However, to enable fair comparison with existing implementations that
+lack this feature, we report results for both configurations, with and without key
+compression, in Tables 8 to 10. The timing results indicate that the overhead
+introduced by key compression is minimal. We also note that our design sup-
+ports synthesis-time parameterizability across all HQC parameter sets (HQC-1,
+HQC-3, and HQC-5). However, for brevity, we report results only for HQC-1.
+5.1
+Standalone: Key Generation, Encapsulation, and Decapsulation
+Keygen Table 7 presents the implementation results for our key generation mod-
+ule alongside comparisons with prior implementations. A key advantage of our
+parameterizable polynomial multiplier is that it extends directly to the key gen-
+eration module, enabling exploration of different datapath widths (W). As shown
+in the table, scaling W yields sublinear area growth while achieving substantial
+timing improvements. However, as W increases towards 1024, the benefits di-
+minish: although polynomial multiplication cycles scale effectively, the cycles
+consumed by SHAKE256 and fixed-weight vector generation remain constant,
+limiting overall speedup. Among all configurations evaluated, W = 256 achieves
+the optimal Area-Time Product, offering the most favorable balance between
+resource utilization and performance. For W ≥256, our design is the fastest
+among all the competing designs.
+Encapsulation Our encapsulation module incorporates the encrypt unit de-
+scribed in Section 4. Consequently, in addition to the datapath width parameter
+(W), our design supports an optional parallel polynomial multiplication config-
+uration. As shown in Algorithm 2 and discussed in Section 4.3, this parallelism
+exploits the independent polynomial multiplications within the encrypt opera-
+tion, namely h · r2 and s · r2, which can be computed concurrently.
+Table 8 summarizes the implementation results for our encapsulation mod-
+ule alongside comparisons with prior implementations. Both design variants,
+the standard configuration and the parallel multiplication configuration achieve
+better resource utilization and timing compared to existing work, with our
+W = 256, 512, 1024 designs representing the fastest reported implementation

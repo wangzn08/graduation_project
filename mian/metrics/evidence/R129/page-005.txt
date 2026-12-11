@@ -1,0 +1,79 @@
+Figure 7.
+Error Corrector Block
+III. CONFIGURABLE MULTI-CHANNEL
+ARCHITECTURE
+As the data rates for the optical communications starts
+from 10-Gb/s which is very large. Therefore, the proposed
+RS decoder using conﬁgurable Syndrome/Chien search
+and Euclidean algorithm blocks can be used in a multiple
+channel conﬁguration to satisfy the desired throughput.
+The proposed RS decoder is a fully pipelined structure,
+taking advantage of the low-complexity and high-speed
+of the proposed 8-Gb/s RS decoder single channel using
+conﬁgurable cells. Fig. 8 shows the 16-channels RS de-
+coder, 8-channels used conﬁgurable syndrome and error
+corrector cells, and the remaining 8-channels used the
+serial syndrome and error corrector cells. with capability
+to handle 64-Gb/s data processing rates, which can be
+distributed on 8-channels or 16-channels . The proposed
+16-channels RS decoder has sixteen RS decoders working
+independently with respect to the core decoder logic or 8-
+channel with the double rates, but sharing the controllers.
+A conﬁgurable syndrome and error corrector cells have the
+advantage of saving 27 % of the power needed from two
+serial cells, and the latency of the conﬁgurable cell is 128,
+but if we used two serial cells to support same throughput
+the latency will be 255, which make our proposal needs
+lower energy per symbol than the regular multi channel.
+IV. RESULTS AND COMPARISON
+The proposed conﬁgurable syndrome/Chien search ar-
+chitecture is modeled in VHDL and simulated to verify
+its functionality. After complete veriﬁcation of the design
+functionality, it was then synthesized using appropriate
+time and area constraints. Both simulation and synthesis
+steps were carried out on 0.13µm CMOS technology
+and optimized for a 1.35V
+supply voltage, we used
+this technology to make our comparison fair with the
+previously published architectures. The total number of
+gates is 49, 000 from the synthesized results excluding the
+FIFO memory, and the clock frequency is 500 MHz. The
+total power dissipation for the multi-channel decoder is
+568.4 mW. The latency of the architecture is 249 ns which
+leads to an energy per symbol of 8.84 nJ.
+Figure 8.
+Multi-channel RS Decoder
+Table I shows a comparison between different architec-
+tures of RS(255, 239) decoders. The Modiﬁed Euclidean
+(ME) algorithm is used in [10]. The results show that [10]
+made a modiﬁcation to the euclidean algorithm to have an
+area efﬁcient architecture so its area is lower than our ar-
+chitecture. But it has higher latency and lower throughput.
+The Degree Computationless Modiﬁed Euclidean (DCME)
+architecture is used in [8] and [11] to reduce the gate count
+compared to ME [7]. However, pDCME [8] has a larger
+area compared to our proposal and also higher maximum
+frequency, but it has higher latency and lower throughput.
+While the area of [11] is lower than our proposal, but it
+has lower throughput and higher latency. The Euclidean
+Algorithm is used in [9]. It uses the same architecture but
+it is implemented on different technology and it has lower
+area and lower latency and throughput. The Modiﬁed
+Berlekamp-Massey (MBM) algorithm is used in [13]. This
+algorithm is used to reduce the latency in clock cycles
+and also to reduce the power consumption (68.5mW at
+84MHz ), which is lower then our power per channel
+which is 108 mW But this architecture has higher latency
+than our our proposal in ns which make our proposal has
+lower energy per symbol.
+Table II shows a comparison between different architec-
+ture of 16 channel RS(255, 239) decoders. The proposed
+architecture compromise between the Pipelined recursive
+Modiﬁed Euclidean (PrME) [15], ME [7], and ME [14] in
+throughput. But our proposal has least area and latency.
+V. CONCLUSION
+This paper presents an architecture for a low en-
+ergy area efﬁcient conﬁgurable syndrome/Chien search
+RS(255, 239) decoder. In our proposal conﬁgurable syn-
+477
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 11:08:45 UTC from IEEE Xplore.  Restrictions apply. 

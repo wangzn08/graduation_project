@@ -1,0 +1,119 @@
+Performance Analysis of Parameterizable HQC Hardware Architecture
+17
+Table
+6:
+Comparison
+of
+Area
+and
+Timing
+for
+the
+Fixed-weight
+vec-
+tor module. All our experiments are
+performed targeting
+the
+Artix 7
+board with xc7a200tfbv484-3 FPGA chip. Note we have used eSlices =
+max{LUT/4 + 128 ∗BRAM + 100 ∗DSP, FF/8}
+Parameter
+Logic
+Memory
+eSlices
+Timing
+AT
+Set
+LUT DSP
+FF BRAM
+Fmax
+Cycles Time
+(MHz)
+(µs) (×103)
+Constant-Weight Word (our)
+HQC-1
+539
+4
+336
+5.5
+839
+183
+440
+2.40
+4
+HQC-3
+556
+5
+322
+5.5
+843
+183
+625
+3.41
+5
+HQC-5
+567
+5
+328
+5.5
+846
+184
+865
+4.71
+7
+Constant-Weight Word from [12]
+HQC-1
+226
+4
+229
+1.0
+185
+192
+3,062
+15.96
+6
+HQC-3
+238
+5
+245
+1.0
+188
+188
+6,817
+36.27
+13
+HQC-5
+247
+5
+248
+1.0
+190
+188
+11,487
+61.12
+22
+Encode. Our encoder module integrates Reed–Solomon and Reed–Muller encod-
+ing modules. The encoding process accepts a K-bit input, which first undergoes
+Reed–Solomon encoding. This stage employs systematic encoding implemented
+via a linear feedback shift register (LFSR) with feedback taps derived from the
+generator polynomial. The Reed–Solomon encoder produces an n1-bit codeword.
+For Galois field arithmetic, we implement an LFSR-based multiplication unit
+optimized for area efficiency. The design instantiates multiple Galois field mul-
+tipliers operating in parallel, with the degree of parallelism matching the degree
+of the generator polynomial. The multiplier outputs are accumulated through
+an LFSR producing the final n1-bit Reed–Solomon codeword. This output is
+subsequently fed into Reed–Muller encoding, realized as a vector-matrix multi-
+plication. Each input byte serves as the vector, multiplied against the generator
+matrix G. Our implementation stores the 128-bit rows of G in ROM, with row
+selection determined by the input byte value. The resulting encoded output is
+generated in 128-bit codewords.
+While the 128-bit Reed–Muller codewords align naturally with a W = 128
+datapath, supporting arbitrary datapath widths requires additional consider-
+ation. Two approaches were evaluated: duplicating the Reed–Muller hardware
+to generate wider outputs, or implementing a wrapper that sequentially col-
+lects 128-bit codewords and assembles them into W-bit outputs. We adopt the
+latter approach, as profiling data (described in Section 2.2) suggests that the
+encoder contributes minimally to the overall cycle count in both encapsulation
+and decapsulation. Hardware duplication, therefore, offers negligible benefit. Our
+wrapper employs shift registers to accumulate 128-bit codewords and produce
+W-bit outputs over multiple clock cycles, incurring minimal overhead.

@@ -1,0 +1,66 @@
+14
+N. Pandey et al.
+is explicitly implemented using Distributed RAM logic to maximize bandwidth
+and minimize the area inefficiencies associated with BRAMs at high bit-widths.
+Polynomial Multiplier Core
+External
+RAM
+Accumulator
+LUTRAM
+Distributed RAM
+A
+B
+2-Stage Pipelined Shifter
+Stage 1:
+Coarse
+≪Shi ·
+√
+W
+Pipeline Reg
+Stage 2:
+Fine
+≪Slo
+⊕
+GF(2)
+Add
+Sparse Poly
+Controller
+Generates Shift i (Split
+Shi, Slo) & Addrs
+Result
+Wr Data
+Rd Acc
+Shi
+Slo
+Rd Addr
+Wr/Rd Addr
+Wr
+Rd
+Fig. 1: Polynomial Multiplication Architecture with Improved Barrel Rotator.
+The single-cycle barrel shifter is replaced by a two-stage pipelined architecture.
+Stage 1 performs coarse rotation (×
+√
+W) and Stage 2 performs fine rotation,
+separated by a pipeline register to break the critical path.
+The clock cycle count required for a single polynomial multiplication can be
+calculated based on the HQC parameters. Specifically, the latency depends on the
+weight of the sparse polynomial (w), the polynomial size (n), and the block width
+of the barrel shifter (W). For each of the w non-zero coefficients, the hardware
+takes ⌈n/W⌉cycles to process all the chunks of the dense polynomial from
+BRAM, plus 3 additional cycles for the internal pipeline for the entire operation.
+We further add a total ⌈n/W⌉needed to initially clear the memory, and w clock
+cycles to synchronize writes for each sparse index after performing the shift
+operations. A final 2 cycles are added for overall start and done synchronization.
+This results in the following formula for the total latency:
+lnew = w ∗(3 + ⌈n/W⌉) + ⌈n/W⌉+ w + 2
+Results. We give a detailed comparison against other designs in Table 4 (HQC-1)
+and Table 5 (HQC-5). Note that LUT overhead reported for our design includes
+the overhead of LUTRAMs. While our polynomial multiplier is the least efficient
+for W = 128, the AT product gradually decreases as we increase W, achieving
+significant improvement over the design proposed by [7]. Since the design by
+[7] also utilizes a 4-stage pipelined barrel shifter, we compare our design for
+W = 512 against their design, where we achieve an improvement of 57%. This
+drastic improvement is achieved by mitigating the inefficiencies described in the
+sections above. As observed in the trend for frequency, [12]’s design achieves lower
+frequencies as we increase W, owing to the huge combinatorial logic that arises in
+the Barrel shifter. On the contrary, our design achieves much stable frequencies

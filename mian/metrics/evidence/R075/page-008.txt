@@ -1,0 +1,65 @@
+Efﬁcient Reed-Solomon Iterative Decoder
+133
+Table 3. Deﬁnitions of instructions gfmul and gfnorm. ∧denotes bitwise AND.
+gfmul (x,y): N ≥8; Mi ≥8
+gfnorm (x,y):
+r ←0
+r ←x
+f or(i = 0;i < N;i++)
+f or(i = 0;i < N;i++)
+r ←r ⊗
+	
+(0i ·x(15−Mi) ·0Mi−i)∧y(15−i)16
+(r ←r15−1 ·0)⊗
+
+c∧r1516
+return(r)
+return(r)
+4
+Performance Evaluation
+In order to verify the applicability of the method and estimate the performance, experi-
+ments with Sandbridge Technologies SBX processor [12,13] were carried out. The SBX
+processor is a multithreaded processor with vector unit and the SBX development tools
+contain instruction set simulator allowing new instructions to be incorporated. We mod-
+eled the GF multiplication instructions from Tables 2 and 3 and included these special
+instructions to SBX simulation model. Next, software code for the iterative decoding
+algorithm described in this paper was written such that the code special Galois ﬁeld
+instructions were exploited in the code.
+As an example, in Table 4, it is illustrated the total number of GF instructions re-
+quired to decode one RS(2004,188) packet for two distinct cases, ﬁrst using only scalar
+and second using only vector instructions.
+The total number of instructions required for decoding one RS packet is roughly 16
+times higher in the scalar case then in the vector case. In the DVB-T case, for the highest
+bitrate of 31.67 Mbps, the decoder is called 21763 times per second. The total number
+of cycles spent by the processor in vector mode for the GF operations only is less then
+18 MHz (a fraction of the SBX processor capabilities) compared to 277 MHz in scalar
+mode.
+The iterative decoding algorithm was tested in the end-to-end DVB-T/H and
+WiMAX simulated systems, speciﬁed by ETSI EN 744 V1.4.1 (2001-01) and
+IEEE802.16d. The simulations were performed by using the SBX simulation tools. Us-
+ing our GF instructions, the total number of cycles per second consumed in the SBX
+processor, for the highest bit rates speciﬁed in the standards and assuming that every
+packet has eight errors and eight erasures, are the following: 29 MHz for the 31.67 Mbps
+DVB-T, 9 MHz for the 4.4 Mbps DVB-H including the optional second RS decoder at
+Table 4. Number of GF scalar and vector instructions required to decode one RS(204, 188) packet
+using the Peterson method
+Scalar Instructions
+Vector Instructions
+gfmul
+→
+3040
+rgmul
+→190
+gfmac
+→
+6656
+rgfnorm
+→192
+gfnorm
+→
+3072
+rgfmulred →416
+Total
+12768
+Total
+798

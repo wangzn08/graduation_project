@@ -1,0 +1,124 @@
+Table 7: decode module area and timing information, data based on synthesis results
+for Artix 7 board with xc7a200t-3 FPGA chip.
+Resources
+Design
+Logic
+Memory
+F
+Cycles Time T x A
+(SLICES) (LUT) (DSP) (FF) (BR) (MHz)
+(cyc.)
+(ms)
+hqc128
+952
+2,817
+0
+3,779
+2.5
+205
+4,611
+0.02
+19
+hqc192
+1,100
+3,257
+0
+4,727
+2.5
+212
+5,485
+0.03
+33
+hqc256
+1,243
+3,679
+0
+5,574
+2.5
+206
+9,199
+0.04
+50
+HLS design - {Reed–Muller Decode + Reed–Solomon Decode} [3]
+hqc128
+—
+10,154
+0
+2,569
+3
+—
+68,619 592.00
+—
+fixed_ 
+weight_ 
+vector
+Control Logic
+theta_in
+poly_ 
+mult
+encode
+location_ 
+based_ 
+adder
+m_in
+u_
+RAM
+v_addr
+v_out
+u_out
+s_in
+h_in
+r1_
+RAM
+r2_
+RAM
+xor_ 
+based_ 
+adder
+SHAKE256
+hs_addr_out
+start
+done
+u_addr
+(a) encrypt module.
+Control 
+Logic
+poly_mult
+decode
+dout
+u_addr_out
+v_addr_out
+u_in
+y_in
+xor_based
+_adder
+v_in
+v-u.y
+y_addr_out
+start
+done
+(b) decrypt module.
+Fig. 4: Hardware design of encrypt and decrypt modules.
+Encrypt Module The encrypt module (shown in Algorithm 3) takes public
+key (h, s), message m, and seed (θ) and generates a ciphertext (u,v) as the
+output. The hardware design for the encrypt module is shown in Figure 4a.
+We use our CWW fixed-weight vector module (fixed weight vector cww) de-
+scribed in Section 2.1.A to generate r1, r2, and e fixed-weight vectors of weight
+wr by expanding theta in and in parallel we run encode module (described
+in Section 2.2). After the generation of r2 we start the polynomial multiplica-
+tion of h.r2 in parallel to the e generation. For polynomial multiplication, we
+use the poly mult module with BW = 128 described in Section 2.1. The ad-
+dition of r1 in u computation and e in v computation is performed by our
+location based adder and addition with t is performed by xor based adder
+(described in Section 2.1).
+From Algorithm 3, we observe that both h.r2 and s.r2 multiplications can
+be performed in parallel, consequently we design a parallel encrypt module
+targeting higher performance where we use two polynomial multiplications in
+parallel (shown in Figure 8a). We provide a choice of using either encrypt or
+parallel encrypt module as a parameter. Table 8 shows results for both the
+encrypt hardware implementations targeting Xilinx Artix 7 xc7a200t FPGA.
+We note that the major contributor to the overall time in encrypt operation is
+due to polynomial multiplication and using two poly mult modules in parallel
+reduces the overall time by 40-60% across different parameter sets. The area
+results do not include the SHAKE256 module as the SHAKE256 is shared among
+14

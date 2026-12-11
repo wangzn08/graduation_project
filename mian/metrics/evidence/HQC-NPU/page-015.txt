@@ -1,0 +1,83 @@
+HQC
+Backend
+us/decode CV
+uJ/decode CV
+CPU ms/decode CV
+HQC-128
+CPU scalar
+0.17%
+3.72%
+0.83%
+HQC-128
+NPU-supported
+0.05%
+14.84%
+59.27%
+HQC-192
+CPU scalar
+0.08%
+4.59%
+0.85%
+HQC-192
+NPU-supported
+0.21%
+34.40%
+81.44%
+HQC-256
+CPU scalar
+0.10%
+3.33%
+0.32%
+HQC-256
+NPU-supported
+0.07%
+18.66%
+22.83%
+Table 6: Run-to-run variability for the direct real-device measurements, reported as coefficient of variation
+CV = σ/µ. Latency is stable across runs; energy has higher variability because it is derived from board-
+level power samples.
+HQC-128
+HQC-192
+HQC-256
+0
+200
+400
+600
+800
+189.11
+246.48
+584.57
+10.59
+23.65
+36.08
+uJ/decode
+CPU scalar
+NPU-supported
+Figure 6: Real-device energy per decode. Lower is better.
+In addition to latency and energy, Table 7 reports the CPU time consumed by the benchmark host
+process itself. These numbers are collected by wrapping the benchmark with measure_process_cpu.sh.
+The script samples the process and thread accounting files under /proc/<pid>/task/*/stat while the
+benchmark is running, sums user and system CPU ticks, and converts them to milliseconds using the
+Linux clock tick rate. The same wrapper is used for both backends: for CPU scalar, the measured process
+runs the scalar decoder directly; for NPU-supported, the measured process mostly submits FastRPC work
+to the cDSP and waits for completion.
+The process CPU % column is the sampled host CPU time divided by the wall-clock runtime of
+the benchmark. It is normalized to one CPU core: 100% means the process kept one CPU core fully
+busy on average, not the whole multi-core SoC. The CPU ms/decode column is the same host CPU
+time divided by the number of completed decodes. The CPU reduction column is computed from CPU
+ms/decode as
+100 ×
+
+1 −CPU ms/decodeNPU
+CPU ms/decodescalar
+
+.
+The reported CPU-reduction values are computed with this formula for each paired run and then
+averaged. They should therefore be interpreted as the mean per-run host-side CPU offload, not as a
+value recomputed from the rounded mean CPU ms/decode columns in the table
+This metric measures host-side CPU offload only; the NPU-supported decoder still consumes Hexagon
+cycles on the cDSP.
+The process-level CPU measurements show why CPU offloading matters beyond energy alone. When
+the CPU consumes nearly all of one core decoding HQC, the host has less room for other application or
+system work. Moving the decoding workload to the NPU reduces host CPU ms/decode by 99.1%–99.7%
+15

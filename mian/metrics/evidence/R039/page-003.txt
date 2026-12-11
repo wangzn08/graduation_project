@@ -1,0 +1,113 @@
+Algorithm 1: DPS multiplication scheme.
+Input
+: A,B ∈B = (P,γ,n,r,λ)
+Output: C = A×B ∈B
+1. Polynomial multiplication in Y:
+C = AB mod (Y n −λ).
+2. Coefﬁcients reduction :
+R = RedCoef f(C).
+It is clear from the DPS system and from the multi-
+plication modulo a binomial Y n −λ that C has coef-
+ﬁcients ci(t) with degree in t bounded by 2(r −2) +
+degt λ. Therefore, these coefﬁcients must be reduced
+to get the result of the multiplication expressed in the
+DPS representation.
+3
+MULTIPLICATION IN DPS
+A straightforward method for the reduction phase in
+t of Algorithm 1 is to perform an Euclidean division
+C = Q × M + R where degt R < r. This reduction is
+only valid if M(t,Y) is monic in t and satisﬁes
+M(t,γ) ≡0 mod P(t) with degt(M) = r.
+(1)
+Generally, one can easily compute a polynomial M
+satisfying equation (1), e.g. Section 4, but ensuring
+monicity is difﬁcult.
+Algorithm 2: DPS Multiplication.
+Input : A,B ∈B = (P,γ,n,r,λ)
+with E = Y n −λ
+Data
+: M such that M(γ) ≡0 mod P,
+a polynomial m ∈F2[t] and
+M′ = −M−1 mod (E,m)
+Output: R such that
+R(t,γ) = A(t,γ)B(t,γ)m−1 mod P
+begin
+C ←A×B mod E;
+Q ←C ×M′ mod (E,m);
+R ←(C +Q×M mod E)/m;
+end
+In order to avoid monicity attached to a divi-
+sion strategy, we adapt the Montgomery trick (Mont-
+gomery, 1985) to our DPS system. The idea is to re-
+place the Euclidean division by few multiplications
+and one exact division. This corresponds to annihi-
+lating the lower part of the ci(t) instead of the higher
+ones. This method is given in Algorithm 2 assuming
+a polynomial M(t,Y) satisfying M(t,γ) ≡0 mod P(t)
+is given.
+Example 2. We consider the ﬁeld F24, with the DPS
+B = (P = t4 +t3 +t2 +t +1,γ = t3 +t2 +t,n = 3,r =
+2,λ = t). In Table 2, we give an example of trace of
+DPS multiplication.
+Table 2: DPS multiplication trace.
+Operations
+Results
+A
+tY 2 +tY
+B
+(t +1)Y +t
+M
+tY 2 +Y +t +1
+M′
+(1+t)Y 2 +(1+t)Y +1
+m
+t2
+C
+tY 2 +t2Y +t3 +t
+Q
+tY 2
+Q×M
+(t2 +t)Y 2 +t3Y +t2
+C +Q×M
+t2Y 2 +(t3 +t2)Y +t3
+R
+Y 2 +(t +1)Y +t
+We can check that R(t,γ) ≡t2 +t mod P is equal
+to A(t,γ)B(t,γ)t−2 mod P.
+♦
+Lemma 1. Algorithm 2 is correct.
+Proof. We need to demonstrate that the output R of
+the algorithm satisﬁes the following equation
+R(t,γ) = A(t,γ)B(t,γ)m−1 mod P.
+(2)
+From the deﬁnition 1 of DPS representation, we
+know that E(γ) ≡0 mod P. Thus, we have
+C(t,γ) ≡A(t,γ)B(t,γ) mod P.
+By deﬁnition of M, we have M(t,γ) ≡0 mod P and
+consequently
+C(t,γ)+Q(t,γ)M(t,γ)
+≡
+C(t,γ)
+≡
+A(t,γ)B(t,γ) mod P
+We now need to prove that the division by m is ex-
+act. This is equivalent to prove the following equiva-
+lence C + Q × M mod E ≡0 mod m. By deﬁnition,
+we have Q = C × M′ mod E and M′ = −M−1 mod
+(E,m).
+We consider R′ = C + Q × M mod (E,m),
+then the following equivalences hold
+R′
+≡
+C +C ×(−M−1 ×M) mod (E,m)
+≡
+(C −C) mod (E,m)
+≡
+0 mod (E,m).
+Thus, division by m is exact. Hence, the algorithm
+is correct since an exact division (the division by m)
+is equal to the multiplication by an inverse modulo
+P.
+SUBQUADRATIC BINARY FIELD MULTIPLIER IN DOUBLE POLYNOMIAL SYSTEM
+231

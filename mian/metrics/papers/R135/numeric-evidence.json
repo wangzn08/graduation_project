@@ -1,0 +1,1400 @@
+[
+  {
+    "evidence_id": "R135-P001-B00001",
+    "paper_id": "R135",
+    "pdf_page": 1,
+    "bbox": [
+      36.71999740600586,
+      133.32333374023438,
+      414.0985412597656,
+      320.3249816894531
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Liu Tong,Zhang Chuan \nCollege of Information and Communication Engineering \nHarbin Engineering University \nChina, Harbin \nE-mail: zc841@163.com,liutong@hrbeu.edu.cn, \n \n \nAbstract—In order to improve anti-jamming capability, the \ntactical data link uses RS (31, 15) coding/decoding in data \ntransmission. In this paper, a RS (31, 15) hardware decoder base \non RIBM algorithm is introduced, and this decoder is designed \nand implemented by pipeline algorithm. To make up the key \nequation module's deficient in the whole pipeline, a modified \nRIBM algorithm is proposed, and the logic resource is also \nreduced. Besides, the Chien search module and the Forney \nmodule are assembled and optimized, further simplifying the \nstructure of the decoder. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R135-2011.pdf",
+    "source_sha256": "0add371543693a99c7602efd5213732c9b5a2a01aaacf87c88df26e0ab29ecb4"
+  },
+  {
+    "evidence_id": "R135-P001-B00002",
+    "paper_id": "R135",
+    "pdf_page": 1,
+    "bbox": [
+      36.72059631347656,
+      484.53631591796875,
+      291.2982177734375,
+      539.2305908203125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Reed-Solomon code is named by its two inventors-Reed \nand Solomon. It is one kind of multi-ary BCH code which has \nvery strong error correction ability. RS code [1][2], which is a \ntypical algebraic geometry code, can correct random errors, \nburst errors and the combination of both. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R135-2011.pdf",
+    "source_sha256": "0add371543693a99c7602efd5213732c9b5a2a01aaacf87c88df26e0ab29ecb4"
+  },
+  {
+    "evidence_id": "R135-P001-B00003",
+    "paper_id": "R135",
+    "pdf_page": 1,
+    "bbox": [
+      36.720123291015625,
+      545.2464599609375,
+      291.2916564941406,
+      660.3360595703125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The RS(31,15) code is commonly used in data link, the \nmain indicators are as follows: number of bits of per \nsymbol\n8\nm =\n; code length\n31\nn =\n;length of information \nsymbols\n15\nk =\n;length of check symbols\n15\nn k\n−=\n; error \ncorrection capability(\n1)/2 8\nd−\n= ;  code distance\n2 1 17\nd\nt\n=\n+ =\n. This \nkind channel coding can make the information in the \ntransmission process, duo to noise and other causes of \ninterference, even 16 characters can't be judged, or judgments \nof 8 characters are wrong, when receiving the decoder can also \nbe corrected and restore the real information in one group. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R135-2011.pdf",
+    "source_sha256": "0add371543693a99c7602efd5213732c9b5a2a01aaacf87c88df26e0ab29ecb4"
+  },
+  {
+    "evidence_id": "R135-P001-B00004",
+    "paper_id": "R135",
+    "pdf_page": 1,
+    "bbox": [
+      97.70353698730469,
+      668.626220703125,
+      236.49221801757812,
+      679.7932739257812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "II. \nRS(31,15)   CODE  DECODER \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R135-2011.pdf",
+    "source_sha256": "0add371543693a99c7602efd5213732c9b5a2a01aaacf87c88df26e0ab29ecb4"
+  },
+  {
+    "evidence_id": "R135-P001-B00005",
+    "paper_id": "R135",
+    "pdf_page": 1,
+    "bbox": [
+      322.7978515625,
+      339.990234375,
+      559.3973388671875,
+      363.4113464355469
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "             \n1\n1\n1\n1\n1\n( )\nt\nt\ni\nt\nl\nl\nl\nl\nt\nt\ni\ni\ne x\nY x\nY\nx\nY x\nY x\n−\n−\n=\n=\n+ ⋅⋅⋅+\n+\n= ¦\n                (1) \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R135-2011.pdf",
+    "source_sha256": "0add371543693a99c7602efd5213732c9b5a2a01aaacf87c88df26e0ab29ecb4"
+  },
+  {
+    "evidence_id": "R135-P001-B00006",
+    "paper_id": "R135",
+    "pdf_page": 1,
+    "bbox": [
+      306.7170715332031,
+      366.59771728515625,
+      561.2471313476562,
+      430.4342956542969
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Above, \n( )\niY\nGF q\n∈\nis the error value, \nil\nix\na\n=\n is the error \nlocation. It’s shown that the error occurs in \ni\nn\nl\n− place and the \nerror value is\niY . The structure diagram of RS decoder is \nshown below in Fig.1, the main calculations involve four \nsteps: First is a syndrome(\n( )\nS x ) computation block; second \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R135-2011.pdf",
+    "source_sha256": "0add371543693a99c7602efd5213732c9b5a2a01aaacf87c88df26e0ab29ecb4"
+  },
+  {
+    "evidence_id": "R135-P001-B00007",
+    "paper_id": "R135",
+    "pdf_page": 1,
+    "bbox": [
+      306.71014404296875,
+      434.1819763183594,
+      561.3800048828125,
+      520.9168090820312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "step is the key equation block(\n2\n( ) ( )\n( )mod\nt\nx S x\nx\nx\nσ\nω\n≡\n) to \ncalculate the error location polynomial\n( )\nx\nσ\n and error value \npolynomial\n( )\nx\nω\n; The third step, these two polynomials are \nused to find out the error locations and the corresponding error \nvalues using Chien search and Forney algorithm; Finally, the \ncorrect code can be obtained by the sum of error pattern and \nraw data in the FIFO. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R135-2011.pdf",
+    "source_sha256": "0add371543693a99c7602efd5213732c9b5a2a01aaacf87c88df26e0ab29ecb4"
+  },
+  {
+    "evidence_id": "R135-P001-B00008",
+    "paper_id": "R135",
+    "pdf_page": 1,
+    "bbox": [
+      358.55999755859375,
+      592.4323120117188,
+      551.853759765625,
+      614.3365478515625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": " \nFigure 1.    The block diagram of RS decoder \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R135-2011.pdf",
+    "source_sha256": "0add371543693a99c7602efd5213732c9b5a2a01aaacf87c88df26e0ab29ecb4"
+  },
+  {
+    "evidence_id": "R135-P001-B00009",
+    "paper_id": "R135",
+    "pdf_page": 1,
+    "bbox": [
+      306.7160949707031,
+      624.2322998046875,
+      561.2334594726562,
+      646.1962280273438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "This paper doesn't introduce how to calculate syndrome, \nyou can see the details in reference [3].Here are other modules. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R135-2011.pdf",
+    "source_sha256": "0add371543693a99c7602efd5213732c9b5a2a01aaacf87c88df26e0ab29ecb4"
+  },
+  {
+    "evidence_id": "R135-P001-B00010",
+    "paper_id": "R135",
+    "pdf_page": 1,
+    "bbox": [
+      306.7160949707031,
+      658.3062133789062,
+      561.3688354492188,
+      716.4013671875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "A. Key Equation Solver Module \nThe key equation solver module is most complex in RS \ndecoder. There are two main algorithms to solve the key \nequation. One is the Euclid algorithm [4] and the other is the \nBM (Berlekamp-Massey) algorithm [5] with its modified \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R135-2011.pdf",
+    "source_sha256": "0add371543693a99c7602efd5213732c9b5a2a01aaacf87c88df26e0ab29ecb4"
+  },
+  {
+    "evidence_id": "R135-P001-B00011",
+    "paper_id": "R135",
+    "pdf_page": 1,
+    "bbox": [
+      36.720001220703125,
+      740.5563354492188,
+      284.25714111328125,
+      758.5765991210938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Supported by the Fundamental Research Funds for the Central Universities: \nHEUCF110802  \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R135-2011.pdf",
+    "source_sha256": "0add371543693a99c7602efd5213732c9b5a2a01aaacf87c88df26e0ab29ecb4"
+  },
+  {
+    "evidence_id": "R135-P002-B00012",
+    "paper_id": "R135",
+    "pdf_page": 2,
+    "bbox": [
+      36.720001220703125,
+      53.751983642578125,
+      291.4007263183594,
+      195.8656005859375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "versions. These algorithms are all fast iterative decoding \nalgorithm. References [3] compare the complexity and the \ncritical path delay of these algorithms. It can be seen that BM \nalgorithm have a shorter critical path delay than Euclid \nalgorithm, and its process is relatively simple, so BM algorithm \nis more commonly used in engineering. Reference [6] is \nproposed RIBM algorithm, which not only eliminate the \ninverse operation in original BM algorithm, but also improve \nthe inverse-free BM (IBM) algorithm. The RIBM architecture \nhas simpler control structure and also supports the high data \nrate. And another advantage of this architecture is the \nregularity of homogenous systolic array, which is easy to be \nfolded. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R135-2011.pdf",
+    "source_sha256": "0add371543693a99c7602efd5213732c9b5a2a01aaacf87c88df26e0ab29ecb4"
+  },
+  {
+    "evidence_id": "R135-P002-B00013",
+    "paper_id": "R135",
+    "pdf_page": 2,
+    "bbox": [
+      51.1239013671875,
+      201.74087524414062,
+      249.11672973632812,
+      212.783203125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Flow chart of RIBM algorithm is shown as Fig.2. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R135-2011.pdf",
+    "source_sha256": "0add371543693a99c7602efd5213732c9b5a2a01aaacf87c88df26e0ab29ecb4"
+  },
+  {
+    "evidence_id": "R135-P002-B00014",
+    "paper_id": "R135",
+    "pdf_page": 2,
+    "bbox": [
+      141.97264099121094,
+      355.06298828125,
+      190.5780029296875,
+      361.0688781738281
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "0( )\n0  and  ( )\n0\nn\nk n\nδ\n≠\n≥\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R135-2011.pdf",
+    "source_sha256": "0add371543693a99c7602efd5213732c9b5a2a01aaacf87c88df26e0ab29ecb4"
+  },
+  {
+    "evidence_id": "R135-P002-B00015",
+    "paper_id": "R135",
+    "pdf_page": 2,
+    "bbox": [
+      162.96014404296875,
+      317.57415771484375,
+      177.51393127441406,
+      320.6379089355469
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "0\n1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R135-2011.pdf",
+    "source_sha256": "0add371543693a99c7602efd5213732c9b5a2a01aaacf87c88df26e0ab29ecb4"
+  },
+  {
+    "evidence_id": "R135-P002-B00016",
+    "paper_id": "R135",
+    "pdf_page": 2,
+    "bbox": [
+      152.03817749023438,
+      327.654052734375,
+      166.951904296875,
+      330.7178039550781
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1\n0\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R135-2011.pdf",
+    "source_sha256": "0add371543693a99c7602efd5213732c9b5a2a01aaacf87c88df26e0ab29ecb4"
+  },
+  {
+    "evidence_id": "R135-P002-B00017",
+    "paper_id": "R135",
+    "pdf_page": 2,
+    "bbox": [
+      122.5199966430664,
+      314.45440673828125,
+      184.38160705566406,
+      319.7540588378906
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "(\n1)\n( )\n( )\n( )\n( ),\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R135-2011.pdf",
+    "source_sha256": "0add371543693a99c7602efd5213732c9b5a2a01aaacf87c88df26e0ab29ecb4"
+  },
+  {
+    "evidence_id": "R135-P002-B00018",
+    "paper_id": "R135",
+    "pdf_page": 2,
+    "bbox": [
+      122.40322875976562,
+      324.6563720703125,
+      210.03060913085938,
+      329.9560241699219
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "(\n1)\n( )\n( )\n( )\n( ),\n1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R135-2011.pdf",
+    "source_sha256": "0add371543693a99c7602efd5213732c9b5a2a01aaacf87c88df26e0ab29ecb4"
+  },
+  {
+    "evidence_id": "R135-P002-B00019",
+    "paper_id": "R135",
+    "pdf_page": 2,
+    "bbox": [
+      115.44000244140625,
+      255.66207885742188,
+      132.39378356933594,
+      258.7158508300781
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "0\n0\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R135-2011.pdf",
+    "source_sha256": "0add371543693a99c7602efd5213732c9b5a2a01aaacf87c88df26e0ab29ecb4"
+  },
+  {
+    "evidence_id": "R135-P002-B00020",
+    "paper_id": "R135",
+    "pdf_page": 2,
+    "bbox": [
+      114.1199951171875,
+      252.668212890625,
+      217.1116485595703,
+      263.2757873535156
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "^\n^\n(0)\n(0)\n1,\n(0)\n(0)\n0, (0)\n0, (0)\n1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R135-2011.pdf",
+    "source_sha256": "0add371543693a99c7602efd5213732c9b5a2a01aaacf87c88df26e0ab29ecb4"
+  },
+  {
+    "evidence_id": "R135-P002-B00021",
+    "paper_id": "R135",
+    "pdf_page": 2,
+    "bbox": [
+      116.87797546386719,
+      262.7459716796875,
+      148.8756103515625,
+      268.0284729003906
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "(0)\n(0)\n,\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R135-2011.pdf",
+    "source_sha256": "0add371543693a99c7602efd5213732c9b5a2a01aaacf87c88df26e0ab29ecb4"
+  },
+  {
+    "evidence_id": "R135-P002-B00022",
+    "paper_id": "R135",
+    "pdf_page": 2,
+    "bbox": [
+      111.23904418945312,
+      402.2959899902344,
+      112.71024322509766,
+      405.3575134277344
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R135-2011.pdf",
+    "source_sha256": "0add371543693a99c7602efd5213732c9b5a2a01aaacf87c88df26e0ab29ecb4"
+  },
+  {
+    "evidence_id": "R135-P002-B00023",
+    "paper_id": "R135",
+    "pdf_page": 2,
+    "bbox": [
+      107.87882232666016,
+      412.4949951171875,
+      109.35002136230469,
+      415.5565185546875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "0\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R135-2011.pdf",
+    "source_sha256": "0add371543693a99c7602efd5213732c9b5a2a01aaacf87c88df26e0ab29ecb4"
+  },
+  {
+    "evidence_id": "R135-P002-B00024",
+    "paper_id": "R135",
+    "pdf_page": 2,
+    "bbox": [
+      90.95999908447266,
+      389.21746826171875,
+      116.70880126953125,
+      394.51336669921875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "(\n1)\n( ),\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R135-2011.pdf",
+    "source_sha256": "0add371543693a99c7602efd5213732c9b5a2a01aaacf87c88df26e0ab29ecb4"
+  },
+  {
+    "evidence_id": "R135-P002-B00025",
+    "paper_id": "R135",
+    "pdf_page": 2,
+    "bbox": [
+      91.19921875,
+      399.29736328125,
+      144.8690948486328,
+      404.59326171875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "(\n1)\n( ),\n1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R135-2011.pdf",
+    "source_sha256": "0add371543693a99c7602efd5213732c9b5a2a01aaacf87c88df26e0ab29ecb4"
+  },
+  {
+    "evidence_id": "R135-P002-B00026",
+    "paper_id": "R135",
+    "pdf_page": 2,
+    "bbox": [
+      90.12020111083984,
+      409.37628173828125,
+      122.0580825805664,
+      421.9921875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "(\n1)\n( )\n(\n1)\n( ) 1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R135-2011.pdf",
+    "source_sha256": "0add371543693a99c7602efd5213732c9b5a2a01aaacf87c88df26e0ab29ecb4"
+  },
+  {
+    "evidence_id": "R135-P002-B00027",
+    "paper_id": "R135",
+    "pdf_page": 2,
+    "bbox": [
+      205.67999267578125,
+      392.8225402832031,
+      207.15023803710938,
+      395.8757629394531
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R135-2011.pdf",
+    "source_sha256": "0add371543693a99c7602efd5213732c9b5a2a01aaacf87c88df26e0ab29ecb4"
+  },
+  {
+    "evidence_id": "R135-P002-B00028",
+    "paper_id": "R135",
+    "pdf_page": 2,
+    "bbox": [
+      182.0380859375,
+      389.82904052734375,
+      214.63241577148438,
+      400.4349060058594
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "^\n^\n(\n1)\n( ),\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R135-2011.pdf",
+    "source_sha256": "0add371543693a99c7602efd5213732c9b5a2a01aaacf87c88df26e0ab29ecb4"
+  },
+  {
+    "evidence_id": "R135-P002-B00029",
+    "paper_id": "R135",
+    "pdf_page": 2,
+    "bbox": [
+      183.48126220703125,
+      399.91015625,
+      239.6610565185547,
+      419.59100341796875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "(\n1)\n( ),\n1\n(\n1)\n( )\n(\n1)\n( ) 1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R135-2011.pdf",
+    "source_sha256": "0add371543693a99c7602efd5213732c9b5a2a01aaacf87c88df26e0ab29ecb4"
+  },
+  {
+    "evidence_id": "R135-P002-B00030",
+    "paper_id": "R135",
+    "pdf_page": 2,
+    "bbox": [
+      142.67999267578125,
+      466.1600036621094,
+      168.9082794189453,
+      476.7542419433594
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "^\n(2 )\n(2 ),\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R135-2011.pdf",
+    "source_sha256": "0add371543693a99c7602efd5213732c9b5a2a01aaacf87c88df26e0ab29ecb4"
+  },
+  {
+    "evidence_id": "R135-P002-B00031",
+    "paper_id": "R135",
+    "pdf_page": 2,
+    "bbox": [
+      142.67999267578125,
+      476.2389221191406,
+      194.89541625976562,
+      481.5068054199219
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "(2 )\n(2 ),\n1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R135-2011.pdf",
+    "source_sha256": "0add371543693a99c7602efd5213732c9b5a2a01aaacf87c88df26e0ab29ecb4"
+  },
+  {
+    "evidence_id": "R135-P002-B00032",
+    "paper_id": "R135",
+    "pdf_page": 2,
+    "bbox": [
+      85.44000244140625,
+      495.0437927246094,
+      241.82936096191406,
+      504.056640625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Figure 2.  Detail flow chart of RIBM algorithm \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R135-2011.pdf",
+    "source_sha256": "0add371543693a99c7602efd5213732c9b5a2a01aaacf87c88df26e0ab29ecb4"
+  },
+  {
+    "evidence_id": "R135-P002-B00033",
+    "paper_id": "R135",
+    "pdf_page": 2,
+    "bbox": [
+      36.71609878540039,
+      607.3273315429688,
+      291.3638610839844,
+      701.87353515625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The process of RIBM algorithm is that first the registers are \ninitialized, and then store the computed results after syndrome \ncalculator module is completed. The key equation solving \ninvolves two steps: First, using PE units (Fig.4) calculate the \nnew iteration\niδ ; second, using CONTRAL unit (Fig.5) update \nthe other variables, such as\n, ,\ni k\nθ\nγ . In this way, the error \nlocation polynomial and error value polynomial can be \ncomputed in 2t clock cycles. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R135-2011.pdf",
+    "source_sha256": "0add371543693a99c7602efd5213732c9b5a2a01aaacf87c88df26e0ab29ecb4"
+  },
+  {
+    "evidence_id": "R135-P002-B00034",
+    "paper_id": "R135",
+    "pdf_page": 2,
+    "bbox": [
+      52.439998626708984,
+      707.591064453125,
+      291.3387756347656,
+      719.2809448242188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "For the RS (31,15) code used in data link, it only need \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R135-2011.pdf",
+    "source_sha256": "0add371543693a99c7602efd5213732c9b5a2a01aaacf87c88df26e0ab29ecb4"
+  },
+  {
+    "evidence_id": "R135-P002-B00035",
+    "paper_id": "R135",
+    "pdf_page": 2,
+    "bbox": [
+      306.7142639160156,
+      54.550086975097656,
+      561.42333984375,
+      91.7283935546875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "16 clock cycles˄t=8˅ to complete the key equation. \nCritical path delay is only the delay of adder and multiplier, \nthat is\nmul\nadd\nT\nT\n+\n. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R135-2011.pdf",
+    "source_sha256": "0add371543693a99c7602efd5213732c9b5a2a01aaacf87c88df26e0ab29ecb4"
+  },
+  {
+    "evidence_id": "R135-P002-B00036",
+    "paper_id": "R135",
+    "pdf_page": 2,
+    "bbox": [
+      348.9541015625,
+      102.4356460571289,
+      361.3015441894531,
+      107.5598373413086
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "0( )\nr\nδ\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R135-2011.pdf",
+    "source_sha256": "0add371543693a99c7602efd5213732c9b5a2a01aaacf87c88df26e0ab29ecb4"
+  },
+  {
+    "evidence_id": "R135-P002-B00037",
+    "paper_id": "R135",
+    "pdf_page": 2,
+    "bbox": [
+      344.1375732421875,
+      113.79558563232422,
+      492.7187805175781,
+      122.4754867553711
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "0 ( )\nh r\nω\n1 ( )\nh r\nω\n2( )\nt\nr\nλ −\n1( )\nt\nr\nλ −\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R135-2011.pdf",
+    "source_sha256": "0add371543693a99c7602efd5213732c9b5a2a01aaacf87c88df26e0ab29ecb4"
+  },
+  {
+    "evidence_id": "R135-P002-B00038",
+    "paper_id": "R135",
+    "pdf_page": 2,
+    "bbox": [
+      358.9200134277344,
+      250.0038299560547,
+      508.42108154296875,
+      259.01666259765625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Figure 3.  The diagram of RIBM architecture \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R135-2011.pdf",
+    "source_sha256": "0add371543693a99c7602efd5213732c9b5a2a01aaacf87c88df26e0ab29ecb4"
+  },
+  {
+    "evidence_id": "R135-P002-B00039",
+    "paper_id": "R135",
+    "pdf_page": 2,
+    "bbox": [
+      497.3955993652344,
+      284.96435546875,
+      517.1580200195312,
+      291.8668518066406
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1( )\ni\nr\nδ +\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R135-2011.pdf",
+    "source_sha256": "0add371543693a99c7602efd5213732c9b5a2a01aaacf87c88df26e0ab29ecb4"
+  },
+  {
+    "evidence_id": "R135-P002-B00040",
+    "paper_id": "R135",
+    "pdf_page": 2,
+    "bbox": [
+      379.20001220703125,
+      421.123779296875,
+      488.1170349121094,
+      430.1366271972656
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Figure 4.  The PE processor unit \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R135-2011.pdf",
+    "source_sha256": "0add371543693a99c7602efd5213732c9b5a2a01aaacf87c88df26e0ab29ecb4"
+  },
+  {
+    "evidence_id": "R135-P002-B00041",
+    "paper_id": "R135",
+    "pdf_page": 2,
+    "bbox": [
+      381.36065673828125,
+      601.3646850585938,
+      486.08648681640625,
+      610.3775024414062
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Figure 5.  The CONTRAL unit \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R135-2011.pdf",
+    "source_sha256": "0add371543693a99c7602efd5213732c9b5a2a01aaacf87c88df26e0ab29ecb4"
+  },
+  {
+    "evidence_id": "R135-P002-B00042",
+    "paper_id": "R135",
+    "pdf_page": 2,
+    "bbox": [
+      306.7200012207031,
+      626.5062255859375,
+      561.2888793945312,
+      688.4346313476562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "B.  Chien Search and Forney Algorithm Module \nAfter\n( )\nx\nσ\n has been found, its roots are the error locations. \nIn 1964, Qian Wentian presents a much practical method to get \nthe roots, which is called Chien Search. The Chien Search \nprocess check whether\n(\n)\n0(0\n)\ni\ni\nn\nσ α −\n=\n≤≤\n to find the error \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R135-2011.pdf",
+    "source_sha256": "0add371543693a99c7602efd5213732c9b5a2a01aaacf87c88df26e0ab29ecb4"
+  },
+  {
+    "evidence_id": "R135-P002-B00043",
+    "paper_id": "R135",
+    "pdf_page": 2,
+    "bbox": [
+      306.7244873046875,
+      692.1690673828125,
+      561.21533203125,
+      717.3508911132812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "locations, and\ni\ni\nX\nα\n=\n will be the error location if\n(\n)\n0\ni\nσ α −\n=\n. \nThe architecture of the Chien search is shown in Fig.6. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R135-2011.pdf",
+    "source_sha256": "0add371543693a99c7602efd5213732c9b5a2a01aaacf87c88df26e0ab29ecb4"
+  },
+  {
+    "evidence_id": "R135-P003-B00044",
+    "paper_id": "R135",
+    "pdf_page": 3,
+    "bbox": [
+      70.44580078125,
+      66.57418823242188,
+      77.84369659423828,
+      74.24909210205078
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "0\nσ\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R135-2011.pdf",
+    "source_sha256": "0add371543693a99c7602efd5213732c9b5a2a01aaacf87c88df26e0ab29ecb4"
+  },
+  {
+    "evidence_id": "R135-P003-B00045",
+    "paper_id": "R135",
+    "pdf_page": 3,
+    "bbox": [
+      134.88580322265625,
+      75.39042663574219,
+      142.28369140625,
+      83.13912200927734
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "0\nσ\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R135-2011.pdf",
+    "source_sha256": "0add371543693a99c7602efd5213732c9b5a2a01aaacf87c88df26e0ab29ecb4"
+  },
+  {
+    "evidence_id": "R135-P003-B00046",
+    "paper_id": "R135",
+    "pdf_page": 3,
+    "bbox": [
+      70.44767761230469,
+      110.49447631835938,
+      77.4759521484375,
+      118.16938018798828
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1\nσ\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R135-2011.pdf",
+    "source_sha256": "0add371543693a99c7602efd5213732c9b5a2a01aaacf87c88df26e0ab29ecb4"
+  },
+  {
+    "evidence_id": "R135-P003-B00047",
+    "paper_id": "R135",
+    "pdf_page": 3,
+    "bbox": [
+      135.72767639160156,
+      120.51072692871094,
+      142.75595092773438,
+      128.25941467285156
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1\nσ\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R135-2011.pdf",
+    "source_sha256": "0add371543693a99c7602efd5213732c9b5a2a01aaacf87c88df26e0ab29ecb4"
+  },
+  {
+    "evidence_id": "R135-P003-B00048",
+    "paper_id": "R135",
+    "pdf_page": 3,
+    "bbox": [
+      110.27999877929688,
+      191.51229858398438,
+      267.4537353515625,
+      213.4166259765625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": " \nFigure 6.  Chien Search module  \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R135-2011.pdf",
+    "source_sha256": "0add371543693a99c7602efd5213732c9b5a2a01aaacf87c88df26e0ab29ecb4"
+  },
+  {
+    "evidence_id": "R135-P003-B00049",
+    "paper_id": "R135",
+    "pdf_page": 3,
+    "bbox": [
+      157.55999755859375,
+      258.1336975097656,
+      221.4931182861328,
+      263.633056640625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "(2\n1)\n(2\n1)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R135-2011.pdf",
+    "source_sha256": "0add371543693a99c7602efd5213732c9b5a2a01aaacf87c88df26e0ab29ecb4"
+  },
+  {
+    "evidence_id": "R135-P003-B00050",
+    "paper_id": "R135",
+    "pdf_page": 3,
+    "bbox": [
+      36.72477722167969,
+      282.2296447753906,
+      291.39849853515625,
+      315.1162109375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "architecture of Forney Algorithm is shown in Fig.7. Among \nthem, the inverse operation can be realized by look-up table \n(ROM). \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R135-2011.pdf",
+    "source_sha256": "0add371543693a99c7602efd5213732c9b5a2a01aaacf87c88df26e0ab29ecb4"
+  },
+  {
+    "evidence_id": "R135-P003-B00051",
+    "paper_id": "R135",
+    "pdf_page": 3,
+    "bbox": [
+      39.93442153930664,
+      340.31024169921875,
+      45.78960037231445,
+      349.03936767578125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "0\nω\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R135-2011.pdf",
+    "source_sha256": "0add371543693a99c7602efd5213732c9b5a2a01aaacf87c88df26e0ab29ecb4"
+  },
+  {
+    "evidence_id": "R135-P003-B00052",
+    "paper_id": "R135",
+    "pdf_page": 3,
+    "bbox": [
+      94.1744155883789,
+      348.7743225097656,
+      100.02960205078125,
+      357.3092956542969
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "0\nω\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R135-2011.pdf",
+    "source_sha256": "0add371543693a99c7602efd5213732c9b5a2a01aaacf87c88df26e0ab29ecb4"
+  },
+  {
+    "evidence_id": "R135-P003-B00053",
+    "paper_id": "R135",
+    "pdf_page": 3,
+    "bbox": [
+      39.212799072265625,
+      398.34039306640625,
+      48.07619857788086,
+      406.868408203125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1\ntω −\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R135-2011.pdf",
+    "source_sha256": "0add371543693a99c7602efd5213732c9b5a2a01aaacf87c88df26e0ab29ecb4"
+  },
+  {
+    "evidence_id": "R135-P003-B00054",
+    "paper_id": "R135",
+    "pdf_page": 3,
+    "bbox": [
+      91.77742004394531,
+      409.6203918457031,
+      100.4969482421875,
+      418.1484069824219
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1\ntω −\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R135-2011.pdf",
+    "source_sha256": "0add371543693a99c7602efd5213732c9b5a2a01aaacf87c88df26e0ab29ecb4"
+  },
+  {
+    "evidence_id": "R135-P003-B00055",
+    "paper_id": "R135",
+    "pdf_page": 3,
+    "bbox": [
+      253.1766357421875,
+      338.5102233886719,
+      258.7797546386719,
+      347.2393798828125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1\nσ\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R135-2011.pdf",
+    "source_sha256": "0add371543693a99c7602efd5213732c9b5a2a01aaacf87c88df26e0ab29ecb4"
+  },
+  {
+    "evidence_id": "R135-P003-B00056",
+    "paper_id": "R135",
+    "pdf_page": 3,
+    "bbox": [
+      201.9366455078125,
+      348.7743225097656,
+      207.5397491455078,
+      357.3092956542969
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1\nσ\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R135-2011.pdf",
+    "source_sha256": "0add371543693a99c7602efd5213732c9b5a2a01aaacf87c88df26e0ab29ecb4"
+  },
+  {
+    "evidence_id": "R135-P003-B00057",
+    "paper_id": "R135",
+    "pdf_page": 3,
+    "bbox": [
+      75.45235443115234,
+      333.083984375,
+      86.71785736083984,
+      341.53826904296875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2\n1\nt\nα\n+\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R135-2011.pdf",
+    "source_sha256": "0add371543693a99c7602efd5213732c9b5a2a01aaacf87c88df26e0ab29ecb4"
+  },
+  {
+    "evidence_id": "R135-P003-B00058",
+    "paper_id": "R135",
+    "pdf_page": 3,
+    "bbox": [
+      75.45535278320312,
+      390.6839904785156,
+      82.62478637695312,
+      399.13836669921875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "3t\nα\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R135-2011.pdf",
+    "source_sha256": "0add371543693a99c7602efd5213732c9b5a2a01aaacf87c88df26e0ab29ecb4"
+  },
+  {
+    "evidence_id": "R135-P003-B00059",
+    "paper_id": "R135",
+    "pdf_page": 3,
+    "bbox": [
+      102.71881103515625,
+      462.64605712890625,
+      226.80348205566406,
+      471.6589050292969
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Figure 7.  Forney Algorithm module  \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R135-2011.pdf",
+    "source_sha256": "0add371543693a99c7602efd5213732c9b5a2a01aaacf87c88df26e0ab29ecb4"
+  },
+  {
+    "evidence_id": "R135-P003-B00060",
+    "paper_id": "R135",
+    "pdf_page": 3,
+    "bbox": [
+      73.08000183105469,
+      489.8262023925781,
+      259.41375732421875,
+      500.9945983886719
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "III. \nOPTIMIZATION OF  RS(31,15)  DECODER \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R135-2011.pdf",
+    "source_sha256": "0add371543693a99c7602efd5213732c9b5a2a01aaacf87c88df26e0ab29ecb4"
+  },
+  {
+    "evidence_id": "R135-P003-B00061",
+    "paper_id": "R135",
+    "pdf_page": 3,
+    "bbox": [
+      36.71609878540039,
+      511.30621337890625,
+      291.3180236816406,
+      591.24462890625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "A. Improvement of Key Equation Solver Module \nFor RS (31, 15) code, to deal with one code word, \nsyndrome computation module need 31 clock cycles, the key \nequation solver module, if using RIBM algorithm, only need \n16 clock cycles. Also, Chien Search and Forney Algorithm \nmodule require 31 clock cycles. The pipeline diagram between \nmodules is shown in Fig.8. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R135-2011.pdf",
+    "source_sha256": "0add371543693a99c7602efd5213732c9b5a2a01aaacf87c88df26e0ab29ecb4"
+  },
+  {
+    "evidence_id": "R135-P003-B00062",
+    "paper_id": "R135",
+    "pdf_page": 3,
+    "bbox": [
+      78.36000061035156,
+      692.4437255859375,
+      248.9913330078125,
+      701.45654296875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Figure 8.  The pipeline diagram of RIBM algorithm \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R135-2011.pdf",
+    "source_sha256": "0add371543693a99c7602efd5213732c9b5a2a01aaacf87c88df26e0ab29ecb4"
+  },
+  {
+    "evidence_id": "R135-P003-B00063",
+    "paper_id": "R135",
+    "pdf_page": 3,
+    "bbox": [
+      306.7160949707031,
+      53.751983642578125,
+      561.3189086914062,
+      197.5157470703125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "From the diagram above we can see, the processing cycle \nof key equation(16) is much shorter than the other modules' \nprocessing cycles(31).Thus, though the processing delay of \nkey equation module is short, this do nothing with the \nthroughput rate of whole decoding system. To deal with each \ncode word, key equation module is idle at\n2\n15\nn\nt\n−\n=\n  clock \ncycles .The key equation module is the most complex part in \nRS decoder, its hardware resources occupy more than half of \nthe whole decoder's resources. That’s to say, large part of \nhardware resources are idle at almost half of time, so the \nutilization of hardware resources is too low. Especially when \nn  becomes larger, this situation becomes more apparent. \nForm this point of view, we can make some changes.  \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R135-2011.pdf",
+    "source_sha256": "0add371543693a99c7602efd5213732c9b5a2a01aaacf87c88df26e0ab29ecb4"
+  },
+  {
+    "evidence_id": "R135-P003-B00064",
+    "paper_id": "R135",
+    "pdf_page": 3,
+    "bbox": [
+      498.42132568359375,
+      217.01675415039062,
+      515.5181884765625,
+      222.46263122558594
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1( )\ni\nr\nδ +\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R135-2011.pdf",
+    "source_sha256": "0add371543693a99c7602efd5213732c9b5a2a01aaacf87c88df26e0ab29ecb4"
+  },
+  {
+    "evidence_id": "R135-P003-B00065",
+    "paper_id": "R135",
+    "pdf_page": 3,
+    "bbox": [
+      376.55999755859375,
+      361.6037902832031,
+      490.8051452636719,
+      370.61663818359375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Figure 9.  The PEC processor unit \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R135-2011.pdf",
+    "source_sha256": "0add371543693a99c7602efd5213732c9b5a2a01aaacf87c88df26e0ab29ecb4"
+  },
+  {
+    "evidence_id": "R135-P003-B00066",
+    "paper_id": "R135",
+    "pdf_page": 3,
+    "bbox": [
+      393.1204833984375,
+      386.5481262207031,
+      405.31036376953125,
+      394.26593017578125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "0( )r\nδ\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R135-2011.pdf",
+    "source_sha256": "0add371543693a99c7602efd5213732c9b5a2a01aaacf87c88df26e0ab29ecb4"
+  },
+  {
+    "evidence_id": "R135-P003-B00067",
+    "paper_id": "R135",
+    "pdf_page": 3,
+    "bbox": [
+      333.8399963378906,
+      498.4037780761719,
+      533.591552734375,
+      507.4166259765625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Figure 10.  The C_RIBM architecture for RS (31, 15) decoder \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R135-2011.pdf",
+    "source_sha256": "0add371543693a99c7602efd5213732c9b5a2a01aaacf87c88df26e0ab29ecb4"
+  },
+  {
+    "evidence_id": "R135-P003-B00068",
+    "paper_id": "R135",
+    "pdf_page": 3,
+    "bbox": [
+      306.7160949707031,
+      517.3123168945312,
+      561.3612060546875,
+      648.6172485351562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "As the architecture of RIBM algorithm is the regularity of \nhomogenous systolic array, in which the structure of each PE \ncomputing units are the same. And key equation module's \nshort processing delay does nothing with the throughput of \nwhole decoding system, so we can fold the PE units, to \nachieve the purpose of time to area. To be specific, it is 32 \nclock cycles can be used to deal with one code word (original \nonly 16 clock cycles). The architecture of PE unit is changed \nto PEC unit (Fig.9).Therefore, the key equation solving \nmodule consist of 12 PEC units and 1 PE unit (original 25 PE \nmodules required), in which the structure of CONTRAL unit \nis essentially unchanged.   \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R135-2011.pdf",
+    "source_sha256": "0add371543693a99c7602efd5213732c9b5a2a01aaacf87c88df26e0ab29ecb4"
+  },
+  {
+    "evidence_id": "R135-P003-B00069",
+    "paper_id": "R135",
+    "pdf_page": 3,
+    "bbox": [
+      306.7160949707031,
+      654.4925537109375,
+      561.2920532226562,
+      709.2233276367188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Next, QuartusII platform is chosen to verify RIBM \nalgorithm and improved RIBM (C_RIBM) algorithm, and the \nFPGA chip is EP3C16U484C8 of Altera Corporation's \nCycloneIII series. \n \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R135-2011.pdf",
+    "source_sha256": "0add371543693a99c7602efd5213732c9b5a2a01aaacf87c88df26e0ab29ecb4"
+  },
+  {
+    "evidence_id": "R135-P004-B00070",
+    "paper_id": "R135",
+    "pdf_page": 4,
+    "bbox": [
+      36.720001220703125,
+      93.94403076171875,
+      287.6275939941406,
+      108.608642578125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "RIBM \n25 \n50 \n25 \n16 \nmul\nadd\nT\nT\n+\n \n197M \n1103 \n",
+    "overlapping_table_regions": [
+      "R135-P004-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R135-2011.pdf",
+    "source_sha256": "0add371543693a99c7602efd5213732c9b5a2a01aaacf87c88df26e0ab29ecb4"
+  },
+  {
+    "evidence_id": "R135-P004-B00071",
+    "paper_id": "R135",
+    "pdf_page": 4,
+    "bbox": [
+      36.720001220703125,
+      113.2640380859375,
+      283.54705810546875,
+      127.9285888671875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "C_RIBM \n13 \n26 \n25 \n32 \nmul\nadd\nT\nT\n+\n \n199M \n871 \n",
+    "overlapping_table_regions": [
+      "R135-P004-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R135-2011.pdf",
+    "source_sha256": "0add371543693a99c7602efd5213732c9b5a2a01aaacf87c88df26e0ab29ecb4"
+  },
+  {
+    "evidence_id": "R135-P004-B00072",
+    "paper_id": "R135",
+    "pdf_page": 4,
+    "bbox": [
+      36.7218017578125,
+      138.47225952148438,
+      291.2581481933594,
+      230.28106689453125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": " As the two algorithms' critical path delay are all the delay \nof adder and multiplier˄ mul\nadd\nT\nT\n+\n˅, so the maximum frequency \nthat they can work is basically consistent. The PEC module, \nrelative to the PE module, adds the number of registers. But \ndue to folding, it reduces the overall number of multipliers and \nadders. So C_RIBM algorithm saves about 20% of the \nresources than RIBM algorithm. This also reflects the FPGA \ndesign principle-the balance of time and area. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R135-2011.pdf",
+    "source_sha256": "0add371543693a99c7602efd5213732c9b5a2a01aaacf87c88df26e0ab29ecb4"
+  },
+  {
+    "evidence_id": "R135-P004-B00073",
+    "paper_id": "R135",
+    "pdf_page": 4,
+    "bbox": [
+      81.5999984741211,
+      319.59765625,
+      173.01119995117188,
+      334.6260681152344
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2\n0\n1\n2\n( )\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R135-2011.pdf",
+    "source_sha256": "0add371543693a99c7602efd5213732c9b5a2a01aaacf87c88df26e0ab29ecb4"
+  },
+  {
+    "evidence_id": "R135-P004-B00074",
+    "paper_id": "R135",
+    "pdf_page": 4,
+    "bbox": [
+      133.0809783935547,
+      320.4059753417969,
+      290.2940368652344,
+      341.8809814453125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "<\n<\n<<<\n<\n                      (2) \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R135-2011.pdf",
+    "source_sha256": "0add371543693a99c7602efd5213732c9b5a2a01aaacf87c88df26e0ab29ecb4"
+  },
+  {
+    "evidence_id": "R135-P004-B00075",
+    "paper_id": "R135",
+    "pdf_page": 4,
+    "bbox": [
+      36.71609878540039,
+      357.832275390625,
+      291.35992431640625,
+      430.4352111816406
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The Chien Search algorithm and Forney algorithm all need \nto use the part\n( )\nodd x\nσ\n. From Fig.6 and Fig.7, it can be seen \nthat part \n( )\nodd x\nσ\n of the two algorithms' architecture is indeed \nduplicate, so it can be considered to combine Chien Search \nalgorithm and Forney algorithm, to improve resource \nutilization. The architecture after merger is shown in Fig.11. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R135-2011.pdf",
+    "source_sha256": "0add371543693a99c7602efd5213732c9b5a2a01aaacf87c88df26e0ab29ecb4"
+  },
+  {
+    "evidence_id": "R135-P004-B00076",
+    "paper_id": "R135",
+    "pdf_page": 4,
+    "bbox": [
+      55.40803909301758,
+      439.9088134765625,
+      162.11483764648438,
+      445.8198547363281
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "0\nσ\n2\nσ\neven\nσ\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R135-2011.pdf",
+    "source_sha256": "0add371543693a99c7602efd5213732c9b5a2a01aaacf87c88df26e0ab29ecb4"
+  },
+  {
+    "evidence_id": "R135-P004-B00077",
+    "paper_id": "R135",
+    "pdf_page": 4,
+    "bbox": [
+      55.769798278808594,
+      481.0679931640625,
+      161.3686065673828,
+      486.9799499511719
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1\nσ\n3\nσ\nodd\nσ\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R135-2011.pdf",
+    "source_sha256": "0add371543693a99c7602efd5213732c9b5a2a01aaacf87c88df26e0ab29ecb4"
+  },
+  {
+    "evidence_id": "R135-P004-B00078",
+    "paper_id": "R135",
+    "pdf_page": 4,
+    "bbox": [
+      54.68804168701172,
+      521.4467163085938,
+      160.89540100097656,
+      527.429443359375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "0\nω\n1\nω\n1\nt\nω −\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R135-2011.pdf",
+    "source_sha256": "0add371543693a99c7602efd5213732c9b5a2a01aaacf87c88df26e0ab29ecb4"
+  },
+  {
+    "evidence_id": "R135-P004-B00079",
+    "paper_id": "R135",
+    "pdf_page": 4,
+    "bbox": [
+      54.119998931884766,
+      558.2838134765625,
+      273.2356872558594,
+      567.296630859375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Figure 11.  Chien Search and Forney Algorithm module after merge \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R135-2011.pdf",
+    "source_sha256": "0add371543693a99c7602efd5213732c9b5a2a01aaacf87c88df26e0ab29ecb4"
+  },
+  {
+    "evidence_id": "R135-P004-B00080",
+    "paper_id": "R135",
+    "pdf_page": 4,
+    "bbox": [
+      306.71875,
+      95.63412475585938,
+      561.33349609375,
+      194.05535888671875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Modemsim 6.5 and QuartusII 8.0 are chosen to verify the \nperformance of RS (31, 15) decoder, and the FPGA chip is \nEP3C16U484C8 (CycloneIII). After compilation, the total \nnumber of logic elements is 1512, while the maximum clock \nfrequency is 161.21M, which can meet the needs of tactical \ndata link in data exchange. After 64 clock cycles' inherent \ndelay, the RS decoder can output continuous decoding \ninformation. Here is the simulation diagram of the RS (31, 15) \ndecoder using RIBM_C algorithm. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R135-2011.pdf",
+    "source_sha256": "0add371543693a99c7602efd5213732c9b5a2a01aaacf87c88df26e0ab29ecb4"
+  },
+  {
+    "evidence_id": "R135-P004-B00081",
+    "paper_id": "R135",
+    "pdf_page": 4,
+    "bbox": [
+      354.4800109863281,
+      287.8038024902344,
+      513.02001953125,
+      296.816650390625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Figure 12.  Simulation waveforms of RS decoder \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R135-2011.pdf",
+    "source_sha256": "0add371543693a99c7602efd5213732c9b5a2a01aaacf87c88df26e0ab29ecb4"
+  },
+  {
+    "evidence_id": "R135-P004-B00082",
+    "paper_id": "R135",
+    "pdf_page": 4,
+    "bbox": [
+      36.720001220703125,
+      480.643798828125,
+      560.8250732421875,
+      641.8745727539062
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "[1] E. Petre, G. Masera, \"A parametrical architecture for reed-solomon \ndecoders,\" IEEE, pp.81-8, 1996. \n[2] L. Hanho, \"High-speed VLSI a rchitecture for paralle Reed-Solom on \ndecoder,\" IEEE Trans. on Very Large Scale Integration (VLSI) Systems, \nVol.11, pp.288-294, 2003. \n[3] Guo Kun,  Hei Yong, Qiao Shushan. Low-complexity architecture of RS \ndecoder for CMMB system[J]. IEEE International Conference on ASIC, \n2009, 10(8): 1003-1006. \n[4] R.E.Blahut, Theory and Practice ofError-Control Codes. Reading, \nMA:Addison-Wesley, 1983. \n[5] E.R.Berlekamp, Algebraic Coding Theory. New York: McGraw-Hill, \n1968. (Revised ed.-Laguna Hills, CA: Aegean Park, 1984). \n[6] DILIP V Sarwate㧘NARESH R Shanbhag. High-Speed Architectures \nfor \nReed-Solomon \nDecoders. \nIEEE \nTransactions \nVery \nLarge \nScaleintegration(VLSI) Systems[J], 2001, 9(5):641-655.  \n \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R135-2011.pdf",
+    "source_sha256": "0add371543693a99c7602efd5213732c9b5a2a01aaacf87c88df26e0ab29ecb4"
+  }
+]

@@ -1,0 +1,116 @@
+HQC.PKE-DECRYPT fed with the secret key and the received
+ciphertext, retrieving the original conﬁdential message m
+unless a decryption failure occurs. To distinguish between the
+two possible scenarios and also provide security against active
+attackers, which may have mangled the received ciphertext
+ctx, the HHK transformation followed by the decapsulation
+procedure mandates to compare the ctx value with the output
+obtained from the (re-)computation of the routine HQC.PKE-
+ENCRYPT, which in turn requires also the re-computation of
+the ephemeral value θ fed to it as last input parameter. If
+the retrieved secret message m′ matches the one that was
+actually encrypted, the outcome of such process (lines 2 and
+3 of Algorithm 5) will yield a value ctx′ matching the actual
+ciphertext ctx (check performed at line 4). In case the recom-
+puted ciphertext ctx′ does not match the received one, the last
+version of the ofﬁcial HQC speciﬁcation (Apr. 2023) forces the
+so-called implicit rejection, that is computation of the HASH-K
+function fed with the concatenation of the received ciphertext
+and the binary string δ included in the secret key, instead of
+the conﬁdential message chosen randomly by the party which
+performed the HQC.KEM encapsulation procedure.
+III. HQC HARDWARE DESIGN
+In this section, we describe our design to realize the
+full HQC KEM hardware module. Our RTL design is
+organized with a Finite State Machine (FSM) orchestrat-
+ing accesses to memories as well as computations of
+arithmetic functional units, RS-RM encoders and decoders,
+Hash functions and CSPRNG modules. We ﬁrst describe
+the design of each computational unit/module (see Sub-
+sections III-A, III-B, III-C), and subsequently provide a de-
+scription of the optimized schedule followed by our FSM-
+based controllers (see Sub-section III-D) to compute the
+HQC.KEM-KEYGEN, -ENCAPSULATE, and -DECAPSULATE
+primitives, which in turn use the HQC.PKE-KEYGEN, -
+ENCRYPT, and -DECRYPT primitives (that include the execu-
+tion of speciﬁc CSPRNG algorithms), as well as the HASH-G
+and HASH-K hash functions. HQC.PKE primitives use poly-
+nomial multiplications between elements in R=F2[x]/(xp −
+1). In particular, the algorithm executed by the HQC.PKE-
+KEYGEN requires one multiplication between elements in R,
+where the polynomial employed as a second factor has only
+w non-null coefﬁcients, with w ≪p. Thus, we realize the ﬁrst
+factor as a dense polynomial, i.e., a sequence of p binary coef-
+ﬁcients in little-endian format organized as a list of ⌈p
+B ⌉words
+with a conﬁgurable bit-length B (e.g., B ∈{32, 64, 128}), and
+the second one as a sparse polynomial, i.e., a sequence of 16-
+bit unsigned integers each of which is the exponent of the non-
+null monomial term xi, 0 ≤i ≤p−1. The algorithm executed
+by the HQC.PKE-ENCRYPT requires two multiplications in
+R to compute the ciphertext. Each multiplication exhibits the
+ﬁrst factor as a dense polynomial, while the second one is
+a sparse polynomial with a number of coefﬁcients wr ≪p.
+Finally, the algorithm executed by the HQC.PKE-DECRYPT
+requires one multiplication in R, where the ﬁrst factor is a
+dense polynomial and the second one is a sparse polynomial
+with w ≪p non-null coefﬁcients.
+A. Arithmetic Units
+HQC.KEM requires only additions and multiplications be-
+tween polynomials in R, as the single required subtraction is
+realized as an addition due to the arithmetic in F2[x].
+1) Polynomial Adder.: We add/subtract two dense poly-
+nomials xor-ing them coefﬁcient-wise. As the operands are
+stored in memories as sequences of B-bit wide words, ⌈p
+B ⌉
+word-wise xors are carried out. HQC.PKE-ENCRYPT requires
+two additions between a sparse and a dense polynomial,
+producing a dense result, while HQC.PKE-keygen performs
+one such operation. We realize such an addition by ﬂipping
+the bits of the dense operand in the positions indicated by the
+sparse one. Each index of the sparse polynomial is stored as
+16-bits unsigned integer: we thus split it determining the dense
+operand word address (as the highest 16−log2(B) bits of the
+index encoding), and the position of the bit to be ﬂipped within
+the word (as the lowest log2(B) bits of the index encoding).
+Since two consecutive indexes may ﬂip bits in the same result
+word, creating a read-after-write data dependency, pipelining
+the adder circuit would not improve its performance, when
+memory access latencies are taken into account. We therefore
+employ a sequential architecture, also motivated by the low
+weight of the sparse polynomials (see Table I).
+2) Polynomial Multiplier.: The HQC.KEM primitives re-
+quire only multiplications where one operand is a sparse
+polynomial and the other is dense one. While sub-quadratic
+approaches for generic polynomial multiplication exist, we
+note that, in the HQC case, where the amount of non-null
+coefﬁcients of one of the factors is w ≈O(√p) out of p,
+the schoolbook approach has an asymptotic complexity of
+O(p1.5), which is already better than the one of the Karatsuba
+approach. Furthermore, the schoolbook method does not hide
+large constants within the asymptotic notation, and allows for
+a resource-sparing implementation. In particular, we adopt a
+shift-and-add approach for our multiplier, where the dense
+operand is shifted by an amount speciﬁed by each index
+of the sparse operand, and added to the result. We reduce
+the memory requirements to the minimum possible by im-
+mediately reducing modulo xp −1 the shifted polynomial to
+be added. This is possible through a simple change in the
+location where the coefﬁcients of the dense polynomial are
+added, as the polynomial modular reduction modulo xp −1
+amounts to a bit-wise xor of the coefﬁcients of degrees
+greater or equal than p onto the coefﬁcients of the monomials
+of the result having a degree lower by exactly p units. Our
+word-wise shift-and-add approach rotates and accumulates a
+B-bit word at a time, in turn taking w · ⌈p
+B ⌉clock cycles
+and using ⌈p
+B ⌉memory blocks to store the result. We note
+that this algorithm runs in constant time as the memories
+of our RTL design are uncached, thus fully eliminating the
+timing side channel which would be present in an analogue
+software implementation. Furthermore, our design of the dense
+by sparse polynomial multiplier parallelizes the addition of up
+434
+2024 IEEE International Symposium on Hardware Oriented Security and Trust (HOST)
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 10:43:38 UTC from IEEE Xplore.  Restrictions apply. 

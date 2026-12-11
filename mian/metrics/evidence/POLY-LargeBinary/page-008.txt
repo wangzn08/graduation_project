@@ -1,0 +1,108 @@
+D. Zoni et al.: Flexible and Scalable FPGA-Oriented Design of Multipliers for Large Binary Polynomials
+Algorithm 1 Bit-Level Combinational Multiplication. A and
+B Are BW-Bit Digits, R Is (2BW −1)-Bit Long. A[i], B[i] and
+R[i] Indicate Single Bits
+1: function [R] CombinationalMul(A, B)
+2:
+for i ∈0 : BW −1 do
+3:
+for j ∈0 : BW −1 do
+4:
+R[i + j] = R[i + j] ⊕(A[i] · B[j]);
+5:
+end for
+6:
+end for
+7: end function
+module, the Combinational BW x BW Multiplier
+performs the multiplication between two digits (see Figure 5).
+In particular, Algorithm 1 details the steps to perform the bit-
+level combinational multiplication of the two BW-bit digits
+according to the schoolbook multiplication algorithm.
+The Comba multiplier schedules the BW × BW multipli-
+cations according to the strategy proposed by Comba, i.e.,
+producing a single BW-bit digit of the result at a time, by
+computing all the partial products contributing to it. This
+approach minimizes the number of bits required to maintain
+in memory the sum of the partial products. To implement this
+strategy, two BW-bit registers, reg1 and reg0, are employed to
+store the sum of all the contributions to the said portion of the
+result. reg1 and reg0 store respectively the BW most and least
+signiﬁcant bits of the XOR of partial products computed by
+the combinational multiplier. When the computation of the
+sum is completed, the least signiﬁcant BW bits, i.e., the BW
+bits stored in reg0, are committed to the output of the Comba
+Multiplier, while the most signiﬁcant ones, i.e., the BW bits
+stored in reg1, are copied over in reg0.
+IV. EXPERIMENTAL EVALUATION
+This section discusses the results of the proposed hardware
+multiplier in terms of area, timing and performance (execu-
+tion time) with the ﬁnal goal of highlighting the ﬂexibility and
+the scalability of our solution. To demonstrate the ﬂexibility,
+we employed the LEDAcrypt public-key cryptosystem as our
+representative use case for large-degree binary polynomial
+multiplications.
+To demonstrate the scalability, the proposed multiplier has
+been implemented on all the FPGAs of the mid-range Xilinx
+Artix-7 family, while results are only reported for the smallest
+and the largest FPGA in the family. We note that the Xilinx
+Artix-7 family offers the best performance per dollar and it
+has been suggested as the reference FPGA family target by
+NIST for its post-quantum cryptography competition. Perfor-
+mance results are compared with a state-of-the-art software
+implementation running on an Intel i7 processor.
+The rest of this section is organized in three parts.
+Section IV-A overviews the LEDAcrypt cryptosystem, with
+emphasis on both the operand size and the computa-
+tional impact of the polynomial multiplication. Section IV-B
+details the experimental settings encompassing both hard-
+ware and software. Last, the experimental results in terms
+of resource utilization and performance are discussed in
+Section IV-C.
+A. LEDAcrypt CRYPTOSYSTEM
+We consider the Public-Key Cryptosystem (PKC) from the
+LEDAcrypt post-quantum cryptography suite [28] as a repre-
+sentative use case for a large-degree binary polynomial mul-
+tiplier. The LEDAcrypt PKC is a code-based cryptosystem
+that relies on the McEliece [3] cryptoscheme and employs
+a QC-LDPC code. LEDAcrypt is one of the ﬁnalists in the
+National Institute of Standards and Technology (NIST) ini-
+tiative for the standardization of quantum-resistant public-key
+cryptosystems.
+The code underlying the PKC has code word length pn0
+and information word length p(n0 −1), where n0∈{2, 3, 4}
+and p is a large prime number. The LEDAcrypt PKC provides
+three security levels (equivalent respectively to AES-128,
+AES-192 and AES-256) and for each security level three
+different code rates, i.e., three different values of n0. To each
+of these nine conﬁgurations corresponds a polynomial degree
+p (see Table 1).
+The encryption function of the LEDAcrypt PKC takes as its
+inputs a plaintext message composed as a 1×p(n0−1) binary
+vector u, an error vector composed as a 1×pn0 binary vector e
+and a public key G structured as (n0 −1)×n0 circulant blocks
+with size p×p.
+The ciphertext c is then computed as:
+c = u · G + e
+Because of the systematic form and the quasi-cyclic nature
+of G, the u · G matrix multiplication corresponds to n0 −1
+polynomial multiplications in Z2[x]/(xp + 1). These n0 −1
+multiplications are the most computationally expensive parts
+of the encryption algorithm, since the other operation is a
+computationally far simpler bitwise XOR.
+The experimental results detailed in this section have
+been
+obtained
+for
+binary
+polynomials
+corresponding
+to each of the nine conﬁgurations of the LEDAcrypt
+PKC, i.e., binary polynomial multiplications have been
+evaluated for polynomials of degree p for each conﬁg-
+uration [29]. LEDAcrypt conﬁgurations and their corre-
+sponding polynomial degrees are shown in more detail
+in Table 1.
+TABLE 1. Polynomial degrees of LEDAcrypt PKC configurations.
+75816
+VOLUME 8, 2020

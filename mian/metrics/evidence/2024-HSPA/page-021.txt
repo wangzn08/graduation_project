@@ -1,0 +1,51 @@
+High-Throughput Sparse Polynomial Multiplication Accelerators for Code-Based PQC
+16:21
+extended architecture of Reference [32] has very large resource usage, and we just obtained its
+performance following the parameter sets of HQC-128 and BIKE Level 1.
+Comparison and Discussion. As seen from Table 3, the proposed two accelerators have more
+balanced area-time complexities than the high-speed structure extended from Reference [32] (see
+Figure 1). Though the extended high-speed version of Reference [32] involves very low latency, its
+resource usage is huge (e.g., 278 BRAMs for HQC-128) and thus is not ideal for general-purpose
+high-performance applications. To have a balanced comparison, we have also adopted the strategy
+proposed in [17] (used in Reference [32] as well) that 1 BRAM equals to 70 CLBs to calculate the
+overall weighted ADP. One can see that the proposed memory-based Accelerator-I involves 56.84%
+and 80.25% smaller ADP than the extended high-speed version of Reference [32], for HQC-128
+and BIKE Level 1, respectively. While comparing with the proposed Accelerator-II, the extended
+high-speed structure of [32] has 0.84% less ADP for HQC-128 but involves 22.14% larger ADP for
+BIKE Level 1, i.e., the proposed Accelerator-II has better balanced area-time complexities than the
+extended version of Reference [32].
+Apart from the normalized ADP comparison, we also want to emphasize the fact that the exist-
+ing design (extended of [32], see Figure 1) probably is not practical for actual applications due to its
+large resource usage. The proposed Accelerator-I, built on the proposed PSA algorithm, is desirable
+for quite a number of high-performance applications because of its small area occupation and high
+throughput capability. In some memory-demanding applications, however, we recommend using
+the proposed Accelerator-II since it does not require any memory usage (benefited from the pro-
+posed PWP-based method). Note that the proposed Accelerator-II processes all the computation-
+related operations such as loading, shifting, accumulation, and even outputting in the correspond-
+ing structure (which potentially increases the resource usage). Nevertheless, its resource usage is
+still considered as decent and its throughput is very high (as revealed in Tables 2 and 3), and can
+be extended to build high-speed code-based cryptoprocessors with small memory usage.
+Further Discussion and Future Research. The proposed two accelerators have constant op-
+erational time (connecting with Sections 3 and 4), and hence are considered as secure against
+regular timing attacks [28]. However, for related side-channel power and fault attack resistances,
+we recommend this research as one of our future exploration directions as these attacks generally
+require sophisticated attack setups and dedicated countermeasure designs.
+Other future research can also be: (i) extending the proposed sparse polynomial multiplication
+accelerators to the actual cryptographic processor designs for HQC/BIKE (which will be desirable
+when the NIST fourth-round PQC standardization process is completed [1]); (ii) developing new
+design techniques to obtain a unified accelerator (a more parameterized design) for different v
+and/or security levels; (iii) propose novel implementation strategies to deploy other resources like
+DSPs (dedicated designs to be designed to conduct parallel operations in each DSP to compensate
+the overhead) to obtain further efficiency.
+Side-Channel Considerations. The parallel processing featured Accelerator-I, and the
+sequential shifting operations in Accelerator-II’s LS Component could potentially expose power
+consumption patterns, which may be vulnerable to differential power analysis. Future implemen-
+tations could incorporate countermeasures such as masking techniques for intermediate value
+randomization and power consumption balancing circuits. However, these protective measures
+commonly introduce overhead in area utilization and reduce performance. Evaluate the security-
+performance tradeoff by validating it through differential power analysis, which would be valuable
+for security-critical applications. We believe comprehensive side-channel security analysis and
+implementation of corresponding countermeasures are important directions for future research.
+Related Works. Traditional way of implementing polynomial multiplication over F2 (binary
+field) can be seen in quite a number of literature works [10, 13, 14, 16, 20, 22, 23, 27, 34, 36]. Most
+ACM Trans. Embedd. Comput. Syst., Vol. 24, No. 1, Article 16. Publication date: December 2024.

@@ -1,0 +1,73 @@
+Ras, Loiseau, Carmona, Pontié, Renault, Smith, Valea
+21
+Table 6: Configurations of supported operations by opcode. The vector operations in the
+last columns support ML-KEM optimizations discussed in §6.1.
+Opcode
+Operation
+Opcode
+Operation
+Opcode
+Vector operation
+0100
+NTT
+0100
+FFTLCH
+0101
+kNTT
+0001
+INTT
+1100
+FFTLCH + LOAD
+0011
+kPWM
+0010
+PWM
+0001
+IFFTLCH
+1010
+kACCUMULATE
+0010
+PWMLCH
+1011
+kACCUMULATE + LOAD
+on the other hand, HQC128 uses one polynomial size while HQC192 and HQC256 use
+another.
+5.2
+Resource consumption
+Table 7 breaks down resource consumption for our design (post-implementation), including
+the major submodules described in §4.2.1 and the four components of the SBU seen
+in §4.1. The most area-consuming module in Phoenix is the Processing element block,
+containing two SBU units and accounting for more than 65% of the LUTs and 76% of the
+FFs. Within each SBU, the major contribution is the agile modular multipler (COMP3),
+accounting for 66% of the total LUTs and 40% of the FFs. The remaining 60% of FFs are
+needed for data synchronization. Contrary to traditional NTT-based hardware design, our
+SBUs do not use DSP resources (this will be important for the area comparison in §5.4).
+COMP4 is the smallest design sub-block in the SBU, due to the absence of the division-by-2
+feature.
+The Polynomial Memories block contains 8 BRAM, 4 in each sub-block. For the
+Constant Memories block, the two TWF ROM memory banks for ML-KEM require
+2 × 256 × 16 bits, and are mapped into a half BRAM instance. The HQC constant memory
+banks only require 16 × 32-bits ROMs each; these are not mapped into BRAMs, but rather
+implemented using LUTs and FFs. The 15% of FFs of Phoenix are used for data and
+address synchronization because of the internal latency in the SBU units. Finally, the
+Control Unit accounts for 16% of LUTs and 33 internal FSM states. This non-negligible
+percentage shows the complexity of this block in managing a variety of operations on
+polynomials of different lengths.
+The lack of existing FAFFT hardware implementations prevents us from measuring
+the real advantage in resource consumption of the integrated sharing strategy in Phoenix.
+Our new main objectives will be to demonstrate the performance alignment, as well as
+the overhead due to agility, of our accelerator compared with state-of-the-art FAFFT and
+NTT implementations.
+5.3
+FAFFT performance with PHOENIX
+In this section, we analyse the impact of Phoenix on a single polynomial multiplication, at
+all HQC security levels, using the FAFFT. Since there is no previous hardware acceleration
+of FAFFT to compare for comparison, we compare Phoenix against our own software-only
+FAFFT implementation running on the same target platform (described above), operating
+at 125MHz. Table 8 shows the improvement in a single FAFFT polynomial multiplication.
+As we can see, the operational steps targeted for the acceleration are FFTLCH, PWMLCH
+and FFTLCH. On these steps, Phoenix speeds up performance by two orders of magnitude.
+Other represents clock cycles during a whole polynomial multiplication dedicated to
+operations that are not reported in Table 8. This cost is higher in HW-SW implementations
+due to memory transfer between the software and Phoenix. In the two case studies
+reported, the overall polynomial multiplication is accelerated by 3.3× and 3.5× respectively.

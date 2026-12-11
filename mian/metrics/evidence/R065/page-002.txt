@@ -1,0 +1,135 @@
+Ghosh, A Novel VLSI Architecture for ...                              147  
+ 
+We are extending the sign bit using string of 1s and S*(i,j) 
+as shown in Fig. 1. S*(i,j) represents the output of X-NOR 
+operation between Hrom (i, j) and  x(j,i)(7)  as shown in Fig. 
+2. For negative value of pixel (results from multiplication of 
+pixel value and Hadamard matrix), x(j,i)(7) = ‘1’, otherwise  
+x(j,i)(7) = ‘0’. When x(j,i)(7) = ‘1’, the 1’s complement is 
+achieved in hardware by passing this value through an 
+inverter as shown in Fig. 2. To obtain 2’s complement, we 
+add S= ‘1’ in the LSB and also add S*(i,j)= ‘0’ at the 8th bit 
+position. The value of X is either ‘0’ or ‘1’. Table I shows 
+the truth table for  S and S*. Fig. 3 shows the 
+interconnection of ‘W’ numbers  of  4:2 compressor cells in 
+a 4:2 compressor block. Fig. 4 shows a single 4:2 
+compressor cell.To reduce the computational complexity we 
+can precompute the sum of all strings of 1s and  S 
+separately. Table I shows that ‘S’=1 when the elements of 
+WH matrix is (-1) during multiplication of single row of 
+WH matrix with input column vector. In 0th row of WH 
+matrix, all are positive terms, so sum of all ‘S’ = 0. In rows 
+1-7, 50% terms are (+1) and 50% terms are (-1), so sum of 
+all ‘S’=4. 
+The total number of strings of 1’s in Fig. 1 (as shown 
+within dotted rectangular box) is 8. Addition of these, results 
+a value of ‘11100000000000’. Since the width of the final 
+result will be 11 bits, we can discard the bits above 10th bit 
+position. Hence, the value for the sum of strings of 1s 
+becomes ‘00000000000’. On the other hand, sum of all ‘S’ 
+is ‘00000000Z00’. Here Z= ‘0’,for row 0 and Z= ‘1’ for 
+rows 1-7. So, adding both the values of sum of strings of 1s 
+and sum of all S, we get the compensating value of 
+“00000000Z00” which is added in the STAGE -4 of this 
+algorithm.The datapath and controller of the design is 
+briefly  
+discussed in the next section. 
+ 
+Table I: Truth table for S, S* 
+ 
+ 
+3. Datapath and Controller  
+ 
+Top level block diagram of  Fast WHT  architecture for 
+(8x8) image matrix block is shown in Fig. 5. It consists of a 
+controller, Hrom (8x8) and datapath. Detailed architecture 
+of the data path is shown in Fig.6. The following signals that 
+are used in the data path are mentioned below with their 
+functionality:- 
+i) CPU i/f – CPU interface. 
+ii) hromaddr – Address of Hrom. 
+iii) rdstrb – ‘strobe’ to read input  memory.  
+iv) rdaddr –   address for input  memory read. 
+v) wrstrb – ‘strobe’ to write output memory. 
+vi) wraddr - address for output memory write.    
+vii) dinaddr – address for Front Register set. 
+viii) dinload-  load signal for Front Register.  
+ix) i0 – determines the row of Hadamard matrix. 
+x) shadowld – load signal for Shadow Register. 
+xi) datain – input data bus. 
+xii) dataout – output data bus. 
+4. Experimental Results  
+ 
+This section presents experimental results of synthesis under 
+the following constraints and conditions: 
+ 
+Class of Device: Virtex2, Device:2v1000-6fg456;  
+Voltage for synthesis & Post P&R STA: 1.5 V;  
+Temp.: 250 C;  
+IO type: LVCMOS (2.5 V);  
+Current driving capacity: 12 mA; 
+The programming language used is VHDL and the FPGA is 
+Xilinx based. The simulation is done in Modelsim.  
+  
+Table II compares the device utilization of different 
+architectures which are heterogeneous in terms of their 
+input-output configurations and their computing processes. 
+Synthesis results show that proposed architecture occupies   
+59.68% fewer Slice flip flops, 39.51% fewer  occupied 
+slices and 44.47% fewer  4-input LUTs  than [2]. When 
+compared with [5], the proposed architecture occupies 20% 
+fewer number of occupied slice and 30.8% fewer slice flip 
+flops but the number of 4-input LUTs is increased by 4.7% . 
+To compare the computing speed of these architectures, the 
+throughput is defined as the time interval for computing 
+transform of a (8×8) matrix of bytes starting from the 
+application of the first byte till the output of the complete 
+sixty fourth transformed word, as shown in Table III. The 
+FPGA implementation of the architecture, for N=8, results 
+in clock frequency of 101 MHz, power consumption of 424 
+mW. The energy consumption, calculated as power-latency 
+product, is 678.4 nJ, which is 20.6% lower than the 
+architecture [5] having the minimum value reported so far. 
+The throughput for a (8×8) block is 633.66ns which is 
+46.9% lower than the fastest architecture [5]. 
+The power is calculated with SDF (standard delay 
+format) annotated to design netlist at 40 MHz for simulation 
+of input (8x8) image matrix block with 8 bits per pixel. The 
+power latency product is calculated as (power × cycle 
+latency × clock period) for the proposed and the reference 
+architectures in Table III. Due to high power consumption, 
+the maximum operating frequency is less than the maximum 
+achievable frequency but at any operating frequency subject 
+to the   constraint of maximum frequencies of [2],[3],[5] and 
+proposed, the energy consumption is the least.  
+ 
+ 
+x(i,j)(7) 
+Hrom (i,j) 
+String 
+of ‘X’ 
+S 
+S* 
+0 
+0 
+as it is 
+0 
+1 
+0 
+1 
+1’s 
+complement 
+1 
+0 
+1 
+0 
+as it is 
+0 
+0 
+1 
+1 
+1’s 
+complement 
+1 
+1 
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 11:06:05 UTC from IEEE Xplore.  Restrictions apply. 

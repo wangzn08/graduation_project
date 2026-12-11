@@ -1,0 +1,172 @@
+2310
+IEEE TRANSACTIONS ON COMPUTERS, VOL. 74, NO. 7, JULY 2025
+Algorithm 3: HQC.PPKE-DECRYPT.
+Require: sk = γ ∈{0, 1}320, ctx = (u ∈R, v ∈F
+neni
+2
+)
+Ensure: m′ ∈{0, 1}k
+1: (y, x) ←CSPRNG(γ, Rw × Rw)
+2: m′ ←DECODEG(TRUNC([v∥0p−neni] −u · y))
+3: return m′
+TABLE I
+HQC PARAMETER SETS. PUBLIC FIXED CODES ARE SPECIFIED VIA THE
+[n, k, d] NOTATION. THE RIGHTMOST COLUMN REPORTS THE DECODING
+FAILURE RATE (DFR) OF EACH PARAMETER SET
+Sec.
+Param.
+Public concatenated code
+Polynomial ring R
+DFR
+level
+set
+Reed-Solomon
+Reed-Muller
+p
+w
+we=wr
+1
+HQC-128
+[46, 16, 31]
+[384, 8, 192]
+17669
+66
+75
+2−128
+3
+HQC-192
+[56, 24, 33]
+[640, 8, 320]
+35851
+100
+114
+2−192
+5
+HQC-256
+[90, 32, 59]
+[640, 8, 320]
+57637
+131
+149
+2−256
+of the message m with the public RS-RM code having gen-
+erator matrix G is then corrupted adding the ﬁrst neni < p
+bits obtained from the s · rb + e operation. The resulting vector
+v ∈Fneni
+2
+cannot be used to obtain m using the public RS-
+RM decoding algorithm alone, since we added far more error
+bits than its maximum correcting capability. The ciphertext is
+(u, v).
+The HQC.PPKE decryption algorithm (Alg. 3) starts by
+expanding the secret vector [x | y] ∈F2p
+2
+from the secret
+key sk = γ and subtracts from the polynomial v, derived
+from the second component v of the ciphertext, the product
+of the ﬁrst one u by the second element of the secret
+vector y. The resulting quantity, v −u · y can be shown
+to be close to a codeword of the RS-RM public code
+G
+as
+v −u · y = mG + (s · rb + e −h · rb · y −ra · y),
+and, since h · y = s −x from the keygen algorithm, we
+have
+that
+mG + (s · rb + e −s · rb + x · rb −ra · y) =
+mG + (e + x · rb −ra · y), all of which are polynomial with
+a small ﬁxed Hamming weight. Subsequently, the errors added
+to the codeword mG are removed by applying the RS-RM
+decoding algorithm for the given generation matrix G, and
+the original message is derived. The HQC.PPKE parameters
+(i.e., p, w, we, wr, ni, ne, ki, ke, di, de, with k = kike) are
+tuned so that this decoding action has a negligible failure rate.
+In the call for post-quantum cryptographic schemes, NIST
+provided a security level classiﬁcation to categorize each
+cipher. Speciﬁcally, security levels 1, 3, and 5 correspond to
+the lowest computational efforts needed to derive the secret
+key of AES-128, AES-192, AES-256 via the best classical
+and quantum cryptanalytic attacks, respectively. The designers
+of HQC provided parameters for the cryptosystem, reported
+in Table I, so that the decryption failures take place with a
+probability of 2−λ, where λ is the bit-length of the key of the
+AES cipher considered at the corresponding security level.
+C. HQC Key Encapsulation Method
+The HQC.KEM is obtained wrapping the HQC.PPKE
+with the HHK transformation [22] which, from a functional
+standpoint, feeds the HQC.PPKE with a random message, from
+Algorithm 4: HQC.KEM-KEYGEN.
+Require: None
+Ensure: pk = (ϕ ∈{0, 1}320 , s ∈R),
+sk = (γ ∈{0, 1}320 , σ ∈{0, 1}k , ϕ ∈{0, 1}320 , s ∈R)
+1: σ
+$
+←{0, 1}k
+2: ((ϕ, s), γ) ←HQC.PPKE-KEYGEN()
+3: return pk = (ϕ, s), sk = (γ, σ, ϕ, s)
+Algorithm 5: HQC.KEM-ENCAPSULATE.
+Require: pk=(ϕ ∈{0, 1}320, s ∈R)
+Ensure: ctx=(u ∈R, v ∈F
+neni
+2
+, salt ∈{0, 1}128), K∈{0, 1}512
+1: m
+$
+←{0, 1}k, salt
+$
+←{0, 1}128
+2: θ ←HASH-G(m∥HEADBYTES(sk, 32)∥salt)
+3: (u, v) ←HQC.PPKE-ENCRYPT((ϕ, s), m, θ)
+4: K ←HASH-K(m∥u∥v)
+5: return ctx = (u, v, salt), K
+which the secret to be employed as a session key K is derived,
+and adds to the ciphertext additional information which allows
+to check if a decryption error took place. In this case, to avoid
+information leakage, the construction emits a random string,
+deterministically derived with a CSPRNG from the ciphertext
+and a secret seed stored within the private key. As a conse-
+quence, the key generation of HQC.KEM matches the one of
+HQC.PPKE, save for the generation of the additional seed,
+denoted as σ, of 128, 192, or 256 bits (depending on the security
+level), stored together with the private seed γ.
+The HQC.KEM encapsulation algorithm (Alg. 5) starts by
+picking a uniformly distributed random message m encoded
+with 128, 192, or 256 bits, depending on the security level, and
+a 128-bit public salt. The two quantities are concatenated with
+the public key (ϕ, s) and hashed via the HASH-G function to get
+a digest θ, which is subsequently employed as the ephemeral
+value required as an input by the HQC.PPKE encryption al-
+gorithm. After calling the routine HQC.PPKE-ENCRYPT, the
+shared secret session key K is derived through a different hash
+function, HASH-K, fed with the concatenation of the message
+m and the components u, v of the ciphertext.
+The
+HQC.KEM
+decapsulation
+procedure
+(Alg.
+6)
+starts by computing the output value m′ of the routine
+HQC.PPKE-DECRYPT fed with the secret key seed and
+the received components u, v of the ciphertext ctx, which
+should match the original conﬁdential message m unless
+a decryption failure occurs. To distinguish between the two
+possible scenarios and provide security against active attackers,
+which may have mangled the received ciphertext, the HHK
+transformation
+followed
+by
+the
+decapsulation
+procedure
+mandates to compare the received ctx with the output obtained
+from the re-computation of the HQC.PPKE-ENCRYPT routine,
+which in turn requires the re-computation of the ephemeral
+value θ fed to it as last input parameter. If the retrieved secret
+message m′ matches the one that was actually encrypted,
+the outcome of such process (lines 2 and 3 of Alg. 6) will
+yield a value ctx′ matching the received ciphertext ctx (check
+performed at line 4). In case the recomputed ciphertext
+ctx′ does not match the received one, the implicit rejection
+mechanism requires the computation of the session key K as
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 10:53:14 UTC from IEEE Xplore.  Restrictions apply. 

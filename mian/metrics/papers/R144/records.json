@@ -1,0 +1,448 @@
+{
+  "paper": {
+    "paper_id": "R144",
+    "title": "VHDL Design and FPGA Implementation of a Parallel Reed-Solomon (15, K, D) Encoder/Decoder",
+    "source_pdf": "references/RS/R144-2013.pdf",
+    "source_sha256": "8d392dc4ad69658a1ef0c6d99da068add5716a8e463791e3ab3d2624edd07028",
+    "pdf_pages": 5,
+    "tables": 0,
+    "rows": 0,
+    "metric_cells": 0,
+    "source_statements": 28,
+    "scanned_pages": [],
+    "bibliography_count": 10,
+    "record_status": "source_statements_available"
+  },
+  "tables": [],
+  "measurements": [],
+  "bibliography": {
+    "1": {
+      "reference_key": "1",
+      "bibliography_text": "S.Najah et M.Mrabti.\"Conception VHDL et implémentation sur FPGA du code Reed Solomon(15,k,d),traitement de signal, vol. 22, N° 2, p. 149-155.",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "2": {
+      "reference_key": "2",
+      "bibliography_text": "A Dandache, T Vallino, F Onteiro et J.P Delahaye \"code Reed Solomon (127,k,d) avec effacement : simulation et conception sur réseaux de circuits programmables FPGA \" traitement de signal, 1999, volume 16, n°4, pp 331-341.",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "3": {
+      "reference_key": "3",
+      "bibliography_text": "H. Lee and A. Azam \" pipelined recursive modified Euclidean algorithm block for low-complexity, high-speed Reed Solomon decoder\", ELECTRONICS LETTERS 18th September 2003 Vol. 39 No. 19.",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "4": {
+      "reference_key": "4",
+      "bibliography_text": "Hsie-Chia Chang, Ching-Che Chung, Chien-Ching Lin, and Chen-Yi Lee \"A High Speed Reed Solomon decoder Chip using Inversionless Decomposed Architecture for Euclidean Algorithm\", ESSCIRC, Issue, 24-26 Sept. 2002, p. 519-522.",
+      "matched_archive_ids": [
+        "R099"
+      ],
+      "match_method": "normalized_title_substring"
+    },
+    "5": {
+      "reference_key": "5",
+      "bibliography_text": "A Dabbagh \"Etude et conception d’un circuit de détection d’erreurs en transmission d’informations numériques\". PhD Thesis; Uuniversité de Rennes I, France (1995). (In French)",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "6": {
+      "reference_key": "6",
+      "bibliography_text": "S Najah \"codes détecteurs d’erreurs implémentation sur des circuits de type FPGA en utilisant le langage VHDL\". PhD Thesis, Faculté des sciences Dhar Mehraz, Fez, Morocco Jan. 2006 (In French)",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "7": {
+      "reference_key": "7",
+      "bibliography_text": "\"Reed Solomon decoder\". Lattice Semiconductor Corporation 2012. http://www.latticesemi.com/products/intellectualproperty/ipcores/reedso lomondecoder.cfm",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "8": {
+      "reference_key": "8",
+      "bibliography_text": "Aha 4011 : \"10 Mbytes/sec Reed Solomon error correction device. Product specification. Advanced Hardware Architectures\", 20 july 1998. http://www.datasheetarchive.com/AHA4011*-datasheet.html.",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "9": {
+      "reference_key": "9",
+      "bibliography_text": "A.Hikmat “ Implementation of Reed Solomon Encoder/Decoder Using FPGA”, Journal of Engineering and Development, Vol. 10,N°3, September 2006.",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "10": {
+      "reference_key": "10",
+      "bibliography_text": "B.Tiwari and M.Rajesh, “FPGA Implementation of RS Codec for digital Video Broadcasting” VSRD-IJEECE, Vol. 2, 2012, 86-77",
+      "matched_archive_ids": [],
+      "match_method": null
+    }
+  },
+  "source_statements": [
+    {
+      "paper_id": "R144",
+      "pdf_page": 1,
+      "bbox": [
+        55.08000183105469,
+        54.93600845336914,
+        562.97998046875,
+        109.1039810180664
+      ],
+      "text": "VHDL Design and FPGA Implementation of a \nParallel Reed-Solomon (15, K, D) Encoder/Decoder \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R144",
+      "pdf_page": 1,
+      "bbox": [
+        45.36000061035156,
+        165.09219360351562,
+        308.5450134277344,
+        271.7240295410156
+      ],
+      "text": " \n \nAbstract—In this article, we propose a Reed Solomon error \ncorrecting encoder/decoder with the complete description of a \nconcrete implementation starting from a VHDL description of \nthis decoder. The design on FPGA of the (15, k, d) Reed Solomon \ndecoder is studied and simulated in order to implement an \nencoder/decoder function.The proposed architecture of the \ndecoder can achieve a high data rate, in our case, 5 clock cycles, \nand having a reasonable complexity (1010 CLBs). \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R144",
+      "pdf_page": 1,
+      "bbox": [
+        45.36000061035156,
+        548.51220703125,
+        299.54498291015625,
+        614.2042846679688
+      ],
+      "text": "In this work, we will present the hardware achievement of \nReed Solomon encoder/decoder circuits for a (15, k, d) Code. \nThe hardware implementation will be carried out by using \nprogrammable logic circuits of the type FPGA Altera, all \ntranslated into VHDL language. The VHDL implementation \nwill be treated and simulated using Quartus II.  \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R144",
+      "pdf_page": 1,
+      "bbox": [
+        45.36000061035156,
+        620.0322265625,
+        299.55169677734375,
+        663.9443359375
+      ],
+      "text": "After recalling the principle of encoding/decoding of \nReed-Solomon code, this paper presents the design and VHDL \nimplementation on FPGA of (15, k, d) Reed-Solomon \ndecoders following a pipeline and / or parallelized structure.  \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R144",
+      "pdf_page": 1,
+      "bbox": [
+        315.0400085449219,
+        221.67214965820312,
+        569.2283325195312,
+        363.86431884765625
+      ],
+      "text": "                          The codes of Reed Solomon are non \nbinary BCH codes belonging to the Galois fields GF (q=24). \nEach symbol q-areas of the body can be represented by m \nbinary elements. The main Reed Solomon code parameters are \n(n, k, d) with n representing the length words of the codes, k \nrepresenting the length of the information messages and d its \nHamming distance. The (15, k, d) Reed Solomon code is \nwholly defined by the generator polynomial g (x). The \nprimitive and irreducible polynomial is of the form P(x) = x4 + \nx +1. The Galois field contains 16 elements and α is a root of \nP(x). The generator polynomial g (x) characterizes the \nproperties of the code. The size of the symbols is 4 bits [1], \n[2]. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R144",
+      "pdf_page": 2,
+      "bbox": [
+        45.36000061035156,
+        140.61215209960938,
+        299.40069580078125,
+        184.4643096923828
+      ],
+      "text": "The coding is systematic. The polynomials coefficients M \n(x), R (x) and C (x) can be represented either in the form of \ndiscrete values included between 0 and 15, or in the form of \nthe power of α.. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R144",
+      "pdf_page": 2,
+      "bbox": [
+        45.36000061035156,
+        473.5121765136719,
+        299.5318298339844,
+        506.4443054199219
+      ],
+      "text": "In this study, we have chosen the RS codes with \nparameters:  (n, k, d) = (15, 9, 7) and (15, 11, 5). The circuit \nwhich instils the key encoding equation is given in figure1:   \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R144",
+      "pdf_page": 2,
+      "bbox": [
+        315.0400085449219,
+        504.8321838378906,
+        569.2022094726562,
+        526.8442993164062
+      ],
+      "text": "Figure 3 shows the functional simulation of our (15, 9) \nencoder circuit, the latter has a complexity of 38 LEs. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R144",
+      "pdf_page": 3,
+      "bbox": [
+        45.36000061035156,
+        284.0098876953125,
+        299.4814147949219,
+        341.84429931640625
+      ],
+      "text": "  Syndrome  S(x) \nA syndrome for a Reed Solomon code is a polynomial \nwith 2 * t coefficients (table 2) that depend only errors and are \ncalculated by substituting 2 * t roots of the polynomial \ngenerator in C'(x). \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R144",
+      "pdf_page": 3,
+      "bbox": [
+        315.0400085449219,
+        337.05218505859375,
+        569.2050170898438,
+        369.98431396484375
+      ],
+      "text": "The Figure 6 shows the performances of RS decoders \n(15.9) and RS (15.11), altered by AWGN channel noise with a \nBPSK modulation. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R144",
+      "pdf_page": 3,
+      "bbox": [
+        315.0400085449219,
+        393.3321838378906,
+        569.2093505859375,
+        469.96429443359375
+      ],
+      "text": "     The methodology of simulation adopted in this work is \nto form the codeword C (x) using the encoding algorithm. The \nerrors Injection consists of adding modulo 2 the codeword \nC(x) and the error polynomial E(x). The simulation example \ntreats the case of a message with two errors. The codeword to \nbe transmitted is the following sequence depending on the \nchosen code:   \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R144",
+      "pdf_page": 4,
+      "bbox": [
+        45.36000061035156,
+        227.91220092773438,
+        299.47760009765625,
+        254.322998046875
+      ],
+      "text": "The received message is affected by two errors in positions \n2 and 9 with the amplitudesand\n13\n\n respectively. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R144",
+      "pdf_page": 4,
+      "bbox": [
+        45.36000061035156,
+        337.53216552734375,
+        299.5450134277344,
+        386.0043029785156
+      ],
+      "text": "The figure 7 shows the syndrome coefficients and the \nfigure 8 shows the coefficients of the two polynomials \n)\n(x\n\nand σ(x). The positions of the errors are located in the figure \n9. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R144",
+      "pdf_page": 4,
+      "bbox": [
+        315.0400085449219,
+        259.5498046875,
+        485.29498291015625,
+        295.98370361328125
+      ],
+      "text": "Figure 8a: Error Locator And Evaluator Polynomial  \n(w: Evaluator  polynomial coefficient) \n(x:   Locator polynomial coefficient) \nRS (15, 9) \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R144",
+      "pdf_page": 4,
+      "bbox": [
+        315.0400085449219,
+        474.7568359375,
+        572.8049926757812,
+        521.1836547851562
+      ],
+      "text": " \nFigure 8b Error locator and evaluator polynomial   \n (w: Evaluator  polynomial coefficient) \n (x:  Locator polynomial coefficient) \nfor RS(15,11) code \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R144",
+      "pdf_page": 4,
+      "bbox": [
+        317.8599853515625,
+        687.7567749023438,
+        565.6493530273438,
+        710.5037231445312
+      ],
+      "text": " \nFigure 9a: Detection of the positions and the amplitudes of the two errors for \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R144",
+      "pdf_page": 5,
+      "bbox": [
+        45.36000061035156,
+        200.83682250976562,
+        298.8157958984375,
+        232.80369567871094
+      ],
+      "text": " \nFigure 9b : Detection Of The Positions And The Amplitudes Of The Two \nErrors For RS(15,11) Code \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R144",
+      "pdf_page": 5,
+      "bbox": [
+        45.36000061035156,
+        242.91220092773438,
+        299.5264892578125,
+        319.5242919921875
+      ],
+      "text": "The Altera’s FPGA FLEX10K  on which we separately \ntested the different blocks, from the beginning,  contains  1728 \nLEs and 189 input / output pins. The chosen encoder/decoder \narchitecture, presented in the previous sections, was described \nin VHDL and embedded on FPGA (EPF10K30RI2404) using \nthe software Quartus II from the Altera company. The area \noccupied by each circuit is given in the following table 4: \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R144",
+      "pdf_page": 5,
+      "bbox": [
+        86.0999984741211,
+        330.88983154296875,
+        259.9549865722656,
+        339.72369384765625
+      ],
+      "text": "TAB 4: THE AREA OCCUPIED BY DIFFERENT BLOCKS  \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R144",
+      "pdf_page": 5,
+      "bbox": [
+        52.31999969482422,
+        372.9921875,
+        271.0849914550781,
+        438.5242919921875
+      ],
+      "text": "case \nSyndrome computing \n175 \n114 \nEuclid  algorithm \n286 \n243 \nErrors  positions \ndetection and  Errors \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R144",
+      "pdf_page": 5,
+      "bbox": [
+        45.36000061035156,
+        516.291259765625,
+        299.3330078125,
+        542.92431640625
+      ],
+      "text": "1\nN\n : Number of Timing Clock cycles needed in \ncalculating the syndrome (1 cycle in our case).  \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R144",
+      "pdf_page": 5,
+      "bbox": [
+        45.36000061035156,
+        548.7011108398438,
+        299.53826904296875,
+        576.5842895507812
+      ],
+      "text": "2\nN : Number of cycles to calculate σ(x) and \n)\n(x\n\n(3 \ncycles). \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R144",
+      "pdf_page": 5,
+      "bbox": [
+        59.7599983215332,
+        583.60546875,
+        299.51416015625,
+        598.6922607421875
+      ],
+      "text": " \n3\nN\n: Number of cycles necessary to determine the \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R144",
+      "pdf_page": 5,
+      "bbox": [
+        315.0400085449219,
+        53.832191467285156,
+        501.4049987792969,
+        64.92433166503906
+      ],
+      "text": "position and the correction of errors (1 cycle). \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R144",
+      "pdf_page": 5,
+      "bbox": [
+        315.0400085449219,
+        69.89681243896484,
+        569.1884765625,
+        114.60432434082031
+      ],
+      "text": "     For the case of (15, k, d) Reed Solomon code the \noperations require a latency of 5 Timing Clock cycles. As for \nthe architecture adopted in [1], 8 Timing Clock cycles are \nrequired. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R144",
+      "pdf_page": 5,
+      "bbox": [
+        315.0400085449219,
+        120.43216705322266,
+        569.2093505859375,
+        164.3643341064453
+      ],
+      "text": "The area occupied for the decoder for the (15, 9, 7) RS \ncode is approximately of 972 LEs, and 868 LEs for the \ndecoder of (15, 11) code RS. That is to say, we have reduced \nthe area occupied in relation to the results in [1] [2] [9] [10]. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R144",
+      "pdf_page": 5,
+      "bbox": [
+        315.0400085449219,
+        188.79214477539062,
+        569.2003173828125,
+        265.46429443359375
+      ],
+      "text": "     The design of the encoder/decoder was described in \nVHDL and validated on FPGA (type FLEX10K30) using the \nsoftware Quartus II of the company Alteras. The results \nshowed that the area occupied and the latency is very \nconvincing. Indeed, we have decreased the latency and the \narea occupied by adopting architecture in which each block is \npipeline and/or parallelized. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R144",
+      "pdf_page": 5,
+      "bbox": [
+        315.0400085449219,
+        288.9580993652344,
+        570.65087890625,
+        581.4237060546875
+      ],
+      "text": "[1] \nS.Najah et M.Mrabti.\"Conception VHDL et implémentation sur FPGA \ndu code Reed Solomon(15,k,d),traitement de signal, vol. 22, N° 2, p. \n149-155. \n[2] \nA Dandache, T Vallino, F Onteiro et J.P Delahaye \"code Reed Solomon  \n(127,k,d) avec effacement : simulation et conception sur  réseaux de \ncircuits programmables FPGA \" traitement de signal, 1999, volume 16, \nn°4, pp 331-341. \n[3] \nH. Lee and A. Azam \" pipelined recursive modified Euclidean algorithm \nblock for low-complexity, high-speed Reed Solomon decoder\", \nELECTRONICS LETTERS 18th September 2003 Vol. 39 No. 19. \n[4] \nHsie-Chia Chang, Ching-Che Chung, Chien-Ching Lin, and Chen-Yi \nLee \"A High Speed Reed Solomon decoder Chip using  Inversionless \nDecomposed Architecture for Euclidean Algorithm\", ESSCIRC, Issue, \n24-26 Sept. 2002, p. 519-522. \n[5] \nA Dabbagh \"Etude et conception d’un circuit de détection d’erreurs en \ntransmission d’informations numériques\". PhD Thesis; Uuniversité de  \nRennes I, France (1995). (In French) \n[6] \nS Najah \"codes détecteurs d’erreurs implémentation sur des circuits de \ntype FPGA  en utilisant le langage VHDL\". PhD Thesis, Faculté des \nsciences Dhar Mehraz, Fez, Morocco Jan. 2006 (In French) \n[7] \n\"Reed Solomon decoder\". Lattice Semiconductor Corporation 2012. \nhttp://www.latticesemi.com/products/intellectualproperty/ipcores/reedso\nlomondecoder.cfm \n[8] \nAha 4011 : \"10 Mbytes/sec Reed Solomon error correction device. \nProduct  specification. Advanced Hardware Architectures\", 20 july \n1998.  http://www.datasheetarchive.com/AHA4011*-datasheet.html. \n[9] \nA.Hikmat “ Implementation of Reed Solomon Encoder/Decoder Using \nFPGA”, Journal of Engineering and Development, Vol. 10,N°3, \nSeptember 2006. \n[10] B.Tiwari and M.Rajesh, “FPGA Implementation of RS Codec for digital \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    }
+  ]
+}

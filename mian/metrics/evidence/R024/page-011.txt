@@ -1,0 +1,97 @@
+Micromachines 2023, 14, 1129
+11 of 15
+Table 4. KECCAK architecture: fault evaluation.
+Type of Faults
+Fault Coverage (%)
+Silent Fault
+False Positive
+Undetected Error
+Detected Error
+Transient faults
+Single-bit (N = 1)
+2.354
+6.569
+0
+91.077
+Multiple-bit
+Burst faults
+N = 2
+1.047
+3.632
+0.023
+95.298
+N = 3
+0.547
+1.548
+0.014
+97.891
+N = 4
+0.205
+0.759
+0.0027
+99.0333
+N = 5
+0.956
+0.395
+0.0010
+98.648
+N = 6
+0.01
+0.124
+0.0004
+99.8656
+Random faults
+0.015
+0.075
+0.0001
+99.9099
+Permanent faults
+Single-bit
+1.612
+5.142
+0
+93.246
+Random faults
+0.0127
+0.059
+0.000095
+99.928205
+The proportion of faults discovered is calculated by dividing the total number of
+single-bit defects injected into the KECCAK architecture by the number of faults detected.
+Table 4 demonstrates that the vast majority of single-bit transient faults were detected as
+other types of errors or as false positive. Silence fault only accounted for a minor fraction of
+all errors (2.354%). Against single-bit transient faults, the rate of undetected errors reaches
+0%. This means that our system provides signiﬁcant protection for KECCAK against fault
+injection attacks.
+Transient multiple faults: Multiple-bit transient faults are the primary error model
+for fault injection assaults, making their fault detection capability extremely signiﬁcant.
+The present simulation takes into account two distinct categories of transient faults that
+affect multiple bits, namely burst faults and random faults.
+•
+Burst faults: This experiment evaluated our KECCAK fault detection technique for
+its ability to detect errors that impact at least two bits of the integrity message. We
+introduce transient faults of varying lengths (2-bit–6-bit) into any KECCAK state by
+injecting groups of erroneous bits. The blunders are introduced into certain speciﬁed
+spots. Consequently, the fault coverage is produced by employing one error detection
+ﬂag shown in Figure 4. We have used a 2,000,000-multiple-bit evaluation for the
+suggested KECCAK fault detection technique. Table 4 shows that when a fault is
+injected at a potential site, it is either false positive (the KECCAK algorithm was
+implemented and the comparators were subjected to a security breach) or silent fault
+(rounds 1 through 24 of the KECCAK execution were activated, and the 1st round was
+affected). With a multiplicity of 6, only roughly 0.0004% of intentionally introduced
+faults were undetected. When the multiplicity was 2, the percentage of defects that
+went undiscovered was 0.023%. This indicates that the detection capability increases
+proportionally with the number of faults.
+•
+Random faults: We inserted 2,000,000 faults with a random fault bit number into
+the aforementioned locations and observed the results. Table 4 shows that while
+simulating random-bit transient faults using the suggested KECCAK fault detection
+technique, 99.9099% of the faults were recognized and the undetected error rate was
+0.0001%. If an attacker inserts the same error into two different KECCAK states while
+adhering to the same restrictions, i.e., the faults are inserted into comparable positions
+at the same clock cycle, then the undetected fault situation will occur.
+Permanent faults: In this experiment, we examined the stuck-at-0 and stuck-at-1
+faults, wherein the injected faults endure for a duration exceeding a single clock cycle. A
+total of 2,000,000 faults were injected into all feasible locations. According to Table 4, the
+undetected error percentage for single-bit permanent faults reached 0%. The preponderance
+of random permanent faults was categorized as detected errors. Only a tiny fraction of

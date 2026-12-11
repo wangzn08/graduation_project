@@ -1,0 +1,45 @@
+Grøstl compares favorably with all the other candidates. While it has quite
+expensive components, interleaving the p and q functions allows reducing the
+logic resources. More importantly, this algorithm proceeds blocks of 1024 bits and
+has a quite limited cycle count, which leads to signiﬁcantly higher throughput
+than our other implementations.
+blake and jh also achieve reasonable throughput, but do not reach the level
+of performance of Grøstl in this case study. For blake, the input blocks are
+still 1024-bit wide, but our implementation requires three times more cycles per
+block. For jh, it is rather the reduction of input block size that is in cause.
+Skein provides interesting performances too. Its most noticeable limitation
+is a lower clock frequency, that could be improved by better pipelining the ad-
+ditions involved in our design. As a ﬁrst step, we exploited the carry propagate
+adders that are eﬃciently implemented in Xilinx fpgas. But this is not a the-
+oretical limitation of the algorithm. One could reasonably assume that further
+optimization eﬀorts would increase the frequency at the level of the other can-
+didates.
+Finally, Keccak presents the poorest performances for the 512-bit digests.
+This is an interesting result in view of the excellent behavior of this algorithm
+in a high throughput implementation context [14]. Further optimizations could
+be investigated in order to reduce the number of clock cycles. But as long as a
+similar architecture as in this paper is used, this would probably be at the cost of
+a larger datapath (hence, higher slice count). Also, even considering an optimistic
+50 cycles per round, the throughput of Keccak would remain 6 times smaller than
+the one of Grøstl. The main reason of this observation relates diﬀerent rotations
+used in this algorithm (that come for free in unrolled implementations but may
+turn out to be expensive in compact ones) and to the large state that needs to
+be addressed multiple times when hashing a block. We note that our results are
+in line with the recent evaluations from CHES 2011 [18], where it is stated that
+Keccak is not straightforwardly suitable for folding2. An interesting alternative
+and scope for further research would be to change the overall architecture in
+order to better exploit the bit interleaving techniques described in [19].
+Unsurprisingly, the main diﬀerence between the Virtex-6 and Spartan-6 im-
+plementations consists in a slightly larger number of slices, most likely due to
+the more constraining fpga, and a reduction in frequency due to the lower
+performance of the Spartan-6 fpgas.
+In addition to these results, Table 4 in appendix provides the implementation
+results for the 256-bit digest versions of the hash algorithms, on Virtex-6. In
+general, these smaller variants do not exhibit signiﬁcantly diﬀerent conclusions.
+One important reason for this observation is that, when using distributed ram’s
+in an implementation, reducing the size of a state does not directly imply a gain
+in slices for a compact implementation (as only the depth of the memories are
+aﬀected in this case). In fact, the move to 256-bit digests only implied a change
+of architecture for blake (in the 256-bit version, we used a datapath size of 32
+bits). Overall, this move towards smaller digests is positive for Keccak, because
+2 See also the following work to appear at INDOCRYPT 2011 [22].

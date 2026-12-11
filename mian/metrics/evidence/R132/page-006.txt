@@ -1,0 +1,75 @@
+LU and SHIEH: HIGH-SPEED LOW-COMPLEXITY ARCHITECTURE FOR REED-SOLOMON DECODERS
+1829
+Table 3
+Normalized delay and area of employed standard cells.
+Fig. 3
+Layout view of the proposed RS decoder.
+Table 4
+Performance comparison with other RS(255,239) decoders.
+the RiBM architecture for solving the key equation. One
+fewer iteration potentially lowers the hardware requirement
+for some speciﬁc applications. For example, instead of de-
+creasing the value of the folding factor in the direct folding
+approach, Hsu [14] employed a pre-computation scheme to
+save one iteration so that the hardware utilization of the re-
+sulting folded architecture could be increased to lower the
+hardware cost.
+4.2
+Experimental Results and Comparisons
+Based on the proposed architecture, an RS(255,239) de-
+coder was coded in Verilog language and synthesized us-
+ing Synopsys tools based on TSMC 0.18 μm 1.8 V CMOS
+technology. The post-layout simulation shows that our de-
+coder design can operate at 375 MHz with a total gate count
+of 27,271. The layout view of the proposed RS(255,239)
+decoder designed with a ﬁrst-in ﬁrst-out (FIFO) buﬀer for
+storing input symbols is shown in Fig. 3, which has a core
+size of about 0.68 × 0.68 mm2. Table 4 shows comparisons
+between our design and those of related studies. To con-
+sider the scaling eﬀect of fabrication technology, we adopt
+the deﬁnition of technology scaled normalized throughput
+rate (TSNT) in [14] as
+Table 5
+Comparison of time and area complexities of the proposed
+ME-R architecture and relative BM-based architectures.
+(1) The hardware complexity and path delay are estimated in [4].
+(2) A multiplexer has much smaller hardware complexity than a multiplier
+does.
+TSNT = (Throughput rate)×(Tech./0.13 μm)/# Gates.
+As can be seen from the table, the proposed design has the
+best TSNT for the KES unit. Compared with the latest de-
+sign [11], the proposed design can achieve about 12.7% im-
+provements in the TSNT index. Note that the comparison of
+the total gate counts of decoders was made by excluding the
+FIFO required to buﬀer input symbols for error correction.
+In addition, the total gate count of the SC and CSEE units
+in [8] and [9] are slightly more than ours since their designs
+need extra pipelined registers and a pipelined multiplier in
+the CSEE unit to operate at higher clock rates.
+Compared to the RiBM architecture, the proposed
+ME-R architecture possesses one fewer iteration and lower
+hardware requirement with the same critical path delay, as
+shown in Table 5. The main diﬀerences between these two
+architectures are the opposite data ﬂow and diﬀerent initial
+settings. The opposite data ﬂow comes from the fact that
+the ME algorithm processes the polynomials starting from
+the term with the highest degree, while the RiBM algorithm
+is from the one with lowest degree. More importantly, the
+new initial values of the ME-R algorithm can be manipu-
+lated to reduce the number of iterations and to further sim-
+plify the boundary cells of the corresponding architecture.
+In contrast, the number of iterations of the RiBM algorithm
+is hard to directly reduce to 2t −1 because complicated op-
+erations are required for computing the new initial setting,
+which will result in high area overhead. Even though the
+boundary cell in the RiBM architecture could be simpli-
+ﬁed, the total required basic cells are more than those of
+the ME-R architecture. In consequence, the proposed ME-R
+algorithm leads to a high-speed, low-complexity architec-
+ture. For completeness, Table 5 lists the information of area
+and time complexities of related architectures developed by
+applying the concept of the inversionless BM (iBM) algo-
+rithm in [20] to the typical BM algorithms in [21] and [22].
+Note that the hardware complexity and the path delay esti-
+mation of these two iBM architectures were derived in [4].
+We choose the two iBM architectures because their design

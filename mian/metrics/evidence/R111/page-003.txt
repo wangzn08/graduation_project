@@ -1,0 +1,96 @@
+1473 
+T O d e ( ” ,  
+4 1  
+v2 
+I
+I
+I
+I
+I
+I
+I
+ 
+time( ns) 
+8 10 12 14 16 18 20 
+Figure 4: RAM cell N1 recovery from an SEU. 
+The SEU immunity of the cell design is independent of 
+processing and parameters. The logical feedback and ra- 
+tioing of transistor strengths provides the recovery mech- 
+anism. Unlike resistive hardening, this logic/circuit de- 
+sign approach makes the recovery independent of the wave- 
+shape of the current pulse which upsets the node. Figure 
+5 shows the recovery of N1 from an upset that clamps N 1  
+to VSS for a period of time which is long compared to the 
+set up time of the memory cell. This demonstrates that 
+recovery is only a function of being in an upset state and 
+not a function of how the circuit has been brought to the 
+upset state. 
+The zero level of N11 is degraded because of the PMOS 
+device threshold voltage and body effect on the threshold 
+voltage. At N1, the one level is similarly degraded in the 
+n-MOS section. These internal voltage levels reduce the 
+available noise margin to about 60% of the noise margin 
+of fully static CMOS RAM cells, but provide the same 
+noise margin as dynamic RAM designs. A more serious 
+consequence of the degraded levels is static power. The 
+weak devices are not driven to cut off by the degraded 
+levels and a ratioed situation exists resulting in static cur- 
+rent between VDD and VSS. Recovery time of the RAM 
+cell is dependent on the size of the weak feedback transis- 
+tors, therefore a design tradeoff between the static current 
+drawn by the cell and the recovery time from an SEU can 
+be made. The faster the desired recovery time, the greater 
+the static current drawn by the cell will be. 
+This cell was designed for a fast recovery time since the 
+system clock was to be 40MHz. With the sizes shown in 
+Table 1 and under worst case current conditions (Vdd = 
+5.5V, Tj = -55OC and 3a parameters), the RAM cell 
+draws about 50pA of current. This limits the number of 
+cells of this design that can be used on a chip using normal 
+CMOS processing to a few hundred. Power can be reduced 
+by increasing the length of transistors M2, M4, M13 and 
+M15 at the cost of increased recovery time. 
+The RAM cell is capable of driving the data lines, D and 
+DN, to the rails. This is a useful feature in applications 
+requiring a small memory, with light loading on the data 
+4 1  
+2 3l 
+v, 
+0 q
+*
+?
+-
+V
+;
+ 
+time(ns) 
+0 
+2 
+4 
+6 
+8 10 12 14 16 18 20 
+Figure 5: RAM cell N1 recovery from a clamped condition. 
+CKN 
+Y 
+Figure 6: SEU hardened Flip Flop section. 
+lines, or where access times are long enough to allow sense 
+amplifiers to be eliminated. 
+III. Flip Flop Design 
+The memory cells required by the control circuitry of 
+the CCSDS Reed Solomon encoder [20] are D flip flops. 
+A flip flop contains a master and a slave section. Each 
+flip flop section is basically a RAM cell. Figure 6 shows 
+the schematic for a flip flop section. The RAM cell out- 
+puts have been buffered using MS/M18 and M7/M17. The 
+buffers allow Q and QN to have rail to rail operation and 
+isolates the memory portion from potentially high capaci- 
+tive loads. 
+Circuitry added for SEU immunity doubles the number 
+of transistors required by a memory cell and was therefore 
+only applied to the control circuitry for the RS16 encoder. 
+An upset of the data path would result in the loss of only 
+one block of data. The upset of a control node could po- 
+tentially result in the need to completely reinitialize the 
+system, therefore the increase in transistor count was jus- 
+tified for the controller. Limiting the use of the flip flop 
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 11:07:55 UTC from IEEE Xplore.  Restrictions apply. 

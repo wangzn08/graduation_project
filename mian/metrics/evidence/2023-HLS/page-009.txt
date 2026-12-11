@@ -1,0 +1,102 @@
+4.2
+Synthesis Results
+In this section, we present our HLS results for the given target FPGA for each
+module (i.e., individual functions). This allows for a granular understanding
+of how the HLS engine is able to resource allocate and share similar blocks
+across different operations. Note, for brevity, we present only the values for the
+optimized perf version of our implementation.
+1) crypto_kem_keygen: Table 1 presents the synthesis and implementation
+results for the modules (functions) comprising the keypair generation module.
+For the sake of brevity, we report the minimum values of the latency (both in
+terms of the number of clock cycles required and the absolute time) to demon-
+strate the competitiveness of the HLS based designs. Additionally, we provide
+the post-implementation results to highlight the optimizations the tool (in this
+case Vivado, and not the Vitis or HLS tool) is able to implement the HLS synthe-
+sized netlist. We also compare our design with the state-of-art for the available
+modules, for instance, the polynomial multiplier and adder module from [9] is
+compared with our vector multiplier and adder module. Although handcrafted
+RTL is superior in terms of the number of clock cycles (required for the com-
+putation), nevertheless it provides a close enough approximation for a software
+designer to optimise the design. We also note that the RTL design (from [9])
+uses four BRAM modules compared to zero from the HLS design.
+Table 1: Post-synthesis latency and area results for the individual keygen func-
+tions.
+Module (function)
+Latency
+BRAM
+DSP
+FF
+LUT
+Clocks
+Time
+seedexpander_init
+51
+0.337 µs
+0
+0
+3 384
+9 552
+seedexpander_mult_ty
+3048
+20.117 µs
+0
+0
+3 723
+9 240
+shake_prng
+4
+26.40 ns
+0
+0
+3 380
+9 055
+shake_prng_init
+70
+0.462 µs
+1
+0
+3 572
+10 311
+vect_mul_add
+21418
+0.141 ms
+0
+0
+3 701
+6 175
+poly_mult & add module3 [9]
+18976
+83 µs
+4
+-
+906
+2137
+vect_set_random_fixe
+2573
+16.982 µs
+0
+0
+4 354
+9 942
+vect_set_random_fixe_1
+2478
+16.335 µs
+0
+0
+72
+225
+fixed weight generator module [9]
+3649
+16.39 µs
+2
+0
+124
+316
+2) crypto_kem_enc: Table 2 presents the synthesis and implementation re-
+sults for the modules (functions) comprising the encapsulation module. Again,
+for the sake of brevity, we report the minimum values of the latency (both in
+terms of the number of clock cycles required and the absolute time) to demon-
+strate the competitiveness of the HLS based designs like above. Additionally, we
+omit the modules which are shared across the different functions for instance,
+the shake_prng_init, the vect_set_random_fixe functions described above.
+9

@@ -1,0 +1,97 @@
+Original 
+OVal 
+Fl 
+PE, 
+PElf) 
+PE, 
+(a) 
+E}-
+Ori&inal 
+PE, 
+PE, 
+Modif"led 
+PEt+) 
+Modifted 
+PEUlf) 
+t-I PEs are removed 
+(b) 
+Fig. 4. Number of PEs for (a) RiBM architecture [7], and (b) 
+TiBM 
+architecture [6] 
+C. 
+Chien Search Block, Forney Block and Error 
+Correction Block: 
+After getting the error locator polynomial A(X) and error 
+evaluator polynomial cr(x) from KES block are then fed into 
+the Chien search block and Forney algorithm block, 
+respectively. Chien search block calculates the roots of the 
+error locator polynomial. The Forney algorithms block which 
+works in parallel with the Chien search block to calculate the 
+magnitude of the error symbol at each error location. Let error 
+locator polynomial over GF (2m) is A(X) 
+= xt +At-i xt-
+i+ ... +Ao.Then chien search algorithm is used to find roots of 
+error locator polynomial of degree t, which present inverse of 
+error location. In the [mal stage, Forney algorithm is used to 
+calculate the value of error. 
+The error values corresponding to error locations are 
+calculated according to equation (6).For division in eq. (6), 
+inverse of an element of a divisor is stored in 256*8 ROM, 
+and it is then multiplied with an element of dividend. 
+(6) 
+After getting the error locations and error values, finally can 
+form the error polynomial E(X) and correct the received 
+polynomial R(X) just by adding (with XOR operation) these 
+two polynomials together. 
+IV. 
+SIMULA nON RESULTS 
+Reed Solomon encoder and decoder are successfully 
+modelled in MATLAB and Verilog HDL respectively. Errors 
+are added into the codeword through RS encoder and the error 
+added codeword is used as input in RS decoder. We have 
+implemented the proposed RS (255,239) decoder using 
+ERROR DETECTION 
+ERROR CORRECTION 
+)E 
+R(X) 
+>.(x) 
+Errorlocation 
+S(,) 
+Key 
+Syndrome 
+Equation 
+Chien 
+>.'(ai) 
+calculation 
+a(x) 
+Solver 
+Search 
+(fiBM) 
+Fig. 5. The Structure of Reed-Solomon Decoder [61 
+Verilog HDL and performed logic synthesis using ISEI3.1 
+design tool with Xilinx Spartan6 series FPGAs xc6IxI6-3. 
+Maximum frequency for this case is also found to be 162.72 
+MHz. 
+Fig.6 and Fig.7 shows simulation result and RTL view of RS 
+decoder respectively. 
+Fig. 6. The Simulation result of RS decoder 
+TABLE I 
+Device Summery for RS (255,239) decoder 
+Logic Utilization 
+Used 
+Utilization 
+Number of Slice Registers 
+2786 out of 18824 
+15% 
+Number of slice LUT 
+4018 out of 9112 
+44% 
+Number of fully used LUT-FF 
+pairs 
+2131 out of 4440 
+47% 
+Number of bonded lOBs 
+21 outof 232 
+9% 
+1216 
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 11:09:23 UTC from IEEE Xplore.  Restrictions apply. 

@@ -1,0 +1,1079 @@
+[
+  {
+    "evidence_id": "R100-P001-B00001",
+    "paper_id": "R100",
+    "pdf_page": 1,
+    "bbox": [
+      39.659690856933594,
+      99.86444091796875,
+      503.205078125,
+      753.483154296875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "High Speed Reed-Solomon Decoder  with Pipeline Architecture \n \n \nY. S. Kavian, A. Falahati, A. Khayatzadeh, M. Naderi \nIran University of Science & Technology (IUST), Narmak, Tehran, Iran \n       \nY_S_Kavian@hotmail.com \n \n \n \n \nAbstract- Quality of service (QoS) is one of the most important \nfactors in mobile communication networks. Decreasing of \ndelay, including processing time, and error correction are \nproposed to get higher QoS in  mobile networks. Reed-Solomon \ncoding is one of the most important schemes for this purpose, \nfor error correction. In this paper a pipeline approach of RS \ndecoder is proposed to reduce the processing time. In the \npipeline architecture of Reed-Solomon  decoder two schemes  \nare proposed, first the Reed-Solomon decoder is developed in \nfive stages pipeline, then to reduce the data dependencies \nbetween stages, it is developed by three stages pipeline. Because \nof the data dependency between the stages, it is impossible  to \nachieve ideal speedup.  In the five-stage pipeline scheme of RS \ndecoder the data dependency has been caused the %18.5 loss in \nthe speedup, this value for the three-stage pipeline scheme is \nabout %14. The hardware description language (HDL) method \nis employed to hardware synthesis  the Reed-Solomon decoder \non FPGA chips.  \n \nKeywords-Coding, \n \nReed-Solomon \nCoding \n, \nPipeline \nArchitecture, HDL, FPGA.   \n \nI.   INTRODUCTION \n \nQuality of service (QoS) is one of the most important \nfactors in mobile communication networks. There are many \nfactors which affect the QoS, including throughput, delay, \njitter and  lose ratio. So the decreasing of delay and error \ncorrection is proposed to get higher QoS in  mobile \nnetworks [1]. Two basic operations to transmit data in \nmobile network are encoding and decoding. The encoder \nget the raw data from the source and add some redundancy \npart such as parity check to encoded data which is sent  \nthrough a channel to sink. The decoder recover the received \ndata and perform error correction algorithm [2]. In figure 1, \nthe data transfer model is shown.  One of the most \nimportant codes for error correction  which has many \napplication  in digital communication systems is Reed-\nSolomon algorithm [3]. There are two methods to \nimplement the RS encoder and decoder; software  and \nhardware. The software method usually is slower than \nhardware   method.   In  hardware  method  usually  two \ncategories \nare \nproposed, \nimplementation \nby \nDSP  \nprocessors and implementation   on   FPGA chips. The  \napplication specific integrated circuits (ASIC) and field \nprogrammable    gate    array    (FPGA)   allow  to reduction \n \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R100-0.pdf",
+    "source_sha256": "f50f2c8a0e0ecd762e218861273d9d72d70a4d13d3ccfe1fae978864065fc920"
+  },
+  {
+    "evidence_id": "R100-P001-B00002",
+    "paper_id": "R100",
+    "pdf_page": 1,
+    "bbox": [
+      312.0599670410156,
+      374.8920593261719,
+      557.8668212890625,
+      751.4434814453125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": " \nFig. 1.   The Data Transfer Model \n \n \ndevelopment time as well as improve the efficiency in \ncircuit and system design. In data decoding process the \nreducing of decoding time is very important in order to get \nhigher data rates. One  of  the most useful methods to \nreduce the decoding time is the parallel processing \nemployment. Parallel processing method is utilized to get \nmore powerful operation due to simultaneously. There are \nsome techniques such as pipelining to execution some \nsimultaneous tasks . Cost-effective designs, usually require \nimproved architectural designing techniques such as \npipeline architecture.  Pipeline method can be an efficient \nparallel method which allows high data rates on  low-cost \ntechnologies such as FPGA. In pipeline method one \noperation is divided to some sub-task. Each sub-task is \ndeveloped through an specific hardware called stage.  \n In this paper to reduce the decoding processing time the \npipeline architecture has been employed. The pipeline \narchitecture of Reed-Solomon decoder has two schemes, \none of them has five stages( syndrome computation stage, \nEuclidean algorithm stage, Chien search stage, Forney \nalgorithm stage and error correction stage). The other \npipeline scheme of RS decoder has three stage, including, \nsyndrome computation stage, the key equation solving \nstage and error evaluation stage. The speedup of  five-stage \nscheme is bigger than the three-stage scheme. The HDL \ndesign method is used to design the  Reed-Solomon  \ndecoder.  The hierarchical  scheme  which  has been  used  \nto design the RS encoder is down-top. The rest of the paper \nis as follows, in section II the Reed-Solomon coding \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R100-0.pdf",
+    "source_sha256": "f50f2c8a0e0ecd762e218861273d9d72d70a4d13d3ccfe1fae978864065fc920"
+  },
+  {
+    "evidence_id": "R100-P001-B00003",
+    "paper_id": "R100",
+    "pdf_page": 1,
+    "bbox": [
+      41.52554702758789,
+      761.5448608398438,
+      201.33518981933594,
+      774.6846313476562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "0-7803-9019-9/05/$20.00 ©2005 IEEE.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R100-0.pdf",
+    "source_sha256": "f50f2c8a0e0ecd762e218861273d9d72d70a4d13d3ccfe1fae978864065fc920"
+  },
+  {
+    "evidence_id": "R100-P002-B00004",
+    "paper_id": "R100",
+    "pdf_page": 2,
+    "bbox": [
+      42.539520263671875,
+      99.49210357666016,
+      288.2842712402344,
+      405.07183837890625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "including the encoder design and decoder design is \ndescribed. In section III the HDL design of RS decoder is \ndescribed. In section IV the two pipeline schemes of RS \ndecoder is presented. In section V the results are presented \nand finally the paper is concluded in section IX. \n \nII.  REED-SOLOMON CODE \n \nReed-Solomon code has many applications in digital \ncommunication and computer systems including satellite \ncommunication, digital television, broadband modems, \nwireless communication and storage devices. RS codes \nwhich is in a linear block code, used for error correction. \nThe RS code is presented by RS(n,k) with m-bit symbols. \n(n) is the number of encoded symbols and  (k) is the \nnumber of original message. The redundancy of code is (n-\nk) and the number of errors which can be corrected by RS \ncode is; t=(n-k)/2. When the RS code is decoded, for \ncorrecting t symbol errors, 2t parity symbols is generate [3].  \n \nA. Reed-Solomon Encoding \nThe RS(n,k) is a Reed-Solomon code with k  block and \n1\n2\n−\n=\nm\nn\n \nblock \nlength \nin \n)\n2\n(\nm\nGF\n. \nThe \nk  \ninformation symbols are presented by a polynomial as \n1\n1\n1\n0\n...\n)\n(\n−\n−\n+\n+\n+\n=\nk\nk x\nd\nx\nd\nd\nx\nd\n. The encoded data \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R100-0.pdf",
+    "source_sha256": "f50f2c8a0e0ecd762e218861273d9d72d70a4d13d3ccfe1fae978864065fc920"
+  },
+  {
+    "evidence_id": "R100-P002-B00005",
+    "paper_id": "R100",
+    "pdf_page": 2,
+    "bbox": [
+      188.16000366210938,
+      481.8984375,
+      191.63999938964844,
+      489.6031494140625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R100-0.pdf",
+    "source_sha256": "f50f2c8a0e0ecd762e218861273d9d72d70a4d13d3ccfe1fae978864065fc920"
+  },
+  {
+    "evidence_id": "R100-P002-B00006",
+    "paper_id": "R100",
+    "pdf_page": 2,
+    "bbox": [
+      144.90000915527344,
+      489.76800537109375,
+      228.4560089111328,
+      513.54345703125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "0\n)\n(\n)\n(\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R100-0.pdf",
+    "source_sha256": "f50f2c8a0e0ecd762e218861273d9d72d70a4d13d3ccfe1fae978864065fc920"
+  },
+  {
+    "evidence_id": "R100-P002-B00007",
+    "paper_id": "R100",
+    "pdf_page": 2,
+    "bbox": [
+      138.00001525878906,
+      488.3999938964844,
+      263.2631530761719,
+      503.0879821777344
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "i\nx\nx\ng\nα\n \n(1) \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R100-0.pdf",
+    "source_sha256": "f50f2c8a0e0ecd762e218861273d9d72d70a4d13d3ccfe1fae978864065fc920"
+  },
+  {
+    "evidence_id": "R100-P002-B00008",
+    "paper_id": "R100",
+    "pdf_page": 2,
+    "bbox": [
+      42.539527893066406,
+      527.0399780273438,
+      285.8219909667969,
+      750.7845458984375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "where α is a primitive element in \n)\n2\n(\nm\nGF\n. \n \nB. The Decoding Process of RS Decoder \nConsider r(x) is the received coded polynomial from the \nchannel. and  c(x) is the transmitted coded polynomial. If \nthe medium is noisy then the c(x) is noisy transmitted code: \n \n)\n(\n)\n(\n)\n(\nx\ne\nx\nc\nx\nr\n⊕\n=\n \n(2) \n \nwhere the ⊕ is Galois Field add operator.  \n \nIn order to find the error location and recover the original \nmessage the following steps must be performed: \n \nStep1: Syndrome polynomial Computation  \nThe first step is the syndrome polynomial evaluation which \nis the remainder of \n)\n(\n/)\n(\nx\nr\nx\ng\n. If this remainder is zero it \nmeans that no errors has been occurred, otherwise the \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R100-0.pdf",
+    "source_sha256": "f50f2c8a0e0ecd762e218861273d9d72d70a4d13d3ccfe1fae978864065fc920"
+  },
+  {
+    "evidence_id": "R100-P002-B00009",
+    "paper_id": "R100",
+    "pdf_page": 2,
+    "bbox": [
+      457.26025390625,
+      112.35845184326172,
+      470.70001220703125,
+      120.06317138671875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1\n2\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R100-0.pdf",
+    "source_sha256": "f50f2c8a0e0ecd762e218861273d9d72d70a4d13d3ccfe1fae978864065fc920"
+  },
+  {
+    "evidence_id": "R100-P002-B00010",
+    "paper_id": "R100",
+    "pdf_page": 2,
+    "bbox": [
+      429.8399963378906,
+      120.04798889160156,
+      468.6600341796875,
+      143.7034912109375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "0\n)\n(\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R100-0.pdf",
+    "source_sha256": "f50f2c8a0e0ecd762e218861273d9d72d70a4d13d3ccfe1fae978864065fc920"
+  },
+  {
+    "evidence_id": "R100-P002-B00011",
+    "paper_id": "R100",
+    "pdf_page": 2,
+    "bbox": [
+      345.9599914550781,
+      146.31842041015625,
+      349.44000244140625,
+      154.02313232421875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R100-0.pdf",
+    "source_sha256": "f50f2c8a0e0ecd762e218861273d9d72d70a4d13d3ccfe1fae978864065fc920"
+  },
+  {
+    "evidence_id": "R100-P002-B00012",
+    "paper_id": "R100",
+    "pdf_page": 2,
+    "bbox": [
+      346.01983642578125,
+      169.958740234375,
+      349.4998474121094,
+      177.6634521484375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "0\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R100-0.pdf",
+    "source_sha256": "f50f2c8a0e0ecd762e218861273d9d72d70a4d13d3ccfe1fae978864065fc920"
+  },
+  {
+    "evidence_id": "R100-P002-B00013",
+    "paper_id": "R100",
+    "pdf_page": 2,
+    "bbox": [
+      312.0596923828125,
+      180.01254272460938,
+      557.794677734375,
+      745.0235595703125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "polynomial. \n \nStep2: The Key Equation Solving \nThe purpose of second step is computation of error locator \npolynomial by solving the key equation which can be given \nas: \n \nt\nx\nx\nx\nx\nS\n2\nmod\n)\n(\n)\n(\n)\n(\nω\nσ\n=\n \n(3) \n \nwhere \n)\n(x\nσ\nand \n)\n(x\nω\n are error-locator and error-value \npolynomials respectively.  \nFor this reason \nt2  simultaneous equations must be \ncomputed. To solve these simultaneous equations usually \ntwo stages are done: \n I. Error location polynomial is found. Two main \nalgorithms to find the error polynomial are, Euclid’s \nalgorithm and the Berlykamp-Massey Algorithm . In this \npaper Eculid’s algorithm has been utilized.   \nII. The roots of error polynomial must be found. These \nroots are the errors locators.  \nThe most commonly used algorithm for finding the roots of \nerror polynomial is Chien search.  \n \nStep3: Error Valuation \nThe third step is the error value calculation. In this step the \nsyndrome and the error polynomial are used to evaluate \nerrors. The Forney algorithm is used for this calculation. \n  In figure 2 the block diagram  of proposed decoding is \nshown. \n \nIII. HDL IMPLEMENTATION \n \nBy using the new methodologies to design digital circuits, \nthe designer can optimize the design time and design cost. \nRecently one of the most important methods to design and \npresentation the VLSI circuits is the HDL (Hardware \nDescription Language) technique. HDL method has \nimproved the efficiency and the reusability of  digital \ncircuit design. To implement  the circuits which have been \ndesigned by HDL method the FPGA and the ASIC chips \nare used. The designer by using the HDL method are \ncapable to use the hierarchical scheme such as top-down \nand down-top schemes. To design the RS decoder the top-\ndown scheme is utilized. In figure 3 the hierarchical model \nof RS decoder is shown. In this scheme primarily the basic  \ncomponents of decoder  such as syndrome component, \nEuclid component, Chien component, Galois field \nmultiplier component and other components have designed  \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R100-0.pdf",
+    "source_sha256": "f50f2c8a0e0ecd762e218861273d9d72d70a4d13d3ccfe1fae978864065fc920"
+  },
+  {
+    "evidence_id": "R100-P003-B00014",
+    "paper_id": "R100",
+    "pdf_page": 3,
+    "bbox": [
+      234.72000122070312,
+      144.5655059814453,
+      247.45108032226562,
+      156.14959716796875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "S1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R100-0.pdf",
+    "source_sha256": "f50f2c8a0e0ecd762e218861273d9d72d70a4d13d3ccfe1fae978864065fc920"
+  },
+  {
+    "evidence_id": "R100-P003-B00015",
+    "paper_id": "R100",
+    "pdf_page": 3,
+    "bbox": [
+      234.24000549316406,
+      197.5456085205078,
+      246.97108459472656,
+      209.12969970703125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "S2\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R100-0.pdf",
+    "source_sha256": "f50f2c8a0e0ecd762e218861273d9d72d70a4d13d3ccfe1fae978864065fc920"
+  },
+  {
+    "evidence_id": "R100-P003-B00016",
+    "paper_id": "R100",
+    "pdf_page": 3,
+    "bbox": [
+      234.24000549316406,
+      289.7655334472656,
+      246.97108459472656,
+      301.349609375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "S3\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R100-0.pdf",
+    "source_sha256": "f50f2c8a0e0ecd762e218861273d9d72d70a4d13d3ccfe1fae978864065fc920"
+  },
+  {
+    "evidence_id": "R100-P003-B00017",
+    "paper_id": "R100",
+    "pdf_page": 3,
+    "bbox": [
+      94.19999694824219,
+      351.4321594238281,
+      286.260009765625,
+      383.2920227050781
+    ],
+    "source_method": "pdf_text",
+    "text_raw": " \nFig. 2.  The Block Diagram of RS Decoder \n \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R100-0.pdf",
+    "source_sha256": "f50f2c8a0e0ecd762e218861273d9d72d70a4d13d3ccfe1fae978864065fc920"
+  },
+  {
+    "evidence_id": "R100-P003-B00018",
+    "paper_id": "R100",
+    "pdf_page": 3,
+    "bbox": [
+      42.539794921875,
+      513.1921997070312,
+      285.8286437988281,
+      717.6646118164062
+    ],
+    "source_method": "pdf_text",
+    "text_raw": " \nFig. 3.  The Hierarchical Scheme  of RS decoder \n \nthen these components are used in the highest level \ncomponent. The proposed Reed-Solomon decoder which is \ndeveloped by VHDL has been synthesized  on FPGA as \nSystem On Chip (SOC)  method. The Exemplar Logic \nLeonardo has been used to synthesis the decoder on \nALTERA EP20K200EQC208 chip.  \n \nIV. THE PIPELINE STRUCTURE \n \nThe pipeline method is used to get higher data rates \n[4,5,6,7]. The pipeline architecture of Reed-Solomon can \nbe approximated by linear scheme. Consider the pipeline \nhardware has K  stages. If executing of n  operations is \nproposed then the seed up is: \n \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R100-0.pdf",
+    "source_sha256": "f50f2c8a0e0ecd762e218861273d9d72d70a4d13d3ccfe1fae978864065fc920"
+  },
+  {
+    "evidence_id": "R100-P003-B00019",
+    "paper_id": "R100",
+    "pdf_page": 3,
+    "bbox": [
+      95.28001403808594,
+      718.4879760742188,
+      232.60333251953125,
+      748.7880249023438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": ")1\n(\n.\n−\n+\n=\nn\nK\nK\nn\nS\n \n(4) \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R100-0.pdf",
+    "source_sha256": "f50f2c8a0e0ecd762e218861273d9d72d70a4d13d3ccfe1fae978864065fc920"
+  },
+  {
+    "evidence_id": "R100-P003-B00020",
+    "paper_id": "R100",
+    "pdf_page": 3,
+    "bbox": [
+      312.0599365234375,
+      99.49185943603516,
+      555.4378051757812,
+      730.3240356445312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": " \nIn equation (4) if \nK\nn >>\n then the\nK\nS =\n. The major \nreason for decreasing the speed up in pipeline method is the \ndependency of stages. To develop the pipeline architecture \nfor Reed-Solomon decoder two schemes have been \nconsidered: \n \nA. Five –Stage pipeline scheme \n \nIn this scheme we consider five stages to develop the \npipeline Reed-Solomon decoder, these stages are: \nS1:The Syndrome Computation Stage \nThis stage is proposed to compute the syndrome \npolynomial  by computation the remainder of \n)\n(\n/)\n(\nx\nr\nx\ng\n. \nS2: The Eculidean Algorithm  Stage \nAccording the equation 3, this stage is employed to  find \nthe error locator polynomial, \n)\n(x\nσ\n. \nS3: The Chien  Search Algorithm Stage \nTo calculate the location of errors, the roots of locator \npolynomial, the Chien search algorithm stage is utilized. \nS4: The Forney Algorithm Stage \nThis stage is used to evaluate the errors which have been \noccurred. \nS5: The Error Correction Stage   \nThis stages corrects the occurred and evaluated errors.  \nThe Reed-Solomon decoder has five different operations \nand  in the five-stage pipeline scheme, five stages have \nbeen considered to perform these operations. Therefore, \nn=K=5  and according the equation (4) the speedup must \nbe 2.77.  Because of the dependencies between stages, \nrespectively S2 and S3,  the measured speedup is less than \n2.77 and it is about 2.1. The loss percentage of speedup, \nbecause of the dependencies is about %18.5. The sequential \nscheme and the five-stage pipeline scheme of Reed-\nSolomon decoder have  been shown in figures 4 and 5. \n  \nB. Three –Stage pipeline scheme \n \nAnother pipeline scheme which has been considered to \ndevelop the Reed-Solomon decoder is three-stage pipeline \nscheme. In this scheme, some stages of  five-stage pipeline \nscheme are combined with together to generate new stages. \nThis approach causes reduction of dependencies between \nstages.  This scheme has follows stages: \nS1:The Syndrome Computation Stage  \nThis stages is as same as the syndrome computation stage \nof  five-stage pipeline scheme. \nS2: The Key Equation Solving Stage \nIn this stage the S2 and S3 of five-stage pipeline scheme \nare utilized together in one stage to find the error location \npolynomial and its roots. This stage reduces the \ndependencies between S2 and S3 of five-stage pipeline \nscheme. \n \n \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R100-0.pdf",
+    "source_sha256": "f50f2c8a0e0ecd762e218861273d9d72d70a4d13d3ccfe1fae978864065fc920"
+  },
+  {
+    "evidence_id": "R100-P004-B00021",
+    "paper_id": "R100",
+    "pdf_page": 4,
+    "bbox": [
+      126.05999755859375,
+      101.21366882324219,
+      453.6836853027344,
+      108.84710693359375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "L1\nL2\nL3\nL4\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R100-0.pdf",
+    "source_sha256": "f50f2c8a0e0ecd762e218861273d9d72d70a4d13d3ccfe1fae978864065fc920"
+  },
+  {
+    "evidence_id": "R100-P004-B00022",
+    "paper_id": "R100",
+    "pdf_page": 4,
+    "bbox": [
+      42.540000915527344,
+      176.59219360351562,
+      532.4249877929688,
+      206.1042022705078
+    ],
+    "source_method": "pdf_text",
+    "text_raw": " \nFig.4.  The Sequential Scheme of Reed-Solomon Decoder \n \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R100-0.pdf",
+    "source_sha256": "f50f2c8a0e0ecd762e218861273d9d72d70a4d13d3ccfe1fae978864065fc920"
+  },
+  {
+    "evidence_id": "R100-P004-B00023",
+    "paper_id": "R100",
+    "pdf_page": 4,
+    "bbox": [
+      78.9000015258789,
+      215.20970153808594,
+      234.1432647705078,
+      222.8431396484375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "S1\nS2\nS3\nS4\nS5\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R100-0.pdf",
+    "source_sha256": "f50f2c8a0e0ecd762e218861273d9d72d70a4d13d3ccfe1fae978864065fc920"
+  },
+  {
+    "evidence_id": "R100-P004-B00024",
+    "paper_id": "R100",
+    "pdf_page": 4,
+    "bbox": [
+      115.62000274658203,
+      239.56968688964844,
+      270.86328125,
+      247.203125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "S1\nS2\nS3\nS4\nS5\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R100-0.pdf",
+    "source_sha256": "f50f2c8a0e0ecd762e218861273d9d72d70a4d13d3ccfe1fae978864065fc920"
+  },
+  {
+    "evidence_id": "R100-P004-B00025",
+    "paper_id": "R100",
+    "pdf_page": 4,
+    "bbox": [
+      152.33999633789062,
+      263.9296875,
+      307.5832824707031,
+      271.5631103515625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "S1\nS2\nS3\nS4\nS5\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R100-0.pdf",
+    "source_sha256": "f50f2c8a0e0ecd762e218861273d9d72d70a4d13d3ccfe1fae978864065fc920"
+  },
+  {
+    "evidence_id": "R100-P004-B00026",
+    "paper_id": "R100",
+    "pdf_page": 4,
+    "bbox": [
+      189.05999755859375,
+      288.28973388671875,
+      344.30328369140625,
+      295.92315673828125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "S1\nS2\nS3\nS4\nS5\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R100-0.pdf",
+    "source_sha256": "f50f2c8a0e0ecd762e218861273d9d72d70a4d13d3ccfe1fae978864065fc920"
+  },
+  {
+    "evidence_id": "R100-P004-B00027",
+    "paper_id": "R100",
+    "pdf_page": 4,
+    "bbox": [
+      225.77999877929688,
+      312.64984130859375,
+      381.0232849121094,
+      320.28326416015625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "S1\nS2\nS3\nS4\nS5\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R100-0.pdf",
+    "source_sha256": "f50f2c8a0e0ecd762e218861273d9d72d70a4d13d3ccfe1fae978864065fc920"
+  },
+  {
+    "evidence_id": "R100-P004-B00028",
+    "paper_id": "R100",
+    "pdf_page": 4,
+    "bbox": [
+      413.94000244140625,
+      215.20945739746094,
+      498.5588684082031,
+      222.90716552734375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "S1: Syndrome Computation\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R100-0.pdf",
+    "source_sha256": "f50f2c8a0e0ecd762e218861273d9d72d70a4d13d3ccfe1fae978864065fc920"
+  },
+  {
+    "evidence_id": "R100-P004-B00029",
+    "paper_id": "R100",
+    "pdf_page": 4,
+    "bbox": [
+      414.6600036621094,
+      239.56944274902344,
+      488.08941650390625,
+      247.26715087890625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "S2: Euclidean Algorithm\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R100-0.pdf",
+    "source_sha256": "f50f2c8a0e0ecd762e218861273d9d72d70a4d13d3ccfe1fae978864065fc920"
+  },
+  {
+    "evidence_id": "R100-P004-B00030",
+    "paper_id": "R100",
+    "pdf_page": 4,
+    "bbox": [
+      414.6600036621094,
+      263.9295654296875,
+      468.5592346191406,
+      271.62725830078125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "S3: Chien Search\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R100-0.pdf",
+    "source_sha256": "f50f2c8a0e0ecd762e218861273d9d72d70a4d13d3ccfe1fae978864065fc920"
+  },
+  {
+    "evidence_id": "R100-P004-B00031",
+    "paper_id": "R100",
+    "pdf_page": 4,
+    "bbox": [
+      414.17999267578125,
+      288.28961181640625,
+      478.7311706542969,
+      295.9271240234375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "S4: Forney Algorithm\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R100-0.pdf",
+    "source_sha256": "f50f2c8a0e0ecd762e218861273d9d72d70a4d13d3ccfe1fae978864065fc920"
+  },
+  {
+    "evidence_id": "R100-P004-B00032",
+    "paper_id": "R100",
+    "pdf_page": 4,
+    "bbox": [
+      42.540000915527344,
+      312.64959716796875,
+      511.4250183105469,
+      350.7643127441406
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "S5: Error Correction\n \nFig. 5. The Five-Stage Scheme of Reed-Solomon Decoder \n \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R100-0.pdf",
+    "source_sha256": "f50f2c8a0e0ecd762e218861273d9d72d70a4d13d3ccfe1fae978864065fc920"
+  },
+  {
+    "evidence_id": "R100-P004-B00033",
+    "paper_id": "R100",
+    "pdf_page": 4,
+    "bbox": [
+      91.26000213623047,
+      361.81109619140625,
+      237.4580841064453,
+      373.9308776855469
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "S1\nS2\nS3\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R100-0.pdf",
+    "source_sha256": "f50f2c8a0e0ecd762e218861273d9d72d70a4d13d3ccfe1fae978864065fc920"
+  },
+  {
+    "evidence_id": "R100-P004-B00034",
+    "paper_id": "R100",
+    "pdf_page": 4,
+    "bbox": [
+      157.67999267578125,
+      394.69110107421875,
+      303.9380798339844,
+      406.8108825683594
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "S1\nS2\nS3\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R100-0.pdf",
+    "source_sha256": "f50f2c8a0e0ecd762e218861273d9d72d70a4d13d3ccfe1fae978864065fc920"
+  },
+  {
+    "evidence_id": "R100-P004-B00035",
+    "paper_id": "R100",
+    "pdf_page": 4,
+    "bbox": [
+      224.16000366210938,
+      428.111083984375,
+      488.16290283203125,
+      440.2308654785156
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "S1\nS2\nS3\nS3: Error Correction\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R100-0.pdf",
+    "source_sha256": "f50f2c8a0e0ecd762e218861273d9d72d70a4d13d3ccfe1fae978864065fc920"
+  },
+  {
+    "evidence_id": "R100-P004-B00036",
+    "paper_id": "R100",
+    "pdf_page": 4,
+    "bbox": [
+      413.2200012207031,
+      396.34228515625,
+      484.9856262207031,
+      406.7210998535156
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "S2: Error Evaluation\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R100-0.pdf",
+    "source_sha256": "f50f2c8a0e0ecd762e218861273d9d72d70a4d13d3ccfe1fae978864065fc920"
+  },
+  {
+    "evidence_id": "R100-P004-B00037",
+    "paper_id": "R100",
+    "pdf_page": 4,
+    "bbox": [
+      411.8999938964844,
+      362.80230712890625,
+      504.06988525390625,
+      373.1811218261719
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "S1: Syndrome Calculation\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R100-0.pdf",
+    "source_sha256": "f50f2c8a0e0ecd762e218861273d9d72d70a4d13d3ccfe1fae978864065fc920"
+  },
+  {
+    "evidence_id": "R100-P004-B00038",
+    "paper_id": "R100",
+    "pdf_page": 4,
+    "bbox": [
+      42.53898620605469,
+      443.41217041015625,
+      511.364990234375,
+      747.6638793945312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": " \nFig. 6. The Three-Stage Scheme of Reed-Solomon Decoder \n \nS3: Error Valuation \nThis stage combines the S4 and S4 of five-stage pipeline \nscheme together to evaluate the errors.  \nThis stage reduces the dependencies between S4 and S5 of \nfive-stage pipeline scheme. \nAs described, the Reed-Solomon decoder has five different \noperations, and  in the three-stage pipeline scheme, three \nstages have been considered to perform these operations. \nTherefore, n=5 and K=3. By applying the equation (4) the \nspeedup must be 2.14.  The measured speedup is less than \n2.14 and it is about 1.8. The loss percentage of speedup, \nbecause of the dependencies is about %14. The three-stage \nscheme of Reed-Solomon decoder has been shown in \nfigure 6. \nV. RESULTS \n \nIn the developed structure of the RS decoder the triple \n(n,k,m) parameters can be chosen by user according to the \nproposed application. In table 1 some of these parameters \nhave been summarized and as an example the parameters \nof  RS(32,28) decoder have been summarized in table 2. \nThere is a trade off between the error correction quality \nand the amount of hardware which is employed.  In figures \n7 and 8 the FPGA chip area of pipelined schemes and \n",
+    "overlapping_table_regions": [
+      "R100-P004-T01",
+      "R100-P004-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R100-0.pdf",
+    "source_sha256": "f50f2c8a0e0ecd762e218861273d9d72d70a4d13d3ccfe1fae978864065fc920"
+  },
+  {
+    "evidence_id": "R100-P004-B00039",
+    "paper_id": "R100",
+    "pdf_page": 4,
+    "bbox": [
+      315.65814208984375,
+      473.2320861816406,
+      555.283447265625,
+      741.8751831054688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "sequential  vs. the symbol size (m) and error correction (t) \nhave been comprised.   \n \n \nTable 1:   The RS Parameters \nm \nn \nk \nt \nR(k/n) \n8 \n255 \n241 \n7 \n0.945 \n9 \n511 \n493 \n9 \n0.964 \n10 \n1023 \n1001 \n11 \n0.978 \n11 \n2047 \n2021 \n13 \n0.987 \n12 \n4095 \n4065 \n15 \n0.992 \n \n \nTable 2:   The RS(32,28) Parameters \nParameter \nValue \n)\n(x\ng\n \n8\n4\n2\n1\nx\nx\nx\n+\n+\n+\n \nm  \n)]\n2\n(\n[8\n8\nGF\n \nn  \n32 \nk  \n28  \nt  \n4  \nk\nn\nR\n/\n=\n \n143\n.1\n \n",
+    "overlapping_table_regions": [
+      "R100-P004-T01",
+      "R100-P004-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R100-0.pdf",
+    "source_sha256": "f50f2c8a0e0ecd762e218861273d9d72d70a4d13d3ccfe1fae978864065fc920"
+  },
+  {
+    "evidence_id": "R100-P005-B00040",
+    "paper_id": "R100",
+    "pdf_page": 5,
+    "bbox": [
+      201.72000122070312,
+      233.218017578125,
+      205.92335510253906,
+      241.65496826171875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "0\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R100-0.pdf",
+    "source_sha256": "f50f2c8a0e0ecd762e218861273d9d72d70a4d13d3ccfe1fae978864065fc920"
+  },
+  {
+    "evidence_id": "R100-P005-B00041",
+    "paper_id": "R100",
+    "pdf_page": 5,
+    "bbox": [
+      189.23995971679688,
+      221.45770263671875,
+      205.86061096191406,
+      229.8946533203125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "5000\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R100-0.pdf",
+    "source_sha256": "f50f2c8a0e0ecd762e218861273d9d72d70a4d13d3ccfe1fae978864065fc920"
+  },
+  {
+    "evidence_id": "R100-P005-B00042",
+    "paper_id": "R100",
+    "pdf_page": 5,
+    "bbox": [
+      185.10009765625,
+      209.6973876953125,
+      205.85984802246094,
+      218.13433837890625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "10000\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R100-0.pdf",
+    "source_sha256": "f50f2c8a0e0ecd762e218861273d9d72d70a4d13d3ccfe1fae978864065fc920"
+  },
+  {
+    "evidence_id": "R100-P005-B00043",
+    "paper_id": "R100",
+    "pdf_page": 5,
+    "bbox": [
+      185.10009765625,
+      197.8773193359375,
+      205.85984802246094,
+      206.31427001953125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "15000\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R100-0.pdf",
+    "source_sha256": "f50f2c8a0e0ecd762e218861273d9d72d70a4d13d3ccfe1fae978864065fc920"
+  },
+  {
+    "evidence_id": "R100-P005-B00044",
+    "paper_id": "R100",
+    "pdf_page": 5,
+    "bbox": [
+      185.10009765625,
+      186.11700439453125,
+      205.85984802246094,
+      194.553955078125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "20000\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R100-0.pdf",
+    "source_sha256": "f50f2c8a0e0ecd762e218861273d9d72d70a4d13d3ccfe1fae978864065fc920"
+  },
+  {
+    "evidence_id": "R100-P005-B00045",
+    "paper_id": "R100",
+    "pdf_page": 5,
+    "bbox": [
+      185.10009765625,
+      163.25634765625,
+      205.85984802246094,
+      182.79364013671875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "25000\n30000\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R100-0.pdf",
+    "source_sha256": "f50f2c8a0e0ecd762e218861273d9d72d70a4d13d3ccfe1fae978864065fc920"
+  },
+  {
+    "evidence_id": "R100-P005-B00046",
+    "paper_id": "R100",
+    "pdf_page": 5,
+    "bbox": [
+      185.10009765625,
+      151.49603271484375,
+      205.85984802246094,
+      159.9329833984375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "35000\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R100-0.pdf",
+    "source_sha256": "f50f2c8a0e0ecd762e218861273d9d72d70a4d13d3ccfe1fae978864065fc920"
+  },
+  {
+    "evidence_id": "R100-P005-B00047",
+    "paper_id": "R100",
+    "pdf_page": 5,
+    "bbox": [
+      185.10009765625,
+      139.7357177734375,
+      205.85984802246094,
+      148.17266845703125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "40000\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R100-0.pdf",
+    "source_sha256": "f50f2c8a0e0ecd762e218861273d9d72d70a4d13d3ccfe1fae978864065fc920"
+  },
+  {
+    "evidence_id": "R100-P005-B00048",
+    "paper_id": "R100",
+    "pdf_page": 5,
+    "bbox": [
+      185.10009765625,
+      127.97540283203125,
+      205.85984802246094,
+      136.412353515625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "45000\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R100-0.pdf",
+    "source_sha256": "f50f2c8a0e0ecd762e218861273d9d72d70a4d13d3ccfe1fae978864065fc920"
+  },
+  {
+    "evidence_id": "R100-P005-B00049",
+    "paper_id": "R100",
+    "pdf_page": 5,
+    "bbox": [
+      185.10009765625,
+      116.215087890625,
+      205.85984802246094,
+      124.65204620361328
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "50000\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R100-0.pdf",
+    "source_sha256": "f50f2c8a0e0ecd762e218861273d9d72d70a4d13d3ccfe1fae978864065fc920"
+  },
+  {
+    "evidence_id": "R100-P005-B00050",
+    "paper_id": "R100",
+    "pdf_page": 5,
+    "bbox": [
+      221.8197784423828,
+      244.31475830078125,
+      404.57366943359375,
+      259.8316650390625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1\n2\n3\n4\n5\n6\n7\n8\nSymbol Size\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R100-0.pdf",
+    "source_sha256": "f50f2c8a0e0ecd762e218861273d9d72d70a4d13d3ccfe1fae978864065fc920"
+  },
+  {
+    "evidence_id": "R100-P005-B00051",
+    "paper_id": "R100",
+    "pdf_page": 5,
+    "bbox": [
+      42.540000915527344,
+      257.9280090332031,
+      442.20001220703125,
+      293.8320007324219
+    ],
+    "source_method": "pdf_text",
+    "text_raw": " \nFig.7.  Pipeline and Sequential RS decoder area vs. Symbol Size (m) \n \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R100-0.pdf",
+    "source_sha256": "f50f2c8a0e0ecd762e218861273d9d72d70a4d13d3ccfe1fae978864065fc920"
+  },
+  {
+    "evidence_id": "R100-P005-B00052",
+    "paper_id": "R100",
+    "pdf_page": 5,
+    "bbox": [
+      203.52000427246094,
+      398.964599609375,
+      207.89016723632812,
+      407.7363586425781
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "0\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R100-0.pdf",
+    "source_sha256": "f50f2c8a0e0ecd762e218861273d9d72d70a4d13d3ccfe1fae978864065fc920"
+  },
+  {
+    "evidence_id": "R100-P005-B00053",
+    "paper_id": "R100",
+    "pdf_page": 5,
+    "bbox": [
+      194.94003295898438,
+      386.12451171875,
+      207.88780212402344,
+      394.8962707519531
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "500\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R100-0.pdf",
+    "source_sha256": "f50f2c8a0e0ecd762e218861273d9d72d70a4d13d3ccfe1fae978864065fc920"
+  },
+  {
+    "evidence_id": "R100-P005-B00054",
+    "paper_id": "R100",
+    "pdf_page": 5,
+    "bbox": [
+      190.62017822265625,
+      373.22467041015625,
+      207.8264923095703,
+      381.9964294433594
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1000\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R100-0.pdf",
+    "source_sha256": "f50f2c8a0e0ecd762e218861273d9d72d70a4d13d3ccfe1fae978864065fc920"
+  },
+  {
+    "evidence_id": "R100-P005-B00055",
+    "paper_id": "R100",
+    "pdf_page": 5,
+    "bbox": [
+      190.62017822265625,
+      360.3248291015625,
+      207.8264923095703,
+      369.0965881347656
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1500\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R100-0.pdf",
+    "source_sha256": "f50f2c8a0e0ecd762e218861273d9d72d70a4d13d3ccfe1fae978864065fc920"
+  },
+  {
+    "evidence_id": "R100-P005-B00056",
+    "paper_id": "R100",
+    "pdf_page": 5,
+    "bbox": [
+      190.62017822265625,
+      348.2047119140625,
+      207.8264923095703,
+      356.9764709472656
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2000\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R100-0.pdf",
+    "source_sha256": "f50f2c8a0e0ecd762e218861273d9d72d70a4d13d3ccfe1fae978864065fc920"
+  },
+  {
+    "evidence_id": "R100-P005-B00057",
+    "paper_id": "R100",
+    "pdf_page": 5,
+    "bbox": [
+      190.62017822265625,
+      335.30487060546875,
+      207.8264923095703,
+      344.0766296386719
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2500\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R100-0.pdf",
+    "source_sha256": "f50f2c8a0e0ecd762e218861273d9d72d70a4d13d3ccfe1fae978864065fc920"
+  },
+  {
+    "evidence_id": "R100-P005-B00058",
+    "paper_id": "R100",
+    "pdf_page": 5,
+    "bbox": [
+      190.62017822265625,
+      322.4050598144531,
+      207.8264923095703,
+      331.17681884765625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "3000\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R100-0.pdf",
+    "source_sha256": "f50f2c8a0e0ecd762e218861273d9d72d70a4d13d3ccfe1fae978864065fc920"
+  },
+  {
+    "evidence_id": "R100-P005-B00059",
+    "paper_id": "R100",
+    "pdf_page": 5,
+    "bbox": [
+      190.62017822265625,
+      309.5649719238281,
+      207.8264923095703,
+      318.33673095703125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "3500\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R100-0.pdf",
+    "source_sha256": "f50f2c8a0e0ecd762e218861273d9d72d70a4d13d3ccfe1fae978864065fc920"
+  },
+  {
+    "evidence_id": "R100-P005-B00060",
+    "paper_id": "R100",
+    "pdf_page": 5,
+    "bbox": [
+      230.69989013671875,
+      410.4252624511719,
+      388.1860046386719,
+      419.197021484375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1\n2\n3\n4\n5\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R100-0.pdf",
+    "source_sha256": "f50f2c8a0e0ecd762e218861273d9d72d70a4d13d3ccfe1fae978864065fc920"
+  },
+  {
+    "evidence_id": "R100-P005-B00061",
+    "paper_id": "R100",
+    "pdf_page": 5,
+    "bbox": [
+      42.53997802734375,
+      436.3080139160156,
+      442.67999267578125,
+      750.323974609375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": " \nFig.8. Pipeline and Sequential RS decoder area vs. Error Correction (t) \n \nIX. CONCLUSION \n \nTwo basic factors which affect the QoS of the network are \nloss ratio and the delay. To reduce the loss ratio the error \ncorrection can be down and to reduce the delay the \npipeline processing architecture is proposed.  The RS \ncoding is one of the most powerful methods to correct \nerrors in a noisy medium. In this paper the HDL method \nhas been used to design the RS decoder and to decrease the \ndecoding time the pipeline method has been used. The \nExemplar Logic Leonardo V5.4 has been used to synthesis \nthe decoder  on  ALTERA EP20K200EQC208 chip.  \n \nREFERENCES \n \n[1] C. Schuler., “A Quality of Service Concept   for Wireless \n“ATM, IEEE TM’97 Workshop, Lisoba, Portugal, 1997.   \n[2]  S. Lin and D. J. Costello, Error Control   Coding: \nFundamentals and Applications, Englewood Cliffs, NJ, \nPrentice Hall, 1993. \n[3]  S. B. Wicker and V.K. Bhhargava, Reed-Solomon Codes \nand Their Applications, New York, IEEE Press,1994. \n[4] H. M. Shao, T.K. Truong, L.J. Deutsch, J. H. Yuen and I.S. \nReed, “A VLSI Design of a Pipeline Reed-Solomon  \n \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R100-0.pdf",
+    "source_sha256": "f50f2c8a0e0ecd762e218861273d9d72d70a4d13d3ccfe1fae978864065fc920"
+  },
+  {
+    "evidence_id": "R100-P005-B00062",
+    "paper_id": "R100",
+    "pdf_page": 5,
+    "bbox": [
+      315.6603088378906,
+      472.4606628417969,
+      555.121337890625,
+      699.7440185546875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": " \n   Decoder”, IEEETrans. on Computers, Vol. C-37, No. 5, pp. \n393-403, 1985. \n[5]  H. M. Shao and I.S. Reed,” On The VLSI Design of a \nPipeline Reed-Solomon Decoder Using Systolic Arrays”, \nIEEE Trans. on Computers, Vol. 37, No. 10, pp. 1273-1280, \n1988.  \n[6]   S. Whitaker, J. Canaris and K. Cameron,” Reed Solomon \nVLSI Codec for Advanced Television”, IEEE Transaction on \nCircuits and systems for Video Technology, Vol. 1, pp. 230-\n23,1991. \n[7] W. Wilhelm,.”A New Scalable VLSI Architecture for Reed-\nSolomon Decoders”. IEEE Journal of Solid-State Circuits, \nVol.34, No.3, 1999. \n[8] S. Kwon and H. Shin, ” An Area-Efficient VLSI Architecture \nof a Reed-Solomon Decoder/Encoder for Digital VCRs”, IEEE \nTrans. Computer Electronic, pp. 1019-1027, 1997. \n[9]   S. Choomchuay and B. Arambepola, “Time domain \nalgorithms and architecture for Reed-Solomon decoding\", IEE \nProc. I Communications, Speech and Vision, 140(3), pp. 189-\n196, 1993.   \n[10]  J. Guo and C. Wang, \"Systolic Array Implementation of \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R100-0.pdf",
+    "source_sha256": "f50f2c8a0e0ecd762e218861273d9d72d70a4d13d3ccfe1fae978864065fc920"
+  },
+  {
+    "evidence_id": "R100-P005-B00063",
+    "paper_id": "R100",
+    "pdf_page": 5,
+    "bbox": [
+      315.65972900390625,
+      701.3184204101562,
+      555.0282592773438,
+      742.0919799804688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Euclid’s Algorithm for Inversion and Division in \n)\n2\n(\nm\nGF\n\", \nIEEE ISCAS, Vol. 2, pp. 481-484, 1996.   \n \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R100-0.pdf",
+    "source_sha256": "f50f2c8a0e0ecd762e218861273d9d72d70a4d13d3ccfe1fae978864065fc920"
+  }
+]

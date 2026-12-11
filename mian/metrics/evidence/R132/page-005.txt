@@ -1,0 +1,88 @@
+1828
+IEICE TRANS. INF. & SYST., VOL.E93–D, NO.7 JULY 2010
+as deﬁned in (14). The three control signals, u, v, and w,
+are broadcasted to all the PE cells. Note that global control
+signals are inevitable in this kind of KES design.
+As the iterations proceed, the coeﬃcients of ˆΩ(a)(x) and
+ˆΩ(b)(x) are shifted to the left and updated based on the values
+of control signals. After 2t −1 iterations, the desired error
+locator and error evaluator polynomials are obtained in PEi
+for t −2 ≤i ≤2t −2 and 2t −1 ≤i ≤3t −2, respectively,
+at the same time. The results can be directly used in the
+Forney algorithm [1] to compute the error values. The ar-
+chitecture designed based on the proposed ME-R algorithm
+can operate at very high speeds with a signiﬁcant reduction
+in the number of building cells. One iteration is saved as
+compared to that in [7] developed from the original ME-T
+algorithm [6].
+4.
+Performance Evaluation and Comparison
+This section shows the performance evaluation of our devel-
+opment and comparisons with related work. For the analyt-
+ical results, we used the RS(255,239) decoder, one of the
+most popular designs in practical applications, as the exam-
+ple design to demonstrate the eﬀectiveness of the proposed
+work.
+4.1
+Complexity Analysis
+Table 2 lists the area and time complexities of various KES
+designs derived from the ME algorithm. From Table 2, the
+proposed architecture has the smallest critical path delay
+(Tmult + Txor2) and latency (2t −1 clock cycles) as compared
+with those of related studies [7], [10]–[12]. Note that the
+symbol Txor2 represents the delay time of a 2-input XOR
+gate, which is the same as the delay time Tadd of ﬁnite-ﬁeld
+addition. The reduced critical path delays in [8] and [9]
+were obtained using pipelined multipliers, which result in
+the highest hardware complexity and latency. Excluding the
+control circuit, the proposed ME-R architecture consists of
+6t −2 multipliers, 3t −1 adders, 6t registers, and 5t + 1 mul-
+tiplexers (3t multiplexers are used with the control signal w
+Table 2
+Comparison of time and area complexities of various KES designs using the ME algorithm.
+(1) The values are estimated in ﬁnite ﬁeld GF(28) constructed from the primitive polynomial x8 + x4 + x3 + x2 + 1. Note that t = 8 is used to calculate the
+area complexity.
+(2) TGn notes the delay time of a logic cell G with n inputs. Note that Txor2 is equal to Tadd.
+(3) Designs using pipelined multipliers to reduce the critical path delay.
+to determine ˆΩ(a)
+i , one multiplexer is employed in SBC1 cell
+to update ˆΩ(b)
+1 , and the remaining 2t multiplexers are used
+for initializing the upper register in the leftmost 2t cells, as
+indicated in Fig. 2). Compared to the design in [11], the pro-
+posed design can operate faster with comparable hardware
+requirement. Note that the hardware requirement of a mul-
+tiplier is much higher than that of a multiplexer.
+To further verify the eﬀectiveness of the proposed de-
+sign, we used the cell library information in [17] to analyze
+the resulting area and time complexities of the various KES
+designs in GF(28), assuming that a widely used primitive
+polynomial x8 + x4 + x3 + x2 + 1 is adopted to construct
+the ﬁeld. For simplicity, the cell delay and area require-
+ment of each cell are normalized with respect to those of the
+2-input AND gate as given in Table 3. The compiled results
+including the area-time (AT) complexity and improvement
+are shown in the right half of Table 2. The AT improve-
+ment is deﬁned as (AT2 −AT1)/AT2, where AT2 and AT1
+denote the AT complexity of the related work and ours, re-
+spectively. For a fair comparison, we used the same kind of
+parallel FFM, as presented in [8], for each design.
+Note that Lee [8] further pipelined the parallel FFM
+into 3 stages to reduce the critical path delay, with an over-
+head of 23 pipelined ﬂip-ﬂops. Since his following study [9]
+did not show the detailed structure of the 2-stage pipelined
+FFM, we suppose that the same kind of FFM was used, but
+with only 15 pipelined ﬂip-ﬂops. The critical path delay
+and the area requirement of the non-pipelined FFM, em-
+ployed in the proposed architecture, can be estimated as
+Tmult = Tand2 + 5Txor2 and Amult = 64Aand2 + 77Axor2, re-
+spectively. Note that the widths of ﬁnite-ﬁeld adders, reg-
+isters, and multiplexers listed in Table 2 are 8 bits, and the
+value of t is set to 8 for area complexity estimation of prac-
+tical applications (0 ≤t ≤8). From Table 2, we can see
+that the proposed architecture greatly reduces the derived
+AT complexity compared to those of the related works. In
+particular, the proposed architecture provides a 30.4% im-
+provement in AT complexity compared to the design in [7],
+which uses the ME-T algorithm. Note that the proposed ar-
+chitecture has a shorter latency and fewer basic cells than

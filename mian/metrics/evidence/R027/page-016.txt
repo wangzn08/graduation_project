@@ -1,0 +1,49 @@
+Sensors 2025, 25, 1678
+16 of 20
+As introduced in Section 3, the conditioning tests estimate the entropy reduction
+caused by the additional conditioning. In the proposed design, this reduction is propor-
+tional to the increase of throughput, as explained in Section 5.4. The employment of these
+tests enables the calculation of the requisite key parallelism for seeding the Keccak block,
+thereby ensuring that it meets the specified entropy threshold. For instance, a 1206-bit
+key suffices to achieve a min-entropy of 0.75 [36]. After 24 cycles, the final key parallelism
+remains 1600 bits, increasing throughput from 1 bit/cycle to 1.3 bits/cycle.
+6.1.3. BSI AIS-31 Tests
+Over 100 million raw bits are tested using both Procedure A (tests T0 to T5) and
+Procedure B (tests T6 to T8). Table 7 reports the average results obtained from testing
+multiple bitstreams. All tests are successful, and the average entropy per bit is equal
+to 0.9998.
+Table 7. BSI AIS-31 test results.
+Procedure
+Test
+Pass Rate
+Procedure A
+T0—Disjointness
+100%
+T1—Monobit
+100%
+T2—Poker
+100%
+T3—Runs
+100%
+T4—Long Run
+100%
+T5—Autocorrelation
+100%
+Procedure B
+T6a—Uniform Distribution
+100%
+T6b—Uniform Distribution
+100%
+T7a—Multinomial Distribution
+100%
+T7b—Multinomial Distribution
+100%
+T8—Byte Entropy Estimation:
+7.998217
+6.2. Different Operating Conditions
+The robustness of the proposed TRNG is tested under different operating conditions.
+The temperature is varied from 0 °C to 60 °C by means of a climate chamber, whereas
+the operating voltage, ranging from 0.9 V to 1.1 V, is directly modified through the API
+provided by the CW305 board. The resulting trend of the min-entropy per bit for different
+sampling frequencies is depicted in Figure 8.
+Figure 8. Min-entropy results with varying operating conditions.

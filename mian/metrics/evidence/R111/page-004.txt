@@ -1,0 +1,120 @@
+1474 
+M2 
+M3 
+Transistor I W, 1 L,, I Transistor 1 Wp [ Lp 
+M1 
+I 7.2 I 1.0 I M11 
+I 7.2 1 1.0 
+J 
+2.4 
+1.0 
+M12 
+7.2 
+1.0 
+7.2 
+1.0 
+M13 
+2.4 
+1.0 
+D 
+WDN 
+1 M4 
+I 
+2.4 I 1.0 1 M14 
+I 7.2 I 1.0 1 
+CKN CK 
+CKN CK 
+D 
+QJD 
+Q 
+tristated during the recovery time and again no glitch can 
+Det. 
+Det. 
+propagate. 
+FFMS 
+FFMS 
+QN- 
+DN 
+QN% 
+Q 
+IV. Comparison 
+7.2 
+1.0 
+M15 
+2.4 
+1.0 
+7.2 
+1.0' M16 
+7.2 
+1.0 
+12.0 
+1.0 
+M17 
+12.0 
+1.0 
+12.0 
+1.0 
+M18 
+12.0 
+1.0 
+Figure 7: SEU hardened Flip Flop cell. 
+also allowed the flip flop to be designed for a fast recovery 
+time. Since relatively few flip flops were needed, the total 
+static power required is small. 
+On the RS16 encoder, the control lines present capaci- 
+tive loads of about 3pF and need to be driven by the output 
+of the flip flop with relatively short delay times, when o p  
+erating at 40MHz. Table 2 lists the required device sizes 
+to meet the internal cell load and speed requirements. 
+Two of the RAM sections were joined to form the flip 
+flop of Figure 7. The control flip flops were designed to 
+have a single clock and data input. This required inverters 
+CK and DN. The large capacitive load seen by the output 
+required the Q buffer. In many applications, these addi- 
+tional devices would not be necessary. Table 3 lists the 
+device sizes for this additional logic. 
+An SEU upset of N11 or N12 results in a 0 -+ 1 tran- 
+sient condition. These nodes drive the p-channel devices 
+in the Q and QN structures of Figure 6. The p-channel 
+devices, in the buffers, are tristated during the recovery 
+time and no glitch is propagated from the cell. Likewise, 
+an SEU of N1 or N2 results in a 1 + 0 transient condition. 
+As these nodes drive the n-channel devices in the Q and 
+QN structures of Figure 6, the n-channel devices are also 
+Table 3: Flip Flop cell device sizes. 
+The cell described in [18] (Rockett cell) also uses circuit 
+design/logic design techniques to recover from an SEU. For 
+comparison purposes the Rockett cell was layed out, using 
+the same lpm CMOS process as the new RAM cell de- 
+scribed in this paper. The device sizes given in [18] were 
+used. The logic of the cell is shown in Figure 8. The 
+resulting layout, shown in Figure 9, is 18.6pm by 39pm 
+This cell size yields a device density of 60.4pm2 per tran- 
+sistor, which is 10% less dense than the new RAM cell 
+presented in Section 11. The increased density of the new 
+cell can, primarily, be attributed to the symmetry of the 
+logic. This symmetry allows for sharing of diffusion re- 
+gions and power supplies, both internal to the cell and 
+with neighboring cells. The RAM cell presented in Section 
+I1 also has one fewer cross-coupled feedback element than 
+the Rockett cell. 
+Parasitics were extracted and SPICE simulations run to 
+verify functionality and performance of the Rockett cell 
+layout. The same SPICE parameters and worst case con- 
+ditions as those used on the new cell were used here as well. 
+The write time, which was measured from the midpoint of 
+a 2ns transition on the input to the midpoint of the tran- 
+sition on the internal node, was less than l.Ons which was 
+slower than the new cell. For the read time simulation, the 
+data lines were loaded with 1pF and precharged to Vdd. 
+The clock was transitioned in 2ns and the read time was 
+measured from the midpoint of the clock transition to the 
+point in time when a 0.5V differential existed between the 
+data lines. The read time under these conditions was less 
+than 2.Ons which was again slower than the new cell. Re- 
+covery time from an SEU is about the same as the new 
+cell. 
+Two advantages of the cell described in [la] are appar- 
+ent. First no ratioed situation exists between devices, thus 
+no static power is consumed by the cell and second, only 
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 11:07:55 UTC from IEEE Xplore.  Restrictions apply. 

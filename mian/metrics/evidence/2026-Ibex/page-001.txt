@@ -1,0 +1,140 @@
+JOURNAL OF LATEX CLASS FILES, VOL. 14, NO. 8, AUGUST 2021
+1
+A Hardware/Software Co-Optimization of HQC
+Using Tightly-Coupled Accelerators on a 32-bit Ibex Core
+Seog Chung Seo
+and YoungBeom Kim∗
+Abstract—We present Hardware/Software co-optimization of
+Hamming Quasi-Cyclic (HQC) enabled by tightly coupled ac-
+celerators implemented on a 32-bit Ibex RISC-V core. On the
+hardware side, we propose a unified multiplier capable of effi-
+ciently performing carryless multiplication for both polynomial
+multiplication over F2[X]/(Xn −1) and multiplication over F28.
+We also design a Keccak permutation accelerator to support
+efficient randomness sampling. On the software side, we identify
+the optimal combination of Toom–Cook and Karatsuba methods
+for efficient polynomial multiplication on the Ibex core and
+enhance its performance by minimizing the number of memory
+accesses during its execution. With our co-optimization strategies,
+our HQC implementation achieves a performance improvement
+of several tens of times over the reference implementation.
+Index Terms—PQC, HQC, RISC-V, Ibex-core, Accelerator, ISE
+I. INTRODUCTION
+H
+Amming Quasi-Cyclic (HQC) is a recently NIST-
+selected standard key encapsulation mechanism (KEM)
+[1]–[3]. Unlike ML-KEM [4], which is based on the Learning
+With Errors problem and was standardized earlier, HQC is
+code-based and is expected to complement ML-KEM from a
+crypto-agility perspective [5]. However, HQC is slower than
+ML-KEM on typical PCs because it relies heavily on large-
+degree polynomial multiplication (PM) over F2[X]/(Xn−1)1.
+This gap becomes even larger on embedded devices, as Table
+I shows that HQC is roughly ×47.00–108.96 slower than ML-
+KEM, hindering HQC deployment in many Internet-of-Things
+(IoT) applications. This widening disparity stems from the fact
+that typical PCs provide carryless multiplication instructions
+whereas embedded processors usually lack such support 2.
+RISC-V is an open instruction set architecture that enables
+application-specific customization via custom instruction ex-
+tensions, making it attractive for IoT platforms. Several studies
+have proposed custom instructions to accelerate PQC work-
+loads on RISC-V [7]–[12]. However, most prior work [7]–[11]
+has focused on lattice-based schemes, including ML-KEM [4]
+and ML-DSA [13]. Recently, A. Dolmeta et al. [12] proposed
+the first tightly coupled accelerators targeting large-degree
+PM, F28 arithmetic, and the Keccak permutation, integrated
+via the CV-X-IF [14] interface on the CV32E40PX RISC-
+V core [15]. As follow-up work, they also presented tightly
+coupled unified accelerators for both HQC and ML-KEM on
+the same CV32E40PX core [16].
+Although their approach
+This research was supported by Basic Science Research Program through
+the National Research Foundation of Korea (NRF) funded by the Ministry of
+Education (No. RS-2025-25411243,100%). Seog Chung Seo and YoungBeom
+Kim are with the Department of Cyber Security, Kookmin University, Seoul
+02707, Republic of Korea (e-mail: scseo, darania@kookmin.ac.kr). (Corre-
+sponding author: YoungBeom Kim.)
+1According to [2], HQC is about 4.4–11.9× slower than ML-KEM on a
+typical PC.
+2Some RISC-V cores, including Ibex, provide carryless multiplication
+instructions, but enabling them via advanced synthesis configurations can
+significantly increase hardware resource usage [6].
+TABLE I
+RUNNING TIME COMPARISON BETWEEN ML-KEM AND HQC FOR
+SECURITY LEVEL 1 ON IBEX CORE (COMPILED WITH OPTIMIZATION
+LEVEL -O3 ON IBEX CONFIGURED WITH M A X P E R F. cc: CLOCK CYCLE)
+KeyGen (cc)
+Encaps (cc)
+Decaps (cc)
+HQC1 (Ibex)
+47,761,436
+95,293,337
+14,4408,626
+ML-KEM 1 (Ibex)
+1,016,171
+1,127,706
+1,325,329
+TABLE II
+PERFORMANCE PROFILING OF HQC-128 ON IBEX CORE
+Function
+KeyGen (cc, portion)
+Encaps (cc, portion)
+Decaps (cc, portion)
+Poly Mul
+46,430,152 97.21%
+92,860,298 97.45%
+139,290,450 96.46%
+Sampling
+1,261,041 2.64%
+1,779,581 1.87%
+2,165,924
+1.5%
+Encode
+-
+95,292 0.10%
+95,292
+0.07%
+Decode
+-
+-
+1,289,817
+0.89%
+Total
+47,761,436
+95,293,337
+144,408,626
+achieves ×17–×21 speedups in [12] and ×21–×34 in [16]
+over the HQC reference implementation, it considers only the
+Karatsuba-based PM in the reference software and largely
+applies the proposed custom instructions in a straightforward
+manner. Moreover, in their work, the multiplier for PM and
+the multiplier for F28 arithmetic are implemented as separate
+units, and thus the hardware resource usage is not optimized.
+In this paper, we present a highly optimized HQC imple-
+mentation on a 32-bit Ibex core via HW/SW co-optimization.
+On the HW side, we propose (i) a unified carryless multiplier
+supporting both PM over F2[X]/(Xn −1) and multiplication
+over F28, and (ii) a Keccak permutation accelerator to speed
+up randomness sampling. On the SW side, we apply the
+optimal combination of Toom–Cook and Karatsuba methods
+for efficient PM and enhance its performance by minimizing
+the number of memory accesses during its execution. With
+only the carryless multiplier, we achieve speedups of ×26.80–
+×39.52 (KeyGen), ×29.06–×41.88 (Encaps), and ×24.96–
+×39.22 (Decaps) over the HQC reference, with 686 LUTs and
+126 FFs overhead. With both accelerators, speedups increase
+to ×40.58–×48.21, ×42.94–×51.47, and ×37.56–×50.31, at
+an additional cost of 4,550 LUTs and 1,757 FFs.
+II. BACKGROUND
+A. Hamming Quasi-Cyclic (HQC)
+HQC is a NIST-selected KEM and its security is based on
+the hardness of syndrome decoding over linear quasi-cyclic
+codes [1]. The KEM version of HQC consists of KeyGen,
+Encaps, and Decaps and it operates over R = F2[X]/(Xn−1)
+where n = 17, 669, 35, 851, and 57, 637, for security level 1,
+3, and 5, respectively.
+1) Profiling of HQC: To find performance bottlenecks, we
+conducted a profiling of the latest official HQC-128 reference
+from [17] on the Ibex-core. From the table II, we find that PM
+accounts for the majority of HQC’s execution time. Sampling

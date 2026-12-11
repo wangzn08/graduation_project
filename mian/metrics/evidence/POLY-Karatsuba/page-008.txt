@@ -1,0 +1,44 @@
+8
+vantage of the Karatsuba method for hardware implementations. In [7], we have
+suggested as solution a pipelined Karatsuba multiplier for 240-bit polynomials,
+shown in Figure 3.
+240-bit multiplier
+120-bit multiplier
+40-bit
+multiplier
+40-bit adder
+· · ·
+79-bit adder
+· · ·
+Overlap module
+120-bit adder
+· · ·
+239-bit adder
+· · ·
+Overlap module
+Fig. 3. The 240-bit multiplier in [7]
+The innermost part of the design is a combinational pipelined 40-bit classical
+multiplier equipped with 40-bit and 79-bit adders. The multiplier, these adders,
+and the overlap module, together with a control circuit, constitute a 120-bit
+multiplier. The algorithm is based on a modiﬁcation of a Karatsuba formula for
+3-segment polynomials which is similar to but slightly diﬀerent from (7). (We
+were not aware of this better formula at that time.)
+Another suitable control circuit performs the 2-segment Karatsuba method
+for 240 bits by means of a 120-bit recursion, 239-bit adders, and an overlap
+circuit.
+This multiplier can be seen as implementing the factorization 240 = 2 · 3 · 40.
+Table 1 implies that it is usually best to apply the 2-segment Karatsuba, except
+for small inputs. Translating this into hardware reality, we now present a better
+design based on the factorization 240 = 2 · 2 · 2 · 30. The resulting structure is
+shown in Figure 4.
+The 30-bit multiplier follows the recipe of Table 1. It is a combinational
+circuit without feedback and the design goal was to minimize its area. In general,
+k pipeline stages can perform n parallel multiplications in n + k −1 instead of
+nk clock cycles without pipelining.
+We have implemented our design, the structure of [7], and a purely classical
+implementation, on an XC2V6000-4FF1517-4 FPGA. The classical design has
+a classical 30-bit multiplier and applies the three classical recursion steps. The
+results after place and route are shown in Table 2. The second column shows
+the number of clock cycles for a multiplication. The third column represents the
+area in terms of number of slices. This measure contains both logic elements, or
+LUTs, and ﬂip-ﬂops used for pipelining. The fourth column is the multiplication

@@ -1,0 +1,2610 @@
+[
+  {
+    "evidence_id": "R009-P001-B00001",
+    "paper_id": "R009",
+    "pdf_page": 1,
+    "bbox": [
+      81.91737365722656,
+      195.58395385742188,
+      371.0478820800781,
+      390.8940124511719
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Abstract. The messages in the latest security protocols such as IPSec,\nTLS and SSL must be handled by high-speed crypto systems. Cur-\nrent computationally extensive cryptographic implementations on dif-\nferent platforms such as software, Application Speciﬁc Integrated Cir-\ncuit (ASIC) and Field Programmable Gate Array (FPGA) without ade-\nquate optimization achieve lesser throughput than should be possible. In\nthe paper we consider a cryptographic hashing algorithm KECCAK and\nits implementations. To achieve better throughput, the proposed imple-\nmentations of KECCAK explores FPGA design spaces. In this paper\nthree diﬀerent architectures for KECCAK coprocessor are implemented\nin Artix-7 (XC7A100T, CSG324) FPGA platform. The Processing Ele-\nment (PE) handles all communication interfaces, data paths and control\nsignals hazards of Network Security Processor (NSP). A partitioned area\nin the system ensures that the processor data path is completely isolated\nfrom secret key memory. The memory to KECCAK core communication\nis done by Direct Memory Access Controller (DMA). The performances\nof the implemented KECCAK are better in terms of throughput and\nresource usage than the existing work reported in the literature.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P001-B00002",
+    "paper_id": "R009",
+    "pdf_page": 1,
+    "bbox": [
+      53.57699966430664,
+      449.9449462890625,
+      147.771240234375,
+      461.9000244140625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1\nIntroduction\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P001-B00003",
+    "paper_id": "R009",
+    "pdf_page": 1,
+    "bbox": [
+      53.57699966430664,
+      473.53753662109375,
+      399.4814147949219,
+      603.04833984375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Hash functions are used for data integrity and authentication purposes. As there\nare various vulnerabilities in widely-used MD-5, SHA-1 and SHA-2 hash algo-\nrithms, the US NIST had initiated the SHA-3 contest in order to select a suitable\nreplacement. In 2009, KECCAK was selected as the winner of the contest and in\naugust 2015, NIST announced that KECCAK became a new hashing standard.\nIn the coming few years, it is expected that KECCAK will become mandatory\ncryptographic hash algorithm for all mainstream and future network security\nprotocols along with existing standards such as TLS, SSL, SET, IPSec, and PKI.\nThe tremendous growth of high-speed communication technology demands high\nthroughput crypto hardware. Hence, many initiatives are taken to optimize the\nthroughput of KECCAK crypto core.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P001-B00004",
+    "paper_id": "R009",
+    "pdf_page": 1,
+    "bbox": [
+      53.57694625854492,
+      607.9750366210938,
+      301.89593505859375,
+      632.275146484375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "c\n⃝Springer Nature Singapore Pte Ltd. 2017\nB. K. Kaushik et al. (Eds.): VDAT 2017, CCIS 711, pp. 507–518, 2017.\nhttps://doi.org/10.1007/978-981-10-7470-7_50\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P002-B00005",
+    "paper_id": "R009",
+    "pdf_page": 2,
+    "bbox": [
+      39.402000427246094,
+      30.821819305419922,
+      174.81259155273438,
+      39.7882194519043
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "508\nR. Paul and S. K. Shukla\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P002-B00006",
+    "paper_id": "R009",
+    "pdf_page": 2,
+    "bbox": [
+      39.402061462402344,
+      55.96454620361328,
+      385.31787109375,
+      591.952880859375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Article [1] proposed a KECCAK hardware in Virtex-5 FPGA device which\nincludes the usage of DSP blocks to minimize the consumption of traditional\nuser logic such as look-up tables (LUTs). Authors claimed that incorporating\nXilinx DSP48E block in their pipelined design increased the timing performance\nof the design but the result shows that they achieved only 5.71 Gbps throughput.\nThe DSP blocks have many functions such as SIMD based multiply-accumulator,\nmultiply-adder, and a one- or n-step counter etc., which makes the DSP48E more\nexpensive than normal LUT based Slices. Hence, the achievement of few Gbps\nthroughput with expensive DSP conﬁgured AND, XOR, MOD, NOT operation\nin KECCAK algorithm cannot be a good solution.\nThe Virtex-5 and Virtex-6 FPGA-based KECCAK hardware in article [2]\nconsumed 88 clock cycle for one KECCAK round. The total 24 rounds required\n88 × 24 = 2112 clock cycles. The 5 sequential functions of KECCAK rounds such\nas θ, ρ, π, χ and ι are very primitive in nature, nevertheless this implementation\nfolded each function and split their logic load into several clock cycles which\nincrease total latency unnecessarily.\nArticles [3] and [4] are the 1 clock 1 round folded KECCAK architectures\nwhere θ, ρ, π, χ and ι functions are placed into a single clock cycle. Article\n[4] incorporated a 3 stages pipeline concept based on multi-message hashing\nhardware where new input arrives at every clock cycle. In the 1st pipeline stage\nθ is computed. The ρ and π step are implemented in the 2nd stage. The ﬁnal\nstage combines χ and ι steps. At each clock cycle, the result of the cyclic shift\noperation is stored in a register.\nArticles [5] and [6] stated KECCAK might be an alternative of AES for some\nspeciﬁc applications. Article [5] implemented KECCAK in Virtex-4 FPGA for\nsecuring Precision Time Protocol (PTP) standardized by IEC 61850 family for\nsubstation communication network applications. They unroll KECCAK by dif-\nferent unrolling factor and attempted to show without compromising with secu-\nrity and latency, KECCAK may become a substitute of AES-128 for HMAC type\napplications. Article [6] implemented diﬀerent cipher mode KECCAK in Virtex-\n7 FPGA Board and showed it is more eﬃcient in terms of resource throughput\nthan AES.\nArticle [7] explored the KECCAK implementation in diﬀerent FPGAs of Xil-\ninx and Altera. They achieved 8.023 Gbps maximum throughput for KECCAK-\n256 in Kintex 7 Xilinx board. They claimed loop unrolled technique cannot\nincrease KECCAK throughput, but we ﬁnd that the loop unrolled factor by two\ncan double the throughput of normally folded KECCAK architecture.\nArticle [8] implemented hardware/software co-design based KECCAK for\nHMAC and PRNG security functions in ZYNQ SoC FPGA platform where the\ncapacity parameter of KECCAK is conﬁgurable.\nArticles [9] and [10] implemented all candidates of SHA-3 ﬁnalist in Xilinx\nand Altera FPGA platform and tried to ﬁnd out the most eﬃcient SHA-3 in\nterms of slices and throughput. [9] claimed only three candidates, KECCAK,\nLuﬀa, and CubeHash, have the better throughput to area ratio than the current\nstandard SHA-256. Of the three algorithms, Keccak and Luﬀa have achieved very\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P003-B00007",
+    "paper_id": "R009",
+    "pdf_page": 3,
+    "bbox": [
+      77.48999786376953,
+      30.821819305419922,
+      399.3900451660156,
+      39.7882194519043
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "A High Speed KECCAK Coprocessor for Partitioned NSP Architecture\n509\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P003-B00008",
+    "paper_id": "R009",
+    "pdf_page": 3,
+    "bbox": [
+      53.57598114013672,
+      55.96454620361328,
+      399.4874267578125,
+      185.4754638671875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "high throughputs, while CubeHash outperformed other candidates in terms of\nminimal resource usage. Article [10] achieved only 0.843 Gbps throughput which\nimplies very less throughput/slice ratio of their architecture.\nArticle [11] is a very light weight FPGA implementation using only Shift\nRegister and Lookup Tables. The implementation consumed very fewer silicon\nspaces but compromises with very less throughput.\nArticle [12] implemented fastest KECCAK in FPGA. They changed the num-\nber of pipeline stages and studied various circuit issues of FPGA hardware. The\npresented implementations in three Virtex FPGA families performed better with\nrespect to throughput by 250% than previous publications.\nThe contribution of the paper is stated below\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P003-B00009",
+    "paper_id": "R009",
+    "pdf_page": 3,
+    "bbox": [
+      56.56376647949219,
+      195.24977111816406,
+      399.4984130859375,
+      348.6019592285156
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "– We implemented 3 architectures of KECCAK in FPGA platform such as\n(i) Folded (FL), (ii) Loop Unrolled Folded (LU2) and (iii) Pipelined Loop\nunrolled Folded (PPL2-LU2) architecture. To the best of our knowledge, the\nPPL2-LU2 achieved the highest throughput in existing literature.\n– We propose three partitions in NSP architecture such as a processor area,\na crypto area and a conﬁdential area. The KECCAK is implemented as a\ncoprocessor placed in the crypto area and the master secret keys are stored\nin a diﬀerent conﬁdential portion of the FPGA to prevent all software related\nattacks from processor area.\n– We propose a complete hardware ﬂow of security protocols where crypto\napplications are implemented as a coprocessor. The parallel execution of mas-\nter Processing Element (PE) and coprocessor along with DMA make the sys-\ntem more eﬃcient in NSP environment.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P003-B00010",
+    "paper_id": "R009",
+    "pdf_page": 3,
+    "bbox": [
+      53.574989318847656,
+      358.42108154296875,
+      399.4128723144531,
+      416.2011413574219
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The organization of the paper is as follows. In Sect. 2, a details discussion about\nthree KECCAK architecture is presented concerning the parallelism issues of\nthe design. The system architecture and system ﬂow are stated in Sects. 3 and 4,\nrespectively. Implementation of our design and analysis of its results are briefed\nin Sect. 5. The paper is concluded in Sect. 6.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P003-B00011",
+    "paper_id": "R009",
+    "pdf_page": 3,
+    "bbox": [
+      53.57699966430664,
+      436.22894287109375,
+      211.8302459716797,
+      448.18402099609375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2\nKECCAK Architecture\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P003-B00012",
+    "paper_id": "R009",
+    "pdf_page": 3,
+    "bbox": [
+      53.57603454589844,
+      461.5679931640625,
+      399.5013732910156,
+      603.0478515625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The implemented KECCAK[r, c, d] has bit rate r = 1088, capacity c = 512 and\ndata word size d = 64 [13] which iterates 24 rounds to produce 256 bits digest.\nFor each round one Round Count RCi is generated to address a Round Constant\nRConi. For each round ﬁve consecutive functions such as θ, ρ, π, χ and ι modify\na value RIi which comes from 1600 bit state register SRi. The RCi starts from\n0 and ends in 23. It is to be noted that the detail algorithmic description of\nKECCAK is avoided intentionally due to hard page restriction. In our proposal\nKECCAK architecture is implemented in 3 diﬀerent approaches, (i) Folded (FL),\n(ii) Loop Unrolled Folded (LU2) and (iii) Pipelined Loop unrolled Folded (PPL2-\nLU2) architecture. The FL, LU2 and PPL2-LU2 iterate 24 rounds in 24, 12 and\n6 clocks respectively. The hardware architectures of KECCAK is described in\nnext two sections.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P004-B00013",
+    "paper_id": "R009",
+    "pdf_page": 4,
+    "bbox": [
+      39.402000427246094,
+      30.821819305419922,
+      174.81259155273438,
+      39.7882194519043
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "510\nR. Paul and S. K. Shukla\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P004-B00014",
+    "paper_id": "R009",
+    "pdf_page": 4,
+    "bbox": [
+      39.402000427246094,
+      55.922279357910156,
+      181.0263671875,
+      65.88488006591797
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2.1\nHardware Components\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P004-B00015",
+    "paper_id": "R009",
+    "pdf_page": 4,
+    "bbox": [
+      39.401824951171875,
+      117.6894302368164,
+      385.29656982421875,
+      223.33721923828125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Count Generator. The Count Generator generates round counts RCi from\n0 to 23 for Round Constant ROM block. In the folded architecture the RCi of\nCount Generator is incremented by one in rising edge of each clock. 24 clocks\nare required for 24 iterations. In the loop unrolled architecture two round counts\nRCi and RCi+1 count from 0 to 23 for 24 KECCAK rounds in 12 clocks cycles.\nIn the Pipe-lined Loop unrolled architecture two LU2 Count Generators is used\nto generate 4 RCis. One Count Generator counts 0 to 11, while other one counts\n12 to 23 using 6 clocks cycles. Hence, parallel counts of RCi and RCi+1 in 2 LU2\nCount Generator complete 24 iterations in 6 clocks.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P004-B00016",
+    "paper_id": "R009",
+    "pdf_page": 4,
+    "bbox": [
+      39.401458740234375,
+      243.212158203125,
+      385.25946044921875,
+      350.3541259765625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Round\nConstant\nROM.\nThe round Round Constant ROM\nintakes\nround value RCi and produces a 64 bit Round Constant RConi. The map-\nping between RCi and RConi is based on computational look up table as\nstated in KECCAK data sheet [13]. One RCi of the folded architecture can\naddress only one RConi in one clock cycle, whereas two round counts RCi\nand RCi+1 of the Loop Unrolled architecture can address two Round constants\nRConi and RConi+1 in a single clock. In the Pipe lined architecture, four\nRound constants RConi, RConi+1, RConi+12 and RConi+13 can be addressed\nby four round counts RCi, RCi+1, RCi+12 and RCi+13 in a single clock.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P004-B00017",
+    "paper_id": "R009",
+    "pdf_page": 4,
+    "bbox": [
+      39.402000427246094,
+      368.74395751953125,
+      385.24078369140625,
+      475.8861389160156
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Round Map Block. The Round Map Block executes 5 sequential functions\nθ, ρ, π, χ and ι. The 32 bit width DMA master port S AXIS TDATA sends\n34 data word into 1600 bit width State Register SRi. In each round the SRi is\nupdated by 5 consecutive operations θ, ρ, π, χ and ι. After 24 rounds the 256\nbit hash value is derived from SRi+23. In the folded architecture only one ROi\ncan be calculated from Rii in single clock whereas for the LU2 architecture two\nRound Outs ROi and ROi+1 can be generated from initial Round In RIi−1.\nIn the Pipelined architecture two Round Map Blocks are used to generate four\nRound Outs ROi, ROi+1, ROi+12 and ROi+13.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P004-B00018",
+    "paper_id": "R009",
+    "pdf_page": 4,
+    "bbox": [
+      39.403289794921875,
+      494.2760314941406,
+      133.29580688476562,
+      504.2386474609375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2.2\nArchitectures\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P004-B00019",
+    "paper_id": "R009",
+    "pdf_page": 4,
+    "bbox": [
+      39.403289794921875,
+      514.2445068359375,
+      385.28289794921875,
+      536.1592407226562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "In these proposal 3 hardware architectures are proposed for KECCAK hash\nalgorithm.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P005-B00020",
+    "paper_id": "R009",
+    "pdf_page": 5,
+    "bbox": [
+      77.48999786376953,
+      30.821819305419922,
+      399.3900451660156,
+      39.7882194519043
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "A High Speed KECCAK Coprocessor for Partitioned NSP Architecture\n511\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P005-B00021",
+    "paper_id": "R009",
+    "pdf_page": 5,
+    "bbox": [
+      53.57699966430664,
+      55.95613098144531,
+      399.4105529785156,
+      91.32515716552734
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "from state register SRi generates ιi followed by four consecutive processes θ,\nρ, π, χ. The output port of Round Map Block ROi is shorted with ιi which\nupdates state register from SRi to SRi+1. The Eq. 1 derives ROi from RIi.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P005-B00022",
+    "paper_id": "R009",
+    "pdf_page": 5,
+    "bbox": [
+      141.67889404296875,
+      101.78370666503906,
+      399.3929138183594,
+      113.24910736083984
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "ROi = Round Map Block[RIi, RConi]\n(1)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P005-B00023",
+    "paper_id": "R009",
+    "pdf_page": 5,
+    "bbox": [
+      53.578094482421875,
+      123.69886779785156,
+      399.410888671875,
+      145.62203979492188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The internal functions of Round Map Block are θ, ρ, π, χ and ι which are\ncalculated by Eqs. 2 and 3.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P005-B00024",
+    "paper_id": "R009",
+    "pdf_page": 5,
+    "bbox": [
+      172.40701293945312,
+      157.57472229003906,
+      399.396728515625,
+      169.04013061523438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "ιini = ιi(πi(ρi(θi(RIi))))\n(2)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P005-B00025",
+    "paper_id": "R009",
+    "pdf_page": 5,
+    "bbox": [
+      178.12841796875,
+      179.48985290527344,
+      399.39190673828125,
+      190.95513916015625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "ROi = ιi(ιini, RConi)\n(3)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P005-B00026",
+    "paper_id": "R009",
+    "pdf_page": 5,
+    "bbox": [
+      53.57731628417969,
+      197.4262237548828,
+      399.42584228515625,
+      231.3021240234375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Folded architecture requires 24 clock cycles to iterate 24 rounds. The data\nwords in Round State Register SRi is collected from DMA slave port\nS AXIS TDATA. The hardware architecture of folded design is shown in Fig. 1.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P005-B00027",
+    "paper_id": "R009",
+    "pdf_page": 5,
+    "bbox": [
+      240.6790008544922,
+      323.190185546875,
+      304.19598388671875,
+      331.8165283203125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1600\n1600\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P005-B00028",
+    "paper_id": "R009",
+    "pdf_page": 5,
+    "bbox": [
+      295.1319885253906,
+      292.2059326171875,
+      301.1336975097656,
+      297.6031188964844
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "32\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P005-B00029",
+    "paper_id": "R009",
+    "pdf_page": 5,
+    "bbox": [
+      154.422607421875,
+      336.0565490722656,
+      157.42344665527344,
+      341.4537353515625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "5\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P005-B00030",
+    "paper_id": "R009",
+    "pdf_page": 5,
+    "bbox": [
+      314.4070129394531,
+      286.9051513671875,
+      323.4095764160156,
+      292.3023376464844
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "256\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P005-B00031",
+    "paper_id": "R009",
+    "pdf_page": 5,
+    "bbox": [
+      222.84939575195312,
+      374.270751953125,
+      228.85107421875,
+      379.6679382324219
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "64\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P005-B00032",
+    "paper_id": "R009",
+    "pdf_page": 5,
+    "bbox": [
+      144.94500732421875,
+      419.6379089355469,
+      308.03216552734375,
+      428.642333984375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 1. Folded architecture of KECCAK\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P005-B00033",
+    "paper_id": "R009",
+    "pdf_page": 5,
+    "bbox": [
+      53.576995849609375,
+      463.2172546386719,
+      399.42864990234375,
+      558.3980102539062
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Loop Unrolled Architecture (LU2). In the Loop Unrolled architecture two\nloops are unrolled to calculate SRi+1 directly from SRi−1. In the previous archi-\ntecture, one RCi was needed to address one RConi, whereas in Loop Unrolled\napproach two RCis are required to address a pair of RConis. These two RCis\nare incremented by two in each clock. In 1st clock RCi and RCi+1 are initialized\nby 0 and 1 respectively. In 2nd clock RCi becomes 2 and RCi+1 becomes 3, and\nso on at a 12th clock they both reach to 22 and 23. Hence, for the ith loop RCi+1\ncan be derived from RCi−1 using Eqs. 4 and 5.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P005-B00034",
+    "paper_id": "R009",
+    "pdf_page": 5,
+    "bbox": [
+      188.09153747558594,
+      568.8477172851562,
+      399.3929443359375,
+      580.3131103515625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "RCi = RCi−1 + 1\n(4)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P005-B00035",
+    "paper_id": "R009",
+    "pdf_page": 5,
+    "bbox": [
+      183.04212951660156,
+      590.7716674804688,
+      399.3939208984375,
+      602.2369995117188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "RCi+1 = RCi−1 + 2\n(5)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P006-B00036",
+    "paper_id": "R009",
+    "pdf_page": 6,
+    "bbox": [
+      39.402000427246094,
+      30.821819305419922,
+      174.81259155273438,
+      39.7882194519043
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "512\nR. Paul and S. K. Shukla\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P006-B00037",
+    "paper_id": "R009",
+    "pdf_page": 6,
+    "bbox": [
+      130.13951110839844,
+      163.73582458496094,
+      290.76458740234375,
+      176.843994140625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "LU2 Round\nMap\nRCi\nRCon\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P006-B00038",
+    "paper_id": "R009",
+    "pdf_page": 6,
+    "bbox": [
+      226.99899291992188,
+      118.19837951660156,
+      290.5170593261719,
+      126.82415771484375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1600\n1600\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P006-B00039",
+    "paper_id": "R009",
+    "pdf_page": 6,
+    "bbox": [
+      281.4519958496094,
+      87.21345520019531,
+      287.4537048339844,
+      92.61065673828125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "32\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P006-B00040",
+    "paper_id": "R009",
+    "pdf_page": 6,
+    "bbox": [
+      140.74220275878906,
+      131.0645294189453,
+      143.7430419921875,
+      136.46173095703125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "5\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P006-B00041",
+    "paper_id": "R009",
+    "pdf_page": 6,
+    "bbox": [
+      157.96090698242188,
+      103.11531066894531,
+      183.75950622558594,
+      116.22296142578125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "LU2 Count\nGenerator\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P006-B00042",
+    "paper_id": "R009",
+    "pdf_page": 6,
+    "bbox": [
+      300.7279968261719,
+      81.91310119628906,
+      309.7305603027344,
+      87.310302734375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "256\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P006-B00043",
+    "paper_id": "R009",
+    "pdf_page": 6,
+    "bbox": [
+      214.47000122070312,
+      155.7847137451172,
+      220.4716796875,
+      161.18191528320312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "64\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P006-B00044",
+    "paper_id": "R009",
+    "pdf_page": 6,
+    "bbox": [
+      119.05760192871094,
+      182.4097137451172,
+      229.96385192871094,
+      191.32394409179688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "RCi+1\nRCon i+1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P006-B00045",
+    "paper_id": "R009",
+    "pdf_page": 6,
+    "bbox": [
+      229.0469970703125,
+      170.0248260498047,
+      235.04867553710938,
+      175.42202758789062
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "64\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P006-B00046",
+    "paper_id": "R009",
+    "pdf_page": 6,
+    "bbox": [
+      235.2640380859375,
+      146.4120635986328,
+      242.6139373779297,
+      151.80926513671875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "i+1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P006-B00047",
+    "paper_id": "R009",
+    "pdf_page": 6,
+    "bbox": [
+      135.50399780273438,
+      214.6448974609375,
+      289.1297912597656,
+      223.6493377685547
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 2. LU2 architecture of KECCAK\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P006-B00048",
+    "paper_id": "R009",
+    "pdf_page": 6,
+    "bbox": [
+      39.402000427246094,
+      247.3321075439453,
+      384.7414245605469,
+      281.21612548828125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "As shown in Fig. 2, the RConi and RConi+1 are addressed by RCi and RCi+1\nrespectively are used in Round Map Block to compute ROi+1 directly from RIi\nwhich is stated in Eq. 6.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P006-B00049",
+    "paper_id": "R009",
+    "pdf_page": 6,
+    "bbox": [
+      100.40399169921875,
+      292.3677978515625,
+      385.2276611328125,
+      303.8331298828125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "ROi+1 = Round Map Block[RIi, RConi, RConi+1]\n(6)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P006-B00050",
+    "paper_id": "R009",
+    "pdf_page": 6,
+    "bbox": [
+      39.402862548828125,
+      313.48175048828125,
+      385.2274475097656,
+      336.90814208984375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Inside Round Map Block ρi, χi and ROi are calculated using Eqs. 2 and 3. The\nROi+1 is generated using Eqs. 7 and 8\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P006-B00051",
+    "paper_id": "R009",
+    "pdf_page": 6,
+    "bbox": [
+      133.0106201171875,
+      346.55682373046875,
+      385.2303771972656,
+      358.0221252441406
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "ιini+1 = ιi+1(πi+1(ρi+1(θi(RIi+1))))\n(7)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P006-B00052",
+    "paper_id": "R009",
+    "pdf_page": 6,
+    "bbox": [
+      147.13223266601562,
+      367.6798095703125,
+      385.2260437011719,
+      379.1450500488281
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "ROi+1 = ιi+1(χi+1, RConi+1)\n(8)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P006-B00053",
+    "paper_id": "R009",
+    "pdf_page": 6,
+    "bbox": [
+      39.40327453613281,
+      385.14794921875,
+      385.2789001464844,
+      419.0148010253906
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Here it may to be noted that in Loop unrolled architecture we double the logic\nload of each clock to reduce the required number of clock from 24 to 12, which\nincreases the critical path of the architecture.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P006-B00054",
+    "paper_id": "R009",
+    "pdf_page": 6,
+    "bbox": [
+      39.40327453613281,
+      438.2601318359375,
+      385.2568359375,
+      484.13037109375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Pipelined Loop Unrolled Architecture (PPL2-LU2). The LU2 archi-\ntecture stated in the previous section can be adopted in pipeline design. In\nthis PPL2-LU2 architecture 2 pipeline stages are used to compute 24 KEC-\nCAK rounds. In the 1st pipeline stage one LU2 Round Map Block executes 0th\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P006-B00055",
+    "paper_id": "R009",
+    "pdf_page": 6,
+    "bbox": [
+      39.402000427246094,
+      482.510498046875,
+      385.2407531738281,
+      508.04327392578125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "round to 11th round in 6 clock cycles and in 2nd pipeline stages another LU2\nRound Map Block executes 12th round to 23rd round in the next 6 clock cycles.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P006-B00056",
+    "paper_id": "R009",
+    "pdf_page": 6,
+    "bbox": [
+      39.40216064453125,
+      512.033203125,
+      385.24481201171875,
+      574.97607421875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1st Pipeline Stage: At the 1st clock of the 1st Pipeline stage RCi and\nRCi+1 are initialized by 0 and 1 respectively. After passing the 1st 6 clocks\nin Count Generator RCi and RCi+1 reach to 10 and 11, respectively and LU2\nRound Map Block −1 transforms the state of register SR −1 from SRi−1 to\nSRi+11. Then SR −1 sends his state SRi+11 to SR −2.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P006-B00057",
+    "paper_id": "R009",
+    "pdf_page": 6,
+    "bbox": [
+      39.40223693847656,
+      577.47216796875,
+      385.24395751953125,
+      604.5410766601562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2nd Pipeline Stage: For the next 6 clocks 2 operations are executed parallely.\nIn the 7th clock of 1st operation Count Generator re-initializes RCi and RCi+1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P007-B00058",
+    "paper_id": "R009",
+    "pdf_page": 7,
+    "bbox": [
+      77.48999786376953,
+      30.821819305419922,
+      399.3900451660156,
+      39.7882194519043
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "A High Speed KECCAK Coprocessor for Partitioned NSP Architecture\n513\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P007-B00059",
+    "paper_id": "R009",
+    "pdf_page": 7,
+    "bbox": [
+      163.343994140625,
+      120.05072784423828,
+      271.88323974609375,
+      129.688232421875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "LU2 Round\nMap\nRC\nRCon\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P007-B00060",
+    "paper_id": "R009",
+    "pdf_page": 7,
+    "bbox": [
+      258.302001953125,
+      73.27924346923828,
+      268.22802734375,
+      77.24774169921875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "SR  1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P007-B00061",
+    "paper_id": "R009",
+    "pdf_page": 7,
+    "bbox": [
+      262.87408447265625,
+      86.56641387939453,
+      271.6988220214844,
+      90.534912109375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1600\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P007-B00062",
+    "paper_id": "R009",
+    "pdf_page": 7,
+    "bbox": [
+      254.4049072265625,
+      217.56051635742188,
+      258.8174743652344,
+      221.52902221679688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "32\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P007-B00063",
+    "paper_id": "R009",
+    "pdf_page": 7,
+    "bbox": [
+      170.4302978515625,
+      96.38166046142578,
+      172.63677978515625,
+      100.35015869140625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "5\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P007-B00064",
+    "paper_id": "R009",
+    "pdf_page": 7,
+    "bbox": [
+      202.61109924316406,
+      80.13775634765625,
+      211.9490966796875,
+      93.63800048828125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "LU2\nCount\nGen\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P007-B00065",
+    "paper_id": "R009",
+    "pdf_page": 7,
+    "bbox": [
+      278.8529968261719,
+      221.103515625,
+      285.4724426269531,
+      225.072021484375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "256\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P007-B00066",
+    "paper_id": "R009",
+    "pdf_page": 7,
+    "bbox": [
+      225.35020446777344,
+      113.49500274658203,
+      229.7627716064453,
+      117.4635009765625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "64\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P007-B00067",
+    "paper_id": "R009",
+    "pdf_page": 7,
+    "bbox": [
+      158.73739624023438,
+      131.65423583984375,
+      234.971435546875,
+      142.10699462890625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "RCi+1\nRConi+1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P007-B00068",
+    "paper_id": "R009",
+    "pdf_page": 7,
+    "bbox": [
+      227.21060180664062,
+      127.86322784423828,
+      231.6231689453125,
+      131.83172607421875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "64\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P007-B00069",
+    "paper_id": "R009",
+    "pdf_page": 7,
+    "bbox": [
+      252.12860107421875,
+      169.65652465820312,
+      272.20166015625,
+      179.29403686523438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "LU2 Round\nMap\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P007-B00070",
+    "paper_id": "R009",
+    "pdf_page": 7,
+    "bbox": [
+      283.77899169921875,
+      125.02875518798828,
+      295.26025390625,
+      130.4322509765625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "ROi+1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P007-B00071",
+    "paper_id": "R009",
+    "pdf_page": 7,
+    "bbox": [
+      283.5710144042969,
+      101.86121368408203,
+      292.395751953125,
+      105.8297119140625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1600\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P007-B00072",
+    "paper_id": "R009",
+    "pdf_page": 7,
+    "bbox": [
+      211.4967041015625,
+      156.91751098632812,
+      230.08990478515625,
+      163.19012451171875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "RCon i+12\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P007-B00073",
+    "paper_id": "R009",
+    "pdf_page": 7,
+    "bbox": [
+      210.04383850097656,
+      175.16546630859375,
+      228.283447265625,
+      181.79208374023438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "RConi+13\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P007-B00074",
+    "paper_id": "R009",
+    "pdf_page": 7,
+    "bbox": [
+      197.7115936279297,
+      143.09954833984375,
+      214.17137145996094,
+      148.48504638671875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "64\n64\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P007-B00075",
+    "paper_id": "R009",
+    "pdf_page": 7,
+    "bbox": [
+      163.34339904785156,
+      99.51752471923828,
+      165.5498809814453,
+      103.48602294921875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "5\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P007-B00076",
+    "paper_id": "R009",
+    "pdf_page": 7,
+    "bbox": [
+      284.13299560546875,
+      166.13052368164062,
+      297.821533203125,
+      171.53402709960938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "ROi+13\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P007-B00077",
+    "paper_id": "R009",
+    "pdf_page": 7,
+    "bbox": [
+      247.67250061035156,
+      195.89352416992188,
+      273.8247375488281,
+      204.36215209960938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1600\nRI i+12\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P007-B00078",
+    "paper_id": "R009",
+    "pdf_page": 7,
+    "bbox": [
+      173.58360290527344,
+      100.22602081298828,
+      217.30059814453125,
+      113.58380126953125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "5\n5\nRCi+12\nRCi+13\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P007-B00079",
+    "paper_id": "R009",
+    "pdf_page": 7,
+    "bbox": [
+      185.45339965820312,
+      79.71240234375,
+      194.79139709472656,
+      93.212646484375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "LU2\nCount\nGen\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P007-B00080",
+    "paper_id": "R009",
+    "pdf_page": 7,
+    "bbox": [
+      256.8499755859375,
+      207.5865478515625,
+      266.7760009765625,
+      212.86624145507812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "SR  2\ni\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P007-B00081",
+    "paper_id": "R009",
+    "pdf_page": 7,
+    "bbox": [
+      136.69200134277344,
+      250.6448974609375,
+      316.28900146484375,
+      259.6493225097656
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 3. PPL2-LU2 architecture of KECCAK\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P007-B00082",
+    "paper_id": "R009",
+    "pdf_page": 7,
+    "bbox": [
+      53.57699966430664,
+      284.30340576171875,
+      399.4327697753906,
+      413.8135070800781
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "to 0 and 1 respectively and starts same counting sequence as stated above. The\nLU2 Round Map Block−1 grabs a new data word in SR−1 and execute pipeline\nstage-1.\nAt the 7th clock of 2nd operation RCi+12 and RCi+13 start their count from\n12 and 13 respectively. By increasing 1 in both RCi+12 and RCi+13 counts in\neach clock cycle they reach to 22 and 23 at 12th clock. The state register SR−2 in\nLU2 Round Map Block−2 simultaneously changes state from SRi+11 to SRi+23\nand produces a 256 bit has value at the 23rd clock. The PPL2-LU2 design allows\na ﬁrst block at output after 12 clock cycles and it can process a new input block\nin every six clock cycles. The pictorial presentation of (PPL2-LU2 is shown in\nFig. 3.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P007-B00083",
+    "paper_id": "R009",
+    "pdf_page": 7,
+    "bbox": [
+      53.57699966430664,
+      434.14093017578125,
+      194.8169403076172,
+      446.09600830078125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "3\nSystem Architecture\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P007-B00084",
+    "paper_id": "R009",
+    "pdf_page": 7,
+    "bbox": [
+      53.576995849609375,
+      459.64141845703125,
+      399.4266357421875,
+      601.1133422851562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The processors oﬀer ﬂexibility, but it weakens the implementation level secu-\nrity of crypto algorithms. In order to avoid side-channel attacks [14], the secret\nkeys must be manipulated regularly using a key management protocol. When\na processor accesses and manipulates conﬁdential secret keys, the keys comes\nin processor registers or in the cache memory, which exposed conﬁdential data\nfor software attacks. We propose an NSP architecture which is partitioned [15]\nin 3 diﬀerent areas such as a processor area, a crypto area and a conﬁdential\narea as shown in Fig. 4. The processor area consists PE, local memory, bus, bus\ninterconnect, DMA, bus streamer between DMA and coprocessor, Data Path\nController (DPC) to set data path connections of coprocessors and other memo-\nries. The crypto area consists a Random Number Generator (RNG), Encryption\nBlock, SHA-3 Block and a shared memory shared between PE and coprocessor\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P008-B00085",
+    "paper_id": "R009",
+    "pdf_page": 8,
+    "bbox": [
+      39.402000427246094,
+      30.821819305419922,
+      174.81259155273438,
+      39.7882194519043
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "514\nR. Paul and S. K. Shukla\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P008-B00086",
+    "paper_id": "R009",
+    "pdf_page": 8,
+    "bbox": [
+      205.2617950439453,
+      77.11885070800781,
+      210.9810791015625,
+      80.92864990234375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "IP1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P008-B00087",
+    "paper_id": "R009",
+    "pdf_page": 8,
+    "bbox": [
+      205.2277069091797,
+      86.81324768066406,
+      210.94699096679688,
+      90.623046875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "IP2\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P008-B00088",
+    "paper_id": "R009",
+    "pdf_page": 8,
+    "bbox": [
+      244.4199981689453,
+      181.37522888183594,
+      255.42994689941406,
+      190.62808227539062
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "SHA 3\nBlock\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P008-B00089",
+    "paper_id": "R009",
+    "pdf_page": 8,
+    "bbox": [
+      286.0150146484375,
+      95.17640686035156,
+      288.1332702636719,
+      98.9862060546875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "3\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P008-B00090",
+    "paper_id": "R009",
+    "pdf_page": 8,
+    "bbox": [
+      274.45001220703125,
+      69.32490539550781,
+      276.5682678222656,
+      73.13470458984375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P008-B00091",
+    "paper_id": "R009",
+    "pdf_page": 8,
+    "bbox": [
+      153.21600341796875,
+      238.64788818359375,
+      271.4218444824219,
+      247.65232849121094
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 4. Partition architecture\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P008-B00092",
+    "paper_id": "R009",
+    "pdf_page": 8,
+    "bbox": [
+      39.402000427246094,
+      314.5489196777344,
+      134.78099060058594,
+      326.5039978027344
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "4\nSystem Flow\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P008-B00093",
+    "paper_id": "R009",
+    "pdf_page": 8,
+    "bbox": [
+      39.402000427246094,
+      340.0494079589844,
+      385.2607116699219,
+      373.916259765625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Let us assume that for an instant, we have a combination of RSA Key Exchange,\nAES encryption and SHA-3 hash algorithm. A typical security protocol uses\nseveral steps for key exchange, encryption and hashing processes.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P008-B00094",
+    "paper_id": "R009",
+    "pdf_page": 8,
+    "bbox": [
+      39.62713623046875,
+      383.8714599609375,
+      385.2945556640625,
+      585.1281127929688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1. Alice generates a random number named as client hello (32 bytes).\n2. Alice sends client hello to Bob.\n3. Bob sends his certiﬁcate, public Key and a random number named\nserver hello (32 bytes).\n4. Alice generates another random number from RNG block placed in the crypto\narea.\n5. Alice encrypts the random number using Bob’s public key using RSA algo-\nrithm mounted in encryption block of the crypto area. The encrypted random\nnumber named pre master key is sent to Bob.\n6. Bob receives pre master key. The KECCAK HMAC algorithm in the\ncrypto area generates a master key (48 bytes) using pre master key,\nclient hello and server hello. Four master keys are generated in this process,\nsuch as client write MAC key, server write MAC key, client write key\nand server write key. Here the MAC keys are for the authentication and\nintegrity, write keys are for the symmetric encryption. Two more keys\nclient write IV and server write IV are only generated for implicit nonce\nin Authenticated Encryption with Associated Data (AEAD) cipher.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P009-B00095",
+    "paper_id": "R009",
+    "pdf_page": 9,
+    "bbox": [
+      77.48999786376953,
+      30.821819305419922,
+      399.3900451660156,
+      39.7882194519043
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "A High Speed KECCAK Coprocessor for Partitioned NSP Architecture\n515\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P009-B00096",
+    "paper_id": "R009",
+    "pdf_page": 9,
+    "bbox": [
+      53.576629638671875,
+      55.96454620361328,
+      399.44854736328125,
+      328.9343566894531
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The four master keys are stored in the four consecutive addresses of\nMaster Key Memory (MKM). The MKM is an isolated memory space\nplaced inside the conﬁdential area of NSP. The PE has an access in the\naddress line of MKM but the proposed partitions ensure that no physical\ndata line is established between the processor area and the conﬁdential area,\nwhich enforces a prevention from all processor related attacks. DPC is a\ncustom IP connected as slave component of PE through AXI bus. The PE\nhas an access into 8-bit slave register of DPC named as DPC SREG(7:0).\nThe least three signiﬁcant bit of DPC SREG(2:0) are connected with Mas-\nter Key Memory (MKM). The MKM(2) is 1 for memory writing opera-\ntion and 0 for memory reading operation. MKM(1:0) decides the address\nof four keys such as 00 for client write MAC key, 01 for client write key,\n10 for server write MAC key, and 11 for server write key. DPC SREG(3),\nDPC SREG(4) and DPC SREG(5) are connected to the enable line of RSA\nblock, SHA block and AES block respectively. DPC SREG(6) connected with\nthe selecting input of MUX hash to decide whether the hash value will be stored\ninto master key memory for master key gen process or into shared memory for\nHash process. The DPC SREG(7) is connected with the selecting input of\nMUX en to decide whether data input of encryption block comes from RNG\nblock for pre masterkey gen process or from shared memory for encryption\nprocess. In Table 1 the DMA addresses and the value of DPC SREG(7:0)\nare shown for 4 diﬀerent operations such as Pre master key Generation,\nMaster Key Generation, Encryption and Hash.\n",
+    "overlapping_table_regions": [
+      "R009-P009-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P009-B00097",
+    "paper_id": "R009",
+    "pdf_page": 9,
+    "bbox": [
+      139.3470001220703,
+      345.56781005859375,
+      313.5865478515625,
+      354.5722351074219
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Table 1. DMA addresses & control signals\n",
+    "overlapping_table_regions": [
+      "R009-P009-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P009-B00098",
+    "paper_id": "R009",
+    "pdf_page": 9,
+    "bbox": [
+      120.88800048828125,
+      377.4669494628906,
+      393.70703125,
+      383.61083984375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "TxAddr\nRxAddr\nw¯r:ad(1:0)\n",
+    "overlapping_table_regions": [
+      "R009-P009-T01",
+      "R009-P009-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P009-B00099",
+    "paper_id": "R009",
+    "pdf_page": 9,
+    "bbox": [
+      120.88800048828125,
+      388.1859436035156,
+      380.2459716796875,
+      394.329833984375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "×\nPre master 1\n0\n1\n0\n0\n× × ×\n",
+    "overlapping_table_regions": [
+      "R009-P009-T01",
+      "R009-P009-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P009-B00100",
+    "paper_id": "R009",
+    "pdf_page": 9,
+    "bbox": [
+      58.724998474121094,
+      406.2759704589844,
+      375.5204162597656,
+      412.41986083984375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Master key gen\nPre master ×\n×\n1\n1\n0\n0\n1 0 0\n",
+    "overlapping_table_regions": [
+      "R009-P009-T01",
+      "R009-P009-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P009-B00101",
+    "paper_id": "R009",
+    "pdf_page": 9,
+    "bbox": [
+      58.724998474121094,
+      416.0049743652344,
+      375.5204162597656,
+      422.14886474609375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "(cl wr mac key,\nPre master ×\n×\n1\n1\n0\n0\n1 0 1\n",
+    "overlapping_table_regions": [
+      "R009-P009-T01",
+      "R009-P009-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P009-B00102",
+    "paper_id": "R009",
+    "pdf_page": 9,
+    "bbox": [
+      58.724998474121094,
+      425.724853515625,
+      375.5204162597656,
+      431.8687438964844
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "ser wr mac key,\nPre master ×\n×\n1\n1\n0\n0\n1 1 0\n",
+    "overlapping_table_regions": [
+      "R009-P009-T01",
+      "R009-P009-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P009-B00103",
+    "paper_id": "R009",
+    "pdf_page": 9,
+    "bbox": [
+      120.88800048828125,
+      435.453857421875,
+      375.52130126953125,
+      441.5977478027344
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Pre master ×\n×\n1\n1\n0\n0\n1 1 1\n",
+    "overlapping_table_regions": [
+      "R009-P009-T01",
+      "R009-P009-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P009-B00104",
+    "paper_id": "R009",
+    "pdf_page": 9,
+    "bbox": [
+      58.724998474121094,
+      453.71014404296875,
+      375.52020263671875,
+      459.687744140625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Encryption\nPlain text\nCipher text 0\n0\n0\n0\n1\n0 0 0\n",
+    "overlapping_table_regions": [
+      "R009-P009-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P009-B00105",
+    "paper_id": "R009",
+    "pdf_page": 9,
+    "bbox": [
+      58.724998474121094,
+      463.8261413574219,
+      375.5207214355469,
+      469.8037414550781
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Hash\nPlain text\nHash text\n0\n0\n1\n0\n0\n0 1 0\n",
+    "overlapping_table_regions": [
+      "R009-P009-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P009-B00106",
+    "paper_id": "R009",
+    "pdf_page": 9,
+    "bbox": [
+      53.57699966430664,
+      507.63494873046875,
+      240.40414428710938,
+      519.5900268554688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "5\nImplementation and Results\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P009-B00107",
+    "paper_id": "R009",
+    "pdf_page": 9,
+    "bbox": [
+      53.576011657714844,
+      533.1354370117188,
+      399.4535217285156,
+      602.8765869140625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The proposed KECCEAK architectures are implemented in Artix-7 (XC7A100T,\nCSG324) FPGA platform using Vivado 2015.2 design Suite. The folded archi-\ntecture achieves 16.49 Gbps throughput which becomes almost double for LU2\narchitecture. The Folded and LU2 KECCAK achieves better throughput than\n[1–11,13]. Table 2 shows, the two stages pipeline adopted in PP2-LU2 archi-\ntecture achieved better throughput than fastest KECCAK till date proposed in\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P010-B00108",
+    "paper_id": "R009",
+    "pdf_page": 10,
+    "bbox": [
+      39.402000427246094,
+      30.821819305419922,
+      174.81259155273438,
+      39.7882194519043
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "516\nR. Paul and S. K. Shukla\n",
+    "overlapping_table_regions": [
+      "R009-P010-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P010-B00109",
+    "paper_id": "R009",
+    "pdf_page": 10,
+    "bbox": [
+      156.58209228515625,
+      52.950523376464844,
+      268.02728271484375,
+      61.9549674987793
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Table 2. Comparison table\n",
+    "overlapping_table_regions": [
+      "R009-P010-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P010-B00110",
+    "paper_id": "R009",
+    "pdf_page": 10,
+    "bbox": [
+      85.4010009765625,
+      95.57796478271484,
+      331.3297119140625,
+      101.72186279296875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Proposed Folded\n16.492\nArtix 7\n24\n390.53\n4188\n",
+    "overlapping_table_regions": [
+      "R009-P010-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P010-B00111",
+    "paper_id": "R009",
+    "pdf_page": 10,
+    "bbox": [
+      85.4010009765625,
+      105.70296478271484,
+      331.3299255371094,
+      111.84686279296875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Proposed LU2\n19.99\nArtix 7\n12\n234.97\n7139\n",
+    "overlapping_table_regions": [
+      "R009-P010-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P010-B00112",
+    "paper_id": "R009",
+    "pdf_page": 10,
+    "bbox": [
+      85.4010009765625,
+      115.81893157958984,
+      331.3296203613281,
+      121.96282958984375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Proposed PPL2LU2\n39.98\nArtix 7\n6\n234.97\n8459\n",
+    "overlapping_table_regions": [
+      "R009-P010-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P010-B00113",
+    "paper_id": "R009",
+    "pdf_page": 10,
+    "bbox": [
+      85.4010009765625,
+      125.94393157958984,
+      331.330810546875,
+      132.08782958984375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "[1]\n5.70\nVirtex 5\n25\n258\n2573\n",
+    "overlapping_table_regions": [
+      "R009-P010-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P010-B00114",
+    "paper_id": "R009",
+    "pdf_page": 10,
+    "bbox": [
+      85.4010009765625,
+      136.06893920898438,
+      331.330810546875,
+      142.21282958984375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "DSP V1 [1]\n1.16\nVirtex 5\n25\n58\n3176\n",
+    "overlapping_table_regions": [
+      "R009-P010-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P010-B00115",
+    "paper_id": "R009",
+    "pdf_page": 10,
+    "bbox": [
+      85.4010009765625,
+      146.18496704101562,
+      331.3307189941406,
+      152.328857421875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "DSP V2 [1]\n0.43\nVirtex 5\n384\n334\n3009\n",
+    "overlapping_table_regions": [
+      "R009-P010-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P010-B00116",
+    "paper_id": "R009",
+    "pdf_page": 10,
+    "bbox": [
+      85.4010009765625,
+      156.30996704101562,
+      331.330810546875,
+      162.453857421875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Pipelined [1]\n3.12\nVirtex 5\n49\n306\n2326\n",
+    "overlapping_table_regions": [
+      "R009-P010-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P010-B00117",
+    "paper_id": "R009",
+    "pdf_page": 10,
+    "bbox": [
+      85.4010009765625,
+      166.43496704101562,
+      331.330810546875,
+      172.578857421875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Sync [1]\n5.56\nVirtex 5\n25\n278\n2517\n",
+    "overlapping_table_regions": [
+      "R009-P010-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P010-B00118",
+    "paper_id": "R009",
+    "pdf_page": 10,
+    "bbox": [
+      85.4010009765625,
+      176.55096435546875,
+      331.3312072753906,
+      182.69485473632812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "[13]\n0.07\nVirtex 5\n5160\n265\n444\n",
+    "overlapping_table_regions": [
+      "R009-P010-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P010-B00119",
+    "paper_id": "R009",
+    "pdf_page": 10,
+    "bbox": [
+      85.4010009765625,
+      186.67596435546875,
+      331.3312072753906,
+      192.81985473632812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "[2]\n0.08\nVirtex 6\n2112\n285\n188\n",
+    "overlapping_table_regions": [
+      "R009-P010-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P010-B00120",
+    "paper_id": "R009",
+    "pdf_page": 10,
+    "bbox": [
+      85.4010009765625,
+      196.80096435546875,
+      331.3307189941406,
+      202.94485473632812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "[3]\n10.25\nVirtex 6\n24\n231\n1043\n",
+    "overlapping_table_regions": [
+      "R009-P010-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P010-B00121",
+    "paper_id": "R009",
+    "pdf_page": 10,
+    "bbox": [
+      85.4010009765625,
+      206.91696166992188,
+      331.330810546875,
+      213.06085205078125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "[4]\n6.07\nVirtex 4\n25\n143\n2024\n",
+    "overlapping_table_regions": [
+      "R009-P010-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P010-B00122",
+    "paper_id": "R009",
+    "pdf_page": 10,
+    "bbox": [
+      85.4010009765625,
+      217.04196166992188,
+      331.33111572265625,
+      223.18585205078125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "[5]\n10.54\nVirtex 5\n20\n242.77\n482\n",
+    "overlapping_table_regions": [
+      "R009-P010-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P010-B00123",
+    "paper_id": "R009",
+    "pdf_page": 10,
+    "bbox": [
+      85.4010009765625,
+      227.16696166992188,
+      331.330322265625,
+      233.31085205078125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "[7] 512\n2.473\nSpartan 3\n33\n95.45\n3362\n",
+    "overlapping_table_regions": [
+      "R009-P010-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P010-B00124",
+    "paper_id": "R009",
+    "pdf_page": 10,
+    "bbox": [
+      85.4010009765625,
+      237.282958984375,
+      331.3304138183594,
+      243.42684936523438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "[7] 512\n4.795\nVirtex 4\n33\n185.05\n3622\n",
+    "overlapping_table_regions": [
+      "R009-P010-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P010-B00125",
+    "paper_id": "R009",
+    "pdf_page": 10,
+    "bbox": [
+      85.4010009765625,
+      247.407958984375,
+      331.3304138183594,
+      253.55184936523438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "[7] 512\n3.550\nVirtex 5\n33\n137.01\n1647\n",
+    "overlapping_table_regions": [
+      "R009-P010-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P010-B00126",
+    "paper_id": "R009",
+    "pdf_page": 10,
+    "bbox": [
+      85.4010009765625,
+      257.532958984375,
+      331.3304138183594,
+      263.6768493652344
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "[7] 512\n6.522\nVirtex 6\n33\n251.70\n1181\n",
+    "overlapping_table_regions": [
+      "R009-P010-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P010-B00127",
+    "paper_id": "R009",
+    "pdf_page": 10,
+    "bbox": [
+      85.4010009765625,
+      267.6489562988281,
+      331.330322265625,
+      273.7928466796875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "[7] 512\n8.023\nKintex 7\n33\n309.69\n1416\n",
+    "overlapping_table_regions": [
+      "R009-P010-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P010-B00128",
+    "paper_id": "R009",
+    "pdf_page": 10,
+    "bbox": [
+      85.4010009765625,
+      277.7739562988281,
+      331.33062744140625,
+      283.9178466796875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "[6]\n9.370\nVirtex 7\n-\n206.70\n2495\n",
+    "overlapping_table_regions": [
+      "R009-P010-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P010-B00129",
+    "paper_id": "R009",
+    "pdf_page": 10,
+    "bbox": [
+      85.4010009765625,
+      287.8989562988281,
+      331.33111572265625,
+      294.0428466796875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "[6]\n0.125\nVirtex 7\n-\n152.23\n264\n",
+    "overlapping_table_regions": [
+      "R009-P010-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P010-B00130",
+    "paper_id": "R009",
+    "pdf_page": 10,
+    "bbox": [
+      85.4010009765625,
+      298.01495361328125,
+      331.3302307128906,
+      304.1588439941406
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "[8] DCC\n1.636\nZed Board\n-\n110.74\n2891\n",
+    "overlapping_table_regions": [
+      "R009-P010-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P010-B00131",
+    "paper_id": "R009",
+    "pdf_page": 10,
+    "bbox": [
+      85.4010009765625,
+      308.13995361328125,
+      331.3304138183594,
+      314.2838439941406
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "[8] DCCL\n0.25\nZed Board\n-\n104\n2923\n",
+    "overlapping_table_regions": [
+      "R009-P010-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P010-B00132",
+    "paper_id": "R009",
+    "pdf_page": 10,
+    "bbox": [
+      85.4010009765625,
+      318.2648620605469,
+      331.33111572265625,
+      324.40875244140625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "[3]\n13.67\nVirtex 6\n24\n301.57\n915\n",
+    "overlapping_table_regions": [
+      "R009-P010-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P010-B00133",
+    "paper_id": "R009",
+    "pdf_page": 10,
+    "bbox": [
+      85.4010009765625,
+      328.380859375,
+      331.33111572265625,
+      334.5247497558594
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "[3]\n12.49\nVirtex 5\n24\n275.56\n133\n",
+    "overlapping_table_regions": [
+      "R009-P010-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P010-B00134",
+    "paper_id": "R009",
+    "pdf_page": 10,
+    "bbox": [
+      85.4010009765625,
+      338.505859375,
+      331.3309326171875,
+      344.6497497558594
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "[9]\n11.84\nVirtex 6\n-\n-\n1165\n",
+    "overlapping_table_regions": [
+      "R009-P010-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P010-B00135",
+    "paper_id": "R009",
+    "pdf_page": 10,
+    "bbox": [
+      85.4010009765625,
+      348.630859375,
+      331.3309326171875,
+      354.7747497558594
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "[9]\n12.77\nVirtex 5\n-\n-\n1395\n",
+    "overlapping_table_regions": [
+      "R009-P010-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P010-B00136",
+    "paper_id": "R009",
+    "pdf_page": 10,
+    "bbox": [
+      85.4010009765625,
+      358.7469482421875,
+      331.3313293457031,
+      364.8908386230469
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "[10]\n0.843\nVirtex 6\n-\n159\n393\n",
+    "overlapping_table_regions": [
+      "R009-P010-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P010-B00137",
+    "paper_id": "R009",
+    "pdf_page": 10,
+    "bbox": [
+      85.4010009765625,
+      368.8719482421875,
+      331.3313293457031,
+      375.0158386230469
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "[11]\n0.152\nVirtex 5\n-\n248\n134\n",
+    "overlapping_table_regions": [
+      "R009-P010-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P010-B00138",
+    "paper_id": "R009",
+    "pdf_page": 10,
+    "bbox": [
+      85.4010009765625,
+      378.9969482421875,
+      331.330322265625,
+      385.1408386230469
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "[12]\n27.07\nVirtex 4\n6\n282\n12870\n",
+    "overlapping_table_regions": [
+      "R009-P010-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P010-B00139",
+    "paper_id": "R009",
+    "pdf_page": 10,
+    "bbox": [
+      85.4010009765625,
+      389.1129455566406,
+      331.3307189941406,
+      395.2568359375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "[12]\n34.272\nVirtex 5\n6\n357\n4632\n",
+    "overlapping_table_regions": [
+      "R009-P010-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P010-B00140",
+    "paper_id": "R009",
+    "pdf_page": 10,
+    "bbox": [
+      85.4010009765625,
+      399.2379455566406,
+      331.3307189941406,
+      405.3818359375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "[12]\n37.632\nVirtex 6\n6\n392\n4117\n",
+    "overlapping_table_regions": [
+      "R009-P010-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P010-B00141",
+    "paper_id": "R009",
+    "pdf_page": 10,
+    "bbox": [
+      39.4010009765625,
+      434.78350830078125,
+      385.2558898925781,
+      564.2938232421875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "article [12]. The timing diagram for KECCAK core is shown in Fig. 5 where DMA\nsends 34 word through S AXIS TDATA keeping the S AXIS TV ALID high\nfor 34 clock. The S AXIS TLAST indicates 34th word and starts KECCAK\ncore. The Folded KECCAK takes 24 clock cycles and produces 256 bit hash\ndata which passed to DMA while master port M AXIS TV ALID keeps high.\nAs shown in Fig. 5, the whole computation process are divided into 3 ﬁnite states.\nMemory reading by DMA takes 34 clocks, hashing process takes 24 clock cycles\nand memory writing takes 8 clock cycles. The timing diagram of LU2 and PP2-\nLU2 is selfsame with Fig. 5, except the hashing time. LU2 and PP2-LU2 consume\n12 and 6 clock cycles respectively. The power consumption of Folded, LU2 and\nPPL2-LU2 architecture are 166.959 w, 701.979 w and 1754.825 w respectively.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P011-B00142",
+    "paper_id": "R009",
+    "pdf_page": 11,
+    "bbox": [
+      77.48999786376953,
+      30.821819305419922,
+      399.3900451660156,
+      39.7882194519043
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "A High Speed KECCAK Coprocessor for Partitioned NSP Architecture\n517\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P011-B00143",
+    "paper_id": "R009",
+    "pdf_page": 11,
+    "bbox": [
+      112.10399627685547,
+      197.64389038085938,
+      340.8440856933594,
+      206.64833068847656
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 5. Timing diagram of folded KECCAK architecture\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P011-B00144",
+    "paper_id": "R009",
+    "pdf_page": 11,
+    "bbox": [
+      53.57699966430664,
+      225.14280700683594,
+      143.40162658691406,
+      237.09791564941406
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "6\nConclusions\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P011-B00145",
+    "paper_id": "R009",
+    "pdf_page": 11,
+    "bbox": [
+      53.57699966430664,
+      247.60154724121094,
+      399.4963684082031,
+      341.2469177246094
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "This paper proposes 3 high-speed architectures for KECCAK hash algorithm.\nThe loop unrolled and pipelined approaches create a major acceleration in PPL2-\nLU2 architecture. The high-speed KECCAK ﬁnds applications mainly in NSP\nbased platform. The security protocol running in proposed partitioned NSP uses\nKECCAK for hashing and master Key generation purposes. The isolated key\nmemory prevents leakage of key information. DMA provides a smart data trans-\nfer between main memory to crypto coprocessor keeping the processor free for\ncontrol signal generation, data interface hazards, and data path setup tasks.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P011-B00146",
+    "paper_id": "R009",
+    "pdf_page": 11,
+    "bbox": [
+      58.1842041015625,
+      377.71783447265625,
+      399.3832702636719,
+      602.82080078125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1. Provelengios, G., Kitsos, P., Sklavos, N., Koulamas, C.: FPGA-based design\napproaches of keccak hash function. In: 2012 15th Euromicro Conference on Digital\nSystem Design, pp. 648–653, September 2012\n2. Kerckhof, S., Durvaux, F., Veyrat-Charvillon, N., Regazzoni, F., de Dormale, G.M.,\nStandaert, F.-X.: Compact FPGA implementations of the ﬁve SHA-3 ﬁnalists. In:\nProuﬀ, E. (ed.) CARDIS 2011. LNCS, vol. 7079, pp. 217–233. Springer, Heidelberg\n(2011). https://doi.org/10.1007/978-3-642-27257-8 14\n3. Latif, K., Rao, M.M., Mahboob, A., Aziz, A.: Novel arithmetic architecture for\nhigh performance implementation of SHA-3 ﬁnalist keccak on FPGA platforms.\nIn: Choy, O.C.S., Cheung, R.C.C., Athanas, P., Sano, K. (eds.) ARC 2012. LNCS,\nvol. 7199, pp. 372–378. Springer, Heidelberg (2012). https://doi.org/10.1007/978-\n3-642-28365-9 34\n4. Akin, A., Aysu, A., Ulusel, O.C., Sava¸s, E.: Eﬃcient hardware implementations of\nhigh throughput sha-3 candidates keccak, luﬀa and blue midnight wish for single-\nand multi-message hashing. In: Proceedings of the 3rd International Conference on\nSecurity of Information and Networks, SIN 2010, pp. 168–177. ACM, New York\n(2010)\n5. Moreira, N., Astarloa, A., Kretzschmar, U., L´azaro, J., Molina, E.: Securing IEEE\n1588 messages with message authentication codes based on the keccak crypto-\ngraphic algorithm implemented in FPGAs. In: 2014 IEEE 23rd International Sym-\nposium on Industrial Electronics (ISIE), pp. 1899–1904, June 2014\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P012-B00147",
+    "paper_id": "R009",
+    "pdf_page": 12,
+    "bbox": [
+      39.402000427246094,
+      30.821819305419922,
+      174.81259155273438,
+      39.7882194519043
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "518\nR. Paul and S. K. Shukla\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  },
+  {
+    "evidence_id": "R009-P012-B00148",
+    "paper_id": "R009",
+    "pdf_page": 12,
+    "bbox": [
+      39.401336669921875,
+      56.73295211791992,
+      385.20556640625,
+      416.38525390625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "6. Yalla, P., Homsirikamol, E., Kaps, J.P.: Comparison of multi-purpose cores of kec-\ncak and AES. In: 2015 Design, Automation Test in Europe Conference Exhibition\n(DATE), pp. 585–588, March 2015\n7. Honda, T., Guntur, H., Satoh, A.: FPGA implementation of new standard hash\nfunction keccak. In: 2014 IEEE 3rd Global Conference on Consumer Electronics\n(GCCE), pp. 275–279, October 2014\n8. Ahmed, K.E., Farag, M.M.: Hardware/software co-design of a dynamically con-\nﬁgurable sha-3 system-on-chip (soc). In: 2015 IEEE International Conference on\nElectronics, Circuits, and Systems (ICECS), pp. 617–620, December 2015\n9. Gaj, K., Homsirikamol, E., Rogawski, M., Shahid, R., Sharif, M.U.: Comprehensive\nevaluation of high-speed and medium-speed implementations of ﬁve SHA-3 ﬁnalists\nusing xilinx and altera FPGAs. IACR Cryptology ePrint Archive 2012, p. 368\n(2012)\n10. Jungk, B., Apfelbeck, J.: Area-eﬃcient FPGA implementations of the sha-3 ﬁnal-\nists. In: 2011 International Conference on Reconﬁgurable Computing and FPGAs,\npp. 235–241, November 2011\n11. Winderickx, J., Daemen, J., Mentens, N.: Exploring the use of shift register lookup\ntables for keccak implementations on xilinx FPGAs. In: 2016 26th International\nConference on Field Programmable Logic and Applications (FPL), pp. 1–4, August\n2016\n12. Michail, H.E., Ioannou, L., Voyiatzis, A.G.: Pipelined sha-3 implementations on\nFPGA: architecture and performance analysis. In: Proceedings of the Second Work-\nshop on Cryptography and Security in Computing Systems, CS2 2015, pp. 13:13–\n13:18. ACM, New York (2015)\n13. Peeters, M., Bertoni, G., Daemen, J., Van Assche, G.: Keccak sponge function\nfamily main document, April 2009. http://keccak.noekeon.org\n14. Standaert, F.-X., van Oldeneel tot Oldenzeel, L., Samyde, D., Quisquater, J.-J.:\nPower analysis of FPGAs: how practical is the attack? In: Y. K. Cheung, P.,\nConstantinides, G.A. (eds.) FPL 2003. LNCS, vol. 2778, pp. 701–710. Springer,\nHeidelberg (2003). https://doi.org/10.1007/978-3-540-45234-8 68\n15. Gaspar, L., Fischer, V., Bossuet, L., Fouquet, R.: Secure extension of FPGA general\npurpose processors for symmetric key cryptography with partial reconﬁguration\ncapabilities. ACM Trans. Reconﬁgurable Technol. Syst. 5(3), 16:1–16:13 (2012)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R009-2017.pdf",
+    "source_sha256": "d4a73b40008eb625b9aa64930dec73e74436b805d8a2b1118b9465ba0e8844de"
+  }
+]

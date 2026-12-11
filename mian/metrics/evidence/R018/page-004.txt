@@ -1,0 +1,193 @@
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+The undetected multiple-bit faults percentage dropped 
+dramatically as the faulty multiplicity increased, i.e. 0.33% 
+when the faulty multiplicity is 2 to 0.003% when the faulty 
+multiplicity is 6. For the random test, the undetected faults 
+percentage is about 0.004% which means that the fault 
+coverage reaches 99.996% against the fault attacks. 
+V. FPGA IMPLEMENTATION 
+In order to evaluate our detection scheme in terms of 
+hardware implementation cost, our KECCAK without fault 
+detection scheme and KECCAK with fault detection scheme 
+have been implemented on Xilinx Virtex-5 FPGA. The two 
+architectures have been simulated and synthesized using 
+ModelSim and Xilinx ISE respectively. The hardware FPGA 
+implementation results are presented in table 4. 
+As seen in Table 4, the KECCAK without fault detection 
+scheme requires 1350 occupied slices for 252.4 MHz maximal 
+frequency. However, the KECCAK with fault detection 
+scheme increases the maximal frequency by 55.625% and 
+causes 18.15% area overhead than the unsecured KECCAK 
+architecture. 
+We also compared our protected KECCAK hardware 
+performances with some previous works for hardware 
+implementation and the results are shown in table 5. 
+Compared to [6], [7] and [8], our proposed KECCAK 
+architecture has the highest frequency, the minimum 
+efficiency degradation and the minimum area overhead. From 
+a fault detection viewpoint, our detection scheme achieves 
+99.995% fault coverage. The scheme proposed in [7] achieves 
+99.996% fault coverage and marginally affects the throughout 
+and the frequency of the unprotected KECCAK, however it 
+has the highest area overhead, about 68.37%.  
+Although the detection scheme proposed in [6] marginally 
+affects working frequency and the throughput of the original 
+KECCAK implementation, it causes 38.59% efficiency 
+degradation and more than three times area overhead as the 
+proposed design.  
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+VI. CONCLUSION 
+In this paper, in order to increase the KECCAK robustness 
+against the fault injection attacks, we proposed a new fault 
+detection scheme based on the architecture modification. The 
+proposed scheme has been evaluated using FPGA platform 
+and security simulation. The experimental results show that 
+our design increases the frequency by 55.625% than the 
+original implementation and the fault coverage achieves 
+99.996%. Compared to previous works, the proposed scheme 
+frequency overhead is higher and the area overhead is lower 
+than its counterparts. 
+REFERENCES 
+[1] Morris 
+J. 
+Dworkin, 
+“Sha-3-standard:-Permutation-based-hash-
+andextendable-output-functions” Federal Information Processing 
+Standards - (FIPS-202), August 2015. 
+[2] T. N. Dat, K. Iwai, T. Matsubara, T. Kurokawa, “Implementation of 
+high speed hash function Keccak on GPU”, International Journal of 
+Networking and Computing, 9(2), pp. 370-389, 2019. 
+[3] A. 
+Sideris, 
+T. 
+Sanida, 
+M. 
+Dasygenis, 
+“High 
+Throughput 
+Implementation of the Keccak Hash Function Using the Nios-II 
+Processor” Technologies 8(1),15, 2020. 
+[4] F. Assad, F. Elotmani, M. Fettach, A. Tragha, “An optimal hardware 
+implementation of the KECCAK hash function on virtex-5 FPGA” the 
+International Conference on Systems of Collaboration Big Data, 
+Internet of Things & Security (SysCoBIoTS), March 2020 
+[5] M. M. Wong, J. Haj-Yahya, S. Sau, A. Chattopadhyay, “A New High 
+Throughput and Area Efficient SHA-3 Implementation”, IEEE 
+International Symposium on Circuits and Systems (ISCAS), May 2018 
+[6] F. Kahri, H. Mestiri, B. Bouallegue, M. Machhout, “Fault Attacks 
+Resistant Architecture for KECCAK Hash Function”, Journal of 
+Advanced Computer Science and Applications, 5(8), pp. 237-243, 
+2017. 
+[7] H. Mestiri, F. Kahri, B. Bouallegue, M. Marzougui  M. Machhout, 
+“Efficient Countermeasure for Reliable KECCAK Architecture against 
+Fault Attacks” Proceedings of the IEEE International Conference on 
+Anti-Cyber Crimes (ICACC), March 2017. 
+[8] P. Luo, C. Li, Y. Fei, “Concurrent Error Detection for Reliable SHA-3 
+Design”, the International Great Lakes Symposium on VLSI 
+(GLSVLSI), August 2016. 
+[9] A. 
+Purnal, 
+V. 
+Arribas, 
+L. 
+De 
+Meyer,”Trade-offs 
+in 
+Protecting Keccak Against 
+Combined 
+Side-Channel 
+and 
+Fault 
+Attacks”, : Constructive Side-Channel Analysis and Secure Design, 
+LNCS, volume 11421, pp. 285-302, 2019. 
+[10] A.  Maldini, N, Samwel, S,  Picek, L, Batina, “Optimizing 
+Electromagnetic Fault Injection with Genetic Algorithms”, Automated 
+Methods in Cryptographic Fault Analysis, Springer, pp. 281-300, 2019. 
+TABLE 4.     PROPOSED KECCAK FAULT DETECTION SCHEME IMPLEMENTATION: RESULTS 
+Design 
+Area (Slice) 
+(Overhead) 
+Frequency (MHz) 
+(Overhead) 
+Throu. (Gbps) 
+(Degradation) 
+Efficiency (Mbps/Slice) 
+(Degradation) 
+KECCAK without 
+fault detection scheme 
+1350 
+252.4 
+10.1 
+7.658 
+KECCAK with fault 
+detection scheme 
+1595 
+(18.15%) 
+392.8 
+(55.625%) 
+8.02 
+(-20.56%) 
+5.15 
+(-32.76%) 
+TABLE 5.     PROPOSED KECCAK FAULT DETECTION SCHEME IMPLEMENTATION: COMPARISON (decrease is denoted by using ‘-’ sign).
+Design 
+Fault coverage (%) 
+Overhead % 
+Area 
+Frequency 
+Throughput 
+Efficiency  
+[6] 
+99.996 
+66.66 
+-1.75 
+-1.77 
+-38.59 
+[7] 
+99.995 
+68.37 
+-1.32 
+-1.39 
+-41.43 
+[8] 
+89.89 
+60 
+- 
+- 
+- 
+Proposed 
+99.996 
+18.15 
+55.625 
+-20.56 
+-32.76 
+2020 32nd International Conference on Microelectronics (ICM)
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 11:04:24 UTC from IEEE Xplore.  Restrictions apply. 

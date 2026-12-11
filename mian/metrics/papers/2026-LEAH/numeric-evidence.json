@@ -1,0 +1,1884 @@
+[
+  {
+    "evidence_id": "2026-LEAH-P001-B00001",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 1,
+    "bbox": [
+      131.96139526367188,
+      92.82075500488281,
+      475.5690002441406,
+      125.55426788330078
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Yazheng Tu and Jiafeng Xie\nDepartment of Electrical and Computer Engineering. Villanova University, Villanova, USA\nEmail: {ytu1,jiafeng.xie}@villanova.edu\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P001-B00002",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 1,
+    "bbox": [
+      68.48505401611328,
+      147.38133239746094,
+      299.86199951171875,
+      405.26959228515625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Abstract—The advent of quantum computing poses a signiﬁ-\ncant threat to modern cryptography. To address this challenge,\nthe National Institute of Standards and Technology (NIST) has\ninitiated the Post-Quantum Cryptography (PQC) standardization\nprocess, with several algorithms being selected for standardiza-\ntion, including the recent code-based scheme HQC (Hamming\nQuasi-Cyclic). Meanwhile, a good number of research works in\nthe ﬁeld have switched to efﬁcient hardware acceleration for\nPQC schemes. Following this trend, in this paper, we present\na novel PQC hardware acceleration work, i.e., a Lightweight\nand Efﬁcient hardware Accelerator for HQC (LEAH). Our\ndesign consists of three innovative hardware architectures for\nKey Generation, Encapsulation, and Decapsulation of HQC,\nrespectively, while supporting all security levels. In total, we have\nproposed three layers of contributions, including: (i) dedicated\ndesign processes to obtain highly optimized major components\nfor HQC, i.e., sparse polynomial multiplier, sampler, encoder,\nand decoder; (ii) novel data ﬂow arrangement to design three\noperational phases of HQC that supports all parameter sets; (iii)\na detailed comparison based on Field-Programmable Gate Array\n(FPGA) implementation to showcase the signiﬁcant efﬁciency of\nthe proposed design over the competing ones, e.g., Decapsulation\narchitecture has at least 13.66% (at most 49.87%) less Equivalent\nArea-Delay Product (EADP) than the existing ones. We hope\nthis outcome can facilitate the deployment of HQC in various\napplications and impact the ongoing NIST PQC standardization.\nIndex Terms—FPGA, HQC, hardware accelerator, LEAH,\nPQC, decoder, sampler, sparse polynomial multiplier.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P001-B00003",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 1,
+    "bbox": [
+      68.48519897460938,
+      414.4706115722656,
+      299.8784484863281,
+      642.6719970703125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "I. INTRODUCTION\nThe advent of large-scale quantum computers poses a signif-\nicant threat to the security of currently deployed cryptographic\nprimitives, such as RSA and Elliptic Curve Cryptography\n[1], [2], and has created an urgent need for Post-Quantum\nCryptography (PQC) [2]. The National Institute of Standards\nand Technology (NIST) has initiated the PQC standardization\nprocess in 2016 [3], [4]. After extensive evaluation, algo-\nrithms like KYBER were selected [3], [4]. However, NIST\ncontinues to evaluate alternative candidates, in order to protect\nagainst the possible weaknesses introduced by leveraging a\nsingle mathematical foundation [4]. Among these candidates,\nHamming Quasi-Cyclic (HQC), a code-based KEM (Key\nEncapsulation Mechanism), has recently been selected for\nstandardization as a backup scheme to KYBER [4].\nHQC is a code-based IND-CCA (Indistinguishable under\nChosen-Plaintext Attack) secure KEM [5]. Its security is based\non the computational hardness of the syndrome decoding\nproblem for quasi-cyclic (QC) codes [5]. Due to the increas-\ning attention on HQC from the research community, several\nhardware implementation works of HQC have been reported.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P001-B00004",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 1,
+    "bbox": [
+      310.873779296875,
+      148.68064880371094,
+      542.2686767578125,
+      520.7562255859375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Prior Works. A lightweight dense-sparse polynomial mul-\ntiplication hardware accelerator was reported in [6], and a\nhigh-throughput design was proposed in [7]. A constant-\ntime ﬁxed weight sampler was proposed in [8]. Besides the\ncomponents, several designs related to three operational phases\nof HQC, namely Key Generation (KeyGen), Encapsulation\n(Encap), and Decapsulation (Decap), were also reported. [9]\nproposed an architecture of HQC-1 based on Additive FFT\n(Fast Fourier Transform) in decoding. A design deploying the\nenhanced Parallel Inversionless Berlekamp-Massey (ePIBM)\nalgorithm was proposed in [10]. A high-level synthesis-based\narchitecture for HQC-1 was reported in [11]. Generic designs\nfor three operational phases of HQC were reported in [12].\nChallenges and Motivation. While several HQC hardware\nimplementations have been reported, a more efﬁcient and\ngeneric solution is still lacking. First, most existing works are\nincomplete, as they only address small components or a single\nsecurity level (e.g., HQC-1 [11]). Besides, although imple-\nmented on the Artix-7 device, these designs require signiﬁcant\nresources like DSPs and BRAMs, making them unsuitable\nfor resource-constrained applications. Thus, there is an urgent\nneed for new hardware acceleration that utilizes lightweight\nresources and achieves efﬁcient performance, while supporting\nall HQC security levels (HQC-1, HQC-3, and HQC-5).\nContribution. Based on these considerations, this paper\npresents a Lightweight and Efﬁcient hardware Accelerator for\nHQC (LEAH), addressing the limitations mentioned above.\nThe proposed design comprises three innovative architectures\nfor Key Generation (KeyGen), Encapsulation (Encap), and\nDecapsulation (Decap), respectively, and is fully compatible\nwith the latest HQC speciﬁcation [5]. We have proposed novel\ndesign strategies that result in substantial reductions in area-\ntime complexity for all core HQC operations. Overall, we have\nproposed three layers of contributions as:\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P001-B00005",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 1,
+    "bbox": [
+      320.8822021484375,
+      600.4430541992188,
+      542.280517578125,
+      642.6765747070312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "• We have conducted a comprehensive performance eval-\nuation for LEAH on the AMD Artix-7 FPGA, demon-\nstrating superior implementation results compared to the\nrecently released HQC hardware design works.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P001-B00006",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 1,
+    "bbox": [
+      57.24110412597656,
+      751.9371337890625,
+      314.22137451171875,
+      762.860107421875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "34\n979-8-3195-0894-2/26/$31.00 ©2026 IEEE\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P001-B00007",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 1,
+    "bbox": [
+      11.0,
+      166.93630981445312,
+      19.0,
+      732.0
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2026 IEEE International Symposium on Hardware Oriented Security and Trust (HOST) | 979-8-3195-0894-2/26/$31.00 ©2026 IEEE | DOI: 10.1109/HOST68814.2026.11604895\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P002-B00008",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 2,
+    "bbox": [
+      68.37989807128906,
+      128.272705078125,
+      301.18585205078125,
+      293.338134765625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "II. PRELIMINARIES\nThis section provides an introduction to both HQC.PKE and\nHQC.KEM, including the mathematical foundation as well as\nthe algorithms for KeyGen, Encap, and Decap, respectively.\nHQC. HQC is an IND-CCA secure KEM built on the\nhardness of a decision version of the Syndrome Decoding\non structured codes [5]. It utilizes two types of linear codes:\na random quasi-cyclic code for security and a ﬁxed public\ncode for error correction. The quasi-cyclic code is a [2p, p, d]\ncode with a public parity-check matrix H = [Ip | rot(h)].\nThe public ﬁxed code is a concatenated code composed of\nan external shortened Reed-Solomon code and an internal\nduplicated Reed-Muller code. The dual-code structure allows\nfor a precise upper bound on the decryption failure probability.\nInterested readers may refer to the document of [5] for details.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P002-B00009",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 2,
+    "bbox": [
+      73.0,
+      302.380126953125,
+      278.0826721191406,
+      322.7418212890625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Algorithm 1:\nFixed Hamming Weight Vector Sam-\npling Algorithm [5]\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P002-B00010",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 2,
+    "bbox": [
+      77.61846160888672,
+      324.0801086425781,
+      262.4579162597656,
+      346.6754150390625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Data: N, w, seed\nResult: w distinct elements in range 0 to N −1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P002-B00011",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 2,
+    "bbox": [
+      69.7667007446289,
+      348.48553466796875,
+      99.18089294433594,
+      357.7235412597656
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1 begin\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P002-B00012",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 2,
+    "bbox": [
+      70.13670349121094,
+      357.33599853515625,
+      277.6444091796875,
+      368.84661865234375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2\nraw ←prng(input = seed, output size = 32 · w);\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P002-B00013",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 2,
+    "bbox": [
+      70.13670349121094,
+      368.4219970703125,
+      178.7358856201172,
+      379.89453125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "3\nfor i ←w −1 to 0 do\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P002-B00014",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 2,
+    "bbox": [
+      70.50569915771484,
+      379.5069885253906,
+      260.626953125,
+      402.1013488769531
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "4\nidx[i] = i + raw[32 · (i + 1) −1 : 32 · i]\n(mod (N −i));\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P002-B00015",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 2,
+    "bbox": [
+      70.13670349121094,
+      403.9114074707031,
+      106.21942901611328,
+      413.1494140625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "5\nend\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P002-B00016",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 2,
+    "bbox": [
+      70.13670349121094,
+      412.76190185546875,
+      179.88601684570312,
+      424.23443603515625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "6\nfor j ←w −1 to 0 do\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P002-B00017",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 2,
+    "bbox": [
+      70.50569915771484,
+      423.847900390625,
+      165.01087951660156,
+      435.3585205078125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "7\nduplicate ←0;\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P002-B00018",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 2,
+    "bbox": [
+      70.50569915771484,
+      434.9328918457031,
+      210.50341796875,
+      446.4054260253906
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "8\nfor k ←j + 1 to w −1 do\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P002-B00019",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 2,
+    "bbox": [
+      70.87570190429688,
+      446.0177917480469,
+      215.59527587890625,
+      457.4903259277344
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "9\nif idx[j] == idx[k] then\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P002-B00020",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 2,
+    "bbox": [
+      68.0114974975586,
+      457.102783203125,
+      193.4619598388672,
+      468.6134033203125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "10\nduplicate ←1;\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P002-B00021",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 2,
+    "bbox": [
+      67.64240264892578,
+      470.4223327636719,
+      134.6713104248047,
+      479.66033935546875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "11\nend\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P002-B00022",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 2,
+    "bbox": [
+      67.27259826660156,
+      481.5072326660156,
+      120.44493103027344,
+      490.7452392578125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "12\nend\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P002-B00023",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 2,
+    "bbox": [
+      67.27259826660156,
+      490.35870361328125,
+      197.1350860595703,
+      501.83123779296875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "13\nif duplicate == 1 then\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P002-B00024",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 2,
+    "bbox": [
+      67.64240264892578,
+      501.4436950683594,
+      162.24952697753906,
+      512.9542846679688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "14\nidx[j] = j;\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P002-B00025",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 2,
+    "bbox": [
+      67.27259826660156,
+      514.7632446289062,
+      120.44493103027344,
+      524.0012817382812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "15\nend\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P002-B00026",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 2,
+    "bbox": [
+      66.90350341796875,
+      525.8482055664062,
+      106.21942901611328,
+      535.0862426757812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "16\nend\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P002-B00027",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 2,
+    "bbox": [
+      66.90350341796875,
+      534.69873046875,
+      136.26417541503906,
+      546.2092895507812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "17\nreturn idx;\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P002-B00028",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 2,
+    "bbox": [
+      66.53350067138672,
+      548.0181274414062,
+      91.99372863769531,
+      557.2561645507812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "18 end\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P002-B00029",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 2,
+    "bbox": [
+      68.38140869140625,
+      568.5326538085938,
+      301.19097900390625,
+      666.4842529296875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Random Number Generation. Following the HQC speciﬁ-\ncation [5], we employ SHAKE256 (from the SHA-3 family) as\nour cryptographically secure pseudorandom number generator\n(CSPRNG) for all polynomial sampling operations by: 1)\nFor dense polynomials, we generate all coefﬁcients directly\nusing the CSPRNG output. 2) For sparse polynomials, we\ngenerate only the nonzero indices pseudorandomly. The Fixed\nHamming weight vector sampling algorithm recommended by\nthe authors of HQC is shown in Algorithm 1.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P002-B00030",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 2,
+    "bbox": [
+      312.2535095214844,
+      47.52143478393555,
+      545.0625610351562,
+      167.51547241210938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Hash\nFunctions. The\nHQC.KEM algorithm\nemploys\nthree specialized hash functions derived from SHAKE256-\n512, G(·), H(·), and K(·), deﬁned as SHAKE256-512(· ∥\nG FCT DOMAIN), SHAKE256-512(· ∥H FCT DOMAIN), and\nSHAKE256-512(· ∥K FCT DOMAIN), respectively. Each of\nthese functions processes the input (·) concatenated with a\nunique one-byte domain constant, and produces a 512-bit\noutput using SHAKE256-512.\nHQC.PKE. The HQC Public Key Encryption (HQC.PKE)\nscheme forms the basis for the HQC.KEM, consisting of three\nmain primitives: Key Generation, Encryption, and Decryption.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P002-B00031",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 2,
+    "bbox": [
+      316.8739013671875,
+      176.93861389160156,
+      457.1446228027344,
+      186.21469116210938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Algorithm 2: HQC.PKE.Encrypt [5]\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P002-B00032",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 2,
+    "bbox": [
+      313.64080810546875,
+      188.89791870117188,
+      386.1771545410156,
+      200.40853881835938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1 Encrypt(pk, m):\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P002-B00033",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 2,
+    "bbox": [
+      313.6402587890625,
+      199.98287963867188,
+      531.1798706054688,
+      256.2408752441406
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2 sample e ←R, such that ω(e) = ωe\n3 sample r = (r1, r2) ←R2 such that and ω(r1) = ω(r2)\n= ωr\n4 u = r1 + h · r2\n5 v = mG + s · r2 + e\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P002-B00034",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 2,
+    "bbox": [
+      313.64080810546875,
+      255.40878295898438,
+      384.47833251953125,
+      266.9194030761719
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "6 return c = (u, v)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P002-B00035",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 2,
+    "bbox": [
+      312.254638671875,
+      280.4270935058594,
+      545.0578002929688,
+      422.685546875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The HQC.PKE encryption procedure (HQC.PKE.Encrypt)\n(Algorithm 2) takes the public key, a message, and a public\n128-bit salt value as input and produces the ciphertext (u,\nv). It begins by forming a seed θ from the message m ∈\n{0, 1}k, the ﬁrst 32 bytes of the public key pk, and a salt. The\npolynomial h is then regenerated from seed1, which consists\nof the ﬁrst 40 bytes of pk. Next, three ﬁxed-weight sparse\npolynomials, e, ra, rb ∈R, are sampled using θ with speciﬁed\nHamming weights, ω(e) = we and ω(ra) = ω(rb) = wr.\nThen, the message m is encoded with the generator matrix\nG, and the resulting codeword is added to the ﬁrst n1n2 bits\nof s · rb + e to form the polynomial v. Finally, the ciphertext\nc = (u, v) is returned.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P002-B00036",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 2,
+    "bbox": [
+      316.8739013671875,
+      432.4193115234375,
+      457.6527404785156,
+      441.6954040527344
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Algorithm 3: HQC.PKE.Decrypt [5]\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P002-B00037",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 2,
+    "bbox": [
+      313.64080810546875,
+      444.3775939941406,
+      381.2219543457031,
+      455.8882141113281
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1 Decrypt(sk, c):\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P002-B00038",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 2,
+    "bbox": [
+      313.64080810546875,
+      455.4624938964844,
+      425.1301574707031,
+      466.9731140136719
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2 return C.Decode(v −u · v)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P002-B00039",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 2,
+    "bbox": [
+      312.25469970703125,
+      480.17071533203125,
+      545.06103515625,
+      666.4861450195312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The HQC decryption process (HQC.PKE.Decrypt) is used\nto recover the original message m′ using the private key sk.\nThe algorithm begins by re-sampling the secret polynomials\nx and y based on the secret key seed2. It then computes the\npolynomial v −u · y and truncates the result. This resulting\npolynomial is then subjected to a decoding procedure that\ninvolves both Reed-Muller and Reed-Solomon decoding to\ncorrect errors and recover the original message m′. The ﬁnal\ndecrypted message m′ is then returned.\nHQC.KEM. The HQC KEM scheme (HQC.KEM) is\nconstructed by wrapping the HQC.PKE scheme with the\nHofheinz-H¨ovelmanns-Kiltz (HHK) transformation [12], [13].\nIt derives a shared session key and includes mechanisms to\ndetect and handle decryption errors securely.\nThe KeyGen for HQC.KEM (HQC.KEM.KeyGen) is re-\nsponsible for generating the public key pk and the private key\nsk. This process includes an additional secret seed, σ, for the\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P003-B00040",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 3,
+    "bbox": [
+      68.37940979003906,
+      47.56689453125,
+      301.1871337890625,
+      178.74130249023438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Decap’s implicit rejection mechanism. The procedure begins\nby generating this secret seed σ of k bits using SHAKE256.\nIt then proceeds with the HQC.PKE.KeyGen steps, where two\nrandom 320-bit seeds, seed1 and seed2, are sampled. The\nseed seed1 is expanded via SHAKE256 to sample a public\ndense polynomial h ∈R, which forms the parity-check matrix\nH = [Ip | rot(h)]. Then, seed2 is expanded to sample\ntwo secret ﬁxed-weight sparse polynomials, x, y ∈R, both\nwith a Hamming weight w. The syndrome polynomial is then\ncomputed as s ←x + h · y. Finally, the HQC.KEM.KeyGen\nprocedure returns the public key pk = (seed1, s) and the\nprivate key sk = (seed2, σ).\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P003-B00041",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 3,
+    "bbox": [
+      73.0,
+      188.36805725097656,
+      217.51185607910156,
+      197.64413452148438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Algorithm 4: HQC.KEM.KeyGen [5]\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P003-B00042",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 3,
+    "bbox": [
+      69.7667007446289,
+      200.32827758789062,
+      254.7660369873047,
+      212.24429321289062
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1 global parameters param = (n, k, δ, ω, ωr, ωe).\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P003-B00043",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 3,
+    "bbox": [
+      69.7667007446289,
+      213.64784240722656,
+      144.6124725341797,
+      222.92391967773438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2 KeyGen(param):\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P003-B00044",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 3,
+    "bbox": [
+      69.7667007446289,
+      222.49832153320312,
+      135.20726013183594,
+      234.00894165039062
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "3 sample h ←R\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P003-B00045",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 3,
+    "bbox": [
+      69.7667007446289,
+      232.50360107421875,
+      261.3797302246094,
+      245.09390258789062
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "4 sample (x, y) ←R2 such that ω = ω(x) = ω(y)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P003-B00046",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 3,
+    "bbox": [
+      69.7667007446289,
+      244.66818237304688,
+      129.8630828857422,
+      256.1788024902344
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "5 sk = (x, y, σ)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P003-B00047",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 3,
+    "bbox": [
+      69.7667007446289,
+      255.75418090820312,
+      165.71762084960938,
+      267.2648010253906
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "6 pk = (h, s = x + h · y)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P003-B00048",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 3,
+    "bbox": [
+      69.7667007446289,
+      266.8392028808594,
+      136.09410095214844,
+      278.3498229980469
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "7 return (pk, sk).\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P003-B00049",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 3,
+    "bbox": [
+      68.37677001953125,
+      291.4413146972656,
+      301.1873474121094,
+      422.60894775390625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The HQC.KEM Encap (HQC.KEM.Encap) procedure (Al-\ngorithm 5) takes the public key pk as input and produces\na ciphertext c and a shared secret key K. The procedure\nbegins by generating a digest θ from the concatenation of\nthe message m, the head bytes of the secret key (speciﬁcally\nseed1), and the salt using a hash function G. This digest,\nalong with the public key pk and message m, is used as\ninput to the HQC.PKE.Encrypt routine, which produces the\nciphertext components (u, v). The shared secret key K is then\nderived using a key derivation function K on the concatenation\nof m and the ciphertext components. The ﬁnal output is the\nciphertext c = (u, v, salt) and the shared secret key K.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P003-B00050",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 3,
+    "bbox": [
+      73.0,
+      432.2425231933594,
+      210.18612670898438,
+      441.51861572265625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Algorithm 5: HQC.KEM.Encap [5]\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P003-B00051",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 3,
+    "bbox": [
+      69.7667007446289,
+      444.2008056640625,
+      156.5525665283203,
+      455.71142578125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1 Encapsulate(pk, m):\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P003-B00052",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 3,
+    "bbox": [
+      69.7667007446289,
+      455.28680419921875,
+      176.52882385253906,
+      466.79742431640625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2 θ = ←G(m, seed1, salt)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P003-B00053",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 3,
+    "bbox": [
+      69.7667007446289,
+      466.3717956542969,
+      205.14633178710938,
+      477.4573974609375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "3 c ←(u, v) = Encrypt(pk, m, θ)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P003-B00054",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 3,
+    "bbox": [
+      69.7667007446289,
+      477.4566955566406,
+      131.0575714111328,
+      488.54229736328125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "4 K ←K(m, c)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P003-B00055",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 3,
+    "bbox": [
+      69.7667007446289,
+      488.54168701171875,
+      175.89512634277344,
+      500.05230712890625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "5 Return c = (u, v, salt, K)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P003-B00056",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 3,
+    "bbox": [
+      68.38017272949219,
+      513.1439208984375,
+      301.19140625,
+      622.1495971679688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Unlike HQC.PKE.Decrypt, the algorithm of HQC.KEM\nDecap (HQC.KEM.Decap) (Algorithm 6) aims to recover\nthe shared secret key K instead of the message m′, with\npossibly triggered implicit rejection mechanism. It includes\na re-encryption step for security against active attackers. First,\nit calls HQC.PKE.Decrypt with seed2 and the ciphertext\ncomponents (u, v) to compute the decrypted message m′.\nA new random value θ′ is then re-formed by hashing the\nconcatenation of m′, seed1, and the salt using G. A new\nciphertext c′ = (u′, v′) is generated by re-encrypting m′\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P003-B00057",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 3,
+    "bbox": [
+      68.38031005859375,
+      621.7240600585938,
+      301.177001953125,
+      666.4906005859375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "using HQC.PKE.Encrypt with (seed1, s) and θ′. The received\nciphertext c is then compared with the re-computed ciphertext\nc′. If they match (c = c′), the shared secret key K′ is derived\nusing K on the concatenation of m′ and the ciphertext c. If\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P003-B00058",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 3,
+    "bbox": [
+      316.8739013671875,
+      100.30671691894531,
+      454.5672607421875,
+      109.5827865600586
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Algorithm 6: HQC.KEM.Decap [5]\n",
+    "overlapping_table_regions": [
+      "2026-LEAH-P003-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P003-B00059",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 3,
+    "bbox": [
+      313.64080810546875,
+      112.26517486572266,
+      405.5012512207031,
+      123.7757797241211
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1 Decapsulate(pk, c, σ):\n",
+    "overlapping_table_regions": [
+      "2026-LEAH-P003-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P003-B00060",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 3,
+    "bbox": [
+      313.64080810546875,
+      122.27099609375,
+      437.27117919921875,
+      134.86178588867188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2 decrypt m′ = Decrypt(sk, c)\n",
+    "overlapping_table_regions": [
+      "2026-LEAH-P003-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P003-B00061",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 3,
+    "bbox": [
+      313.64080810546875,
+      131.08340454101562,
+      399.96405029296875,
+      145.94723510742188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "3 compute θ′ = G(m′)\n",
+    "overlapping_table_regions": [
+      "2026-LEAH-P003-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P003-B00062",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 3,
+    "bbox": [
+      313.64080810546875,
+      144.0168914794922,
+      510.64605712890625,
+      157.03219604492188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "4 (re-)encrypt m′ to get c′ ←Encrypt(pk, m′, θ′)\n",
+    "overlapping_table_regions": [
+      "2026-LEAH-P003-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P003-B00063",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 3,
+    "bbox": [
+      313.64080810546875,
+      155.48150634765625,
+      417.7449645996094,
+      168.07901000976562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "5 if c ̸= c′ or m = ⊥then\n",
+    "overlapping_table_regions": [
+      "2026-LEAH-P003-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P003-B00064",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 3,
+    "bbox": [
+      314.0094909667969,
+      167.69161987304688,
+      390.6220703125,
+      178.7772216796875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "6\nK ←K(m, c)\n",
+    "overlapping_table_regions": [
+      "2026-LEAH-P003-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P003-B00065",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 3,
+    "bbox": [
+      313.64080810546875,
+      181.0110626220703,
+      335.85784912109375,
+      190.24905395507812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "7 else\n",
+    "overlapping_table_regions": [
+      "2026-LEAH-P003-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P003-B00066",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 3,
+    "bbox": [
+      314.0094909667969,
+      189.86251831054688,
+      386.8668212890625,
+      200.9481201171875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "8\nK ←K(σ, c)\n",
+    "overlapping_table_regions": [
+      "2026-LEAH-P003-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P003-B00067",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 3,
+    "bbox": [
+      313.64080810546875,
+      203.18202209472656,
+      335.8670349121094,
+      212.42001342773438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "9 end\n",
+    "overlapping_table_regions": [
+      "2026-LEAH-P003-T01",
+      "2026-LEAH-P003-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P003-B00068",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 3,
+    "bbox": [
+      320.1482849121094,
+      244.38002014160156,
+      545.3911743164062,
+      254.17221069335938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Level\nN\nω\nωe = ωr\nReed-Solomon1\nReed-Muller2\n",
+    "overlapping_table_regions": [
+      "2026-LEAH-P003-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P003-B00069",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 3,
+    "bbox": [
+      317.7970886230469,
+      256.7294921875,
+      542.287841796875,
+      281.48577880859375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "HQC-1\n17,669\n66\n75\n[46,16,31]\n[384,8,192]\nHQC-3\n35,851\n100\n114\n[56,24,33]\n[640,8,320]\nHQC-5\n57,637\n131\n149\n[90,32,59]\n[640,8,320]\n",
+    "overlapping_table_regions": [
+      "2026-LEAH-P003-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P003-B00070",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 3,
+    "bbox": [
+      312.2550048828125,
+      288.7117919921875,
+      383.075439453125,
+      297.9197998046875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1: [n, k, δ]. 2: [n, k, δ]\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P003-B00071",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 3,
+    "bbox": [
+      312.25469970703125,
+      307.2666320800781,
+      545.0720825195312,
+      360.886962890625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Security Levels. There exist three security levels of HQC,\ni.e., HQC-1, HQC-3, HQC-5 [5]. Each security level corre-\nsponds to a different parameter set. Interested readers may\nrefer to [5] for more details, as shown in Table I. Note that\nour design is applicable to all three security levels.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P003-B00072",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 3,
+    "bbox": [
+      312.25469970703125,
+      492.5836486816406,
+      545.067138671875,
+      568.33056640625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The Keccak core, more speciﬁcally, SHAKE256, is re-\nsponsible for generating the raw data of non-zero indices\nfor the ﬁxed-weight polynomials, dense polynomials, and the\nshared secret. In this work, we adopt the Keccak core used\nin [14] and modiﬁed the wrapper so that the input/output\nlength matches the memory width of the proposed accelerator\n(LEAH). Interested readers may refer to [14] for more details.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P003-B00073",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 3,
+    "bbox": [
+      312.25469970703125,
+      590.7318115234375,
+      545.0626220703125,
+      666.47509765625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "A few efﬁcient sparse polynomial samplers have been\nreported. However, existing works still involve extra resource\nusages such as DSP [9] and RAM tiles [12]. To further\nreduce the resource usage, following Algorithm 1, we propose\na constant-time ﬁxed-weight sparse polynomial sampler. As\nshown in Fig. 1, this sampler consists of a Barrett reduction\nunit, two single-port RAMs (one for raw data and the other for\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P004-B00074",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 4,
+    "bbox": [
+      104.06220245361328,
+      125.09246063232422,
+      265.49072265625,
+      134.37588500976562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 1: The proposed sampler (idx: index).\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P004-B00075",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 4,
+    "bbox": [
+      68.38042449951172,
+      147.77838134765625,
+      301.19281005859375,
+      467.505615234375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "reduced indices, both with a 128-bit data width and a 128-to-\n64-bit shift register), and a control unit. The sampling process\ninvolves three phases: the ﬁrst phase receives and stores raw\ndata, while the remaining two phases correspond to the two\nouter loops in Algorithm 1. During operation, the raw data\nRAM initially stores incoming 128-bit random numbers from\nthe Keccak core. Once all data is stored, they are transferred to\nthe shift register and then segmented into four 32-bit chunks to\nbe fed into the Barrett reduction unit. The 32-bit width ensures\nsufﬁcient randomness for the indices, given that the reduced\nindices require at most 16 bits. The Barrett reduction unit\nutilizes pipelined Karatsuba multipliers, optimized for both 16-\nbit and 8-bit variants, to reduce the critical path and increase\noperating frequency. After reduction, the indices are stored in\nthe reduced indices RAM. The entire second phase is fully\npipelined, ensuring consecutive data processing with a latency\nof O(ω + 18) cycles, where 18 refers to the pipelined delay.\nThe third phase veriﬁes duplicate index entries in the\nreduced indices’ RAM through the control unit. This phase\nexecutes ω sequential rounds, where each round retrieves one\nindex from RAM, stores it in an internal 16-bit register, and\ncompares it against all other stored indices. When duplicates\nare detected, the control unit writes the current round number\nto the duplicate locations. The veriﬁcation process requires\nω(ω + 1)/2 cycles due to exhaustive pairwise comparisons,\nresulting in O(ω2) time complexity. This approach guarantees\nuniform randomness in the sampled indices while eliminating\ncollision artifacts. The total cycle count can be expressed as\n(ω(ω + 3)/2), maintaining the constant-time execution.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P004-B00076",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 4,
+    "bbox": [
+      68.37893676757812,
+      490.8666687011719,
+      301.1888732910156,
+      666.4861450195312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The proposed polynomial arithmetic components are re-\nsponsible for performing calculations related to polynomials\ninvolved in HQC. We have designed the components by opti-\nmizing the existing designs or designing them from scratch.\nUnit-1: Polynomial Multiplier. The polynomial multiplier\ncomputes the product of a dense polynomial and a ﬁxed-\nweight polynomial during KeyGen, Encap, and Decap. The\nprocess can be expressed as a matrix-vector product, where\nthe matrix is the rotation matrix of the dense polynomial\nand the vector represents the sparse polynomial, and can be\noptimized from an O(n2) operation to an O(ω·n) process due\nto the sparsity of the polynomials involved, which is realized\nby only accumulating the columns of the rotation matrix that\ncorrespond to non-zero entries in the sparse polynomial. While\nmany existing works have been reported, there is still room\nfor optimization. For example, the existing designs introduce\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P004-B00077",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 4,
+    "bbox": [
+      312.2550048828125,
+      129.0101318359375,
+      545.0545043945312,
+      149.33279418945312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 2: Proposed polynomial multiplier (CU: control unit;\nBSR: barrel shift-register).\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P004-B00078",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 4,
+    "bbox": [
+      312.25408935546875,
+      157.51025390625,
+      545.0725708007812,
+      666.4874877929688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "redundant RAM usage by relying on dual-port RAMs [6] or\nincreasing the number of reading ports [12]. This often leads\nto high logical complexity and inefﬁcient resource utilization,\nespecially when forming column segments.\nFollowing the strategy mentioned above and drawbacks of\nthe existing works, we have extended the work proposed in\n[6] with the following optimizations (the proposed polynomial\nmultiplier is shown in Fig. 2): 1) we use single port RAM for\nstoring and fetching the coefﬁcients of the dense polynomial\nwhile [6] used dual port RAM; 2) we optimize the segment\nformer so that the register used for storing unused coefﬁcients\ndecreases from 2N mem to N mem; 3) we introduce a cache\nto store the last N −n1n2 bits to reduce the complexity\nof the control logic for determining the reading address. In\nthis manner, the whole design leads to fewer resource usage\n(especially in RAM) and lower computation latency because\nit avoids the extra cycle used to fetch coefﬁcients from three\nconsecutive addresses, typically the last address (where the\nﬁnal N −n1n2 bits reside) and the adjacent one.\nOverall, it takes a 16-bit index every N/Nmem cycles and\nan Nmem-bit data read from the accumulation RAM every\n2 cycles as inputs. It then calculates the corresponding 128-\nbit coefﬁcient segment using the dense polynomial RAM\ndata and index input, XORs it with the accumulation input,\nand feeds the resulting Nmem-bit output back to the accu-\nmulation RAM. The entire multiplication process completes\nin O(ω(N/Nmem + 1)) time. Note this design is a generic\ndesign where Nmem can be multiple values (64, 128, 256,\netc.). However, to better align with other components in the\nproposed upper-level architectures, we use Nmem = 128.\nUnit-2: Polynomial Adders. The index-based polynomial\nadder is responsible for calculating the sum of a dense\npolynomial and a sparse polynomial. We fully take advantage\nof the sparse structure of (one of) the involved polynomials.\nEach time it takes a non-zero index of the sparse polynomial,\ncalculating the address (0 to ⌈N/Nmem⌉−1) and the position\n(0 to Nmem−1) among the bits stored in the address, negating\nthe bit, and ﬁnally produces the result by writing the result\nback to the dense polynomial RAM. This process is depicted\nby a control unit (that calculates the address and position), a\nbarrel shift register (that shifts ’1’ by correct bits according to\nthe calculated position), and an Nmem-bit long XOR gate to\ncalculate the ﬁnal output by XORing the shifted ’1’ and the\ndata read from the dense polynomial RAM. The whole process\ntakes O(ω) time to ﬁnish the addition of two polynomials.\nThe other polynomial adder, namely the XOR-based poly-\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P005-B00079",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 5,
+    "bbox": [
+      89.30999755859375,
+      220.360107421875,
+      280.2502746582031,
+      229.59811401367188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 3: Internal structure of the proposed Encoder.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P005-B00080",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 5,
+    "bbox": [
+      68.38096618652344,
+      239.20379638671875,
+      301.1899108886719,
+      314.9526062011719
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "nomial adder, is responsible for calculating the sum of two\ndense polynomials. This component is simply implemented\nby a control unit that calculates the reading address for two\nRAMs storing the two dense polynomials and Nmem XOR\ngates to calculate the addition under the ambient space Fn\n2.\nThe whole addition takes O(N/Nmem) time to complete, with\none additional reading delay of the RAMs.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P005-B00081",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 5,
+    "bbox": [
+      68.3800048828125,
+      322.05279541015625,
+      301.2041320800781,
+      666.4893188476562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "D. Encoder\nThe encoder is responsible for encoding the message m\nduring Encap or Decap by using Reed-Solomon and Reed-\nMuller encoding. We found that abundant logic is introduced\nwhen all Galois Multipliers are individually implemented in\n[15] and thus can be improved to achieve a better resource\nusage. The design in [15] uses p individual hard-coded Galois\nﬁeld multipliers to calculate the product of the gate value and\ncoefﬁcients of the generator polynomial, where p is the degree\nof the generator polynomial. In this paper, we optimized the\ndesign by merging all similar hard-coded Galois multipliers to\nreduce area usage without compromising timing performance.\nThe proposed encoder consists of Reed-Solomon encoder,\nReed-Muller encoder, and a control unit, processing k bytes\nof message m to produce an n1n2-bit codeword C (see Fig.\n3). The encoding begins with the Reed-Solomon encoder,\nwhich generates an n1-byte codeword over k cycles using\na systematic linear feedback shift register (LFSR) structured\naround the Reed-Solomon generator polynomial. The LFSR,\ninitialized to zero, processes one byte of the message per\ncycle, XORing it with the prior codeword and multiplying\nthe result with polynomial coefﬁcients using parallel Galois\nﬁeld multipliers. The resulting codeword is stored in a shift\nregister and passed byte-by-byte to the Reed-Muller encoder,\nwhich performs Reed-Muller encoding to convert each byte\ninto a 128-bit Reed-Muller(1,7) codeword. The Reed-Muller\nencoding involves ﬁlling 32-bit chunks with message bits and\ncomputing the codeword through XOR gates, AND gates, and\nbit-shifters. The Reed-Muller encoder completes encoding in\nO(n1) cycles. The ﬁnal HQC codeword for HQC-1, HQC-\n3, and HQC-5 consists of 3, 5, or 5 identical copies of the\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P005-B00082",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 5,
+    "bbox": [
+      332.9302062988281,
+      183.32159423828125,
+      524.3804931640625,
+      192.55960083007812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 4: Internal structure of the proposed Decoder.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P005-B00083",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 5,
+    "bbox": [
+      312.254638671875,
+      258.28424072265625,
+      545.067626953125,
+      666.4838256835938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Unlike existing design which requires huge resource us-\nage [12] or high computation time [9]. A key feature of\nthe proposed decoder is that it combines a parallel byte-\nlevel Reed-Muller decoder with a consistent resource usage\nReed-Solomon decoder in order to strike the optimal balance\nbetween resource usage and speed. The proposed decoder\nconsists of a Reed-Muller decoder cascaded with a Reed-\nSolomon decoder to decode the received codeword and recover\nthe original message. It processes an n1n2-bit codeword as\ninput through a two-stage decoding pipeline to generate the\nﬁnal k-byte recovered message.\nReed-Muller Decoder. The Reed-Muller decoder consists\nof three cascaded units: ExpandSum, Hadamard transform, and\nFindPeak. The decoding process operates in three sequential\nphases. First, the ExpandSum module receives 128-bit data\nfrom the input RAM and performs accumulation. This data\nthen feeds into the Hadamard transform component, which\nexecutes a Fast Walsh-Hadamard Transform using 8 hierar-\nchical butterﬂy operations on 128 parallel data paths with\nPing-Pong architecture. Each butterﬂy stage performs simul-\ntaneous additions and subtractions, completing the transform\nin a ﬁxed 8-cycle latency. The transformed coefﬁcients are\nthen delivered to the FindPeak component. This component\nimplements a 7-stage binary tree search to identify the index\nof the maximum value. The time complexity of the decoding\nis O(n1n2/128 × (Multiplicity + 8 + 7)) cycles, where the\nMultiplicity is 3, 5, or 5 depending on the security level.\nReed-Solomon Decoder. The Reed-Solomon decoder con-\nsists of ﬁve cascaded processing modules—syndrome compu-\ntation, error locator polynomial (ELP) calculation, polynomial\nz(x) computation, root ﬁnding, and error value calculation,\nalong with internal memory buffers and a centralized control\nunit. The decoding process operates in ﬁve sequential phases\ncorresponding to the classical Berlekamp-Massey algorithm\n[16] implementation. During the ﬁrst phase, the syndrome\ncomputation module receives 8-bit input data and calculates\n2 · δ syndrome values through Galois ﬁeld multiplications and\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P006-B00084",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 6,
+    "bbox": [
+      68.38136291503906,
+      45.294288635253906,
+      301.1903991699219,
+      334.5575256347656
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "accumulations, requiring O(n1 · δ) cycles with polynomial\nevaluation complexity. The second phase employs the ELP\nmodule to execute the Berlekamp-Massey algorithm over 2 · δ\niterations, where each iteration performs discrepancy calcu-\nlations, polynomial updates, and degree comparisons using\nparallel Galois ﬁeld multipliers, completing in O(δ2) time\ncomplexity. The third phase feeds the computed syndromes\nand ELP coefﬁcients into the z-polynomial module, which\ncalculates the error evaluator polynomial through nested loops\nwith δ outer iterations and variable inner iterations based on\nthe ELP degree, resulting in O(δ2) complexity. The fourth\nphase adopts additive FFT for root ﬁnding, transforming\nthe ELP coefﬁcients to identify error locations through ﬁeld\nelement evaluation. The ﬁnal phase employs the error value\ncomputation module that uses Forney’s algorithm [17] through\nfour sequential states, i.e., initialization, beta calculation, error\nevaluation, and ﬁnal error computation, using RAMs for\ncoefﬁcient storage and parallel Galois ﬁeld arithmetic units.\nOverall, our design strategy offers a distinct advantage\nbecause its resource usage remains consistent, in contrast to\nthe linear increase seen in [12] as the security level, and thus\nthe codeword length, changes. This leads to superior decoder\nperformance at a higher security level. Also, the smaller, more\nconsistent design area prevents a frequency drop that can occur\nwith larger designs, which improves the performance of the\nhigher-level architecture (Decap).\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P006-B00085",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 6,
+    "bbox": [
+      68.37954711914062,
+      456.4129638671875,
+      301.19281005859375,
+      666.4778442382812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Data Flow Overview. The KeyGen design optimizes perfor-\nmance through concurrent operations (connecting Algorithm\n4). This process begins with Keccak generating random data\nfor polynomial h and subsequent sampling. The data ﬂow in-\nvolves the parallel execution of polynomial multiplication and\nthe sampling of another polynomial, which masks sampling\nlatency and ensures no duplicated hardware. The architecture\nimmediately proceeds to polynomial addition upon completion\nof multiplication, minimizing idle time to form the ﬁnal keys.\nArchitectural Details. The KeyGen includes the following\ncomponents: a sampler, a polynomial multiplier, an index-\nbased polynomial adder, a control unit, and RAMs for storing\nboth the public key (pk) and secret key (sk), along with\nintermediate data including non-zero indices of polynomials\nx and y and raw sampling data from Keccak. The architecture\ntakes Keccak outputs as its input and generates the ﬁnal pk\nand sk upon completion of the entire key generation process.\nWhen the architecture begins to work, it feeds the initial\nseed seed1 into the Keccak function. The resulting random\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P006-B00086",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 6,
+    "bbox": [
+      340.37908935546875,
+      210.41339111328125,
+      516.9284057617188,
+      219.65139770507812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 5: The proposed architecture for KeyGen.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P006-B00087",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 6,
+    "bbox": [
+      312.2521057128906,
+      229.84542846679688,
+      545.0664672851562,
+      485.2179870605469
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "output is stored in the h-RAM, where it serves as the co-\nefﬁcients for polynomial h. Subsequently, the module pro-\ncesses seed2 through Keccak and stores the generated random\nnumbers in the raw data RAM. The ﬁrst half of this stored\ndata is speciﬁcally utilized to sample the non-zero indices\nof polynomial y. Following sampling of y, two operations\nare executed in parallel: polynomial multiplication between\nh and y, and sampling of non-zero indices for polynomial\nx. This parallel execution strategy effectively conceals the\nsampling latency within the longer polynomial multiplication\noperation, thereby optimizing timing performance without re-\nquiring duplicate hardware components. Given that polynomial\nmultiplication counts as the dominant time factor compared\nto sampling, the module proceeds to the polynomial addition\nphase immediately upon multiplication completion. This stage\ncomputes polynomial s and forms the ﬁnal outputs pk and\nsk. Note the HQC speciﬁcation’s use of seeds for polynomial\nrepresentation requires seed re-expansion [5], which adds\nprocessing time during Encap and Decap. Our design offers an\nalternative with a conﬁgurable output format. Instead of just\nseeds, our architecture can also output the actual polynomials,\ncontrolled by a selection signal, allowing for faster processing\nby eliminating the need for re-expansion.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P007-B00088",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 7,
+    "bbox": [
+      100.168701171875,
+      241.7432861328125,
+      269.3904113769531,
+      250.98129272460938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 6: The proposed architecture for Encap.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P007-B00089",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 7,
+    "bbox": [
+      68.38017272949219,
+      260.0889587402344,
+      301.1956787109375,
+      615.2801513671875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "a control unit, and RAMs for storing the ciphertext c and the\nshared secret key K, along with intermediate data such as raw\ndata for sampling r1 and r2. The architecture takes the public\nkey pk as input and outputs the ciphertext c as well as the\nshared secret key K upon completion of the Encap process.\nThe architecture begins operation by forming the seed θ\nusing the message m, public key pk (seed1), and salt. The\nseed θ is then sent to Keccak to await the derivation of\nrandom numbers for use as raw data in sampling r1 and r2.\nConcurrently, the encoder begins converting the message m to\ncodeword C, with the encoding time being masked by the Kec-\ncak operation. Once all random numbers have been stored, the\narchitecture retrieves h based on the format selection, either\nthrough re-generation using seed1 or by direct reading from\nRAM. Subsequently, r2 is sampled and utilized in the next\nstage, where two polynomial multiplications, h · r2 and s · r2,\nare executed in parallel. Two distinct polynomial multipliers\nare employed to perform these multiplications concurrently,\nas polynomial multiplication dominates the processing time\nduring Encap, and eliminating one multiplication cycle sig-\nniﬁcantly reduces processing time, thereby enhancing overall\nperformance. Meanwhile, the sampler concurrently samples\ne to save sampling time for subsequent operations. Following\nthis, three polynomial additions are executed serially using the\nindex-based and XOR-based polynomial adders: two dense-\nsparse polynomial additions and one dense-dense addition,\nwhich collectively compute the ciphertext c. The ﬁnal stage\ninvolves sending the message m and the ciphertext c to Keccak\nto calculate the shared secret key K. Note that the calculated\nK is stored in the same RAM where the raw data for r2\nresides, thereby reducing the number of memory tiles required\nin the implementation.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P007-B00090",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 7,
+    "bbox": [
+      324.0107116699219,
+      159.03472900390625,
+      533.299560546875,
+      168.27273559570312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 7: Decap (RS: Reed-Solomon; RM: Reed-Muller).\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P007-B00091",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 7,
+    "bbox": [
+      312.2535095214844,
+      179.34906005859375,
+      545.065185546875,
+      666.4893188476562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "nomial operations to recover the message, while the encoder’s\noperation is masked by Keccak’s random number generation.\nRe-encryption then begins, where the inherited parallel ex-\necution signiﬁcantly reduces processing time. Following re-\nencryption, veriﬁcation is performed using XORs. The ﬁnal\nstage involves generating the shared secret key with Keccak\nand storing it in shared memory to optimize resource usage.\nArchitectural Details. The proposed Decap architecture\nconsists of a sampler, two polynomial multipliers, an index-\nbased polynomial adder, a XOR-based polynomial adder,\nan encoder, a decoder, a control unit, and RAMs storing\nintermediate data such as raw data for sampling r1, r2, and e,\nalong with the recovered message and validation results. The\narchitecture takes the public key pk = (h, s) and ciphertext\nc = (u, v) as input, and outputs the shared secret key K upon\ncompletion of the Decap process.\nThe architecture begins operation by computing u · y using\none of the polynomial multipliers, where y is part of the private\nkey. Subsequently, it calculates v −u·y using the XOR-based\npolynomial adder to obtain the syndrome for error correction.\nThe result is then fed to the decoder, which performs error\ncorrection to recover the original message m′ from the noisy\ncodeword. Once the message m′ is recovered, the architecture\nproceeds to form the seed θ using the recovered message\nm′, public key components, and salt. This seed θ is sent to\nKeccak to generate random numbers for sampling r1, r2, and\ne. Concurrently, the encoder begins converting the recovered\nmessage m′ back to codeword C for veriﬁcation purposes, with\nthe encoding time being masked by the Keccak operation and\nsampling processes. After all random numbers are generated\nand stored, the sampler sequentially samples r2, r1, and e from\nthe raw data. The architecture then performs two polynomial\nmultiplications in parallel: h · r2 and s · r2, using two distinct\npolynomial multipliers to maximize performance. This parallel\nexecution signiﬁcantly reduces processing time since poly-\nnomial multiplication is the most computationally intensive\noperation during Decap. Following the multiplications, three\npolynomial additions are executed serially using the index-\nbased and XOR-based polynomial adders. These operations\ncompute u′ = r1 + h · r2 and v′ = C + s · r2 + e, recon-\nstructing the expected ciphertext components for veriﬁcation.\nThe architecture includes comparators that continuously check\nwhether u = u′ and v = v′ throughout the addition pro-\ncesses. The ﬁnal stage involves validation and key generation.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P008-B00092",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 8,
+    "bbox": [
+      103.61430358886719,
+      57.7346076965332,
+      506.7629699707031,
+      66.59526824951172
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Design\nDevice\nLUT\nFF\nDSP\nBRAM\nSlice\nFmax1\nLatency2\nDelay3\nELUT4\nEADP5\nEADPR6\n",
+    "overlapping_table_regions": [
+      "2026-LEAH-P008-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P008-B00093",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 8,
+    "bbox": [
+      107.9259033203125,
+      69.73566436767578,
+      504.57952880859375,
+      181.881591796875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "HQC-1\n[9]\nArtix-7\n201\n229\n4\n1\n67\n201\n3,062\n15.23\n1,956\n29,791\n59.80%\n[12]\nArtix-7\n1,055\n1,189\n0\n2\nNA\n230\n2,335\n10.15\n1,287\n13,070\n8.37%\nTW\nArtix-7\n1,046\n1,370\n0\n0.5\n455\n279\n3,037\n10.85\n1,104\n11,976\nNA\nHQC-3\n[9]\nArtix-7\n221\n245\n5\n1\n71\n200\n6,817\n34.09\n2,385\n81,300\n67.37%\n[12]\nArtix-7\n1,010\n1,178\n0\n2\n389\n237\n5,207\n21.97\n1,242\n27,296\n2.83%\nTW\nArtix-7\n1,027\n1,289\n0\n0.5\n482\n279\n6,820\n24.44\n1,085\n26,525\nNA\nHQC-5\n[9]\nArtix-7\n216\n248\n5\n1\n72\n204\n11,487\n56.31\n2,380\n134,026\n65.92%\n[12]\nArtix-7\n1,027\n1,172\n0\n2\n393\n225\n8,834\n39.26\n1,259\n49,447\n7.63%\nTW\nArtix-7\n1,049\n1,360\n0\n0.5\n452\n279\n11,510\n41.25\n1,107\n45,673\nNA\n",
+    "overlapping_table_regions": [
+      "2026-LEAH-P008-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P008-B00094",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 8,
+    "bbox": [
+      68.38150024414062,
+      187.0138702392578,
+      486.5328063964844,
+      219.34527587890625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Note: The notations below apply to the other tables in this paper.\n1: Fmax: Maximum frequency. Unit: MHz\n2: Latency: Calculation latency (number of cycles).\n3: Delay = Latency/Fmax. unit: μs.\n4: ELUT: Equivalent LUT, following [18]. 1 DSP = 102.4 Slices; one 18K BRAM = 116.2 Slices, 1 Slice = 4 LUTs.\n5: EADP: Equivalent ADP. EADP = #ELUT×delay.\n6: EADPR: EADP reduction.\nTW: This work.\n",
+    "overlapping_table_regions": [
+      "2026-LEAH-P008-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P008-B00095",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 8,
+    "bbox": [
+      106.96160125732422,
+      240.25196838378906,
+      503.8761901855469,
+      380.2940979003906
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Design\nDevice\nLUT\nFF\nBRAM\nSlice\nFmax\nLatency\nDelay\nELUT\nEADP\nEADPR\nHQC-1\n[9]\nArtix-7\n1,439\n496\n4\n486\n238\n9,374\n39.39\n1,904\n74,984\n11.88%\n[6]\nArtix-7\n2,453\n663\n4\n678\n196\n9,241\n47.15\n2,918\n137,568\n51.97%\nTW\nArtix-7\n1,628\n291\n2\n564\n264\n9,374\n35.52\n1,860\n66,079\nNA\nHQC-3\n[9]\nArtix-7\n1,445\n500\n4\n488\n240\n28,042\n116.84\n1,910\n223,144\n10.15%\n[6]\nArtix-7\n2,370\n664\n4\n657\n210\n27,901\n132.86\n2,835\n376,637\n46.77%\nTW\nArtix-7\n1,662\n298\n2\n539\n265\n28,402\n105.83\n1,894\n200,485\nNA\nHQC-5\n[9]\nArtix-7\n1,448\n474\n4\n488\n240\n59,476\n247.82\n1,913\n474,024\n13.79%\n[6]\nArtix-7\n2,247\n665\n8\n648\n207\n59,213\n286.05\n3,177\n908,676\n55.03%\n[12](1 read port)\nArtix-7\n1,442\n1,315\n6.5\n348\n254\n59,744\n235.21\n2,197\n516,833\n20.93%\n[12](4 read ports)\nArtix-7\n5,101\n3,903\n11\n1,254\n233\n15,057\n64.62\n6,379\n412,239\n0.86%\nTW\nArtix-7\n1,609\n293\n2\n528\n268\n59,476\n221.94\n1,841\n408,674\nNA\n",
+    "overlapping_table_regions": [
+      "2026-LEAH-P008-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P008-B00096",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 8,
+    "bbox": [
+      68.38130950927734,
+      391.5566101074219,
+      301.1881408691406,
+      615.9119873046875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "If the reconstructed ciphertext matches the input ciphertext\n(indicating successful decapsulation), the architecture sends\nthe recovered message m′ and veriﬁed ciphertext components\nto Keccak to calculate the shared secret key K. The calculated\nK is stored in the same RAM previously used for intermediate\ndata, optimizing memory utilization and reducing the number\nof required memory tiles in the implementation.\nV. IMPLEMENTATION RESULTS\nA. Experimental Setup\nThe experimental setup is as follows: (i) all the designs\n(under different parameter settings) are coded in VHDL,\nsimulated and tested through ModelSim, and ﬁnally im-\nplemented using Vivado 2023.2; (ii) we have used the\nNIST-recommended Artix-7 (XC7a200t) FPGA to implement\nLEAH; (iii) key results obtained from the implementation,\nincluding resource usage, maximum frequency (Fmax), and\ndelay, are listed and compared with the existing works; (iv)\nwe have followed the approach used in [6], [18] to calculate\nEquivalent Area-Delay Product (EADP) for a balanced area-\ntime overall consideration (see the footnote of tables);\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P008-B00097",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 8,
+    "bbox": [
+      68.38150024414062,
+      621.9803466796875,
+      301.185546875,
+      666.4845581054688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "B. Performance Discussion\nSampler. As shown in Table II, the proposed sampler\ndesign demonstrates competitive performance across all HQC\nparameter sets. For HQC-1, our design achieves the highest\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P008-B00098",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 8,
+    "bbox": [
+      312.2563781738281,
+      391.551513671875,
+      545.06982421875,
+      666.466064453125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "operating frequency of 279 MHz while maintaining reasonable\nresource utilization with and minimal BRAM usage. Com-\npared to [9], our design uses 5.2× more LUTs but achieves\n38.8% higher frequency and reduces BRAM requirements\nby 50%. For HQC-3 and HQC-5, our sampler maintains\nconsistent performance with slight increases in latency but\nachieves competitive EADP, better than [9] and [12].\nPolynomial Multiplier. Table III reveals that our polyno-\nmial multiplier achieves excellent area-time efﬁciency across\nall parameter sets. For HQC-1, our design operates at 264\nMHz with 1,628 LUTs and only 2 BRAMs, which represents\nan 11.9% improvement over [9] and 51.9% better than [6].\nNotably, our design uses 50% fewer BRAMs compared to ex-\nisting works while achieving higher operating frequencies. For\nHQC-5, our multiplier signiﬁcantly outperforms the single-\nport design [12] by 20.9% in EADP while using substantially\nfewer resources than their 4-port variant.\nEncoder. The encoder comparison in Table IV shows our\ndesign achieving optimal cycle counts across all parameter\nsets. For HQC-1, our encoder completes encoding in just 62\ncycles at 270 MHz, matching the best cycle count from [15]\nwhile achieving better timing performance. The EADP of\n351 represents the most efﬁcient implementation among all\ncompared designs. For HQC-3, our design maintains 80 cycles\nwith competitive resource usage of 871 LUTs and achieves an\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P009-B00099",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 9,
+    "bbox": [
+      130.6291046142578,
+      58.84461212158203,
+      480.2093811035156,
+      216.25457763671875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Design\nDevice\nLUT\nFF\nSlice\nBRAM\nFmax\nCycle\nDelay\nELUT\nEADP\nEADPR\nHQC-1\n[15]\nArtix-7\n680\n617\nNA\n2\n228\n62\n0.27\n1,610\n438\n19.91%\n[9]\nArtix-7\n858\n922\n280\n2\n270\n97\n0.36\n1,788\n642\n45.41%\n[12]\nArtix-7\n532\n620\n269\n2\n374\n148\n0.40\n1,462\n578\n24.32%\n[11]\nArtix-7\n2,019\n603\nNA\n0\n152\n7,244\n47.66\n2,019\n96,221\n99.64%\nTW\nArtix-7\n597\n863\n294\n2\n270\n62\n0.23\n1,527\n351\nNA\nHQC-3\n[15]\nArtix-7\n906\n845\nNA\n2\n235\n80\n0.34\n1,836\n625\n3.55%\n[12]\nArtix-7\n570\n644\n279\n2\n394\n290\n0.74\n1,500\n1,104\n43.39%\n[9]\nArtix-7\n1,011\n1,088\n358\n2\n298\n131\n0.44\n1,941\n853\n29.35%\nTW\nArtix-7\n871\n1,099\n331\n2\n239\n80\n0.33\n1,801\n603\nNA\nHQC-5\n[15]\nArtix-7\n1,205\n1,329\nNA\n2\n236\n112\n0.47\n2,135\n1,013\n3.19%\n[12]\nArtix-7\n743\n854\n322\n2\n386\n460\n1.19\n1,673\n1,993\n49.18%\n[9]\nArtix-7\n1,503\n1,689\n514\n2\n294\n189\n0.64\n2,433\n1,564\n37.28%\nTW\nArtix-7\n1,137\n1,326\n392\n2\n236\n112\n0.47\n2,067\n981\nNA\n",
+    "overlapping_table_regions": [
+      "2026-LEAH-P009-T01",
+      "2026-LEAH-P009-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P009-B00100",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 9,
+    "bbox": [
+      121.55339813232422,
+      240.2721710205078,
+      489.2841796875,
+      362.947998046875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Design\nDevice\nLUT\nFF\nBRAM\nSlice\nFmax\nLatency\nDelay\nELUT\nEADP\nEADPR\nHQC-1\n[9]\nArtix-7\n2,817\n3,779\n2.5\n952\n205\n4,611\n22.49\n4,270\n96,033\n42.26%\n[12]\nArtix-7\n5,896\n3,364\n2.5\n1,794\n219\n1,293\n5.90\n7,349\n43,386\n-27.80%\nTW\nArtix-7\n4,014\n7,133\n2.5\n1,843\n231\n2,343\n10.14\n5,467\n55,446\nNA\nHQC-3\n[9]\nArtix-7\n3,257\n4,727\n2.5\n1,100\n212\n5,485\n25.87\n4,710\n121,847\n43.79%\n[12]\nArtix-7\n7,219\n3,561\n2.5\n2,125\n219\n1,685\n7.69\n8,672\n66,719\n-2.65%\nTW\nArtix-7\n4,435\n7,998\n2.5\n1,996\n229\n2,664\n11.63\n5,888\n68,490\nNA\nHQC-5\n[9]\nArtix-7\n3,679\n5,574\n2.5\n1,240\n206\n9,199\n44.66\n5,132\n229,149\n42.87%\n[12]\nArtix-7\n10,090\n4,472\n2.5\n2,843\n225\n2,705\n12.02\n11,543\n138,767\n5.67%\nTW\nArtix-7\n4,856\n8,844\n2.5\n2,166\n232\n4,814\n20.75\n6,309\n130,901\nNA\n",
+    "overlapping_table_regions": [
+      "2026-LEAH-P009-T02",
+      "2026-LEAH-P009-T03"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P009-B00101",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 9,
+    "bbox": [
+      108.20320129394531,
+      386.965576171875,
+      502.6348876953125,
+      509.64239501953125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Design\nDevice\nLUT\nFF\nDSP\nBRAM\nSlice\nFmax\nLatency\nDelay\nELUT\nEADP\nEADPR\nHQC-1\n[9]\nArtix-7\n2,369\n901\n4\n10\n809\n179\n15,674\n87.56\n5,169\n452,655\n96.74%\n[12]\nArtix-7\n6,827\n5,444\n0\n20\n3,067\n208\n6,203\n29.82\n9,151\n272,902\n44.65%\nTW\nArtix-7\n2,834\n1,626\n0\n7\n959\n218\n11,276\n51.72\n3,647\n188,661\nNA\nHQC-3\n[9]\nArtix-7\n2,342\n926\n5\n10\n791\n189\n42,106\n222.78\n5,552\n1,236,892\n85.47%\n[12]\nArtix-7\n7,150\n5,462\n0\n20\n3,148\n207\n14,940\n72.17\n9,474\n683,776\n4.79%\nTW\nArtix-7\n2,841\n1,882\n0\n7\n971\n220\n39,281\n178.55\n3,654\n652,493\nNA\nHQC-5\n[9]\nArtix-7\n2,342\n942\n5\n10\n791\n188\n82,331\n437.93\n5,552\n2,431,392\n96.57%\n[12]\nArtix-7\n6,845\n5,457\n0\n20\n3,072\n201\n27,825\n138.43\n9,169\n1,269,291\n5.28%\nTW\nArtix-7\n2,782\n1,594\n0\n7\n912\n220\n77,369\n351.68\n3,428\n1,205,620\nNA\n",
+    "overlapping_table_regions": [
+      "2026-LEAH-P009-T03"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P009-B00102",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 9,
+    "bbox": [
+      68.38150024414062,
+      522.751220703125,
+      301.1883850097656,
+      666.482421875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "EADP of 603, signiﬁcantly better than other implementations.\nThe HQC-5 variant shows similar efﬁciency with 112 cycles\nand an EADP of 981, demonstrating consistent performance\nscaling while maintaining the lowest area-time product.\nDecoder. Table V shows that our decoder design provides\na more balanced approach compared to [9], using more FFs\nbut achieving better timing performance. When compared to\n[12], though the proposed design has slightly larger EADP at\nHQC-1 and HQC-3. Nevertheless, the consistency in resource\nusage offers a distinct advantage over the linear increase seen\nin [12] when the security level changes to HQC-5, i.e., a\n5.67% reduction in EADP (which also leads to upper-level\narchitecture efﬁciency, see the following comparisons).\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P009-B00103",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 9,
+    "bbox": [
+      312.2563171386719,
+      522.7047729492188,
+      545.0706176757812,
+      666.4713134765625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "KeyGen. The results in Table VI show that our design\nachieves signiﬁcant area-time efﬁciency. For HQC-1, our de-\nsign operates at 218 MHz with 2,834 LUTs and achieves an\nEADP of 188,661, representing substantial improvements over\nexisting works. Compared to [9], we achieve 58.3% better\nEADP while using comparable resources but eliminating DSP\nusage entirely. The [12] design, while faster in terms of la-\ntency, requires 2.4× more LUTs and 2.9× more BRAMs. For\nHQC-3 and HQC-5, our design maintains consistent resource\nusage and achieves EADP values that signiﬁcantly outperform\n[9] and provide better resource efﬁciency than [12].\nEncap. Table VII demonstrates that our Encap design\nachieves excellent performance across all parameter sets. For\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P010-B00104",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 10,
+    "bbox": [
+      107.32050323486328,
+      57.92096710205078,
+      503.5187072753906,
+      206.64630126953125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Design\nDevice\nLUT\nFF\nDSP\nBRAM\nSlice\nFmax\nLatency\nDelay\nELUT\nEADP\nEADPR\nHQC-1\n[9]-I\nArtix-7\n4,145\n2,128\n4\n13\n1,400\n179\n28,217\n157.64\n7,294\n1,149,803\n57.15%\n[9]-II\nArtix-7\n5,828\n2,531\n4\n15\n1,969\n179\n22,423\n125.27\n9,209\n1,153,645\n57.30%\n[12]\nArtix-7\n7,064\n6,378\n0\n20\n3,126\n168\n13,314\n79.25\n9,388\n743,999\n33.78%\nTW\nArtix-7\n5,455\n3,280\n0\n12.5\n1,756\n199\n14,193\n71.32\n6,908\n492,654\nNA\nHQC-3\n[9]-I\nArtix-7\n4,278\n2,412\n5\n15\n1,445\n182\n90,346\n496.41\n8,069\n4,005,505\n66.78%\n[9]-II\nArtix-7\n6,434\n2,531\n4\n15\n2,174\n196\n57,314\n292.42\n9,815\n2,870,203\n53.65%\n[12]\nArtix-7\n7,629\n6,427\n0\n20\n3,268\n179\n31,460\n179.77\n9,953\n1,789,265\n25.64%\nTW\nArtix-7\n5,459\n3,397\n0\n12.5\n1,833\n198\n38,115\n192.50\n6,912\n1,330,464\nNA\nHQC-5\n[9]-I\nArtix-7\n4,809\n3,041\n5\n15\n1,625\n182\n177,154\n973.37\n8,600\n8,371,013\n67.56%\n[9]-II\nArtix-7\n6,898\n3,417\n5\n15\n2,330\n196\n108,527\n553.71\n10,689\n5,918,597\n54.12%\n[12]\nArtix-7\n7,406\n6,631\n0\n20\n3,212\n187\n58,588\n313.30\n9,730\n3,048,456\n10.92%\nTW\nArtix-7\n5,740\n4,047\n0\n12.5\n1,993\n200\n75,508\n377.54\n7,193\n2,715,456\nNA\n",
+    "overlapping_table_regions": [
+      "2026-LEAH-P010-T01",
+      "2026-LEAH-P010-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P010-B00105",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 10,
+    "bbox": [
+      99.93049621582031,
+      227.8943634033203,
+      510.90789794921875,
+      376.6195983886719
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Design\nDevice\nLUT\nFF\nDSP\nBRAM\nSlice\nFmax\nLatency\nDelay\nELUT\nEADP\nEADPR\nHQC-1\n[9]-I\nArtix-7\n8,984\n6,596\n4\n20\n3,035\n192\n48,212\n251.10\n20,604\n5,173,750\n49.87%\n[9]-II\nArtix-7\n10,959\n7,003\n4\n22\n3,368\n179\n37,197\n207.80\n23,741\n4,933,486\n47.42%\n[12]\nArtix-7\n13,327\n9,488\n0\n20.5\n3,496\n167\n19,880\n119.04\n25,238\n3,004,320\n13.66%\nTW\nArtix-7\n9,878\n10,212\n0\n17.5\n3,687\n191\n24,715\n129.40\n20,046\n2,593,846\nNA\nHQC-3\n[9]-I\nArtix-7\n10,931\n9,424\n5\n22\n3,693\n186\n248,338\n1335.15\n23,713\n31,660,425\n49.50%\n[9]-II\nArtix-7\n12,868\n9,794\n5\n24\n4,347\n186\n179,711\n966.19\n26,812\n25,905,437\n38.28%\n[12]\nArtix-7\n18,310\n10,989\n0\n27.5\n6,448\n151\n86,028\n569.72\n34,288\n19,534,338\n18.15%\nTW\nArtix-7\n11,304\n11,050\n0\n17.5\n3,796\n186\n138,509\n744.67\n21,472\n15,989,226\nNA\nHQC-5\n[9]-I\nArtix-7\n10,931\n9,424\n5\n22\n3,693\n186\n248,338\n1335.15\n23,713\n31,660,425\n49.50%\n[9]-II\nArtix-7\n12,868\n9,794\n5\n24\n4,347\n186\n179,711\n966.19\n26,812\n25,905,437\n38.28%\n[12]\nArtix-7\n18,310\n10,989\n0\n27.5\n6,448\n151\n86,028\n569.72\n34,288\n19,534,338\n18.15%\nTW\nArtix-7\n11,304\n11,050\n0\n17.5\n3,796\n186\n138,509\n744.67\n21,472\n15,989,226\nNA\n",
+    "overlapping_table_regions": [
+      "2026-LEAH-P010-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P010-B00106",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 10,
+    "bbox": [
+      68.38150024414062,
+      387.8821105957031,
+      301.19384765625,
+      666.4724731445312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "HQC-1, our implementation operates at 199 MHz with 5,455\nLUTs and completes encapsulation in 14,193 cycles, achieving\nan EADP of 492,654. This represents signiﬁcant improvements\nover existing works, with 57.2% better EADP than [9]-I and\n33.8% better than [12]. Our design uses 37.5% fewer BRAMs\nthan [12] while maintaining competitive timing. For HQC-5,\nour Encap achieves 75,508 cycles at 200 MHz with an EADP\nof 2,715,456, outperforming [9] variants by 67.6% and 54.1%\nrespectively, while requiring fewer resources and achieving\nbetter frequency than most competing designs.\nDecap. The Decap comparison in Table VIII shows our\nimplementation achieving balanced performance with good re-\nsource efﬁciency. For HQC-1, our design completes decapsula-\ntion in 24,715 cycles at 191 MHz using 9,878 LUTs, resulting\nin an EADP of 2,593,846. While [12] achieves lower latency,\nit requires 34.9% more LUTs and 17.1% more BRAMs. Our\ndesign provides better resource efﬁciency compared to [9] vari-\nants while maintaining competitive timing performance. For\nHQC-5, our Decap processes 138,509 cycles with an EADP of\n15,989,226, demonstrating substantial improvements over [9]\ndesigns (49.5% and 38.3% better EADPR, respectively) while\nusing signiﬁcantly fewer resources than [12].\nDiscussion. Overall, the efﬁciency of the proposed LEAH\ncomes from: (i) At the component level, the proposed sampler,\npolynomial multiplier, and encoder all achieve lower area-\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P010-B00107",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 10,
+    "bbox": [
+      312.25469970703125,
+      387.8636474609375,
+      545.0645141601562,
+      666.4893188476562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "time delay than the others. Moreover, the proposed decoder\nachieves consistently low resource consumption across three\nsecurity levels. (ii) At the upper system level, due to the use\nof novel data ﬂow, the architectures of KeyGen, Encap, and\nDecap achieve better performance than the existing ones.\nVI. CONCLUSION\nThis paper has presented LEAH, which includes optimized\ncomponents such as the ﬁxed-weight sampler, polynomial\nmultiplier, encoder, and decoder, as well as three generic\narchitectures for KeyGen, Encap, and Decap that strictly\nadhere to the latest HQC speciﬁcation. The proposed design\nachieves signiﬁcant improvements in latency and EADP while\nmaintaining compatibility with resource-constrained FPGA\nplatforms. Experimental results on Artix-7 device demonstrate\nsuperior performance compared to existing state-of-the-art\nimplementations, making our accelerator a practical solution\nfor post-quantum secure applications. This work advances the\nﬁeld of code-based cryptography and provides a foundation for\nfurther optimizations and deployments of HQC in real-world\nscenarios. We hope this research will contribute to the ongoing\nPQC standardization efforts and inspire future innovations in\nefﬁcient hardware implementations of PQC schemes.\nACKNOWLEDGMENT\nThis was supported by Villanova College of Engineering\nLast-Year Ph.D. Fellowship and in part by NSF CNS-2453370.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  },
+  {
+    "evidence_id": "2026-LEAH-P011-B00108",
+    "paper_id": "2026-LEAH",
+    "pdf_page": 11,
+    "bbox": [
+      68.38335418701172,
+      62.67835235595703,
+      301.17578125,
+      577.2284545898438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "[1] P. Shor, “Algorithms for quantum computation: discrete logarithms and\nfactoring,” in Proceedings 35th Annual Symposium on Foundations of\nComputer Science, pp. 124–134, 1994.\n[2] J. Xie, K. Basu, K. Gaj, and U. Guin, “Special session: The recent\nadvance in hardware implementation of post-quantum cryptography,” in\n2020 IEEE 38th VLSI Test Symposium (VTS), pp. 1–10, 2020.\n[3] “Announcing\nApproval\nThree\nas\nFederal\nInformation\nProcessing\nStandards\nFIPS\nfor\nPost-Quantum\nCryptographuy.”\nhttps://csrc.nist.gov/news/2024/postquantum-cryptography-ﬁps-\napproved.\n[4] “NIST Selects HQC as Fifth Algorithm for Post-Quantum Ecryp-\ntion.”\nhttps://www.nist.gov/news-events/news/2025/03/nist-selects-hqc-\nﬁfth-algorithm-post-quantum-encryption.\n[5] C. A. Melchor et al., “Hamming Quasi-Cyclic (HQC) (Fourth Round\nVersion).” https://pqc-hqc.org/doc/hqc-speciﬁcation2025−02−19.pdf.\n[6] Y. Tu, P. He,\nK. Koc¸, and J. Xie, “LEAP: Lightweight and efﬁcient\naccelerator for sparse polynomial multiplication of HQC,” IEEE Trans-\nactions on Very Large Scale Integration (VLSI) Systems, vol. 31, no. 6,\npp. 892–896, 2023.\n[7] P. He, Y. Tu, T. Bao, c. c. Koc¸, and J. Xie, “HSPA: High-throughput\nsparse polynomial multiplication for code-based post-quantum cryptog-\nraphy,” ACM Trans. Embed. Comput. Syst., vol. 24, Dec. 2024.\n[8] P. He, Y. Tu, and J. Xie, “LOCS: LOw-latency and ConStant-timing\nimplementation of ﬁxed-weight sampler for HQC,” in 2023 IEEE\nInternational Symposium on Circuits and Systems (ISCAS), pp. 1–5,\n2023.\n[9] S. Deshpande, C. Xu, M. Nawan, K. Nawaz, and J. Szefer, “Fast and\nefﬁcient hardware implementation of HQC.” Cryptology ePrint Archive,\nPaper 2022/1183, 2022.\n[10] C. Li, S. Song, J. Tian, Z. Wang, and K. Koc¸, “An efﬁcient hardware\ndesign for fast implementation of hqc,” in 2023 IEEE 36th International\nSystem-on-Chip Conference (SOCC), pp. 1–6, 2023.\n[11] C. Aguilar-Melchor, J.-C. Deneuville, A. Dion, J. Howe, R. Malmain,\nV. Migliore, M. Nawan, and K. Nawaz, “Towards automating crypto-\ngraphic hardware implementations: A case study of HQC,” in Code-\nBased Cryptography: 10th International Workshop, CBCrypto 2022,\nTrondheim, Norway, May 29–30, 2022, Revised Selected Papers, (Berlin,\nHeidelberg), p. 62–76, Springer-Verlag, 2022.\n[12] F. Antognazza, A. Barenghi, G. Pelosi, and R. Susella, “A high efﬁciency\nhardware design for the post-quantum KEM HQC,” in 2024 IEEE\nInternational Symposium on Hardware Oriented Security and Trust\n(HOST), pp. 431–441, 2024.\n[13] D. Hofheinz, K. H¨ovelmanns, and E. Kiltz, “A modular analysis of\nthe Fujisaki-Okamoto transformation,” in Theory of Cryptography: 15th\nInternational Conference, TCC 2017, Baltimore, MD, USA, November\n12-15, 2017, Proceedings, Part I, (Berlin, Heidelberg), p. 341–371,\nSpringer-Verlag, 2017.\n[14] P. He, Y. Tu, T. Bao, L. Sousa, and J. Xie, “COPMA: compact\nand optimized polynomial multiplier accelerator for high-performance\nimplementation of LWR-based PQC,” IEEE Transactions on Very Large\nScale Integration (VLSI) Systems, vol. 31, no. 4, pp. 596–600, 2023.\n[15] Y. Tu, P. He, C.-H. Chang, and J. Xie, “LTE: Lightweight and time-\nefﬁcient hardware encoder for post-quantum scheme HQC,” IEEE Com-\nputer Architecture Letters, vol. 23, no. 2, pp. 187–190, 2024.\n[16] J. Massey, “Shift-register synthesis and bch decoding,” IEEE Transac-\ntions on Information Theory, vol. 15, no. 1, pp. 122–127, 1969.\n[17] G. Forney, “On decoding bch codes,” IEEE Transactions on Information\nTheory, vol. 11, no. 4, pp. 549–557, 1965.\n[18] W. Liu, S. Fan, A. Khalid, C. Rafferty, and M. O’Neill, “Optimized\nschoolbook polynomial multiplication for compact lattice-based cryp-\ntography on FPGA,” IEEE Transactions on Very Large Scale Integration\n(VLSI) Systems, vol. 27, no. 10, pp. 2459–2463, 2019.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2026/2026-LEAH.pdf",
+    "source_sha256": "ca99e067535181e8709445e3ee5d77118054c35927fbc114ce7b420197fadb72"
+  }
+]

@@ -1,0 +1,168 @@
+4.5
+Comparison with state-of-art Hardware Implementations
+We now compare our HLS HQC implementations with the available state-of-
+the-art handcrafted RTL implementations in Table 6 targeting code-based post-
+quantum implementations, to allow for a fairer and sensible comparison. Clearly,
+we note
+1. HLS-HQC-128 version outperforms all of the handcrafted RTL implementa-
+tions, most notably in terms of the area optimizations (i.e., LUTs). Notably,
+HLS has a lower BRAM footprint compared to most handcrafted RTL im-
+plementations.
+2. In terms of the frequency of operation, HLS (both comp and perf) variants
+offer a comparable frequency of operation. We note that this is limited to the
+loop unrolling, which is typically preferred in HLS design, and can impact
+frequency. Additionally, given the overall optimizations the tool performs,
+trying to limit the overall area, could also result in degradation of the fre-
+quency.
+3. The overall latency (in terms of the absolute value in ms, for the perf ver-
+sion is comparable to the handcrafted RTL [9] (we do not claim that HLS
+outperforms them) but rather point out that such values, if obtained very
+earlier in the design cycle, allow for a better optimization of the existing
+code. A similar argument can be made for the clock cycles required for each
+operation. Nevertheless, we clearly see our HLS based design outperforms
+the existing BIKE (level 1) and classic McEliece and the SIKE RTL-based
+implementations.
+Table 6: FPGA design comparisons of post-quantum code-based KEMs at NIST
+L1 security level across implementation variants lightweight (LW) and high-
+speed (HS), for our works this corresponds to comp and perf, respectively. For
+HQC-128-RTL we provide single- (SC) and dual-clock (DC).
+PQC Scheme
+Imp.
+LUT
+FF
+BRAM
+DSP
+Freq
+Latency (cc/106, ms)
+(MHz)
+keygen
+encaps
+decaps
+HLS-HQC-128
+LW
+8 876
+6 405
+28
+0
+132
+0.62
+5.01
+1.48
+11.85
+2.15
+17.21
+(this work)
+HS
+20 169
+16 374
+25
+0
+148
+0.04
+0.27
+0.09
+0.59
+0.19
+1.27
+Classic
+LW
+23 890
+45 658
+139
+5
+112
+8.88
+79.20
+0.13
+1.10
+0.17
+1.50
+McEliece [7]
+HS
+40 018
+61 881
+178
+4
+113
+0.97
+8.60
+0.03
+0.30
+0.10
+0.90
+BIKE-L1 [16]
+LW
+12 868
+5 354
+17
+7
+121
+2.67
+21.90
+0.20
+1.20
+1.62
+13.30
+HS
+52 967
+7 035
+49
+13
+96
+0.26
+2.60
+0.01
+0.10
+0.19
+1.90
+HQC-128-RTL [9]
+SC
+16 320
+10 044
+61
+0
+164
+0.02
+0.14
+0.05
+0.32
+0.08
+0.48
+DC
+16 956
+9 837
+66
+0
+204
+0.03
+0.12
+0.06
+0.30
+0.08
+0.43
+SIKE [14]
+LW
+11 943
+7 202
+21
+57
+145
+-
+25.60
+-
+27.20
+-
+15.10
+HS
+22 673
+11 661
+37
+162
+109
+-
+15.30
+-
+16.30
+-
+9.10
+13

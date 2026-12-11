@@ -1,0 +1,97 @@
+612
+IEEE TRANSACTIONS ON VERY LARGE SCALE INTEGRATION (VLSI) SYSTEMS, VOL. 30, NO. 5, MAY 2022
+TABLE VIII
+LUT INCREMENT OF M-TERM FUNCTIONS AND OUR PROPOSED METHOD
+COMPARED
+TO
+GENERAL
+KOM.
+“+”
+SIGN
+REPRESENTS
+THE
+INCREASE AND “−” REPRESENTS THE DECREASE IN LUT USAGE
+IN PERCENTAGE
+two iterative steps of MTK. Area complexity trends are vice
+versa. When the delays decrease, area consumption becomes
+slightly larger since we use larger SBM in level I and smaller
+SBM in different levels. However, here, the proposed method
+still outperforms the efﬁcient split method in terms of ADP.
+Fig. 5 demonstrates the hardware description blocks from
+the top level to the inner logic level. For the illustration of the
+proposed method, four-term composite level 3 was used with
+the operand size n. The top-level four-term Karatsuba-like has
+two input operand A and B of bit length n and has an output
+of M with [2n−2] bit length. The next two levels of four-term
+Karatsuba-like have n/4 and n/16 correspondingly. The SBM
+has been used at a lower level with the operand size n/64.
+In Fig. 6, the gate-level design of four-term Karatsuba-like is
+depicted for operand A and B with size n. The design uses
+nine recursive products and reconstruction, as mentioned in
+Table I, to generate the product M with bit length [2n −1].
+Fig. 7 depicts the data-ﬂow graph (DFG) of gate-level
+design for hardware implementation of n-bit SBM. The input
+operands are A and B with the size of n and the output of M
+with the operand size of 2n −1.
+For the smaller operand sizes, such as n = 232 to 409,
+composite level I is more efﬁcient than other levels. In contrast,
+levels II and III give better performance for operand sizes
+n = 750 to 2500.
+IV. RESULT AND DISCUSSION
+The device utilization and speeds mentioned in Section III
+so far do not include I/O buffers. However, the proposed
+method was further implemented with I/O buffers enabled
+when it was compared with similar works with I/O buffers
+enabled. The reduction modules were treated in the same
+way. The irreducible NIST polynomials, such as trinomial:
+x233 + x74 +1, and pentanomials, such as x8 + x4 + x3 +1 and
+x283 + x12 + x7 + x5, were used for modular reduction to
+compare with similar works.
+The result of the proposed work was compared with similar
+work using the same FPGA device used in those works
+including Xilinx and Intel FPGAs, and presented in Table VII.
+TABLE IX
+DELAY REDUCTION OF M-TERM KARATSUBA-LIKE AND OUR PROPOSED
+METHOD COMPARED TO GENERAL KOM. “−” REPRESENTS THE
+DECREASE IN DELAY IN PERCENTAGE
+It should be noted that each FPGA chip is fabricated with
+different technologies, and the circuit might give considerable
+variations in terms of LUTs and delay. It is worth noting that
+many similar works had been studied in a speciﬁc FPGA, and
+then, the same FPGA was used for implementing our proposed
+method to preserve the accuracy.
+Mathe and Boppana [38] had proposed a low power and
+low hardware modiﬁed systolic multiplier for NIST irreducible
+pentanomial: x8 + x4 + x3 + 1. This design was implemented
+in Xilinx Virtex 7 FPGA, and it consumes 98 LUTs, whereas
+our proposed method requires 98 LUTs. Our design has a
+considerably low combinational delay and resulting in low
+ADP. Samanta et al. [30] had proposed a modiﬁed Karat-
+suba multiplier (MKM) on the FPGA platform. The method
+introduced an alternate splitting method and claimed that the
+MKM performs better than standard KOM in speed and area.
+This work utilizes 1367 ADP in Xilinx Spartan, whereas
+our proposed method uses only 128 ADP to compute 8-bit
+multiplication.
+Rashidi [39] proposed a pipelined version of bit-parallel
+multipliers. It has more signiﬁcant area consumption and
+results in high ADP requirements. In Xie et al.’s work [29],
+the two operands are multiplied in digit level to decrease the
+area requirement for the multiplier for irreducible trinomials:
+x233+x74+1. However, it requires extensive delay to compute
+all the operations through digit serial Karatsuba. However, the
+method has fewer hardware requirements, our proposed way
+is more efﬁcient in terms of speed, and it is veriﬁed on Xilinx
+Virtex 5. The comparison was presented to explain the delay
+reduction trend from 49.5 to 11.1 ns.
+Fan et al. [28] presented overlap-free strategy on the Karat-
+suba multiplier. The performance of this multiplier evaluated
+in Xilinx Spartan 7 is nearly similar, but the ADP utilized for
+the 233-bit operand is higher than our proposed method.
+For operand size 283, our method has lower delay require-
+ments compared to Zhou et al. [40] Karatsuba modiﬁcation
+for irreducible pentanomial: x283+x12+x7+x5. It was tested
+in Xilinx Virtex 5 with modular reduction without including
+I/O buffer, as given in their research. Similarly, for 408-bit
+operands, recursive Karatsuba of Dhanaselvam et al. [41] was
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 11:05:21 UTC from IEEE Xplore.  Restrictions apply. 

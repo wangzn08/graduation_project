@@ -1,0 +1,86 @@
+9202
+Circuits, Systems, and Signal Processing (2026) 45:9183–9215
+Table 1 Hardware usage in WHT architecture
+Sequence
+length
+Conventional WHT
+Proposed IC-based WHT
+Hardware
+savings in
+percentage
+Number of
+stages
+Number of
+adder
+Number of
+stages
+Number of
+adder and
+MUX
+N
+L
+A
+L
+A + M
+(L-2)/L ×
+100
+4
+2
+8
+1
+8
+0
+8
+3
+24
+1
+16
+33.33
+16
+4
+64
+1
+32
+50
+32
+5
+160
+1
+64
+60
+64
+6
+384
+1
+128
+71
+128
+7
+896
+1
+256
+75
+It is clear that the proposed IC-based WHT architecture requires a lower number of
+adders and multiplexers, and achieves a signiﬁcant improvement in hardware savings,
+regardless of the sequence length.
+6 Results and Discussions
+Each 4-point WHT IC, as shown in Fig. 9(a), contains one stack of registers, four
+multiplexers and two butterﬂy structure (W2) each involving two adders/ subtractors.
+Therefore, it includes the total hardware as follows.
+Number of adders: 4
+Number of registers: 4
+Number of 2 × 1 MUXs: 4
+Since an N-point WHT architecture consists of only N/4 ICs, thus the proposed
+IC based WHT architecture must contain N/4 times hardware of the 4-point WHT
+IC, which is given below.
+Number of adders: N
+Number of registers: N
+Number of 2 × 1 MUXs: N
+However, there is an additional requirement of a control unit to synchronize the
+clock in each IC and providing status signals to the select lines for proper functioning
+of the entire system.
+6.1 Timing Analysis
+Consider TAdder and TMU X represent propagation delay of an adder and a multiplexer,
+respectively. Therefore, the critical path delay for an N-point transform using the
+proposed IC based WHT architecture is TAdder + TMU X, which is independent of N.
+123

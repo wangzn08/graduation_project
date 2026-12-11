@@ -1,0 +1,1408 @@
+[
+  {
+    "evidence_id": "R035-P001-B00001",
+    "paper_id": "R035",
+    "pdf_page": 1,
+    "bbox": [
+      130.60000610351562,
+      48.095367431640625,
+      494.6286926269531,
+      121.28474426269531
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "A Reconfigurable Recursive and Efficient \nHardware for Karatsuba-0 fman ’ s \nMultiplication Algorithm \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R035-0.pdf",
+    "source_sha256": "c958ffd3645a4141139ef377ebdbd8450a857c1fa683b1aa1b7d7bf1021b53ae"
+  },
+  {
+    "evidence_id": "R035-P001-B00002",
+    "paper_id": "R035",
+    "pdf_page": 1,
+    "bbox": [
+      165.0,
+      434.3791809082031,
+      227.80284118652344,
+      443.315185546875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1. INTRODUCTION \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R035-0.pdf",
+    "source_sha256": "c958ffd3645a4141139ef377ebdbd8450a857c1fa683b1aa1b7d7bf1021b53ae"
+  },
+  {
+    "evidence_id": "R035-P001-B00003",
+    "paper_id": "R035",
+    "pdf_page": 1,
+    "bbox": [
+      88.59989166259766,
+      454.3392639160156,
+      305.3764953613281,
+      536.584716796875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "THE practicality of a cryptosystem [I], [2], [3] is often \ndetermined based, on how fast an encryptionidecryption \noperation \ncan be done., Modular exponentiation is \nscrambling operatio! \nused in most cryptosystems. It \nconsists .of performing modular multiplication- repeatedly. \nModular multiplication \ncan \nbe performed by .first \nmujtiplying .then reducing or by \ninterleaving the \nmultiplication and reduction steps [4]. The former way is \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R035-0.pdf",
+    "source_sha256": "c958ffd3645a4141139ef377ebdbd8450a857c1fa683b1aa1b7d7bf1021b53ae"
+  },
+  {
+    "evidence_id": "R035-P001-B00004",
+    "paper_id": "R035",
+    "pdf_page": 1,
+    "bbox": [
+      80.5,
+      536.4002075195312,
+      305.93115234375,
+      598.6631469726562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "~ \npreferred as there are very fast multiplication algorithmsas \nthey were over studied [5]. [6], 171 while the latter is used \nwhen there is only a limited. storage as it is the case of \nsmart cards [8]. Here, we concentrate on specifying a novel \nrecursive hardware that is- most adequate to the ‘recursive \nlication algorithm-proposed by Karatsuba and Ofman \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R035-0.pdf",
+    "source_sha256": "c958ffd3645a4141139ef377ebdbd8450a857c1fa683b1aa1b7d7bf1021b53ae"
+  },
+  {
+    "evidence_id": "R035-P001-B00005",
+    "paper_id": "R035",
+    "pdf_page": 1,
+    "bbox": [
+      89.19859313964844,
+      609.0001831054688,
+      306.5082702636719,
+      649.5576171875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Karatsuba-Ofman’s algorithm is considered one of the \nfastest ways to multiply long integers. Generalisations of \nthis algorithm were shown to be even faster than \nSchBnhage-Strassen’s FFT method [7]. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R035-0.pdf",
+    "source_sha256": "c958ffd3645a4141139ef377ebdbd8450a857c1fa683b1aa1b7d7bf1021b53ae"
+  },
+  {
+    "evidence_id": "R035-P001-B00006",
+    "paper_id": "R035",
+    "pdf_page": 1,
+    "bbox": [
+      314.4001770019531,
+      174.90914916992188,
+      532.158203125,
+      564.927978515625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Karatsuba-Ofman’s algorithm is based on a divide-and- \nconquer strategy. A multiplication of a 2n-digit integer is \nreduced to two n-digits multiplications, one (n+l)-digits \nmultplication, two n-digits subtractions, two left-shift \noperations, two n-digits additions and two 2n-digits \nadditions. Karatsuba-Ofman’s algorithm will be explained \nin details in the next section. \nEven though this algorithm was proposed long ago and \nas far as we know, there is no published hardware \nimplementation for this algorithm. In contrast with the \nwork presented in this paper, and after an extensive paper \nresearch, we only found publications on hardware \nimplementations of Karatsuba-Ofman’s algorithm adapted \nto multiplication in the Galois fields [9], [IO]. Unlike in our \nimplementation, the addition (mod 2) of two bits in these \nimplementations delivers a single bit using a xor gate In \ncontrast with these, our implementation cares about the \nc q o u t  bit, as it is necessary to obtaining the product. It is \nunnecessary to emphasise that this makes the designer face \na completely different problem as eiplained later on. \nThe hardware specification is expressed using the most \npopular hardware description language VHDL [I \nI]. Note \nthat VHDL does not provide a recursive feature to \nimplement recursive computation [12]. The proposed \nmodel exploits the generate feature to yield the recursive \nhardware model. \nThis paper is organised as follows: In Section 2, we \ndescribe the Karatsuba-Ofman’s algorithm and sketch its \ncomplexity. In Section 3, we adapt the algorithm so that it \ncan be implemented efficiently. In Section 4, we propose a \nrecursive and eficient architecture of. the hardware \nmultiplier for Karatsuba-Ofman’s algorithm. In Section 5, \nwe implement the proposed hardware using the XilinrTM \nproject manager and present some figures concerning time \nand space requirements of the obtained multiplier. We then \ncompare our hardware with a SynopsisTM library multiplier \nand two other multipliers \nthat implement Booth’s \nmultiplication algorithm. Finally, we conclude in Section 6. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R035-0.pdf",
+    "source_sha256": "c958ffd3645a4141139ef377ebdbd8450a857c1fa683b1aa1b7d7bf1021b53ae"
+  },
+  {
+    "evidence_id": "R035-P001-B00007",
+    "paper_id": "R035",
+    "pdf_page": 1,
+    "bbox": [
+      312.1000061035156,
+      575.4982299804688,
+      534.0519409179688,
+      627.9439697265625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "11. KARATSUBA-OFMAN’S ALGORITHM : ... \n. - We now describe the details of Karatsuba-Ofman’s \nmultiplication algorithm [6]. Let X and Y be the binary \nrepresentation of two long integers: \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R035-0.pdf",
+    "source_sha256": "c958ffd3645a4141139ef377ebdbd8450a857c1fa683b1aa1b7d7bf1021b53ae"
+  },
+  {
+    "evidence_id": "R035-P001-B00008",
+    "paper_id": "R035",
+    "pdf_page": 1,
+    "bbox": [
+      79.0,
+      663.8110961914062,
+      532.5452270507812,
+      705.8491821289062
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "We wish to compute the product XI‘. The operands X \n~. - \n..- \n’ . \nThe &hors &;e with the state Universilyof Rio de Janeiro, Faculty of - and \ncan be decomposed into to equal-size parts xH and \n.- \n-~n~ineering. \n~ e ~ a r t m ~ l i t  \nof system Engineering and Computation, \n- XL, YH and YL respectively, ~which represent the n higher \nS2o Francisco Xavier, 524, 50. andar, Bloc0 D, Sala 5022, Marams, Rio . order bits and lower order bits of Xand Y. Let k = 2n. If k is \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R035-0.pdf",
+    "source_sha256": "c958ffd3645a4141139ef377ebdbd8450a857c1fa683b1aa1b7d7bf1021b53ae"
+  },
+  {
+    "evidence_id": "R035-P001-B00009",
+    "paper_id": "R035",
+    "pdf_page": 1,
+    "bbox": [
+      89.19999694824219,
+      704.3475341796875,
+      456.67596435546875,
+      721.0592041015625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "e-mail: \nnadiaQeng.uerJ.br, Idmm@eng.uerj.br). \n. .  \nde Janeiro, RJ, CEP 20550-900, Brazil-(telephone: +55 21 2587 74421 \nodd, it cm be right-padded with a zero. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R035-0.pdf",
+    "source_sha256": "c958ffd3645a4141139ef377ebdbd8450a857c1fa683b1aa1b7d7bf1021b53ae"
+  },
+  {
+    "evidence_id": "R035-P001-B00010",
+    "paper_id": "R035",
+    "pdf_page": 1,
+    "bbox": [
+      87.19999694824219,
+      741.4171752929688,
+      318.4139099121094,
+      750.7999877929688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "0-7803-7729-X/03/$17.00 02003 IEEE. \n1076 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R035-0.pdf",
+    "source_sha256": "c958ffd3645a4141139ef377ebdbd8450a857c1fa683b1aa1b7d7bf1021b53ae"
+  },
+  {
+    "evidence_id": "R035-P002-B00011",
+    "paper_id": "R035",
+    "pdf_page": 2,
+    "bbox": [
+      91.0,
+      81.45332336425781,
+      254.89108276367188,
+      101.82047271728516
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "X = 2 . g x , + 4 + f  \nx,2' =X,2\"+X, \ni=o \n' \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R035-0.pdf",
+    "source_sha256": "c958ffd3645a4141139ef377ebdbd8450a857c1fa683b1aa1b7d7bf1021b53ae"
+  },
+  {
+    "evidence_id": "R035-P002-B00012",
+    "paper_id": "R035",
+    "pdf_page": 2,
+    "bbox": [
+      92.5999984741211,
+      168.77513122558594,
+      253.92599487304688,
+      204.3412628173828
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "P = X Y  \n= (X, 2\" +Xi)( Y, 2\" + Y , )  \n2*n(XHYH) + 2\"(XHYl. +XLYH) +XLYl, \n= \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R035-0.pdf",
+    "source_sha256": "c958ffd3645a4141139ef377ebdbd8450a857c1fa683b1aa1b7d7bf1021b53ae"
+  },
+  {
+    "evidence_id": "R035-P002-B00013",
+    "paper_id": "R035",
+    "pdf_page": 2,
+    "bbox": [
+      92.59951782226562,
+      215.42063903808594,
+      310.2596130371094,
+      277.3831481933594
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Using \nthe \nequation \nabove, \nit \nneeds \n4 \nn-bits \nmultiplications to compute the product P. The standard \nmultiplication algorithm is based on that equation. So \nassumiiig that a multiplication of k-bits operands is \nperformed using T(k) one-bit operations, we can formulate \nthat: \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R035-0.pdf",
+    "source_sha256": "c958ffd3645a4141139ef377ebdbd8450a857c1fa683b1aa1b7d7bf1021b53ae"
+  },
+  {
+    "evidence_id": "R035-P002-B00014",
+    "paper_id": "R035",
+    "pdf_page": 2,
+    "bbox": [
+      93.5999984741211,
+      283.2432556152344,
+      173.6800079345703,
+      295.4796447753906
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "T(k) = T(n)+6 k, \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R035-0.pdf",
+    "source_sha256": "c958ffd3645a4141139ef377ebdbd8450a857c1fa683b1aa1b7d7bf1021b53ae"
+  },
+  {
+    "evidence_id": "R035-P002-B00015",
+    "paper_id": "R035",
+    "pdf_page": 2,
+    "bbox": [
+      92.9000015258789,
+      300.0860595703125,
+      309.6499938964844,
+      320.8836364746094
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "wherein 6k is a number of one-bit operations to compute all \nthe additions and shift operations. Considering that \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R035-0.pdf",
+    "source_sha256": "c958ffd3645a4141139ef377ebdbd8450a857c1fa683b1aa1b7d7bf1021b53ae"
+  },
+  {
+    "evidence_id": "R035-P002-B00016",
+    "paper_id": "R035",
+    "pdf_page": 2,
+    "bbox": [
+      320.5,
+      93.22773742675781,
+      453.111328125,
+      105.29403686523438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "T(k) = O@0624) = O G 2 )  \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R035-0.pdf",
+    "source_sha256": "c958ffd3645a4141139ef377ebdbd8450a857c1fa683b1aa1b7d7bf1021b53ae"
+  },
+  {
+    "evidence_id": "R035-P002-B00017",
+    "paper_id": "R035",
+    "pdf_page": 2,
+    "bbox": [
+      320.20001220703125,
+      177.0206756591797,
+      538.5579223632812,
+      313.7833557128906
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The Karatsuba-Ofman's algorithm is based on the \nabove observation and so the 2n-bits multiplication can be \nreduced to three n-bits multiplications, namely XHYH, X,Y, \nand (X, + XI,)(Y, \n+ YL). The Karatsuba-Ofman's \nmultiplication method can then be expressed as in the \nalgorithm in Fig. 'I. wherein function Sizefa returns the \nnumber of bits of X ,  function High(X) returns the higher \nhalf part ofX, hnction Low(X) retums the lower half ofX, \nRighlSh@(X, n) returns X n  and OneBilMulliplication(X, Y) \nretums.XY when both X and Y are formed by a single bit. If \nSize(X) is odd, then High(X) and Low(X) right-pad X with a \nzero before extracting the high and the low half \nrespectively. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R035-0.pdf",
+    "source_sha256": "c958ffd3645a4141139ef377ebdbd8450a857c1fa683b1aa1b7d7bf1021b53ae"
+  },
+  {
+    "evidence_id": "R035-P002-B00018",
+    "paper_id": "R035",
+    "pdf_page": 2,
+    "bbox": [
+      106.19999694824219,
+      348.20074462890625,
+      306.9359130859375,
+      369.5296325683594
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "if (Size(X1 = 1 K t h e n  \nKaratsubaOfmanz OneBitMultiplieriX, Y) \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R035-0.pdf",
+    "source_sha256": "c958ffd3645a4141139ef377ebdbd8450a857c1fa683b1aa1b7d7bf1021b53ae"
+  },
+  {
+    "evidence_id": "R035-P002-B00019",
+    "paper_id": "R035",
+    "pdf_page": 2,
+    "bbox": [
+      118.80000305175781,
+      382.232666015625,
+      407.52801513671875,
+      428.32965087890625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Productl : =  KaratsubaOfmaniHiqh(X) , High(Y) 1 ; \nProduct2 := KaratsubaOfman(Low(X) , Low(Y1) ; I \nProduct3 := KaratsubaOfman(Hiqh(XliLow(X), High(Yl+LowiYll ; \nKaratsubaOfman : =  RiyhtShiftiProductl, SizeiXIl + \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R035-0.pdf",
+    "source_sha256": "c958ffd3645a4141139ef377ebdbd8450a857c1fa683b1aa1b7d7bf1021b53ae"
+  },
+  {
+    "evidence_id": "R035-P002-B00020",
+    "paper_id": "R035",
+    "pdf_page": 2,
+    "bbox": [
+      93.5999984741211,
+      429.3946533203125,
+      537.0214233398438,
+      451.629638671875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "RightShift(Product3 - Productl \n~ \nProductZ, Size(X)/Zl + ProductZ; \nend alqorithm. \n",
+    "overlapping_table_regions": [
+      "R035-P002-F01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R035-0.pdf",
+    "source_sha256": "c958ffd3645a4141139ef377ebdbd8450a857c1fa683b1aa1b7d7bf1021b53ae"
+  },
+  {
+    "evidence_id": "R035-P002-B00021",
+    "paper_id": "R035",
+    "pdf_page": 2,
+    "bbox": [
+      93.19999694824219,
+      472.3642578125,
+      310.09259033203125,
+      493.0484313964844
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The algorithm above requires 3 n-bits multiplications to \ncompute the product P. So we can stipulate that: \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R035-0.pdf",
+    "source_sha256": "c958ffd3645a4141139ef377ebdbd8450a857c1fa683b1aa1b7d7bf1021b53ae"
+  },
+  {
+    "evidence_id": "R035-P002-B00022",
+    "paper_id": "R035",
+    "pdf_page": 2,
+    "bbox": [
+      93.80000305175781,
+      499.53155517578125,
+      247.76954650878906,
+      509.6052551269531
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "T(k)=2T(n)+T(n+l)+6'k=3T(n)+6'k \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R035-0.pdf",
+    "source_sha256": "c958ffd3645a4141139ef377ebdbd8450a857c1fa683b1aa1b7d7bf1021b53ae"
+  },
+  {
+    "evidence_id": "R035-P002-B00023",
+    "paper_id": "R035",
+    "pdf_page": 2,
+    "bbox": [
+      93.5999984741211,
+      547.0860595703125,
+      309.83062744140625,
+      584.4716186523438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Considering that T(I) = I, we find that the Karatsuba- \nOfman's algorithm requires: \nTk) \n0@%27) \n= \n, 6 1 5 8 )  \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R035-0.pdf",
+    "source_sha256": "c958ffd3645a4141139ef377ebdbd8450a857c1fa683b1aa1b7d7bf1021b53ae"
+  },
+  {
+    "evidence_id": "R035-P002-B00024",
+    "paper_id": "R035",
+    "pdf_page": 2,
+    "bbox": [
+      112.30000305175781,
+      631.920654296875,
+      301.1154479980469,
+      641.8836059570312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "111. ADAPTED KARATSUBA-OFMAN'S \nALGORITHM \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R035-0.pdf",
+    "source_sha256": "c958ffd3645a4141139ef377ebdbd8450a857c1fa683b1aa1b7d7bf1021b53ae"
+  },
+  {
+    "evidence_id": "R035-P002-B00025",
+    "paper_id": "R035",
+    "pdf_page": 2,
+    "bbox": [
+      320.8999938964844,
+      472.453369140625,
+      538.8489990234375,
+      513.7836303710938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "follows, wherein Size(X) = 2n, Z, and U, are the high parts \nof Z and U respectively and Z, and U, are the low parts of Z \nand U respectively. Note that Z, and U, may be equal to 0 \nor 1. \n",
+    "overlapping_table_regions": [
+      "R035-P002-F01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R035-0.pdf",
+    "source_sha256": "c958ffd3645a4141139ef377ebdbd8450a857c1fa683b1aa1b7d7bf1021b53ae"
+  },
+  {
+    "evidence_id": "R035-P002-B00026",
+    "paper_id": "R035",
+    "pdf_page": 2,
+    "bbox": [
+      321.20001220703125,
+      524.7533569335938,
+      507.15374755859375,
+      560.7596435546875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Productj = ZU \n= (Z, 2\" + Z/,)(UH 2\" + U,) \n= 22fl(Z/,UH) t 2\"(ZHUL + Z/,U,) + Z,U, \n",
+    "overlapping_table_regions": [
+      "R035-P002-F01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R035-0.pdf",
+    "source_sha256": "c958ffd3645a4141139ef377ebdbd8450a857c1fa683b1aa1b7d7bf1021b53ae"
+  },
+  {
+    "evidence_id": "R035-P002-B00027",
+    "paper_id": "R035",
+    "pdf_page": 2,
+    "bbox": [
+      321.20001220703125,
+      571.3533325195312,
+      539.1124877929688,
+      643.1700439453125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Depending on the value of Z, and U, \nthe above \nexpression can be obtained using one of the alternatives of \nTable I .  As it is clear from Table I, computing the third \nproduct requires one multiplication of size n and some \nextra adding, shifting and multiplexing operations. So we \nadapt Karatsub-Ofman's algorithm of Figure 1 to this \nmodification as shown in the algorithm of Figure 2. \n",
+    "overlapping_table_regions": [
+      "R035-P002-F01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R035-0.pdf",
+    "source_sha256": "c958ffd3645a4141139ef377ebdbd8450a857c1fa683b1aa1b7d7bf1021b53ae"
+  },
+  {
+    "evidence_id": "R035-P002-B00028",
+    "paper_id": "R035",
+    "pdf_page": 2,
+    "bbox": [
+      92.5999984741211,
+      653.2206420898438,
+      459.24517822265625,
+      729.6380615234375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "We now modify Karatsuba-Ohan's algorithm of \nFigure 1 so that the third multiplication is performed \nefficiently. For this, consider the arguments of the third \nrecursive call, which computes Product3. They have \nSize(4/2+1 bits. Let Z and U be these arguments left- \npadded with Size(X)/Z-l 0-bits. So now Z and U have \nSize(X) bits. So we can write the product Product, as \nl'ablel Computing eflicienlly the third product \n",
+    "overlapping_table_regions": [
+      "R035-P002-F01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R035-0.pdf",
+    "source_sha256": "c958ffd3645a4141139ef377ebdbd8450a857c1fa683b1aa1b7d7bf1021b53ae"
+  },
+  {
+    "evidence_id": "R035-P002-B00029",
+    "paper_id": "R035",
+    "pdf_page": 2,
+    "bbox": [
+      301.79998779296875,
+      749.7996826171875,
+      323.15240478515625,
+      758.7356567382812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1077 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R035-0.pdf",
+    "source_sha256": "c958ffd3645a4141139ef377ebdbd8450a857c1fa683b1aa1b7d7bf1021b53ae"
+  },
+  {
+    "evidence_id": "R035-P003-B00030",
+    "paper_id": "R035",
+    "pdf_page": 3,
+    "bbox": [
+      90.69999694824219,
+      76.31952667236328,
+      275.1646728515625,
+      98.0899887084961
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Algorithm Adapt edKarat subaOf man (XI Y) \nif (Size(X) = 1) then \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R035-0.pdf",
+    "source_sha256": "c958ffd3645a4141139ef377ebdbd8450a857c1fa683b1aa1b7d7bf1021b53ae"
+  },
+  {
+    "evidence_id": "R035-P003-B00031",
+    "paper_id": "R035",
+    "pdf_page": 3,
+    "bbox": [
+      128.8000030517578,
+      123.0169906616211,
+      489.6650085449219,
+      191.4500274658203
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Productl := \nKaratsubaOfman(High(X) , High(Y1 ! i \nProduct2 := KaratsubaOfman(Low(X), Low(Y) 1 i \nP := KaratsubaOfman(Low(Hiyh(X)+Low(X)), Low(High(Y)+Low(Y))); \nif Msb(Hiyh(X)+Low(X)) = 1 then A : =  Low(High(Y)+Low(Y)) else A := 0 :  \nif Msb(High(Y)+Low(Y)) = 1 then B : =  Low(High(X)+LOw(X)) else B := 0; \nProduct3 := \nLeftshift(Msb(High(X)+Low(X)).Msb(High(X)+Low(X)), Size(X)) + \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R035-0.pdf",
+    "source_sha256": "c958ffd3645a4141139ef377ebdbd8450a857c1fa683b1aa1b7d7bf1021b53ae"
+  },
+  {
+    "evidence_id": "R035-P003-B00032",
+    "paper_id": "R035",
+    "pdf_page": 3,
+    "bbox": [
+      128.8000030517578,
+      191.94052124023438,
+      359.06500244140625,
+      214.9500274658203
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "KaratsubaOfman = Leftshift (Productl, Size(X) ) + \nLeftShift(A + B, Size(X)/2) + P; \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R035-0.pdf",
+    "source_sha256": "c958ffd3645a4141139ef377ebdbd8450a857c1fa683b1aa1b7d7bf1021b53ae"
+  },
+  {
+    "evidence_id": "R035-P003-B00033",
+    "paper_id": "R035",
+    "pdf_page": 3,
+    "bbox": [
+      90.3995361328125,
+      216.25502014160156,
+      528.2772216796875,
+      238.5500030517578
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "LeftShift (Product3 - Productl - Product2, Size(X)/2) + Product2; \nend algorithm. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R035-0.pdf",
+    "source_sha256": "c958ffd3645a4141139ef377ebdbd8450a857c1fa683b1aa1b7d7bf1021b53ae"
+  },
+  {
+    "evidence_id": "R035-P003-B00034",
+    "paper_id": "R035",
+    "pdf_page": 3,
+    "bbox": [
+      90.0,
+      245.33619689941406,
+      222.91477966308594,
+      255.0800018310547
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 2 Adapted Karatsuba-Ofman’s algorithm \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R035-0.pdf",
+    "source_sha256": "c958ffd3645a4141139ef377ebdbd8450a857c1fa683b1aa1b7d7bf1021b53ae"
+  },
+  {
+    "evidence_id": "R035-P003-B00035",
+    "paper_id": "R035",
+    "pdf_page": 3,
+    "bbox": [
+      357.3999938964844,
+      303.5195007324219,
+      538.3098754882812,
+      331.54998779296875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "X: in bit-vector (Size-l to 0); \nY: in bit_vector (Size-1 to 0); \nXY: out \nbit_vector(Z*Size-l to 0) \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R035-0.pdf",
+    "source_sha256": "c958ffd3645a4141139ef377ebdbd8450a857c1fa683b1aa1b7d7bf1021b53ae"
+  },
+  {
+    "evidence_id": "R035-P003-B00036",
+    "paper_id": "R035",
+    "pdf_page": 3,
+    "bbox": [
+      89.5999984741211,
+      297.1532897949219,
+      357.3548278808594,
+      380.6440124511719
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The component KarafsubaOfman implements the \nport ( \nalgorithm of Figure 2. Its interface is given in Figure 3. The \ninput ports are the multiplier Xand the multiplicand Y and \nthe single output port is the product XY. It is clear that the \n1 :  \n. .  \nmultiplication of 2 n-bit operands yields a product of 2n- \nbits product. The VHDL recursive specification of the \ncomponent architecture is given in the concise code of \nFigure 4. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R035-0.pdf",
+    "source_sha256": "c958ffd3645a4141139ef377ebdbd8450a857c1fa683b1aa1b7d7bf1021b53ae"
+  },
+  {
+    "evidence_id": "R035-P003-B00037",
+    "paper_id": "R035",
+    "pdf_page": 3,
+    "bbox": [
+      319.6000061035156,
+      362.9046936035156,
+      458.976806640625,
+      372.8799743652344
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "F ~ ~ .  \n3 interface ofcomponent KaratsubaOfman \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R035-0.pdf",
+    "source_sha256": "c958ffd3645a4141139ef377ebdbd8450a857c1fa683b1aa1b7d7bf1021b53ae"
+  },
+  {
+    "evidence_id": "R035-P003-B00038",
+    "paper_id": "R035",
+    "pdf_page": 3,
+    "bbox": [
+      102.9993896484375,
+      436.91949462890625,
+      256.4512939453125,
+      446.5502014160156
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Termination: if k = 1 generate \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R035-0.pdf",
+    "source_sha256": "c958ffd3645a4141139ef377ebdbd8450a857c1fa683b1aa1b7d7bf1021b53ae"
+  },
+  {
+    "evidence_id": "R035-P003-B00039",
+    "paper_id": "R035",
+    "pdf_page": 3,
+    "bbox": [
+      103.19998168945312,
+      476.8504943847656,
+      251.0513153076172,
+      486.5501403808594
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Recursion: if k /= 1 generate \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R035-0.pdf",
+    "source_sha256": "c958ffd3645a4141139ef377ebdbd8450a857c1fa683b1aa1b7d7bf1021b53ae"
+  },
+  {
+    "evidence_id": "R035-P003-B00040",
+    "paper_id": "R035",
+    "pdf_page": 3,
+    "bbox": [
+      115.80000305175781,
+      448.41949462890625,
+      449.1772155761719,
+      458.04998779296875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "TCell: OneBitMultiplier generic map(n) port map[X[o), Y(0), XY(0) ) ;  \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R035-0.pdf",
+    "source_sha256": "c958ffd3645a4141139ef377ebdbd8450a857c1fa683b1aa1b7d7bf1021b53ae"
+  },
+  {
+    "evidence_id": "R035-P003-B00041",
+    "paper_id": "R035",
+    "pdf_page": 3,
+    "bbox": [
+      112.69999694824219,
+      488.66949462890625,
+      522.4099731445312,
+      521.6499633789062
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "ADDl: Adder generic map(k/2) port map(X(k/2-1 downto 0 ) .  X(k-1 downto k/2), SumX !; \nADD2: Adder generic map(k/2) port map(Y(k/2-l downto 0 ) .  Y(k-l downto k/2), SumY ) ;  \nKO1: KaratsubaOfman generic map(k/2) \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R035-0.pdf",
+    "source_sha256": "c958ffd3645a4141139ef377ebdbd8450a857c1fa683b1aa1b7d7bf1021b53ae"
+  },
+  {
+    "evidence_id": "R035-P003-B00042",
+    "paper_id": "R035",
+    "pdf_page": 3,
+    "bbox": [
+      112.89923095703125,
+      535.7191772460938,
+      293.2764892578125,
+      545.3496704101562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "K02: KaratsubaOfman generic map(k/2) \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R035-0.pdf",
+    "source_sha256": "c958ffd3645a4141139ef377ebdbd8450a857c1fa683b1aa1b7d7bf1021b53ae"
+  },
+  {
+    "evidence_id": "R035-P003-B00043",
+    "paper_id": "R035",
+    "pdf_page": 3,
+    "bbox": [
+      113.29998779296875,
+      559.2191772460938,
+      291.21099853515625,
+      568.8496704101562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "K03: KaratsubaOfman generic map(kI2) \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R035-0.pdf",
+    "source_sha256": "c958ffd3645a4141139ef377ebdbd8450a857c1fa683b1aa1b7d7bf1021b53ae"
+  },
+  {
+    "evidence_id": "R035-P003-B00044",
+    "paper_id": "R035",
+    "pdf_page": 3,
+    "bbox": [
+      113.29911804199219,
+      582.8193969726562,
+      265.473876953125,
+      592.4498901367188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "SA: ShiftnAdder generic map(k1 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R035-0.pdf",
+    "source_sha256": "c958ffd3645a4141139ef377ebdbd8450a857c1fa683b1aa1b7d7bf1021b53ae"
+  },
+  {
+    "evidence_id": "R035-P003-B00045",
+    "paper_id": "R035",
+    "pdf_page": 3,
+    "bbox": [
+      113.30000305175781,
+      606.719482421875,
+      522.7054443359375,
+      616.3499755859375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "SSA: ShifterSubnAdder generic map(kl port map( Productl, Product2, Product3, XY ) i  \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R035-0.pdf",
+    "source_sha256": "c958ffd3645a4141139ef377ebdbd8450a857c1fa683b1aa1b7d7bf1021b53ae"
+  },
+  {
+    "evidence_id": "R035-P003-B00046",
+    "paper_id": "R035",
+    "pdf_page": 3,
+    "bbox": [
+      209.8000030517578,
+      523.9361572265625,
+      483.788330078125,
+      533.6799926757812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "port map(X(k-l downto k/2),Yik-l downto k/2),Productl); \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R035-0.pdf",
+    "source_sha256": "c958ffd3645a4141139ef377ebdbd8450a857c1fa683b1aa1b7d7bf1021b53ae"
+  },
+  {
+    "evidence_id": "R035-P003-B00047",
+    "paper_id": "R035",
+    "pdf_page": 3,
+    "bbox": [
+      211.79908752441406,
+      547.5194702148438,
+      486.8810729980469,
+      557.1499633789062
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "port map(X(k/2-l downto 0) ,Y(k/2-1 downto 0) ,Product2); \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R035-0.pdf",
+    "source_sha256": "c958ffd3645a4141139ef377ebdbd8450a857c1fa683b1aa1b7d7bf1021b53ae"
+  },
+  {
+    "evidence_id": "R035-P003-B00048",
+    "paper_id": "R035",
+    "pdf_page": 3,
+    "bbox": [
+      209.7994384765625,
+      571.2191772460938,
+      482.0,
+      580.8496704101562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "port map(SumX(k/Z-l downto 01 ,SumY(k/Z-l downto O ) ,  P )  i \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R035-0.pdf",
+    "source_sha256": "c958ffd3645a4141139ef377ebdbd8450a857c1fa683b1aa1b7d7bf1021b53ae"
+  },
+  {
+    "evidence_id": "R035-P003-B00049",
+    "paper_id": "R035",
+    "pdf_page": 3,
+    "bbox": [
+      154.0,
+      595.1195068359375,
+      538.0280151367188,
+      604.75
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "port map(SumX(k/Z) ,SY(n/2) ,SX(k/Z-l downto 0) ,SY(k/Z-l downto 01, P.Product3) ; \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R035-0.pdf",
+    "source_sha256": "c958ffd3645a4141139ef377ebdbd8450a857c1fa683b1aa1b7d7bf1021b53ae"
+  },
+  {
+    "evidence_id": "R035-P003-B00050",
+    "paper_id": "R035",
+    "pdf_page": 3,
+    "bbox": [
+      91.30000305175781,
+      646.8501586914062,
+      307.8800048828125,
+      655.9299926757812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 4 Recursive archilecture of the component KwatsuhaOfman of sizc n \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R035-0.pdf",
+    "source_sha256": "c958ffd3645a4141139ef377ebdbd8450a857c1fa683b1aa1b7d7bf1021b53ae"
+  },
+  {
+    "evidence_id": "R035-P003-B00051",
+    "paper_id": "R035",
+    "pdf_page": 3,
+    "bbox": [
+      90.99887084960938,
+      676.781005859375,
+      310.01123046875,
+      708.0015869140625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The architecture details of the component KurutsubaOfmun \nare given in Figure 5. The signals ,WI, and SY, are the two \nn-bits results of the additions XH + XY and YH + Y,, \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R035-0.pdf",
+    "source_sha256": "c958ffd3645a4141139ef377ebdbd8450a857c1fa683b1aa1b7d7bf1021b53ae"
+  },
+  {
+    "evidence_id": "R035-P003-B00052",
+    "paper_id": "R035",
+    "pdf_page": 3,
+    "bbox": [
+      320.29998779296875,
+      676.4810180664062,
+      538.771484375,
+      696.7655639648438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "respectively. The two one-bit canyout of these additions \nare represented in Figure 5. by CXand CYrespectively. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R035-0.pdf",
+    "source_sha256": "c958ffd3645a4141139ef377ebdbd8450a857c1fa683b1aa1b7d7bf1021b53ae"
+  },
+  {
+    "evidence_id": "R035-P003-B00053",
+    "paper_id": "R035",
+    "pdf_page": 3,
+    "bbox": [
+      302.79998779296875,
+      751.7695922851562,
+      326.6519470214844,
+      761.739990234375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1078 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R035-0.pdf",
+    "source_sha256": "c958ffd3645a4141139ef377ebdbd8450a857c1fa683b1aa1b7d7bf1021b53ae"
+  },
+  {
+    "evidence_id": "R035-P004-B00054",
+    "paper_id": "R035",
+    "pdf_page": 4,
+    "bbox": [
+      104.9000015258789,
+      309.31158447265625,
+      333.9834899902344,
+      318.7795715332031
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 5 Macro view of KaratsubaOfman,, in terms of KaratrubaOfman of sire 2n \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R035-0.pdf",
+    "source_sha256": "c958ffd3645a4141139ef377ebdbd8450a857c1fa683b1aa1b7d7bf1021b53ae"
+  },
+  {
+    "evidence_id": "R035-P004-B00055",
+    "paper_id": "R035",
+    "pdf_page": 4,
+    "bbox": [
+      105.20013427734375,
+      334.18597412109375,
+      321.09771728515625,
+      447.7835693359375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The component ShifrnAdd (in Figure 5 )  first computes \nthe sum S as Sf,, + SY, \nSf,,, SY,,, or 0 depending on the \nvalues of CX and CY (see also Table I). Then computes \nProduct; as depicted in Figure 6, wherein T represents \ncx XCY. \nThe \ncomputation \nimplemented \nby \ncomponent \nShiftsubnAdd (in Figure 5 )  i.e. the computation specified in \nthe last line of the Karatsuba-Ofman algorithm in Figure I \nand Figure 2 can be performed efficiently if the execution \norder of the operations constituting it is chosen carefully. \nThis is shown in the architecture of Figure 7. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R035-0.pdf",
+    "source_sha256": "c958ffd3645a4141139ef377ebdbd8450a857c1fa683b1aa1b7d7bf1021b53ae"
+  },
+  {
+    "evidence_id": "R035-P004-B00056",
+    "paper_id": "R035",
+    "pdf_page": 4,
+    "bbox": [
+      106.80000305175781,
+      579.257080078125,
+      245.687744140625,
+      588.1295776367188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 6 Operation performed by the ShiftnAdder,. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R035-0.pdf",
+    "source_sha256": "c958ffd3645a4141139ef377ebdbd8450a857c1fa683b1aa1b7d7bf1021b53ae"
+  },
+  {
+    "evidence_id": "R035-P004-B00057",
+    "paper_id": "R035",
+    "pdf_page": 4,
+    "bbox": [
+      106.5999984741211,
+      603.4641723632812,
+      323.0407409667969,
+      695.7915649414062
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Component ShiflSiibnAdd proceeds as follows: first \ncomputes R = Product, + Productz; then obtains 2CR, \nwhich is the two's complement of R; subsequently, \ncomputes U = Product; + 2CR finally, as the bits of \nProduct, and U must be shifted to the left 2n times and n \ntimes respectively, the component reduces the first and last \nadditions as well as the shift operations in the last line \ncomputation of Karatsuba-Ofman's algorithm (see Figure 1 \nand Figure 2) to a unique addition that is depicted in Figure \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R035-0.pdf",
+    "source_sha256": "c958ffd3645a4141139ef377ebdbd8450a857c1fa683b1aa1b7d7bf1021b53ae"
+  },
+  {
+    "evidence_id": "R035-P004-B00058",
+    "paper_id": "R035",
+    "pdf_page": 4,
+    "bbox": [
+      332.79998779296875,
+      580.257080078125,
+      446.9172058105469,
+      588.5595703125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 7 Architecture of ShiflSuhnAdder2. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R035-0.pdf",
+    "source_sha256": "c958ffd3645a4141139ef377ebdbd8450a857c1fa683b1aa1b7d7bf1021b53ae"
+  },
+  {
+    "evidence_id": "R035-P004-B00059",
+    "paper_id": "R035",
+    "pdf_page": 4,
+    "bbox": [
+      106.80000305175781,
+      696.1096801757812,
+      493.7798767089844,
+      705.9619750976562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "8. \nFig. 8 La1 addition performed by the ShiftSubnAdder> \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R035-0.pdf",
+    "source_sha256": "c958ffd3645a4141139ef377ebdbd8450a857c1fa683b1aa1b7d7bf1021b53ae"
+  },
+  {
+    "evidence_id": "R035-P004-B00060",
+    "paper_id": "R035",
+    "pdf_page": 4,
+    "bbox": [
+      305.8999938964844,
+      742.8995971679688,
+      326.6666259765625,
+      751.8355712890625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1079 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R035-0.pdf",
+    "source_sha256": "c958ffd3645a4141139ef377ebdbd8450a857c1fa683b1aa1b7d7bf1021b53ae"
+  },
+  {
+    "evidence_id": "R035-P005-B00061",
+    "paper_id": "R035",
+    "pdf_page": 5,
+    "bbox": [
+      81.39955139160156,
+      87.82017517089844,
+      300.2091064453125,
+      223.5396728515625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The design was done using the XilimTM Project \nManager (version Build 6.00.09) [I31 through the steps of \nthe classical design cycle: simulation, synthesis and \nprogramming. The design was implemented into logic \nblocks using a specific device family, namely SPARTAN \nSO5PC84-4. - \nAs explained in Section 4, the proposed multiplier \nreduces to an ensemble of adders. These adders are \nimplemented using ripple-carry adders, which can he very \nefficiently implemented into FPGAs as the carryout signal \nuses dedicated interconnects in the CLB and so there is no \nrouting delays in the data path. An n-bit ripple-carry adder \nis implemented using n/2+2 CLBs and has a total fixed \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R035-0.pdf",
+    "source_sha256": "c958ffd3645a4141139ef377ebdbd8450a857c1fa683b1aa1b7d7bf1021b53ae"
+  },
+  {
+    "evidence_id": "R035-P005-B00062",
+    "paper_id": "R035",
+    "pdf_page": 5,
+    "bbox": [
+      81.00004577636719,
+      233.13153076171875,
+      305.123779296875,
+      391.0700378417969
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Table 2 shows the delay introduced and area required by \nour multiplier (KO) together with those obtained from [I41 \nfor a hardware implementation of the modified Booth \nmultiplier which uses a Wallace tree for adding up the \npartial products ( B  W), another hardware implemeritatiori~of \nBooth’s algorithm that uses a redundant binary Booth \nencoding (PRB) and the Synopsys \nlibrary multiplier \n(dW02). This is given for three different operand sizes. The \ndelays are expressed in ns. These delays are represented \ngraphically ;in Figure 9. Table 2 also shows the area \nrequired by our multiplier compared with those needed for \nthe implementation of BW, PBR and DW02. The areas are \ngiven in terms of total number of gates necessary for the \nimplementation. These results .are represented graphically \nin Figure IO. \n, \n~ \n",
+    "overlapping_table_regions": [
+      "R035-P005-F01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R035-0.pdf",
+    "source_sha256": "c958ffd3645a4141139ef377ebdbd8450a857c1fa683b1aa1b7d7bf1021b53ae"
+  },
+  {
+    "evidence_id": "R035-P005-B00063",
+    "paper_id": "R035",
+    "pdf_page": 5,
+    "bbox": [
+      61.900001525878906,
+      222.82066345214844,
+      201.44775390625,
+      232.78366088867188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "~ \n- delay of4.5+0.35n nanoseconds. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R035-0.pdf",
+    "source_sha256": "c958ffd3645a4141139ef377ebdbd8450a857c1fa683b1aa1b7d7bf1021b53ae"
+  },
+  {
+    "evidence_id": "R035-P005-B00064",
+    "paper_id": "R035",
+    "pdf_page": 5,
+    "bbox": [
+      82.0,
+      498.3225402832031,
+      227.98544311523438,
+      507.28924560546875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Table 2 Delays and areas far different multipliers \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R035-0.pdf",
+    "source_sha256": "c958ffd3645a4141139ef377ebdbd8450a857c1fa683b1aa1b7d7bf1021b53ae"
+  },
+  {
+    "evidence_id": "R035-P005-B00065",
+    "paper_id": "R035",
+    "pdf_page": 5,
+    "bbox": [
+      82.59967803955078,
+      692.6571655273438,
+      193.6558074951172,
+      700.9596557617188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 9 Representing lime requirement \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R035-0.pdf",
+    "source_sha256": "c958ffd3645a4141139ef377ebdbd8450a857c1fa683b1aa1b7d7bf1021b53ae"
+  },
+  {
+    "evidence_id": "R035-P005-B00066",
+    "paper_id": "R035",
+    "pdf_page": 5,
+    "bbox": [
+      325.3999938964844,
+      73.33817291259766,
+      341.6357421875,
+      80.37527465820312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "11000 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R035-0.pdf",
+    "source_sha256": "c958ffd3645a4141139ef377ebdbd8450a857c1fa683b1aa1b7d7bf1021b53ae"
+  },
+  {
+    "evidence_id": "R035-P005-B00067",
+    "paper_id": "R035",
+    "pdf_page": 5,
+    "bbox": [
+      325.3999938964844,
+      86.64763641357422,
+      341.5055847167969,
+      93.79643249511719
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "18000 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R035-0.pdf",
+    "source_sha256": "c958ffd3645a4141139ef377ebdbd8450a857c1fa683b1aa1b7d7bf1021b53ae"
+  },
+  {
+    "evidence_id": "R035-P005-B00068",
+    "paper_id": "R035",
+    "pdf_page": 5,
+    "bbox": [
+      325.3999938964844,
+      99.8919448852539,
+      343.3999328613281,
+      107.70964813232422
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "lJ000 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R035-0.pdf",
+    "source_sha256": "c958ffd3645a4141139ef377ebdbd8450a857c1fa683b1aa1b7d7bf1021b53ae"
+  },
+  {
+    "evidence_id": "R035-P005-B00069",
+    "paper_id": "R035",
+    "pdf_page": 5,
+    "bbox": [
+      369.6000061035156,
+      173.86666870117188,
+      429.4299011230469,
+      181.23886108398438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "8 \n16 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R035-0.pdf",
+    "source_sha256": "c958ffd3645a4141139ef377ebdbd8450a857c1fa683b1aa1b7d7bf1021b53ae"
+  },
+  {
+    "evidence_id": "R035-P005-B00070",
+    "paper_id": "R035",
+    "pdf_page": 5,
+    "bbox": [
+      310.600341796875,
+      225.51876831054688,
+      529.7687377929688,
+      267.5829772949219
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "It is clear from Figure 9 and Figure I O  that the \nengineered Karatsuba-Ofman multiplier works much faster \nthan the other three multipliers. However, it consumes \nmare hardware area. Nevertheless, the histogram of Figure \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R035-0.pdf",
+    "source_sha256": "c958ffd3645a4141139ef377ebdbd8450a857c1fa683b1aa1b7d7bf1021b53ae"
+  },
+  {
+    "evidence_id": "R035-P005-B00071",
+    "paper_id": "R035",
+    "pdf_page": 5,
+    "bbox": [
+      310.5996398925781,
+      268.4533386230469,
+      530.3402099609375,
+      373.7780456542969
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "I I ,  which represents the meaxfime factor for the four \ncompared \nmultipliers \nimplementations, \nshows \nthat \nproposed multiplier improves this product. So, our \nmultiplier improves the areaxtime factor- as well as time \nrequirement while the other three improve area at the \nexpense of both time requirement and the ureuxfime factor. \nMoreover, we strongly think that for larger operands, the \nproposed Karatsuba-Ofman multiplier will yield very much \nbetter characteristics, i.e. time and area requirements as it is \nclear from Figure 9, Figure 10 and Figure I I .  \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R035-0.pdf",
+    "source_sha256": "c958ffd3645a4141139ef377ebdbd8450a857c1fa683b1aa1b7d7bf1021b53ae"
+  },
+  {
+    "evidence_id": "R035-P005-B00072",
+    "paper_id": "R035",
+    "pdf_page": 5,
+    "bbox": [
+      322.79998779296875,
+      393.49066162109375,
+      344.08477783203125,
+      399.9692687988281
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2100000 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R035-0.pdf",
+    "source_sha256": "c958ffd3645a4141139ef377ebdbd8450a857c1fa683b1aa1b7d7bf1021b53ae"
+  },
+  {
+    "evidence_id": "R035-P005-B00073",
+    "paper_id": "R035",
+    "pdf_page": 5,
+    "bbox": [
+      322.79998779296875,
+      411.4381408691406,
+      343.71929931640625,
+      419.0596618652344
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "10 00 00 0 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R035-0.pdf",
+    "source_sha256": "c958ffd3645a4141139ef377ebdbd8450a857c1fa683b1aa1b7d7bf1021b53ae"
+  },
+  {
+    "evidence_id": "R035-P005-B00074",
+    "paper_id": "R035",
+    "pdf_page": 5,
+    "bbox": [
+      314.0,
+      430.5906677246094,
+      344.48480224609375,
+      457.3092346191406
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "I( 1100000 \nP I I 1000000 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R035-0.pdf",
+    "source_sha256": "c958ffd3645a4141139ef377ebdbd8450a857c1fa683b1aa1b7d7bf1021b53ae"
+  },
+  {
+    "evidence_id": "R035-P005-B00075",
+    "paper_id": "R035",
+    "pdf_page": 5,
+    "bbox": [
+      325.69976806640625,
+      467.99072265625,
+      344.9324645996094,
+      474.4693298339844
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "100000 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R035-0.pdf",
+    "source_sha256": "c958ffd3645a4141139ef377ebdbd8450a857c1fa683b1aa1b7d7bf1021b53ae"
+  },
+  {
+    "evidence_id": "R035-P005-B00076",
+    "paper_id": "R035",
+    "pdf_page": 5,
+    "bbox": [
+      340.6000061035156,
+      485.55712890625,
+      481.5679931640625,
+      500.5096435546875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "0 . .  \n8 \n11 \n32 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R035-0.pdf",
+    "source_sha256": "c958ffd3645a4141139ef377ebdbd8450a857c1fa683b1aa1b7d7bf1021b53ae"
+  },
+  {
+    "evidence_id": "R035-P005-B00077",
+    "paper_id": "R035",
+    "pdf_page": 5,
+    "bbox": [
+      311.49859619140625,
+      569.9203491210938,
+      530.786865234375,
+      705.7830200195312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "In this paper, we specified and implemented the \nhardware component for the recursive Karatsuba-Ofman’s \nalgorithm for long number multiplication. This algorithm \nreduces the multiplication of 2n-digit multiplication to two \nn-digit multiplications and one n+l-digit multiplication \nplus \nsome extra addition, \nsubtraction and shifting \noperations. We modified Karatsuba-Ofman’s algorithm so \nthat 2n-digit multiplication is performed through only three \nn-digit multiplications plus some extra addition, subtraction \nand shifting operations. The proposed multiplier improves \nthe areaxlime product as well as time requirement while \nthe other three improve area at the expense of both. time \nrequirement and the factor areaxtime. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R035-0.pdf",
+    "source_sha256": "c958ffd3645a4141139ef377ebdbd8450a857c1fa683b1aa1b7d7bf1021b53ae"
+  },
+  {
+    "evidence_id": "R035-P005-B00078",
+    "paper_id": "R035",
+    "pdf_page": 5,
+    "bbox": [
+      303.1000061035156,
+      747.3901977539062,
+      323.7556457519531,
+      756.2144775390625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1080 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R035-0.pdf",
+    "source_sha256": "c958ffd3645a4141139ef377ebdbd8450a857c1fa683b1aa1b7d7bf1021b53ae"
+  },
+  {
+    "evidence_id": "R035-P006-B00079",
+    "paper_id": "R035",
+    "pdf_page": 6,
+    "bbox": [
+      108.5,
+      94.32066345214844,
+      310.139892578125,
+      216.38381958007812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "R.L. Rivest, A. Shamir and L. Adleman. A method for \nobtaining \nsignatures \nand \npublic-ke.v \ncryptosystemr. \nCommunication of ACM. vol. 21, pp. 120-126, 1978. \nW. Diffic and M.E. \nHellman, \nNew direclions \nin \ncryptogrophy, IEEE Transactions on Information Theory, \nvol. 22, pp. 644-654, 1976. \nT. EIGamal, A public-key c'yptosysrems and signnturv \nscheme based on discrete logarithms, IEEE Transactions on \nInformation Theory. vol. 3 I ,  no. 4; pp. 469-472, 1985. \nC. K. KO?; High speed RSA implementalion. Technical \nreport, RSA Laboratories. RSA Data Security Inc. CA, \nversion 2, I 994. \nC.H. Lim. H.S. Hwane and P.J. Lee. Fast modular \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R035-0.pdf",
+    "source_sha256": "c958ffd3645a4141139ef377ebdbd8450a857c1fa683b1aa1b7d7bf1021b53ae"
+  },
+  {
+    "evidence_id": "R035-P006-B00080",
+    "paper_id": "R035",
+    "pdf_page": 6,
+    "bbox": [
+      109.0999984741211,
+      215.13467407226562,
+      307.92498779296875,
+      318.9832458496094
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "~ \nreduction wirh precompatation. In Proceedings of Korea- \nJapan Saint Workshop on Information Security and \nCryptology; Lecture Notes in Computer Science, vol. 488; \npp. 323-334, 1991. \nD.E. Knuth, \nThe \narr \nof \ncomputer ' programming: \nseminumerical algorithms, vol 2. 2\"d Edition, Addison- \nWesley, Reading, Mass._ 1981. \nD. Zuras, On squaring and multiplying large integers, In \nProceedings of International Symposium on Computer \nArithmetic, IEEE Computer Society Press, pp. 260-271, \n1993. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R035-0.pdf",
+    "source_sha256": "c958ffd3645a4141139ef377ebdbd8450a857c1fa683b1aa1b7d7bf1021b53ae"
+  },
+  {
+    "evidence_id": "R035-P006-B00081",
+    "paper_id": "R035",
+    "pdf_page": 6,
+    "bbox": [
+      318.0,
+      67.82066345214844,
+      536.2900390625,
+      287.0836486816406
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "[8] \nS.F. Dhem, Design of an eflcient public-key cyprographic \nlibrary for RISC-based smart cards, Ph.D. Thesis, Faculty \nof Applied Science. Catholic University of Louvain, May \n1998. \n191 \nM. Sung, F. Madtener. h4. Emst and S.A. Huss, A \nreconfigurable coprocessor for finite field multiplication in \nGF(2'7, Proc. of IEEE Workshop on Heterogeneous \nReconiigurablc systems on Chip, Hamburg, Germany, 2002. \n[IO] C. Paar, A new architecture for a parallel finite field \nmultiplier with low complex;@ based on cnmposile fjelds, \nIEEE Transactions on Computers, vol. 45, no. 7, pp. 856- \n861, 1996. \n1111 Z. Navabi. I'HDL - anacusis and modelling qf digital \nsystems, 2\"d Edition, MacCrawHill, 1998. \n[ 121 P.J. Ashenden, Recursive and Repetitive Hardware \nModels in VHDL, Joint Technical Report, TR \n160/12/93/ECE, University of Cincinnati, and TR 93- \n19, University of Adelaide, 1993. \n[I31 Xilinx, \nInc. \nFoundation \nSeries \nSofmare. \nhttp://w,ww.xilinx.com. \n[I41 S.H. Kim, I. H. Ryu, A high speed and low power I'LSl \nmultiplier using a redundant binary Booth encoding, Proc. \nof 6Ih Korean Semiconductor Conference, PA-30, 1999. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R035-0.pdf",
+    "source_sha256": "c958ffd3645a4141139ef377ebdbd8450a857c1fa683b1aa1b7d7bf1021b53ae"
+  },
+  {
+    "evidence_id": "R035-P006-B00082",
+    "paper_id": "R035",
+    "pdf_page": 6,
+    "bbox": [
+      298.8999938964844,
+      748.8091430664062,
+      319.6666259765625,
+      757.8568725585938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1081 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R035-0.pdf",
+    "source_sha256": "c958ffd3645a4141139ef377ebdbd8450a857c1fa683b1aa1b7d7bf1021b53ae"
+  }
+]

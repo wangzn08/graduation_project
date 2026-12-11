@@ -1,0 +1,212 @@
+JOURNAL OF LATEX CLASS FILES, VOL. 14, NO. 8, AUGUST 2021
+4
+35, 851, and 57, 637, corresponding to 277, 561, and 901 64-
+bit words. With TC3, this leads to five KA applications on
+sub-polynomials of 93, 187, and 301 words, respectively. We
+determine the optimal KA threshold by measuring execution
+time while sweeping the threshold (using the ISE-based 64-
+bit by 64-bit carryless multiplication with our proposed ac-
+celerator). Fig. 3 shows how the execution time varies as the
+threshold value is changed. Although using thresholds of 6,
+6, and 5 in KA for HQC-128, HQC-192, and HQC-256 is
+slightly slower than using 12, 12, and 10, we adopt these
+values as the thresholds in our implementation. The rationale is
+that they enable a memory-access–optimized design, allowing
+us to minimize load/store operations by keeping operands and
+intermediate values in registers as much as possible.
+A[5]B[5]
+A[0]B[0]
+A[2]B[5]
+A[0]B[3]
+C[0]
+C[5]
+C[10]
+A[0]B[5]
+C[0]
+C[1]
+Rotate
+Accumulate
+C
+r[0]
+r[1]
+r[2]
+r[3]
+r[2]
+r[3]
+r[0]
+r[1]
+Fig. 4. Proposed PS-based 6-word Schoolbook Multiplication
+2) Memory-access Minimization Strategy for PM: In the
+previous section, we selected KA thresholds of 6, 6, and
+5 for HQC-128, HQC-192, and HQC-256, respectively, al-
+though they are not optimal. These thresholds, however, enable
+a highly efficient schoolbook multiplication by minimizing
+memory accesses, yielding better overall performance. For 5-
+or 6-word (64-bit) polynomial products, we propose a product-
+scanning (PS)–based carryless multiplication method (Fig. 4)
+[21]. Both input polynomials are first fully loaded into the
+Ibex general-purpose registers, after which 64-bit by 64-bit
+carryless multiplications are executed column-wise from left
+to right, and within each column from top to bottom.
+To accumulate partial products efficiently, we propose a
+rotating-accumulator scheme that requires only four registers,
+rather than the n accumulators typically used in naive imple-
+mentations. After completing the i-th column, the lower two
+accumulators are written to C[i] and then rotated to serve as
+the upper accumulators for the (i+1)-th column (Right side in
+Fig. 4 shows the example for first two columns); this procedure
+repeats until the final column is processed. Overall, our method
+fits within 30 registers (12 for the multiplicand, 12 for the
+multiplier, 4 for the accumulators, and 2 for temporaries),
+so memory accesses occur only when loading operands and
+storing the per-column outputs. Consequently, the number of
+memory-access operations is reduced from 120 (resp. 85) in
+the conventional PS approach to 46 (resp. 38) for 6-word (resp.
+5-word) multiplication [21]. As a result, KA with threshold
+6 (security levels 1 and 3) and threshold 5 (security level
+5) consumes 91,449, 288,214, and 783,935 cycles, providing
+performance improvements of 38.3%, 37.3%, and 25.6% over
+KA with the optimal threshold shown in Fig. 3.
+TABLE IV
+RESOURCE UTILIZATION ON ARTIX-7 FPGA (ISE M: UNIFIED
+CARRYLESS MULTIPLIER, ISE K: KECCAK ACCELERATOR.)
+Components
+LUTs
+Regs
+DSPs
+BRAM
+Ibex†
+7,014
+6,200
+10
+32
+Ibex†+M
+7,700 (+9.8%)
+6,326 (+2.1%)
+10
+32
+Ibex†+M+K
+11,564 (+64.9%)
+8,083 (+30.4%)
+10
+32
+Ibex‡
+12,780 (+82.2%)
+6,882 (+11%)
+10
+32
+†:maxperf, ‡: maxperf-pmp-bmbalanced
+IV. EXPERIMENTAL RESULTS
+Table IV summarizes the area overhead of the proposed
+accelerators synthesized using Xilinx Vivado v2022.02 with
+xc7a35tcg324-1. The carryless multiplier adds 686 LUTs
+(Look-Up Tables) and 126 FFs (Flip-Flops), increasing LUT
+and FF utilization by 9.8% and 2.1% over the baseline, respec-
+tively. Integrating both the carryless multiplier and the Keccak
+accelerator increases the overhead to 4,550 LUTs and 1,757
+FFs, corresponding to 64.9% and 30.4% increases. The higher
+cost is mainly due to the complexity of the Keccak permutation
+and its 1600-bit internal state. Ibex core synthesized with
+maxperf-pmp-bmbalanced option (denoted as Ibex‡)
+provides several bit-manipulation instructions [6] including
+native carryless multiplication instructions such as clmul,
+clmulh, and clmulr
+4 with the increase of the hardware
+resources compared to the maxperf which is our baseline
+hardware option.
+TABLE V
+EXECUTION TIME (KCYCLES) AND PERFORMANCE GAIN (THE SPEEDUP
+OF THIS WORKS IS MEASURED RELATIVE TO THE HQC BASELINE. ISE M:
+UNIFIED CARRYLESS MULTIPLIER, ISE K: KECCAK ACCELERATOR)
+Version
+Level
+KeyGen
+Encaps
+Decaps
+HQC Baseline
+(SW: KA) [1]
+HQC-128
+47,761.4
+95,293.3
+144,408.6
+HQC-192
+144,247.3
+288,153.0
+434,200.3
+HQC-256
+349,089.3
+697,532.4
+1,050,061.7
+This work
+(SW: TC+KA)
+HQC-128
+19,412.5 [×2.46]
+38,600.4 [×2.47]
+59,367.0 [×2.43]
+HQC-192
+59,210.4 [×2.44] 118,079.2 [×2.44] 179,089.6 [×2.42]
+HQC-256 136,028.9 [×2.57] 271,412.0 [×2.57] 410,800.7 [×2.56]
+This work
+(SW: KA,
+ISE: native M)
+HQC-128
+2,397.3 [×19.92]
+4,542.3 [×20.98]
+8,074.7 [×17.88]
+HQC-192
+6,390.6 [×22.57] 12,370.1 [×23.29] 20,161.4 [×21.54]
+HQC-256 13,639.2 [×25.59] 26,407.4 [×26.41] 42,608.1 [×24.64]
+This work
+(SW: KA,
+ISE: M)
+HQC-128
+2,285.2 [×20.90]
+4,291.8 [×22.20]
+7,715.9 [×18.72]
+HQC-192
+6,042.1 [×23.87] 11,617.5 [×24.80] 19,089.8 [×22.75]
+HQC-256 12,491.8 [×27.95] 24,044.6 [×29.01] 39,068.1 [×26.88]
+This work
+(SW: KA,
+ISE: M, K)
+HQC-128
+1,679.1 [×28.44]
+3,232.1 [×29.48]
+5,774.2 [×25.01]
+HQC-192
+5,011.2 [×28.78]
+9,604.0 [×30.00] 15,312.2 [×28.36]
+HQC-256 10,925.3 [×31.95] 20,940.5 [×33.31] 33,191.8 [×31.64]
+This work
+(SW: TC+KA,
+ISE: M)
+HQC-128
+1,782.4 [×26.80]
+3,278.9 [×29.06]
+5,785.1 [×24.96]
+HQC-192
+4,455.6 [×32.37]
+8,402.6 [×34.29] 13,776.9 [×31.52]
+HQC-256
+8,832.5 [×39.52] 16,655.3 [×41.88] 26,772.2 [×39.22]
+This work
+(SW: TC+KA,
+ISE: M, K)
+HQC-128
+1,144.2 [×40.58]
+2,153.5 [×42.94]
+3,746.5 [×37.56]
+HQC-192
+3,309.5 [×42.33]
+6,192.1 [×45.10]
+9,687.1 [×43.50]
+HQC-256
+6,979.5 [×48.21] 13,028.7 [×51.47] 20,086.9 [×50.31]
+Table V summarizes the speedups of our HW/SW co-
+optimized HQC over the baseline HQC software (all code
+compiled with the 32-bit RISC-V GCC toolchain at -O3).
+On the SW side, we enhance PM by incorporating a hybrid
+TC+KA scheme, whereas the HQC reference uses KA only;
+this SW using TC+KA improves the performance by at least
+4clmul (resp. clmulh) returns the lower (higher) 32-bit of 32-bit by 32-bit
+carryless multiplication.

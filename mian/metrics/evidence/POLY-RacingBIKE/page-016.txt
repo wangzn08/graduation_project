@@ -1,0 +1,61 @@
+16
+Racing BIKE: Improved Polynomial Multiplication and Inversion in Hardware
+H-Function
+K-Function
+L-Function
+Register Bank
+Memory Bank
+Sampler h0, h1
+Inversion
+Multiplier
+BFIter
+HW
+TH
+Keccak
+FSM
+clk
+resetn
+/
+instruction
+busy
+done
+/
+randomness
+/
+data_in
+/
+data_out
+Figure 7: Top-level view of the united hardware design.
+beneﬁcial for a hardware design of BIKE. Second, we report implementation results for the
+proposed sparse multipliers and compare them to designs from the literature. Third, we
+demonstrate the scalability of our inversion module by presenting implementation results
+for diﬀerent conﬁgurations. Fourth, since both – the multiplication and inversion – inﬂuence
+the footprint and performance of the key generation, we provide dedicated implementation
+results for a stand-alone key generation design. Fifth, we present the implementation results
+of the united hardware design and compare it to other implementations of code-based
+PQC schemes. We generate all results for an Artix-7 XC7A200T FPGA manufactured by
+Xilinx.
+4.1
+New Random Oracles
+As described in Section 3.2, BIKE’s new speciﬁcation [ABB+21] updates the random oracles
+from AES-256 and SHA2 to an uniﬁed Keccak core. To test how the design choice of
+cryptographic primitives eﬀects the performance of hardware implementations, we compare
+the implementations of the original VHDL code2 from [RBMG21] with our adapted version
+applying the new speciﬁcation with a replaced Keccak core. We performed no other
+optimizations for a fair comparison.
+Table 2 reports the comparisons for the encapsulation and decapsulation. For both
+KEM algorithms and all hardware conﬁgurations, the adapted versions achieve slightly
+better results in terms of area and latency. Especially the number of required registers
+decreases by roughly 880 in the adapted implementation for all designs. To this end,
+these implementation results show that the modiﬁcations of the random oracles are indeed
+beneﬁcial for hardware implementations of BIKE.
+4.2
+Multiplier
+Table 3 shows the implementation results for our two multiplier designs conﬁgured for
+the lowest security level of BIKE, i.e., for r = 12 323. The ﬁrst design is the general
+sparse multiplier where the sparse polynomial always has a ﬁxed Hamming weight, i.e.,
+the Hamming weight is determined before synthesis. In BIKE, such cases occur in the
+key generation and decapsulation where |psparse| = w/2. The second design reads the
+Hamming weight of the sparse polynomial via an input interface. Hence, it can be used
+for all multiplications required in BIKE. Additionally, the design performs the encoding
+2The authors published their code at https://github.com/Chair-for-Security-Engineering/BIKE/

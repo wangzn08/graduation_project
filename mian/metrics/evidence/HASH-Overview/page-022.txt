@@ -1,0 +1,45 @@
+Kђѐѐюј implementation overview
+2. Implementation techniques
+• Except for the points in the set x + y = 0, the points Ni(x, y)T stay in column x, take
+all the positions such that y ̸= −x and come back to their initial position aĞer a cycle
+of length 4.
+For coordinates satisfying x + y = 0, r[N−j(x, y)T] is a constant so clearly 2 divides O(4, x, y).
+For the other coordinates, it suﬃces to check that the sum of the round constants over the 4
+coordinates y ̸= −x in each column is zero modulo 2.
+The Inplace32BI implementation exploits this by unrolling 4 rounds [9].
+2.5.1.2
+Special case: interleaving factor 4
+We now look at the speciﬁc case of an in-place implementation using an interleaving of
+factor s = 4, e.g., to implement Kђѐѐюј-f [1600] using 16-bit operations or to implement
+Kђѐѐюј-f [800] using 8-bit operations. Extending the same reasoning from the previous case
+s = 2, we see that O(4, x, y) ∈{0, 2} (mod 4) for all coordinates x, y. This implies that aĞer
+8 rounds, we have O(8, x, y) = 2O(4, x, y) = 0 (mod 4) and all the words within the lanes
+are back to their initial positions.
+If unrolling 8 rounds is a problem, we can unroll 4 rounds and compute O(4, x, y) to see
+how words are stored. Fortunately, O(4, x, y) = 0 (mod 4) for all x, y coordinates except
+(0, 1), (0, 2), (0, 3), (0, 4), for which O(4, x, y) = 2 (mod 4). So aĞer 4 rounds it suﬃces to
+interchange A[x, y, ζ] with A[x, y, ζ + 2] for the x, y coordinates in the set above.
+2.6
+Processing slices
+In this section, we discuss implementation techniques that are essentially hardware-oriented.
+They consist in processing together a slice or a group of slices, either with consecutive z
+coordinates or with constant coordinate z modulo some number.
+2.6.1
+Processing consecutive slices
+The idea of processing consecutive slices in a hardware circuit comes from Jungk and Apfel-
+beck [20]. While the state of Kђѐѐюј-f [25w] can be seen as an array of 25 lanes of w bits, the
+transposed view is to see it as an array of w slices of 25 bits each. The function of ρ is to
+disperse bits across diﬀerent slices, but all the other operations work in a slice-oriented way.
+More precisely, π and χ work in each slice independently, and for θ the output slice z de-
+pends on the input slices z −1 and z. Hence, a hardware implementation can process groups
+of n slices with consecutive z coordinates, where n divides w. The number n of consecutive
+slices can serve as a parameter for speed-area trade-oﬀs.
+The round function needs to be rescheduled to perform the operations as π ◦ρ ◦θ ◦ι ◦χ.
+Note that ρ and π can be interchanged, so that π can be grouped with the other slice-oriented
+operations. To start the permutation, one has to compute π ◦ρ ◦θ and to end it ι ◦χ.
+Jungk and Apfelbeck implemented Kђѐѐюј-f [1600] using n = 8 consecutive slices, with
+extra registers to manage the fact that θ makes the last slice of a group interact with the
+ﬁrst slice of the next group. Inter-slice dispersion ρ is implemented in part by an appropriate
+addressing of RAM and in part by extra registers. This resulted in a compact implementation
+[20], see also Table 4.5.
+22 / 59

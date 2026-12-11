@@ -1,0 +1,244 @@
+T0
+T1
+Tt
+Ȝ0
+Ȝ1
+Ȝt
+Ǆ0
+Ǆ1
+Ǆt
+ș
+de
+dĮDQG
+ İ
+k
+l
+Decision
+Signal
+0
+Register T
+Register Ȝ
+Register Ǆ
+S_RAM
+S
+S
+d
+d
+do
+X
+de
+(
+)
+i
+B
+a
+-
+(
+)
+i
+B
+8
+YN-i
+do
+=0?
+(
+)
+i
+B
+-
+R_RAM
+Controller
+Control
+Signal
+Clock
+Received 
+Word
+Decoded 
+Word
+Įt-1
+1
+1
+Į
+Į2
+Įt
+Įt+1
+Įt+2
+Įt+3
+Tt
+Multiplier m2
+Multiplier m3
+Inverse
+Įt-2
+Multiplier m1
+Tt
+S1
+S2
+S3
+S4
+S5
+S6
+S7
+S8
+0
+^
+\
+^
+even m1
+odd m1
+m3
+B
+i
+B
+0
+Fig. 4.
+Architecture of Proposed Low-Complexity RS Decoder
+In Table II, the amounts of hardware components required in
+decoding blocks are described; furthermore, the complexities
+of conventional 3-block decoder and the proposed decoder
+are also compared. Among the components listed in Table II,
+ﬁnite-ﬁeld multiplier requires much more logic resource than
+the others. It could be expected that the number of multipliers
+in the proposed decoder will be reduced by about 57%,
+compared with that of conventional 3-block decoder.
+Architecture of the proposed low complexity RS decoder
+is depicted in Fig. 4, in which all decoding steps are im-
+plemented sequentially. The decoder could be summarized as
+three register groups, register T, λ, γ, and three multiplier
+groups, multiplier m1, m2, m3. Each register group consists of
+t+1 m-bit subregisters, and each multiplier group consists of
+t+1 ﬁnite-ﬁeld multipliers. All the registers are synchronized
+by the data clock of received word. Managed by control signal
+and decision signal, multiplexers reconﬁgure the decoder to
+accommodate the three decoding blocks. In the following
+description, it is assumed for convenience that the parameter
+ε is taken as 1, δ is odd, and t is even.
+A complete decoding procedure is described as follows.
+Once a received word is available at the input, a decoding
+process is started.
+Firstly, registers T and λ along with multiplier m1 and m2
+are devoted to CS. All subregisters in T and λ are initialized
+with zero. Register T and the ﬁrst t−1 subregisters of λ are
+engaged in computing the 2t syndrome symbols, and the last
+two subregisters of λ are idle. Multiplicands of m1 and m2
+are set to
+
+α, α2, · · · , αt+1
+and
+
+αt+2, αt+3, · · · , α2t, 0, 0
+
+,
+respectively. Registers T and λ are updated by the adders
+nearby. Received word symbols are fed to the adders updating
+registers T and λ, and buffered by R RAM, a K × m-bit
+random access memory (RAM), also. Syndrome symbols are
+computed by repeating multiplications and additions as (1).
+Thus, after N clock cycles, the contents in registers T and
+λ are (s0, s1, · · · , st) and (st+1, st+1, · · · , s2t−1, 0, 0). Then
+registers T and λ are serialized to shift syndrome symbols into
+TABLE III
+STATES OF MULTIPLEXERS IN THE DECODER
+Stage
+S1
+S2
+S3
+S4
+S5
+S6
+S7
+S8
+Horner
+1
+3
+1
+1
+1
+-
+-
+-
+Syndrome Store
+2
+-
+2
+-
+-
+-
+-
+-
+iBM
+2
+2
+1
+2
+2
+2
+2
+X
+Computing Ω(x)
+2
+2
+-
+-
+-
+-
+-
+2
+Chien&Forney
+-
+1
+3
+-
+-
+1
+1
+1
+(“-” denotes Don’t Care, and “X” denotes Determined by Decision Signal.
+The digit 1,2 or 3 denotes the port to which the multiplexers are switched.)
+S RAM, a 2t×m-bit RAM for buffering syndrome sequence.
+Secondly, FEP using iBM are carried out. Syndrome sym-
+bols are transferred from S RAM to register T. In this stage,
+the decoder operates as the circuits presented by Reed [6].
+Register λ stores the coefﬁcients of Λ(k)(x), while register
+γ stores the coefﬁcients of Γ (k)(x) in iBM. After 2t cycles,
+iBM ﬁnishes with the coefﬁcients of Λ(x), (λ0, λ1, · · · , λt),
+in register λ. Then, syndrome symbols are shifted to register T
+again to be multiplied by Λ(x) in register λ. According to (3),
+the coefﬁcients of Ω(x) are produced one by one at the dis-
+crepancy d, and then shifted into register γ. Thus, after 2t more
+cycles, the contents in register γ are (ωt−1, ωt−2, · · · , ω0, 0).
+Lastly, since Λ(x) and Ω(x) has already been in registers
+λ and γ, algorithms Chien and Forney of DEP are carried
+out. Registers λ and γ are updated by multipliers m1 and
+m3 respectively. The multiplicands of multiplier m1 are set as
+
+1, 1, α2, α2, α4, α4, · · · , αt−2, αt−2, αt
+, and those of m3 are
+
+αt−1, αt−2, · · · , α, 1, 0
+
+. The register X is initialized with 1,
+and multiplied by α once a clock cycle. The DEP lasts for K
+clock cycles, from i = 1 to K. At the ith cycle, the contents
+of registers γ are
+(ωt−1(αi)t−1, ωt−2(αi)t−2, · · · , ω1αi, ω0, 0),
+and, therefore, the sum of subregisters in γ is Ω(αi) =
+Ω(α−(N−i)). Besides, the contents of register λ are
+(λ0, λ1, λ2(αi)2, λ3(αi)2, · · · , λt−1(αi)t−2, λt(αi)t),
+and, thus, do = Λ′(αi) = Λ′(α−(N−i)), while de is the sum
+of even items in Λ(α−(N−i)). The error magnitude YN−i is
+computed by dividing Ω(α−(N−i)) with Λ′(α−(N−i)) as (5).
+Λ(α−(N−i)) can be obtained by adding de to the product of
+do and register X= α−(N−i). At this cycles, received symbol
+rN−i is also read from R RAM. With evaluations of the error-
+locator polynomial Λ(α−(N−i)) and error magnitudes YN−i,
+errors can be corrected immediately: if Λ(α−(N−i)) = 0,
+rN−i +YN−i is output as decoded code symbol; otherwise,
+rN−i is output.
+To clarify the reconﬁguration of the decoder, states of the
+multiplexers during each decoding stage are listed in Table III.
+In Fig. 4, the multiplexing ports are marked by the lines on
+the wire ends.
+The decoding speed of this structure is determined by
+the critical path, which calculates the discrepancy d and
+291
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 11:08:30 UTC from IEEE Xplore.  Restrictions apply. 

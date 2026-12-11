@@ -1,0 +1,113 @@
+6.2
+Overall Complexity of the Multiplier
+We deduce the overall complexity of our multiplier (Table 4).
+We first give the number of operating blocks. Their
+corresponding space complexity is denoted by S, and their
+time complexity is denoted by D. Thus, the space complexity
+is given by:
+ð4m  3ÞSðMulÞ þ 3SðFFTÞ þ SðCoeffRedÞ:
+Similarly, the critical path of this architecture gives the
+delay of our multiplier:
+3DðMulÞ þ 2DðFFTÞ þ DðCoeffRedÞ:
+With the previous expression of the complexity of FFT
+block ((31) and (32)), RedCoeff (Table 2), and Mult (Table 1),
+we find the space complexity in terms of the number of XOR
+and AND gates.
+6.2.1 Asymptotic Complexity in n
+In this part, we consider that  ¼ m which is a correct
+asymptotic assumption that simplifies the formulations. In
+order to construct a DPS-FFT multiplier, we must have n 
+rm and r  m=3, where n is the degree of the field IF2n. This
+implies that n  m2=3, and the best n are such that
+m ﬃ
+ﬃﬃﬃﬃﬃ
+3n
+p
+. In Table 3, we give the complexity for this case
+(we suppose that HWðZÞ  3 and deg cðÞ  6 and N  2,
+which corresponds to practical situations).
+We also give in Table 3 the complexity of the best known
+method, regarding space and time complexity, to perform
+binary field multiplication. Specifically, we give the com-
+plexity of the multiplier of [11], which has asymptotically
+the smaller space complexity. We also give the complexity of
+[6], which is better than [11] for smaller field. We do not give
+the complexity of [23] and [1], which also present subqua-
+dratic space complexity multipliers, since their complexities
+are worse than [6].
+We can remark that our approach has a space complexity
+with the same order as [11], i.e., Oðn1:31Þ. But we improve by
+33 percent. Our multiplier is also 18 percent faster than the
+multiplier of [11].
+The multiplier of Fan and Hasan has space complexity
+with order Oðn1:56Þ but it is, in general, faster than our
+multiplier. But, the Fan-Hasan approach is available only
+when n is a power of two or three. Our method is more
+general and is available for all n.
+In Table 5, we give for different field sizes, a correspond-
+ing ADPS. We constructed such ADPS using the method of
+Section 4.2. These ADPSs admit an FFT multiplier. We do
+not give the polynomial pðXÞ, which defines the field, but it
+can be recovered by factoring the determinant given in (25).
+In each field,  satisfies pðÞ ¼ 0.
+In this table, we also give the corresponding complexity
+of DPS-FFT multiplier and Fan-Hasan multiplier using the
+formulas of Table 3. We can see that our multiplier
+becomes better than the Fan-Hasan multiplier around
+3,000 bits. This is due to the constant factor in n1:31. We
+could get better complexity if we could improve the
+multiplication by the constant i and i. We point out,
+even if the given examples do not show it, that our method
+is available for field size recommended by NIST [3].
+7
+OTHER OPERATIONS
+For a practical use of ADPS multiplication, some additional
+operations could be necessary like conversion to classical
+polynomial systems, testing the equality of two elements,
+squaring, inversion, etc. We present here several methods to
+perform these operations.
+7.1
+Squaring
+Let U be an element expressed in an ADPS system S ¼
+ð; r; ; m; c; pÞ as
+U ¼ Pm1
+i¼0
+Pr1
+j¼0 ui;jjiðmod pÞ,
+with
+ui;j 2 f0; 1g. To compute A ¼ U2, we use the well-known
+property which states that the squaring of polynomial in
+IF2½;  consists in just multiplying the exponents by two
+U2 ¼
+X
+m1
+i¼0
+X
+r1
+j¼0
+ui;j2j2i
+ðmod pÞ:
+This computation is free of computation. After that, we
+just have to perform a reduction modulo n  cðÞ, and
+then, a reduction of the coefficients to have the ADPS
+representation of U2.
+Algorithm 5. ADPS squaring
+Require: One ADPS ð; r; ; m; c; pÞ and one element of IF2n,
+U ¼ ðu0ðÞ; . . . ; um1ðÞÞ
+Ensure: W.
+Polynomial squaring in ðIF2½Þ½.
+AðÞ  Pm1
+i¼0
+Pr1
+j¼0 ui;j2j2i
+Polynomial reduction. BðÞ  AðÞ mod ðm  cðÞÞ
+Coefficients reduction. WðÞ  CRðBðÞÞ
+BAJARD ET AL.: SUBQUADRATIC SPACE COMPLEXITY BINARY FIELD MULTIPLIER USING DOUBLE POLYNOMIAL REPRESENTATION
+1595
+TABLE 3
+Complexity Comparison of Multiplication in GFð2nÞ
+FH
+ ¼ [6], where for binary n ¼ 2t, for ternary n ¼ 3t.
+TABLE 4
+Complexity of DPS-FFT Architecture
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 11:05:21 UTC from IEEE Xplore.  Restrictions apply. 

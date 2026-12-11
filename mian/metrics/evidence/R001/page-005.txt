@@ -1,0 +1,175 @@
+376 
+K. Latif et al. 
+again. This process continues till all message blocks are processed. At the end, state 
+of A_Reg is truncated to the desired length of hash output. 
+4 
+Implementation Results 
+The design has been implemented on Xilinx Virtex 5 and Virtex 6. The resulting 
+clock frequencies and area utilization after place and route are reported. Table 1 
+shows achieved area consumption (ܣݎ݁ܽ), clock frequency ( ܨ௠௔௫), throughput (ܶܲ) 
+and throughput per area (ܶܲܣ) for implemented designs. The ܤ݈݋ܿ݇ ܵ݅ݖ݁ is the block 
+size of message in bits and ܰ௖௟௞ is the number of clock cycles required for hash of a 
+single message block. 
+Table 1. Results for Keccak. ܨ௠௔௫ in MHz, ܣݎ݁ܽ in Slices, ܶܲ in Gb/s and ܶܲܣ in Mbps/Slice. 
+Device ࡺࢉ࢒࢑
+Keccak-256 
+Keccak-512 
+࡮࢒࢕ࢉ࢑  
+ࡿ࢏ࢠࢋ 
+ࡲ࢓ࢇ࢞ ࡭࢘ࢋࢇ
+ࢀࡼ 
+ࢀࡼ࡭ ࡮࢒࢕ࢉ࢑
+ࡿ࢏ࢠࢋ
+ࡲ࢓ࢇ࢞ ࡭࢘ࢋࢇ
+ࢀࡼ 
+ࢀࡼ࡭ 
+Virtex 6 24 
+1088 
+301.57 
+915 
+13.67 14.94
+576 
+291.21
+1015 
+6.99 
+6.89 
+Virtex 5 24 
+1088 
+275.56 1333 12.49
+9.37 
+576 
+263.16
+1197 
+6.32 
+5.28 
+5 
+Comparison with Previous Work 
+Table 2 shows the comparison of results with previously reported implementations in 
+terms of throughput, area and throughput per area. E. Homsirikamol et al. [12] 
+discussed and reported their results for various architectures of Keccak using  
+ 
+Table 2. Comparison of Keccak Implementations. ܨ௠௔௫ in MHz, ܣݎ݁ܽ in Slices, ܶܲ in Gbps 
+and ܶܲܣ in Mbps/Slice 
+Author(s) 
+Device 
+Keccak-256 
+Keccak-512 
+ࡲ࢓ࢇ࢞ ࡭࢘ࢋࢇ
+ࢀࡼ 
+ࢀࡼ࡭ 
+ࡲ࢓ࢇ࢞ 
+࡭࢘ࢋࢇ
+ࢀࡼ 
+ࢀࡼ࡭ 
+This work 
+Virtex 6 301.57
+915 
+13.67 14.94
+291.21 
+1015
+6.99 
+6.89 
+This work 
+Virtex 5 275.56
+1333 12.49
+9.37 
+263.16 
+1197
+6.32 
+5.28 
+Keccak Team [6] 
+Virtex 5 122.00
+1330 
+5.20 
+3.91 
+- 
+- 
+- 
+- 
+Strömbergson [7] Spartan3A 85.00 
+3393 
+4.80 
+1.41 
+- 
+- 
+- 
+- 
+Strömbergson [7] 
+Virtex 5 118.00
+1483 
+6.70 
+4.52 
+- 
+- 
+- 
+ 
+Baldwin et al.[8] 
+Virtex 5 195.73
+1971 
+6.26 
+3.17 
+195.73 
+1971
+8.52 
+4.32 
+Matsuo et al. [9] 
+Virtex 5 205.00
+1433 
+4.20 
+2.93 
+- 
+- 
+- 
+- 
+Akin et al. [10] 
+Spartan 3 81.40 
+2024 
+3.46 
+1.71 
+- 
+- 
+- 
+- 
+Akin et al. [10] 
+Virtex-II 136.60
+2024 
+5.81 
+2.87 
+- 
+- 
+- 
+- 
+Akin et al. [10] 
+Virtex 4 142.90
+2024 
+6.07 
+3.00 
+ 
+- 
+- 
+- 
+Kris Gaj et al. [11]
+Virtex 5 238.38
+1229 10.81
+8.79 
+276.86 
+1236
+6.64 
+5.37 
+E. Hom. et al. [12]
+Virtex 6 
+- 
+1165 11.84 10.17
+- 
+1231
+7.23 
+5.87 
+E. Hom. et al. [12]
+Virtex 5 
+- 
+1395 12.77
+9.16 
+- 
+1220
+6.56 
+5.37 

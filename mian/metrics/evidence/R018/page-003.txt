@@ -1,0 +1,127 @@
+ 
+Fig. 3. 
+Proposed KECCAK fault detection scheme 
+The Round Output Register (ROR) and Round Pipeline 
+Register (RPR) store the output hash and the intermediate hash 
+values respectively, while the two comparator registers (CR1 
+and CR2) are implemented for comparison. The first 
+KECCAK block round (KB1,j) computes the intermediate hash 
+message using the input round and then stores it in the RPR. 
+However, The second KECCAK block round (KB2,j) 
+computes the hash output using intermediate message and 
+then stores it in the ROR. Where j is the round number. 
+The KB1,j and KB2,j should be have equivalent critical 
+path. The registers (RPR, ROR, CR1, CR2) are loaded in each 
+clock cycle to execute the hash and the detection procedure as 
+presented in table 2. 
+TABLE 2.     KECCAK SEQUENCE FAULT DETECTION 
+Clock cycles 
+Detection process 
+KB1,j 
+KB2,j 
+1 
+Data loading 
+Even cycles CR1← RPR 
+EF2←CR2 ⊕ ROR 
+Hash 
+Re-Hash
+Odd cycles 
+CR2← ROR 
+EF1←CR1 ⊕ RPR 
+Re-Hash 
+Hash 
+As presented in table 2: 
+• The CR1 is loaded in even clock cycles and the CR2 is 
+loaded in odd clock cycles to store up the message 
+output and to perform the error checking. 
+• The RPR and the ROR are loaded in all clock cycles. 
+• The error checking of KB1,j is performed in odd clock 
+cycles. Yet, the detection fault in KB2,j is executed in 
+even clock cycles. 
+As seen in table 2 and figure 3, each KECCAK block 
+round operations should switch exchange between the hash 
+and re-hash processing at each clock cycle. 
+The 1st error checking will be executed in the 3rd cycle 
+when the first KECCAK block output, in the hash process is 
+compared to the first block output in the re-hash execution. 
+The KECCAK processing will perform 49 clock cycles to 
+execute all the 24 KECCAK round. 
+IV. FAULT DETECTION EVALUATION  
+In this section, we present and discuss the fault detection 
+experiments results which were performed to evaluate the 
+robustness of the proposed KECCAK fault detection scheme 
+against the fault attacks. To verify the robustness of our 
+scheme, a series of fault simulations are performed using 
+VHDL language. Two fault models are considered: multiple-
+bit faults and single-bit faults. 
+The faults have been injected exhaustively in all possible 
+location: 
+• 
+In all KECCAK block round (KB1,j and KB2,j) 
+• 
+In the pipeline registers (RPR and ROR) and 
+comparator registers (CR1 and CR2) 
+We first analyzed our scheme robustness against the 
+single-bit faults where the fault is randomly injected into a 
+single bit in one of the possible location. The security 
+simulations are performed using 2,000,000 single faults and 
+the results are presented in table 3. 
+TABLE 3.     PROPOSED KECCAK FAULT DETECTION 
+Type of Faults 
+Fault coverage (%) 
+Undetected fault 
+Detected fault 
+Single-bit 
+0.658 
+99.342 
+Multiple-bit 
+N = 2 
+0.33 
+99.67 
+N = 3 
+0.076 
+99.924 
+N = 4 
+0.018 
+99.982 
+N = 5 
+0.009 
+99.991 
+N = 6 
+0.003 
+99.997 
+Random 
+0.004 
+99.996 
+ 
+The detected faults percentage is calculated as the division 
+of the detected faults number by the single-bit faults number. 
+As presented in table 3, the percentage of the undetected 
+single-bit fault is 0.658%, however the majority single-bit 
+faults part is detected: about 99.342%. The undetected fault 
+will be occurred if the same single fault is injected twice in the 
+same location at one clock cycle.     
+In the second simulation, we analyzed the KECCAK 
+robustness against the multiple-bit faults where the injected 
+faults affect more than one bit. The security simulations are 
+performed using 6 tests different by the multiplicity of fault 
+(N) where each test consists of 2,000,000 multiple faults and 
+the fault coverage are presented in table 3. 
+Block Round
+KB1,j
+RPR
+Comparator
+CR1
+Block Round
+KB2,j
+ROR
+Comparator
+CR2
+Round
+Output
+Round
+Input
+Error Flag (EF1)
+Error Flag (EF2)
+2020 32nd International Conference on Microelectronics (ICM)
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 11:04:24 UTC from IEEE Xplore.  Restrictions apply. 

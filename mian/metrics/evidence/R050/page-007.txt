@@ -1,0 +1,74 @@
+THIRUMOORTHI et al.: NOVEL FORMULATIONS OF M-TERM OVERLAP-FREE KARATSUBA BINARY POLYNOMIAL MULTIPLIERS
+1515
+Algorithm 1 Splitting the Operands for M-Term OFKM
+To multiply two 70-bit operands, three seven-term recur-
+rences are required whereas better performing circuits can be
+developed using two seven-term recurrences and one two-term
+recurrence as depicted in Fig. 4. Here, the last seven-term
+recurrence is replaced with one two-term recurrence which
+reduces the space and time complexity of the multiplier.
+All
+implementations
+in
+this
+work
+have
+used
+the
+above-detailed approach for both traditional M-term OFKM
+and proposed M-term OFKM-based multipliers.
+IV. COMPLEXITIES OF PROPOSED WORK
+It is evident that the space and time complexities for M-term
+OFKM-based multipliers depend on the size of the operands,
+the number of recurrent stages, and the partial products. From
+the above statement, it is obvious that when the value of M
+Fig. 3.
+Proposed optimization using two-term OFKM-based multipliers for
+the operand size of 2, 4, 6, and 8. When a stage is reached with an operand
+size of 2, 4, 6, or 8, this splitting method is used for all M.
+Fig. 4.
+Proposed optimization on 70-bit multiplier using seven-term multi-
+plier. (a) Existing method: seven-term in the final stage which needs excessive
+zero padding. (b) Proposed optimization: two-term in the final stage which
+avoids zero padding.
+increases, the space and time complexity also increase but
+the recurrent stages will be minimized. For example, consider
+the operand size n = 100, If we use a two-term multiplier,
+100 bits can be reduced to 100 (two-term) →50 (two-term) →
+25 (two-term) →13 (two-term) →7 (two-term) →4 (two-
+term) →2 (two-term).
+Even though the two-term has three partial products for each
+recurrence, number of recurrent stages required to complete
+100-bit multiplication is seven (two-term) recurrences. If we
+use eight-term multiplier, 100 bits can be reduced to 100
+(eight-term) →13 (eight-term) →2 (two-term). Here, to com-
+pute 100-bit multiplication using eight-term, two eight-term
+stages and one two-term stage can be used.
+As mentioned by Fan et al. [30], the space complexity of
+traditional KM and OFKM-based multipliers is the same,
+however, the time complexity is reduced in OFKM. For all
+M-term OFKM-based multipliers, one gate delay is removed
+in the critical path of each recurrent stages.
+Using (12)–(15) in Table VI, the theoretical boundaries for
+space and time complexities were determined and presented
+in Table VI where the following nomenclature is used.
+1) S(XOR,M-OFKM): Number of XOR gates required also
+called as additive cost.
+2) S(AND,M-OFKM): Number of AND gates required also
+called as multiplicative cost.
+3) D(M-OFKM): Combinational delay required to multiply
+the given operands.
+4) D⊕: Combinational delay of an XOR gate.
+5) D⊗: Combinational delay of an AND gate.
+6) n: Operand size (number of bits).
+To examine the theoretical complexities of both traditional
+KM- and OFKM-based multipliers, several multipliers were
+developed for various operand sizes recommended by NIST.
+These operands are the most commonly used binary fields
+among many previously proposed designs. n = 64, 93, 128,
+233, 256, 409, 512, and 571.
+A. Time Complexities of the Proposed Work
+Since [(5), (7), (9), (11), (13), (15), (17), and (19)] and
+[(25), (27), (29), (31), (33), (35), (37), and (39)] are similar, the
+area complexity of M-term KM- and OFKM-based multipliers
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 11:05:26 UTC from IEEE Xplore.  Restrictions apply. 

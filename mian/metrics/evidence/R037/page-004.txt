@@ -1,0 +1,48 @@
+46
+N. Nedjah and L. de Macedo Mourelle
+So we adapt Algorithm 1 to this modiﬁcation as shown in Algorithm 2. On
+the other hand, the adapted Karatsuba-Ofman’s algorithm is less recursive as
+it stops at operand size 4, and so uses instead of OneBitMultiplier component
+a FourBitMultiplier component. In Algorithm 2, ALKO stands for Adapted
+Less Recursive Karatsuba-Ofman’s algorithm.
+Algorithm 2. ALKO(X, Y)
+A := 0; B := 0;
+if |X| = 4 then ALKO := FourBitsMultiplier(X, Y)
+else P1 := ALKO(High(X), High(Y)); P2 := ALKO(Low(X), Low(Y));
+P
+:= ALKO(Low(High(X)+Low(X)), Low(High(Y)+Low(Y)));
+if Msb(High(X)+Low(X))=1 then A :=
+Low(High(Y)+Low(Y))
+if Msb(High(Y)+Low(Y))=1 then B :=
+Low(High(X)+Low(X))
+P3:= LShift(Msb(High(X)+Low(X)).Msb(High(X)+Low(X)),|X|)
++ LShift(A+B, |X|/2) + P;
+ALKO := LShift(P1, |X|) + LShift(P3-P1-P2, |X|/2) + P2;
+end.
+4
+Less Recursive Hardware Architecture
+In this section, we concentrate on explaining the proposed architecture of the
+hardware. The component KaratsubaOfman implements the computation of
+Algorithm 2. The input ports are the multiplier X and the multiplicand Y and
+the single output port is the product XY . It is clear that the multiplication of
+2 n-bit operands yields a product of 2n-bits product.
+The detailed architecture of component KaratsubaOfman is depicted in
+Fig. 1. In this ﬁgure, the signals SXL and SYL are the two n-bits results of the
+additions XH + XL and YH + YL respectively. The two one-bit carryout of these
+additions are represented in by CX and CY respectively.
+The architecture of 4-bit Karatsuba-Ofman multiplier is shown in Fig. 2. It
+uses three 4-bit multipliers identiﬁed by FourBitMultiplier. The architecture
+of the latter will be described in details in Section 5.
+The component ShiftnAdd (in Fig. 2) ﬁrst computes the sum S as SXL +
+SYL, SXL, SYL, or 0 depending on the values of CX and CY (see also Table
+1), then computes P3 as depicted in Fig. 3(a), wherein T represents CX.CY .
+The computation implemented by component ShiftSubnAdd (in Fig. 2) i.e. the
+computation speciﬁed in the last line of Algorithm 1 and Algorithm 2 can be
+performed eﬃciently if the execution order of the operations constituting it is
+chosen carefully. This is shown in the architecture of Fig. 4.
+Component ShiftSubnAdd proceeds as follows: ﬁrst computes R = P1 + P2;
+then obtains 2CR, which is the two’s complement of R; subsequently, computes
+U = P3+2CR; ﬁnally, as the bits of P1 and U must be shifted to the left 2n times
+and n times respectively, the component reduces the ﬁrst and last additions as
+well as the shift operations in the last line computation of Karatsuba-Ofman’s
+algorithm to a unique addition that is depicted in Fig. 3(b).

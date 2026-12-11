@@ -1,0 +1,448 @@
+TABLE II: Performance of polynomial samplers (memory
+block size B = 128 bits). Area-Time product in eSlices · μs.
+⋆Contribution of DSP units not present in the AT product
+Param.
+Poly
+Work
+Resources
+freq.
+Latency
+AT
+set
+format
+LUT FF BRAM DSP eSlice MHz
+CC
+μs
+prod.
+hqc128
+dense
+our
+86
+330
+1.0
+0
+150
+359
+592
+1.65
+0.25
+sparse
+our
+1055 1189
+2.0
+0
+520
+230
+2335 10.15
+5.28
+[13] CWW 201
+229
+1.0
+4
+179
+201
+3062 15.23 2.73⋆
+[13] FNB
+316
+124
+2.0
+0
+335
+223
+1479
+6.63
+2.22
+[11]
+1560 766
+2.0
+0
+646
+170
+976
+5.74
+3.71
+hqc192
+dense
+our
+89
+333
+1.0
+0
+151
+347
+1160
+3.34
+0.50
+sparse
+our
+1010 1178
+2.0
+0
+509
+237
+5207 21.97 11.18
+[13] CWW 211
+245
+1.0
+5
+181
+200
+6817 34.08 6.17⋆
+[13] FNB
+295
+125
+2.0
+0
+330
+236
+2226
+9.43
+3.11
+[11]
+1553 761
+3.0
+0
+773
+185
+1636
+8.84
+6.84
+hqc256
+dense
+our
+89
+333
+1.0
+0
+151
+357
+1840
+5.15
+0.78
+sparse
+our
+1027 1172
+2.0
+0
+513
+225
+8834 39.26 20.14
+[13] CWW 216
+248
+1.0
+5
+182
+204 11487 56.31 10.25⋆
+[13] FNB
+314
+192
+2.5
+0
+399
+242
+3248 13.42
+5.36
+[11]
+1569 779
+3.0
+0
+777
+181
+2268 12.53
+9.74
+works, we introduce an equivalent slices (eSlice) synthetic
+indicator to summarize the use of lookup tables (LUT), ﬂip-
+ﬂops (FF), and block memories (BRAM) speciﬁc to a chosen
+target. Considering that a slice in a Xilinx 7-Series FPGA
+includes four 6-input LUTs and eight FFs, and that each
+BRAM36 contains up to 32 Kib of data, we derive the
+number of eSlices as max{⌈LUT/4⌉+BRAM×128, ⌈FF/8⌉}.
+The conversion of BRAMs in LUTs is achieved considering
+only the data storage without the extra logic incurred for
+each read or write port, since each LUT can contain
+26 bits. While we acknowledge that this metric does not
+match exactly the number of slices the design occupies after
+the implementation phase, we believe that it allows a fair
+comparison of different FPGA-tailored designs considering the
+heterogeneous resources present in modern devices. As for
+the efﬁciency metric, we employ the usual Area-Time (AT)
+product, computed as the number of eSlices times the latency
+in either microseconds or nanoseconds for readability’s sake.
+a) Polynomial Samplers: In Table II, we report the area
+and performance results for our polynomial samplers, and
+compared with other works. The dense polynomial sampler
+performance is bounded by the one of the SHAKE256 module,
+which limits the sampling of polynomials for values of B
+greater than 64. The 16-stage fully-pipelined modulo operator
+does not limit the working frequency, while taking 848 LUTs
+and 808 FFs, which is roughly 80% of the resources of the
+sparse polynomial sampler. Our design compares favourably
+to the Constant Weight Word (CWW) solution of [13], which
+implements the same sampling algorithm but performs the
+modulo operation with a generic Barrett reduction requiring 4
+to 5 Digital Signal Processing (DSP) units. Despite employing
+dedicated resources, their realization achieves a lower working
+frequency, and is 50% slower than our design. Comparing
+our solution with other constant-time implementations based
+on different algorithms from the one in the ofﬁcial HQC
+speciﬁcation, the Fast and Non-Biased (FNB) variant in [13]
+achieves comparable frequencies with less hardware resources;
+the implementation in [11] achieves failure-free constant time
+execution, although with better performance than ours.
+TABLE III: Performance of hqc256 polynomial multipliers.
+Area-Time (AT) product in eSlices · ns
+Block Read
+Shift
+Resources
+freq.
+Latency
+AT
+size
+ports stages LUT
+FF
+BRAM eSlice MHz
+CC
+μs
+prod.
+32
+1
+1
+403
+405
+4.5
+677
+248
+236723 954
+646
+2
+466
+411
+4.5
+693
+249
+236724 950
+658
+3
+483
+448
+4.5
+697
+243
+236725 974
+679
+4
+487
+487
+4.5
+698
+262
+236726 903
+630
+4
+1
+1127
+803
+7.0
+1178
+210
+59637
+283
+334
+2
+1341
+922
+7.0
+1232
+238
+59638
+250
+308
+3
+1417 1065
+7.0
+1251
+234
+59639
+254
+314
+4
+1408 1205
+7.0
+1248
+232
+59640
+257
+322
+64
+1
+1
+696
+655
+4.5
+750
+227
+118692 522
+392
+2
+848
+665
+4.5
+788
+251
+118693 472
+372
+3
+828
+744
+4.5
+783
+267
+118694 444
+348
+4
+825
+808
+4.5
+783
+261
+118695 454
+356
+4
+1
+2615 1306
+7.0
+1550
+183
+29904
+163
+253
+2
+2566 1529
+7.0
+1538
+237
+29905
+126
+194
+3
+2538 1829
+7.0
+1531
+222
+29906
+134
+206
+4
+2552 2099
+7.0
+1534
+250
+29907
+119
+183
+128
+1
+1
+963
+1161
+6.5
+1073
+173
+59742
+345
+370
+2
+1435 1173
+6.5
+1191
+211
+59743
+283
+337
+3
+1442 1315
+6.5
+1193
+254
+59744
+235
+280
+4
+1572 1464
+6.5
+1225
+258
+59745
+231
+283
+4
+1
+4962 2333
+11.0
+2649
+155
+15054
+97
+257
+2
+4779 2747
+11.0
+2603
+194
+15055
+77
+202
+3
+4544 3304
+11.0
+2544
+214
+15056
+70
+178
+4
+5101 3903
+11.0
+2684
+233
+15057
+64
+173
+b) Polynomial Adders: Our design space exploration for
+the polynomial adders conﬁrmed the expectation that dense
+adders increase their efﬁciency when the value of B grows;
+by contrast, sparse adders yield a constant efﬁciency. We
+also note that, with B=128, the dense polynomial adder
+requires less cycles than the sparse one. Our approach yields
+polynomial adders taking ≤164 LUTs and ≤313 FFs for all
+HQC security parameters, attaining frequencies ≥499 MHz.
+Comparing our approach with the one of [13], we employ a
+higher number of FFs, as this allows us to boost the maximum
+achievable frequency by 1.5× to 2×. We note that the latencies
+in [13] suggest the use of pipelining in the sparse polynomial
+adder, leading to results affected by rare computation errors
+due to read-after-write dependencies.
+c) Polynomial Multipliers: Table III reports for hqc256
+the results of our parameter exploration for the polynomial
+multipliers varying: the memory word size B∈{32, 64, 128},
+the number of read ports to the memories containing the
+dense operand (1 or 4), and the number of pipeline stages for
+each Barrel shifter (1 to 4) – results for hqc128, hqc192
+follow similar trends. The demands on the logic resources
+scale linearly with the number of read ports, due to the
+replication of the independent logic rotating the received data.
+Increasing the number of stages in the pipelined Barrel
+shifter, we obtain substantial improvements in the maximum
+frequency achieved for the designs using either memory words
+as large as possible or more read ports. We note that the AT
+product worsens for simpler designs, e.g., the ones with B=32.
+The number of FFs required by the input buffers (each
+realized as a FIFO queue with depth 3) ranges between 1/2
+and 5/6 of the total number of FFs employed for the whole
+multiplier. Using four read ports improves the latency by
+≈4× and substantially increases the efﬁciency, at the cost of
+a small frequency drop. An extra pipeline stage would further
+reduce the penalty in frequency, although analyzing the overall
+2024 IEEE International Symposium on Hardware Oriented Security and Trust (HOST)
+439
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 10:43:38 UTC from IEEE Xplore.  Restrictions apply. 

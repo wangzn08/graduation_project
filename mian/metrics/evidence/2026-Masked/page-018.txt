@@ -1,0 +1,152 @@
+18
+Sparse Secrets, Dense Problems
+Table 4. FPGA results (Vivado 2024.2, Artix-7 100T) of our masked HQC-1 designs and of the
+unprotected designs by Deshpande et al. [DXN+23]. Average latency as reported by HADES.
+Algorithm
+Design
+Prot.
+C
+LUT
+FF
+BRAM
+fmax
+Lat.
+Time
+Rand.
+[36 Kb]
+[MHz]
+[kcycles]
+[µs]
+[bit]
+Key Generation
+[DXN+23]
+none
+–
+2 396
+901
+10
+179
+15.8
+88.0
+–
+ACP
+HPC3
+1
+15 578
+12 106
+9
+154
+64.05
+416.3
+1 346
+ACLP
+HPC3
+6
+29 000
+18 863
+14
+133
+10.49
+78.7
+2 382
+Encapsulation
+[DXN+23]
+none
+–
+5 828
+2 531
+15
+179
+22.4
+125.3
+–
+ACP
+HPC2
+1
+22 578
+23 558
+8
+139
+125.4
+902.8
+1 149
+ACLP
+HPC2
+7
+36 543
+30 152
+15
+125
+21.29
+170.3
+1 426
+Decapsulation
+[DXN+23]
+none
+–
+10 959
+7 003
+22
+179
+37.2
+207.8
+–
+ACP
+HPC2
+1
+41 163
+47 659
+10
+137
+220.8
+1 611.9
+2 530
+ACLP§
+HPC3
+5
+54 926
+45 133
+14
+105
+60.88
+578.4
+6 768
+slightly differ from the ASIC table. We want to highlight that our ACLP-optimized key
+generation is faster than the unprotected version (78.7 µs compared to 88.0 µs). While
+the corresponding encapsulation design also offers a lower latency than the unprotected
+reference, the overall delay is longer due to the lower maximum clock frequency. However,
+the designs by Deshpande et al. were synthesized for a higher speed grade (-3 compared to
+-2), which shifts the comparison in their favor. Our masked decapsulation routine shows
+the highest overhead over the unmasked design, requiring 1.6 times the clock cycles and
+2.8 times overall execution time while requiring 3.4 to 4.0 times the LUTs and more than
+6 times as many flip-flops. However, all of our presented designs use less memory than the
+design by Deshpande et al.. Furthermore, the area for generating masking randomness is
+excluded in this comparison, which would increase the gap further.
+6.4
+Security Evaluation
+Evaluated designs.
+First, we evaluate the C = 1 multiplication core with and without
+hiding (see Table 2) before we evaluate the ACLP-optimized configurations of the key
+generation, encapsulation, and decapsulation routine for HQC-1. These configurations
+utilize HPC2 gadgets, a Keccak core computing the χ-step on 8 slices in parallel, and
+C = 4 and C = 5, respectively. Since the ACLP-optimized decapsulation design does not
+fit onto the XC7A100T alongside the measurement infrastructure, we evaluate a purely
+area-optimized configuration instead, which uses a fully serialized Keccak core and C = 1.
+Due to its latency of almost 237 kcycles, we reduce the sampling rate to 50 MS/s, resulting
+in traces with roughly 2.4 million samples. Due to the clock-synchronized sampling, 10
+samples per clock cycle remain sufficient for leakage assessment [OC15].
+Evaluation methodology.
+We perform fixed-vs-random t-tests [SM15] either passing a
+fresh sharing of a fixed input value or of a random input value. We fix or randomize both
+sparse vectors for multiplication, seedKEM for key generation, m for encapsulation, and
+seedPKE,dk as well as σ for decapsulation, while public inputs are always fixed. Except
+for negligible probability, the random decapsulation therefore takes the implicit rejection
+path. To avoid false positives, our evaluation builds of encapsulation and key generation
+keep the derived seedPKE,ek constant by using a hardcoded value instead of unmasking
+the corresponding SHAKE output bits. Furthermore, rejections and duplicates in Sam-
+pleFixedWeightVect$ cause a timing difference for some random inputs of key generation
+and decapsulation, which is not secret-dependent since the respective values are discarded.
+To avoid false positives, we exclude any random inputs which result in a different timing
+behavior than the fixed input, i.e., about 30 % of the key generation and 16 % of the
+decapsulation inputs. Lastly, the commonly used threshold of ±4.5 is inappropriate for
+very long traces as discussed by Ding et al. [DZD+17], since the type I error grows with the

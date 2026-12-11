@@ -1,0 +1,131 @@
+Control Logic
+start
+gx
+m_in
+done
+SHIFT_REG
+0
+REG
+8
+GF_MUL
+1+𝑥2+𝑥3 +𝑥4
++𝑥8
+GF_MUL
+1+𝑥2+𝑥3 +𝑥4
++𝑥8
+GF_MUL
+1+𝑥2+𝑥3 +𝑥4
++𝑥8
+…
+CODEWORD_LFSR
+MSB
+LSB
+8
+8
+8
+8
+8
+8
+K
+Control Logic
+start
+done
+cdw_out
+SHIFT_REG
+8
+…
+CW_
+RAM
+Gm_R0
+N1
+0
+0
+GM_R1
+0
+GM_R7
+XOR
+cdw_out_addr
+128
+128
+128
+128
+128
+Reed Solomon Encode
+Reed Muller Code
+Fig. 2: Hardware design of encode module (formed by concatenating two encode func-
+tionalities, Reed-Solomon on the left side and Reed-Muller on the right side).
+Table 6: encode module area and timing information, data based on synthesis results
+for Artix 7 board with xc7a200t-3 FPGA chip.
+Resources
+Design
+Logic
+Memory
+F
+Cycles Time T x A
+(SLICES) (LUT) (DSP) (FF) (BR) (MHz)
+(cyc.)
+(us)
+hqc128
+280
+858
+0
+922
+2
+270.34
+97
+0.36
+100
+hqc192
+358
+1,011
+0
+1,088
+2
+298.32
+131
+0.44
+157
+hqc256
+514
+1,503
+0
+1,689
+2
+293.51
+189
+0.64
+331
+HLS design - {Reed–Solomon Encode + Reed–Muller Encode} [3]
+hqc128
+—
+2,019
+0
+603
+0
+—
+7,244
+47.18
+—
+The n1-bit output from Reed–Solomon code is then encoded by Reed–Muller
+code. The Reed–Muller encoding is achieved by performing vector-matrix multi-
+plication where each byte from input is the vector and the matrix is the generator
+matrix (G) shown in Appendix 1.A. In our design we store the generator matrix
+rows (each row is of length 128-bits) in ROM and we select the matrix rows
+based on each input byte. We store the output after multiplying input byte into
+a block RAM in chunks of 128-bits. Based on the security parameter set the
+code word output from Reed–Muller code has a multiplicity value (i.e., number
+of times a code word or in our case number of times each block RAM location
+is repeated). As per the specification [2], hqc128 has multiplicity value of 3 and
+hqc192 and hqc256 have multiplicity value of 5. To optimize the storage, we only
+store one copy of code word, and while accessing the code word we compute the
+block RAM address in a way that the multiplicity is achieved. The time and area
+results for our encode module targeting Artix 7 board with xc7a200t-3 FPGA
+are shown in Table 6.
+Decode Module As given in the specification [2], the ciphertext is first decoded
+with duplicated Reed-Muller code and then with shortened Reed-Solomon code.
+To decode duplicated Reed-Muller code, the transformation module expands
+and adds multiple code words into expanded code word, and then the Hadamard
+transformation is applied to the expanded code word. Finally, Find Peak module
+finds the location of the highest absolute value of the Hadamard Transformation
+output. Figure 6 describes detailed hardware design of Reed-Muller Decoder.
+12

@@ -1,0 +1,253 @@
+544 
+nels where low discard probability is required. It is therefore of 
+interest  to  detail  the  hardware 
+required  for  implementation 
+of 
+the algebraic section. 
+The scheme consists of a sequential “inner” code and a Reed- 
+Solomon (RS) ‘[outer” code. The information to be communicated 
+is assumed to exist as blocks of Kom binary digits, Le., as blocks 
+of (Kom)-bit “symbols.”  A group of K blocks is stored  in K buffer 
+registers of Kom bits each. After all K K  0 symbols have been  loaded 
+into the registers, an  RS encoder takes the first symbol of m bits 
+from  the  front  end of each of the K registers and  obtains a set of 
+T = N - K “check symbols,” each of which is shifted’into the 
+tail of an additional (Kom)-bit 
+register. The original K registers 
+are  then shifted end  around,  and  the second set of digits is encoded. 
+This proceeds until the entire set 
+of K K  o symbols has been suc- 
+cessfully encoded. (Note  that only the first m bits of the (K0m)-bit 
+registers need be accessible.) 
+Each register or “track” is then coded in turn, blocked sequen- 
+tially, (with each track 
+coded independently of the others), and 
+communicated through the discrete memoryless channel. 
+The decoding process takes place in the 
+opposite  order. 
+If a 
+given track of mKo information bits  cannot be completely decoded 
+by the sequential 
+decoder in the allotted 
+time, that track is de- 
+clared an erasure. If the  sequential 
+decoder completes t.he de- 
+coding of a track, then with 
+high probability the 
+decoded bits 
+are correct. Any number 
+of erasures up to 
+a maximum of T in a 
+block of N t.racks will be successively decoded by  the RS decoder. 
+REED-SOLOMON 
+DECODER 
+A codeword in the RS code is a sequence {zi) of N symbols in 
+GF(2m) which s&t.isfy the T equations 
+N-1 
+xiaii = 0, 
+1 I j l T  
+i = O  
+where a! is a primitive element of GF(2m) and all operations 
+are 
+field operations. The encoding circuit 
+for the RS coder has been 
+described by  Peterson [4, p. 1501. 
+For  each of the N (Kom)-bit  tracks,  the RS decoder either receives 
+the  track correctly or it receives a  signal that  the  track was erased. 
+If the jth track was erased, then  the j t h  symbol from each of K O  
+RS codewords is  erased.  Considering  a 
+single RS codeword, let 
+(xi) denote the sequence of transmitted symbols, and {yi) denote 
+the sequence of received symbols. The syndrome {Si) for  t,he 
+received sequence is defined as 
+N-1 
+4 YiCYii, 
+1 5 j 5 T 
+(1) 
+i-0 
+where yi = zi if the  ith symbol was not erased, and yi = 0 if the  ith 
+symbol was erased. Let the 
+sequence { z i )  denote the 
+difference 
+between the  transmitted  and received sequences, i.e., zi 4 zi - yi = 
+zi + yi. From (1) 
+= 
+(xi + zi)& 
+= 
+zi&, 
+I 5 j 2 T. 
+(2) 
+N-1 
+N-1 
+2=0 
+i-0 
+The number of nonzero zi must be less than or equal to T for 
+successful RS decoding. We shall assume that  the  number of erasures 
+is always exactly T ;  i.e., the sequential decoding is stopped when 
+K tracks have been successfully decoded. If the erased tracks are 
+no, n ~ ,  
+* - - ,n~-1, then (2) becomes 
+T-I 
+I - 
+?1, 
+8. - 
+z .a!ni(i+l) = 
+viuii+l, 1 I 
+j 5 2’ 
+(3) 
+T-1 
+*=0 
+i=O 
+where Ui 4 
+ani is the ith erasure locator and Vi 
+zni is the ith 
+erased  value. Since the occurrence of an  erasure is a signaled event., 
+the { n i )  and { U;) = { a n i )  are known to the decoder. The {Si) 
+can be computed by t,he decoder from the received sequence { y i ) .  
+To complete t,he decoding process, one must find the unknown 
+{Vi) from the known { Ui} and {Si}, from (3). 
+’ 
+IEEE TRANSACTIONS 
+ON COMMUNICATION 
+TECHNOLOGY, AUGUST 1971 
+TABLE I 
+FIELD 
+ELEMENT 
+OPERATIONS 
+Hardware 
+Operation and 
+ 
+Schematic 
+ 
+Flip 
+Exclusive 
+AND 
+Register 
+~~~ 
+~ 
+Representation 
+Flops 
+OR Gates 
+ 
+Gates 
+ 
+Shifts 
+Field 
+ 
+element 
+storage 
+m 
+0 
+0 
+Field 
+ 
+element 
+addition @ 
+0 
+m 
+0 
+Field  element constant 
+Field element  multi- 
+Field 
+ 
+element 
+ 
+inversion@ 
+2m 
+m 
+ 
+m 
+2m 
+m 
+0 
+2 m - 2  
+m 
+multiplication @ 
+m 
+m 
+0 
+1 
+plication @I 
+To see how this is accomplished, we first define the polynomial 
+u p ( x )  6 
+up.jxi 4 
+( X  + V i ) ,  
+0 I P I T - 1. (4) 
+T-1 
+ 
+T-1 
+j-0 
+i=o,i#c, 
+Multiplying (3) by uP,i and summing over j, then rearranging the 
+order of summation  and  noting  from (4) that u , ( U i )  = 0, for i # p ,  
+we obtain 
+T-1 
+ 
+T-1 
+i - 0  
+i-0 
+The erased values 
+can be computed by the decoder from (5), 
+but this comput,ation requires 
+the T* up,i to be computed as an 
+intermediate step. A further simplification is possible by defining 
+t.he polynomial 
+i-0 
+i-0 
+Multiplying (4) by ( X  + U p )  and equating coefficients of powers 
+of X in the  result  and (6), we obtain 
+up,? = (up,i-l + u i ) ~ p - l  = 
+miupi-i. 
+(7) 
+i 
+i o 0  
+Subst,ituting (7) into (5) 
+where 
+A ,  6 x U ; U , ~ + ~  and 
+B ,  4 
+Si 
+uiUpi-i. (9) . 
+T-1 
+i 
+T-1 
+j 
+j = O  
+i-0 
+j = O  
+i-0 
+From (8) the decoder can compute 
+each erased symbol 
+Vi. The 
+computation can be broken down into the basic field operations 
+in terms of the known { U i ) ,  the { ui) which are computed from  the 
+{Vi),’ 
+and  the (Si) which are  computed  from  the received sequence. 
+Although (8) appears more complicated than (5), its implementa- 
+t.ion is less difficult, since  only T ui need be computed. 
+IMPLEMENTATION 
+OF DECODER 
+The RS decoding is carried 
+out by digital 
+circuitry. Peterson 
+[4, pp. 108 and 1151 has described the circuits for 
+each of the 
+basic operations: storage, addition, multiplication, 
+and inversion. 
+Table I lists the amount 
+of hardware and the 
+number of shifts 
+for each operation. 
+If the  ith  track 
+is erased, the  erasure 
+locator  is 
+The RS 
+decoder generates the erasure locators using a shift register which 
+multiples by CY with each shift. The shift 
+register is initialized to 
+CYO and shifted after each track 
+is decoded. When the ith track 
+is  being decoded the register  contains ~ 2 - l .  When a track is erased, 
+the content of this register is stored. When T tracks have been 
+successfully decoded the erasure locators 
+are available. Similarly, 
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 11:07:31 UTC from IEEE Xplore.  Restrictions apply. 

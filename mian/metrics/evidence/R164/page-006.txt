@@ -1,0 +1,118 @@
+the corresponding binary constant matrices. In the total area
+estimation, it is assumed that each AND gate takes 1/2 the area
+of an XOR gate to implement. For comparisons, the areas of
+our proposed design are normalized with respect to the areas
+of the design from [1].
+Although the pipelining leads to a few additional clock
+cycles in the latency, the critical path of our design is only
+a fraction of that from [1]. Hence, our design can achieve
+much higher clock frequency and processing speed. The area
+of our design is larger. However, the difference becomes
+smaller for larger p. The number of XOR gates needed for
+a matrix multiplication can be further reduced by applying
+substructure sharing without changing the critical path [7]. The
+multiplication of the V matrix with 2t×2t ﬁnite ﬁeld elements
+can be converted to the multiplication of a 2tq × 2tq constant
+binary matrix multiplication. More shareable substructures can
+be typically found for matrices of larger dimension. Hence,
+it is expected that area overhead of our design compared to
+that from [1] would become smaller if substructure sharing is
+adopted. To compare designs with different area and through-
+put, the efﬁciency in terms of ATP can be adopted. It should
+be noted that although pipelining increases the latency, it does
+not change the number of clock cycles needed to process each
+encoding since p data symbols are still processed in each clock
+cycle. Hence, the ATP used for comparison can be deﬁned as
+(total area) × (critical path). It can be observed from Table II,
+the ATP of the unfolded version of the design from [1] is 65
+times higher than the proposed design when p = t and this
+ratio further increases for larger p.
+Parallel designs of binary LFSRs based on state look-ahead
+are available in [5]–[9]. These architectures consist of an input
+pre-processing matrix multiplication and a matrix multiplica-
+tion in a feedback loop. These designs can be extended to
+implement non-binary LFSRs for RS encoding by replacing
+the constant ﬁnite ﬁeld elements in the matrices with the
+corresponding q×q binary matrices. The designs in [6], [7] try
+to ﬁnd a transformation matrix by exhaustive search to reduce
+the complexities of the pre-processing and feedback matrix
+multiplications. In the encoders for RS codes over GF(2q) ,
+the sizes of the matrices are increased by q2 times compared to
+those for binary LFSRs. Hence, the exhaustive search becomes
+unfeasible. For RS encoding, the design in [9] does not have
+any advantage over [8]. Hence, the encoder-only design in [8]
+combined with units for syndrome computation is compared
+with the proposed resource-shareable design that implements
+both encoding and syndrome computation in Table II. The
+design from [5] combined with syndrome computation units
+is also included for comparison since it has the shortest critical
+path among previous designs.
+It can be observed from Table II that the proposed encoder
+achieves the same shortest critical path as the design from
+[5]. Also the efﬁciency of our design in terms of ATP is
+(1.29 −1) × 100 = 29% higher than that of the encoder
+from [5] combined with syndrome computation units when
+p = t and the efﬁciency further improves for larger p .
+Although our design requires larger area than the design
+from [8] combined with syndrome computation units when
+p = t, the encoder from [8] has twice longer critical path.
+As a result, our design is 32% more efﬁcient when p = t.
+Additionally, the area requirement of the design from [8]
+increases fast and its efﬁciency becomes much lower for larger
+p. Overall, it is evident that the proposed design is much more
+efﬁcient than traditional parallel LFSR RS encoders combined
+with syndrome computation units that implement the same
+functionality, especially for larger p.
+VI. CONCLUSION
+This paper proposes a new parallel resource-shareable RS
+encoder based on the CRT. By utilizing the property that
+the generator polynomial of RS codes can be decomposed
+to factors of degree one, optimizations are developed to
+substantially reduce the complexity of the CRT-based encoder.
+Additionally, state transformation is developed to enable the
+sharing of the hardware units of the RS encoder for syndrome
+computation. As a result, the proposed design has much shorter
+critical path than the previous resource-shareable RS encoder.
+Compared to traditional parallel LFSR RS encoders combined
+with syndrome computation units that implement the same
+functionality, the proposed encoder also achieves much higher
+efﬁciency, especially when a larger parallelism is needed.
+Future work will exploit alternative methods for implementing
+resource-shareable RS/BCH encoders.
+REFERENCES
+[1] G. Fettweis and M. Hassner, “A combined Reed-Solomon encoder and
+syndrome generator with small hardware complexity,” Proc. of IEEE Int.
+Symp. on Circuits and Syst., San Diego, CA, USA, 1992, pp. 1871-1874.
+[2] H. Tang, G. Jung and J. Park, “A hybrid multimode BCH encoder
+architecture for area efﬁcient re-encoding approach,” Proc. of IEEE Int.
+Symp. on Circuits and Syst., Lisbon, Portugal, 2015, pp. 1997-2000.
+[3] H. Yoo, J. Jung, J. Jo and I. Park, “Area-efﬁcient multimode encoding
+architecture for long BCH codes,” IEEE Trans. on Circuits and Syst.-II,
+vol. 60, no. 12, pp. 872-876, Dec. 2013.
+[4] A. K. Subbiah and T. Ogunfunmi, “Area-effcient re-encoding scheme
+for NAND ﬂash memory with multimode BCH error correction,” Proc.
+of IEEE Int. Symp. on Circuits and Syst., Florence, Italy, 2018, pp. 1-5.
+[5] J. H. Derby, “High-speed CRC computation using state-space transfor-
+mations,” Proc. of IEEE Global Telecom. Conf., San Antonio, TX, USA,
+2001, pp. 166-170.
+[6] G. Hu, J. Sha, and Z. Wang, “High-speed parallel LFSR architectures
+based on improved state-space transformations,” IEEE Trans. on VLSI
+Syst., vol. 25, no. 3, pp. 1159-1163, Mar. 2017.
+[7] X. Zhang, “A low-power parallel architecture for linear feedback shift
+registers,” IEEE Trans. on Circuits and Syst.-II, vol. 66, no. 3, pp. 412-
+416, Mar. 2019.
+[8] X. Zhang, and Y. J. Tang, “Reducing parallel linear feedback shift
+register complexity through input tap modiﬁcation,” Proc. of IEEE Int.
+Symp. on Circuits and Syst., Sapporo, Japan, 2019, pp. 1-5.
+[9] X. Zhang, and Y. J. Tang, “Low-complexity parallel cyclic redundancy
+check,” Proc. of IEEE Int. Symp. on Circuits and Syst., May 2021.
+[10] K. K Parhi, VLSI Digital Signal Processing Systems: Design and
+Implementation, John Wiley & Sons, 1999.
+[11] X. Zhang and K. K. Parhi, “High-speed VLSI architectures for the AES
+algorithm,” IEEE Trans. on VLSI Syst., vol. 12, no. 9, pp. 957-967, Sept.
+2004.
+[12] H. Chen, “CRT-based high-speed parallel architecture for long BCH
+encoding,” IEEE Trans. on Circuits and Syst.-II, vol. 56, no. 8, pp. 684-
+686, Aug. 2009.
+157
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 11:10:11 UTC from IEEE Xplore.  Restrictions apply. 

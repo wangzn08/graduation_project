@@ -1,0 +1,164 @@
+The required transmission power PT X necessary to achieve
+a minimum SNR power S/N on the receiver at a distance d
+can be modelled by [14]
+PT X[W] = ηu
+Eb
+N0
+N
+
+4π
+λ
+2
+dn,
+(14)
+where ηu is the spectral efﬁciency, N is the Signal Noise, λ
+is the transmitted wavelength and n is the path loss exponent
+(n = 2 is for free space, n = 3 is for indoors, and n = 4 is
+for indoors with many obstacles).
+Assuming that the same channel and transmitter, then Eq.
+14 can be simpliﬁed to
+
+ Eb
+N0
+
+U
+
+ Eb
+N0
+
+RS
+=
+
+dRS
+dU
+n
+,
+(15)
+where dRS is the distance between the transmitter and receiver
+using RS coding and dU is the distance without using it.
+Eq. (15) and the values shown in Table IV can used to obtain
+the distance dRS as a function of dU. Table V shows the those
+gains for the both BER at all environments, as a function of
+dU.
+TABLE V
+RS GAIN FOR RS(7, 5) AND RS(15, 11)
+BER
+10−3
+10−7
+n
+2
+3
+4
+2
+3
+4
+RS(7, 5)
+19.51%
+12.62%
+9.32%
+33.23%
+21.08%
+15.42%
+RS(15, 11)
+24.09%
+15.48%
+11.40%
+50.39%
+31.26%
+22.63%
+Difference
+4.58%
+2.86%
+2.08%
+17.16%
+10.18%
+7.21%
+Therefore, by using the same rate of the code, it is possible
+to increase the communication range up to 15.48% in a noise
+indoor environment with RS(15, 11). For implantable medical
+devices, it is possible to increase the communication range up
+to 31.26% in an indoor environment by using the same RS
+coding. It could mean the difference of placing the implantable
+device in a more suitable location while having the reader in
+a more convenient position.
+According to the last line of Table V, the gain difference
+between the two implementations is not signiﬁcant for a
+BER = 10−3, in addition to an almost six times higher
+latency, as shown in Table III. Nevertheless, the gain difference
+between the two implementations using (BER = 10−7)
+justiﬁes its implementation, mainly for implantable devices.
+V. CONCLUSION AND FUTURE WORK
+The RS coding implemented in this work offers energy
+savings in terms of BER. It is possible to reduce the power
+consumption of the transmitter to increase the battery lifespan
+or increase the communication range while using the same
+transmitter. The power reduction obtained with this implemen-
+tation can be used for low levels of BER (such as implantable
+medical devices) or for higher levels of BER (such as WSN).
+The computational time could be further decreased by using
+a microcontroller to implement the algebraic operations over
+Finite Fields in a single instruction. In that case, the number
+of clock cycles needed to execute the decoding would be
+drastically reduced. We are working on the implementation
+of a customized soft-core for those algebraic operations and
+a compiler to generate the HDL customized to the number
+of bits in each symbol, thus further decreasing the number of
+logic components.
+ACKNOWLEDGEMENTS
+The authors acknowledge CAPES, CNPq and FAPEMIG for
+their ﬁnancial support.
+REFERENCES
+[1] C. E. Shannon, “A mathematical theory of communication,” Bell system
+Technical Journal, vol. 27, pp. 379–423, 1948.
+[2] I. S. Reed and G. Solomon, “Polynomial codes over certain ﬁnite ﬁelds,”
+Journal of the Society for Industrial and Applied Mathematics, vol. 8,
+pp. 300–304, 1960.
+[3] B. Sklar, Digital Communications: Fundamentals and Applications,
+2nd ed.
+Prentice Hall, 2001.
+[4] R. H. Morelos Zaragoza, The Art of Error Correcting Coding.
+Wiley,
+Sep. 2006.
+[5] K. R¨omer and F. Mattern, “The design space of wireless sensor
+networks,” IEEE Wireless Communications, vol. 11, no. 6, pp. 54–61,
+December 2004.
+[6] Y. Hu and M. Sawan, “A fully integrated low-power bpsk demodulator
+for implantable medical devices,” Circuits and Systems I: Regular
+Papers, IEEE Transactions on, vol. 52, no. 12, pp. 2552 – 2562, dec.
+2005.
+[7] R. McSweeney, C. Spagnol, E. Popovici, and L. Giancardi, “Implemen-
+tation of source and channel coding for power reduction in medical
+application wireless sensor network,” in Sensor Technologies and Appli-
+cations, 2009. SENSORCOMM ’09. Third International Conference on,
+june 2009, pp. 271 –276.
+[8] S.-F. Wang, H.-Y. Hsu, and A.-Y. Wu, “A very low-cost multi-mode
+reed-solomon decoder based on peterson-gorenstein-zierler algorithm,”
+in Signal Processing Systems, 2001 IEEE Workshop on, 2001, pp. 37
+–48.
+[9] T. Barbosa, R. Moreno, T. Pereira, and L. Ferreira, “Fpga implemen-
+tation of a reed-solomon codec for otn g.709 standard with reduced
+decoder area,” in Wireless Communications Networking and Mobile
+Computing (WiCOM), 2010 6th International Conference on, sept. 2010,
+pp. 1 –4.
+[10] A. Dur, “Avoiding decoder malfunction in the peterson-gorenstein-zierler
+decoder,” Information Theory, IEEE Transactions on, vol. 39, no. 2, pp.
+640 –643, mar 1993.
+[11] F. Plavec, “Soft-core processor design,” Master’s thesis, University of
+Toronto, 2004.
+[12] Picoblaze
+documentation
+Xilinx
+corporation
+web
+site.
+[Online].
+Available: http://www.xilinx.com/
+[13] J. Odenwalder, “Error control coding handbook,” Linkabit Corporation,
+Tech. Rep., 1976.
+[14] S. L. Howard, C. Schlegel, and K. Iniewski, “Error control coding in
+low-power wireless sensor networks: When is ecc energy-efﬁcient?”
+EURASIP Journal on Wireless Communications and Networking, pp.
+74 812: 1 – 14, 2006.
+592
+2011 International Symposium on Integrated Circuits
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 11:08:57 UTC from IEEE Xplore.  Restrictions apply. 

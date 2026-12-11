@@ -1,0 +1,226 @@
+ 
+The implementation and evaluation results of each 
+processing blocks are discussed in the following sessions. 
+ 
+A. Syndrome Calculator 
+Syndrome Calculator is to detect the existence of error in the 
+transmitted codewords. If the values of syndromes are all zero, 
+then r(x) is the codewords c(x) or in other words there is no 
+error. Error produces a set of syndromes with specific pattern. 
+Number of syndrome to be calculated is 2t, hence in RS(15,11) 
+there will be four syndromes (Si). Syndromes are calculated by 
+serial entry αi for 1 ≤ i ≤  4 to the received polynomial r(x). 
+Since the data is transmitted per symbol, hence the whole data 
+should be received first before computing Si in parallel. The 
+delay and throughput of syndrome calculator for the three 
+representation basis are shown in Table V. 
+ 
+TABLE V  
+DELAY AND THROUGHPUT OF FULLY PARALLEL SYNDROME CALCULATOR 
+ 
+Tools 
+Unit 
+PB 
+NB 
+DB 
+Xilinx 
+Delay (ns) 
+15,29 
+16,67 
+15,14 
+Thrghpt (MBps) 
+32,69 
+29,99 
+32,20 
+Altium 
+Delay (ns) 
+13,70 
+14,75 
+12,25 
+Thrghpt (MBps) 
+36,50 
+33,90 
+40,80 
+ 
+Syndrome computation can also be performed sequentially 
+as the symbols are transmitted. The result of performance 
+measurement is shown in Table VI. 
+ 
+TABLE VI  
+THROUGHPUT SYMBOL-SERIAL SYNDROME CALCULATOR (MBPS) 
+ 
+Structure 
+Tool 
+PB 
+NB 
+DB 
+Parallel 
+Xilinx 
+36,94 
+34,74 
+26,62 
+Altium 
+41,23 
+39,26 
+32,89 
+Serial 
+Xilinx 
+40,00 
+26,35 
+45,26 
+Altium 
+47,37 
+27,10 
+49,10 
+ 
+B. Key Equation Solver 
+Key Equation Solver (KES) is the most complex module in 
+RS decoding process. KES is implemented according 
+Berlekamp-Massey algorithm in [34]. The experiment on the 
+six variants of operator within KES circuits results in 
+performance figure shown in Table VII. 
+ 
+TABLE VII  
+KES THROUGHPUT IN MBPS 
+ 
+Structure 
+Tool 
+PB 
+NB 
+DB 
+Parallel 
+Xilinx 
+147,75 
+138,95 
+106,49 
+Altium 
+164.90 
+160,00 
+131,58 
+Serial 
+Xilinx 
+150,00 
+98,80 
+169,71 
+Altium 
+177,60 
+101,57 
+184,20 
+ 
+ 
+C. Error Locator & Magnitude Polynomial 
+Error locator and magnitude are calculated by the circuit 
+described in [34]. Throughput is calculated with max error of 4 
+and represented by four coefficients of the error locator 
+polynomial = 4 × 4 = 16 bit. Table VIII shows the module 
+performance with six variants of multiplier and square. 
+ 
+TABLE VIII  
+ERROR LOCATOR & MAGNITUDE POLYNOMIAL 
+ 
+Structure 
+Tool 
+PB 
+NB 
+DB 
+Parallel 
+Xilinx 
+157,60 
+148,20 
+113,58 
+Altium 
+175,90 
+174,00 
+140.35 
+Serial 
+Xilinx 
+160,00 
+105,40 
+181,02 
+Altium 
+189,50 
+108,34 
+196,50 
+ 
+D. Error Corrector 
+Error correction is conducted by summing (XOR) Error 
+Magnitude Polynomial with the received data. Delay for the 
+three representation basis is the delay of XOR gates. In Xilinx: 
+delay = 2,9 ns and throughput = 2,586 GBps, whereas in  
+Altium: delay = 2,7 ns and throughput = 2,778 GBps. 
+ 
+E. Optimal RS Decoder 
+Practically the overall RS Decoder performance requires a 
+uniform representation basis for the whole symbols. It has been 
+learnt that the speed of inter-module sequential processes is 
+defined by the Syndrome Calculator. The fastest error locator 
+in DB is slowed down by the Syndrome Calculator 
+performance. In summary, Table IX to Table XII show the best 
+throughput of the module from each representation basis. 
+ 
+TABLE IX  
+THE BEST SERIAL SYNDROME CALCULATOR 
+ 
+Tool 
+Architecture 
+Thrghpt (MBps) 
+Δ × clk 
+Xilinx 
+Serial PB 
+40,00 
+2,5 × 75 
+Parallel NB 
+34,74 
+13,49 × 16 
+Serial DB 
+45,26 
+2,76 × 60 
+Altium 
+Serial PB 
+47,37 
+2,11 × 75 
+Parallel NB 
+39,26 
+15,18 × 16 
+Serial DB 
+49,10 
+2,55 × 60 
+ 
+ 
+To combine the four modules into one integrated system, 
+cycle rate must conform to the slowest component. Hence, the 
+best configurations from each representation basis are shown in 
+Table XIII. It is shown that both synthesis tools produce the 
+best RS Decoder which has serial operation and GF element 
+representation in dual basis. In fact, Table II shows that the 
+best multiplier is in parallel PB. 
+ 
+ 
+TABLE X  
+THE BEST KEY EQUATION SOLVER 
+ 
+Tool 
+Architecture 
+Thrghpt (MBps) 
+Δ × clk 
+Xilinx 
+Serial PB 
+150,00 
+2,5 × 20 
+Parallel NB 
+138,95 
+13,49 × 4 
+Serial DB 
+169,49 
+2,76 × 16 
+Altium 
+Serial PB 
+177,60 
+2,11 × 20 
+Parallel NB 
+157,00 
+11,94 × 4 
+Serial DB 
+184,20 
+2,55 × 16 
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 11:05:11 UTC from IEEE Xplore.  Restrictions apply. 

@@ -1,0 +1,133 @@
+Table 13: Comparison of our HQC hardware design with the related work.
+Resources
+Design
+Logic
+Memory
+F
+Encap
+Decap
+KeyGen
+(Slices) (LUT) (DSP)
+(FF)
+(BR) (MHz) (Mcyc.) (ms) (Mcyc.) (ms) (Mcyc.) (ms)
+Security Level 1 — Classical 128-bit Security
+HQC – Our Work, HDL design, Artix 7 (xc7a100t)
+Balanced
+4,684
+13,865
+8
+6,897
+22
+164
+0.03
+0.20
+0.05
+0.29
+0.02
+0.10
+HighSpeed
+5,246
+15,214
+8
+7,293
+24
+178
+0.02
+0.13
+0.04
+0.21
+0.02
+0.09
+HQC – [22], HW/SW codesign, Artix 7 (xc7a100t)
+HW/SW
+—
+8,000
+0
+2,400
+3
+100
+0.13
+1.3
+0.56
+5.6
+0.06
+0.56
+HQC – [3], HLS design, Artix 7 (xc7a100t)
+LightW eight
+—
+8,876
+0
+6,405
+28.0
+132
+1.48
+11.85
+2.15
+17.21
+0.62
+5.01
+HighSpeed
+—
+20,169
+0
+16,374
+25
+148
+0.09
+0.59
+0.19
+1.27
+0.04
+0.27
+HQC – [2], HLS design, Artix 7 (xc7a100t)
+LightW eight 3,100
+8,900
+0
+6,400
+14.0
+132
+1.50
+12.00
+2.10
+16.00
+0.63
+4.80
+HighSpeed
+6,600
+20,000
+0
+16,000
+12.5
+148
+0.09
+0.60
+0.19
+1.20
+0.04
+0.30
+HW/SW = Hardware-Software CoDesign, FF = flip-flop, F = Fmax, BR = BRAM
+designs and hardware-software codesign only provide the lowest security level
+version. Meanwhile, both Balanced and HighSpeed variants of our design are
+faster for all three operations when compared to all existing designs. We also
+achieve the best time area product, and cover all three security levels.
+4
+Conclusion
+This work presented two performance-targeted and constant-time hardware de-
+signs of the HQC KEM. This work presented first, hand-optimized design of
+HQC key generation, encapsulation, and decapsulation written in Verilog tar-
+geting FPGAs and provides compile-time parameters to switch between all se-
+curity levels and performances. This work also presented a memory-optimized
+Polynomial Multiplication module and a SHAKE256 module, which runs two
+times faster when compared to the existing work. This work also presented the
+first hardware implementation of two variants of constant-time solutions for the
+fixed-weight vector generation process. Our HQC design currently outperforms
+the other existing hardware designs for HQC. As this work showed, code-based
+designs such as HQC can be realized very efficiently in optimized hardware.
+Acknowledgement
+We would like to thank the reviewers for the valuable feedback and Dr. Cuauhte-
+moc Mancillas L´opez for constructive comments and shepherding our article. We
+would like to thank Dr. Victor Mateu and Dr. Carlos Aguilar Melchor for their
+helpful discussions. We would like to thank Dr. Shanquan Tian for his optimiza-
+tion recommendations for the SHAKE256 module. The work was supported in
+part by a research grant from Technology Innovation Institute.
+20

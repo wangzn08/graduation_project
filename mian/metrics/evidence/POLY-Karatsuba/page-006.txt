@@ -1,0 +1,54 @@
+6
+optimal values for the recursive calls. We then enter into our table one of the
+algorithms with minimal cost.
+We now execute this general approach on our toolbox A = {classical, K2, K3}.
+The costs are given in (2) and (8). Whenever necessary, polynomials are padded
+with leading zeros. The results are shown in Table 1.
+The ﬁrst column gives the number n of bits, so that we deal with polynomials
+of degree up to n −1. The second column “rec” speciﬁes the ﬁrst recursive level,
+that is the algorithm from A = {classical, K2, K3} to be used, abbreviated as
+{C, 2, 3}. The column “cost” gives the total number of arithmetic operations.
+The next column states the “ratio” of practice to theory, namely c · cost/nlog2 3,
+where the constant c is chosen so that the last entry is 1. The asymptotic regime
+visibly takes over already at the fairly small values that we consider. The ﬁnal
+column gives the cost of algorithm from [14], which is Karatsuba-based. We know
+of no other implementation that can be easily compared with ours.
+For example, the entry n = 41 refers to polynomials of degree up to 40. The
+entry 2 in column “A” says that K2 is to be employed at the top of the recursion.
+Since m = ⌈41/2⌉= 21, (2) says that three pairs of 21-bit polynomials need to
+be multiplied, plus 8·21 −4 = 164 operations. One has to look up the algorithm
+for 21 bits in the table. Continuing in this way, the prescription for 41 bits is:
+n
+41
+21
+7
+algorithm
+K2
+K3
+C
+add
+164
+144
+85
+total = 164 + 3 · (144 + 6 · 85) = 2126.
+In the recursive call of K2 at n = 41, the inputs are split into two pieces of 20
+and 21 bits. It is tempting to single out one of the three recursive multiplications
+as a 20-bit operation, and indeed this view is taken in [14]. They pad input
+polynomials with enough zero coeﬃcients and apply the Karatsuba method in
+a recursive manner. Operations involving a coeﬃcient known to be zero are
+neglected. In our designs, we use three 21-bit multiplications, for a small loss in
+the operations count but a huge gain in modularity: we only implement a single
+21-bit multiplier, thus simplifying the design and enabling pipelining. Section 4
+exempliﬁes this (with 30 rather than 21 bits).
+We note that designers of fast arithmetic software have used the general
+methodology sketched above, in particular formulating it as breakpoint between
+diﬀerent algorithms. The classical algorithm can also be viewed recursively, which
+is used for some results in Table 2 below.
+The goal of our hybrid design is to minimize the total arithmetic cost. The
+same methodology can, of course, also be applied to multi-objective applications,
+say minimizing A and AT. A concern with them would be to limit the number
+of table entries that are kept.
+4
+Hardware structure
+According to (4) and (6), the delay of a fully parallel combinational Karatsuba
+multiplier is almost 4 times that of a classical multiplier. It is the main disad-

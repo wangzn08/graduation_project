@@ -1,0 +1,168 @@
+JOURNAL OF LATEX CLASS FILES, VOL. 14, NO. 8, AUGUST 2021
+5
+TABLE VI
+RESOURCES, speedup/eSlice COMPARISON FOR HQC-128
+Version
+LUT/FF/BRAM eSlice
+speedup [×] (K/E/D)
+[speedup/eSlice]
+[12] (SW: KA, ISE: M)
+3464/3168/0
+866
+16.95 / 16.37 / 15.70
+[19.57 / 18.90 / 18.13]
+[12] (SW: KA, ISE: M, K)
+8894/3710/0
+2224
+21.24 / 21.15 / 18.80
+[9.55 / 9.51 / 8.45]
+[16] (SW: KA, ISE: M, K)
+1535/466/0
+383.75
+23.60 / 24.5 / 21.70
+[61.50 / 63.84 / 56.55]
+This work (SW: KA, ISE: native M)
+5766/682/0
+1441.5
+19.92 / 20.98 / 17.88
+[13.82 / 14.55 / 12.41]
+This work (SW: KA, ISE: M)
+686/126/0
+171.5
+20.90 / 22.20 / 18.72
+[121.87 / 129.45 / 109.15]
+This work (SW: KA, ISE: M, K)
+4550/1757/0
+1137.5
+28.44 / 29.48 / 25.01
+[25.00 / 25.92 / 21.99]
+This work (SW: TC+KA, ISE: M)
+686/126/0
+171.5
+10.89 / 11.77 / 10.26
+[63.50 / 68.63 / 59.83]
+This work (SW: TC+KA, ISE: M, K)
+4550/1757/0
+1137.5
+16.49 / 17.39 / 15.44
+[14.50 / 15.29 / 13.57]
+×2.4 over the baseline. On the HW side, we evaluate two
+accelerator configurations: (i) the proposed carryless multiplier
+only and (ii) both the carryless multiplier and the Keccak
+accelerator. For PM, we consider two algorithmic variants:
+KA-only and TC+KA. With both accelerators, the KA-only im-
+plementation achieves speedups of ×28.44–×31.95, ×29.48–
+×33.31, and ×25.01–×31.64 for KeyGen, Encaps, and De-
+caps, respectively. The best results are obtained by combin-
+ing TC+KA with both accelerators, reaching ×40.58–×48.21,
+×42.94–×51.47, and ×37.56–×50.31 speedups. Moreover,
+this substantially narrows the performance gap between
+HQC and ML-KEM (Table I) from ×47/×84.5/×108.96 to
+×1.13/×1.91/×2.83 for KeyGen/Encaps/Decaps, respectively,
+making HQC practical for real embedded deployments from
+a crypto-agility perspective. The HQC software using the
+maxperf-pmp-bmbalanced configuration can substan-
+tially improve performance over the baseline; however, we
+confirm that the HQC software leveraging the proposed unified
+multiplier, which is the core contribution of this paper, still
+achieves higher performance.
+Table VI compares our HQC implementations against the
+latest HQC designs with tightly coupled accelerators
+[12],
+[16]. Because a direct comparison is challenging due to
+differences in the target core, synthesis toolchain, and the poly-
+nomial multiplication strategy, we report speedup/eSlices—the
+achieved speedup normalized by the hardware cost in eS-
+lices5—to provide a fairer comparison. Since
+[12] and [16]
+uses KA-based PM, we evaluate two software variants of our
+implementation: KA-only and a TC+KA hybrid. To enable a
+clear comparison of hardware efficiency, the speedups reported
+in Table VI are measured against HQC SW using the same
+PM method. Namely, speedups for the last two rows in Table
+VI are computed based on the performance of HQC SW
+with TC+KA presented in the third row in Table V as a
+baseline. This is why the speedups between Table V and
+Table VI are different when TC+KA is used. For the same
+accelerator configuration, our design consistently achieves
+higher speedup/eSlices than [12] and [16]. This demonstrates
+the efficiency of the proposed unified carryless multiplier.
+5eSlices is computed as max{ LUT
+4
++ BRAM × 128, F F
+8 } from [22]
+REFERENCES
+[1] N. A. e. a. Philippe Gaborit, Carlos Aguilar-Melchor, “Hamming quasi-
+cyclic (hqc).” https://pqc-hqc.org/.
+[2] N. I. of Standards and Technology, “Nist ir 8545 : Status report on
+the fourth round of the nist post-quantum cryptography standardization
+process,” tech. rep., NIST, 2025.
+[3] J. Xie, W. Zhao, H. Lee, D. B. Roy, and X. Zhang, “Hardware circuits
+and systems design for post-quantum cryptography - A tutorial brief,”
+IEEE Trans. Circuits Syst. II Express Briefs, vol. 71, no. 3, pp. 1670–
+1676, 2024.
+[4] National Institute of Standards and Technology (NIST), “FIPS 203:
+Module-lattice-based key-encapsulation mechanism standard,” Tech.
+Rep. 203, NIST, 2024.
+[5] D. C. D. M. A. R. M. S. W. N. R. H. Elaine Barker, Lily Chen and
+S. Turner, “Considerations for achieving cryptographic agility: Strategies
+and practices (draft). technical report, us department of commerce,” tech.
+rep., NIST, 2025.
+[6] RISC-V International, “B Extension for Bit Manipulation.” https://docs.
+riscv.org/reference/isa/unpriv/b-st-ext.html.
+[7] T. Fritzmann, G. Sigl, and J. Sep´ulveda, “RISQ-V: tightly coupled RISC-
+V accelerators for post-quantum cryptography,” IACR Trans. Cryptogr.
+Hardw. Embed. Syst., vol. 2020, no. 4, pp. 239–280, 2020.
+[8] P. Nannipieri, S. D. Matteo, L. Zulberti, F. Albicocchi, S. Saponara,
+and L. Fanucci, “A RISC-V post quantum cryptography instruction
+set extension for number theoretic transform to speed-up CRYSTALS
+algorithms,” IEEE Access, vol. 9, pp. 150798–150808, 2021.
+[9] K. Miteloudi, J. W. Bos, O. Bronchain, B. Fay, and J. Renes,
+“PQ.V.ALU.E: post-quantum RISC-V custom ALU extensions on
+dilithium and kyber,” IACR Cryptol. ePrint Arch., p. 1505, 2023.
+[10] Z. Ye, R. Song, H. Zhang, D. Chen, R. C. Cheung, and K. Huang, “A
+highly-efficient lattice-based post-quantum cryptography processor for
+iot applications,” IACR Trans. Cryptogr. Hardw. Embed. Syst., vol. 2024,
+no. 2, pp. 130–153, 2024.
+[11] J. Zhang, J. Lu, A. Li, M. Wang, X. Li, T. Huang, L. Chen, and
+D. Liu, “Super-k: A superscalar CRYSTALS-KYBER processor based
+on efficient arithmetic array,” IEEE Trans. Circuits Syst. II Express
+Briefs, vol. 71, no. 9, pp. 4286–4290, 2024.
+[12] A. Dolmeta, S. D. Matteo, E. Valea, M. Carmona, A. Loiseau, M. Mar-
+tina, and G. Masera, “TYRCA: A RISC-V tightly-coupled accelerator
+for code-based cryptography,” in Design, Automation & Test in Europe
+Conference, DATE 2025, pp. 1–7, 2025.
+[13] National Institute of Standards and Technology (NIST), “FIPS 204:
+Module-lattice-based digital signature standard,” Tech. Rep. 204, 2024.
+[14] OpenHW Group, “Core-V eXtension interface (CV-X-IF).” https://
+github.com/openhwgroup/core-v-xif.
+[15] OpenHW Group, “CORE-V CV32E40PX RISC-V IP.” https://github.
+com/x-heep/cv32e40px.
+[16] A. Dolmeta, V. Piscopo, G. Masera, M. Martina, and M. Hutter, “HOR-
+CRUX - a lightweight PQC-RISC-v eXtension architecture.” Cryptology
+ePrint Archive, Paper 2025/1934, 2025.
+[17] HQC Team, “Hamming Quasi-Cyclic (HQC) Official Implementation,
+Released on 19th August, 2025.” https://gitlab.com/pqc-hqc/hqc.
+[18] National Institute of Standards and Technology (NIST), “FIPS 202: Sha-
+3 standard: Permutation-based hash and extendable-output functions,”
+Tech. Rep. 202, NIST, 2015.
+[19] J. M. B. Mera, A. Karmakar, and I. Verbauwhede, “Time-memory trade-
+off in toom-cook multiplication: an application to module-lattice based
+cryptography,” IACR Trans. Cryptogr. Hardw. Embed. Syst., vol. 2020,
+no. 2, pp. 222–244, 2020.
+[20] lowRISC
+CIC,
+“Ibex:
+32-bit
+RISC-V
+Core.”
+https://github.com/
+lowRISC/ibex.
+[21] M. Hutter and E. Wenger, “Fast multi-precision multiplication for public-
+key cryptography on embedded microprocessors,” J. Cryptol., vol. 33,
+no. 4, pp. 1442–1460, 2020.
+[22] F. Antognazza, A. Barenghi, G. Pelosi, and R. Susella, “A high efficiency
+hardware design for the post-quantum KEM HQC,” in IEEE Interna-
+tional Symposium on Hardware Oriented Security and Trust, HOST
+2024, Tysons Corner, VA, USA, May 6-9, 2024, pp. 431–441, IEEE,
+2024.

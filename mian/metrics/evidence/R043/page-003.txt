@@ -1,0 +1,147 @@
+1: procedure GFMULT(a, b)
+2:
+if a = 0 OR b = 0 then
+3:
+return 0
+4:
+end if
+5:
+sum ←log[a] + log[b]
+6:
+if sum ≥2l −1 then
+7:
+sum ←sum −2l −1
+8:
+end if
+9:
+return inv log[sum]
+10: end procedure
+Figure 1.
+Multiplication in a Galois ﬁeld using pre-computed lookup
+tables. The modulo operation is implemented as subtraction.
+Table I
+SIZES OF THE LOOKUP TABLES FOR LOGARITHM AND INVERSE OR THE
+FULL MULTIPLICATION DEPENDING ON THE SIZE OF THE GALOIS
+FIELDS.
+GF(2r)
+Log/Log−1
+Full
+r =
+(KiB)
+(KiB)
+8
+0.5
+64
+16
+256
+8.4 · 106
+32
+33.6 · 106
+7.2 · 1016
+8-bit or 16-bit which is only a small fraction of the native
+symbol size of modern processors (typically 64-bit).
+The basis for the vectorized polynomial multiplication
+is the well known Russian peasant multiplication algo-
+rithm [14] (also known as Egyptian multiplication). Fig. 2
+and Fig. 3 illustrate the manual multiplication of two integers
+by only using integer doubling, halving, and addition. The
+classical multiplication tables for numbers from one to ten
+are not required.
+21
+39
+10
+78
+5
+156
+2
+312
+1
+624
+0
+21
+39
++
+10
+78
+5
+156
++
+2
+312
+1
+624
+=
+819
+Figure 2.
+Russian peasant multiplication: to multiply two integers (e.g.
+21 · 39) they are written next to each other and then the left-hand column
+is successively halved (rounding down), while the right-hand column is
+doubled, until 1 is reached in the left-hand column. Now each line with
+even numbers in the left-hand column is crossed out and the remaining
+rows of the right-hand column are added up. The sum corresponds to the
+product of the two integers (21 · 39 = 819).
+This concept can be extended to multiplication of two
+polynomials in GF(2r) [15] as shown in Fig. 4. Halving and
+doubling is performed with single left (line 8) and right shifts
+7
+5
+14
+2
++
+28
++
+Figure 3.
+Graphical illustration of a Russian peasant multiplication for
+5 · 7: groups of 7 are reordered by halving and doubling. If the halving
+step leaves a remainder (empty dots), it has to be summed up with all other
+remainders to obtain the ﬁnal result.
+1: procedure GFMULT POLY(a, b)
+2:
+p ←0
+3:
+while a ̸= 0 AND b ̸= 0 do
+4:
+if LSB(b) = 1 then
+5:
+p ←p ⊕a
+6:
+end if
+7:
+msb set ←MSB(a)
+8:
+a ←LeftShiftByOne(a)
+9:
+if msb set = 1 then
+10:
+a ←a ⊕PP
+11:
+end if
+12:
+b ←RightShiftByOne(b)
+13:
+end while
+14:
+return p
+15: end procedure
+Figure 4.
+Modiﬁed Russian peasant algorithm for polynomial multiplica-
+tion in a Galois Field. LSB(x) gives the least signiﬁcant bit of x, whereas
+MSB(x) returns the most signiﬁcant bit of x. PP denotes the primitive
+polynomial that generates the Galois ﬁeld.
+(line 12) and addition of the uneven lines with bitwise XOR
+(line 5). The modular reduction by the generator polynomial
+(line 10) ensures that the result will again be a polynomial
+of degree less than r.
+Since only XOR, AND and shift operations are used,
+the algorithm can be vectorized with the integer part of
+the Streaming SIMD Extensions (SSE) [5]. The presented
+implementation uses SSE compiler API extensions, the so
+called intrinsics [16]. The core multiplication code uses
+only integer SIMD instructions available in SSE version 2,
+but some instructions from SSE version 3 and 4 (shufﬂe,
+min/max, extract) can be beneﬁcial for reducing the number
+of loop cycles. The full implementation therefore mixes in-
+trinsics of various SSE versions with inlined scalar assembly.
+The selection of an appropriate Galois ﬁeld strongly depends
+292
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 11:05:13 UTC from IEEE Xplore.  Restrictions apply. 

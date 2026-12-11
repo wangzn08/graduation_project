@@ -1,0 +1,215 @@
+High-Throughput Sparse Polynomial Multiplication Accelerators for Code-Based PQC
+16:19
+Table 2. Implementation Results of the Proposed HSPA on AMD-Xilinx Device
+HQC-128 (n = 17,669, ω = 75)
+Design
+Device
+LUT
+FF
+CLB
+Fmax BRAM Latency1 Delay Thru.2
+Accelerator-I
+UltraScale+
+20,334
+4,942
+4,172
+403
+18
+1,410
+4
+5.05
+Accelerator-II (v=16)
+UltraScale+
+53,041
+53,457
+8,943
+471
+0
+4,500
+10
+1.85
+Accelerator-II (v=8)
+UltraScale+
+53,041
+53,522
+10,147
+445
+0
+2,625
+6
+3.00
+Accelerator-II (v=4)
+UltraScale+
+70,710
+53,320
+12,173
+441
+0
+1,800
+4
+4.33
+Accelerator-II (v=2)
+UltraScale+ 121,188
+53,324
+20,219
+200
+0
+1,125
+6
+3.14
+HQC-192 (n = 35,581, ω = 114)
+Accelerator-I
+UltraScale+
+18,905
+4,181
+3,923
+376
+18
+4,200
+11
+3.19
+Accelerator-II (v=16)
+UltraScale+ 106,763 107,146 18,194
+458
+0
+6,840
+15
+2.38
+Accelerator-II (v=8)
+UltraScale+ 128,415 107,222 21,698
+400
+0
+4,788
+12
+2.97
+HQC-256 (n = 57,637, ω = 149)
+Accelerator-I
+UltraScale+
+18,466
+4,675
+3,920
+378
+18
+9,508
+23
+2.53
+Accelerator-II (v=16)
+UltraScale+ 172,896 173,363 28,407
+442
+0
+8,940
+20
+2.85
+Accelerator-II (v=8)
+UltraScale+ 202,004 173,241 35,154
+275
+0
+6,258
+23
+2.53
+BIKE Level 1 (n = 12,323, ω = 142)
+Accelerator-I
+UltraScale+
+18,901
+5,317
+3,950
+404
+18
+891
+2
+5.59
+Accelerator-II (v=16)
+UltraScale+
+37,006
+37,334
+6,453
+467
+0
+4,260
+9
+1.35
+Accelerator-II (v=8)
+UltraScale+
+37,006
+37,187
+6,991
+444
+0
+2,485
+6
+2.20
+BIKE Level 2 (n = 24,659, ω = 206)
+Accelerator-I
+UltraScale+
+18,219
+5,087
+3,747
+393
+18
+2,535
+6
+3.82
+Accelerator-II (v=16)
+UltraScale+
+74,014
+74,407
+12,097
+439
+0
+6,180
+14
+1.71
+Accelerator-II (v=8)
+UltraScale+
+74,014
+74,465
+14,337
+417
+0
+3,605
+9
+2.85
+BIKE Level 3 (n = 40,973, ω = 274)
+Accelerator-I
+UltraScale+
+19,515
+5,334
+3,606
+373
+18
+5,653
+15
+2.70
+Accelerator-II (v=16)
+UltraScale+ 122,955 123,294 19,743
+413
+0
+8,220
+20
+2.06
+Accelerator-II (v=8)
+UltraScale+ 147,847 123,171 26,183
+333
+0
+5,754
+17
+2.37
+Unit for Fmax: MHz.
+Unit for delay (calculated by Latency/Fmax): μs.
+1: Latency refers to the computation time.
+2: Thru. (Throughput)=n/delay (×103).
+accelerators for three security level parameter sets of both HQC and BIKE (hqc-128, hqc-192,
+hqc-256, BIKE-Level 1, BIKE-Level 3, BIKE-Level 5), including the number of resource usage (LUTs,
+FFs, Slices, BRAMs), maximum frequency (Fmax, MHz), latency, delay time, and the throughput,
+are listed in Table 2. Note that due to the large size of n for HQC-192, HQC-256, BIKE Level 2, and
+BIKE Level 3, we just implemented the proposed Accelerator-II with v = 16 and v = 8.
+Performance Discussion. The proposed two accelerators overall obtain superior performance
+on the targeted FPGA device, as evidenced by their low-latency computation, high operational
+frequency, and high throughput rate. Proposed Accelerator-I, because of the use of BRAMs for
+accumulation-related computation, involves low resource usage comparatively. While Accelerator-
+II has to process all the computations within the non-memory based combinational circuits, it
+involves a relatively large logic resource usage, especially when v becomes smaller. Nevertheless,
+Accelerator-II involves higher frequency (in most cases) and better flexibility than Accelerator-II.
+Meanwhile, we want to mention that the proposed Accelerator-II is probably the first try in the
+field to design large-scale sparse polynomial multiplication with no memory usage (or similar),
+ACM Trans. Embedd. Comput. Syst., Vol. 24, No. 1, Article 16. Publication date: December 2024.

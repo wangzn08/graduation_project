@@ -1,0 +1,199 @@
+UACI =
+
+
+X
+X
+i=1
+Z
+X
+j=1
+|Q1(i, j) −Q2(i, j)|
+255
+
+× 100%
+X × Z
+(3)
+Table III exhibits the effects of the UACI and the NPCR
+of hashed images. The improved NPCR and UACI measures
+show that hashing provides more signiﬁcant security and
+performs better at fending off differential attacks.
+TABLE III
+THE NPCR AND THE UACI METRICS OF HASHED IMAGES
+Images
+This Study
+Ref
+[4]
+Ref
+[5]
+NPCR
+UACI
+NPCR
+UACI
+NPCR
+UACI
+Lena
+99.604
+33.443
+99.603
+33.432
+99.55444
+33.39281
+Cameraman
+99.644
+33.562
+99.641
+33.498
+99.59870
+33.53431
+Peppers
+99.630
+33.632
+-
+-
+-
+-
+Boat
+99.631
+33.530
+-
+-
+99.62959
+33.52958
+Baboon
+99.641
+33.503
+99.600
+33.428
+99.61586
+33.40222
+C. Image Hashing Efﬁciency / Throughput Metrics
+The throughput (TR) is calculated using Equation (4). In
+Equation (4), the Number of bits is the bitrate size r; frequency
+is the maximum frequency reported by the tool. The Number
+of clock cycles denotes the latency of the circuit. Clock cycles
+symbolise the number of resumptions needed for the ﬁve
+functions θ, ρ, π, χ and ι to generate the hash value.
+TR = Number of bits × frequency
+Number of clock cycles
+(4)
+The efﬁciency (EF) is computed by using Equation (5).
+EF = TR
+Area
+(5)
+Table IV displays the results of our two designs for the
+Keccak-256 algorithm. The number of clock cycles for the ﬁve
+functions when implementing a 2-stage pipelined conﬁgura-
+tion is 18, but the number of clock cycles when implementing
+a 2-stage pipelined strategy using the element FP2 is 14. The
+utilization Area is determined by the number of slices. Each
+Intel DE2-115 slice has eight storage components and four
+Logic utilization (measured in ALMs).
+TABLE IV
+THE RESULTS FOR EFFICIENCY AND THROUGHPUT OF OUR 2 SCENARIOS
+Design
+Area
+(Slices)
+Frequency
+(MHz)
+Throughput
+(Gbps)
+(r = 1088)
+Efﬁciency
+(Mbps/Slices)
+(r = 1088)
+Proposed design
+with 2-staged
+pipelined
+architecture
+2522
+340
+20.551
+8.14
+Proposed design
+with 2-staged
+pipelined
+architecture
+and FP2
+2624
+378
+27.821
+10.62
+Because fewer clock cycles are used and the greatest clock
+frequency is raised, the 2-stage pipelined design with FP2 el-
+ement used in the described method has the highest efﬁciency
+and throughput. In implementing a 2-staged pipelined design,
+with the element FP2, the area (slices) improved by 10.40%,
+but also increased the maximum clock frequency by 11.11%,
+and the number of clock cycles by 12.85%, which led to an
+increase in throughput of 13.53% and efﬁciency by 13.04%.
+V. CONCLUSIONS AND FUTURE WORK
+This article demonstrates our study on the optimal perfor-
+mance of hashing image size 256×256 pixels with the use of
+the Keccak-256 algorithm with the Nios II/fast microprocessor
+in the Intel DE2-115. Because the Keccak algorithm provides
+the maximum safety and performance at the same time, we
+employ it with an output size of 256 bits.
+Our experiments with the suggested implementation of the
+2-staged pipelined architecture and the custom FP2 element
+have shown increased throughput by 13.53% and efﬁciency
+by 13.04% of the Keccak algorithm. At the same time, we
+succeeded in the minimum increase in the area (slices) by
+10.40%, the max clock frequency by 11.11%, and the number
+of clock cycles by 12.85%. The presented algorithm presents
+an excellent speed, performance, and protection combination,
+resulting in the most suitable solution for hashing images size
+256 × 256 pixels.
+Future research will concentrate on image hashing in Kec-
+cak using Tree Hashing and a more straightforward architec-
+ture with 12 rounds instead of 24.
+ACKNOWLEDGMENTS
+The authors would like to thank the University of West-
+ern Macedonia for the ﬁnancial support we provided in the
+article’s publication.
+REFERENCES
+[1] S. Agarwal, “Secure image transmission using fractal and 2d-chaotic
+map,” Journal of Imaging, vol. 4, no. 1, p. 17, 2018.
+[2] V. Monga, A. Banerjee, and B. L. Evans, “A clustering based approach to
+perceptual image hashing,” IEEE Transactions on Information Forensics
+and Security, vol. 1, no. 1, pp. 68–79, 2006.
+[3] A. Swaminathan, Y. Mao, and M. Wu, “Robust and secure image
+hashing,” IEEE Transactions on Information Forensics and security,
+vol. 1, no. 2, pp. 215–230, 2006.
+[4] G. Ye and X. Huang, “A secure image encryption algorithm based
+on chaotic maps and SHA-3,” Security and Communication Networks,
+vol. 9, no. 13, pp. 2015–2023, 2016.
+[5] G. Ye, H. Zhao, and H. Chai, “Chaotic image encryption algorithm
+using wave-line permutation and block diffusion,” Nonlinear Dynamics,
+vol. 83, no. 4, pp. 2067–2077, 2016.
+[6] A. Sideris, T. Sanida, and M. Dasygenis, “High throughput imple-
+mentation of the keccak hash function using the nios-ii processor,”
+Technologies, vol. 8, no. 1, p. 15, 2020.
+[7] Intel®FPGA,
+“Nios
+II
+custom
+instruction
+user
+guide,”
+online
+https://www.intel.com/content/www/us/en/programmable/
+documentation/cru1439932898327.html, (accessed on 20 May 2022).
+[8] NIST, “Cryptographic standards and guidelines,” online https://csrc.nist.
+gov/Projects/Cryptographic-Standards-and-Guidelines, (accessed on 25
+May 2022).
+[9] CSDITL,
+“Example
+values
+-
+cryptographic
+standards
+and
+guidelines,”
+online
+https://csrc.nist.gov/projects/
+cryptographic-standards-and-guidelines/example-values, 2014.
+[10] Y. Wu, J. P. Noonan, S. Agaian et al., “NPCR and UACI randomness
+tests for image encryption,” Cyber journals: multidisciplinary journals
+in science and technology, Journal of Selected Areas in Telecommuni-
+cations (JSAT), vol. 1, no. 2, pp. 31–38, 2011.
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 11:04:27 UTC from IEEE Xplore.  Restrictions apply. 

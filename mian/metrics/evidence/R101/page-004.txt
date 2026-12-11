@@ -1,0 +1,148 @@
+546 
+U;’ 
+IEEE TRANSACTIONS  ON 
+COMMUNICATION TECHNOLOGY, AUGUST 1971 
+TABLE I1 
+COMPLEXITY OF 1)ECODING SEGMENTS 
+Fig. 4. Computation of B,. 
+- 
+Fig. 5. 
+“Fast” section of Reed-Solomon decoder. 
+We next consider t,he calculation of the 
+B, p 
+sj 
+uJJ,i-i. 
+’ 
+T-I 
+j 
+i=O 
+i-0 
+Defining 
+I 
+BP(0 = c Sjb,(j) 
+j=0 
+we see that B, = B,(T - l), BP( 
+j )  = B , ( j  - 1) + Sib,(j), and 
+b , ( j )  = bp( j - l)Up-l + uj, with b P ( - l )  = B P ( - l )  = 0. This 
+calculation is implemented as indicated in Fig. 4. The amount of 
+hardware required  for 
+this circuit  is 
+proportional  to 
+m. There 
+must  be T such circuits in  the decoder to  compute  the T B,. The 
+number of shifts required at the input is T, and the field multi- 
+pliers require 
+m shifts for each input. Therefore, the amount of 
+hardware required to compute the 
+(B,) is  proportional 
+to mT, 
+and  the  number of shifts  required is mT. 
+Each erased value 
+V ,  is computed as the product 
+of an A,-] 
+and a B,. The  amount of hardware required for  the T field multi- 
+Operations 
+Hardware 
+ 
+per 
+Proportional Ilecoded 
+Operations 
+per Decoded 
+to 
+Word 
+Information 
+ 
+Bit 
+Slow : 
+Determination 
+of ( Ui ) and 
+Cornrutation 
+( U,-Il 
+mT 
+N 
+N/7nKKo 
+of (..i) 
+of (A,-’) 
+mT 
+mT+N-1 
+ 
+(mT 
++ N - l)/mKKo 
+of ( S i )  
+mT 
+N 
+N/mK 
+of ( B P I  
+of (V,) 
+mT 
+m 
+m/mK 
+Computation 
+mT 
+mT 
+mT/mKKo 
+Fast: 
+Computation 
+Computation 
+Computation 
+mT 
+mT 
+mT/mK 
+pliers is proportional to mT, and  the number of shifts required  is m. 
+For each block of N tracks, K O  syndromes must be calculated and 
+K O  sets of erased  values  determined.  Therefore, 
+the syndrome 
+calculator, B; calculator, and multipliers must  operate at relatively 
+fast speed. The  “fast” section of the RS decoder is  shown in Fig. 5. 
+In order to represent the complexity or cost of the decoder both 
+the amount of hardware and the 
+required hardware speed must 
+be taken into 
+account. For our purposes we shall use as a cost 
+function the product of the amount of hardware required and  the 
+number of operations  required per information bit.  This complexity 
+index has been evaluated  by  Savage [a], [3]. 
+Table I1 summarizes the amount of hardware and number of 
+operations required 
+for each step of the decoder. For reasonable 
+values of KO, the cost of t,hese st’eps  in the slow section is negligible. 
+Thus, the cost Qn per decoded information bit for t,he RS decoder 
+is given by 
+or, since It, = K / N  = 1 - T / N  
+For relat,ively  small 
+N (say, N 5 15) read-only memories 
+could be used to implement much of the decoder, including even 
+the  entire slow section. For larger N ,  especially N 2 63, the size of 
+t,he required memory would probably be excessive for this  approach. 
+CONCLUSIONS 
+The I N  erasure-correcting decoder for a hybrid scheme can be, 
+implemented entirely using digital circuitry. The decoder can be 
+divided into two sections: a slow and a fast, sect,ion. According to 
+the metric utilized, the complexity or cost of the slow section is 
+negligible. For a fixed algebraic rate t,he complexit,y or cost of the 
+fast sect,ion is roughly proportional to T ,  the maximum number of 
+correctable  erasures, or to T log N .  
+REFERENCES 
+I l l  F. L. Huband and F. Jzlinek, “Channel coding with a sequential 
+algebraic coding scheme 
+IEEE  Trans.  Commun. 
+Technol. (Concise 
+Papers). vol. COM-19, Feb. 1971, pp. 84-85. 
+121 J. E. Savage “Complexity of decoders: I-classes 
+of decoding 
+rules,” IEEE”  Trans.  Inform. 
+Theory, vol. IT-15, Nov. 1969, pp. 
+689-69.5. 
+~. 
+... 
+131 __ “Complexity of decoders-part 
+11: com utational com- 
+lexity ” National Science Foundation, Grant $SF 
+GK-3302/1 
+Rationh Aeronatm and Space Admimstration NASA NGR 401 
+[41 W. W. Peterson, Error 
+Correcting 
+Codes. Cambridge, Mass.: 
+M.I.T. Press, 1961. 
+002-082/1, July 1969. 
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 11:07:31 UTC from IEEE Xplore.  Restrictions apply. 

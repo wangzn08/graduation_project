@@ -1,0 +1,129 @@
+Performance Analysis of Parameterizable HQC Hardware Architecture
+19
+Table 7: Comparison of Area and Timing for the keygen module for
+HQC-1. All our experiments are performed targeting the Artix 7 board
+with xc7a200tfbv484-3 FPGA chip. Note that we have used eSlices =
+max{LUT/4 + 128 ∗BRAM + 100 ∗DSP, FF/8}.
+Design
+W
+Logic†
+Memory†
+eSlices
+Timing
+AT
+LUT DSP
+FF
+BRAM
+Fmax
+Cycles Time
+(MHz)
+(ms)
+HLS∗[4]
+128
+11,484
+8,798
+6.0
+3,639
+150
+40,427
+0.269
+980
+HLS [4]
+4,676
+9,544
+6.0
+1,937
+130
+626,589
+4.819 9,336
+HW [12]
+4,145
+2,128
+13.5
+2,765
+179
+33,438
+0.186
+584
+HW [7]
+6,827
+5,444
+20.0
+4,267
+208
+6,203
+0.029
+127
+HW [19]
+2,813
+1,318
+10.0
+1,984
+172
+16,188
+0.094
+186
+Ours
+2,754
+1,243
+10.5
+2,433
+186
+11,922
+0.064
+156
+Ours
+256
+3,717
+4
+1,878
+14
+3122
+193
+7,299
+0.037
+118
+Ours
+512
+5,400
+4
+3,424
+21
+4438
+190
+4,954
+0.026
+115
+Ours
+1024
+6,946
+4
+5,987
+35
+6,217
+184
+3,815
+0.020
+137
+HLS: High-level Synthesis; HW: Pure Hardware; †Given resources does not include the area for
+SHAKE256 module. ∗Opt. Perf.
+Decode. The Decode module takes v −u · y as input and performs duplicated
+Reed–Muller decoding followed by shortened Reed–Solomon decoding to retrieve
+the message (m). Our implementation adopts the decode module from [12]; how-
+ever, this module is incompatible with our parameterizable architecture. There-
+fore, analogous to the Encode module (described in Section 4.3), we employ a
+wrapper utilizing shift registers to support arbitrary W-bit output widths.
+5
+Experimental Evaluation
+In this section, we integrate the modules described in Section 4 to construct two
+implementation variants:
+– First, we realize standalone modules for key generation, encapsulation, and
+decapsulation, each operating independently. We note that, similar to prior
+works [7,12], SHAKE256 is interfaced externally.
+– Second, we realize a unified design that combines all three primitives through
+resource sharing, specifically the polynomial multiplier, SHAKE256 inter-
+face, fixed-weight vector generator, and encryption modules.
+As discussed in Section 3, prior works in the literature follow both approaches,
+standalone modules and unified designs, and we therefore evaluate our imple-
+mentations against each category separately in the following subsections. Consis-
+tent with prior work, all design experiments are performed targeting the Artix 7

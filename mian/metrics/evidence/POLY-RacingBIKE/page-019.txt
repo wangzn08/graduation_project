@@ -1,0 +1,92 @@
+J. Richter-Brockmann et al.
+19
+5
+10
+15
+20
+25
+30
+0
+500
+1,000
+1,500
+s = 23
+Step size s
+Slices
+0
+0.5
+1
+·107
+Clock Cycles
+tinyUtilization
+tinyLatency
+(a) Implementation results for b = 32, and d = 2.
+10
+20
+30
+40
+50
+60
+0
+2,000
+4,000
+6,000
+s = 31
+Step size s
+Slices
+0
+2
+4
+·106
+Clock Cycles
+tinyUtilization
+tinyLatency
+(b) Implementation results for b = 64 and d = 2.
+20
+40
+60
+80
+100
+120
+0
+0.5
+1
+1.5
+2
+·104
+s = 16
+Step size s
+Slices
+0
+1
+2
+·106
+Clock Cycles
+tinyUtilization
+tinyLatency
+(c) Implementation results for b = 128 and d = 1.
+Figure 8: Implementation results for the polynomial inversion for a Xilinx Artix-7 FPGA
+and a target frequency of 100 MHz setting r = 12 323. The green dashed lines indicate the
+conﬁgurations with the best area-time product.
+The implementation results for b = 128 are plotted in Figure 8c where the best AT
+product is obtained for s = 16. To achieve reasonable critical paths (maximum possible
+frequency larger than 100 MHz), we reduce the number of unrolled rounds to compute the
+control bits c to d = 1. With s = 128 we can instantiate our fastest inversion module which
+ﬁnishes one polynomial inversion in only 47 386 clock cycles. However, the implementation
+costs drastically increase to 21 435 slices. Again, a detailed evaluation is given in the
+appendix in Table 9 and Table 10.
+Comparison to Related Work.
+We compare our inversion module to the approach
+presented in [RBMG21] which is based on Fermat’s little theorem in Table 4.
+The
+corresponding numbers are extracted from their implementation of the key generation.
+With Fermat’s little theorem, given a g ∈R, [RBMG21] computes the inverse as
+g2r−1−1. To eﬃciently raise the degree of g, they used a square-and-multiply chain from
+the Itoh-Tsujii Algorithm (ITA) [IT88] achieving a latency of
+Linv-Fermat ≈log(r) · (r + Lschool) + |rbin| ·
+lr
+b
+m
++ Lschool
+
+(4)

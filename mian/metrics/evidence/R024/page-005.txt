@@ -1,0 +1,74 @@
+Micromachines 2023, 14, 1129
+5 of 15
+•
+Iota ι operation: this component executes an XOR operation on the initial lane (1599-
+1536) and the round constant value.
+We provide KECCAK’s implementation on Xilinx’s Virtex-5 FPGA XC5VFX70T to
+assess hardware implementation costs. Our KECCAK architecture was modeled in VHDL,
+and simulated and synthesized with ModelSim 10.1 and Xilinx ISE 14.1, respectively.
+The following synthesis results of the proposed KECCAK architecture for FPGA
+implementation are reported in Table 1:
+•
+Area;
+•
+Frequency;
+Table 1. KECCAK architecture without fault detection scheme: FPGA hardware implementation.
+Design
+Area (Slice)
+Freq. (MHz)
+Throu. (Gbps)
+Eff. (Mbps/Slice)
+[13]
+5363
+110
+-
+-
+[14]
+1365
+326.38
+7.83
+5.73
+[15]
+1192
+223
+5.35
+4.49
+Proposed
+1370
+258.6
+10.77
+7.96
+Throughput = #bit × frequency
+#clockcycles
+(1)
+E f f iciency = Throughput
+Area
+(2)
+In addition, Table 1 compares the proposed architecture with three similar reported
+works [13–16].
+The KECCAK implementation takes 1370 slices for 258.6 MHz frequency. This pro-
+posed design achieves 10.77 Gbps throughput for 7.96 Mbps/Slice efﬁciency. The results
+indicate that our KECCAK process incurs a reduced area by one fourth and an increased
+working frequency by 2.3 in comparison to the design proposed in reference [13]. Table 1
+presents a comparison between the architecture proposed in this study and the proposed
+architecture in [14]. Although our architecture has a working frequency less than [14], it
+allows a higher throughput (10.77 vs. 7.83) and efﬁciency (7.96 vs. 5.73). Table 1 presents
+another comparison with the architecture in [15]. This architecture decreases the area
+and frequency, as well as it reduces the throughput by one half and the efﬁciency by 1.77
+compared to our KECCAK architecture.
+4. Fault Analysis
+In this part, we analyze how fault attacks affect the KECCAK operation. The five round’s
+procedures performed in the sequence as shown in Figure 1.
+Experiments were carried out by putting multiple and single faults into the KECCAK
+input processes and then counting the number of erroneous bits produced by that operation
+at its output. These faults might be single or numerous in nature. Because KECCAK
+processes are carried out a total of 24 times, faults were introduced at random during each
+round, and the total number of bits that were ﬂawed was determined.
+The θ operation is a combination of the XOR and rotate functions. The rotate function
+modiﬁes the placements of the incorrect bits in the θ output. Therefore, single and multiple
+faults introduced into the input process result in more than faulty bits in the θ output.
+Figure 2 illustrates the impact of a single fault attack on the Theta function. The fault is
+inserted into the input of a single-bit operation. In 99.36% of single fault attack situations,
+11 bits of the θ output were ﬂawed.
+Two of the 64 operation inputs were defective in the event of a multiple-bit failure
+attack. The impact of a multiple fault attack on the θ function is presented in Table 2.

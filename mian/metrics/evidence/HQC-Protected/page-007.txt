@@ -1,0 +1,218 @@
+7
+an adversary from isolating individual secret-dependent state
+486
+transitions.
+487
+Having established the microarchitectural implementation
+488
+and the low-cost countermeasure, we next evaluate the pro-
+489
+posed architecture’s security resilience.
+490
+IV. SECURITY ANALYSIS
+491
+This section describes the methodologies used to evaluate
+492
+side-channel leakage in the proposed hardware implemen-
+493
+tation, specifically the HQC decoder, and to validate the
+494
+proposed countermeasure. The evaluation covers both pre-
+495
+silicon dynamic power analysis and post-silicon empirical
+496
+measurements on the target FPGA platform. We formally
+497
+assess side-channel leakage suppression using Welch’s t-test-
+498
+based TVLA under fixed-versus-random trace testing.
+499
+A. Threat Model
+500
+We assume a physical adversary with access to the target
+501
+hardware device and its external communication interface.
+502
+The attacker can execute Chosen-Ciphertext Attacks (CCA)
+503
+by feeding arbitrary ciphertexts into the hardware API. Con-
+504
+currently, the adversary performs passive non-invasive Side-
+505
+Channel Analysis (SCA) by capturing power consumption
+506
+traces along the primary power supply rail. To isolate eval-
+507
+uation of our microarchitectural countermeasure, we consider
+508
+physical invasive attacks (e.g., direct probing, scan-chain ex-
+509
+traction, or memory readout) out of scope.
+510
+B. Pre-Silicon Leakage Analysis
+511
+Our pre-silicon analysis utilizes behavioral simulation to
+512
+identify data-dependent operations within the Finite State Ma-
+513
+chine (FSM). To reduce leakage, we modify these operations
+514
+to be constant-time and data-independent. Building on this
+515
+foundation, we implemented the design on a Kintex-7 FPGA
+516
+and used the AMD Vivado Power Analysis tool to estimate
+517
+the dynamic power consumption of various modules, including
+518
+our proposed noise generator at a 100 MHz clock frequency.
+519
+Finally, using these estimates, we calculated the Signal-to-
+520
+Noise Ratio (SNR) for each module, as detailed in Table II.
+521
+C. Theoretical Defense Analysis
+522
+1) Attack by Goy et al.: [7] Defeated: KECCAK core
+523
+injects high-entropy noise directly into this execution window.
+524
+Parallel, randomized bit-flipping masks the power signature of
+525
+the iterative GF multiplication operation, thereby erasing the
+526
+predictable point-of-interest (POI) loop patterns.
+527
+2) Attack by Dong et al.: [8] Defeated: High-entropy par-
+528
+allel bit-flipping from the KECCAK core introduces massive
+529
+amplitude white noise. This drops the Signal-to-Noise Ratio
+530
+(SNR) near zero, preventing the Soft-ISD algorithm from
+531
+gathering the high-fidelity soft information required to seed
+532
+the MDPC decoding matrix.
+533
+3) Attack by Lai et al.: [9] Defeated: Re-seeding the
+534
+KECCAK core with a unique random state per execution
+535
+destroys the static physical profile of the decapsulation routine.
+536
+The passive footprint changes completely every run, rendering
+537
+ciphertext-independent profiling impossible.
+538
+TABLE II: Estimated Dynamic Power Consumption and SNR
+Of Modules used in HQC Design
+Module
+LUT
+FF
+Clock
+Power (Pd)
+SNR
+MHz
+mW
+(Pd/Pn)
+RM-Decoder
+820
+626
+100
+30
+0.093
+RS-Decoder
+2162
+1009
+100
+3
+0.009
+RS-Encoder
+316
+89
+100
+41
+0.127
+RM-Encoder
+239
+296
+100
+24
+0.070
+Multiplier-Adder
+959
+634
+100
+40
+0.124
+Hash Function Estimated Dynamic Power @ 100MHz (Pn) = 321mW.
+UART
+(CH1, CH2)
+HQC Module
+Trace Out
+Trigger
+Control
+Module
+Low-Noise
+Amplifier
+Fig. 8: Experimental Setup For HQC Hardware Design SCA
+Evaluation.
+4) Attack by Jeon et al.: [11] Defeated: The KECCAK core
+539
+runs concurrently throughout the entire decapsulation window,
+540
+flooding the power lines with 1600-bit-wide chaotic switching
+541
+current. This drops the SNR near zero, completely masking
+542
+the data-dependent signatures of the re-encryption arithmetic
+543
+blocks.
+544
+5) Attack by Velek et al.: [6] Defeated: Parallel architec-
+545
+ture removes the need for sequential software lookup table
+546
+loops. Additionally, the KECCAK noise core floods this initial
+547
+window with chaotic bit-flipping, reducing the SNR to the
+548
+point where fine-grained, data-dependent SPA signatures are
+549
+completely buried.
+550
+D. Post-Silicon Leakage Analysis
+551
+For post-silicon validation using Welch’s t-test (TVLA),
+552
+we implemented the proposed HQC architecture on the
+553
+SAKURA-X standard SCA evaluation platform. Fig. 8 il-
+554
+lustrates the complete experimental measurement setup. The
+555
+top-level HQC core is instantiated on the Kintex-7 target
+556
+FPGA (XC7K160T). To capture high-fidelity power traces,
+557
+an inline low-noise amplifier (LNA) conditions the signal
+558
+from the onboard power measurement SMA connector, while
+559
+a dedicated GPIO trigger line precisely frames the sensitive
+560
+decoding execution window during trace acquisition.
+561
+The UART is used as a hardware API to connect to the
+562
+HQC hardware core, allowing us to send desired inputs to
+563
+the HQC core’s BRAM and trigger the hardware to start or
+564
+restart the desired operation. To minimize external noise, the
+565
+control FPGA (Spartan-6) generates the UART module clock
+566
+and connects it to the Crypto FPGA via the interconnects.
+567

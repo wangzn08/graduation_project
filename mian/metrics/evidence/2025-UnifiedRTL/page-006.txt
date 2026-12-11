@@ -1,0 +1,129 @@
+ANTOGNAZZA et al.: EFFICIENT AND UNIFIED RTL ACCELERATOR DESIGN FOR HQC-128, HQC-192 AND HQC-256
+2311
+Algorithm 6: HQC.KEM-DECAPSULATE.
+Require: ctx = (u ∈R, v ∈F
+neni
+2
+, salt ∈{0, 1}128),
+sk = (γ ∈{0, 1}320 , σ ∈{0, 1}k , ϕ ∈{0, 1}320 , s ∈R)
+Ensure: K ∈{0, 1}512
+1: m′ ←HQC.PPKE-DECRYPT(γ, (u, v))
+2: θ′ ←HASH-G(m′∥HEADBYTES(sk, 32)∥salt)
+3: ctx′ ←HQC.PPKE-ENCRYPT((ϕ, s), m′, θ′)
+4: if (ctx̸=ctx′) K′←HASH-K(σ∥u∥v) else K′←HASH-K(m′∥u∥v)
+5: return K′
+the result of the HASH-K function fed with the concatenation
+of the received ctx and the binary string σ (included in the
+secret key), instead of the mangled message m′, which may
+provide information to an attacker.
+III. HQC.KEM UNIFIED DESIGN
+In this Section we describe the RTL HW design of our uniﬁed
+HQC module, which is composed of independent specialized
+units, such as the arithmetic functional units (Subsection
+III-A), the RS-RM encoder and decoder (Subsection III-B), and
+the CSPRNG and Hash function unit (Subsection III-C), that
+are orchestrated by a centralized Finite State Machine (FSM)
+implementing a schedule of the operations for the KEYGEN,
+ENCAPSULATE, and DECAPSULATE primitives (Subsection
+III-D). Our uniﬁed design is a versatile component that
+allows to support the KEM operations at both endpoints, A
+and B, of the communication as described in Section II. In
+scenarios where the mutual authentication is not necessary,
+only a subset of the functionalities of the uniﬁed HQC
+KEM
+accelerator
+are
+meant
+be
+employed.
+Speciﬁcally,
+the
+HQC.KEM-KEYGEN
+and
+HQC.KEM-DECAPSULATION
+algorithms are meant to be executed at served-side, whereas
+the HQC.KEM-ENCAPSULATION is meant to be executed at
+client-side.
+A careful analysis of the operations prescribed by each
+of the algorithms reported in the ofﬁcial speciﬁcation of
+the HQC cryptoscheme allows to infer the following group-
+ing: KEYGEN ⊂ENCAPSULATION ⊂DECAPSULATION. Indeed,
+as reported in the previous section the operations of the
+HQC.PPKE-KEYGEN (lines 2-4 of Alg. 1) are included in the
+HQC.PPKE-ENCRYPTION (lines 1-3 of Alg. 2), while the oper-
+ations in the HQC.KEM-ENCAPSULATION (line 2-4 of Alg. 5)
+are included in the HQC.KEM-DECAPSULATION (line 2-4 of
+Alg. 6).
+The reported observation allows to infer that the realiza-
+tion of a uniﬁed design (in terms of algorithms and support
+for all parameter sets) is most effective in a mutual authen-
+tication scenario. When the authentication is performed by a
+single party (e.g., the server), a fully uniﬁed accelerator is
+effective to be used only by the said party, whereas the coun-
+terpart may beneﬁt from an engine implementing only the
+HQC.KEM-ENCAPSULATION algorithm, with support for all pa-
+rameter sets (as such a selection is performed by its counterpart,
+when running the key generation algorithm).
+The modules within the design communicate using one or
+more shared memories having B=128-bit wide word size and
+64-bit wide stream interfaces. Interconnections between mod-
+ules are managed via simple circuit-switched networks man-
+aged by the schedule FSM to solve contention issues.
+Polynomials in R = F2[x]/(xp −1) are represented as a
+list of the p binary coefﬁcients in increasing degree order.
+Differently, polynomials in R with a ﬁxed weight w ≪p are
+stored as a list of exponents of the non-null monomial term
+xi, 0 ≤i ≤p −1, each encoded as a 16-bit unsigned integer.
+We refer to the ﬁrst type of element as dense polynomial, and
+store them in ⌈p
+B ⌉memory words, whereas the second type
+of elements, here referred as sparse polynomial, are efﬁciently
+stored in ⌈16∗w
+B ⌉< ⌈p
+B ⌉memory words.
+In the following we analyze each component realizing a
+crucial operation prescribed by the HQC speciﬁcation. Each
+subsection reports a baseline description of the design appeared
+in [21], and subsequently the design enhancements needed for
+an accelerator supporting all HQC parameter sets, and, conse-
+quently, all security levels.
+A. Ring Arithmetic Units
+HQC.KEM uses only additions and multiplications between
+polynomials in R, as the single required subtraction is also
+realized as an addition due to the arithmetic in F2[x].
+1) Polynomial Adder: We add/subtract two dense polynomi-
+als xor-ing them coefﬁcient-wise. As the operands are stored
+in memory as sequences of B-bit wide words, ⌈p
+B ⌉word-wise
+xors are carried out. Moreover, HQC.PPKE-ENCRYPT requires
+two additions between a sparse and a dense polynomial, and
+HQC.PPKE-KEYGEN also performs another one. We realize
+this operation by ﬂipping the bits of the dense operand in the
+positions indicated by the sparse one. Recalling that the indexes
+of the sparse polynomial are stored as 16-bits unsigned integers,
+we split it to determine the dense operand word address as
+the highest 16−log2(B) bits of the index encoding, while the
+remaining bits of the index are encoding the bit position within
+the word to ﬂip. Since two consecutive indexes may ﬂip bits
+in the same memory word, creating a read-after-write data
+dependency, we employed a straightforward sequential archi-
+tecture that, even considering the non-negligible memory access
+latencies, does not penalize the overall performance thanks to
+the low weight of the sparse polynomials (see Table I).
+Differently from [21], the support for multiple parameter sets
+(i.e., different p, w values), impacts the management of dense
+or sparse polynomials with different maximum degrees p or
+different weights w, respectively. In particular, it mandates to
+make available the values for the number of memory words (i.e.,
+⌈p
+B ⌉) and for the weight of sparse polynomials w in read-only
+memories (ROM) and use them as input to registers employed
+as counters.
+2) Polynomial Multiplier: The HQC.KEM primitives re-
+quire only multiplications where one operand is a sparse poly-
+nomial and the other is dense one. While sub-quadratic ap-
+proaches for generic polynomial multiplication exist, we note
+that, in the HQC case where the amount of non-null coefﬁcients
+of one of the factors is w ≈O(√p) out of p, the schoolbook
+approach has an asymptotic complexity of O(p1.5), which is
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 10:53:14 UTC from IEEE Xplore.  Restrictions apply. 

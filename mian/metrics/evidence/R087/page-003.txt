@@ -1,0 +1,149 @@
+Table 1: Comparison of critical path delay and latency for KES blocks, 
+............ 
+I 
+-Tyy+-rL 
+I 
+a
+0
+ 
+. .m 
+c1 
+w 
+cli 
+I
+.
+,
+ 
+f C >  
+Figure 5: (a) Chien search cell Ci, (b) Chien search block, and (c) Fomev 
+algorithm and error correction block 
+~ l d e x  
+inJ eight mulilplexdr, in order tu .'3I:u131e 
+the qudtlons (lj.,4j At 
+tird iier.itiun \isp ut [he ME Jlgunthm. &(a') and Qo(z) are inittalrzed to 
+1' 
+in3 S(r). rsspecu\ely. L o ( r )  and L'o(.r) are tnittalizeJ to '0' and '1'. 
+r?speatvely. 
+Ihe PA blo:k 
+uses pipelmed full) -parallel multiplier to redux the cnti- 
+(31 pith dehy 3n.i h3s provided significmi gains for clock frequency There- 
+~~r:.the:nucalp~thdclayofPAblock 
+tsrcducedfromTllrT,,~,+T.dd 
+:OJUSI Tp,pe.mL8c 
+= Tt, f Tand> 
+t Tzu,> 
+T T,,,J Funhermiire. the DC 
+olo;k 
+CM 
+31So be pipelined In 5.sragcs md rcumcd IO redue the cnticsl 
+pdih Jclay Hwcvcr, thc c n i ~ ~ l  
+piih dela) uf DC block 1s T,.sl + T,,,, 
+%rhi:h I, less Lh3n the del3y of PA olock Tp,pc.m,it 
+i 
+Tddd T,,,,. 
+\\here T,,a,. 
+T,,,a 3nd To,Zlc.mLi, 
+are delays oi ~ubtrictur. ? x  I multi- 
+p h e r  A n d  ptpelindd iull)-pardllel multiplier. respecuvely. The cntical path 
+2clxy ullhm IheIlE ilgonthn hloskcan bedelineJZjl+3?b,7rT=n0,?r 
+T,,,,,z. uhch CXISCI In the DC hlo:k 
+A scnal-parallcl cunvener 15 also tn- 
+.Aided io r ~ . c e i v ~ .  
+uuipuls uf ME algunthm block lor ihc next Chien %arch 
+hl.icl, 
+2.4. Chien Search, Forney Algurirhm nnd Error Correction Blocks 
+1 . ~ 1  the error Ioiitur polynomial of degree n otur GF(2"') bt. defined 
+b) U I I )  = r ' - ~ ~ . 1 z ' - ~ r .  
+r uo,uherethecoef~~~entsa, 
+E GF(2"') 
+i ~ i  
+0 5 i 5 t - 1. Then, finding the roots of s u h  a pulynomtal cm 
+intdve an chtenrire compurnunn in 311 RS decoder It IS w e l l  knuwn that the 
+Chien reach ilgonthm [I] cxt be used tu find the ronu of 3n error Iocatm 
+p t r l \ n ~ m t i  
+o i  degree i in CF(2,). where t 1s the m.uimum number of 
+~ . i i o ~ i  
+thx x c  1.1 he :nnc;reJ 
+I" th: RS Ludc Houever, the Ch1r.n serrch 
+.tlrmtnm requires the multipli:auon uied:h coefhctent ut by the pouers of 
+o. anere U i s  the root oia p r i m "  irreducible pol)nomal of degree t ovcr 
+L'P,?) ' l h e  Chien ie3r:h and Fomc) algonihm for :alculmng the error 
+1~:3tions and %dues u e  dexnbed 3s follous: 
+For t = 1 to 255 
+i t  
+U(Q'J =a , 
+c
+~
+~
+~
+~
+-
+~
+ 
+= n255-. 
+r $$ 
+End li 
+End Fur 
+w h m  U ' I T )  ti the dm\aive oi a(z). Ih md cc; denote [he i-ih symbol 
+In ihe re-ei\ed polynomil dnd the curreaed 2udeuord polynumi31. respec. 
+ti\cl) Note that the :omputdtion oferror loc3113n, and vilues in\31ies etal. 
+cmng three pdynoninl, a(a') (of degree t ) .  - ( c t ' )  (of degree t - 1, md 
+a'(o-'J (Jf degree t - 1) Rcunting a ( z )  3r the >um of the even terms 
+ucvm(z) 
+and the odd teIInS u,,dd(z). we have uou(z) = z; u'(z). There 
+fore, first computing ucucn(oi) 
+and U.odd(d) and then ~ ( 0 % )  
+can eliminate 
+the computation of u'(a'). The circuit of i-th Chien search cell is s h o w  
+in Fig. 5(a). Fig. 5(b) shows the block diagram of Chien search block with 
+eight Chein search cells. The finite-field adders accumulate the result of two 
+Chien search cells, and send the sum to the next adder. 
+Fig. 5(c) shows the block diagram of the Fomey algorithm and error cor- 
+rection blocks which generate the error value and then the corrected symbol. 
+For division of the Galois-field, first of all. the inverse element of the divisor 
+is derived, and it is then multiplied with the element of the dividend by the 
+pipelined fully-parallel multiplier, A straightforward approach for computa- 
+tion of the inverse of a nonzero element in GF(2') is to use a simple look-up 
+table composed of 255 words of 8-bits, in which inverse of the field elements 
+are stored. Consequently, it can be realized by means of a static ROM which 
+gives a critical path delay less than that of pipelined multiplier. As each er- 
+ror value is computed, the corresponding received symbol is fetched from a 
+FIFO memory which buffers the received'symbols during the decoding pro- 
+cess. Each error value is simply added lo the received symbol to produce the 
+corrected symbol. 
+2.5. Result and Comparison 
+The proposed RS decoder was modeled in Verilog HDL and simulated 
+to verify its functionality. After complete verification of the design functioo- 
+alily, it was then synthesized using appmpriate time and area constraints. 
+Both simulation and, synthesis steps were carried out using SYNOPSYS de- 
+sign tool and a 0.13pm CMOS technology optimized for a 1.1V supply 
+voltage. The column 2 of Table 2 shows the implementation ~+ts for the 
+proposed pipelined RS(255.239) decoder using ME algorithm. The total 
+number of gates is 115,500 from the synthesized results excluding the FIFU 
+memory and the clock frequency is 770 MHz. 
+The critical path delay in the conventional architectures is mostly due 
+to the finite-field multipliers in the ICES block [3]-[5]. For the ME a l p  
+rithm PE shown in Fig. 4(a), the pipelined multiplier structure was used U, 
+reduce lhe critical path delay and has provide significant gains for the clock 
+frequency. As discussed in Section 2.3, the critical path delay of ME al- 
+gorithm block can be defined Tff + 3T0,2 + TInorz 
++ T,,,z. which is 
+the critical path delay of proposed RS decoder. This proposed RS decoder 
+using ME algorithm achieves smaller critical path delay 1.3 ns than pre- 
+vious RS decoders as shown in Table 1. The pipclined multiplier smcture 
+in combination with the systolic architecture provides significant gains aver 
+existing approaches. The proposed RS decoder has much higher speed and 
+throughput than the other architectures published in the past [3]-[6]. 
+3. HIGH-SPEED PARALLEL REED-SOLOMON DECODER 
+Since the maximum achievable clock frequency is bounded by the phys- 
+ical constraints ofME algorithm block, the parallel processing is an effective 
+method to keep up with high throughput (i.e., more than 10 Gbitsls). The 
+parallel RS decoder is designed to parallelize the entire decoding process 
+using blocks parallel processing, i.e.. the received symbols are inputted in 
+parallel and the estimated codeword symbols are outputed in parallel. 
+Fig. 6 shows a proposed architecture for the channel (Ch) 4 parallel- 
+processing RS decoder, while Fig. 7 shows the timing chm for this decoder. 
+Since the decoding process which finds the error locator polynomial and 
+error magnitude polynomial involves high computational complexity, it af- 
+fects the speed and the hardware complexity of RS decoders. Syndrome 
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 11:07:03 UTC from IEEE Xplore.  Restrictions apply. 

@@ -1,0 +1,169 @@
+HQC-Speciﬁc Accelerators
+MEM0 (Code)
+Size: 64kB
+RISCV
+XLEN: 32b vs 64b
+Base-ISA: I vs. E
+M and C Ext.
+Zba, Zbb, Zbc
+Zbs, Zbkc, Zbkx
+Custom GF(2^8)
+Interconnect: 32b vs. 64b
+32b vs 64b wide
+MEM1 (Data)
+Size: 64kB
+32b vs 64b wide
+Direct Memory
+Access (DMA)
+32b vs 64b wide
+MEM2 (Acc)
+Size: 8kB
+32b, 64b, 128b wide
+MEM3 (Acc)
+Size: 8kB
+32b, 64b, 128b wide
+Acc. Control
+R-Unit
+FY-Sampler
+RM-Decoder
+RS-Decoder
+FIPS 202 Accelerator
+FIFO
+FIPS 202 Sponge
+25 x 64b
+State Register
+Keccak f1600 Permute
+sliced vs. full state
+byte vs. 8B
+granularity
+Bus Master
+Master
+Slave
+Slave
+Slave
+Master
+Slave
+Master
+Fig. 1. Configurable RISC-V architecture used for the exploration. The HQC-
+specific units share the dual-port memories MEM2 and MEM3, whereas
+FIPS 202 is integrated as an independent bus master.
+4) Sampling: HQC 5.0 employs rejection-based sampling
+for KEYGEN and Fisher-Yates (FY) for ENCAPS/DECAPS.
+To optimize the FY uniqueness check, we utilize explicit-
+form lookups rather than the reference support-form search,
+reducing search complexity from O(n) to O(1) [11].
+B. Implementation Layer
+The architecture template for the explored implementations
+is shown in Fig. 1. It comprises the configurable RISC-V pro-
+cessor, code and data memories, an interconnect, an optional
+FIPS 202 accelerator, and optional HQC-specific accelerators.
+Each HQC kernel can be either implemented in software or
+as a dedicated hardware accelerator; our unified architecture
+supports all three HQC parameter sets.
+1) Processor and ISA Configuration: We use our propri-
+etary RISC-V processor with a three-stage pipeline (fetch,
+decode, execute/memory), an instruction-prefetch depth of
+four, and support for four outstanding read requests. Across the
+explored HQC software configurations, the processor mostly
+achieves between 1.35 and 1.60 cycles per instruction (CPI).
+The
+processor
+configurations
+vary
+XLEN,
+the
+RV32I/RV32E base ISA, interconnect width, the M and
+C
+extensions,
+and
+four
+cumulative
+ISA
+profiles.
+The
+base profile comprises Zicsr and Zifencei; zbasic
+additionally includes Zba, Zbb, Zbc, and Zbs; zbcrypto
+further adds Zbkc and Zbkx; and zpqc includes the custom
+GF(28) extension used by the RS codes [6]. The M and C
+extensions are varied independently. The floating-point F
+extension is excluded as HQC relies on integer arithmetic; the
+vector extension V is omitted due to its resource overhead,
+but remains a candidate for future work.
+We prioritize these standardized extensions specified in [4]
+over custom instructions because of their reuse potential across
+TABLE I
+EXPLORED ARCHITECTURAL CONFIGURATION PARAMETERS. P REFERS
+TO THE INTERNAL PARALLELIZATION OF THE HQC ACCELERATORS, AND
+TO THE WIDTH OF MEM2 AND MEM3. NUMBERS IN PARENTHESES
+DENOTE DISTINCT CONFIGURATIONS.
+Group
+Parameter
+Alternatives
+RISC-V
+(64 + 16)
+XLEN
+32, 64
+Interconnect width
+32/64b (RV32), 64b (RV64)
+Base ISA
+I or E for RV32, I for RV64
+Optional extensions
+none, M, C, M+C
+ISA profile
+base, zbasic, zbcrypto, zpqc
+HQC
+(34)
+R-Unit / FY
+disabled, R-Unit, R-Unit + FY
+Reed–Muller decoder
+disabled, enabled
+Reed–Solomon decoder
+disabled, enabled
+P
+32, 64, 128 bit
+FIPS 202
+(11)
+Accelerator
+disabled, enabled
+Sponge interface
+byte-aligned, block-aligned
+KECCAK-Permute
+4, 8, 16 or 32 slices, full state
+software workloads. The published custom extensions are
+omitted as they target algorithmic realizations outside of the
+selected kernels [7] or require the F extension [5], providing
+limited benefit relative to dedicated acceleration.
+2) Accelerator Organization: Inter-kernel data dependen-
+cies within the KEM operations limit opportunities for con-
+current execution. Therefore, we closely follow our design
+described in [6]: the R-UNIT (polynomial arithmetic), FY
+sampler, and RM/RS decoders share two local memories. Only
+one compute unit is active at a time, allowing the memories
+and interconnect logic to be reused, and to keep intermediate
+values within the accelerator subsystem. The internal paral-
+lelism P ∈{32, 64, 128} is coupled to the memory-width.
+FIPS 202 is integrated separately because of its streaming
+dataflow. It operates as a bus master and writes pseudorandom
+data or hash outputs directly to the destination memory after
+being configured by the processor. Its architecture varies the
+sponge interface and the implementation of the KECCAK
+permutation, comprising sliced variants based on [18] and our
+full-state implementation.
+IV. EVALUATION METHODOLOGY
+Table I summarizes the explored parameters yielding 29,920
+functionally distinct architectures. KEMs are typically em-
+ployed with ephemeral keys, and KEYGEN is also significantly
+less computationally intensive than ENCAPS and DECAPS
+for HQC [6]. Therefore, each architecture is evaluated for
+the Alice metric (KEYGEN + DECAPS) and the Bob metric
+(ENCAPS, therefore without RM- and RS-Decoder as unused
+during ENCAPS), using the HQC-1, HQC-3, and HQC-5
+parameter sets. For the Alice metric, this yields (64 + 16) ×
+34 × 11 = 29,920, and for the Bob metric this yields 6,160
+configurations per security level, resulting in 198,000 to be
+evaluated architecture–operation combinations.
+To analyze this large number of configurations on a Pareto
+front, let aj be any architectural alternative between the
+described configurations, e.g., the presence or absence of the
+R-UNIT. Let P = (p1, . . . , pN) be the set of Pareto-optimal
+configurations ordered from highest to lowest latency. For any

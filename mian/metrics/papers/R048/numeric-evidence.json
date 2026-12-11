@@ -1,0 +1,1046 @@
+[
+  {
+    "evidence_id": "R048-P001-B00001",
+    "paper_id": "R048",
+    "pdf_page": 1,
+    "bbox": [
+      48.959999084472656,
+      30.85816192626953,
+      563.0881958007812,
+      37.83196258544922
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "IEEE TRANSACTIONS ON VERY LARGE SCALE INTEGRATION (VLSI) SYSTEMS, VOL. 30, NO. 5, MAY 2022\n603\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R048-2022.pdf",
+    "source_sha256": "35efbb5ffdef7a61092048949ac8f29af633c65864e4eda1ba6e6aae25a7cee5"
+  },
+  {
+    "evidence_id": "R048-P001-B00002",
+    "paper_id": "R048",
+    "pdf_page": 1,
+    "bbox": [
+      48.960121154785156,
+      191.84693908691406,
+      300.2507019042969,
+      390.05108642578125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Abstract—Finite ﬁeld multiplication is a fundamental and\nfrequently used operation in various cryptographic circuits and\nsystems. Because of its high complexity, this operation generally\ndetermines the overall complexity and cost of these systems.\nTherefore, ﬁnite ﬁeld multipliers and their hardware implemen-\ntation have received considerable attention from researchers.\nThis article proposes a methodology to design an efﬁcient Galois\nﬁeld multiplier. First, space and time complexities for theoretical\nand ﬁeld-programmable gate array (FPGA) implementations of\nM-term Karatsuba-like ﬁnite ﬁeld multipliers were obtained.\nIn addition, an algorithm was developed to obtain an efﬁcient\ndesign based on a composite M-term Karatsuba-like multiplier.\nFurthermore, the proposed multipliers were veriﬁed and imple-\nmented on various FPGA devices, and implementation results\nwere presented. Reported device utilization and latency indicated\nthat the proposed multiplier is roughly 26% faster and 15% more\nefﬁcient in the area–delay product compared to the standard\nKaratsuba multiplier. Moreover, comparison with state of the\nart also indicated that the proposed design is leading in terms\nof effectiveness and speed.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R048-2022.pdf",
+    "source_sha256": "35efbb5ffdef7a61092048949ac8f29af633c65864e4eda1ba6e6aae25a7cee5"
+  },
+  {
+    "evidence_id": "R048-P001-B00003",
+    "paper_id": "R048",
+    "pdf_page": 1,
+    "bbox": [
+      48.9599723815918,
+      439.217529296875,
+      300.3053283691406,
+      617.5400390625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "I. INTRODUCTION\nW\nITH the ever-growing expansion of modern informa-\ntion technologies in almost every ﬁeld, the number of\nthreats and importance of information security are increasing\nday by day. Cryptography systems play a crucial role in\nensuring safety and security of information [1]–[5]. In these\nsystems, a fundamental and frequently used operation that\ndetermines the overall speed and cost of systems is ﬁnite ﬁeld\nmultiplication. Therefore, the efﬁciency of the multiplier is of\nparamount importance [6]–[14].\nAmong\nvarious\npolynomial\nmultiplication\nalgorithms,\nschool-book multiplication (SBM) is the simplest form of\nmultiplication. For two polynomials of n −1 degree, the SBM\nhas complexity of O(n2). In order to improve the efﬁciency\nof multiplication, several algorithms have been proposed by\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R048-2022.pdf",
+    "source_sha256": "35efbb5ffdef7a61092048949ac8f29af633c65864e4eda1ba6e6aae25a7cee5"
+  },
+  {
+    "evidence_id": "R048-P001-B00004",
+    "paper_id": "R048",
+    "pdf_page": 1,
+    "bbox": [
+      48.95960998535156,
+      629.0180053710938,
+      300.068115234375,
+      726.7473754882812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Manuscript received September 27, 2021; revised December 18, 2021;\naccepted January 25, 2022. Date of publication February 14, 2022; date of\ncurrent version April 26, 2022. This work was supported in part by FedDev\nOntario and in part by Windsor-Essex Economic Development Corporation\n(WE EDC). (Corresponding author: Madhan Thirumoorthi.)\nThe authors\nare with\nthe Department\nof Electrical\nand Computer\nEngineering, University of Windsor, Windsor, ON N9B 3P4, Canada (e-mail:\nthirumo@uwindsor.ca).\nColor versions of one or more ﬁgures in this article are available at\nhttps://doi.org/10.1109/TVLSI.2022.3148207.\nDigital Object Identiﬁer 10.1109/TVLSI.2022.3148207\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R048-2022.pdf",
+    "source_sha256": "35efbb5ffdef7a61092048949ac8f29af633c65864e4eda1ba6e6aae25a7cee5"
+  },
+  {
+    "evidence_id": "R048-P001-B00005",
+    "paper_id": "R048",
+    "pdf_page": 1,
+    "bbox": [
+      311.9988098144531,
+      191.1775665283203,
+      563.4428100585938,
+      727.2229614257812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "researchers [15]–[25]. One widely known algorithm is the\nKaratsuba–Ofman multiplier (KOM) [26]. It is a recursive\nmultiplicative approach that has a lower space complexity\n[O(nlog2 3)] compared to conventional SBM [1]. This approach\nsplits the operands into lower and upper parts, and uses three\nsubmultipliers to compute the product. Although KOM can\nreduce resource requirements, it has the disadvantage of higher\ndelay compared to SBM because of its submultiplier-based\nrecursive structure [27]. To overcome this problem, a series of\nKaratsuba modiﬁcations and various implementation strategies\nwere proposed.\nOverlap-free Karatsuba [28] was proposed to eliminate\nthe higher combinational delay of general Karatsuba. A\nlow-complexity Karatsuba multiplier [29] introduced a new\nimplementation strategy to eliminate the high register com-\nplexity in current systolic implementation, which leads to an\nincrease in area and power consumption. Samanta et al. [30]\npresented a modiﬁed Karatsuba implementation for 8-bit\noperands, in which terms are separated into different formats\nto reduce operational latency. Li et al. [31] proposed a new\ntype of non-recursive Mastrovito multiplier for GF(2m) using\nan n-term Karatsuba algorithm (KA). In Chiou-Yng et al.’s\nwork [17], they presented an efﬁcient digit-level parallel-in–\nserial-out (PISO) multiplier with subquadratic space complex-\nity using the overlap-free Karatsuba multiplication algorithm.\nSome of the relevant studies are [19] and [32]–[35].\nThe M-term Karatsuba-like approach has received much\nattention in recent years. In these Karatsuba-like algorithms,\nthe operand can be divided into a higher number of terms\ncompared to only two terms in Karatsuba. This allows reduc-\ning the number of recurrent operations in the KOA and,\nhence, increasing the speed of multiplication. In the M-term\nKaratsuba-like multiplier, the more the number of terms, the\nlarger the number of submultipliers is needed.\nMontgomery [36] introduced ﬁve-, six-, and seven-term\nKaratsuba-like algorithms that split each polynomial into\nﬁve, six, and seven parts, and uses recursive construc-\ntion to perform the multiplication. Based on Montgomery’s\nwork, Fan et al. [28] proposed a method to obtain more\nKaratsuba-like formulas by generalizing the division algo-\nrithm. Find and Peralta [37] gave a detailed account of M-term\nKaratsuba-like, where M = 4, 5, 6, and 7, and their theoretical\nrepresentation. Compared to previous works, they achieved\nsmaller size and depth by optimizing the existing M-term\nKaratsuba-like algorithm.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R048-2022.pdf",
+    "source_sha256": "35efbb5ffdef7a61092048949ac8f29af633c65864e4eda1ba6e6aae25a7cee5"
+  },
+  {
+    "evidence_id": "R048-P001-B00006",
+    "paper_id": "R048",
+    "pdf_page": 1,
+    "bbox": [
+      124.91999816894531,
+      733.2980346679688,
+      486.9617004394531,
+      750.2679443359375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1063-8210 © 2022 IEEE. Personal use is permitted, but republication/redistribution requires IEEE permission.\nSee https://www.ieee.org/publications/rights/index.html for more information.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R048-2022.pdf",
+    "source_sha256": "35efbb5ffdef7a61092048949ac8f29af633c65864e4eda1ba6e6aae25a7cee5"
+  },
+  {
+    "evidence_id": "R048-P002-B00007",
+    "paper_id": "R048",
+    "pdf_page": 2,
+    "bbox": [
+      48.959999084472656,
+      30.85816192626953,
+      563.0792236328125,
+      37.83196258544922
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "604\nIEEE TRANSACTIONS ON VERY LARGE SCALE INTEGRATION (VLSI) SYSTEMS, VOL. 30, NO. 5, MAY 2022\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R048-2022.pdf",
+    "source_sha256": "35efbb5ffdef7a61092048949ac8f29af633c65864e4eda1ba6e6aae25a7cee5"
+  },
+  {
+    "evidence_id": "R048-P002-B00008",
+    "paper_id": "R048",
+    "pdf_page": 2,
+    "bbox": [
+      48.960384368896484,
+      58.45741271972656,
+      300.4144592285156,
+      694.5849609375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "It has been theoretically proven that M-term Karatsuba\nmultipliers, where M\n= 3, 4, 5, 6, and 7, have better\nperformance for large degree polynomials since it reduces the\nnumber of recurrence stages and can be recommended as a\nviable alternative to the regular KOM [36], [37]. However,\nthese Karatsuba-like formulas contain combinations of the\nsubmultipliers, and the total delay and area are not linear,\nespecially when physically implemented on the hardware.\nTo optimize the combinational delay of these Karatsuba-like\nmultipliers, a new methodology is proposed and veriﬁed with\nﬁeld-programmable gate array (FPGA) implementation.\nThe main contributions of this article are given as follows.\n1) We investigated the gate-level space and time complexity\nanalyses for a larger number of terms, such as ﬁve-, six-,\nand seven-term Karatsuba-like algorithms.\n2) We designed a road map to achieve an efﬁcient ﬁnite\nﬁeld multiplier using the M-term Karatsuba-like algo-\nrithm.\n3) We experimentally evaluated the proposed hardware\non FPGA where the result indicated the average of\n26% delay reduction and 15% lower area–delay product\ncompared to standard KOM.\nIn this article, ﬁrst, the performance of M-term Karatsuba-\nlike polynomial multipliers is evaluated both theoretically and\nbased on implementation results. Furthermore, the hardware\ndesign space is explored for the various operand sizes in terms\nof area [number of look up tables (LUTs)], delay, and ADP.\nWe have six degrees of freedom to select the most efﬁcient\nM-term Karatsuba-like multiplier for each operand size in this\nstep. Second, an improved composite model based on M-term\nKaratsuba-like and SBM is proposed.\nThis composite solution uses the M-term Karatsuba-like\nat the higher level of recurrence and utilizes single-step\nconventional SBM in a lower recurrence stage. The design\nhas three degrees of freedom for selecting the most efﬁcient\ncomposite model. Overall, there are 18 degrees of freedom in\nthe proposed road map to select the number of terms in M-term\nKaratsuba-like and combination levels. The proposed design\nwas ﬁrst validated against Python results, described in VHDL,\nsynthesized, and implemented on various FPGA devices, and\nfurthermore, performance metrics and implementation costs\nwere determined.\nThe proposed multiplier demonstrated roughly 26% reduc-\ntion in combinational delay and collectively has 15% lower\nADP compared to the standard KOM method. Comparison\nwith state of the art also indicated the effectiveness of the\ndesign.\nThe rest of this article is organized as follows. The gen-\neralization of M-term Karatsuba-like algorithms is presented\nin Section II. The implementation of the M-term Karatsuba-\nlike model on FPGAs has been introduced in Section III.\nDiscussions and signiﬁcance of the proposed method are given\nin Section IV. Finally, Section V concludes this article.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R048-2022.pdf",
+    "source_sha256": "35efbb5ffdef7a61092048949ac8f29af633c65864e4eda1ba6e6aae25a7cee5"
+  },
+  {
+    "evidence_id": "R048-P002-B00009",
+    "paper_id": "R048",
+    "pdf_page": 2,
+    "bbox": [
+      400.68084716796875,
+      216.9698028564453,
+      563.1180419921875,
+      242.91197204589844
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "A(x) = A1x + A0\n(1)\nB(x) = B1x + B0\n(2)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R048-2022.pdf",
+    "source_sha256": "35efbb5ffdef7a61092048949ac8f29af633c65864e4eda1ba6e6aae25a7cee5"
+  },
+  {
+    "evidence_id": "R048-P002-B00010",
+    "paper_id": "R048",
+    "pdf_page": 2,
+    "bbox": [
+      312.000732421875,
+      251.3164520263672,
+      563.0106811523438,
+      274.11212158203125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "where A and B is split into two parts of (A0, A1) and (B0,\nB1)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R048-2022.pdf",
+    "source_sha256": "35efbb5ffdef7a61092048949ac8f29af633c65864e4eda1ba6e6aae25a7cee5"
+  },
+  {
+    "evidence_id": "R048-P002-B00011",
+    "paper_id": "R048",
+    "pdf_page": 2,
+    "bbox": [
+      326.2804870605469,
+      278.169921875,
+      563.1181030273438,
+      293.65252685546875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "A(x).B(x) = A1.B1x2 + (A1.B0 + A0.B1)x + A0.B0.\n(3)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R048-2022.pdf",
+    "source_sha256": "35efbb5ffdef7a61092048949ac8f29af633c65864e4eda1ba6e6aae25a7cee5"
+  },
+  {
+    "evidence_id": "R048-P002-B00012",
+    "paper_id": "R048",
+    "pdf_page": 2,
+    "bbox": [
+      312.00079345703125,
+      301.81744384765625,
+      563.3407592773438,
+      395.5404052734375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The polynomial multiplication of two degrees one binomial\ncould be calculated, as described in trinomial (3), by employ-\ning four point multiplications and three point additions. The\ntheoretical complexities for hardware implementation of this\nmultiplier are given by the number of AND and XOR gates\nutilized. The maximum delay is the total number of gates in\nthe critical path of the multiplier. The theoretical complexities\nare given as follows:\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R048-2022.pdf",
+    "source_sha256": "35efbb5ffdef7a61092048949ac8f29af633c65864e4eda1ba6e6aae25a7cee5"
+  },
+  {
+    "evidence_id": "R048-P002-B00013",
+    "paper_id": "R048",
+    "pdf_page": 2,
+    "bbox": [
+      395.52020263671875,
+      402.978271484375,
+      563.1180419921875,
+      430.6925354003906
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "SXOR = (n −1)2\n(4)\nSAND = (n)2\n(5)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R048-2022.pdf",
+    "source_sha256": "35efbb5ffdef7a61092048949ac8f29af633c65864e4eda1ba6e6aae25a7cee5"
+  },
+  {
+    "evidence_id": "R048-P002-B00014",
+    "paper_id": "R048",
+    "pdf_page": 2,
+    "bbox": [
+      394.3207092285156,
+      434.2899169921875,
+      563.1180419921875,
+      445.6925354003906
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "STotal = SXOR + SAND\n(6)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R048-2022.pdf",
+    "source_sha256": "35efbb5ffdef7a61092048949ac8f29af633c65864e4eda1ba6e6aae25a7cee5"
+  },
+  {
+    "evidence_id": "R048-P002-B00015",
+    "paper_id": "R048",
+    "pdf_page": 2,
+    "bbox": [
+      394.08062744140625,
+      449.2899169921875,
+      563.1181030273438,
+      460.6925354003906
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "TTotal = TAND + TXOR.\n(7)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R048-2022.pdf",
+    "source_sha256": "35efbb5ffdef7a61092048949ac8f29af633c65864e4eda1ba6e6aae25a7cee5"
+  },
+  {
+    "evidence_id": "R048-P002-B00016",
+    "paper_id": "R048",
+    "pdf_page": 2,
+    "bbox": [
+      311.999755859375,
+      468.7565612792969,
+      563.4166870117188,
+      538.580078125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "SXOR (4) and SAND (5) gives the space complexity in terms of\nnumber of XOR and AND gates for operand size of n. STotal\n(6) provides overall space complexity of the SBM multiplier.\nTXOR and TAND denote the linear addition of the combinational\ndelay of XOR and AND gates. TTotal (7) represents the total\ndelay in the critical path of the multiplier.\n",
+    "overlapping_table_regions": [
+      "R048-P002-F01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R048-2022.pdf",
+    "source_sha256": "35efbb5ffdef7a61092048949ac8f29af633c65864e4eda1ba6e6aae25a7cee5"
+  },
+  {
+    "evidence_id": "R048-P002-B00017",
+    "paper_id": "R048",
+    "pdf_page": 2,
+    "bbox": [
+      312.0,
+      572.53759765625,
+      563.39990234375,
+      749.9004516601562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "An M-term Karatsuba-like multiplier breaks the operands\ninto smaller size operands and uses a number of submultipliers\nto recursively calculate the product. M-term Karatsuba uses a\nsimilar concept as KOM but splits to a higher number of equal\nparts. For the rest of this article, we assume that each operand\nis split into M number of polynomials with equal length.\nTable I presents recursive products and reconstruction steps\nrequired for M-term Karatsuba-like multipliers from M = 2\nto M = 7 for different operand sizes (n). Here, for simplicity,\nwe chose n and M to be equal. Each operand polynomials\nare ﬁrst split into M equal parts denoted as A0, A1, . . . , AM\nand\nB0, B1, . . . , BM. Partial products are represented as\nP0, P1, . . . , Pk, where “k” is the number of partial products.\nThe recursive products and reconstruction steps required for\neach M-term are tabulated in this table. In each recursion, the\n",
+    "overlapping_table_regions": [
+      "R048-P002-F01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R048-2022.pdf",
+    "source_sha256": "35efbb5ffdef7a61092048949ac8f29af633c65864e4eda1ba6e6aae25a7cee5"
+  },
+  {
+    "evidence_id": "R048-P003-B00018",
+    "paper_id": "R048",
+    "pdf_page": 3,
+    "bbox": [
+      48.959999084472656,
+      30.787517547607422,
+      563.0670166015625,
+      37.83196258544922
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "THIRUMOORTHI et al.: OPTIMIZED M-TERM KARATSUBA-LIKE BINARY POLYNOMIAL MULTIPLIER\n605\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R048-2022.pdf",
+    "source_sha256": "35efbb5ffdef7a61092048949ac8f29af633c65864e4eda1ba6e6aae25a7cee5"
+  },
+  {
+    "evidence_id": "R048-P003-B00019",
+    "paper_id": "R048",
+    "pdf_page": 3,
+    "bbox": [
+      49.20062255859375,
+      70.21728515625,
+      562.9598999023438,
+      97.34813690185547
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "GENERALIZATION OF M-TERM KARATSUBA-LIKE FUNCTIONS IN TERMS OF RECURSIVE PRODUCT AND RECONSTRUCTION. A AND B ARE THE\nTWO OPERANDS (POLYNOMIALS) OF THE MULTIPLICATION IN EACH M-TERM METHOD REPRESENTED IN THIS RESEARCH. P0, P1, . . . , Pn\nREPRESENT PARTIAL PRODUCTS OF SUBMULTIPLIERS, AND R0, R1, . . . , Rn ARE USED TO CONSTRUCT THE FINAL PRODUCT\n",
+    "overlapping_table_regions": [
+      "R048-P003-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R048-2022.pdf",
+    "source_sha256": "35efbb5ffdef7a61092048949ac8f29af633c65864e4eda1ba6e6aae25a7cee5"
+  },
+  {
+    "evidence_id": "R048-P004-B00020",
+    "paper_id": "R048",
+    "pdf_page": 4,
+    "bbox": [
+      48.959999084472656,
+      30.85816192626953,
+      563.0792236328125,
+      37.83196258544922
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "606\nIEEE TRANSACTIONS ON VERY LARGE SCALE INTEGRATION (VLSI) SYSTEMS, VOL. 30, NO. 5, MAY 2022\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R048-2022.pdf",
+    "source_sha256": "35efbb5ffdef7a61092048949ac8f29af633c65864e4eda1ba6e6aae25a7cee5"
+  },
+  {
+    "evidence_id": "R048-P004-B00021",
+    "paper_id": "R048",
+    "pdf_page": 4,
+    "bbox": [
+      48.959999084472656,
+      406.0975341796875,
+      300.19476318359375,
+      440.7921142578125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "partial products are calculated using submultipliers followed\nby reconstruction step. The coefﬁcients of the multiplication\nresult polynomial are presented as R0, R1, . . . , RC, where\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R048-2022.pdf",
+    "source_sha256": "35efbb5ffdef7a61092048949ac8f29af633c65864e4eda1ba6e6aae25a7cee5"
+  },
+  {
+    "evidence_id": "R048-P004-B00022",
+    "paper_id": "R048",
+    "pdf_page": 4,
+    "bbox": [
+      143.28076171875,
+      447.9694519042969,
+      300.2026672363281,
+      458.2996826171875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "C = 2M −2.\n(26)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R048-2022.pdf",
+    "source_sha256": "35efbb5ffdef7a61092048949ac8f29af633c65864e4eda1ba6e6aae25a7cee5"
+  },
+  {
+    "evidence_id": "R048-P004-B00023",
+    "paper_id": "R048",
+    "pdf_page": 4,
+    "bbox": [
+      48.95989227294922,
+      466.6971435546875,
+      300.39697265625,
+      623.7806396484375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Using the equations in Table I, the theoretical boundaries\nfor XOR and AND gates space and time complexities were\ndetermined and presented in Table II where the following\nholds.\n1) SXOR: Number of XOR gates required/additive cost.\n2) SAND: Number of AND gates required/multiplicative cost.\n3) TTotal: Combinational delay required to multiply the\ngiven operands.\n4) TG: Assume that both the combinational delay of AND\nand XOR gates are the same.\n5) Rec: Number of recurrent stage required.\nThe total space complexity of the multiplier could be calcu-\nlated using the following equation:\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R048-2022.pdf",
+    "source_sha256": "35efbb5ffdef7a61092048949ac8f29af633c65864e4eda1ba6e6aae25a7cee5"
+  },
+  {
+    "evidence_id": "R048-P004-B00024",
+    "paper_id": "R048",
+    "pdf_page": 4,
+    "bbox": [
+      128.640625,
+      631.8099365234375,
+      300.20135498046875,
+      643.2124633789062
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "STotal = SXOR + SAND.\n(27)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R048-2022.pdf",
+    "source_sha256": "35efbb5ffdef7a61092048949ac8f29af633c65864e4eda1ba6e6aae25a7cee5"
+  },
+  {
+    "evidence_id": "R048-P004-B00025",
+    "paper_id": "R048",
+    "pdf_page": 4,
+    "bbox": [
+      311.9999694824219,
+      405.99835205078125,
+      563.4202880859375,
+      667.2210083007812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "It is obvious that, for each operand size of “n,” the number\nof recurrence stages required for larger values of “M” is\nsmaller than the number of recurrent stages necessary for a\ntwo-term Karatsuba-like multiplier.\nSince each stage adds an extra delay to the total delay of\nthe multiplier, it is expected that the delay of the two-term\nKaratsuba-like would be larger than multipliers with larger M.\nOn the other hand, the size of the multiplier is smaller in\ntwo-term as it only has three submultipliers. For example,\nin the seven-term multiplier, 22 submultipliers have been\nemployed, and as a result, it has a larger area than that of\nthe two-term. The total number of gates (XOR and AND)\nand their corresponding delay are considered for theoretical\nevaluation of complexity. It is evident that the performance\nof each M-term Karatsuba-like varies depends on the size of\nthe operands. However, the total number of gate utilization\nsigniﬁcantly increases when the number of recurrence iter-\nations drops. Every term M-term Karatsuba-like multipliers\nwere accessed in Section III for different operand sizes, and\nthe performance metrics, such as space and time complexities,\nwere examined with a detailed comparison of theoretical data\nand FPGA implementation results.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R048-2022.pdf",
+    "source_sha256": "35efbb5ffdef7a61092048949ac8f29af633c65864e4eda1ba6e6aae25a7cee5"
+  },
+  {
+    "evidence_id": "R048-P005-B00026",
+    "paper_id": "R048",
+    "pdf_page": 5,
+    "bbox": [
+      48.959999084472656,
+      30.787517547607422,
+      563.0670166015625,
+      37.83196258544922
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "THIRUMOORTHI et al.: OPTIMIZED M-TERM KARATSUBA-LIKE BINARY POLYNOMIAL MULTIPLIER\n607\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R048-2022.pdf",
+    "source_sha256": "35efbb5ffdef7a61092048949ac8f29af633c65864e4eda1ba6e6aae25a7cee5"
+  },
+  {
+    "evidence_id": "R048-P005-B00027",
+    "paper_id": "R048",
+    "pdf_page": 5,
+    "bbox": [
+      48.959999084472656,
+      308.01800537109375,
+      299.90093994140625,
+      324.868408203125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 1.\nProposed methodology to achieve efﬁcient multiplier using M-term\nKaratsuba-like and SBM. ADP: area–delay product.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R048-2022.pdf",
+    "source_sha256": "35efbb5ffdef7a61092048949ac8f29af633c65864e4eda1ba6e6aae25a7cee5"
+  },
+  {
+    "evidence_id": "R048-P005-B00028",
+    "paper_id": "R048",
+    "pdf_page": 5,
+    "bbox": [
+      48.959388732910156,
+      348.3775329589844,
+      300.32861328125,
+      648.8613891601562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Compared to the school book, M-term Karatsuba has a\ndisadvantage of higher time complexity due to the larger\nnumber of the recursive product. However, it is considerably\nmore efﬁcient because of the lower area–delay product (ADP).\nA methodology to achieve an efﬁcient composite ﬁnite ﬁeld\nmultiplier is given in Fig. 1. This method utilizes the M-term\nKaratsuba-like multiplier at the upper bound and SBM at\nthe lower bound of recurrent stages. It reduces the higher\ntime complexity of the M-term Karatsuba-like multiplier and\noptimizes higher combinational delay.\nThe implementation of this methodology was handled in\ntwo phases.\n1) Phase A: The M-term Karatsuba-like multiplier for\noperand size of “n” was implemented for M = 2, 3,\n4, 5, 6, and 7. Based on the ADP, an efﬁcient M-term\nmultiplier was selected.\n2) Phase B: A composite multiplier for the operand size of\n“n” was constructed for different levels of 1, 2, and 3.\nThe composite M-term multiplier with a minimum ADP\nwas adopted as the most efﬁcient multiplier.\nThe same procedure was used to ﬁnd the most efﬁcient\nmultiplier for various operand sizes from n = 8 to 750,\nincluding some of the operand sizes recommended by the\nNational Institute Standards and Technology (NIST), such as\nGF(2233), GF(2283), and GF(2409).\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R048-2022.pdf",
+    "source_sha256": "35efbb5ffdef7a61092048949ac8f29af633c65864e4eda1ba6e6aae25a7cee5"
+  },
+  {
+    "evidence_id": "R048-P005-B00029",
+    "paper_id": "R048",
+    "pdf_page": 5,
+    "bbox": [
+      311.99951171875,
+      58.46052551269531,
+      563.4235229492188,
+      749.9093017578125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "functions. Thereafter, HDL codes were synthesized on Xilinx\nArtix 7 FPGA (XC7A35TIC) device. To measure the delay, the\ninput/output (i/o) buffer was neglected during the experimental\nstudy. This FPGA family contains six input LUTs as building\nblocks.\nThe data reported in this section are only for implementation\non Xilinx Artix 7 FPGA. It is worth mentioning that these\nresults could change according to FPGA device or synthesis\ntools since each tool has a set of setting, which can optimize\nresults for the area, speed, power, and other criteria. Besides,\ndifferent vendors have various algorithms for optimization\nwith different boundary conditions.\nThe total number of LUTs, combinational delay, and\nADP for hardware implementation of M-term Karatsuba-\nlike multiplier for different operand sizes are presented in\nFigs. 3–5(a)–(f). It needs to be acknowledged that the imple-\nmentation results presented in this section do not include the\ndelay and area for modular reduction operation. The reduction\nmodule adds a constant value of delay and later would be\nadded to construct a ﬁnite ﬁeld multiplier.\nThe two-term function has been employed at all the last\nrecurrent stages to reduce the zero paddings on some split\nfunctions. For example, if the operand size is 2, and if it needs\nto be reduced by a seven-term Karatsuba-like, there is a need to\npad ﬁve zeros with the given operand, and hence, it increases\nthe computing complexities.\n1) Area Complexity Comparison: In Fig. 2, the trend vari-\nations of area complexity, such as LUTs and theoretical gates\nto implement the all M-term Karatsuba-like multipliers, are\nillustrated. LUT complexities are recorded from the circuit\nimplemented on the Xilinx Artix 7 FPGA, whereas the gate\ncomplexities were evaluated using Table II.\nFrom Fig. 2, it is visible that the number of gates and\nLUT utilizations increase when the operand size increases.\nOur implementation results conﬁrm that the area complexity\nmainly depends on the number of recursive products and\nrecurrent stages (Rec) used to break down the given operands.\nIt is worth noting that the area required to compute the two-\nterm Karatsuba-like multiplier is smaller than the seven-term\nKaratsuba-like for the given operand size. This is because\nthe two-term uses only three recursive products, whereas the\nseven-term uses 22 recursive products.\nThe area complexity of other M-term Karatsuba-like lies\nbetween two-term and seven-term, and it mainly depends on\nthe number of recurrent stages for the operand size. From\nTable III, it is evident that there is a hike in LUT utilization\nwhenever there is an increase in the number of recurrent\nstages (Rec). For example, for M = 2, the difference in LUT\nconsumption is not huge between n = 232 and 282 since\nit requires eight recurrent stages to compute the product.\nHowever, when the operand size increased to 409, there is\na 185% increase in LUT since it requires nine recurrent steps.\nAs the operand size grows, the same trend was experienced\nup to the operand size n = 750.\n2) Time Complexity Comparison: In Fig. 3, the trend for\ntime complexity, such as combinational delay and the the-\noretical gate path for all M-term Karatsuba-like multipliers,\nis plotted. Delay complexities are also recorded on the Xilinx\n",
+    "overlapping_table_regions": [
+      "R048-P005-F01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R048-2022.pdf",
+    "source_sha256": "35efbb5ffdef7a61092048949ac8f29af633c65864e4eda1ba6e6aae25a7cee5"
+  },
+  {
+    "evidence_id": "R048-P006-B00030",
+    "paper_id": "R048",
+    "pdf_page": 6,
+    "bbox": [
+      48.959999084472656,
+      30.85816192626953,
+      563.0792236328125,
+      37.83196258544922
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "608\nIEEE TRANSACTIONS ON VERY LARGE SCALE INTEGRATION (VLSI) SYSTEMS, VOL. 30, NO. 5, MAY 2022\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R048-2022.pdf",
+    "source_sha256": "35efbb5ffdef7a61092048949ac8f29af633c65864e4eda1ba6e6aae25a7cee5"
+  },
+  {
+    "evidence_id": "R048-P006-B00031",
+    "paper_id": "R048",
+    "pdf_page": 6,
+    "bbox": [
+      48.959991455078125,
+      332.01800537109375,
+      562.9262084960938,
+      357.8682556152344
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 2.\nComparing area complexities of theoretical study and results for practical implementation of M-term Karatsuba-like multipliers on FPGA in terms\nof the number of gates and LUTs for each operand size of (n). (a) Two-term multiplier. (b) Three-term multiplier. (c) Four-term multiplier. (d) Five-term\nmultiplier. (e) Six-term multiplier. (f) Seven-term multiplier.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R048-2022.pdf",
+    "source_sha256": "35efbb5ffdef7a61092048949ac8f29af633c65864e4eda1ba6e6aae25a7cee5"
+  },
+  {
+    "evidence_id": "R048-P006-B00032",
+    "paper_id": "R048",
+    "pdf_page": 6,
+    "bbox": [
+      48.959991455078125,
+      615.4580078125,
+      563.0896606445312,
+      641.4277954101562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 3.\nComparing time complexities obtained from theoretical study and results for practical implementation of M-term Karatsuba-like multipliers on\nFPGA in terms of the number of gates and LUTs for each operand size of (n). (a) Two-term multiplier. (b) Three-term multiplier. (c) Four-term multiplier.\n(d) Five-term multiplier. (e) Six-term multiplier. (f) Seven-term multiplier.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R048-2022.pdf",
+    "source_sha256": "35efbb5ffdef7a61092048949ac8f29af633c65864e4eda1ba6e6aae25a7cee5"
+  },
+  {
+    "evidence_id": "R048-P006-B00033",
+    "paper_id": "R048",
+    "pdf_page": 6,
+    "bbox": [
+      48.959999084472656,
+      665.8975219726562,
+      300.257568359375,
+      735.6207885742188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Artix 7 FPGA, whereas the gate path complexities were\nanalyzed using Table II. The graph shows that the FPGA\ndata recorded from the implementation match the theoretical\nevaluation.\nAs previously mentioned in the area complexity analysis,\nthe number of recurrent stages (Rec) still plays a signiﬁcant\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R048-2022.pdf",
+    "source_sha256": "35efbb5ffdef7a61092048949ac8f29af633c65864e4eda1ba6e6aae25a7cee5"
+  },
+  {
+    "evidence_id": "R048-P007-B00034",
+    "paper_id": "R048",
+    "pdf_page": 7,
+    "bbox": [
+      48.959999084472656,
+      30.787517547607422,
+      563.0670166015625,
+      37.83196258544922
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "THIRUMOORTHI et al.: OPTIMIZED M-TERM KARATSUBA-LIKE BINARY POLYNOMIAL MULTIPLIER\n609\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R048-2022.pdf",
+    "source_sha256": "35efbb5ffdef7a61092048949ac8f29af633c65864e4eda1ba6e6aae25a7cee5"
+  },
+  {
+    "evidence_id": "R048-P007-B00035",
+    "paper_id": "R048",
+    "pdf_page": 7,
+    "bbox": [
+      48.959991455078125,
+      139.937255859375,
+      563.0463256835938,
+      165.8682098388672
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 4.\nProposed composite levels using M-term Karatsuba-like functions and SBM for the operand size n. Three levels have been introduced to achieve an\noptimized multiplier. Level 1: M-term followed by SBM. Level 2: two iterative M-term followed by SBM. Level 3: three iterative M-term followed by SBM.\nM-term Karatsuba utilized.\n",
+    "overlapping_table_regions": [
+      "R048-P007-F02",
+      "R048-P007-F01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R048-2022.pdf",
+    "source_sha256": "35efbb5ffdef7a61092048949ac8f29af633c65864e4eda1ba6e6aae25a7cee5"
+  },
+  {
+    "evidence_id": "R048-P007-B00036",
+    "paper_id": "R048",
+    "pdf_page": 7,
+    "bbox": [
+      49.20069122314453,
+      188.4977264404297,
+      300.0087585449219,
+      226.34812927246094
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "TABLE III\nNUMBER OF LUTS USED AND NUMBER OF RECURRENT STAGES (REC)\nREQUIRED\nTO COMPUTE\nTHE MULTIPLICATION FOR\nTHE GIVEN\nOPERAND SIZE n = 232, 282, AND 409 IN XILINX ARTIX 7 FPGA\n",
+    "overlapping_table_regions": [
+      "R048-P007-F01",
+      "R048-P007-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R048-2022.pdf",
+    "source_sha256": "35efbb5ffdef7a61092048949ac8f29af633c65864e4eda1ba6e6aae25a7cee5"
+  },
+  {
+    "evidence_id": "R048-P007-B00037",
+    "paper_id": "R048",
+    "pdf_page": 7,
+    "bbox": [
+      49.20005798339844,
+      360.0977783203125,
+      300.0067443847656,
+      385.9481201171875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "COMBINATIONAL DELAY AND NUMBER OF RECURRENT STAGES (REC)\nREQUIRED\nTO COMPUTE\nTHE MULTIPLICATION FOR\nTHE GIVEN\nOPERAND SIZE n = 232, 282, AND 409 IN XILINX ARTIX 7 FPGA\n",
+    "overlapping_table_regions": [
+      "R048-P007-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R048-2022.pdf",
+    "source_sha256": "35efbb5ffdef7a61092048949ac8f29af633c65864e4eda1ba6e6aae25a7cee5"
+  },
+  {
+    "evidence_id": "R048-P007-B00038",
+    "paper_id": "R048",
+    "pdf_page": 7,
+    "bbox": [
+      48.959007263183594,
+      516.3775024414062,
+      300.3880615234375,
+      693.74169921875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "whereas each Rec stage has a lower critical path. Though\nseven-term has lower Rec stages for N = 232, 282, and\n409, the FPGA delays are not lesser than three-term because\nof the higher critical path delay of each Rec stage. The\ntwo-term function has less area utilization; on the other hand;\nit requires more delay because of the extensive recurrent\nstage (Rec). For n = 232 multiplication, two-term requires\n14.4 ns, and seven-term requires only 9.7 ns, hence seven-term,\nwhich is 67% faster for given operand size. To understand\nthe performance behavior of the M-term Karatsuba-like for\nhigher operand sizes, area and delay complexity analyses were\nextended up to n = 2500. Then, LUTs and combinational\ndelays were recorded, and the ADP was computed to pick\nthe efﬁcient M-term Karatsuba-like functions for each operand\nsize.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R048-2022.pdf",
+    "source_sha256": "35efbb5ffdef7a61092048949ac8f29af633c65864e4eda1ba6e6aae25a7cee5"
+  },
+  {
+    "evidence_id": "R048-P007-B00039",
+    "paper_id": "R048",
+    "pdf_page": 7,
+    "bbox": [
+      48.95799255371094,
+      727.5717163085938,
+      300.1151428222656,
+      749.90185546875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "After implementing the M-term Karatsuba-like for n =\n232 to 2500, the efﬁcient M-term multiplier is chosen for\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R048-2022.pdf",
+    "source_sha256": "35efbb5ffdef7a61092048949ac8f29af633c65864e4eda1ba6e6aae25a7cee5"
+  },
+  {
+    "evidence_id": "R048-P007-B00040",
+    "paper_id": "R048",
+    "pdf_page": 7,
+    "bbox": [
+      312.2397766113281,
+      188.49803161621094,
+      563.3472290039062,
+      226.34812927246094
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "TABLE V\nEFFICIENT M-TERM KARATSUBA-LIKE FUNCTIONS AND THEIR LUTS,\nCOMBINATIONAL DELAY, AND ADP ON XILINX SPARTAN 7 FOR VARI-\nOUS OPERAND SIZES\n",
+    "overlapping_table_regions": [
+      "R048-P007-F02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R048-2022.pdf",
+    "source_sha256": "35efbb5ffdef7a61092048949ac8f29af633c65864e4eda1ba6e6aae25a7cee5"
+  },
+  {
+    "evidence_id": "R048-P007-B00041",
+    "paper_id": "R048",
+    "pdf_page": 7,
+    "bbox": [
+      311.9998779296875,
+      381.1566162109375,
+      563.3606567382812,
+      749.9007568359375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "each operand size (n). The ADPs, along with the efﬁcient\nM-term Karatsuba-like corresponding to the operand sizes,\nwere tabulated in Table V. The main advantage of Karatsuba\nover SBM is having a lower area complexity. The tradeoff,\nhowever, is an increase in time complexity. The delay of\nM-term Karatsuba-like multipliers required is competitive to\nSBM, yet it does not suffer from the very high space complex-\nity of the SBM. It is evident that the M-term Karatsuba-like\nmultipliers have better performance in the higher bound of\nthe recurrent stage (Rec), and SBM is more efﬁcient in lower\nbounds. To make the multiplier more efﬁcient, the composite\nmodel was presented by investigating the tradeoff between the\narea and time complexities.\nPhase B introduces the composite method with different\nlevels by combining SBM with M-term Karatsuba-like multi-\npliers. Combined designs were developed by using the M-term\nfunction on top levels and SBM on bottom levels.\nFig. 4 demonstrates the different levels of composite level\nexplorations for an operand size n. In level 1, the M-term\nKaratsuba function is implemented in the ﬁrst recurrent stage\nfor operand size n, and the single-step SBM is implemented\non the next recurrent step (n/M). In level 2, two M-term\nfunctions have been employed on the top-two recurrent stages\ncontinued by SBM with a size of (n/M2). In level 3, SBM\nis implemented in the fourth recurrent stage with a size of\n(n/M3).\nAll of these levels were tested on Xilinx Spartan 7, and\nperformance metrics were recorded. Table VI summarizes the\nresults for all three composite levels based on the ADP. As the\ndata in Table VI show, after ﬁnding the efﬁcient M-term\nKaratsuba-like, our proposed method was able to ﬁnd the more\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R048-2022.pdf",
+    "source_sha256": "35efbb5ffdef7a61092048949ac8f29af633c65864e4eda1ba6e6aae25a7cee5"
+  },
+  {
+    "evidence_id": "R048-P008-B00042",
+    "paper_id": "R048",
+    "pdf_page": 8,
+    "bbox": [
+      48.959999084472656,
+      30.85816192626953,
+      563.0792236328125,
+      37.83196258544922
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "610\nIEEE TRANSACTIONS ON VERY LARGE SCALE INTEGRATION (VLSI) SYSTEMS, VOL. 30, NO. 5, MAY 2022\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R048-2022.pdf",
+    "source_sha256": "35efbb5ffdef7a61092048949ac8f29af633c65864e4eda1ba6e6aae25a7cee5"
+  },
+  {
+    "evidence_id": "R048-P008-B00043",
+    "paper_id": "R048",
+    "pdf_page": 8,
+    "bbox": [
+      48.959930419921875,
+      348.8572692871094,
+      563.0433349609375,
+      383.7880859375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 5.\nTop level to inner level blocks of hardware implementation of four-term composite level 3 multiplier. A and B are the two operand used with\ncorresponding operand size for each level. P0–P8: submultipliers of top level with operand size of n/4. Q0–Q8: submultipliers of second most level with\noperand size of n/16. S0–S8: submultipliers of third most level with operand size of n/64. (a) Top-level four-term. (b) Expansion of submultipliers [Px].\n(c) Expansion of submultipliers [Qx]. (d) Expansion of submultipliers [Sx].\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R048-2022.pdf",
+    "source_sha256": "35efbb5ffdef7a61092048949ac8f29af633c65864e4eda1ba6e6aae25a7cee5"
+  },
+  {
+    "evidence_id": "R048-P008-B00044",
+    "paper_id": "R048",
+    "pdf_page": 8,
+    "bbox": [
+      48.959999084472656,
+      658.3372802734375,
+      563.0091552734375,
+      684.3878173828125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 6.\nGate-level design for hardware implementation of n-bit four-term Karatsuba-like multiplication demonstrated in Fig. 5. The data ﬂow graph was\ncategorized into input, recursive product, reconstruction, and output. In this design, A and B are the inputs with operand size n, and M is the output from\nthe four-term Karatsuba-like multiplier with bit size 2n −1.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R048-2022.pdf",
+    "source_sha256": "35efbb5ffdef7a61092048949ac8f29af633c65864e4eda1ba6e6aae25a7cee5"
+  },
+  {
+    "evidence_id": "R048-P009-B00045",
+    "paper_id": "R048",
+    "pdf_page": 9,
+    "bbox": [
+      48.959999084472656,
+      30.787517547607422,
+      563.0670166015625,
+      37.83196258544922
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "THIRUMOORTHI et al.: OPTIMIZED M-TERM KARATSUBA-LIKE BINARY POLYNOMIAL MULTIPLIER\n611\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R048-2022.pdf",
+    "source_sha256": "35efbb5ffdef7a61092048949ac8f29af633c65864e4eda1ba6e6aae25a7cee5"
+  },
+  {
+    "evidence_id": "R048-P009-B00046",
+    "paper_id": "R048",
+    "pdf_page": 9,
+    "bbox": [
+      48.9599609375,
+      259.937255859375,
+      562.8555297851562,
+      276.868408203125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 7.\nGate-level design for hardware implementation of n-bit SBM demonstrated in Fig. 5. The data ﬂow graph was categorized into input, logic block,\nand output. In this design, A and B are the inputs with operand size n, and M is the output from the school-book multiplier with bit size 2n −1.\n",
+    "overlapping_table_regions": [
+      "R048-P009-F01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R048-2022.pdf",
+    "source_sha256": "35efbb5ffdef7a61092048949ac8f29af633c65864e4eda1ba6e6aae25a7cee5"
+  },
+  {
+    "evidence_id": "R048-P009-B00047",
+    "paper_id": "R048",
+    "pdf_page": 9,
+    "bbox": [
+      76.80107116699219,
+      292.8978576660156,
+      533.7496337890625,
+      312.7481994628906
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "TABLE VI\nNUMBER OF LUTS AND COMBINATIONAL DELAY REQUIRED FOR EACH COMPOSITE LEVEL ON XILINX SPARTAN 7 FPGA (XC7S100)\n",
+    "overlapping_table_regions": [
+      "R048-P009-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R048-2022.pdf",
+    "source_sha256": "35efbb5ffdef7a61092048949ac8f29af633c65864e4eda1ba6e6aae25a7cee5"
+  },
+  {
+    "evidence_id": "R048-P010-B00048",
+    "paper_id": "R048",
+    "pdf_page": 10,
+    "bbox": [
+      48.959999084472656,
+      30.85816192626953,
+      563.0792236328125,
+      37.83196258544922
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "612\nIEEE TRANSACTIONS ON VERY LARGE SCALE INTEGRATION (VLSI) SYSTEMS, VOL. 30, NO. 5, MAY 2022\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R048-2022.pdf",
+    "source_sha256": "35efbb5ffdef7a61092048949ac8f29af633c65864e4eda1ba6e6aae25a7cee5"
+  },
+  {
+    "evidence_id": "R048-P010-B00049",
+    "paper_id": "R048",
+    "pdf_page": 10,
+    "bbox": [
+      48.95799255371094,
+      276.13751220703125,
+      300.3652038574219,
+      573.0228271484375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "two iterative steps of MTK. Area complexity trends are vice\nversa. When the delays decrease, area consumption becomes\nslightly larger since we use larger SBM in level I and smaller\nSBM in different levels. However, here, the proposed method\nstill outperforms the efﬁcient split method in terms of ADP.\nFig. 5 demonstrates the hardware description blocks from\nthe top level to the inner logic level. For the illustration of the\nproposed method, four-term composite level 3 was used with\nthe operand size n. The top-level four-term Karatsuba-like has\ntwo input operand A and B of bit length n and has an output\nof M with [2n−2] bit length. The next two levels of four-term\nKaratsuba-like have n/4 and n/16 correspondingly. The SBM\nhas been used at a lower level with the operand size n/64.\nIn Fig. 6, the gate-level design of four-term Karatsuba-like is\ndepicted for operand A and B with size n. The design uses\nnine recursive products and reconstruction, as mentioned in\nTable I, to generate the product M with bit length [2n −1].\nFig. 7 depicts the data-ﬂow graph (DFG) of gate-level\ndesign for hardware implementation of n-bit SBM. The input\noperands are A and B with the size of n and the output of M\nwith the operand size of 2n −1.\nFor the smaller operand sizes, such as n = 232 to 409,\ncomposite level I is more efﬁcient than other levels. In contrast,\nlevels II and III give better performance for operand sizes\nn = 750 to 2500.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R048-2022.pdf",
+    "source_sha256": "35efbb5ffdef7a61092048949ac8f29af633c65864e4eda1ba6e6aae25a7cee5"
+  },
+  {
+    "evidence_id": "R048-P010-B00050",
+    "paper_id": "R048",
+    "pdf_page": 10,
+    "bbox": [
+      48.96038818359375,
+      608.4175415039062,
+      300.2959289550781,
+      749.900390625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The device utilization and speeds mentioned in Section III\nso far do not include I/O buffers. However, the proposed\nmethod was further implemented with I/O buffers enabled\nwhen it was compared with similar works with I/O buffers\nenabled. The reduction modules were treated in the same\nway. The irreducible NIST polynomials, such as trinomial:\nx233 + x74 +1, and pentanomials, such as x8 + x4 + x3 +1 and\nx283 + x12 + x7 + x5, were used for modular reduction to\ncompare with similar works.\nThe result of the proposed work was compared with similar\nwork using the same FPGA device used in those works\nincluding Xilinx and Intel FPGAs, and presented in Table VII.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R048-2022.pdf",
+    "source_sha256": "35efbb5ffdef7a61092048949ac8f29af633c65864e4eda1ba6e6aae25a7cee5"
+  },
+  {
+    "evidence_id": "R048-P010-B00051",
+    "paper_id": "R048",
+    "pdf_page": 10,
+    "bbox": [
+      311.9991455078125,
+      273.6175231933594,
+      563.335693359375,
+      749.900390625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "It should be noted that each FPGA chip is fabricated with\ndifferent technologies, and the circuit might give considerable\nvariations in terms of LUTs and delay. It is worth noting that\nmany similar works had been studied in a speciﬁc FPGA, and\nthen, the same FPGA was used for implementing our proposed\nmethod to preserve the accuracy.\nMathe and Boppana [38] had proposed a low power and\nlow hardware modiﬁed systolic multiplier for NIST irreducible\npentanomial: x8 + x4 + x3 + 1. This design was implemented\nin Xilinx Virtex 7 FPGA, and it consumes 98 LUTs, whereas\nour proposed method requires 98 LUTs. Our design has a\nconsiderably low combinational delay and resulting in low\nADP. Samanta et al. [30] had proposed a modiﬁed Karat-\nsuba multiplier (MKM) on the FPGA platform. The method\nintroduced an alternate splitting method and claimed that the\nMKM performs better than standard KOM in speed and area.\nThis work utilizes 1367 ADP in Xilinx Spartan, whereas\nour proposed method uses only 128 ADP to compute 8-bit\nmultiplication.\nRashidi [39] proposed a pipelined version of bit-parallel\nmultipliers. It has more signiﬁcant area consumption and\nresults in high ADP requirements. In Xie et al.’s work [29],\nthe two operands are multiplied in digit level to decrease the\narea requirement for the multiplier for irreducible trinomials:\nx233+x74+1. However, it requires extensive delay to compute\nall the operations through digit serial Karatsuba. However, the\nmethod has fewer hardware requirements, our proposed way\nis more efﬁcient in terms of speed, and it is veriﬁed on Xilinx\nVirtex 5. The comparison was presented to explain the delay\nreduction trend from 49.5 to 11.1 ns.\nFan et al. [28] presented overlap-free strategy on the Karat-\nsuba multiplier. The performance of this multiplier evaluated\nin Xilinx Spartan 7 is nearly similar, but the ADP utilized for\nthe 233-bit operand is higher than our proposed method.\nFor operand size 283, our method has lower delay require-\nments compared to Zhou et al. [40] Karatsuba modiﬁcation\nfor irreducible pentanomial: x283+x12+x7+x5. It was tested\nin Xilinx Virtex 5 with modular reduction without including\nI/O buffer, as given in their research. Similarly, for 408-bit\noperands, recursive Karatsuba of Dhanaselvam et al. [41] was\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R048-2022.pdf",
+    "source_sha256": "35efbb5ffdef7a61092048949ac8f29af633c65864e4eda1ba6e6aae25a7cee5"
+  },
+  {
+    "evidence_id": "R048-P011-B00052",
+    "paper_id": "R048",
+    "pdf_page": 11,
+    "bbox": [
+      48.959999084472656,
+      30.787517547607422,
+      563.0670166015625,
+      37.83196258544922
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "THIRUMOORTHI et al.: OPTIMIZED M-TERM KARATSUBA-LIKE BINARY POLYNOMIAL MULTIPLIER\n613\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R048-2022.pdf",
+    "source_sha256": "35efbb5ffdef7a61092048949ac8f29af633c65864e4eda1ba6e6aae25a7cee5"
+  },
+  {
+    "evidence_id": "R048-P011-B00053",
+    "paper_id": "R048",
+    "pdf_page": 11,
+    "bbox": [
+      48.959999084472656,
+      275.01800537109375,
+      562.851318359375,
+      291.868408203125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 8.\nGraph explains the trends of practically recorded (a) LUTs and (b) combinational delay of standard KOM, M-term Karatsuba-like, and the proposed\nmethod on Xilinx Spartan 7 FPGA.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R048-2022.pdf",
+    "source_sha256": "35efbb5ffdef7a61092048949ac8f29af633c65864e4eda1ba6e6aae25a7cee5"
+  },
+  {
+    "evidence_id": "R048-P011-B00054",
+    "paper_id": "R048",
+    "pdf_page": 11,
+    "bbox": [
+      49.200714111328125,
+      307.8978576660156,
+      563.0892944335938,
+      354.6673583984375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "TABLE X\nSPEED IMPROVEMENTS OF PROPOSED MULTIPLIER ACHIEVED FOR THE NIST OPERAND SIZES n, SUCH AS 96, 192, 232, 282, AND 409. THE\nTHEORETICAL TIME COMPLEXITIES FOR THOSE OPERAND SIZES WERE COMPARED WITH STANDARD KARATSUBA AND THREE-WAY KARAT-\nSUBA MULTIPLIERS. PROPOSED MULTIPLIER* = EFFICIENT MULTIPLIER DESIGN ACHIEVED FROM THE PROPOSED STRUCTURE\nDISCUSSED IN FIG. 1\n",
+    "overlapping_table_regions": [
+      "R048-P011-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R048-2022.pdf",
+    "source_sha256": "35efbb5ffdef7a61092048949ac8f29af633c65864e4eda1ba6e6aae25a7cee5"
+  },
+  {
+    "evidence_id": "R048-P011-B00055",
+    "paper_id": "R048",
+    "pdf_page": 11,
+    "bbox": [
+      48.959991455078125,
+      438.6175231933594,
+      300.4259948730469,
+      747.5029296875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "compared, and our method has higher performance than that\nwork.\nThe experimental evaluation tabulated in Tables VIII\nand IX show the average values of improvements by M-term\nKaratsuba-like and proposed work compared to standard\nKOM. As shown in Table VIII, the LUT utilizations of\nM-term Karatsuba-like and the proposed method are slightly\nlarger than standard KOM. The average LUT increment of\nthe M-term function over KOM is 9.2% on average since\nit has a 13% average drop in delay and makes the M-term\nmultiplier more efﬁcient than the standard KOM, while the\nproposed method consumes 11% of additional area, reduces\n26% of delay compared to standard KOM, and collectively\ngives a 15% reduction in ADPs compared to the standard\nKOM. From Table IX, it is evident that the proposed method\nis more efﬁcient than the standalone M-term Karatsuba-like\nmethod in terms of combinational delay.\nFig. 8 demonstrated the LUT utilization and delay overheads\nbetween standard KOM, M-term Karatsuba-like, and our pro-\nposed method. For each operand size, the trend varies for both\nthe metrics; however, the delay of the composite method is\nalways low and makes the proposed method more efﬁcient in\nterms of ADP.\nTable X demonstrates the speed improvements of the pro-\nposed multiplier over existing methods. This table tabulates\nthe theoretical delay components utilized for designing the\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R048-2022.pdf",
+    "source_sha256": "35efbb5ffdef7a61092048949ac8f29af633c65864e4eda1ba6e6aae25a7cee5"
+  },
+  {
+    "evidence_id": "R048-P011-B00056",
+    "paper_id": "R048",
+    "pdf_page": 11,
+    "bbox": [
+      311.99951171875,
+      438.52056884765625,
+      563.3975830078125,
+      544.2249755859375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "n bit proposed multiplier over two-way Karatsuba and three-\nway Karatsuba multiplication algorithms. Due to the proposed\nmethodology, our design outperforms the existing method\nwith a considerably low combinational delay. This delay\nreduction was achieved by eliminating the excess Rec stages\nby employing SBM on lower levels. This theoretical demon-\nstration shows that the proposed multiplier is nearly 25% faster\non average, validated from the experimental evaluation on\ndifferent FPGA devices.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R048-2022.pdf",
+    "source_sha256": "35efbb5ffdef7a61092048949ac8f29af633c65864e4eda1ba6e6aae25a7cee5"
+  },
+  {
+    "evidence_id": "R048-P011-B00057",
+    "paper_id": "R048",
+    "pdf_page": 11,
+    "bbox": [
+      312.0003662109375,
+      572.5375366210938,
+      563.33349609375,
+      749.9016723632812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "In this article, ﬁrst M-term Karatsuba-like binary multipli-\ners were analyzed in terms of space and time complexities\nfor different values of M and various operand sizes (n).\nPerformance parameter’s trends were pictured for the Xilinx\nArtix FPGA device. Later, a novel composite method is\nintroduced to take advantage of the low-space complexity\nof M-term Karatsuba-like and low time complexity SBM.\nThe proposed method was extensively tested on different\nFPGAs to attain the improvement graph over other similar\nworks. In FPGA devices, implementation results show that\nthe composite method requires 11% additional resources and\ndrops the delay complexity 26% lower, and it is 15% more\nefﬁcient in ADP than standard KOM. This work achieved the\nsuitable tradeoff between space and time complexities, which\nminimizes the ADP requirement of the multiplier.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R048-2022.pdf",
+    "source_sha256": "35efbb5ffdef7a61092048949ac8f29af633c65864e4eda1ba6e6aae25a7cee5"
+  },
+  {
+    "evidence_id": "R048-P012-B00058",
+    "paper_id": "R048",
+    "pdf_page": 12,
+    "bbox": [
+      48.959999084472656,
+      30.85816192626953,
+      563.0792236328125,
+      37.83196258544922
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "614\nIEEE TRANSACTIONS ON VERY LARGE SCALE INTEGRATION (VLSI) SYSTEMS, VOL. 30, NO. 5, MAY 2022\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R048-2022.pdf",
+    "source_sha256": "35efbb5ffdef7a61092048949ac8f29af633c65864e4eda1ba6e6aae25a7cee5"
+  },
+  {
+    "evidence_id": "R048-P012-B00059",
+    "paper_id": "R048",
+    "pdf_page": 12,
+    "bbox": [
+      48.95805358886719,
+      76.77806091308594,
+      300.0823669433594,
+      667.5874633789062
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "[1] R. Abu-Salma, M. A. Sasse, J. Bonneau, A. Danilova, A. Naiakshina,\nand M. Smith, “Obstacles to the adoption of secure communica-\ntion tools,” in Proc. IEEE Symp. Secur. Privacy (SP), May 2017,\npp. 137–153.\n[2] B. Vembu, A. Navale, and S. Sadhasivan, “Creating secure communi-\ncation channels between processing elements,” U.S. Patent 9589159,\nMar. 7, 2017.\n[3] J. Yoo and J. H. Yi, “Code-based authentication scheme for light-\nweight integrity checking of smart vehicles,” IEEE Access, vol. 6,\npp. 46731–46741, 2018.\n[4] P. Aparna and P. V. V. Kishore, “Biometric-based efﬁcient medical image\nwatermarking in E-healthcare application,” IET Image Process., vol. 13,\nno. 3, pp. 421–428, 2019.\n[5] T. D. Premila Bai, K. M. Raj, and S. A. Rabara, “Elliptic curve\ncryptography based security framework for Internet of Things (IoT)\nenabled smart card,” in Proc. World Congr. Comput. Commun. Technol.\n(WCCCT), Feb. 2017, pp. 43–46.\n[6] Z. U. A. Khan and M. Benaissa, “High-speed and low-latency ECC\nprocessor implementation over GF(2m) on FPGA,” IEEE Trans. Very\nLarge Scale Integr. (VLSI) Syst., vol. 25, no. 1, pp. 165–176, Jan. 2017.\n[7] G. Chen, G. Bai, and H. Chen, “A high-performance elliptic curve\ncryptographic processor for general curves over GF(p) based on a\nsystolic arithmetic unit,” IEEE Trans. Circuits Syst. II, Exp. Briefs,\nvol. 54, no. 5, pp. 412–416, May 2007.\n[8] H.\nMarzouqi,\nM.\nAl-Qutayri,\nK.\nSalah,\nD.\nSchinianakis,\nand\nT. Stouraitis, “A high-speed FPGA implementation of an RSD-based\nECC processor,” IEEE Trans. Very Large Scale Integr. (VLSI) Syst.,\nvol. 24, no. 1, pp. 151–164, Jan. 2016.\n[9] K. C. C. Loi and S. B. Ko, “Scalable elliptic curve cryptosystem FPGA\nprocessor for NIST prime curves,” IEEE Trans. Very Large Scale Integr.\n(VLSI) Syst., vol. 23, no. 11, pp. 2753–2756, Jan. 2015.\n[10] N. Y. Goshwe, “Data encryption and decryption using RSA algorithm\nin a network environment,” Int. J. Comput. Sci. Netw. Secur. (IJCSNS),\nvol. 13, no. 7, p. 9, 2013.\n[11] R. J. McEliece, Finite Fields for Computer Scientists and Engineers,\nvol. 23. Boston, MA, USA: Springer, 2012.\n[12] N. Homma, K. Saito, and T. Aoki, “Toward formal design of practical\ncryptographic hardware based on Galois ﬁeld arithmetic,” IEEE Trans.\nComput., vol. 63, no. 10, pp. 2604–2613, Oct. 2014.\n[13] A. D. Piccoli, A. Visconti, and O. G. Rizzo, “Polynomial multiplication\nover binary ﬁnite ﬁelds: New upper bounds,” J. Cryptograph. Eng.,\nvol. 10, pp. 197–210, Apr. 2019.\n[14] F. Mallouli, A. Hellal, N. Sharief Saeed, and F. Abdulraheem Alzahrani,\n“A survey on cryptography: Comparative study between RSA vs ECC\nalgorithms, and RSA vs el-gamal algorithms,” in Proc. 6th IEEE Int.\nConf. Cyber Secur. Cloud Comput. (CSCloud)/5th IEEE Int. Conf. Edge\nComput. Scalable Cloud (EdgeCom), Jun. 2019, pp. 173–176.\n[15] B. Sunar, “A generalized method for constructing subquadratic com-\nplexity GF (2k) multipliers,” IEEE Trans. Comput., vol. 53, no. 9,\npp. 1097–1105, Sep. 2004.\n[16] K.-W. Kim and J.-C. Jeon, “Polynomial basis multiplier using cellular\nsystolic architecture,” IETE J. Res., vol. 60, no. 2, pp. 194–199, 2014.\n[17] C.-Y. Lee, C.-C. Chen, Y.-H. Chen, and E.-H. Lu, “Low-complexity\nbit-parallel systolic multipliers over GF(2m),” in Proc. IEEE Int. Conf.\nSyst., Man Cybern., vol. 2, Oct. 2006, pp. 1160–1165.\n[18] W. Tan, A. Au, B. Aase, S. Aao, and Y. Lao, “An efﬁcient polyno-\nmial multiplier architecture for the bootstrapping algorithm in a fully\nhomomorphic encryption scheme,” in Proc. IEEE Int. Workshop Signal\nProcess. Syst. (SiPS), Oct. 2019, pp. 85–90.\n[19] W. Liu, S. Fan, A. Khalid, C. Rafferty, and M. O’Neill, “Optimized\nschoolbook polynomial multiplication for compact lattice-based cryp-\ntography on FPGA,” IEEE Trans. Very Large Scale Integr. (VLSI) Syst.,\nvol. 27, no. 10, pp. 2459–2463, Oct. 2019.\n[20] C. Rafferty, M. O’Neill, and N. Hanley, “Evaluation of large integer\nmultiplication methods on hardware,” IEEE Trans. Comput., vol. 66,\nno. 8, pp. 1369–1382, Aug. 2017.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R048-2022.pdf",
+    "source_sha256": "35efbb5ffdef7a61092048949ac8f29af633c65864e4eda1ba6e6aae25a7cee5"
+  },
+  {
+    "evidence_id": "R048-P012-B00060",
+    "paper_id": "R048",
+    "pdf_page": 12,
+    "bbox": [
+      311.99920654296875,
+      59.97813415527344,
+      563.1203002929688,
+      668.6683959960938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "[21] Z. Gu and S. Li, “A division-free Toom-Cook multiplication-based\nMontgomery modular multiplication,” IEEE Trans. Circuits Syst. II, Exp.\nBriefs, vol. 66, no. 8, pp. 1401–1405, Aug. 2019.\n[22] J. Ding and S. Li, “A low-latency and low-cost Montgomery modular\nmultiplier based on NLP multiplication,” IEEE Trans. Circuits Syst. II,\nExp. Briefs, vol. 67, no. 7, pp. 1319–1323, Jul. 2020.\n[23] D. Zoni, A. Galimberti, and W. Fornaciari, “Flexible and scalable FPGA-\noriented design of multipliers for large binary polynomials,” IEEE\nAccess, vol. 8, pp. 75809–75821, 2020.\n[24] M. Langhammer and B. Pasca, “Efﬁcient FPGA modular multiplication\nimplementation,” in Proc. ACM/SIGDA Int. Symp. Field-Programmable\nGate Arrays, Feb. 2021, pp. 217–223.\n[25] K. Saﬁullah, J. Khalid, and S. Y. Ali, “High-speed FPGA implementation\nof full-word Montgomery multiplier for ECC applications,” Micro-\nprocessors Microsyst., vol. 62, pp. 91–101, Oct. 2018.\n[26] L. Henzen and W. Fichtner, “FPGA parallel-pipelined AES-GCM\ncore for 100G Ethernet applications,” in Proc. ESSCIRC, Sep. 2010,\npp. 202–205.\n[27] C. Rebeiro and D. Mukhopadhyay, “Power attack resistant efﬁcient\nFPGA architecture for Karatsuba multiplier,” in Proc. 21st Int. Conf.\nVLSI Design (VLSID), Jan. 2008, pp. 706–711.\n[28] H. Fan, J.-G. Sun, M. Gu, and K.-Y. Lam, “Overlap-free Karatsuba–\nOfman polynomial multiplication algorithms,” IET Inf. Secur., vol. 4,\nno. 1, pp. 8–14, Mar. 2010.\n[29] J. Xie, P. K. Meher, M. Sun, Y. Li, B. Zeng, and Z.-H. Mao, “Efﬁcient\nFPGA implementation of low-complexity systolic Karatsuba multiplier\nover GF(2m) based on NIST polynomials,” IEEE Trans. Circuits Syst.\nI, Reg. Papers, vol. 64, no. 7, pp. 1815–1825, Jul. 2017.\n[30] J. Samanta, R. Sultana, and J. Bhaumik, “FPGA based modiﬁed Karat-\nsuba multiplier,” in Proc. Int. Conf. VLSI Signal Process. (ICVSP),\nvol. 10, 2014, p. 12.\n[31] Y. Li, Y. Zhang, X. Guo, and C. Qi, “N-term Karatsuba algorithm and\nits application to multiplier designs for special trinomials,” IEEE Access,\nvol. 6, pp. 43056–43069, 2018.\n[32] Y. Li, Y. Zhang, and W. He, “Fast hybrid Karatsuba multiplier for type\nII pentanomials,” IEEE Trans. Very Large Scale Integr. (VLSI) Syst.,\nvol. 28, no. 11, pp. 2459–2463, Nov. 2020.\n[33] S. Sau, P. Baidya, R. Paul, and S. Mandal, “Binary ﬁeld point multi-\nplication implementation in FPGA hardware,” in Intelligent and Cloud\nComputing. Singapore: Springer, 2021, pp. 387–394.\n[34] V. R. Kolagatla, V. Desalphine, and D. Selvakumar, “Area-time scalable\nhigh radix Montgomery modular multiplier for large modulus,” in Proc.\n25th Int. Symp. VLSI Design Test (VDAT), Sep. 2021, pp. 1–4.\n[35] K. Gowreesrinivas and P. Samundiswary, “FPGA implementation of\nsingle-precision ﬂoating point multiplication with Karatsuba algo-\nrithm using vedic mathematics,” in Smart Computing and Informatics.\nSingapore: Springer, 2018, pp. 515–524.\n[36] P. L. Montgomery, “Five, six, and seven-term Karatsuba-like formulae,”\nIEEE Trans. Comput., vol. 54, no. 3, pp. 362–369, Mar. 2005.\n[37] M. G. Find and R. Peralta, “Better circuits for binary polynomial\nmultiplication,” IEEE Trans. Comput., vol. 68, no. 4, pp. 624–630,\nApr. 2019.\n[38] S. E. Mathe and L. Boppana, “Low-power and low-hardware bit-\nparallel polynomial basis systolic multiplier over GF(2m) for irreducible\npolynomials,” ETRI J., vol. 39, no. 4, pp. 570–581, 2017.\n[39] B. Rashidi, “Throughput/area efﬁcient implementation of scalable poly-\nnomial basis multiplication,” J. Hardw. Syst. Secur., vol. 4, pp. 120–135,\nJan. 2020.\n[40] G. Zhou, H. Michalik, and L. Hinsenkamp, “Complexity analysis and\nefﬁcient implementations of bit parallel ﬁnite ﬁeld multipliers based on\nKaratsuba–Ofman algorithm on FPGAs,” IEEE Trans. Very Large Scale\nIntegr. (VLSI) Syst., vol. 18, no. 7, pp. 1057–1066, Jul. 2010.\n[41] J. P. S. Dhanaselvam and R. Jenifer, “Real time implementation of\nrecursive Karatsuba algorithm using VLSI,” Int. J. Innov. Res. Comput.\nCommun. Eng., vol. 4, no. 2, pp. 161–168, 2016.\n[42] J. von zur Gathen and J. Shokrollahi, “Efﬁcient FPGA-based Karatsuba\nmultipliers for polynomials over F2,” in Proc. Int. Workshop Sel. Areas\nCryptogr. Berlin, Germany: Springer, 2005, pp. 359–369.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R048-2022.pdf",
+    "source_sha256": "35efbb5ffdef7a61092048949ac8f29af633c65864e4eda1ba6e6aae25a7cee5"
+  }
+]

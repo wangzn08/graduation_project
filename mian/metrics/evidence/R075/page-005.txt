@@ -1,0 +1,61 @@
+130
+D. Iancu et al.
+Therefore, the inverse Fourier transform of the coefﬁcients of the polynomial B will
+yield the bmpbm coefﬁcients with nonzero values at the error locations. Since bmem = 0
+for m = 0,...,n −1, the following convolution will be zero:
+n
+∑
+p=0
+BpEi−p = 0 .
+(9)
+Or, with B0 = 1 and knowing that the maximum number of expected errors is t, the
+former expression becomes:
+Ei =
+t
+∑
+p=1
+BpEi−p, i = 0,...,n −1 .
+(10)
+Since Ei ≡Si it follows that:
+Si =
+t
+∑
+p=1
+BpSi−p .
+(11)
+Any solution of the system equation (11) will lead to the error locators. In our approach,
+the error locations and magnitudes are determined using Peterson-Gorenstein-Zierler
+decoding described in [4].
+After decoding, the syndromes are computed again and tested against zero. If all the
+syndromes are zero, the decoding process is successful and the next packet is passed to
+the decoder. If there are nonzero syndromes, the error and erasure decoding is enabled.
+The error and erasure decoding is described next. The interested reader can ﬁnd a more
+detailed description in [4]. The error and erasure locators are Lp = αmp where p =
+1,...,r and Zp = αmp, p = 1,...,s, respectively, with r and s described in Table 1.
+The decoding procedure is brieﬂy introduced in the following. A more detailed de-
+scription can be found, e.g., from [10,4].
+1. Replace the symbols in the erasure positions with zero.
+2. Compute the syndromes Si, 0 ≤i ≤δ −2. The syndromes will represent δ −1
+successive entries in the GF Fourier Transform of the received sequence:
+Si =
+r
+∑
+p=1
+empLi+j
+p
+−
+s
+∑
+p=1
+xlpZi+j
+p , i = 0,...,δ−2
+where lp is the declared erasure position. The syndromes and the GF FT of the of
+the error and erasure pattern relationship is described as:
+Si = Ei+j, i = 0,...,δ−2 .
+The syndromes are located in the middle of the GF FT of the incoming word as:
+E = {E0,E1,......,Ei+j,...,Ei+δ−2,...
+
+
+
+Si,...,Si+j
+...,EN−1}

@@ -1,0 +1,51 @@
+Ras, Loiseau, Carmona, Pontié, Renault, Smith, Valea
+3
+1.2
+Contributions
+This article introduces Phoenix, an agile hardware coprocessor to accelerate lattice-based
+ML-KEM and code-based HQC. Phoenix is a loosely-coupled accelerator:1 it can be used
+as a memory-mapped peripheral and integrated in any CPU-based System-on-Chip.
+Phoenix simultaneously tackles the polynomial-multiplication bottlenecks in ML-KEM
+and HQC. It includes a digital design that speeds up both the Number-Theoretic Transform
+(NTT) required for ML-KEM and the Frobenius Additive FFT (FAFFT), which we use to
+implement efficient polynomial multiplication in HQC for the first time in software and
+in hardware. This also represents first hardware acceleration of HQC mitigating earlier
+side-channel attacks on its original sparse-dense multiplication algorithm.
+The NTT and FAFFT algorithms are accelerated using an innovative and efficient
+hardware-sharing strategy—indeed, the first hardware-sharing strategy for simultaneous
+acceleration of lattice- and code-based cryptosystems. Our strategy is based on a new
+SuperButterfly circuit which computes various “butterfly” structures (with different
+arithmetic foundations) that appear in the NTT and FAFFT. The result is competitive
+hardware acceleration for the three security levels of both ML-KEM and HQC, while
+reducing the resource consumption that would be required by separate accelerators.
+We have implemented Phoenix and SuperButterfly in a Xilinx Zynq-7020 FPGA
+SoC, with an efficient memory-access scheme to minimize the impact of slow data transfer
+on this platform. As a loosely-coupled accelerator, the Phoenix architecture can easily
+be ported to other platforms, and extended to accelerate other lattice- and code-based
+cryptosystems such as ML-DSA.
+Our benchmarks on this SoC show important gains in efficiency for ML-KEM and
+HQC (and also for a new, faster HQC variant where keys are stored in the FFT domain).
+They also show an encouragingly low overhead for crypto-agility.
+2
+Preliminaries
+We begin with a minimal treatment of the KEMs we implemented, ML-KEM and HQC. We
+give only on the details needed to discuss implementation of the schemes; the underlying
+theory, hard problems, and security arguments are defined in the specifications.
+Recall that a general KEM comprises three algorithms: Key Generation (KeyGen),
+Encapsulation (Encaps), and Decapsulation (Decaps). For Alice and Bob to establish a
+shared secret key SK over a public channel,
+1. Alice runs KeyGen, which outputs her public encapsulation key EK and her
+private decapsulation key DK.
+2. Bob obtains Alice’s encapsulation key EK. He runs Encaps on EK to obtain a
+ciphertext CT and a shared secret key SK; he sends CT to Alice.
+3. Alice receives CT from Bob, and runs Decaps on CT and DK to obtain SK.
+2.1
+ML-KEM
+ML-KEM [Nat24b] is an IND-CCA2-secure lattice-based KEM, selected by NIST as the
+first PQC KEM standard. Table 1 lists ML-KEM parameter sets targeting NIST security
+levels I, III, and V. The polynomial length n and prime modulus q (the same in each
+parameter set) define a ring
+Rq := Zq[X]/(Xn + 1) ,
+1Loosely-coupled hardware accelerators operate independently of the central processing unit (CPU),
+with a minimum of synchronisation and interdependency, communicating with the CPU and on-chip
+memory through communication interfaces such as buses.

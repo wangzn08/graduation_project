@@ -1,0 +1,397 @@
+[
+  {
+    "evidence_id": "R040-P001-B00001",
+    "paper_id": "R040",
+    "pdf_page": 1,
+    "bbox": [
+      46.74610137939453,
+      123.57772064208984,
+      550.1981201171875,
+      704.6570434570312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Dynamically Programmable Reed Solomon Processor with Embedded Galois Field \nMultiplier \n \nAhmed O. El-Rayis, Xin Zhao, Tughrul Arslan, Ahmet T. Erdogan \nThe University of Edinburgh, School of Engineering and Electronics, \nKings Buildings, Edinburgh EH9 3JL, Scotland, UK \n{A.El-Rayis, Xin.Zhao, T.Arslan, Ahmet.Erdogan}@ed.ac.uk \n \n \nAbstract \n \nThis work presents a novel reconfigurable Galois Field \nmultiplier embedded in a dynamically reconfigurable \nprocessor for real time programmable Reed Solomon (RS) \nencoder and decoder targeting various communication \nstandards. The fundamental operation in Reed-Solomon \nencoding and decoding is the multiplication over Galois \nField (GF). The reconfigurable GF multiplier with Single \nInstruction Multiple Data (SIMD) support is presented here, \nas an instruction set extension to the processor. The \nprocessor supports the RS coding to be programmable for \nGalois Field (28) with its sixteen primitive polynomials and \nfor all supported data block sizes. Various optimization \ntechniques have been applied in order to enhance the \nprocessor throughput. The throughput achieved for RS \n(204,188) is up to 202 Mbps for the encoder demonstrating a \nfuture proof flexible design. \n \n1. Introduction \n \nWith the rapid progress of communication technologies, \nvarious communication standards have emerged [1,2]. \nQuality of service (QoS) is one of the most important factors \nin mobile communication networks. Reduction in delays, \nincluding processing time, and error correction are proposed \nto get higher QoS [3]. Reed-Solomon coding is one of the \nmost important schemes for error detection and correction. \nThe Reed-Solomon codes are called after their discoverers \n[4] and widely used in digital communication systems. They \nare constructed and decoded using finite field arithmetic \nreferred as Galois Fields (GF). A finite field of q elements is \nusually denoted as GF(q) [5]. Since Reed-Solomon code is \nconstructed in Galois Finite Field (GF) which has its own \ncalculation theorem, special calculation elements are needed \nfor its decoding implementation such as GF Multiplier and \nGF Adder. For GF multiplier to be implemented on FPGAs, \nit may require a large amount of adders and shifters or look-\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R040-2008.pdf",
+    "source_sha256": "75bc9b1d0bc9211e3c73ebde0067e5b799729d213802f063ad85a307d199acc4"
+  },
+  {
+    "evidence_id": "R040-P001-B00002",
+    "paper_id": "R040",
+    "pdf_page": 1,
+    "bbox": [
+      304.6878967285156,
+      254.7865447998047,
+      553.5341186523438,
+      714.0170288085938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "up tables on normal fine-grain hardware platforms. This may \nlead to excessive delays [5,6] as well as high energy \nconsumption. Some DSP processors such as TI C64x already \nhave their own GF multipliers, but their high energy \nconsumption cannot be ignored in mobile communication \nsystems. Moreover In order to obtain an architecture that \nsupports multi-standard wireless communication systems, the \narchitecture should support programmability. Thus a real \ntime programmable Reed Solomon coding processor is \nimplemented. \n In this paper, we present a high efficiency real time \nprogrammable RS encoder and decoder processor with \nembedded GF multiplier supporting several communication \nstandards. In addition, the implementation can be used in \nwireless local area network IEEE 802.11 to improve its range \nas presented in [6]. There are other applications for RS \ncodes, such as deep space communications [7]. \nThe rest of the paper is organized as follows: section 2 \nintroduces the programmable Reed Solomon processor \n(PRSP) architecture. Section 3, addresses the programmable \nRS encoder and decoder implementation and optimization on \nthe PRSP processor and the Galois field multiplier design \nand \nimplementation. \nSection \n4 \npresents \nprocessor \nperformance, while section 5 concludes the paper. \n \n2. Programmable Reed Solomon Processor \n \nIn this paper, our endeavor is to have an architecture that \nis capable of supporting the computation requirements for \nReed Solomon coding, while maintaining the flexibility and \nthe integration capability with other systems. We here \nintroduce a processor for programmable Reed Solomon \ncoding -PRSP-, which can be real-time programmed in a \ndynamic manner. The architecture is based on the \nreconfigurable instruction cell array architecture approach \n[8]. PRSP is based on an array of heterogeneous cells. Each \ncell within PRSP supports a primitive operation such as \naddition, multiplication, shift, logic operation, write memory, \nread memory, multiplex etc. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R040-2008.pdf",
+    "source_sha256": "75bc9b1d0bc9211e3c73ebde0067e5b799729d213802f063ad85a307d199acc4"
+  },
+  {
+    "evidence_id": "R040-P002-B00003",
+    "paper_id": "R040",
+    "pdf_page": 2,
+    "bbox": [
+      321.48919677734375,
+      201.447509765625,
+      531.4500732421875,
+      219.3773956298828
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Figure 2: (a) Classical software approach of RS Decoder, (b) \n(ew approach with GF multiplier cell \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R040-2008.pdf",
+    "source_sha256": "75bc9b1d0bc9211e3c73ebde0067e5b799729d213802f063ad85a307d199acc4"
+  },
+  {
+    "evidence_id": "R040-P002-B00004",
+    "paper_id": "R040",
+    "pdf_page": 2,
+    "bbox": [
+      46.74720001220703,
+      270.8668212890625,
+      295.5425109863281,
+      733.6971435546875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "PRSP has a reconfigurable datapath which means that the \nprocessor does not have fixed cycles, but is based on “step” \nconcept instead of cycle. A “step” is a combination of \ninstructions or physically a single datapath interconnection \nconfiguration for a group of cells in the processor. Steps are \ndetermined by the available resources in the processor, \nconditional branch (jumps) and the length of the critical path. \nThe PRSP cells are flexible enough to work with 32-bit, \n16-bit and 8-bit data types. Compared with field \nprogrammable gate array (FPGA), PRSP can be dynamically \nreconfigured so that the unallocated cells can be eliminated at \neach step, thus the energy consumption can be limited rather \nthan using the majority of available transistors to provide \nflexibility in FPGA. \n \n3. Implementations and Optimization of RS \nEncoder and Decoder on the PRS-Processor \n \n3.1 Architecture Specific Optimization Techniques \nThe architecture executes the codes in steps. At each step \nthe instructions are loaded into. The architecture is structured \nto support only one jump per step. If a function or a piece of \ncode generates more than one jump then the architecture \nplaces them in separate steps. The main idea behind \noptimization is to place as much code inside one-step as \npossible. If the entire function is placed in one-step then \nconfiguration latency will be eliminated completely. Always \nthere should be a tradeoff between configuration time, step \nsize and number of cells in the processor array. In general \nmaximizing the resource utilization is the common target, \nwhich leads to better performance. Performance will be \ncompared based on energy consumption and data throughput, \nas these parameters give a realistic indication of the \nprocessor performance. \nThe major optimization techniques for increasing the \nthroughput are loop unrolling and computation splitting. In \naddition to the optimization needed to minimize memory \naccess to maintain the lowest possible power consumption \nand to increase the encoder and decoder throughput. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R040-2008.pdf",
+    "source_sha256": "75bc9b1d0bc9211e3c73ebde0067e5b799729d213802f063ad85a307d199acc4"
+  },
+  {
+    "evidence_id": "R040-P002-B00005",
+    "paper_id": "R040",
+    "pdf_page": 2,
+    "bbox": [
+      304.6882019042969,
+      234.33274841308594,
+      553.719482421875,
+      736.337158203125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "3.2 RS Encoder and Decoder Implementation on \nPRSP \n3.2.1 RS Encoder on PRSP \nFor ASIC and FPGA the classic implementation is based \non using a linear feedback shift register (LFSR). Figure 1(a) \nshows ASIC/FPGA based classical architecture for an RS \nencoder, while Figure 2(b) presents a novel modification \nintroduced in this paper that includes parallel parity symbol \noutputs. In classical implementations, the system requires \nadditional 2*t clock cycles for pushing out the calculated \nparity symbols after the k clock cycles used for parity \ncalculation resulting in total clock cycles of (k+2*t). \nHowever, with the new design we reduce the clock cycles to \nbe only 2*t, as the parity bits output in parallel without the \nneed for additional clock cycles. This way of implementation \nincreases the throughput for the whole communication \nsystem as well as saving power by reducing the number of \nclock cycles used as indicated below. \nTime reduction = 1- [k / (2*t + k)] * 100% per data block, for \nexample for RS(255,239) time reduction is 6.3%, while for \nRS(204,188) the time reduction = 7.8%  \nThe complex part in LFSR implementation is the GF \nmultipliers. The multiplication process changes radically \nwhen changing the primitive polynomial. For efficient \nimplementation of the real time programmable RS encoder \non a C programmable architecture, a hardware algorithmic \ntechnique has been implemented. Various optimization \ntechniques need to be applied on the architecture in order to \nachieve the maximum possible results. We termed this \napproach “hardware” since it resembles ASIC/FPGA \nimplementations and based on the novel architecture in \nFigure 1(b). Advantages of applying this approach are the \ngreat reduction in total number of operations and number of \nmemory accesses required. Also the omission of the modulus \nfunction is an additional bonus. As usual rewards are not free \nof charge; this approach requires a new cell type to be added \nto the processor, a GF multiplier. \n \n3.2.2 RS Decoder on PRSP \nThe RS decoder requires even more GF multiplication \ncompared with the encoder. Figure 2(a) illustrates the \narchitecture \nof \na \nclassical \nsoftware \nRS \ndecoding \nimplementation which uses an LUT to utilize the GF \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R040-2008.pdf",
+    "source_sha256": "75bc9b1d0bc9211e3c73ebde0067e5b799729d213802f063ad85a307d199acc4"
+  },
+  {
+    "evidence_id": "R040-P002-B00006",
+    "paper_id": "R040",
+    "pdf_page": 2,
+    "bbox": [
+      68.1073989868164,
+      220.34678649902344,
+      275.4330749511719,
+      256.5198669433594
+    ],
+    "source_method": "pdf_text",
+    "text_raw": " \nFigure 1: Reed-Solomon Encoder using (LFSR) linear \nfeedback shift register (n-k stages) a: classical RS encoder \narchitecture b: novel design of parallel parity output \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R040-2008.pdf",
+    "source_sha256": "75bc9b1d0bc9211e3c73ebde0067e5b799729d213802f063ad85a307d199acc4"
+  },
+  {
+    "evidence_id": "R040-P003-B00007",
+    "paper_id": "R040",
+    "pdf_page": 3,
+    "bbox": [
+      135.0679931640625,
+      130.09007263183594,
+      265.3046569824219,
+      137.8900604248047
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Classical Multiplication For 2 Bytes\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R040-2008.pdf",
+    "source_sha256": "75bc9b1d0bc9211e3c73ebde0067e5b799729d213802f063ad85a307d199acc4"
+  },
+  {
+    "evidence_id": "R040-P003-B00008",
+    "paper_id": "R040",
+    "pdf_page": 3,
+    "bbox": [
+      68.94760131835938,
+      153.87518310546875,
+      244.7265167236328,
+      168.99514770507812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Using primitive polynomial to calculate 7 elements of \nspecific GF to be used in the remainder calculation\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R040-2008.pdf",
+    "source_sha256": "75bc9b1d0bc9211e3c73ebde0067e5b799729d213802f063ad85a307d199acc4"
+  },
+  {
+    "evidence_id": "R040-P003-B00009",
+    "paper_id": "R040",
+    "pdf_page": 3,
+    "bbox": [
+      259.74798583984375,
+      165.49900817871094,
+      265.4962158203125,
+      170.6590118408203
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "15\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R040-2008.pdf",
+    "source_sha256": "75bc9b1d0bc9211e3c73ebde0067e5b799729d213802f063ad85a307d199acc4"
+  },
+  {
+    "evidence_id": "R040-P003-B00010",
+    "paper_id": "R040",
+    "pdf_page": 3,
+    "bbox": [
+      161.70799255371094,
+      176.77903747558594,
+      181.9764404296875,
+      181.9390411376953
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "7x8 = 56\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R040-2008.pdf",
+    "source_sha256": "75bc9b1d0bc9211e3c73ebde0067e5b799729d213802f063ad85a307d199acc4"
+  },
+  {
+    "evidence_id": "R040-P003-B00011",
+    "paper_id": "R040",
+    "pdf_page": 3,
+    "bbox": [
+      106.86810302734375,
+      125.17906188964844,
+      109.737060546875,
+      130.3390655517578
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "8\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R040-2008.pdf",
+    "source_sha256": "75bc9b1d0bc9211e3c73ebde0067e5b799729d213802f063ad85a307d199acc4"
+  },
+  {
+    "evidence_id": "R040-P003-B00012",
+    "paper_id": "R040",
+    "pdf_page": 3,
+    "bbox": [
+      163.0279998779297,
+      116.65904235839844,
+      253.2569580078125,
+      123.25904846191406
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "8\n8\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R040-2008.pdf",
+    "source_sha256": "75bc9b1d0bc9211e3c73ebde0067e5b799729d213802f063ad85a307d199acc4"
+  },
+  {
+    "evidence_id": "R040-P003-B00013",
+    "paper_id": "R040",
+    "pdf_page": 3,
+    "bbox": [
+      172.98800659179688,
+      209.05906677246094,
+      175.85696411132812,
+      214.2190704345703
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "8\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R040-2008.pdf",
+    "source_sha256": "75bc9b1d0bc9211e3c73ebde0067e5b799729d213802f063ad85a307d199acc4"
+  },
+  {
+    "evidence_id": "R040-P003-B00014",
+    "paper_id": "R040",
+    "pdf_page": 3,
+    "bbox": [
+      61.267601013183594,
+      227.84747314453125,
+      270.3951721191406,
+      245.35987854003906
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Figure 3: The internal architecture of a single GF multiplier \nfor 8-bit data width \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R040-2008.pdf",
+    "source_sha256": "75bc9b1d0bc9211e3c73ebde0067e5b799729d213802f063ad85a307d199acc4"
+  },
+  {
+    "evidence_id": "R040-P003-B00015",
+    "paper_id": "R040",
+    "pdf_page": 3,
+    "bbox": [
+      68.22760009765625,
+      709.2266235351562,
+      284.1932678222656,
+      735.919677734375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": " \nFigure 4: Four embedded GF multipliers - maximizing the \nthroughput by applying the SIMD technique. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R040-2008.pdf",
+    "source_sha256": "75bc9b1d0bc9211e3c73ebde0067e5b799729d213802f063ad85a307d199acc4"
+  },
+  {
+    "evidence_id": "R040-P003-B00016",
+    "paper_id": "R040",
+    "pdf_page": 3,
+    "bbox": [
+      46.747398376464844,
+      250.8268280029297,
+      295.5766296386719,
+      561.9771728515625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "multiplication. With the LUT enormous memory accesses \nwill be introduced into the application, which will bring \nconsiderable execution time and energy consumption. \nTherefore, a GF multiplication cell is essential for both RS \nencoder and decoder. \nFigure 2(b) illustrates the new RS decoder approach with \nthe GF multiplier cell. Compared with the classical software \napproach, the architecture with the GF multiplier cell is less \ncomplex, and the large arrays that were used for keeping GF \nelements are eliminated. By reducing the number of memory \naccess operations, the GF multiplier custom cell will greatly \nimprove the performance in reducing the execution time and \nenergy consumption will be also decreased significantly at \nthe same time.  \n \n3.3 Galois Field Multiplier Cell for PRSP \nAs mentioned above, there is an essential need for a GF \nmultiplier (GFMUL) cell to be implemented in the processor \nto support the optimized algorithms, and to achieve the \ndesired performance. The cell needs to be designed and \nimplemented as a standalone IP core, to be tested, verified \nand to extract its characteristics. The cell performance results \nwill be then embedded in the processor model, and necessary \nadjustments need to be added to the compiler in order to \nestablish GFMUL instruction, instead of a series of shift and \nlogic instructions. \nTo implement a cell in a processor that provides \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R040-2008.pdf",
+    "source_sha256": "75bc9b1d0bc9211e3c73ebde0067e5b799729d213802f063ad85a307d199acc4"
+  },
+  {
+    "evidence_id": "R040-P003-B00017",
+    "paper_id": "R040",
+    "pdf_page": 3,
+    "bbox": [
+      304.689208984375,
+      91.34678649902344,
+      553.54296875,
+      737.1771240234375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "programmable RS codec’s, the cell itself should be \nprogrammable. We targeted the RS coding for the GF(28), \nwhere the symbol width is fixed to 8-bits for minimizing \nconsumed energy and maximizing throughput. In addition, \nGF(28) is the common for all applications mentioned in \nsection 1. There can be sixteen different fields defined over \nGF(28) through 16 primitive polynomials. Programmability \nhere from algorithm point of view is divided into two types: \nreal-time and offline. Real time programmability is for \nswitching between different primitive polynomials used; \nwhile offline is when changing the values of n and k. A \ndesign a combinatorial GF multiplier take place, as it will suit \nmost our processor. \nFigure 3 shows the internal architecture of the multiplier, \nwith pp as the primitive polynomial programming input. \nPRSP is 32-bit, it is favourable to make use of whole data \nbus width, instead of having only 8 bit cell. We designed a \nnovel GFMUL cell, which is 32 bits, based on 4 \nconcatenated 8-bit GFMUL as presented in Figure 4. We \nreduce area (~23% reduction) and energy consumption by \nhaving single remainder calculation unit instead of 4 in case \nof the four independent multipliers. This will allow us to \napply the single instruction multiple data (SIMD) technique \nin the implementation of the algorithms, in order to maximize \nthe throughput, and resources utilization. \n \n3.4 RS Encoder and Decoder Optimization on PRSP \n \n3.4.1 Parallelism \nPRSP can execute both dependent and independent \ninstructions in the same processor step, so parallelism is \nutilized. For the encoder, we can calculate 16 redundant \ncode-words in parallel to obtain better performance. For the \ndecoder, syndrome computation, Chien search, error \nevaluation and Forney algorithm can be implemented in \nparallel as well, which brings 25% reduction in the execution \ntime, and the memory access energy consumption is reduced \n23.3%. \n3.4.2 Kernel and Pipeline \nThe PRSP is especially optimized for executing large steps \nthat loop back to themselves (termed kernels) [8]. In a kernel, \nRICA can fetch and store the complete set of configuration \ninstructions only once instead of fetching the same \ninstructions time and time again, so the configuration latency \nand energy consumption are greatly reduced. Software \npipelining technique for kernels can be utilized as well for \nfurther performance improvement. The kernel step will be \npipelined into multiple stages automatically with a special \nmark-up added in the code. In this case the critical path of the \nkernel will be shortened. Therefore the whole execution time \nwill be reduced so the throughput will be improved. This \npipelining technique is especially efficient for decoder. After \nbuilding kernels and pipelining, the critical path has been \nshortened to 10.95ns, which brings great improvement to the \nperformance. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R040-2008.pdf",
+    "source_sha256": "75bc9b1d0bc9211e3c73ebde0067e5b799729d213802f063ad85a307d199acc4"
+  },
+  {
+    "evidence_id": "R040-P004-B00018",
+    "paper_id": "R040",
+    "pdf_page": 4,
+    "bbox": [
+      74.82759857177734,
+      569.9065551757812,
+      253.23336791992188,
+      598.697021484375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": " \nFigure 5: Memory usage for RS decoder on PRSP \n \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R040-2008.pdf",
+    "source_sha256": "75bc9b1d0bc9211e3c73ebde0067e5b799729d213802f063ad85a307d199acc4"
+  },
+  {
+    "evidence_id": "R040-P004-B00019",
+    "paper_id": "R040",
+    "pdf_page": 4,
+    "bbox": [
+      80.94760131835938,
+      723.1465454101562,
+      250.71337890625,
+      740.3595581054688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": " \nFigure 6: Throughput of RS decoder on PRSP \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R040-2008.pdf",
+    "source_sha256": "75bc9b1d0bc9211e3c73ebde0067e5b799729d213802f063ad85a307d199acc4"
+  },
+  {
+    "evidence_id": "R040-P004-B00020",
+    "paper_id": "R040",
+    "pdf_page": 4,
+    "bbox": [
+      46.74729919433594,
+      92.00454711914062,
+      295.54278564453125,
+      230.7770538330078
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "4. Performance Analysis \n \nIn [9] GF multiplier has been developed as an instruction \nset \nextension \nto \nSandblaster \nMicro-architecture. \nBy \ncomparing GFMUL obtaining results (Table I) with [9], our \nmultiplier attains smaller area (45% less) while their delay is \nhalf what we obtained, but their GFMUL is not \nprogrammable. We consider the small penalty in delay is an \nacceptable overhead due to flexibility advantage. Also the \n45% reduction in area will be accompanied by reduction in \npower consumption, aiding us to achieve ultra low power \nprocessor design.  \n",
+    "overlapping_table_regions": [
+      "R040-P004-F01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R040-2008.pdf",
+    "source_sha256": "75bc9b1d0bc9211e3c73ebde0067e5b799729d213802f063ad85a307d199acc4"
+  },
+  {
+    "evidence_id": "R040-P004-B00021",
+    "paper_id": "R040",
+    "pdf_page": 4,
+    "bbox": [
+      46.747100830078125,
+      299.66650390625,
+      295.5623779296875,
+      437.0833435058594
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The processor performance results are obtained from the \ntool flow based on the accurate modeling of the fabricated \nprocessor. For the RS (204,188) the encoder throughput \nreached 202Mbps, while for RS (255,239) the encoder \nthroughput reached 200Mbps which is a significant \nimprovement. The following are the results for the RS \nencoder: \n-Results after optimization RS(255,239): \nThroughput: 199.9 Mbps \nMemory usage = 359 bytes \n-Results after optimization RS(204,188): \nThroughput: 202.5 Mbps \nMemory usage = 308 bytes \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R040-2008.pdf",
+    "source_sha256": "75bc9b1d0bc9211e3c73ebde0067e5b799729d213802f063ad85a307d199acc4"
+  },
+  {
+    "evidence_id": "R040-P004-B00022",
+    "paper_id": "R040",
+    "pdf_page": 4,
+    "bbox": [
+      304.6889953613281,
+      91.34654235839844,
+      553.5240478515625,
+      745.1233520507812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "For the RS decoder, after serious of optimization, we \ngraphed the obtained results. Figure 5 illustrates memory \nusage with different numbers of errors. Result shows a \nsignificant improvement (85.6% reduction in worst case) in \nmemory usage compared to [10], and hence the memory \naccess energy will be reduced as well. The decoder \nthroughput with different errors is illustrated in Figure 6. \nResult shows an overall advantage compared with [11] and \nmoreover our processor offer considerable lower energy \nconsumption than FPGA implementations.  \n \n5. Conclusion \n \nIn this paper, the authors have presented a novel cell of \n32-bit GF multiplier embedded in the processor architecture \nfor programmable Reed Solomon coding. The GF multiplier \ncell leads to 72.4% reduction in memory access energy, \nwhich shows significant performance improvement.  \nA number of approaches for various optimization \ntechniques have been adopted in order to enhance the \nprocessor performance. \nOverall the obtained results show the performance \nimprovement due to the new embedded GF multiplication \ncell. \n \n6. References \n[1] R. Machauer, A. Wiesler, and F. Jondral, “Comparison of UTRA-FDD \nand CDMA200 with intra- and intercell interface,” in Proc. IEEE 6th \nInternational Symposium on Spread Spectrum Techniques and Applications \n(ISSSTA ’00), vol. 2, pp.652–656, NJ, USA, September 2000. \n[2] J. Glosser, J.Moreno,M.Mudsill, et al., “Trends in compilable DSP \narchitecture,” in Proc.Workshop on Signal Processing Systems (SiPS 2000), \nOctober 2000, USA, pp. 181–199. \n[3] Y.S.Kavian, A.Falahati, A.Khayatzadeh, M.Naderi, “High Speed Reed-\nSolomon Decoder with Pipeline Architecture”, Wireless and Optical \nCommunications Networks, 2005, WOCN 2005, Second IFIP International \nConference, Mar 2005, pp.415-419 \n[4] I. Reed and G. Solomon, “Polynomial codes over certain Finite Fields,” \nJournal of the Society for Industrial and Applied Mathematics, Vol. 8, No. \n2, June 1960, pp. 300-304. \n[5] Stephen B. Wicker and Vijay K. Bhargava, Reed-Solomon Codes and \nTheir Applications, IEEE Press September 1999. \n[6] R. Riemann and K. Winstein, “Improving 802.11 Range with Forward \nError Correction”, MIT Computer Science and Artificial Intelligence \nLaboratory Technical Report, Feb 2005. \n[7] J.L. Massey, \"Deep Space Communications and Coding: A Match Made \nin Heaven,\" in Advanced Methods for Satellite and Deep Space \nCommunications, J. Hagenauer (ed.), Lecture ?otes in Control and \nInformation Sciences, Volume 182, Berlin: Springer-Verlag, 1992. \n[8] Khawam, S.   Nousias, I.   Milward, M.   Ying Yi   Muir, M.   Arslan, \nT., \"The Reconfigurable Instruction Cell Array\", IEEE Transactions on Very \nLarge Scale Integration (VLSI) Systems, Jan. 2008, Volume 16, pp 75-85. \n[9] Mamidi, S. Schulte, M.J. Iancu, D. Iancu, A. Glossner, J. “Instruction \nset extensions for Reed-Solomon encoding and decoding”, 16th IEEE \nInternational Conference on Application-Specific Systems, Architecture, \nJuly 2005, pp. 364- 369 \n[10] D. Taipale, I.E.Scheiwe and T.M.Redheendran, “Reed-Solomon \nDecoding on the StarCore Processor,” Tech. Rep. AN1841/D, Motorola \nSemiconductors, Denver, Colo, USA, May 2000. \n[11] Warren J. Gross, Frank R. Kschischang, P. Glenn Gulak, “An FPGA \nInterpolation Processor for Soft-Decision Reed-Solomon Decoding”, 12th \nAnnual IEEE Symposium on Field-Programmable Custom Computing \nMachines (FCCM'04),  2004, pp. 310-311 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R040-2008.pdf",
+    "source_sha256": "75bc9b1d0bc9211e3c73ebde0067e5b799729d213802f063ad85a307d199acc4"
+  },
+  {
+    "evidence_id": "R040-P004-B00023",
+    "paper_id": "R040",
+    "pdf_page": 4,
+    "bbox": [
+      54.667598724365234,
+      240.1710205078125,
+      285.2784423828125,
+      287.7198791503906
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Table I: Hardware implementation results for the GF Multiplier cell \n(0.18µ Technolgy) \nGF(28) \nArea (µm2) \nMax delay (ns) \nOne programmable. GFMul \n6265.4 \n3.34 \nFour programmable. GFMul \n19345.1 \n3.88 \n",
+    "overlapping_table_regions": [
+      "R040-P004-F01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R040-2008.pdf",
+    "source_sha256": "75bc9b1d0bc9211e3c73ebde0067e5b799729d213802f063ad85a307d199acc4"
+  }
+]

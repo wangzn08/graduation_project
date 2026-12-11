@@ -1,0 +1,192 @@
+elimination utilizes approximately 10.5k out of 15.9k LUTs
+and 35.7k out of 41.7k FFs.
+4.5
+5
+5.5
+6
+6.5
+7
+7.5
+8
+10
+−7
+10
+−6
+10
+−5
+10
+−4
+10
+−3
+10
+−2
+10
+−1
+10
+0
+Eb/N0 / dB
+FER
+hardware implementations vs HDD
+ 
+ 
+RS(255,239) HDD
+RS(63,55) HDD
+RS(255,239) hardware
+RS(63,55) hardware
+0.75 dB
+1.4 dB
+Fig. 9.
+FER for the hardware implementations
+A comparison with other state-of-the-art FPGA soft de-
+coders for RS codes is shown in Table II. Since the other
+decoders rely on older FPGAs, we implemented our design
+also on Virtex 5, which provides a more fair comparison
+between the different architectures.
+TABLE II.
+COMPARISON WITH OTHER SOFT DECODER
+IMPLEMENTATIONS FOR RS(255,239) ON FPGA
+implementation
+(algorithm)
+FPGA
+LUTs
+FFs
+throughput
+(MBit/s)
+gain over HDD
+(FER=10−4)
+[15] (ABP)
+Stratix II
+43.7k
+n/a
+32
+0.75 dB
+[12] (Chase)
+Virtex 5
+117k
+143k
+50
+0.7 dB
+new proposed
+(information set)
+Virtex 5
+13.7k
+41.8k
+805
+0.75 dB
+In terms of FER gain, our architecture is comparable to
+the state-of-the-art implementations (gain of 0.7-0.75 dB).
+However our decoder achieves this FER gain with signiﬁcantly
+higher throughput and considerably less resource utilization.
+It shows, that the previously disregarded information set
+decoding is a viable way to implement soft decoders for RS
+codes efﬁciently.
+VI.
+CONCLUSION
+To our best knowledge we presented the ﬁrst soft decoder
+for long RS codes based on information set decoding. We
+implemented a reduced complexity version of ordered-statistics
+decoding, that simpliﬁes the implementation and improves
+FER. The decoder has been implemented on a Xilinx Virtex
+7 FPGA. The decoder’s FER performance is state-of-the-art.
+This is achieved with more than 15x higher throughput and
+less resource consumption than state-of-the-art solutions. It
+shows, that information set decoding is an efﬁcient approach
+for hardware implementations of soft decision RS decoding.
+ACKNOWLEDGEMENT
+We gratefully acknowledge partially ﬁnancial support by
+the DFG (project-ID: KI 1754/1-1) as well as by the Center of
+Mathematical and Computational Modelling of the University
+of Kaiserslautern. We thank Frank Kienle for his valuable
+comments and suggestions.
+REFERENCES
+[1]
+Xilinx
+LogiCORE
+IP
+Reed-Solomon
+Decoder.
+http://www.xilinx.com/products/intellectual-property/DO-DI-RSD.htm,
+March 2013.
+[2]
+IEEE 802.16.
+Local and metropolitan area networks; Part 16: Air
+Interface for Fixed and Mobile Broadband Wireless Access Systems;
+Amendment 2:Physical and Medium Access Control Layers for Com-
+bined Fixed and Mobile Operation in Licensed Bands.
+[3]
+A. Ahmed, R. Koetter, and N. R. Shanbhag. Performance analysis of the
+adaptive parity check matrix based soft-decision decoding algorithm. In
+Proc. Conf Signals, Systems and Computers Record of the Thirty-Eighth
+Asilomar Conf, volume 2, pages 1995–1999, 2004.
+[4]
+Wei An. Complete VLSI Implementation of Improved Low Complexity
+Chase Reed-Solomon Decoders. PhD thesis, Massachusetts Institute of
+Technology, September 2010.
+[5]
+J. Bellorado and A. Kavcic. A Low-Complexity Method for Chase-
+Type Decoding of Reed-Solomon Codes. In Proc. IEEE Int Information
+Theory Symp, pages 2037–2041, 2006.
+[6]
+D. Chase. Class of algorithms for decoding block codes with channel
+measurement information. IEEE Transactions on Information Theory,
+18(1):170–182, 1972.
+[7]
+B. Dorsch.
+A decoding algorithm for binary block codes andJ-ary
+output channels (Corresp.). IEEE Transactions on Information Theory,
+20(3):391–394, 1974.
+[8]
+M. El-Khamy and R. J. McEliece. Iterative algebraic soft-decision list
+decoding of Reed-Solomon codes. IEEE Journal on Selected Areas in
+Communications, 24(3):481–490, 2006.
+[9]
+M. P. C. Fossorier and Shu Lin. Soft-decision decoding of linear block
+codes based on ordered statistics. IEEE Transactions on Information
+Theory, 41(5):1379–1396, 1995.
+[10]
+F. GarcÃa-Herrero, J. Valls, and P.K. Meher.
+High-Speed RS(255,
+239) Decoder Based on LCC Decoding. Circuits, Systems, and Signal
+Processing, 30:1643–1669, 2011.
+[11]
+K. Gracie and M.-H. Hamon. Turbo and Turbo-Like Codes: Principles
+and Applications in Telecommunications.
+Proceedings of the IEEE,
+95(6):1228–1254, June 2007.
+[12]
+R. Heloir, C. Leroux, S. Hemati, M. Arzel, and W.J. Gross. Stochastic
+chase decoder for reed-solomon codes. In New Circuits and Systems
+Conference (NEWCAS), 2012 IEEE 10th International, pages 5 –8, june
+2012.
+[13]
+Chih-Hsiang Hsu, Yi-Min Lin, Hsie-Chia Chang, and Chen-Yi Lee. A
+2.56 Gb/s soft RS (255,239) decoder chip for optical communication
+systems. In Proc. ESSCIRC (ESSCIRC), pages 79–82, 2011.
+[14]
+Jing Jiang. Advanced Channel Coding Techniques using Bit-Level Soft
+Information. Dissertation, Texas A&M University, August 2007.
+[15]
+M. Kan, S. Okada, T. Maehara, K. Oguchi, T. Yokokawa, and
+T. Miyauchi. Hardware implementation of soft-decision decoding for
+Reed-Solomon code. In Proc. 5th Int Turbo Codes and Related Topics
+Symp, pages 73–77, 2008.
+[16]
+R. Koetter and A. Vardy.
+Algebraic soft-decision decoding of
+Reed-Solomon codes.
+IEEE Transactions on Information Theory,
+49(11):2809–2825, 2003.
+[17]
+S. Lin and D.J. Costello Jr. Error Control Coding 2nd. Prentice Hall
+PTR, Upper Saddle River, New Jersey, USA, 2004.
+[18]
+S. Scholl, C. Stumm, and N. Wehn.
+Hardware Implementations of
+Gaussian Elimination over GF(2) for Channel Decoding Algorithms.
+In Proc. IEEE AFRICON 2013.
+[19]
+Jin Wenyi and M. Fossorier.
+Towards Maximum Likelihood Soft
+Decision Decoding of the (255,239) Reed Solomon Code.
+IEEE
+Transactions on Magnetics, 44(3):423–428, 2008.

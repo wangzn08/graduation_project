@@ -1,0 +1,140 @@
+Information 2023, 14, 475
+9 of 15
+4.3.2. 7-Bit RC Generator
+In this work, we have improved the RC generator in the Keccak algorithm by signiﬁ-
+cantly reducing its size. Previously, the RC generator stored 24 pre-calculated constants,
+each with a certain length, as shown in Table 3. However, we reduce the size, which is
+much smaller.
+Table 3. The standard 64-bit RC values.
+RC0
+0000000000000001
+RC1
+0000000000008082
+RC2
+800000000000808A
+RC3
+8000000080008000
+RC4
+000000000000808B
+RC5
+0000000080000001
+RC6
+8000000080008081
+RC7
+8000000000008009
+RC8
+000000000000008A
+RC9
+0000000000000088
+RC10
+0000000080008009
+RC11
+000000008000000A
+RC12
+000000008000808B
+RC13
+800000000000008B
+RC14
+8000000000008089
+RC15
+8000000000008003
+RC16
+8000000000008002
+RC17
+8000000000000080
+RC18
+000000000000800A
+RC19
+800000008000000A
+RC20
+8000000080008081
+RC21
+8000000000008080
+RC22
+0000000080000001
+RC23
+8000000080008008
+The size reduction is achieved by storing only the non-zero bits in each RC value,
+as shown in Equation (7). According to the Keccak speciﬁcation, as shown in Equation (8),
+each RC value has a maximum of seven non-zero bits.
+A′[x, y, z] = A[x, y, z] XOR RC
+
+ig
+
+(7)
+RC
+
+ig
+[0][0]
+h
+2h −1
+i
+= gc
+
+h + 7ig
+
+for all 0 ≤g ≤n
+(8)
+These Equations (7) and (8) highlight how the RC generator size is decreased through
+the retention of non-zero bits within the RC values. So, we have taken advantage of this
+observation and simpliﬁed the round constant values accordingly. The simpliﬁed seven-bit
+RC values are presented in Table 4.
+Table 4. The simpliﬁed seven-bit RC values.
+RC0
+1000000
+RC1
+0101100
+RC2
+0111101
+RC3
+0000111
+RC4
+1111100
+RC5
+1000010
+RC6
+1001111
+RC7
+1010101
+RC8
+0111000
+RC9
+0011000
+RC10
+1010110
+RC11
+0110010
+RC12
+1111110
+RC13
+1111001
+RC14
+1011101
+RC15
+1100101
+RC16
+0100101
+RC17
+0001001
+RC18
+0110100
+RC19
+0110011
+RC20
+1001111
+RC21
+0001101
+RC22
+1000010
+RC23
+0010101
+This reduction in the size of the RC simpliﬁes the computation in the “iota” step of the
+Keccak algorithm. Previously, the “iota” step required 64 logical XOR operations. However,
+with the simpliﬁed RC, the number of XOR operations needed in the “iota” step is reduced
+to only seven. Speciﬁcally, the bitwise XOR operation is now performed on bit positions 0,
+1, 3, 7, 15, 31, and 63 of the state array A[0, 0] as shown in Table 5, according to Equation (8).
+These positions correspond to the non-zero bits in the simpliﬁed RC values.
+Table 6 illustrates an instance of the simpliﬁed values used for RC [7]. By optimizing
+the RC generator and simplifying the “iota” step, we achieve a more efﬁcient computation
+process in the Keccak algorithm. This improvement contributes to reducing computational
+overhead and enhancing the overall performance of the hash function.

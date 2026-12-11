@@ -1,0 +1,466 @@
+TABLE IV: Performance of RS-RM en- and decoder. RM dec.
+compares 16 elements at a time. AT product in eSlices · ns
+Module
+Code
+Param. Design
+Resources
+freq.
+Latency
+AT
+set
+LUT
+FF BRAM eSlice MHz
+CC
+μs
+prod.
+encoders
+RM
+hqc128
+our
+246
+322
+2.0
+318
+434
+194
+0.45
+0.14
+hqc192
+247
+329
+2.0
+318
+396
+336
+0.85
+0.27
+hqc256
+255
+329
+2.0
+320
+411
+506
+1.23
+0.39
+RS
+hqc128
+our
+299
+299
+0.5
+139
+419
+52
+0.12
+0.02
+hqc192
+317
+316
+0.5
+144
+397
+62
+0.16
+0.02
+hqc256
+527
+526
+0.5
+196
+396
+96
+0.24
+0.05
+RS-RM
+hqc128
+our
+532
+620
+2.0
+389
+374
+148
+0.40
+0.15
+[13]
+858
+922
+2.0
+471
+270
+97
+0.36
+0.17
+[12]
+2019 603
+0.0
+505
+-
+7244
+-
+-
+hqc192
+our
+570
+644
+2.0
+399
+394
+290
+0.74
+0.29
+[13]
+1011 1088
+2.0
+509
+298
+131
+0.44
+0.22
+hqc256
+our
+743
+854
+2.0
+442
+386
+460
+1.19
+0.53
+[13]
+1503 1689
+2.0
+632
+293
+189
+0.65
+0.41
+decoders
+RM
+hqc128
+our
+2761 1642
+1.0
+819
+219
+1244 5.68
+4.65
+hqc192
+3606 1850
+1.0
+1030
+193
+1626 8.42
+8.68
+hqc256
+3599 1835
+1.0
+1028
+217
+2612 12.04 12.37
+RS
+hqc128
+our
+3184 1250
+0.5
+860
+273
+97
+0.36
+0.31
+hqc192
+3512 1378
+0.5
+942
+265
+117
+0.44
+0.42
+hqc256
+6009 2309
+0.5
+1567
+249
+185
+0.74
+1.16
+RS-RM
+hqc128
+our
+5896 3364
+2.5
+1794
+212
+1293 6.10 10.94
+[13]
+2817 3779
+2.5
+1025
+205
+4611 22.49 23.06
+[12] 10154 2569
+3.0
+2923
+-
+68619
+-
+-
+hqc192
+our
+7219 3561
+2.5
+2125
+219
+1685 7.69 16.35
+[13]
+3257 4727
+2.5
+1135
+212
+5485 25.87 29.37
+hqc256
+our
+10090 4472
+2.5
+2843
+225
+2705 12.02 34.18
+[13]
+3679 5574
+2.5
+1240
+206
+9199 44.66 55.37
+latencies in the top-level designs, we deemed it unnecessary.
+d) RM-RS Encoder and Decoder: The RM-RS encoders
+proved remarkably compact, fast, and efﬁcient. As depicted
+in Table IV, their concatenation produced a slower design
+with respect to [13]. However, we did not apply any further
+optimizations since the latency of the module is fully hidden
+by the dense polynomial sampler, which is run in parallel in the
+operation schedule. For the Reed-Muller decoder, we explored
+the speed/area trade-off given by the parallel comparison of
+multiple elements. As the comparison tree is fully pipelined,
+the number of FFs used quickly rises with the size of compar-
+ison block: we obtain the best efﬁciency with 16 parallel com-
+parisons, with a comparatively small resource increment. For
+the Reed-Solomon decoder, the ePIBMA module contributes
+for the vast majority to the logic resource usage (≈75% of
+LUTs) due to the large amount of general F(28) multipliers
+required. Comparing the concatenated decoder with [13], our
+design uses more (2× to 2.74×) LUTs, while requiring less
+FFs; however, our solution from 3.36× to 3.71× faster and
+about twice more efﬁcient in the AT metric.
+e) Full HQC.KEM: The HQC.KEM modules interact
+with true dual-port RAMs, mapped to Block RAMs (BRAMs),
+providing two 128-bits wide ports conﬁgurable to perform
+either a read or a write operation per port. For modules
+accessing the memory with a smaller word size, we used a
+bus adapter translating addresses and performing the sub-word
+selection. We recall that we limited the number of memories
+used to 5 in any top-level design, to provide plausible ﬁgures
+for a ﬁnal ASIC deployment. The maximum memory space
+is required by the decapsulation procedure, which uses 22.28,
+44.73, and 71.48 KiB when targeting the hqc128, hqc192,
+and hqc256 parameters set, respectively. Table V provides a
+comparison of our design with the current ones in the state of
+TABLE V: Performance of HQC top-modules w/o SHAKE256
+(5520 LUTs and 2810 FFs). AT product in eSlices · ns
+Module Param.
+Design
+Resources
+freq.
+Latency
+AT
+set
+LUT
+FF
+BRAM eSlice MHz
+CC
+μs prod.
+keygen
+hqc128
+[13]
+2396
+901
+10.0
+1879 179
+15759
+88
+165
+[12] (HLS, perf.) 8324 5273
+6.0
+2849 150
+40427 270
+768
+our
+6827 5444
+20.0
+4267 208
+6203
+30
+127
+hqc192
+[13]
+2342
+926
+10.0
+1866 189
+42106 222
+415
+our
+7150 5462
+20.0
+4348 207
+14940
+72
+314
+hqc256
+[13]
+2342
+942
+10.0
+1866 188
+82331 437
+817
+our
+6845 5457
+20.0
+4272 201
+27825 138
+591
+encap.
+hqc128
+[13] (balanced)
+4145 2128
+13.0
+2701 179
+33438 186
+504
+[13] (high speed) 5828 2531
+15.0
+3377 179
+22423 125
+423
+[12] (HLS, perf.) 13179 9851
+10.0
+4575 152
+89110 586 2682
+our
+7064 6378
+20.0
+4326 168
+13314
+79
+343
+hqc192
+[13] (balanced)
+4278 2412
+15.0
+2990 182
+90346 496 1484
+[13] (high speed) 6434 2821
+17.0
+3785 196
+57314 292 1106
+our
+7629 6427
+20.0
+4468 175
+31460 180
+803
+hqc256
+[13] (balanced)
+4809 3041
+15.0
+3123 182 177154 973 3039
+[13] (high speed) 6898 3417
+17.0
+3901 196 108527 553 2160
+our
+7406 6631
+20.0
+4412 187
+58588 313 1382
+decap.
+hqc128
+[13] (balanced)
+8984 6596
+20.0
+4806 192
+48212 251 1206
+[13] (high speed) 10959 7003
+22.0
+5556 179
+37192 207 1154
+[12] (HLS, perf.) 15304 11704
+18.0
+6130 152 193082 1270 7787
+our
+13327 9488
+20.5
+5956 167
+19880 119
+709
+hqc192
+[13] (balanced)
+9969 7911
+22.0
+5309 186 125805 676 3590
+[13] (high speed) 11915 8320
+24.0
+6051 186
+92773 498 3018
+our
+15982 9878
+24.0
+7068 161
+46160 287 2026
+hqc256
+[13] (balanced) 10931 9424
+22.0
+5549 186 248338 1335 7408
+[13] (high speed) 12868 9794
+24.0
+6289 186 179711 966 6076
+our
+18310 10989
+27.5
+8098 151
+86028 570 4614
+the art; we use the same convention of [13], and extract the
+resources required by the SHAKE module. While our high ef-
+ﬁciency design for HQC.KEM keygen employs more hardware
+resources than [13], we are able to improve the efﬁciency, as
+shown by the AT product, thanks to a 2.93× improvement
+in the computation time. When compared with the ofﬁcial
+HLS implementation [12] we use ≈20% less LUTs and a
+similar number of FFs. The considerable savings on the block
+RAMs in [12] are likely due to the high count of distributed
+memories they used. The maximum frequency attained in [12]
+is 1.4× lower in turn giving our solution a 6.05× better area
+efﬁciency. For the encapsulation and decapsulation modules,
+the difference in the resource usage decreases when compared
+with the fastest RTL implementation of [13]. At the same time,
+our performance improvements remain in the 1.58× to 1.76×
+range. Similar results are obtained for the efﬁciency gain,
+which ranges from 1.23× to 1.62×. Comparing with the HLS
+implementation of [12], we used less eSlices, and completed
+the encapsulation and decapsulation 7.41× and 10.67× faster,
+respectively. Our solution improves the efﬁciency of [12] by
+7.82× for the encapsulation, and 10.98× for the decapsulation.
+Changing the sequence of sparse polynomial sampling (i.e.,
+y before x during the key generation, or only x during the
+decapsulation, and rb, e before ra during the encapsulation)
+made us save from 13% (hqc256) to 32% (hqc128) of latency
+w.r.t. an implementation abiding to the HQC speciﬁcation.
+V. CONCLUDING REMARKS
+We presented a full HQC.KEM RTL design, improving on
+the current state of the art in both latency and efﬁciency. Our
+design achieves encapsulation and decapsulation each in less
+then 120μs for hqc128 on a budget Xilinx Artix A7-100T
+FPGA.
+440
+2024 IEEE International Symposium on Hardware Oriented Security and Trust (HOST)
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 10:43:38 UTC from IEEE Xplore.  Restrictions apply. 

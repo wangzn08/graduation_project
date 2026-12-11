@@ -1,0 +1,1608 @@
+[
+  {
+    "evidence_id": "R132-P001-B00001",
+    "paper_id": "R132",
+    "pdf_page": 1,
+    "bbox": [
+      48.64799880981445,
+      43.60327911376953,
+      546.7633056640625,
+      59.31810760498047
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1824\nIEICE TRANS. INF. & SYST., VOL.E93–D, NO.7 JULY 2010\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R132-2010.pdf",
+    "source_sha256": "b91c65b1998af90b56dafe7b408d97cd5d6815c72222ddbeeb13a5c1e132f322"
+  },
+  {
+    "evidence_id": "R132-P001-B00002",
+    "paper_id": "R132",
+    "pdf_page": 1,
+    "bbox": [
+      48.64799118041992,
+      196.59027099609375,
+      286.3794250488281,
+      357.6279296875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "SUMMARY\nThis paper presents a high-speed, low-complexity VLSI\narchitecture based on the modiﬁed Euclidean (ME) algorithm for Reed-\nSolomon decoders. The low-complexity feature of the proposed architec-\nture is obtained by reformulating the error locator and error evaluator poly-\nnomials to remove redundant information in the ME algorithm proposed\nby Truong. This increases the hardware utilization of the processing ele-\nments used to solve the key equation and reduces hardware by 30.4%. The\nproposed architecture retains the high-speed feature of Truong’s ME algo-\nrithm with a reduced latency, achieved by changing the initial settings of\nthe design. Analytical results show that the proposed architecture has the\nsmallest critical path delay, latency, and area-time complexity in compari-\nson with similar studies. An example RS(255,239) decoder design, imple-\nmented using the TSMC 0.18 μm process, can reach a throughput rate of\n3 Gbps at an operating frequency of 375 MHz and with a total gate count\nof 27,271.\nkey words: channel decoder, modiﬁed Euclidean algorithm, Reed-Solomon\ncodes, VLSI architectures\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R132-2010.pdf",
+    "source_sha256": "b91c65b1998af90b56dafe7b408d97cd5d6815c72222ddbeeb13a5c1e132f322"
+  },
+  {
+    "evidence_id": "R132-P001-B00003",
+    "paper_id": "R132",
+    "pdf_page": 1,
+    "bbox": [
+      48.64799880981445,
+      372.6466369628906,
+      120.13663482666016,
+      382.6092224121094
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1.\nIntroduction\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R132-2010.pdf",
+    "source_sha256": "b91c65b1998af90b56dafe7b408d97cd5d6815c72222ddbeeb13a5c1e132f322"
+  },
+  {
+    "evidence_id": "R132-P001-B00004",
+    "paper_id": "R132",
+    "pdf_page": 1,
+    "bbox": [
+      48.64799499511719,
+      397.2904052734375,
+      286.3844909667969,
+      677.6760864257812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Reed-Solomon (RS) code possesses an excellent capability\nof correcting both random and burst errors and is widely\nused in digital communication and storage systems [1], [3].\nMany RS decoding algorithms and architectures have been\nproposed [3]–[14]. A syndrome-based RS decoder generally\nconsists of three main blocks: the syndrome computation\n(SC) unit, the key equation solver (KES) unit, and the Chien\nsearch and error evaluation (CSEE) unit.\nThe KES unit used to ﬁnd the error locator and error\nevaluator polynomials is the most critical part in the de-\nsign of RS decoders. The key equation is generally solved\nby employing the Berlekamp-Massey (BM) algorithm [2]–\n[4], [18] or the modiﬁed Euclidean (ME) algorithm [5]–[14].\nCompared to the architecture derived based on the ME al-\ngorithm, the BM architecture is conventionally thought of\nas being irregular and having a longer critical path delay,\nalthough it uses simpler computations to ﬁnd the error lo-\ncator polynomial. Criticisms of the irregular architecture\nand longer delay of the BM algorithm have recently sub-\nsided due to the development of the reformulated inversion-\nless BM (RiBM) architecture [4]. For a t-error-correcting\nRS code, the RiBM architecture is made up of 3t + 1 identi-\ncal basic cells with a critical path delay of Tmult+Tadd, where\nTmult and Tadd denote the delays of the ﬁnite-ﬁeld multiplier\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R132-2010.pdf",
+    "source_sha256": "b91c65b1998af90b56dafe7b408d97cd5d6815c72222ddbeeb13a5c1e132f322"
+  },
+  {
+    "evidence_id": "R132-P001-B00005",
+    "paper_id": "R132",
+    "pdf_page": 1,
+    "bbox": [
+      48.64767837524414,
+      684.51171875,
+      286.359375,
+      743.481201171875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Manuscript received November 9, 2009.\nManuscript revised February 4, 2010.\n†The authors are with the Department of Electrical Engineer-\ning, National Cheng Kung University, Tainan, Taiwan, R.O.C.\na) E-mail: shiehm@mail.ncku.edu.tw\nDOI: 10.1587/transinf.E93.D.1824\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R132-2010.pdf",
+    "source_sha256": "b91c65b1998af90b56dafe7b408d97cd5d6815c72222ddbeeb13a5c1e132f322"
+  },
+  {
+    "evidence_id": "R132-P001-B00006",
+    "paper_id": "R132",
+    "pdf_page": 1,
+    "bbox": [
+      309.0450134277344,
+      195.15052795410156,
+      546.7936401367188,
+      742.9815063476562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "(FFM) and adder, respectively.\nThe architecture based on the conventional ME algo-\nrithm [5] is regular, but the hardware cost is high due to the\nrequired degree computation and comparison circuit. High-\nspeed ME architectures using pipelined multipliers to re-\nduce the critical path delay were presented in [8] and [9].\nHowever, the architectures are not area-eﬃcient and require\na larger number of clock cycles to solve the key equation.\nTruong et al. [6] presented a fast decoding algorithm based\non the ME algorithm together with the BM algorithm to re-\nmove the need for degree computation. The corresponding\narchitecture [7] has a simple control circuit and can operate\nat high data rates with a critical path delay of Tmult + Tadd.\nThe main drawback of this architecture is its high hard-\nware requirement of 4t + 2 basic cells.\nRecently, Baek\nand Sunwoo presented a low-complexity architecture using\nthe degree computationless modiﬁed Euclidean (DCME) al-\ngorithm [10]. Their following studies [11], [12] further re-\nduced the hardware requirement to 3t basic cells and short-\nened the latency to 2t −1 clock cycles for solving the key\nequation. However, there is an extra 2-to-1 multiplexer de-\nlay in the critical path, which is longer than that presented\nin [7].\nIn this work, we reformulate Truong’s ME algorithm\nin [6] and then propose a high-speed, low-complexity archi-\ntecture for the RS decoder design. The hardware complex-\nity is reduced by improving the hardware utilization of the\nbasic cells using the reformulated ME algorithm. With the\nproposed high-utilization arrangement scheme, we can re-\nduce the number of required basic cells in [7] from 4t + 2\nto 3t −1. Compared to the results in [12], the proposed\narchitecture has a simpler control circuit and can achieve\na higher clock rate with a shorter critical path delay of\nTmult + Tadd. Moreover, we change the initial settings in\nthe proposed architecture to save one iteration when solving\nthe key equation. One fewer iteration potentially lowers the\nhardware requirement for some speciﬁc applications, such\nas the area-eﬃcient design in [14]. Note that the proposed\narchitecture can operate at a speed comparable to that of\nthe RiBM architecture, with one fewer iteration and lower\nhardware requirements. Experimental results show that the\nprototype circuit, targeting RS(255,239) decoder, can oper-\nate at 375 MHz with a total gate count of 27,271 based on\nthe TSMC 0.18 μm process.\nThe rest of this paper is organized as follows. Section 2\nreviews the background information and describes the re-\nformulated Truong’s ME algorithm. Section 3 presents the\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R132-2010.pdf",
+    "source_sha256": "b91c65b1998af90b56dafe7b408d97cd5d6815c72222ddbeeb13a5c1e132f322"
+  },
+  {
+    "evidence_id": "R132-P001-B00007",
+    "paper_id": "R132",
+    "pdf_page": 1,
+    "bbox": [
+      115.95089721679688,
+      756.2128295898438,
+      479.4282531738281,
+      766.5430297851562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Copyright c⃝2010 The Institute of Electronics, Information and Communication Engineers\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R132-2010.pdf",
+    "source_sha256": "b91c65b1998af90b56dafe7b408d97cd5d6815c72222ddbeeb13a5c1e132f322"
+  },
+  {
+    "evidence_id": "R132-P002-B00008",
+    "paper_id": "R132",
+    "pdf_page": 2,
+    "bbox": [
+      48.64799880981445,
+      43.60327911376953,
+      546.7769165039062,
+      59.31810760498047
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "LU and SHIEH: HIGH-SPEED LOW-COMPLEXITY ARCHITECTURE FOR REED-SOLOMON DECODERS\n1825\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R132-2010.pdf",
+    "source_sha256": "b91c65b1998af90b56dafe7b408d97cd5d6815c72222ddbeeb13a5c1e132f322"
+  },
+  {
+    "evidence_id": "R132-P002-B00009",
+    "paper_id": "R132",
+    "pdf_page": 2,
+    "bbox": [
+      48.64799880981445,
+      78.21351623535156,
+      286.3646545410156,
+      111.56729125976562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "proposed high-speed, low-complexity RS decoder design.\nThe performance evaluation and comparisons with related\nwork are shown in Sect. 4. Section 5 concludes this work.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R132-2010.pdf",
+    "source_sha256": "b91c65b1998af90b56dafe7b408d97cd5d6815c72222ddbeeb13a5c1e132f322"
+  },
+  {
+    "evidence_id": "R132-P002-B00010",
+    "paper_id": "R132",
+    "pdf_page": 2,
+    "bbox": [
+      48.64799880981445,
+      125.30839538574219,
+      263.7744445800781,
+      135.27099609375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2.\nBackground and Reformulated ME Algorithm\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R132-2010.pdf",
+    "source_sha256": "b91c65b1998af90b56dafe7b408d97cd5d6815c72222ddbeeb13a5c1e132f322"
+  },
+  {
+    "evidence_id": "R132-P002-B00011",
+    "paper_id": "R132",
+    "pdf_page": 2,
+    "bbox": [
+      48.64799499511719,
+      149.22291564941406,
+      286.3775329589844,
+      217.64999389648438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "This section gives a brief review of the fast ME algorithm\npresented by Truong et al. [6], which is denoted as the ME-T\nalgorithm hereafter. Then, we describe how to reformulate\nthe ME-T algorithm to reduce the hardware resources and\nchange the initial settings to shorten the latency required for\nsolving the key equation.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R132-2010.pdf",
+    "source_sha256": "b91c65b1998af90b56dafe7b408d97cd5d6815c72222ddbeeb13a5c1e132f322"
+  },
+  {
+    "evidence_id": "R132-P002-B00012",
+    "paper_id": "R132",
+    "pdf_page": 2,
+    "bbox": [
+      48.64799499511719,
+      231.4920196533203,
+      169.83006286621094,
+      241.45462036132812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2.1\nBackground Information\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R132-2010.pdf",
+    "source_sha256": "b91c65b1998af90b56dafe7b408d97cd5d6815c72222ddbeeb13a5c1e132f322"
+  },
+  {
+    "evidence_id": "R132-P002-B00013",
+    "paper_id": "R132",
+    "pdf_page": 2,
+    "bbox": [
+      48.64799499511719,
+      251.6885528564453,
+      286.37860107421875,
+      323.7334899902344
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Let S (x) = s0 + s1x + . . . + s2t−1x2t−1 denote the syndrome\npolynomial, where si, 0 ≤i ≤2t −1, are the computed\nsyndrome values. Given S (x), the error locator polynomial\nΛ(x) and the error evaluator polynomial Ω(x) can be ob-\ntained using the ME algorithm or the BM algorithm to solve\nthe key equation:\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R132-2010.pdf",
+    "source_sha256": "b91c65b1998af90b56dafe7b408d97cd5d6815c72222ddbeeb13a5c1e132f322"
+  },
+  {
+    "evidence_id": "R132-P002-B00014",
+    "paper_id": "R132",
+    "pdf_page": 2,
+    "bbox": [
+      68.48562622070312,
+      331.8206481933594,
+      286.3691101074219,
+      343.68658447265625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Λ(x)S (x) ≡Ω(x) mod x2t.\n(1)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R132-2010.pdf",
+    "source_sha256": "b91c65b1998af90b56dafe7b408d97cd5d6815c72222ddbeeb13a5c1e132f322"
+  },
+  {
+    "evidence_id": "R132-P002-B00015",
+    "paper_id": "R132",
+    "pdf_page": 2,
+    "bbox": [
+      48.64851379394531,
+      353.6855773925781,
+      286.3859558105469,
+      457.1949462890625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The proposed architecture is based on the reformulated\nME-T algorithm described later.\nFor completeness, we\nbrieﬂy review the ME-T algorithm [6] below. Based on the\nME algorithm, Truong et al. presented a new decoding al-\ngorithm by combining the mechanism of the BM algorithm\nto avoid polynomial division and ﬁeld element inversion in\nconventional Euclidean [1] and BM [2] algorithms, respec-\ntively. Given an additional variable l, which is used in the\nBM algorithm, the ME-T algorithm is stated as follows:\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R132-2010.pdf",
+    "source_sha256": "b91c65b1998af90b56dafe7b408d97cd5d6815c72222ddbeeb13a5c1e132f322"
+  },
+  {
+    "evidence_id": "R132-P002-B00016",
+    "paper_id": "R132",
+    "pdf_page": 2,
+    "bbox": [
+      48.64851379394531,
+      465.1958923339844,
+      124.26465606689453,
+      475.15850830078125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "(T.1) Initialization:\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R132-2010.pdf",
+    "source_sha256": "b91c65b1998af90b56dafe7b408d97cd5d6815c72222ddbeeb13a5c1e132f322"
+  },
+  {
+    "evidence_id": "R132-P002-B00017",
+    "paper_id": "R132",
+    "pdf_page": 2,
+    "bbox": [
+      68.48405456542969,
+      483.254638671875,
+      286.3708801269531,
+      509.7989196777344
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Ω(a)(x) = x2t, Ω(b)(x) = S (x), Λ(a)(x) = 0, Λ(b)(x) = 1,\nk = 0, l = 0;\n(2)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R132-2010.pdf",
+    "source_sha256": "b91c65b1998af90b56dafe7b408d97cd5d6815c72222ddbeeb13a5c1e132f322"
+  },
+  {
+    "evidence_id": "R132-P002-B00018",
+    "paper_id": "R132",
+    "pdf_page": 2,
+    "bbox": [
+      48.649288177490234,
+      519.7984008789062,
+      154.44808959960938,
+      529.760986328125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "(T.2) Polynomial Updates:\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R132-2010.pdf",
+    "source_sha256": "b91c65b1998af90b56dafe7b408d97cd5d6815c72222ddbeeb13a5c1e132f322"
+  },
+  {
+    "evidence_id": "R132-P002-B00019",
+    "paper_id": "R132",
+    "pdf_page": 2,
+    "bbox": [
+      68.48482513427734,
+      537.857666015625,
+      286.37396240234375,
+      567.7857666015625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Ω(b)(x) = xΩ(b)(x), Λ(b)(x) = xΛ(b)(x);\n(3)\nu = Ω(b)\n2t , v = Ω(a)\n2t ;\n(4)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R132-2010.pdf",
+    "source_sha256": "b91c65b1998af90b56dafe7b408d97cd5d6815c72222ddbeeb13a5c1e132f322"
+  },
+  {
+    "evidence_id": "R132-P002-B00020",
+    "paper_id": "R132",
+    "pdf_page": 2,
+    "bbox": [
+      68.484375,
+      568.7816772460938,
+      286.37005615234375,
+      591.9780883789062
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Ω(c)(x) = uΩ(a)(x) + vΩ(b)(x)\nΛ(c)(x) = uΛ(a)(x) + vΛ(b)(x);\n(5)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R132-2010.pdf",
+    "source_sha256": "b91c65b1998af90b56dafe7b408d97cd5d6815c72222ddbeeb13a5c1e132f322"
+  },
+  {
+    "evidence_id": "R132-P002-B00021",
+    "paper_id": "R132",
+    "pdf_page": 2,
+    "bbox": [
+      68.48312377929688,
+      595.9392700195312,
+      286.3708190917969,
+      635.6370239257812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "If u \u0002 0 and 2l ≤k, then\nΩ(a)(x) = Ω(b)(x), Λ(a)(x) = Λ(b)(x), l = k+1−l; (6)\nΩ(b)(x) = Ω(c)(x), Λ(b)(x) = Λ(c)(x);\n(7)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R132-2010.pdf",
+    "source_sha256": "b91c65b1998af90b56dafe7b408d97cd5d6815c72222ddbeeb13a5c1e132f322"
+  },
+  {
+    "evidence_id": "R132-P002-B00022",
+    "paper_id": "R132",
+    "pdf_page": 2,
+    "bbox": [
+      48.64823913574219,
+      645.2688598632812,
+      231.50674438476562,
+      667.2901611328125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "(T.3) k = k + 1. If k ≤2t −1, then go to (T.2).\n(T.4) Output: Ω(b)(x), Λ(b)(x).\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R132-2010.pdf",
+    "source_sha256": "b91c65b1998af90b56dafe7b408d97cd5d6815c72222ddbeeb13a5c1e132f322"
+  },
+  {
+    "evidence_id": "R132-P002-B00023",
+    "paper_id": "R132",
+    "pdf_page": 2,
+    "bbox": [
+      48.64805603027344,
+      675.1900634765625,
+      286.3731384277344,
+      743.7183227539062
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "In the algorithm, the superscripts a and b denote the pre-\nvious and current states of polynomials, respectively. For\nexample, Ω(a)(x) is the dividend polynomial and Ω(b)(x) is\nthe corresponding divisor polynomial in each iteration. The\nsuperscript c in (5) represents the intermediate result of the\npolynomial. The variables u and v are the (2t)th coeﬃcients,\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R132-2010.pdf",
+    "source_sha256": "b91c65b1998af90b56dafe7b408d97cd5d6815c72222ddbeeb13a5c1e132f322"
+  },
+  {
+    "evidence_id": "R132-P002-B00024",
+    "paper_id": "R132",
+    "pdf_page": 2,
+    "bbox": [
+      309.04425048828125,
+      76.81462097167969,
+      546.77978515625,
+      205.11312866210938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "i.e., leading coeﬃcients, of Ω(b)(x) and Ω(a)(x), respectively.\nThe basic idea of this algorithm is to produce a zero coeﬃ-\ncient at the x2t term of Ω(c)(x) by performing (3), (4), and (5)\nin each iteration. As a result, the ME-T algorithm elim-\ninates the degree computation and comparison in conven-\ntional ME algorithms [5], [8]. Note that the condition u \u0002 0\nand 2l ≤k is checked in (6) to avoid producing leading zero\ncoeﬃcients for both Ω(a)(x) and Ω(b)(x) in the next iteration.\nThis implies that the zero polynomial will not appear when\nperforming (5). After 2t iterations, the desired Ω(b)(x) and\nΛ(b)(x) are obtained simultaneously.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R132-2010.pdf",
+    "source_sha256": "b91c65b1998af90b56dafe7b408d97cd5d6815c72222ddbeeb13a5c1e132f322"
+  },
+  {
+    "evidence_id": "R132-P002-B00025",
+    "paper_id": "R132",
+    "pdf_page": 2,
+    "bbox": [
+      309.04541015625,
+      219.33375549316406,
+      485.86590576171875,
+      229.29635620117188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2.2\nReformulation of the ME-T Algorithm\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R132-2010.pdf",
+    "source_sha256": "b91c65b1998af90b56dafe7b408d97cd5d6815c72222ddbeeb13a5c1e132f322"
+  },
+  {
+    "evidence_id": "R132-P002-B00026",
+    "paper_id": "R132",
+    "pdf_page": 2,
+    "bbox": [
+      309.04376220703125,
+      243.5259552001953,
+      546.7905883789062,
+      452.2726745605469
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "From the ME-T algorithm, the length of consecutive zero\ncoeﬃcients of Ω(b)(x) grows incrementally, starting from the\nconstant term, as the iterations proceed. Since the zero co-\neﬃcients are not used in later iterations, they can be dis-\ncarded. Before describing how to reformulate the ME-T\nalgorithm for eﬃcient hardware implementation, we intro-\nduce two properties, which are helpful for removing the re-\ndundant zero coeﬃcients.\nFor clarity, we use the notations ˜Ω(x) and ˜Λ(x) here-\nafter to denote the error evaluator and error locator poly-\nnomials, respectively, in the conventional ME algorithm [5]\nto distinguish them from those in the ME-T algorithm. As\nstated in [5] and [15], the following two properties hold dur-\ning the iterations of the conventional ME algorithm. Note\nthat except the ﬁrst leading zero coeﬃcient of the polyno-\nmials, the following zero coeﬃcients, if any, are reserved\nfor the next iteration; therefore, only one leading zero coef-\nﬁcient is removed in each iteration.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R132-2010.pdf",
+    "source_sha256": "b91c65b1998af90b56dafe7b408d97cd5d6815c72222ddbeeb13a5c1e132f322"
+  },
+  {
+    "evidence_id": "R132-P002-B00027",
+    "paper_id": "R132",
+    "pdf_page": 2,
+    "bbox": [
+      309.04376220703125,
+      458.23028564453125,
+      546.7671508789062,
+      493.896240234375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Property 1: Since the sum of the degrees of ˜Ω(a)(x) and\n˜Ω(b)(x) is decreased by one at each iteration, the following\nequation holds at the beginning of the k-th iteration:\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R132-2010.pdf",
+    "source_sha256": "b91c65b1998af90b56dafe7b408d97cd5d6815c72222ddbeeb13a5c1e132f322"
+  },
+  {
+    "evidence_id": "R132-P002-B00028",
+    "paper_id": "R132",
+    "pdf_page": 2,
+    "bbox": [
+      328.8897399902344,
+      501.84320068359375,
+      546.7766723632812,
+      514.1193237304688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "deg( ˜Ω(a)(x)) + deg( ˜Ω(b)(x)) = 4t −1 −k\n(8)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R132-2010.pdf",
+    "source_sha256": "b91c65b1998af90b56dafe7b408d97cd5d6815c72222ddbeeb13a5c1e132f322"
+  },
+  {
+    "evidence_id": "R132-P002-B00029",
+    "paper_id": "R132",
+    "pdf_page": 2,
+    "bbox": [
+      309.0440673828125,
+      522.0752563476562,
+      546.7675170898438,
+      557.7333374023438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Property 2: The sum of the degrees of ˜Ω(a)(x) and ˜Λ(b)(x)\nremains constant during the iterations of the conventional\nME algorithm. It was stated in [15] that:\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R132-2010.pdf",
+    "source_sha256": "b91c65b1998af90b56dafe7b408d97cd5d6815c72222ddbeeb13a5c1e132f322"
+  },
+  {
+    "evidence_id": "R132-P002-B00030",
+    "paper_id": "R132",
+    "pdf_page": 2,
+    "bbox": [
+      328.8904113769531,
+      565.6895141601562,
+      546.7747802734375,
+      577.9653930664062
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "deg( ˜Ω(a)(x)) + deg( ˜Λ(b)(x)) = 2t.\n(9)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R132-2010.pdf",
+    "source_sha256": "b91c65b1998af90b56dafe7b408d97cd5d6815c72222ddbeeb13a5c1e132f322"
+  },
+  {
+    "evidence_id": "R132-P002-B00031",
+    "paper_id": "R132",
+    "pdf_page": 2,
+    "bbox": [
+      309.04266357421875,
+      588.2344360351562,
+      546.7732543945312,
+      633.2703247070312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "From the ME-T algorithm, one can show that the degrees\nof Ω(b)(x) and Λ(b)(x) are 2t −1 and k, respectively, at the\nbeginning of the k-th iteration for 0 ≤k ≤2t. Together with\nProperties 1 and 2, we can derive the following equation:\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R132-2010.pdf",
+    "source_sha256": "b91c65b1998af90b56dafe7b408d97cd5d6815c72222ddbeeb13a5c1e132f322"
+  },
+  {
+    "evidence_id": "R132-P002-B00032",
+    "paper_id": "R132",
+    "pdf_page": 2,
+    "bbox": [
+      328.8871765136719,
+      641.2261962890625,
+      546.7666625976562,
+      668.1810302734375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "deg(Ω(b)(x))−deg( ˜Ω(b)(x))=deg(Λ(b)(x))−deg( ˜Λ(b)(x))\n(10)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R132-2010.pdf",
+    "source_sha256": "b91c65b1998af90b56dafe7b408d97cd5d6815c72222ddbeeb13a5c1e132f322"
+  },
+  {
+    "evidence_id": "R132-P002-B00033",
+    "paper_id": "R132",
+    "pdf_page": 2,
+    "bbox": [
+      309.04510498046875,
+      678.450439453125,
+      546.7789916992188,
+      723.4952392578125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "This implies that the left-shift operation (3) has the same ef-\nfect on both Ω(b)(x) and Λ(b)(x) during the iterations of the\nME-T algorithm. That is, Ω(b)(x) and Λ(b)(x) can be repre-\nsented as:\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R132-2010.pdf",
+    "source_sha256": "b91c65b1998af90b56dafe7b408d97cd5d6815c72222ddbeeb13a5c1e132f322"
+  },
+  {
+    "evidence_id": "R132-P002-B00034",
+    "paper_id": "R132",
+    "pdf_page": 2,
+    "bbox": [
+      328.8896179199219,
+      729.6423950195312,
+      546.767578125,
+      743.7181396484375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Ω(b)(x) = xp(k) ˜Ω(b)(x) and Λ(b)(x) = xp(k) ˜Λ(b)(x),\n(11)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R132-2010.pdf",
+    "source_sha256": "b91c65b1998af90b56dafe7b408d97cd5d6815c72222ddbeeb13a5c1e132f322"
+  },
+  {
+    "evidence_id": "R132-P003-B00035",
+    "paper_id": "R132",
+    "pdf_page": 3,
+    "bbox": [
+      48.64799880981445,
+      43.60327911376953,
+      546.7633056640625,
+      59.31810760498047
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1826\nIEICE TRANS. INF. & SYST., VOL.E93–D, NO.7 JULY 2010\n",
+    "overlapping_table_regions": [
+      "R132-P003-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R132-2010.pdf",
+    "source_sha256": "b91c65b1998af90b56dafe7b408d97cd5d6815c72222ddbeeb13a5c1e132f322"
+  },
+  {
+    "evidence_id": "R132-P003-B00036",
+    "paper_id": "R132",
+    "pdf_page": 3,
+    "bbox": [
+      48.646728515625,
+      76.81462097167969,
+      286.3836669921875,
+      181.72250366210938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "where p(k) ≥0. Thus, Ω(b)(x) consists of p(k) consecutive\nzero coeﬃcients, starting from the constant term, at the be-\nginning of the k-th iteration. The p(k) terms can be treated\nas redundant information, which can be removed with no\ninformation loss. The degree of ˜Λ(b)(x) is no more than t\nduring each iteration because it is a non-decreasing value\nand is equal to t at the end of 2t iterations [5]. This implies\nthat p(k) ≥k −t; therefore, we can derive the following\nequation:\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R132-2010.pdf",
+    "source_sha256": "b91c65b1998af90b56dafe7b408d97cd5d6815c72222ddbeeb13a5c1e132f322"
+  },
+  {
+    "evidence_id": "R132-P003-B00037",
+    "paper_id": "R132",
+    "pdf_page": 3,
+    "bbox": [
+      68.48565673828125,
+      187.7887725830078,
+      286.36871337890625,
+      200.07363891601562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "deg( ˜Ω(b)(x)) = deg(Ω(b)(x)) −p(k) ≤3t −1 −k.\n(12)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R132-2010.pdf",
+    "source_sha256": "b91c65b1998af90b56dafe7b408d97cd5d6815c72222ddbeeb13a5c1e132f322"
+  },
+  {
+    "evidence_id": "R132-P003-B00038",
+    "paper_id": "R132",
+    "pdf_page": 3,
+    "bbox": [
+      48.64715576171875,
+      208.35179138183594,
+      286.3717041015625,
+      253.49716186523438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Note the value of p(2t) is equal to t. Knowing that there are\np(k) consecutive zero coeﬃcients, we deﬁne a new poly-\nnomial ˆΩ(*)(x) as the concatenation of the two polynomials\nΩ(*)(x) and Λ(*)(x):\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R132-2010.pdf",
+    "source_sha256": "b91c65b1998af90b56dafe7b408d97cd5d6815c72222ddbeeb13a5c1e132f322"
+  },
+  {
+    "evidence_id": "R132-P003-B00039",
+    "paper_id": "R132",
+    "pdf_page": 3,
+    "bbox": [
+      68.4832992553711,
+      257.39593505859375,
+      286.3717346191406,
+      271.8391418457031
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "ˆΩ(*)(x) = Ω(*)(x) · xt+1 + Λ(*)(x)\n(13)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R132-2010.pdf",
+    "source_sha256": "b91c65b1998af90b56dafe7b408d97cd5d6815c72222ddbeeb13a5c1e132f322"
+  },
+  {
+    "evidence_id": "R132-P003-B00040",
+    "paper_id": "R132",
+    "pdf_page": 3,
+    "bbox": [
+      48.647544860839844,
+      277.90521240234375,
+      286.37969970703125,
+      524.0470581054688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The notation ˆΩ(*)(x) is used to represent ˆΩ(a)(x) or ˆΩ(b)(x)\nwhen appropriate. According to (12), one can show that the\nuseful information of Ω(b)(x) and Λ(b)(x), i.e, ˜Ω(b)(x) and\n˜Λ(b)(x), respectively, does not overlap during iterations. In\nother words, the coeﬃcients of Ω(b)(x) overwritten by those\nof Λ(b)(x) in the reformulated algorithm are the redundant\nzero coeﬃcients mentioned above. Therefore, the concate-\nnated polynomial ˆΩ(x) is enough to ﬁnd the error locator\nand error evaluator polynomials. From (13), the degrees of\nˆΩ(a)(x) and ˆΩ(b)(x) are 3t + 1 and 3t, respectively, because\ndeg(Ω(a)(x)) = 2t and deg(Ω(b)(x)) = 2t −1.\nSince the syndrome polynomial S (x) is available be-\nfore performing the ME-T algorithm, we can use the com-\nputed results of the ﬁrst iteration as its initial settings to save\none iteration. This implies that the total number of iterations\nrequired to solve the key equation can be reduced from 2t to\n2t −1. The beneﬁt of reducing the number of iterations by\none is described later in the performance evaluation. Using\nthe deﬁned concatenated polynomial ˆΩ(x) together with the\ninitial settings, the reformulated ME-T algorithm, denoted\nas the ME-R algorithm, is proposed below:\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R132-2010.pdf",
+    "source_sha256": "b91c65b1998af90b56dafe7b408d97cd5d6815c72222ddbeeb13a5c1e132f322"
+  },
+  {
+    "evidence_id": "R132-P003-B00041",
+    "paper_id": "R132",
+    "pdf_page": 3,
+    "bbox": [
+      48.64814758300781,
+      531.0946044921875,
+      125.56241607666016,
+      541.0571899414062
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "(R.1) Initialization:\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R132-2010.pdf",
+    "source_sha256": "b91c65b1998af90b56dafe7b408d97cd5d6815c72222ddbeeb13a5c1e132f322"
+  },
+  {
+    "evidence_id": "R132-P003-B00042",
+    "paper_id": "R132",
+    "pdf_page": 3,
+    "bbox": [
+      68.48368835449219,
+      540.6976928710938,
+      228.59104919433594,
+      571.9364624023438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "ˆΩ(a)(x) =\n\u0002\nx3t+1,\nif s2t−1 = 0\nxt+2S (x) + x,\nif s2t−1 \u0002 0 ,\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R132-2010.pdf",
+    "source_sha256": "b91c65b1998af90b56dafe7b408d97cd5d6815c72222ddbeeb13a5c1e132f322"
+  },
+  {
+    "evidence_id": "R132-P003-B00043",
+    "paper_id": "R132",
+    "pdf_page": 3,
+    "bbox": [
+      68.4841079711914,
+      575.2752685546875,
+      286.36956787109375,
+      587.5499877929688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "ˆΩ(b)(x) = [xt+2S (x) + x] mod x3t+1,\n(14)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R132-2010.pdf",
+    "source_sha256": "b91c65b1998af90b56dafe7b408d97cd5d6815c72222ddbeeb13a5c1e132f322"
+  },
+  {
+    "evidence_id": "R132-P003-B00044",
+    "paper_id": "R132",
+    "pdf_page": 3,
+    "bbox": [
+      68.48452758789062,
+      583.5281372070312,
+      187.53302001953125,
+      614.6685180664062
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "k = 1, l =\n\u0002\n0,\nif s2t−1 = 0\n1,\nif s2t−1 \u0002 0 .\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R132-2010.pdf",
+    "source_sha256": "b91c65b1998af90b56dafe7b408d97cd5d6815c72222ddbeeb13a5c1e132f322"
+  },
+  {
+    "evidence_id": "R132-P003-B00045",
+    "paper_id": "R132",
+    "pdf_page": 3,
+    "bbox": [
+      48.64741516113281,
+      621.8946533203125,
+      155.72544860839844,
+      631.8572387695312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "(R.2) Polynomial Updates:\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R132-2010.pdf",
+    "source_sha256": "b91c65b1998af90b56dafe7b408d97cd5d6815c72222ddbeeb13a5c1e132f322"
+  },
+  {
+    "evidence_id": "R132-P003-B00046",
+    "paper_id": "R132",
+    "pdf_page": 3,
+    "bbox": [
+      68.48295593261719,
+      637.9232788085938,
+      286.3719787597656,
+      725.3760986328125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "ˆΩ(b)(x) = x ˆΩ(b)(x);\n(15)\nu = ˆΩ(b)\n3t+1, v = ˆΩ(a)\n3t+1;\n(16)\nˆΩ(c)(x) = u ˆΩ(a)(x) + v ˆΩ(b)(x);\n(17)\nIf u \u0002 0 and 2l ≤k, then\nˆΩ(a)(x) = ˆΩ(b)(x), l = k + 1 −l;\n(18)\nˆΩ(b)(x) = ˆΩ(c)(x);\n(19)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R132-2010.pdf",
+    "source_sha256": "b91c65b1998af90b56dafe7b408d97cd5d6815c72222ddbeeb13a5c1e132f322"
+  },
+  {
+    "evidence_id": "R132-P003-B00047",
+    "paper_id": "R132",
+    "pdf_page": 3,
+    "bbox": [
+      48.6484375,
+      733.3880615234375,
+      234.10018920898438,
+      743.71826171875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "(R.3) k = k + 1. If k ≤2t −1, then go to (R.2).\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R132-2010.pdf",
+    "source_sha256": "b91c65b1998af90b56dafe7b408d97cd5d6815c72222ddbeeb13a5c1e132f322"
+  },
+  {
+    "evidence_id": "R132-P003-B00048",
+    "paper_id": "R132",
+    "pdf_page": 3,
+    "bbox": [
+      321.2040100097656,
+      75.16229248046875,
+      534.614013671875,
+      83.21312713623047
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Table 1\nExample for showing iterations of the ME-R algorithm.\n",
+    "overlapping_table_regions": [
+      "R132-P003-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R132-2010.pdf",
+    "source_sha256": "b91c65b1998af90b56dafe7b408d97cd5d6815c72222ddbeeb13a5c1e132f322"
+  },
+  {
+    "evidence_id": "R132-P003-B00049",
+    "paper_id": "R132",
+    "pdf_page": 3,
+    "bbox": [
+      309.0450134277344,
+      183.75267028808594,
+      440.8296203613281,
+      199.53341674804688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "(R.4) Output: ˆΩ(b)\ni , for t ≤i ≤3t.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R132-2010.pdf",
+    "source_sha256": "b91c65b1998af90b56dafe7b408d97cd5d6815c72222ddbeeb13a5c1e132f322"
+  },
+  {
+    "evidence_id": "R132-P003-B00050",
+    "paper_id": "R132",
+    "pdf_page": 3,
+    "bbox": [
+      309.0440368652344,
+      202.90992736816406,
+      546.783935546875,
+      353.5506286621094
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Note that the symbol s2t−1 is the leading coeﬃcient of\nthe syndrome polynomial S (x), and that the initial settings\nin (14) can be easily obtained in the hardware implementa-\ntion. At the end of the ME-R algorithm, the coeﬃcients of\nthe output ˆΩ(b)\ni\nfor t ≤i ≤2t and 2t+1 ≤i ≤3t, respectively,\nrepresent the desired error locator and error evaluator poly-\nnomials, which are the same as the useful information of\nΛ(b)(x) and Ω(b)(x) derived from the ME-T algorithm. Com-\npared to the original ME-T algorithm, the presented ME-R\nalgorithm signiﬁcantly reduces the corresponding hardware\nrequirement without degrading the operation speed, as de-\nscribed later. Moreover, a simple example is given below to\ndemonstrate the proposed ME-R algorithm.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R132-2010.pdf",
+    "source_sha256": "b91c65b1998af90b56dafe7b408d97cd5d6815c72222ddbeeb13a5c1e132f322"
+  },
+  {
+    "evidence_id": "R132-P003-B00051",
+    "paper_id": "R132",
+    "pdf_page": 3,
+    "bbox": [
+      308.7931823730469,
+      360.4703674316406,
+      546.8006591796875,
+      627.7800903320312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Example: Consider a 2-error-correcting RS(7,3) code over\nGF(23), which is constructed by the primitive polynomial\nx3 + x + 1 with a primitive element α. Let the generator\npolynomial and the transmitted information polynomial be\nG(x) = x4 + α3x3 + x2 + αx + α and D(x) = α2x2 + α5x + α2,\nrespectively.\nAccording to the systematic encoding, the\ncorresponding codeword C(x) can be derived as C(x) =\nα2x6 + α5x5 + α2x4 + α3x3 + α5x2. Assume the error poly-\nnomial is E(x) = α5x5 + αx3, the received word can be ex-\npressed as R(x) = C(x) + E(x) = α2x6 + α2x4 + x3 + α5x2.\nThen, we can calculate the syndrome polynomial S (x) =\nα3x3 + α4x2 + α3x + α6. Table 1 shows the initial conditions\nand the computed values in each iteration of the proposed\nME-R algorithm. In this table, we use the n-tuple repre-\nsentation to denote a polynomial with degree n −1. For\ninstance, (α4, α3, α6, 0, 0, 1, 0) represents the coeﬃcients of\nˆΩ(b)(x) scanning from the high-order term. After 3 itera-\ntions, i.e., k = 4, the error locator polynomial and the error\nevaluator polynomial are computed as α4x2 + α5x + α3 and\nα3x + α2, respectively. Finally, we can ﬁnd the error lo-\ncations α3 and α5 by the Chien search and use the Forney\nalgorithm to obtain the corresponding error values α and α5,\nrespectively.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R132-2010.pdf",
+    "source_sha256": "b91c65b1998af90b56dafe7b408d97cd5d6815c72222ddbeeb13a5c1e132f322"
+  },
+  {
+    "evidence_id": "R132-P003-B00052",
+    "paper_id": "R132",
+    "pdf_page": 3,
+    "bbox": [
+      309.04608154296875,
+      640.6036987304688,
+      546.7625732421875,
+      662.266357421875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "3.\nProposed High-Speed, Low-Complexity Architec-\nture\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R132-2010.pdf",
+    "source_sha256": "b91c65b1998af90b56dafe7b408d97cd5d6815c72222ddbeeb13a5c1e132f322"
+  },
+  {
+    "evidence_id": "R132-P003-B00053",
+    "paper_id": "R132",
+    "pdf_page": 3,
+    "bbox": [
+      309.04608154296875,
+      672.9783935546875,
+      546.7888793945312,
+      743.7188110351562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Since the degree of the deﬁned polynomial ˆΩ(x) is restricted\nto 3t + 1 in the ME-R algorithm, the corresponding archi-\ntecture can be constructed using 3t + 2 basic cells together\nwith a simple control circuit. Note that the design based on\nthe original ME-T algorithm takes 4t + 2 cells [7]. The de-\nveloped architecture inherits the high-speed feature of the\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R132-2010.pdf",
+    "source_sha256": "b91c65b1998af90b56dafe7b408d97cd5d6815c72222ddbeeb13a5c1e132f322"
+  },
+  {
+    "evidence_id": "R132-P004-B00054",
+    "paper_id": "R132",
+    "pdf_page": 4,
+    "bbox": [
+      48.64799880981445,
+      43.60327911376953,
+      546.7769165039062,
+      59.31810760498047
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "LU and SHIEH: HIGH-SPEED LOW-COMPLEXITY ARCHITECTURE FOR REED-SOLOMON DECODERS\n1827\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R132-2010.pdf",
+    "source_sha256": "b91c65b1998af90b56dafe7b408d97cd5d6815c72222ddbeeb13a5c1e132f322"
+  },
+  {
+    "evidence_id": "R132-P004-B00055",
+    "paper_id": "R132",
+    "pdf_page": 4,
+    "bbox": [
+      48.64799880981445,
+      78.21351623535156,
+      286.3436584472656,
+      111.56729125976562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "ME-T algorithm; therefore, it can operate at a higher speed\nthan those of related studies [10]–[12] that applied various\nreﬁnement strategies to the conventional ME algorithm.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R132-2010.pdf",
+    "source_sha256": "b91c65b1998af90b56dafe7b408d97cd5d6815c72222ddbeeb13a5c1e132f322"
+  },
+  {
+    "evidence_id": "R132-P004-B00056",
+    "paper_id": "R132",
+    "pdf_page": 4,
+    "bbox": [
+      48.64799880981445,
+      125.41828918457031,
+      279.72845458984375,
+      135.38088989257812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "3.1\nBasic Cell Design and Boundary Cell Simpliﬁcation\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R132-2010.pdf",
+    "source_sha256": "b91c65b1998af90b56dafe7b408d97cd5d6815c72222ddbeeb13a5c1e132f322"
+  },
+  {
+    "evidence_id": "R132-P004-B00057",
+    "paper_id": "R132",
+    "pdf_page": 4,
+    "bbox": [
+      48.647918701171875,
+      149.24085998535156,
+      286.37261962890625,
+      290.49871826171875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "From (15)–(19) of the ME-R algorithm, the basic cell design\nis shown in Fig. 1 (a), in which ˆΩi denotes the coeﬃcient of\nthe i-th term of ˆΩ(x); u and v are the leading coeﬃcients\nof ˆΩ(b)(x) and ˆΩ(a)(x), respectively. The control signal w\nis used to determine the previous state ˆΩ(a)(x) for the next\niteration, as shown in (18). The critical path delay of the\nbasic cell is equal to Tmult + Tadd, which is independent of t.\nSince ˆΩ(c)\n3t+1 in (17) is always reduced to zero, there is\nno need to store this value. As a result, the circuit used to up-\ndate ˆΩ(b)\n3t+1 can be removed and the basic cell is further sim-\npliﬁed to include only one register and one multiplexer for\nupdating ˆΩ(a)\n3t+1. Figure 1 (b) depicts the simpliﬁed boundary\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R132-2010.pdf",
+    "source_sha256": "b91c65b1998af90b56dafe7b408d97cd5d6815c72222ddbeeb13a5c1e132f322"
+  },
+  {
+    "evidence_id": "R132-P004-B00058",
+    "paper_id": "R132",
+    "pdf_page": 4,
+    "bbox": [
+      48.64799880981445,
+      569.8922119140625,
+      286.347412109375,
+      603.3952026367188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 1\n(a) Basic cell (PE). (b) SBC0: Simpliﬁed basic cell combined with\nthe control circuit. (c) SBC1: Simpliﬁed cell for storing and updating ˆΩ(a)\n1\nand ˆΩ(b)\n1 .\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R132-2010.pdf",
+    "source_sha256": "b91c65b1998af90b56dafe7b408d97cd5d6815c72222ddbeeb13a5c1e132f322"
+  },
+  {
+    "evidence_id": "R132-P004-B00059",
+    "paper_id": "R132",
+    "pdf_page": 4,
+    "bbox": [
+      198.68699645996094,
+      733.4671630859375,
+      396.7131042480469,
+      741.5180053710938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 2\nVLSI architecture for the proposed ME-R algorithm.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R132-2010.pdf",
+    "source_sha256": "b91c65b1998af90b56dafe7b408d97cd5d6815c72222ddbeeb13a5c1e132f322"
+  },
+  {
+    "evidence_id": "R132-P004-B00060",
+    "paper_id": "R132",
+    "pdf_page": 4,
+    "bbox": [
+      309.0437316894531,
+      78.21351623535156,
+      546.7903442382812,
+      486.1557922363281
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "cell, denoted as SBC0, which includes the simpliﬁed basic\ncell to ﬁnd ˆΩ(a)\n3t+1, the (3t + 1)th term of ˆΩ(a)(x), and the con-\ntrol circuit adopted to check whether the conditions u \u0002 0\nand 2l ≤k are satisﬁed. The control unit includes a counter\nfor the variable k and a circuit for checking the conditions.\nWhen the conditions u \u0002 0 and 2l ≤k are satisﬁed, the\ncontrol signal w is set to 1; otherwise w = 0. Techniques\nsuch as those used in [4] and [16] can be employed to de-\nsign the control unit so that it does not dominate the overall\ncritical path delay of decoders for RS codes of practical in-\nterest. Hence, the circuit of checking these two conditions\nis simpler than those designed with the ﬁnite state machines\npresented in [9] and [19]. Moreover, using the new initial\nsettings in (14), the constant terms ˆΩ(a)\n0 and ˆΩ(b)\n0 remain zero\nat each iteration; therefore, the cell for updating and storing\nˆΩ(a)\n0 and ˆΩ(b)\n0 can be eliminated.\nThe condition that ˆΩ(a)\n0 = ˆΩ(b)\n0 = 0 always holds can be\nfurther applied to simplify the circuit for updating ˆΩ(a)\n1\nand\nˆΩ(b)\n1 , described as follows: First, ˆΩ(b)\n0 = 0 implies that ˆΩ(b)\n1 =\nu ˆΩ(a)\n1 in each iteration. From (18), the updated value of ˆΩ(a)\n1\nfor the next iteration can thus be assigned as w ˆΩ(b)\n0 + ¯w ˆΩ(a)\n1 =\n¯w ˆΩ(a)\n1 , where ¯w denotes the complement of the 1-bit control\nsignal w. Secondly, the data width of the associated register\nand multiplexer required for updating ˆΩ(a)\n1 is only one bit as\nthe initial value of ˆΩ(a)\n1 is either 0 or 1, depending on whether\ns2t−1 is zero or not. This in turn indicates that the circuit\nused to update ˆΩ(b)\n1 can be also simpliﬁed because of ˆΩ(b)\n1 =\nu ˆΩ(a)\n1 . Thirdly, the hardware requirement of this simpliﬁed\ncell is much smaller than that of the basic cell because no\nmultiplier is needed for updating ˆΩ(a)\n1 and ˆΩ(b)\n1 . Figure 1 (c)\nshows the corresponding simpliﬁed cell, denoted as SBC1,\nin which the symbol ˆΩ(a)\n1,LSB denotes the least signiﬁcant bit\n(LSB) of ˆΩ(a)\n1 .\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R132-2010.pdf",
+    "source_sha256": "b91c65b1998af90b56dafe7b408d97cd5d6815c72222ddbeeb13a5c1e132f322"
+  },
+  {
+    "evidence_id": "R132-P004-B00061",
+    "paper_id": "R132",
+    "pdf_page": 4,
+    "bbox": [
+      309.0455627441406,
+      496.9658203125,
+      504.5638122558594,
+      506.9284362792969
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "3.2\nHigh-Speed, Low-Complexity Architecture\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R132-2010.pdf",
+    "source_sha256": "b91c65b1998af90b56dafe7b408d97cd5d6815c72222ddbeeb13a5c1e132f322"
+  },
+  {
+    "evidence_id": "R132-P004-B00062",
+    "paper_id": "R132",
+    "pdf_page": 4,
+    "bbox": [
+      309.0455322265625,
+      521.131103515625,
+      546.7892456054688,
+      602.37451171875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Figure 2 depicts the proposed architecture with its initial val-\nues indicated in rectangular boxes inside the basic cells, de-\nnoted as PE for short. The architecture consists of 3t −1\nbasic cells together with two boundary cells, as shown in\nFig. 1 (b) and Fig. 1 (c). The values in parentheses within the\nupper registers of PEs are the initial settings of ˆΩ(a)(x) for\ns2t−1 \u0002 0 and those outside the parentheses are for s2t−1 = 0,\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R132-2010.pdf",
+    "source_sha256": "b91c65b1998af90b56dafe7b408d97cd5d6815c72222ddbeeb13a5c1e132f322"
+  },
+  {
+    "evidence_id": "R132-P005-B00063",
+    "paper_id": "R132",
+    "pdf_page": 5,
+    "bbox": [
+      48.64799880981445,
+      43.60327911376953,
+      546.7633056640625,
+      59.31810760498047
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1828\nIEICE TRANS. INF. & SYST., VOL.E93–D, NO.7 JULY 2010\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R132-2010.pdf",
+    "source_sha256": "b91c65b1998af90b56dafe7b408d97cd5d6815c72222ddbeeb13a5c1e132f322"
+  },
+  {
+    "evidence_id": "R132-P005-B00064",
+    "paper_id": "R132",
+    "pdf_page": 5,
+    "bbox": [
+      48.64697265625,
+      78.11259460449219,
+      286.3844909667969,
+      251.87783813476562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "as deﬁned in (14). The three control signals, u, v, and w,\nare broadcasted to all the PE cells. Note that global control\nsignals are inevitable in this kind of KES design.\nAs the iterations proceed, the coeﬃcients of ˆΩ(a)(x) and\nˆΩ(b)(x) are shifted to the left and updated based on the values\nof control signals. After 2t −1 iterations, the desired error\nlocator and error evaluator polynomials are obtained in PEi\nfor t −2 ≤i ≤2t −2 and 2t −1 ≤i ≤3t −2, respectively,\nat the same time. The results can be directly used in the\nForney algorithm [1] to compute the error values. The ar-\nchitecture designed based on the proposed ME-R algorithm\ncan operate at very high speeds with a signiﬁcant reduction\nin the number of building cells. One iteration is saved as\ncompared to that in [7] developed from the original ME-T\nalgorithm [6].\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R132-2010.pdf",
+    "source_sha256": "b91c65b1998af90b56dafe7b408d97cd5d6815c72222ddbeeb13a5c1e132f322"
+  },
+  {
+    "evidence_id": "R132-P005-B00065",
+    "paper_id": "R132",
+    "pdf_page": 5,
+    "bbox": [
+      48.64697265625,
+      265.7454833984375,
+      243.44676208496094,
+      275.70806884765625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "4.\nPerformance Evaluation and Comparison\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R132-2010.pdf",
+    "source_sha256": "b91c65b1998af90b56dafe7b408d97cd5d6815c72222ddbeeb13a5c1e132f322"
+  },
+  {
+    "evidence_id": "R132-P005-B00066",
+    "paper_id": "R132",
+    "pdf_page": 5,
+    "bbox": [
+      48.64598083496094,
+      289.7685546875,
+      286.3725280761719,
+      358.1956481933594
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "This section shows the performance evaluation of our devel-\nopment and comparisons with related work. For the analyt-\nical results, we used the RS(255,239) decoder, one of the\nmost popular designs in practical applications, as the exam-\nple design to demonstrate the eﬀectiveness of the proposed\nwork.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R132-2010.pdf",
+    "source_sha256": "b91c65b1998af90b56dafe7b408d97cd5d6815c72222ddbeeb13a5c1e132f322"
+  },
+  {
+    "evidence_id": "R132-P005-B00067",
+    "paper_id": "R132",
+    "pdf_page": 5,
+    "bbox": [
+      48.64598083496094,
+      372.1641845703125,
+      155.3314971923828,
+      382.1268005371094
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "4.1\nComplexity Analysis\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R132-2010.pdf",
+    "source_sha256": "b91c65b1998af90b56dafe7b408d97cd5d6815c72222ddbeeb13a5c1e132f322"
+  },
+  {
+    "evidence_id": "R132-P005-B00068",
+    "paper_id": "R132",
+    "pdf_page": 5,
+    "bbox": [
+      48.64598083496094,
+      396.08636474609375,
+      286.3774108886719,
+      546.36669921875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Table 2 lists the area and time complexities of various KES\ndesigns derived from the ME algorithm. From Table 2, the\nproposed architecture has the smallest critical path delay\n(Tmult + Txor2) and latency (2t −1 clock cycles) as compared\nwith those of related studies [7], [10]–[12]. Note that the\nsymbol Txor2 represents the delay time of a 2-input XOR\ngate, which is the same as the delay time Tadd of ﬁnite-ﬁeld\naddition. The reduced critical path delays in [8] and [9]\nwere obtained using pipelined multipliers, which result in\nthe highest hardware complexity and latency. Excluding the\ncontrol circuit, the proposed ME-R architecture consists of\n6t −2 multipliers, 3t −1 adders, 6t registers, and 5t + 1 mul-\ntiplexers (3t multiplexers are used with the control signal w\n",
+    "overlapping_table_regions": [
+      "R132-P005-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R132-2010.pdf",
+    "source_sha256": "b91c65b1998af90b56dafe7b408d97cd5d6815c72222ddbeeb13a5c1e132f322"
+  },
+  {
+    "evidence_id": "R132-P005-B00069",
+    "paper_id": "R132",
+    "pdf_page": 5,
+    "bbox": [
+      133.72500610351562,
+      567.4802856445312,
+      461.701904296875,
+      575.5311279296875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Table 2\nComparison of time and area complexities of various KES designs using the ME algorithm.\n",
+    "overlapping_table_regions": [
+      "R132-P005-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R132-2010.pdf",
+    "source_sha256": "b91c65b1998af90b56dafe7b408d97cd5d6815c72222ddbeeb13a5c1e132f322"
+  },
+  {
+    "evidence_id": "R132-P005-B00070",
+    "paper_id": "R132",
+    "pdf_page": 5,
+    "bbox": [
+      47.64899826049805,
+      701.6549072265625,
+      545.775390625,
+      741.5180053710938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "(1) The values are estimated in ﬁnite ﬁeld GF(28) constructed from the primitive polynomial x8 + x4 + x3 + x2 + 1. Note that t = 8 is used to calculate the\narea complexity.\n(2) TGn notes the delay time of a logic cell G with n inputs. Note that Txor2 is equal to Tadd.\n(3) Designs using pipelined multipliers to reduce the critical path delay.\n",
+    "overlapping_table_regions": [
+      "R132-P005-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R132-2010.pdf",
+    "source_sha256": "b91c65b1998af90b56dafe7b408d97cd5d6815c72222ddbeeb13a5c1e132f322"
+  },
+  {
+    "evidence_id": "R132-P005-B00071",
+    "paper_id": "R132",
+    "pdf_page": 5,
+    "bbox": [
+      309.0447998046875,
+      75.67167663574219,
+      546.7996215820312,
+      546.2951049804688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "to determine ˆΩ(a)\ni , one multiplexer is employed in SBC1 cell\nto update ˆΩ(b)\n1 , and the remaining 2t multiplexers are used\nfor initializing the upper register in the leftmost 2t cells, as\nindicated in Fig. 2). Compared to the design in [11], the pro-\nposed design can operate faster with comparable hardware\nrequirement. Note that the hardware requirement of a mul-\ntiplier is much higher than that of a multiplexer.\nTo further verify the eﬀectiveness of the proposed de-\nsign, we used the cell library information in [17] to analyze\nthe resulting area and time complexities of the various KES\ndesigns in GF(28), assuming that a widely used primitive\npolynomial x8 + x4 + x3 + x2 + 1 is adopted to construct\nthe ﬁeld. For simplicity, the cell delay and area require-\nment of each cell are normalized with respect to those of the\n2-input AND gate as given in Table 3. The compiled results\nincluding the area-time (AT) complexity and improvement\nare shown in the right half of Table 2. The AT improve-\nment is deﬁned as (AT2 −AT1)/AT2, where AT2 and AT1\ndenote the AT complexity of the related work and ours, re-\nspectively. For a fair comparison, we used the same kind of\nparallel FFM, as presented in [8], for each design.\nNote that Lee [8] further pipelined the parallel FFM\ninto 3 stages to reduce the critical path delay, with an over-\nhead of 23 pipelined ﬂip-ﬂops. Since his following study [9]\ndid not show the detailed structure of the 2-stage pipelined\nFFM, we suppose that the same kind of FFM was used, but\nwith only 15 pipelined ﬂip-ﬂops. The critical path delay\nand the area requirement of the non-pipelined FFM, em-\nployed in the proposed architecture, can be estimated as\nTmult = Tand2 + 5Txor2 and Amult = 64Aand2 + 77Axor2, re-\nspectively. Note that the widths of ﬁnite-ﬁeld adders, reg-\nisters, and multiplexers listed in Table 2 are 8 bits, and the\nvalue of t is set to 8 for area complexity estimation of prac-\ntical applications (0 ≤t ≤8). From Table 2, we can see\nthat the proposed architecture greatly reduces the derived\nAT complexity compared to those of the related works. In\nparticular, the proposed architecture provides a 30.4% im-\nprovement in AT complexity compared to the design in [7],\nwhich uses the ME-T algorithm. Note that the proposed ar-\nchitecture has a shorter latency and fewer basic cells than\n",
+    "overlapping_table_regions": [
+      "R132-P005-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R132-2010.pdf",
+    "source_sha256": "b91c65b1998af90b56dafe7b408d97cd5d6815c72222ddbeeb13a5c1e132f322"
+  },
+  {
+    "evidence_id": "R132-P006-B00072",
+    "paper_id": "R132",
+    "pdf_page": 6,
+    "bbox": [
+      48.64799880981445,
+      43.60327911376953,
+      546.7769165039062,
+      59.31810760498047
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "LU and SHIEH: HIGH-SPEED LOW-COMPLEXITY ARCHITECTURE FOR REED-SOLOMON DECODERS\n1829\n",
+    "overlapping_table_regions": [
+      "R132-P006-T01",
+      "R132-P006-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R132-2010.pdf",
+    "source_sha256": "b91c65b1998af90b56dafe7b408d97cd5d6815c72222ddbeeb13a5c1e132f322"
+  },
+  {
+    "evidence_id": "R132-P006-B00073",
+    "paper_id": "R132",
+    "pdf_page": 6,
+    "bbox": [
+      61.869720458984375,
+      75.16241455078125,
+      273.1332702636719,
+      83.21324920654297
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Table 3\nNormalized delay and area of employed standard cells.\n",
+    "overlapping_table_regions": [
+      "R132-P006-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R132-2010.pdf",
+    "source_sha256": "b91c65b1998af90b56dafe7b408d97cd5d6815c72222ddbeeb13a5c1e132f322"
+  },
+  {
+    "evidence_id": "R132-P006-B00074",
+    "paper_id": "R132",
+    "pdf_page": 6,
+    "bbox": [
+      86.73600006103516,
+      273.68426513671875,
+      248.26754760742188,
+      281.735107421875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 3\nLayout view of the proposed RS decoder.\n",
+    "overlapping_table_regions": [
+      "R132-P006-T03"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R132-2010.pdf",
+    "source_sha256": "b91c65b1998af90b56dafe7b408d97cd5d6815c72222ddbeeb13a5c1e132f322"
+  },
+  {
+    "evidence_id": "R132-P006-B00075",
+    "paper_id": "R132",
+    "pdf_page": 6,
+    "bbox": [
+      54.62446594238281,
+      303.1322021484375,
+      280.39739990234375,
+      311.18304443359375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Table 4\nPerformance comparison with other RS(255,239) decoders.\n",
+    "overlapping_table_regions": [
+      "R132-P006-T03"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R132-2010.pdf",
+    "source_sha256": "b91c65b1998af90b56dafe7b408d97cd5d6815c72222ddbeeb13a5c1e132f322"
+  },
+  {
+    "evidence_id": "R132-P006-B00076",
+    "paper_id": "R132",
+    "pdf_page": 6,
+    "bbox": [
+      48.64799880981445,
+      463.6205139160156,
+      286.3934631347656,
+      555.4298095703125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "the RiBM architecture for solving the key equation. One\nfewer iteration potentially lowers the hardware requirement\nfor some speciﬁc applications. For example, instead of de-\ncreasing the value of the folding factor in the direct folding\napproach, Hsu [14] employed a pre-computation scheme to\nsave one iteration so that the hardware utilization of the re-\nsulting folded architecture could be increased to lower the\nhardware cost.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R132-2010.pdf",
+    "source_sha256": "b91c65b1998af90b56dafe7b408d97cd5d6815c72222ddbeeb13a5c1e132f322"
+  },
+  {
+    "evidence_id": "R132-P006-B00077",
+    "paper_id": "R132",
+    "pdf_page": 6,
+    "bbox": [
+      48.64799880981445,
+      569.4611206054688,
+      228.49188232421875,
+      579.4237060546875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "4.2\nExperimental Results and Comparisons\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R132-2010.pdf",
+    "source_sha256": "b91c65b1998af90b56dafe7b408d97cd5d6815c72222ddbeeb13a5c1e132f322"
+  },
+  {
+    "evidence_id": "R132-P006-B00078",
+    "paper_id": "R132",
+    "pdf_page": 6,
+    "bbox": [
+      48.64697265625,
+      593.4461059570312,
+      286.384521484375,
+      743.7185668945312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Based on the proposed architecture, an RS(255,239) de-\ncoder was coded in Verilog language and synthesized us-\ning Synopsys tools based on TSMC 0.18 μm 1.8 V CMOS\ntechnology. The post-layout simulation shows that our de-\ncoder design can operate at 375 MHz with a total gate count\nof 27,271. The layout view of the proposed RS(255,239)\ndecoder designed with a ﬁrst-in ﬁrst-out (FIFO) buﬀer for\nstoring input symbols is shown in Fig. 3, which has a core\nsize of about 0.68 × 0.68 mm2. Table 4 shows comparisons\nbetween our design and those of related studies. To con-\nsider the scaling eﬀect of fabrication technology, we adopt\nthe deﬁnition of technology scaled normalized throughput\nrate (TSNT) in [14] as\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R132-2010.pdf",
+    "source_sha256": "b91c65b1998af90b56dafe7b408d97cd5d6815c72222ddbeeb13a5c1e132f322"
+  },
+  {
+    "evidence_id": "R132-P006-B00079",
+    "paper_id": "R132",
+    "pdf_page": 6,
+    "bbox": [
+      309.0450134277344,
+      75.13525390625,
+      546.7764282226562,
+      92.75341033935547
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Table 5\nComparison of time and area complexities of the proposed\nME-R architecture and relative BM-based architectures.\n",
+    "overlapping_table_regions": [
+      "R132-P006-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R132-2010.pdf",
+    "source_sha256": "b91c65b1998af90b56dafe7b408d97cd5d6815c72222ddbeeb13a5c1e132f322"
+  },
+  {
+    "evidence_id": "R132-P006-B00080",
+    "paper_id": "R132",
+    "pdf_page": 6,
+    "bbox": [
+      309.0447692871094,
+      246.5489959716797,
+      546.754150390625,
+      276.54241943359375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "(1) The hardware complexity and path delay are estimated in [4].\n(2) A multiplexer has much smaller hardware complexity than a multiplier\ndoes.\n",
+    "overlapping_table_regions": [
+      "R132-P006-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R132-2010.pdf",
+    "source_sha256": "b91c65b1998af90b56dafe7b408d97cd5d6815c72222ddbeeb13a5c1e132f322"
+  },
+  {
+    "evidence_id": "R132-P006-B00081",
+    "paper_id": "R132",
+    "pdf_page": 6,
+    "bbox": [
+      328.8900146484375,
+      293.9898986816406,
+      544.7357177734375,
+      304.32012939453125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "TSNT = (Throughput rate)×(Tech./0.13 μm)/# Gates.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R132-2010.pdf",
+    "source_sha256": "b91c65b1998af90b56dafe7b408d97cd5d6815c72222ddbeeb13a5c1e132f322"
+  },
+  {
+    "evidence_id": "R132-P006-B00082",
+    "paper_id": "R132",
+    "pdf_page": 6,
+    "bbox": [
+      309.04241943359375,
+      312.81622314453125,
+      546.7991333007812,
+      743.721435546875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "As can be seen from the table, the proposed design has the\nbest TSNT for the KES unit. Compared with the latest de-\nsign [11], the proposed design can achieve about 12.7% im-\nprovements in the TSNT index. Note that the comparison of\nthe total gate counts of decoders was made by excluding the\nFIFO required to buﬀer input symbols for error correction.\nIn addition, the total gate count of the SC and CSEE units\nin [8] and [9] are slightly more than ours since their designs\nneed extra pipelined registers and a pipelined multiplier in\nthe CSEE unit to operate at higher clock rates.\nCompared to the RiBM architecture, the proposed\nME-R architecture possesses one fewer iteration and lower\nhardware requirement with the same critical path delay, as\nshown in Table 5. The main diﬀerences between these two\narchitectures are the opposite data ﬂow and diﬀerent initial\nsettings. The opposite data ﬂow comes from the fact that\nthe ME algorithm processes the polynomials starting from\nthe term with the highest degree, while the RiBM algorithm\nis from the one with lowest degree. More importantly, the\nnew initial values of the ME-R algorithm can be manipu-\nlated to reduce the number of iterations and to further sim-\nplify the boundary cells of the corresponding architecture.\nIn contrast, the number of iterations of the RiBM algorithm\nis hard to directly reduce to 2t −1 because complicated op-\nerations are required for computing the new initial setting,\nwhich will result in high area overhead. Even though the\nboundary cell in the RiBM architecture could be simpli-\nﬁed, the total required basic cells are more than those of\nthe ME-R architecture. In consequence, the proposed ME-R\nalgorithm leads to a high-speed, low-complexity architec-\nture. For completeness, Table 5 lists the information of area\nand time complexities of related architectures developed by\napplying the concept of the inversionless BM (iBM) algo-\nrithm in [20] to the typical BM algorithms in [21] and [22].\nNote that the hardware complexity and the path delay esti-\nmation of these two iBM architectures were derived in [4].\nWe choose the two iBM architectures because their design\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R132-2010.pdf",
+    "source_sha256": "b91c65b1998af90b56dafe7b408d97cd5d6815c72222ddbeeb13a5c1e132f322"
+  },
+  {
+    "evidence_id": "R132-P007-B00083",
+    "paper_id": "R132",
+    "pdf_page": 7,
+    "bbox": [
+      48.64799880981445,
+      43.60327911376953,
+      546.7633056640625,
+      59.31810760498047
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1830\nIEICE TRANS. INF. & SYST., VOL.E93–D, NO.7 JULY 2010\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R132-2010.pdf",
+    "source_sha256": "b91c65b1998af90b56dafe7b408d97cd5d6815c72222ddbeeb13a5c1e132f322"
+  },
+  {
+    "evidence_id": "R132-P007-B00084",
+    "paper_id": "R132",
+    "pdf_page": 7,
+    "bbox": [
+      48.64799880981445,
+      78.21351623535156,
+      286.3914489746094,
+      298.6518249511719
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "constraints are similar to ours. Although the two iBM ar-\nchitectures take a smaller hardware resource than ours, they\ndemand a much larger critical path delay and longer latency\nfor solving the key equation. Table 5 reveals that the pro-\nposed ME-R architecture has the shortest latency and the\nsmallest AT complexity.\nSince the proposed architecture is a regular array struc-\nture, we can apply the folding technique to develop an area-\neﬃcient architecture, which consist of about ⌈(6t −2)/f⌉\nmultipliers, ⌈(3t −1)/f⌉adders, 6t registers, and 2t + 2 +\n⌈(3t−1)/f⌉multiplexers, where ⌈⌉denotes the ceiling func-\ntion and f is the folding factor. Compared with the architec-\nture in [14] which requires ⌈8t/f⌉multipliers, ⌈4t/f⌉adders,\n8t registers, and ⌈8t/f⌉multiplexers, the proposed folded\narchitecture has lower hardware complexity with a compa-\nrable operating speed. The proposed folded architecture is\nalso more cost-eﬀective than the pipeline recursive struc-\ntures in [13] and [19] if the pipelined multipliers used in\ntheir work are also employed in our design.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R132-2010.pdf",
+    "source_sha256": "b91c65b1998af90b56dafe7b408d97cd5d6815c72222ddbeeb13a5c1e132f322"
+  },
+  {
+    "evidence_id": "R132-P007-B00085",
+    "paper_id": "R132",
+    "pdf_page": 7,
+    "bbox": [
+      48.65098571777344,
+      312.22259521484375,
+      113.67987060546875,
+      322.1851806640625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "5.\nConclusion\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R132-2010.pdf",
+    "source_sha256": "b91c65b1998af90b56dafe7b408d97cd5d6815c72222ddbeeb13a5c1e132f322"
+  },
+  {
+    "evidence_id": "R132-P007-B00086",
+    "paper_id": "R132",
+    "pdf_page": 7,
+    "bbox": [
+      48.65098571777344,
+      335.94879150390625,
+      286.3766174316406,
+      462.8403625488281
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "This paper presented a high-speed, low-complexity VLSI ar-\nchitecture based on the proposed ME-R algorithm and eval-\nuated its performance for an RS(255,239) decoder design.\nThe proposed architecture can reduce hardware by 30.4%\nas compared to that developed using the original ME-T al-\ngorithm without sacriﬁcing throughput.\nWe also showed\nhow to shorten the latency when solving the key equa-\ntion using the proposed architecture. Experimental results\ndemonstrated the eﬀectiveness of the developed algorithm\nand VLSI architecture. The proposed architecture is well\nsuited for high-speed low-complexity RS decoder design.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R132-2010.pdf",
+    "source_sha256": "b91c65b1998af90b56dafe7b408d97cd5d6815c72222ddbeeb13a5c1e132f322"
+  },
+  {
+    "evidence_id": "R132-P007-B00087",
+    "paper_id": "R132",
+    "pdf_page": 7,
+    "bbox": [
+      48.65098571777344,
+      500.12835693359375,
+      286.36163330078125,
+      521.791015625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "This work was supported in part by the National Science\nCouncil of R.O.C. under contract NSC 96-2221-E-006-296.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R132-2010.pdf",
+    "source_sha256": "b91c65b1998af90b56dafe7b408d97cd5d6815c72222ddbeeb13a5c1e132f322"
+  },
+  {
+    "evidence_id": "R132-P007-B00088",
+    "paper_id": "R132",
+    "pdf_page": 7,
+    "bbox": [
+      55.947017669677734,
+      556.6976318359375,
+      286.3737487792969,
+      743.2442016601562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "[1] S.B. Wicker and V.K. Bhargava, Reed-Solomon Codes and Their\nApplications, IEEE Press, New York, 1994.\n[2] J.L. Massey, “Shift-register synthesis and BCH decoding,” IEEE\nTrans. Inf. Theory, vol.IT-15, no.1, pp.122–127, Jan. 1969.\n[3] H.C. Chang, C.B. Shung, and C.Y. Lee, “A Reed-Solomon product-\ncode (RS-PC) decoder chip for DVD applications,” IEEE J. Solid-\nState Circuits, vol.36, no.2, pp.229–238, Feb. 2001.\n[4] D.V. Sarwate and N.R. Shanbhag, “High-speed architectures for\nReed-Solomon decoders,” IEEE Trans. Very Large Scale Integr.\n(VLSI) Syst., vol.9, no.5, pp.641–655, Oct. 2001.\n[5] H.M. Shao, T.K. Truong, L.J. Deutsch, J.H. Yuen, and I.S. Reed,\n“A VLSI design of a pipeline Reed-Solomon decoder,” IEEE Trans.\nComput., vol.C-34, no.5, pp.393–402, May 1985.\n[6] T.K. Truong, J.H. Jeng, and T.C. Cheng, “A new decoding algorithm\nfor correcting both erasures and errors of Reed-Solomon codes,”\nIEEE Trans. Commun., vol.51, no.3, pp.381–388, March 2003.\n[7] Y.W. Chang, T.K. Truong, and J.H. Jeng, “VLSI architecture of\nmodiﬁed Euclidean algorithm for Reed-Solomon code,” ELSEVIER\nJ. Inform. Sciences, vol.155, pp.139–150, May 2003.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R132-2010.pdf",
+    "source_sha256": "b91c65b1998af90b56dafe7b408d97cd5d6815c72222ddbeeb13a5c1e132f322"
+  },
+  {
+    "evidence_id": "R132-P007-B00089",
+    "paper_id": "R132",
+    "pdf_page": 7,
+    "bbox": [
+      312.3642578125,
+      79.73344421386719,
+      546.7881469726562,
+      395.2698669433594
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "[8] H. Lee, “High-speed VLSI architecture for parallel Reed-Solomon\ndecoder,” IEEE Trans. Very Large Scale Integr. (VLSI) Syst., vol.11,\nno.2, pp.288–294, April 2003.\n[9] S. Lee, H. Lee, J. Shin, and J.S. Ko, “A high-speed pipelined\ndegree-computationless modiﬁed Euclidean algorithm architecture\nfor Reed-Solomon decoder,” Proc. IEEE Int. Symp. Circuits Syst.\n(ISCAS’2007), pp.901–904, May 2007.\n[10] J.H. Baek and M.H. Sunwoo, “New degree computationless mod-\niﬁed Euclidean algorithm and architecture for Reed-Solomon de-\ncoder,” IEEE Trans. Very Large Scale Integr. (VLSI) Syst., vol.14,\nno.8, pp.915–920, Aug. 2006.\n[11] J.H. Baek and M.H. Sunwoo, “Simpliﬁed degree computationless\nmodiﬁed Euclid’s algorithm and its architecture,” Proc. IEEE Int.\nSymp. Circuits Syst. (ISCAS’2007), pp.905–908, May 2007.\n[12] J.H. Baek and M.H. Sunwoo, “Enhanced degree computationless\nmodiﬁed Euclid’s algorithm for Reed-Solomon decoders,” IET Elec-\ntronics Letter, vol.43, no.3, pp.175–176, Feb. 2007.\n[13] H. Lee, “A high-speed low-complexity Reed-Solomon decoder for\noptical communications,” IEEE Trans. Circuits Syst. II, Express\nBriefs, vol.52, no.8, pp.461–465, Aug. 2005.\n[14] H.Y. Hsu, A.Y. Wu, and J.C. Yeo, “Area-eﬃcient VLSI design of\nReed-Solomon decoder for 10 GBase-LX4 optical communication\nsystems,” IEEE Trans. Circuits Syst. II, Express Briefs, vol.43, no.4,\npp.1019–1027, Nov. 2006.\n[15] R.J. McEliece, The Theory of Information and Coding: A Math-\nematical Framework for Communication, Addison-Wesley, MA,\n1977.\n[16] C.H. Wu, C.M. Wu, M.D. Shieh, and Y.T. Hwang, “High-speed,\nlow-complexity systolic designs of novel iterative division algo-\nrithms in GF(2m),” IEEE Trans. Comput., vol.53, no.3, pp.375–380,\nMarch 2004.\n[17] Artisan Components, TSMC 0.18-μm Process 1.8-Volt SAGE-XTM\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R132-2010.pdf",
+    "source_sha256": "b91c65b1998af90b56dafe7b408d97cd5d6815c72222ddbeeb13a5c1e132f322"
+  },
+  {
+    "evidence_id": "R132-P007-B00090",
+    "paper_id": "R132",
+    "pdf_page": 7,
+    "bbox": [
+      312.36590576171875,
+      397.2179870605469,
+      546.7825317382812,
+      554.0018920898438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Standard Cell Library Databook, Sunnyvale, CA, 2003.\n[18] W. Liu, J. Rho, and W. Sung, “Low-power high-throughput BCH\nerror correction VLSI design for multi-level cell NAND ﬂash mem-\nories,” Proc. IEEE Workshop on Signal Process. Syst. (SIPS ’06),\npp.303–308, Oct. 2006.\n[19] B. Yuan, Z.F. Wang, L. Li, M.L. Gao, J. Sha, and C. Zhang,\n“Area-eﬃcient Reed-Solomon decoder design for optical communi-\ncations,” IEEE Trans. Circuits Syst. II, Express Briefs, vol.56, no.6,\npp.469–473, June 2009.\n[20] I.S. Reed, M.T. Shih, and T.K. Truong, “VLSI design of inverse-\nfree Berlekamp–Massey algorithm,” Proc. Inst. Elect. Eng., pt. E,\nvol.138, pp.295–298, Sept. 1991.\n[21] R.E. Blahut, Theory and Practice of Error-Control Codes, Reading,\nAddison-Wesley, MA, 1983.\n[22] E.R. Berlekamp, Algebraic Coding Theory, McGraw-Hill, New\nYork, 1968. (revised ed.—Laguna Hills, Aegean Park, CA, 1984).\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R132-2010.pdf",
+    "source_sha256": "b91c65b1998af90b56dafe7b408d97cd5d6815c72222ddbeeb13a5c1e132f322"
+  },
+  {
+    "evidence_id": "R132-P007-B00091",
+    "paper_id": "R132",
+    "pdf_page": 7,
+    "bbox": [
+      394.08599853515625,
+      627.1412963867188,
+      546.7876586914062,
+      714.5623779296875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Yung-Kuei Lu\nreceived the B.S. and\nM.S. degree in electrical engineering from Na-\ntional Cheng Kung University, Taiwan, in 2000\nand 2005 respectively.\nHe is pursuing his\nPh.D. degree in National Cheng Kung Univer-\nsity, Taiwan, since 2005.\nHis research inter-\nests include VLSI implementation in digital sig-\nnal processing architectures and error control\ncoding.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R132-2010.pdf",
+    "source_sha256": "b91c65b1998af90b56dafe7b408d97cd5d6815c72222ddbeeb13a5c1e132f322"
+  },
+  {
+    "evidence_id": "R132-P008-B00092",
+    "paper_id": "R132",
+    "pdf_page": 8,
+    "bbox": [
+      48.64799880981445,
+      43.60327911376953,
+      546.7769165039062,
+      59.31810760498047
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "LU and SHIEH: HIGH-SPEED LOW-COMPLEXITY ARCHITECTURE FOR REED-SOLOMON DECODERS\n1831\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R132-2010.pdf",
+    "source_sha256": "b91c65b1998af90b56dafe7b408d97cd5d6815c72222ddbeeb13a5c1e132f322"
+  },
+  {
+    "evidence_id": "R132-P008-B00093",
+    "paper_id": "R132",
+    "pdf_page": 8,
+    "bbox": [
+      48.647796630859375,
+      79.65325927734375,
+      286.38946533203125,
+      276.20703125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Ming-Der Shieh\nreceived the B.S. degree\nin electrical engineering from National Cheng\nKung University, in 1984, the M.S. degree\nin electronic engineering from National Chiao\nTung University, Taiwan, in 1986, and the Ph.D.\ndegree in electrical engineering from Michigan\nState University, East Lansing, in 1993. From\n1988 to 1989, he was an engineer at United Mi-\ncroelectronic Corporation, Taiwan. From 1993\nto 2002, he was with the faculty of Department\nof Electronic Engineering, National Yunlin Uni-\nversity of Science & Technology. He received the teaching award from\nNYUST in 1998 and was the department chairman from 1999 to 2002.\nSince 2002, he has been with the Department of Electrical Engineering,\nNational Cheng Kung University, where he is currently a professor. His\nresearch interests include VLSI design and testing, VLSI for signal pro-\ncessing, digital communication, and computer-aided design. He was a gen-\neral co-chair and program co-chair of Asian Test Symposium in 2004 and\n2009, respectively, and is the chair of Tainan Chapter of IEEE Circuits and\nSystems from 2009 to 2010.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R132-2010.pdf",
+    "source_sha256": "b91c65b1998af90b56dafe7b408d97cd5d6815c72222ddbeeb13a5c1e132f322"
+  }
+]

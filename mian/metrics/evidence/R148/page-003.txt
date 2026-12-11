@@ -1,0 +1,120 @@
+Figure 3 .Reed-Solomon decoder using RiBM architecture [7]
+III. AREA EFFICIENT KES BLOCK
+A. TiBM Architcture for KES block
+In the RS decoder, the KES block is the largest block 
+compared with SC and CSEE blocks. The number of PEs 
+in RiBM architecture is 3t+1 [7] and TiBM architecture is 
+2t+2 [6]. Therefore, to reduce the area of the KES block, 
+TiBM architecture used by truncating t-1 PEs. So, 
+reducing the area of KES block means area of RS decoder 
+can be reduce significantly. Also, as the more error 
+correcting 
+capability 
+(t)
+increases, 
+the 
+hardware 
+complexity can be reduced more.
+Fig. 4 (a) shows the data flow of 2t times in the RiBM 
+algorithm for the RS (255,239) decoder .The parts of the 
+dotted line have always zero values regardless of the 
+number of errors. So, these fixed zero values and the 
+unnecessary t-1 PEs in the RiBM architecture removed. 
+Fig.4 (b) shows the data flow of the proposed TiBM 
+architecture in which the fixed zero values are removed 
+and remaining values are merged.
+Figure 4.Data flow of 2t times for RS (255,239) code,(a) RiBM 
+architecture (b) TiBM  architecture [6]
+IV. Proposed Architecture 
+In this paper, pipelined RS decoders using TiBM algorithm 
+is proposed with the aim of reducing the hardware 
+complexity and improving the clock frequency in the RS 
+decoders.  This design  also use the pipelined GF
+multiplier in the syndrome calculation block, KES block, 
+Forney block,  Chien search block and error correction 
+block for the enhanced clock frequency and provides low 
+complexity as compared to the conventional ME algorithm 
+architectures.
+             Figure 5 .Propose Architecture of RS Decoder [6]
+TABLE I
+COMPARISON TABLE FOR KES BLOCK
+Architecture
+TiBM
+Propose
+[6]
+RiBM
+[1]
+JIT-
+FMEA
+[3]
+E-
+DCME
+[4]
+r-
+DCME
+[5]
+Error correction 
+capability
+t=8
+t=8
+t=8
+t=8
+t=8
+Gate count of 
+KES block
+13500
+18100
+-
+18000
+11400
+Latency of KES 
+block
+2t=16
+2t=16
+(2t)2-1
+=257
+2t-1
+=15
+4t2+4
+=260
+       TABLE II
+COMPARISON FOR VARIOUS RS (255,239) DECODER
+Architecture
+Proposed
+TiBM
+PRiBM
+[7]
+PDCME
+[10]
+ME
+[2]
+DCME
+[8]
+Syndrome
+6,950
+6,950
+3000
+3000
+3000
+KES
+13,500
+27,900
+42,850
+55,550
+21,760
+Chien ,Forney,
+Error control
+8,750
+8,750
+5,550
+4.100
+17,533
+Total of gates
+29,200
+43,600
+51,400
+62,600
+42,313
+2014 2nd International Conference on Devices, Circuits and Systems (ICDCS)
+3
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 11:09:25 UTC from IEEE Xplore.  Restrictions apply. 

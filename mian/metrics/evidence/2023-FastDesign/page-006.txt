@@ -1,0 +1,127 @@
+ADP of our architecture is 25% less than the design
+in [6]. For a more comprehensive explanation, it can
+be pointed out that our proposed hardware design
+involves less delay time than [6] while only increase
+few area usage when considering the number of
+LUTs, FFs and BRAMs.
+Moreover, we will give the latest results of three
+PKE and KEM candidates in NIST’s standardiza-
+tion process: BIKE, Classic McEliece, and HQC.
+Their timing and area are listed in Table II. Since
+we use the same SHAKE256 module as [6], we
+also have the problems that the SHAKE256 module
+limits the maximum clock frequency of all primi-
+tives. Therefore, the dual clock design is applied
+in our proposed architecture, which can ensure
+that the SHAKE256 module is able to work at a
+lower frequency but the other modules at a higher
+frequency.
+As Table II shows, our proposed architecture
+can perform key generation in 0.11ms, encapsula-
+tion in 0.22ms, and decapsulation in 0.38ms, with
+slightly more logic resources like LUTs and FFs.
+The result of Encapsulation, Decapsulation, and
+Key Generation are all faster than the state-of-the-
+art works for HQC-128. In addition, our hardware
+design achieves the fastest Key Generation and
+Decapsulation among all candidates and the speed
+of Encapsulation is faster than all other candidates
+except BIKE design. In summary, our proposed
+architecture can achieve the high-speed process of
+encryption with as little area as possible, which
+can meet the requirements in the fourth round of
+standardizing cryptographic primitives exactly.
+V. CONCLUSION
+This paper presents an improved hardware design
+for HQC. The proposed design consumes small
+logic resources while achieving high speed with the
+aid of a low-latency polynomial multiplication mod-
+ule and two decoders based on efﬁcient decoding
+algorithms. The implementation results demonstrate
+that our architecture outperforms prior works. In
+particular, it leads to a reduction of 25% on ADP
+in decryption compared to the latest one for the
+HQC-128. Additionally, the proposed optimization
+methods are also suitable for the HQC-192 and
+HQC-256 versions.
+VI. ACKNOWLEDGMENTS
+This work was supported in part by the National
+Natural Science Foundation of China under Grant
+62174097, in part by the Key Research of Jiangsu
+Province of China under Grant BE2022098, and in
+part by the National Key R&D Program of China
+under Grant 2022YFB4400604. (Corresponding au-
+thors: Suwen Song; Zhongfeng Wang.)
+REFERENCES
+[1] G. Alagic, G. Alagic, J. Alperin-Sheriff, D. Apon,
+D. Cooper, Q. Dang, Y.-K. Liu, C. Miller, D. Moody,
+R. Peralta et al., “Status report on the ﬁrst round of the
+NIST post-quantum cryptography standardization process,”
+2019.
+[2] J. Bos, L. Ducas, E. Kiltz, T. Lepoint, V. Lyubashevsky,
+J. M. Schanck, P. Schwabe, G. Seiler, and D. Stehle,
+“CRYSTALS - Kyber: A CCA-secure module-lattice-based
+KEM,” in 2018 IEEE European Symposium on Security
+and Privacy, 2018, pp. 353–367.
+[3] N. Aragon, P. L. Barreto, S. Bettaieb, L. Bidoux, O. Blazy,
+J.-C. Deneuville, P. Gaborit, S. Gueron, T. G¨uneysu, C. A.
+Melchor, R. Misoczki, E. Persichetti, N. Sendrier, J.-P.
+Tillich, and G. Z´emor, “BIKE: Bit ﬂipping key encapsula-
+tion,” 2017.
+[4] H. Singh, “Code based cryptography: Classic McEliece,”
+CoRR, vol. abs/1907.12754, 2019. [Online]. Available:
+http://arxiv.org/abs/1907.12754
+[5] L.-P. Wang, “Loong: a new IND-CCA-secure code-based
+KEM,” in 2019 IEEE International Symposium on Infor-
+mation Theory (ISIT), 2019, pp. 2584–2588.
+[6] S. Deshpande, M. Nawan, K. Nawaz, J. Szefer, and C. Xu,
+“Towards a fast and efﬁcient hardware implementation of
+HQC,” IACR Cryptol. ePrint Arch., vol. 2022, p. 1183,
+2022.
+[7] C. Aguilar-Melchor, J.-C. Deneuville, A. Dion, J. Howe,
+R. Malmain, V. Migliore, M. Nawan, and K. Nawaz,
+“Towards automating cryptographic hardware implementa-
+tions: a case study of HQC,” in Code-Based Cryptography:
+10th International Workshop, CBCrypto 2022, Trondheim,
+Norway, May 2930, 2022, Revised Selected Papers, p.
+6276.
+[8] Y. Tu, P. He, C. K. Koc, and J. Xie, “Leap: Lightweight and
+efﬁcient accelerator for sparse polynomial multiplication of
+HQC,” IEEE Transactions on Very Large Scale Integration
+(VLSI) Systems, pp. 1–5, 2023.
+[9] S. Deshpande, S. M. d. Pozo, V. Mateu, M. Manzano,
+N. Aaraj, and J. Szefer, “Modular inverse for integers
+using fast constant time GCD algorithm and its applica-
+tions,” in 2021 31st International Conference on Field-
+Programmable Logic and Applications (FPL), 2021, pp.
+122–129.
+[10] E. Montagne and R. Surs, “Systolic sparse matrix vector
+multiply in the age of tpus and accelerators,” in 2019
+Spring Simulation Conference (SpringSim), 2019, pp. 1–
+10.
+[11] M. Hashemipour-Nazari, K. Goossens, and A. Balatsoukas-
+Stimming,
+“Hardware
+implementation
+of
+iterative
+projection-aggregation decoding of Reed-Muller codes,”
+in ICASSP 2021 - 2021 IEEE International Conference on
+Acoustics, Speech and Signal Processing (ICASSP), 2021,
+pp. 8293–8297.
+[12] X. Zhang, “VLSI architectures for Reed Solomon codes:
+Classic, nested, coupled, and beyond,” IEEE Open Journal
+of Circuits and Systems, vol. 1, pp. 157–169, 2020.
+[13] Y. Wu, “New scalable decoder architectures for Reed
+Solomon codes,” IEEE Transactions on Communications,
+vol. 63, no. 8, pp. 2741–2761, 2015.
+[14] P.-J. Chen, T. Chou, S. Deshpande, N. Lahr, R. Nieder-
+hagen, J. Szefer, and W. Wang, “Complete and improved
+FPGA implementation of Classic McEliece,” IACR Trans-
+actions on Cryptographic Hardware and Embedded Sys-
+tems, no. 3, pp. 71–113, 2022.
+[15] J. Richter-Brockmann, J. Mono, and T. Gneysu, “Folding
+BIKE: Scalable hardware implementation for recongurable
+devices,” IEEE Transactions on Computers, vol. PP, pp.
+1–1, 05 2021.
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 10:43:39 UTC from IEEE Xplore.  Restrictions apply. 

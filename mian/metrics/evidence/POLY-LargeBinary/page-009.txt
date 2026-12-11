@@ -1,0 +1,99 @@
+D. Zoni et al.: Flexible and Scalable FPGA-Oriented Design of Multipliers for Large Binary Polynomials
+TABLE 2. Available resources on Artix-7 12 and Artix-7 200 FPGAs.
+B. EXPERIMENTAL SETUP
+1) HARDWARE SETUP
+The architecture for binary polynomial multiplication dis-
+cussed in Section III has been described in SystemVerilog
+and it has been implemented using the Xilinx Vivado 2018.2
+hardware design suite. The experimental evaluation has been
+carried out on two FPGAs from the mid-range Xilinx Artix-7
+family. The Artix-7 12 (xc7a12tcsg325-1) and the Artix-7
+200 (xc7a200tsbg484-1) are respectively the lowest-end and
+the highest-end FPGAs of the Xilinx Artix-7 family (see
+details in Table 2). Each design has been implemented con-
+sidering a 143 MHz operating frequency, i.e., a 7 ns clock
+period. It is worth noticing that for each considered FPGA
+we only reported the best multiplier conﬁguration, i.e., the
+feasible one providing the best performance in terms of the
+time to compute the entire multiplication. Such conﬁgura-
+tions have been identiﬁed after an extensive design space
+exploration which considered three parameters: i) the number
+of iterations of the Karatsuba algorithm, ii) the parallel or
+serial implementation of the compute stage for each iteration,
+and iii) the internal bandwidth of the multiplier. We note that
+the internal bandwidth, i.e., BW, has been ﬁxed at 64 bits, to
+match the bandwidth of the BRAM memories implemented
+in Xilinx Artix-7 FPGAs, thus delivering the optimal data
+transfer.
+2) SOFTWARE SETUP
+We used the gf2x C library [30] (version 1.3.0) as the software
+reference to compare the performance of the implemented
+hardware multipliers. The gf2x C library implements the
+Karatsuba, Toom-Cook and, for very large polynomials, FFT
+multiplication algorithms; it represents the state-of-the-art for
+software-implemented large binary polynomial multiplica-
+tions. To provide a representative comparison, we tuned the
+library according trough its automatic tuning procedure to
+select the most appropriate multiplication algorithm depend-
+ing on the underlying hardware and polynomial degree. The
+experimental evaluation of the software-implemented multi-
+plication has been carried out on an Intel Core i7-6700HQ
+processor forcing a ﬁxed operating frequency of 3.5 GHz to
+avoid performance variability due to the power management
+controller. For each value of p as deﬁned in the LEDAcrypt
+PKC use case, the execution time of the software reference
+was obtained by averaging 10000 execution times for a single
+multiplication. For each polynomial degree, measurements
+were taken only after a warm-up run of 1000 multiplications.
+3) FUNCTIONAL VALIDATION
+The functional validation is meant to check the correctness
+of the multiplication results obtained from the hardware
+FIGURE 6. Hardware setup for the functional assessment of the proposed
+binary multiplier. The hardware setup is made of three parts. The UART
+module allows the communication between the host computer and the
+Functional Validation Architecture. The FPGA controller
+(FPGACtrl) coordinates the communication with the host computer and
+the hardware execution of the binary multiplication. The multiplier
+(MultiplierTop) implements the version of the proposed binary
+multiplier architecture optimized for the underlying FPGA .
+implementation of our multiplier template architecture. We
+employed the gf2x C library [30] (version 1.3.0) as the ref-
+erence for our functional validation. In particular, for each
+polynomial degree deﬁned in the LEDAcrypt public-key
+cryptosystem, i.e. the 9 conﬁgurations reported in Table 1, we
+collected the results of the software execution of 10000 multi-
+plications where the input binary polynomials were randomly
+generated. The same multiplications have been computed
+through both the post-implementation (timing) simulation
+and the board prototype execution of different implementa-
+tions of our multiplier template architecture. For the post-
+implementation (timing) simulation, we implemented our
+multiplier targeting the Xilinx Artix-7 12 (xc7a12tcsg325-1)
+and the Xilinx Artix-7 200 (xc7a200tsbg484-1) FPGAs. For
+the board prototype execution, we implemented our multi-
+plier targeting the Digilent Nexys 4 DDR FPGA board, which
+features a Xilinx Artix-7 100 (xc7a100tcsg324-1) FPGA.
+In particular, we implemented a performance-optimized
+instance of our multiplier for each combination of the
+nine LEDAcrypt conﬁgurations and the three considered
+FPGAs, i.e., Xilinx Artix-7 12, Xilinx Artix-7 100 and Xil-
+inx Artix7 200. Each one of the 27 implemented multipliers
+executes the 10000 multiplications and the output results are
+compared with the output of the corresponding software-
+executed multiplication.
+A functional validation architecture (FVA) is employed
+to provide a uniﬁed validation infrastructure for both the
+post-implementation (timing) simulations and the board pro-
+totype executions (see Figure 6).
+The FVA is made of
+three parts. The FPGA controller (FPGACtrl) communi-
+cates with the host computer to collect the input polynomials
+and to return the multiplication results. The UART mod-
+ule (UART) ensures a simple yet effective communication
+channel between the FPGA controller and the host computer.
+The MultiplierTop block represents the performance-
+optimized implementation of our binary multiplier template
+architecture that is speciﬁcally tailored for each combination
+of FPGA and LEDAcrypt conﬁguration.
+VOLUME 8, 2020
+75817

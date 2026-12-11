@@ -1,0 +1,135 @@
+3
+decoding for HQC in order to determine the minimum RS
+codeword length that achieves the target DFR. The derivation
+incorporates the concatenated RM and RS structure of HQC
+into the probabilistic analyses of the AgrawalVardy bound
+[16], which is tighter than the bound from [20].
+Let Pr(Fi) denote the probability that the i-th decoding
+trial with 2i erasures in GMD fails (0 ≤i ≤t). The overall
+GMD decoding fails only if all trials fail, and its probability
+is Pr(FGMD) = Q
+0≤i≤t Pr(Fi). Since each Pr(Fi) < 1,
+Pr(FGMD) < mini Pr(Fi). Let Ei be the number of errors
+outside of the erasure set in the i-th decoding trial. Then
+Pr(Fi) = Pr(Ei > t−i). In [16], it was assumed that the soft
+inputs to the GMD decoder are independent and identically
+distributed (i.i.d.). Hence, Ei follows a binomial distribution,
+which is approximated as B(nRSqi, ϵi). Here, qi denotes the
+probability that a decoder input symbol is outside of the
+erasure set and ϵi is the probability that a symbol outside of the
+erasure set is erroneous in the i-th decoding trial. Formulas for
+computing qi and ϵi are given in [16] for the case that the RS
+decoder inputs come from AWGN channel. Since Ei follows
+binomial distribution, the Chernoff bound in Kullback-Leibler
+divergence form [21] can be applied to derive
+Pr(Fi) ≤exp
+
+−nRSqiD
+ t −i
+nRSqi
+ϵi
+
+,
+(1)
+where D(x∥y) = x ln x
+y + (1 −x) ln 1−x
+1−y is the Kullback–
+Leibler divergence. An upper bound of the GMD decoding
+failure is the minimum of the values in (1) over 0 ≤i ≤t.
+In the HQC scenario, the soft inputs of RS decoder come
+from RM decoding. Although the inputs are discrete instead of
+continuous values as in the case of AWGN channel, they are
+also i.i.d. Hence, the upper bound in (1) still applies. However,
+the formulas for qi and ϵi presented in [16] for AWGN can
+not be used. It is difﬁcult to develop closed-form formulas for
+qi and ϵi from RM decoding results. Instead, these values can
+be derived from simulations over a large number of samples,
+such as 109. Plugging them into (1), the upper bounds of the
+DFRs for GMD decoding of different codeword lengths can be
+derived. The DFR upper bounds of HQC-128 with RS codes
+with different nRS but the same kRS = 16 are plotted in Fig.
+1. It can be observed that nRS = 36 is sufﬁcient to reach a
+DFR below 2−128 when GMD decoding is employed. As a
+result, n is reduced from 17669 as listed in Table I to 13829,
+which is the smallest prime larger than mnRMnRS = 13824.
+This leads to a key length reduction of 1-13829/17669=22%.
+V. HARDWARE ARCHITECTURES AND COMPARISONS
+This section proposes efﬁcient hardware architectures for
+GMD RS decoding optimized for the short and low-rate
+codes used in HQC. The hardware complexity is analyzed
+and compared with those of prior designs using erasure-only
+decoding [15] and hard-decision decoding [12], [13].
+In HQC decryption, c′ = v −uy is ﬁrst computed. The
+polynomial multiplication can be implemented using the shift-
+and-add architectures proposed in [12], [13]. Then, the lowest
+mnRM · nRS coefﬁcients of c′ are split into nRS segments
+of m groups, each of which has nRM bits. These bits are
+mapped to +1 or -1 and the values from the m groups are
+Syndrome 
+computation
+KES
+α0,α1,…,α2t-1
+r
+Erasure 
+addition
+ 
+Polynomial 
+selection
+Magnitude 
+computation
+error-only decoding
+buffer
+Fig. 2. Block diagram of the one-pass GMD RS decoder.
+added up component wise to generate nRM integers, which
+form the inputs to the RM decoder. In the RM decoding,
+the inputs ﬁrst go through FHT, which computes a vector of
+nRM integers. The FHT can be implemented using the iterative
+butterﬂy architecture in [22], which has log2 nRM stages of
+nRM adders. Then a binary tree ﬁnds the max1 value in the
+FHT output vector and its index, which is concatenated with
+the sign bit of max1 to form the RM decoder output symbol.
+One RM decoder is employed in our design. It carries out nRS
+RM decoding one after another. The max1 value of each RM
+decoding is sent to a sorter that orders the 2t smallest values.
+The sorter can be implemented using the insertion machine in
+[23] with 2t cells, each consisting of a register, a multiplexer,
+and a comparator. Since each RM decoding takes multiple
+clock cycles, the folding technique can be applied to reduce
+the sorter area.
+The vector of nRS RM output symbols, denoted by r =
+[rnRS−1, · · · , r1, r0], along with the ordered list of the 2t
+least reliable symbols, denoted by α0, α1, · · · , α2t−1, are the
+inputs to the GMD decoder, whose block diagram is shown in
+Fig. 2. First, error-only decoding is carried out on r. Deﬁne
+r(X) = rnRS−1XrRS−1 + · · · + r1X + r0. The syndrome
+computation is to compute Sj = r(αj) (1 ≤j ≤2t), where α
+is a primitive element of GF(2kRM ). Applying the Horner’s
+rule, each syndrome can be computed by a feedback loop
+consisting of a constant multiplier, an adder, and a register.
+2t units of such feedback loops compute all the syndromes
+in nRS clock cycles. Then the ePIBM architecture [18] can
+be utilized to compute the error locator polynomial Λ(X)
+and its auxiliary polynomial B(X). The fully parallel ePIBM
+architecture consists of 2t + 1 processing elements, each of
+which has two multipliers, one adder, two multiplexers, and
+two registers. It can complete the KES step in 2t clock cycles.
+Similarly, the folding technique can be adopted to reduce the
+area at the cost of increasing the latency. The polynomial
+selection block in Fig. 2 carries out Chien search on Λ(X),
+which is implemented by an array of constant multipliers
+[24]. If its root number equals its degree, then the error-only
+decoding is considered successful. If Λ(α−l) = 0, then rl is
+erroneous, and the error magnitude is computed by using the
+HoriguchiKötter formula [18] as
+el = γΛ0α−l·2t/B(α−l)Λodd(α−l),
+(2)
+where γ is a value from the last iteration of the ePIBM
+algorithm and Λ0 is the constant coefﬁcient of Λ(X). B(α−l)
+can also be computed by the Chien search architecture.
+Instead of carrying out the KES for each error-and-erasure
+vector separately, the algorithms in [24]–[26] can be adopted
+to derive the locator and auxiliary polynomials of each test
+vector in one run. The one-pass GMD scheme in [24] employs
+the interpolation-based RS decoding. Although it achieves
+signiﬁcant savings over the Kötter’s one-pass GMD [25]
+for high-rate RS codes, it would involve three instead of

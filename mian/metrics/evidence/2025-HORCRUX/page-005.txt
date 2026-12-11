@@ -1,0 +1,55 @@
+Alessandra Dolmeta, Valeria Piscopo et al.
+5
+hardware acceleration of Kyber symmetric primitives on a 32-bit RISC-V core using
+official (Zkne, Zknh) and custom-ISEs (Xkyber). [JDH+25] presents one of the first highly
+optimized assembly software implementations to deploy Kyber and Dilithium on 64-bit
+RISC-V ISA, but purely software. [KA20] provides an efficient and flexible NTT solution
+through application-specific dynamic instruction scheduling, memory dependence predic-
+tion, and datapath optimizations. [KGHRM23] implements an instruction set capable of
+accelerating any algorithm based on finite field arithmetic F2m. [LQYW24] implements a
+compact ISE for Kyber, implementing k2-reduction into an instruction for the butterfly
+transformation, and auxiliary instructions to facilitate the rearranging of NTT’s coefficients.
+[LVC24] focuses on SPHINCS+: a tightly coupled round-based design is used to accelerate
+the Keccak and Haraka hash functions. [MBB+23] implements a lightweight custom
+Arithmetic Logic Unit (ALU), used in parallel to the regular ALU, to accelerate the NTT
+computations for both Kyber and Dilithium, extending the RISC-V ISA by five new custom
+instructions for each algorithm. [NDMZ+21] proposes a dedicated PQC ALU, embedded
+directly in the pipeline of a RISC-V processor, to accelerate NTT and its inverse for both
+Kyber and Dilithium. [Saa24] presents SLotH, accelerating all SLH-DSA parameters and
+features with a SHAKE and a SHA-2 unit. [SOSK23] proposes an ISE to accelerate the
+polynomial arithmetic and sampling of the OpenTitan Big Number Accelerator. The
+hardware is then tested on the Dilithium verify operation. [WZZ+24] proposes an opti-
+mized hardware-software co-design for Kyber and Dilithium, accelerating specific parts
+with a customized accelerator, utilizing assembly instructions for others, and leveraging
+a multi-core acceleration scheme for certain tasks. In [YLW+25], a fine-grained, tightly
+coupled component accelerates the Keccak operation of SHA-3 to optimize SLH-DSA. A
+customized SIMD ALU, along with a SIMD register file, is used to parallelize the execution
+of Keccak steps, avoiding bottlenecks driven by data dependencies. [YSZ+24] presents a
+hardware processor for lattice-based PQC, implementing key primitives to enable practical
+deployment on resource-constrained devices. [ZZYH24] implements a coprocessor that
+includes a SHA-3 accelerator, adding 7 custom instructions.
+The study most closely aligned with our work is the coprocessor design in [LKKK22],
+which introduces RISC-V ISA extensions for NIST PQC standards via the CV-X-IF
+interface. Although no performance figures are reported in that paper, the architecture
+is further detailed and evaluated in [LKK23]. Their RISC-V extension covers Keccak-f
+permutations, NTT with Montgomery-based modulo reductions, binomial and rejection
+sampling routines, finite-field and conditional arithmetic operations, and direct access to
+dedicated coprocessor registers, supporting both the finalized post-quantum algorithms
+and fourth-round PQC candidates.
+However, their coprocessor only reports metrics
+for individual submodules—no end-to-end algorithm results, and still lacks integrated
+benchmarks across all supported schemes.
+Table 1 summarizes the main contributions of the most relevant related works. For
+each paper, it is indicated which cryptographic primitives or components are targeted
+by the proposed hardware accelerators, grouped by scheme. The classification includes
+four categories: symmetric primitives such as (Keccak)-based hashing (Sym.Prim.),
+polynomial operations such as NTT/INTT multiplications or modular reductions (Poly),
+sampling mechanisms such as CBD or rejection sampling (Sampler), and data compression
+routines for reducing the size of ciphertexts and public keys (Compress). This organization
+enables a direct comparison of the covered functional blocks and highlights the completeness
+of our proposed architecture across ML-KEM, ML-DSA, SLH-DSA, and HQC.
+Additional related works include designs targeting different primitives or HW/SW co-
+design approaches [AMI+23, ALCZ20, BDC20, FSMG+19, MSS24, RLC+25, XHY+20].
+Lightweight cryptography accelerators are discussed in [CGM+22, TGMD20], masked
+HW/SW implementations in [FBR+21], and cryptographic ISA extensions with side-
+channel protections in [MNP+20, MP21]. Moreover, a recent article outlines lowRISC’s

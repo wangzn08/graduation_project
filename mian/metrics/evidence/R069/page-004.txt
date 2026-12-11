@@ -1,0 +1,189 @@
+{x0s,x0}
+{x1s,x1}
+{x2s,x2}
+{x3s,x3}
+0
+1
+0
+1
+0
+1
+0
+1
+x0s
+x1s
+x2s
+x3s
+x0
+x1
+x2
+x3
+x0r
+x1r
+x2r
+x3r
+0
+1
+0
+1
+0
+1
+x1
+x2
+x3
+x1r
+x2r
+x3r
+(~x1s)
+(~x2s)
+(~x3s)
+C
+L
+A
+sum
+carry
+0
+1
+(~sum1)+1
+sum1
+carry1
+C
+L
+A
+sum
+carry
+0
+1
+(~sum1)+1
+sum1
+carry1
+C
+L
+A
+sum
+carry
+0
+1
+(~sum1)+1
+sum1
+carry1
+C
+L
+A
+sum
+carry
+0
+1
+(~sum1)+1
+sum1
+carry1
+x0
+x1
+x2
+x3
+{carry1,y0}
+{carry1,y1}
+{carry1,y2}
+{carry1,y3}
+inputs
+outputs
+z0
+z1
+z2
+z3
+z1r
+z2r
+z3r
+Signed carry save
+reduction tree 1
+Signed carry save
+reduction tree 2
+Signed carry save
+reduction tree 3
+Signed carry save
+reduction tree 4
+2’s comp
+lement
+2’s comp
+lement
+2’s comp
+lement
+2’s comp
+lement
+2-to-1 multilexer
+Figure 5.
+Proposed 4-point 1D-discrete Hadamard transform architecture
+Table I
+NUMBER OF n-BITS CLA/CSA STAGES IN WORST PATH OF DIFFERENT N-POINT 1D-DHT ARCHITECTURES WITH INPUTS OF n-BITS WIDE
+No. of CLA stages
+No. of CSA stages
+Others
+Conventional [5]
+2(log2N)
+-
+-
+Linear systolic array [6]
+2(log2N) −2
+2
+-
+Distributed arithmetic [8]
+4
+-
+T(LUT)
+Proposed
+2
+log2N
+-
+process. In column process, each row of transposed buffer
+matrix is 1D transformed and results are the required 2D-
+transformed values. Figure 6 shows the 4×4-point 2D-DHT.
+During row process, each row of 4 × 4-input matrix is 1D
+transformed and the results are stored in each row of 4 × 4-
+buffer. During column process, each column of 4 × 4-buffer
+matrix is 1D transformed and the results are the required
+2D-DHT values.
+In general, two 1D-DHT’s are used for row and column
+processes. Here one of the 1D-DHT will be idle during each
+process (row or column). So hardware utilization for each
+1D-DHT is 50% during the entire process. This problem can
+be solved by using only one 1D-DHT hardware for both row
+and column processes. In this case, hardware utilization of
+1D-DHT will be always full. In Figure 7, sel is used to
+select row or column process. During row process, inputs
+are taken from input signal matrix (input ports), which are
+represented as x(i, 0), x(i, 1), x(i, 2), and x(i, 3). Here i
+is varied from 0 to 3. During column process, inputs are
+taken form transposed 4 × 4 buffer matrix (feedback ports),
+which are represented as z(0, i), z(1, i), z(2, i), and z(3, i).
+The outputs of 4 × 4-proposed 1D-DHT are y(i, 0), y(i, 1),
+y(i, 2), and y(i, 3). During ﬁrst clock cycle, y(0, 0) will be
+sent to the ﬁrst row of transpose buffer. During second, third,
+and fourth clock cycles, y(0, 1), y(0, 1), and y(0, 3) will be
+1D
+1D
+1D
+1D
+ 4X4 input matrix                       row process (buffer)           column process
+x00  x01  x02  x03 -----1D-----> r00  r01  r02  r03            c00  c01  c02  c03
+x10  x11  x12  x13 -----1D-----> r10  r11  r12  r13            c10  c11  c12  c13
+x20  x21  x22  x23 -----1D-----> r20  r21  r22  r23            c20  c21  c22  c23
+x30  x31  x32  x34 -----1D-----> r30  r31  r32  r33            c30  c31  c32  c33
+Figure 6.
+Example for row and column process of 4 × 4-point 2D-DHT
+sent to the second, third, and fourth rows of transpose buffer
+respectively. Therefore a column of 4-to-1 multiplexers are
+used to receive the outputs from 1D-DHT. The 2-bit select
+line for all the 4-to-1 multiplexers will be incremented
+during each clock cycle by 2-bit up counter. The ﬁrst four
+cycles are used to complete the four 1D-DHT’s (1D-DHTs
+of four rows) of input matrix. Therefore, 8 clock cycles are
+required to complete 4 × 4-2D DHT. In general, 2N clock
+cycles are required to complete N ×N-2D DHT, where ﬁrst
+N clock cycles are used for row process and second N clock
+cycles are used for column process. So the same proposed
+1D-DHT hardware can be used to ﬁnd 2D-DHT and the
+hardware utilization for proposed 1D-DHT is 100% during
+128
+141
+143
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 11:06:17 UTC from IEEE Xplore.  Restrictions apply. 

@@ -1,0 +1,2528 @@
+[
+  {
+    "evidence_id": "R123-P001-B00001",
+    "paper_id": "R123",
+    "pdf_page": 1,
+    "bbox": [
+      158.4856719970703,
+      101.35314178466797,
+      449.9932861328125,
+      161.55020141601562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Nan Jiang, Kewu Peng, and Zhixing Yang\nState Key Laboratory on Microwave & Digital Communications\nTsinghua National Laboratory for Information Science and Technology\nTsinghua University, Beijing 100084, China\nEmail: jn06@mails.tsinghua.edu.cn\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P001-B00002",
+    "paper_id": "R123",
+    "pdf_page": 1,
+    "bbox": [
+      48.96133041381836,
+      190.58692932128906,
+      300.05633544921875,
+      339.0166931152344
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Abstract—A new low-complexity Reed-Solomon decoder is\npresented in this paper. The proposed RS decoder features a\nnovel time-sharing scheme of decoding elements, and thus a\nlow complexity for hardware implementation. After existing RS\ndecoding algorithms are investigated, the algorithms with lower\ncomplexities are introduced in the decoder. The regular architec-\nture for inversion-free Berlekamp-Massey algorithm of ﬁnding\nthe error-locator polynomial is employed and further exploited\nfor computing syndromes and determining the error pattern,\ntwo other phases of RS decoding. As shown in synthesis results,\nthe FPGA resource is reduced by about 75% in contrast to\nthat of the conventional decoder. Attaining signiﬁcant reduction\nof hardware complexity, the proposed decoding architecture is\ncompetent for efﬁciency-demanding systems, in particular for\nwireless and mobile communication systems.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P001-B00003",
+    "paper_id": "R123",
+    "pdf_page": 1,
+    "bbox": [
+      48.96039962768555,
+      368.513427734375,
+      300.06768798828125,
+      726.0112915039062
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Communication and broadcasting systems, particularly\nwireless systems, often incur channel impairments. Thus, the\nuse of error correcting codes is essential. Originally discovered\nby I. S. Reed and G. Solomon in 1960, Reed-Solomon (RS)\ncode is one of the most widely used error correcting codes.\nAs a class of nonbinary linear cyclic codes, RS codes perform\nwell against burst noise, and have been employed in many\napplications, such as digital multimedia broadcasting, wireless\nand mobile communications, optical communications, and data\nstorages [1].\nRecently reported RS decoders for optical communications\nhave achieved throughputs of several Gb/s [2], [3]. However,\nas a result of restricted frequency bandwidths, the throughputs\nof wireless communication systems are usually much lower\nthan those of wired wideband systems. Moreover, mobile and\nwireless systems are demanding for reduction in hardware\ncomplexity. RS decoders with low complexity are intensely\ndemanded, due to recently growing interests in wireless and\nmobile multimedia transmission systems.\nThe common algebraic decoding of RS codes mainly con-\nsists of three phases: computing syndromes (CS), ﬁnding\nthe error-locator polynomial (FEP), and determining the error\npattern (DEP). Among the phases, FEP is the most complex\none, which can be solved by modiﬁed Euclidean algorithm\n(ME) [4] or Berlekamp-Massey algorithm [5]. Divisions in\nevery recurrence of Berlekamp-Massey algorithm cost consid-\nerable computing resource and storage capacity. Inverse-free\nBerlekamp-Massey (iBM) algorithm [6] has been proposed\nto eliminate the divisions in BM. Compared with ME, iBM\ncan be implemented with a regular hardware architecture of\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P001-B00004",
+    "paper_id": "R123",
+    "pdf_page": 1,
+    "bbox": [
+      311.9730224609375,
+      190.0135040283203,
+      563.0504150390625,
+      320.2247314453125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "lower complexity [2], [3], [6]. In this paper, a decoder with\nlow complexity is derived. Our work was motivated by the\nobservation, that the architectures of the three decoding steps\nare fairly similar, and, thus, some hardware modules can\nbe sequentially shared among the three steps to reduce the\ncomplexity of decoder.\nThe rest of the paper is organized as follows. A brief\noverview on RS codes is given in section II. In section III,\nafter investigating the existing algorithms for decoding, the\nnovel low-complexity RS decoder is presented. And in section\nIV, conclusion remarks are drawn to summarize this paper.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P001-B00005",
+    "paper_id": "R123",
+    "pdf_page": 1,
+    "bbox": [
+      311.9763488769531,
+      353.4565124511719,
+      563.053466796875,
+      483.6395568847656
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "In this section, a brief overview on arithmetic, encoding and\ndecoding of RS codes is presented.\nAn RS (N, K, m) code, with code word length N and\ndata word length K, is a linear cyclic code, whose m-bit\nsymbols are elements over ﬁnite ﬁeld (also called Galois\nField), GF(2m). For this code, the minimum distance of\ncodewords is δ = N −K + 1, and t symbol errors are able to\nbe corrected, where t = ⌊(N −K)/2⌋. RS codes achieve\nthe Singleton bound on word distance of linear codes [7].\nTherefore, in the literature [7], [8], it is remarked that RS\ncodes are maximum distance separable (MDS).\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P001-B00006",
+    "paper_id": "R123",
+    "pdf_page": 1,
+    "bbox": [
+      311.97998046875,
+      515.3505249023438,
+      563.0646362304688,
+      622.7877807617188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "A ﬁnite ﬁeld is a algebraic system formed by a ﬁnite col-\nlection of elements, together with dyadic operations addition\nand multiplication.\nOperations of RS symbols must be carried out according to\nﬁnite-ﬁeld arithmetic [8].\nAddition over ﬁnite ﬁeld can be implemented with bit-by-\nbit exclusive-OR functions of two addends. Namely, the sum\nof two ﬁnite-ﬁeld elements, A = (am−1, am−2, · · · , a0) and\nB =(bm−1, bm−2, · · · , b0), is\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P001-B00007",
+    "paper_id": "R123",
+    "pdf_page": 1,
+    "bbox": [
+      316.74432373046875,
+      631.545166015625,
+      558.2730102539062,
+      644.994384765625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "S =A+B = (am−1 \u0001 bm−1, am−2 \u0001 bm−2, · · · , a0 \u0001 b0).\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P001-B00008",
+    "paper_id": "R123",
+    "pdf_page": 1,
+    "bbox": [
+      311.98760986328125,
+      656.1719360351562,
+      563.0272827148438,
+      725.9300537109375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "For a lots of multiplications are involved in RS decoding,\ncomplexity of the RS decoder depends much on the ﬁnite-ﬁeld\nmultiplier. With both multiplicands expressed in polynomial\nform, ﬁnite-ﬁeld multiplication can be performed by multi-\nplying those two polynomials and then reducing the product\npolynomial with the ﬁeld generator polynomial of GF(2m). In\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P002-B00009",
+    "paper_id": "R123",
+    "pdf_page": 2,
+    "bbox": [
+      111.65463256835938,
+      82.21138000488281,
+      164.2371368408203,
+      103.12252807617188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "ci =\n\u0001m−1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P002-B00010",
+    "paper_id": "R123",
+    "pdf_page": 2,
+    "bbox": [
+      146.96302795410156,
+      100.03338623046875,
+      160.74815368652344,
+      107.00718688964844
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "j=0\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P002-B00011",
+    "paper_id": "R123",
+    "pdf_page": 2,
+    "bbox": [
+      166.39199829101562,
+      82.20692443847656,
+      198.0501251220703,
+      93.03868103027344
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "\u0001m−1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P002-B00012",
+    "paper_id": "R123",
+    "pdf_page": 2,
+    "bbox": [
+      180.77601623535156,
+      89.67338562011719,
+      237.30960083007812,
+      107.00718688964844
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "k=0 ρi\nj,kajbk,\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P002-B00013",
+    "paper_id": "R123",
+    "pdf_page": 2,
+    "bbox": [
+      48.95271301269531,
+      112.25437927246094,
+      300.03778076171875,
+      220.29611206054688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "where the coefﬁcients, ρi\nj,k ∈{0, 1}, are determined by the\nﬁeld generator polynomial. Therefore, ﬁnite-ﬁeld multiplier\ncan be implemented with an AND-gate array followed by an\nXOR-gate array.\nDivision over ﬁnite ﬁeld, C = A/B = A · B−1, can be\nperformed by ﬁnding the multiplicative inverse of the divisor\nB and then multiplying the inverse B with A, thus forming\nthe quotient C. A 2m·m-bit look-up table can be prepared to\nfacilitate the multiplicative inverse.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P002-B00014",
+    "paper_id": "R123",
+    "pdf_page": 2,
+    "bbox": [
+      48.9544677734375,
+      242.52366638183594,
+      300.03045654296875,
+      326.6014404296875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "RS encoding is to map the data word polynomial D(x) =\ndK−1xK−1 + dK−2xK−2 + · · · + d0x0 to the code word\npolynomial C(x) = cN−1xN−1 + cN−2xN−2 + · · · + c0x0,\nwhere coefﬁcients of both polynomials, di and ci, are m-bit RS\nsymbols. All RS code word polynomials have the generator\npolynomial as a common factor. For an RS (N, K, m) code,\nthe generator polynomial is deﬁned as\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P002-B00015",
+    "paper_id": "R123",
+    "pdf_page": 2,
+    "bbox": [
+      117.20848083496094,
+      328.8240661621094,
+      178.56814575195312,
+      348.25115966796875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "G(x) =\n\u0002δ−2\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P002-B00016",
+    "paper_id": "R123",
+    "pdf_page": 2,
+    "bbox": [
+      164.50198364257812,
+      330.2018127441406,
+      231.7632598876953,
+      353.6142272949219
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "i=0\n\u0003\nx −αε+i\u0004\n,\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P002-B00017",
+    "paper_id": "R123",
+    "pdf_page": 2,
+    "bbox": [
+      48.95951843261719,
+      356.0946350097656,
+      300.02178955078125,
+      464.1537170410156
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "where α is primitive element of GF(2m), and ε is a design\nparameter often chosen as 1.\nNonsystematic encoding of RS codes can be easily per-\nformed by multiplying the data word polynomial D(x) with\nthe generator polynomial G(x). However, systematic encod-\ning, required in many applications, can be implemented with\na linear feedback shift register (LFSR) [8]. In systematic code\nwords, K data symbols appear explicitly, and N −K check\nsymbols are appended.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P002-B00018",
+    "paper_id": "R123",
+    "pdf_page": 2,
+    "bbox": [
+      48.961578369140625,
+      486.3912658691406,
+      300.0881042480469,
+      725.9583740234375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "During the transmission of the code word C(x), errors\nare introduced due to channel impairments. Assuming that e\nerrors have occurred, the error pattern polynomial is E(x) =\nYi1xi1 + Yi2xi2 + · · · + Yiexie, which indicates that there\nare errors of magnitudes Yi1, Yi2, · · · , Yie at the symbols\ni1, i2, · · · , ie of the received word. Consequently, the received\nword polynomial presented to the decoder is R(x) = C(x) +\nE(x).\nDecoder attempts to estimate the error pattern E(x) and\nrecover the transmitted code word C(x). Soft-decision RS\ndecoding is powerful, but, for RS codes, it requires tremendous\ncomputation. Despite limited error-correction capacity, the\nhard-decision decoding is universal and efﬁcient for RS codes.\nTherefore, much attention has been given to hard-decision RS\ndecoding. The decoder presented in this paper is an algebraic\nhard-decision decoder. Utilization of the characteristic alge-\nbraic structure of RS codes simpliﬁes the solution for the\nerror pattern from the received word. In terms of maximum\nlikelihood (ML) decoding in Hamming-merit, hard-decision\ndecoding ﬁnds out the code word ˆC(x) that is closest in\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P002-B00019",
+    "paper_id": "R123",
+    "pdf_page": 2,
+    "bbox": [
+      311.97515869140625,
+      58.45423889160156,
+      563.1187744140625,
+      201.10128784179688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Hamming distance to the received word. Thus, the decoder\nis able to recover the transmitted code word correctly, namely\nˆC(x) = C(x), if, and only if, there are no more than t errors\nin the received word.\nAs described above, decoding RS codes consists of three\nmain steps: CS, FEP, and DEP.\nThe syndrome sequence is deﬁned as the values of received\nword polynomial evaluated at roots of the generator polyno-\nmial: si≜R\n\u0003\nαε+i\u0004\n=\u0005N−1\nj=0 rj\n\u0003\nαε+i\u0004j, i = 0, 1, · · · , δ −2.\nAn efﬁcient way to compute the syndrome symbols si is the\npolynomial evaluation that is known as Horner’s rule, a nested\nmultiply-and-add algorithm:\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P002-B00020",
+    "paper_id": "R123",
+    "pdf_page": 2,
+    "bbox": [
+      316.9564514160156,
+      202.25794982910156,
+      563.0303955078125,
+      221.78744506835938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "si =\n\u0003\n· · ·\n\u0003\u0003\nrN−1αε+i + rN−2\n\u0004\nαε+i + rN−3\n\u0004\n· · ·\n\u0004\nαε+i+r0. (1)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P002-B00021",
+    "paper_id": "R123",
+    "pdf_page": 2,
+    "bbox": [
+      311.97894287109375,
+      230.25514221191406,
+      563.0563354492188,
+      312.15771484375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "If all the syndrome symbols are zero, it is implied that a legal\ncode word has been received, and then the decoder always\nasserts there is no error in the received word. Otherwise, the\nsyndrome polynomial, deﬁned as S(x) = \u0005δ−2\ni=0 sixi, is fed to\nthe second step FEP to ﬁnd the error-locator polynomial Λ(x)\nand the error-evaluator polynomial Ω(x).\nGiven that e ⩽t, the error-locator polynomial is deﬁned as\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P002-B00022",
+    "paper_id": "R123",
+    "pdf_page": 2,
+    "bbox": [
+      399.0329895019531,
+      313.11114501953125,
+      487.51177978515625,
+      337.9182434082031
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "k=1\n\u0003\n1 + αik\u0004\n=\n\u0001e\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P002-B00023",
+    "paper_id": "R123",
+    "pdf_page": 2,
+    "bbox": [
+      483.73199462890625,
+      320.58642578125,
+      563.0259399414062,
+      337.9182434082031
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "j=0 λjxj,\n(2)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P002-B00024",
+    "paper_id": "R123",
+    "pdf_page": 2,
+    "bbox": [
+      311.97833251953125,
+      342.9923095703125,
+      563.034912109375,
+      367.2701416015625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "S(x) and Λ(x) can be connected by the following Newton’s\nidentities [8],\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P002-B00025",
+    "paper_id": "R123",
+    "pdf_page": 2,
+    "bbox": [
+      385.55999755859375,
+      376.3954162597656,
+      563.0344848632812,
+      393.72723388671875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "j=1 si−jλj,\ni = t, t + 1, · · · , δ −2.\n(3)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P002-B00026",
+    "paper_id": "R123",
+    "pdf_page": 2,
+    "bbox": [
+      342.95062255859375,
+      415.56689453125,
+      563.025146484375,
+      431.13653564453125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Ω(x) ≜Λ(x)S(x) = ω0 + ω1x + ω2x2 + · · · .\n(4)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P002-B00027",
+    "paper_id": "R123",
+    "pdf_page": 2,
+    "bbox": [
+      311.9796142578125,
+      437.243896484375,
+      563.0770874023438,
+      641.49609375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Based on (3), the degree of Ω(x) proves no more than t−1.\nAs mentioned earlier, FEP can be solved by ME or BM.\nAlthough there are many error-locator polynomials satisfying\n(3) with a given syndrome polynomial, FEP algorithms ﬁnd\nthe one of minimum degree, which yields the error pattern of\nminimum Hamming-weight.\nIn DEP, error locations and error magnitudes can be deter-\nmined by error-locator polynomial and error-evaluator polyno-\nmial. There are time-domain and frequency-domain methods\nfor DEP. The time-domain method consists of Chien algo-\nrithm [9] and Forney algorithm [10] that determine the error\nlocations and magnitudes respectively, while the frequency-\ndomain method [8] ﬁrst extrapolates the syndrome sequence\nto produce the complete error pattern in frequency-domain and\nthen performs ﬁnite-ﬁeld inverse discrete Fourier transform\n(FF-IDFT) to determine the error pattern.\nExisting algorithms mentioned above are listed in Fig. 1.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P003-B00028",
+    "paper_id": "R123",
+    "pdf_page": 3,
+    "bbox": [
+      320.6666666666667,
+      90.0,
+      442.6666666666667,
+      97.66666666666667
+    ],
+    "source_method": "ocr",
+    "text_raw": "Algor1thm MuItipliers Reg1sters",
+    "overlapping_table_regions": [
+      "R123-P003-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P003-B00029",
+    "paper_id": "R123",
+    "pdf_page": 3,
+    "bbox": [
+      373.0,
+      109.33333333333333,
+      556.6666666666666,
+      115.66666666666667
+    ],
+    "source_method": "ocr",
+    "text_raw": "8t + 8 4t + 4 Tadd + Tmu1t + Tmux",
+    "overlapping_table_regions": [
+      "R123-P003-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P003-B00030",
+    "paper_id": "R123",
+    "pdf_page": 3,
+    "bbox": [
+      328.6666666666667,
+      120.33333333333333,
+      551.6666666666666,
+      128.33333333333334
+    ],
+    "source_method": "ocr",
+    "text_raw": "iBM + 3 + 3 >2(Tadd+Tmu1t)",
+    "overlapping_table_regions": [
+      "R123-P003-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P003-B00031",
+    "paper_id": "R123",
+    "pdf_page": 3,
+    "bbox": [
+      109.0,
+      136.66666666666666,
+      560.3333333333334,
+      145.0
+    ],
+    "source_method": "ocr",
+    "text_raw": "T1me-domaln Frequency-domain (Tadd, 7 and Tmux the delays Of adder, multipller, and multiplexer ）",
+    "overlapping_table_regions": [
+      "R123-P003-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P003-B00032",
+    "paper_id": "R123",
+    "pdf_page": 3,
+    "bbox": [
+      323.3333333333333,
+      193.66666666666666,
+      559.0,
+      201.33333333333334
+    ],
+    "source_method": "ocr",
+    "text_raw": "BIock/Algor1thm MuItiphers Adders Registers MuItipIexers",
+    "overlapping_table_regions": [
+      "R123-P003-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P003-B00033",
+    "paper_id": "R123",
+    "pdf_page": 3,
+    "bbox": [
+      132.0,
+      201.0,
+      264.0,
+      210.33333333333334
+    ],
+    "source_method": "ocr",
+    "text_raw": "丆 （ 0 ） 0 ） 1 左 0",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P003-B00034",
+    "paper_id": "R123",
+    "pdf_page": 3,
+    "bbox": [
+      333.3333333333333,
+      211.0,
+      416.0,
+      216.66666666666666
+    ],
+    "source_method": "ocr",
+    "text_raw": "CS/Horner 2 乙",
+    "overlapping_table_regions": [
+      "R123-P003-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P003-B00035",
+    "paper_id": "R123",
+    "pdf_page": 3,
+    "bbox": [
+      335.0,
+      222.33333333333334,
+      502.6666666666667,
+      229.0
+    ],
+    "source_method": "ocr",
+    "text_raw": "FEP/iBM 3 + 3 2 + 1 + 3",
+    "overlapping_table_regions": [
+      "R123-P003-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P003-B00036",
+    "paper_id": "R123",
+    "pdf_page": 3,
+    "bbox": [
+      73.0,
+      228.66666666666666,
+      212.66666666666666,
+      236.33333333333334
+    ],
+    "source_method": "ocr",
+    "text_raw": "2 ） If k = 一 1 end; otherwise compute",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P003-B00037",
+    "paper_id": "R123",
+    "pdf_page": 3,
+    "bbox": [
+      318.0,
+      234.0,
+      540.6666666666666,
+      241.33333333333334
+    ],
+    "source_method": "ocr",
+    "text_raw": "DEP/Chien&Forney 2 + 1 0",
+    "overlapping_table_regions": [
+      "R123-P003-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P003-B00038",
+    "paper_id": "R123",
+    "pdf_page": 3,
+    "bbox": [
+      324.3333333333333,
+      246.0,
+      502.6666666666667,
+      252.66666666666666
+    ],
+    "source_method": "ocr",
+    "text_raw": "3-block decoder 7 乙 + 4 + 2 + 4",
+    "overlapping_table_regions": [
+      "R123-P003-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P003-B00039",
+    "paper_id": "R123",
+    "pdf_page": 3,
+    "bbox": [
+      321.6666666666667,
+      258.0,
+      549.6666666666666,
+      265.3333333333333
+    ],
+    "source_method": "ocr",
+    "text_raw": "Proposed decoder 骁 + 3 4 + 2 + 3 + 8",
+    "overlapping_table_regions": [
+      "R123-P003-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P003-B00040",
+    "paper_id": "R123",
+    "pdf_page": 3,
+    "bbox": [
+      72.66666666666667,
+      264.3333333333333,
+      179.0,
+      273.3333333333333
+    ],
+    "source_method": "ocr",
+    "text_raw": "4 ） Ifd(k+1)#0 and 21(k) 灶",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P003-B00041",
+    "paper_id": "R123",
+    "pdf_page": 3,
+    "bbox": [
+      312.3333333333333,
+      294.0,
+      562.6666666666666,
+      304.3333333333333
+    ],
+    "source_method": "ocr",
+    "text_raw": "丿 1 （ ） and 了2@;) evaluated in Chien and Forney's algorithms,",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P003-B00042",
+    "paper_id": "R123",
+    "pdf_page": 3,
+    "bbox": [
+      312.3333333333333,
+      306.3333333333333,
+      563.0,
+      315.3333333333333
+    ],
+    "source_method": "ocr",
+    "text_raw": "are no more than Besides, the constant 0 contained in",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P003-B00043",
+    "paper_id": "R123",
+    "pdf_page": 3,
+    "bbox": [
+      73.0,
+      311.6666666666667,
+      171.0,
+      319.3333333333333
+    ],
+    "source_method": "ocr",
+    "text_raw": "5 ） k = + 1 go back to 2 〗",
+    "overlapping_table_regions": [
+      "R123-P003-T03"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P003-B00044",
+    "paper_id": "R123",
+    "pdf_page": 3,
+    "bbox": [
+      312.3333333333333,
+      317.6666666666667,
+      563.0,
+      328.0
+    ],
+    "source_method": "ocr",
+    "text_raw": "丿 1 （ ） of iB M must be eliminated for frequency-domain method",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P003-B00045",
+    "paper_id": "R123",
+    "pdf_page": 3,
+    "bbox": [
+      109.33333333333333,
+      328.0,
+      240.0,
+      335.6666666666667
+    ],
+    "source_method": "ocr",
+    "text_raw": "Fig. 2 Pseudocode of iBM AIgorithm",
+    "overlapping_table_regions": [
+      "R123-P003-T03"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P003-B00046",
+    "paper_id": "R123",
+    "pdf_page": 3,
+    "bbox": [
+      163.66666666666666,
+      390.0,
+      493.6666666666667,
+      399.3333333333333
+    ],
+    "source_method": "ocr",
+    "text_raw": "Buffer lntroducing the periodicity 0f fimte fie 尾",
+    "overlapping_table_regions": [
+      "R123-P003-T03"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P003-B00047",
+    "paper_id": "R123",
+    "pdf_page": 3,
+    "bbox": [
+      312.3333333333333,
+      401.3333333333333,
+      562.3333333333334,
+      411.6666666666667
+    ],
+    "source_method": "ocr",
+    "text_raw": "Chien algorithm can find out all the roots 0f 丿 10 ） expediently.",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P003-B00048",
+    "paper_id": "R123",
+    "pdf_page": 3,
+    "bbox": [
+      312.0,
+      414.0,
+      562.6666666666666,
+      423.3333333333333
+    ],
+    "source_method": "ocr",
+    "text_raw": "The procedure 0f Chien algorithm is: from = 0 to N—I,",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P003-B00049",
+    "paper_id": "R123",
+    "pdf_page": 3,
+    "bbox": [
+      90.33333333333333,
+      418.3333333333333,
+      259.0,
+      426.0
+    ],
+    "source_method": "ocr",
+    "text_raw": "F1g. 3 The Flow Chart for Proposed RS Decoder",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P003-B00050",
+    "paper_id": "R123",
+    "pdf_page": 3,
+    "bbox": [
+      312.0,
+      425.3333333333333,
+      563.6666666666666,
+      435.6666666666667
+    ],
+    "source_method": "ocr",
+    "text_raw": "test whether 丿 10 ） equals t0 zero at one by one, and, if",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P003-B00051",
+    "paper_id": "R123",
+    "pdf_page": 3,
+    "bbox": [
+      48.333333333333336,
+      450.0,
+      539.0,
+      459.6666666666667
+    ],
+    "source_method": "ocr",
+    "text_raw": "儿 Low C / ／ ' RS Decoding 蓋 / 暂 / in symbol 7 、 At the same time, the error magnitude for",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P003-B00052",
+    "paper_id": "R123",
+    "pdf_page": 3,
+    "bbox": [
+      80.0,
+      452.3333333333333,
+      562.3333333333334,
+      459.6666666666667
+    ],
+    "source_method": "ocr",
+    "text_raw": "· 伊 7 “ 0 g 伊 巧 N 一 孙 rN—i",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P003-B00053",
+    "paper_id": "R123",
+    "pdf_page": 3,
+    "bbox": [
+      59.0,
+      465.6666666666667,
+      300.0,
+      474.3333333333333
+    ],
+    "source_method": "ocr",
+    "text_raw": "Performances of ME [ 4 ] and iB M [ 6 ] are summarized in",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P003-B00054",
+    "paper_id": "R123",
+    "pdf_page": 3,
+    "bbox": [
+      49.0,
+      489.3333333333333,
+      562.6666666666666,
+      498.6666666666667
+    ],
+    "source_method": "ocr",
+    "text_raw": "hlgher speed, while iB M achleves lower hardware complexity. （ 5 ）",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P003-B00055",
+    "paper_id": "R123",
+    "pdf_page": 3,
+    "bbox": [
+      403.0,
+      495.3333333333333,
+      538.6666666666666,
+      502.6666666666667
+    ],
+    "source_method": "ocr",
+    "text_raw": "N 2 」 2 2 '",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P003-B00056",
+    "paper_id": "R123",
+    "pdf_page": 3,
+    "bbox": [
+      372.6666666666667,
+      495.3333333333333,
+      530.3333333333334,
+      507.3333333333333
+    ],
+    "source_method": "ocr",
+    "text_raw": "，1'@0 （ 一 的 老 一",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P003-B00057",
+    "paper_id": "R123",
+    "pdf_page": 3,
+    "bbox": [
+      153.33333333333334,
+      498.3333333333333,
+      496.0,
+      508.6666666666667
+    ],
+    "source_method": "ocr",
+    "text_raw": "with lower iBM could 乥 1",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P003-B00058",
+    "paper_id": "R123",
+    "pdf_page": 3,
+    "bbox": [
+      64.33333333333333,
+      513.3333333333334,
+      299.6666666666667,
+      522.6666666666666
+    ],
+    "source_method": "ocr",
+    "text_raw": "t0 50 ％ multipliers, compared with ME. Thus, iB M is",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P003-B00059",
+    "paper_id": "R123",
+    "pdf_page": 3,
+    "bbox": [
+      49.0,
+      515.0,
+      563.0,
+      525.3333333333334
+    ],
+    "source_method": "ocr",
+    "text_raw": "up where 丿 10 ） is the fimte-field derivative 0f 丿 10 ） ln order",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P003-B00060",
+    "paper_id": "R123",
+    "pdf_page": 3,
+    "bbox": [
+      312.0,
+      525.6666666666666,
+      473.0,
+      538.3333333333334
+    ],
+    "source_method": "ocr",
+    "text_raw": "t0 computation, N(a¯(N¯i)),",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P003-B00061",
+    "paper_id": "R123",
+    "pdf_page": 3,
+    "bbox": [
+      59.0,
+      537.3333333333334,
+      563.6666666666666,
+      547.0
+    ],
+    "source_method": "ocr",
+    "text_raw": "Equation （ 3 ） can be interpreted as a LFSR generatmg in be used obtain the value 0f",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P003-B00062",
+    "paper_id": "R123",
+    "pdf_page": 3,
+    "bbox": [
+      325.6666666666667,
+      539.6666666666666,
+      472.6666666666667,
+      549.0
+    ],
+    "source_method": "ocr",
+    "text_raw": "Forney algorithm can t0",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P003-B00063",
+    "paper_id": "R123",
+    "pdf_page": 3,
+    "bbox": [
+      111.33333333333333,
+      549.6666666666666,
+      449.6666666666667,
+      562.3333333333334
+    ],
+    "source_method": "ocr",
+    "text_raw": "sequence 丿 1 @0 的 for Ch1en algorithm",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P003-B00064",
+    "paper_id": "R123",
+    "pdf_page": 3,
+    "bbox": [
+      49.0,
+      585.0,
+      390.3333333333333,
+      594.6666666666666
+    ],
+    "source_method": "ocr",
+    "text_raw": "the minimum order error-locator polynonual [ 5 ] Divisions m illustrated in 3",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P003-B00065",
+    "paper_id": "R123",
+    "pdf_page": 3,
+    "bbox": [
+      312.0,
+      606.0,
+      485.0,
+      615.0
+    ],
+    "source_method": "ocr",
+    "text_raw": "B. 尸 0 d LOW ． CO ” / “ 0 RS Decoder",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P003-B00066",
+    "paper_id": "R123",
+    "pdf_page": 3,
+    "bbox": [
+      49.333333333333336,
+      608.6666666666666,
+      410.6666666666667,
+      618.3333333333334
+    ],
+    "source_method": "ocr",
+    "text_raw": "of iB M algorithm is described in Fig. 2 The algorithm only rq 咿",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P003-B00067",
+    "paper_id": "R123",
+    "pdf_page": 3,
+    "bbox": [
+      49.0,
+      621.0,
+      563.6666666666666,
+      630.3333333333334
+    ],
+    "source_method": "ocr",
+    "text_raw": "consists Of addition, multiplication, shlft, and The large scale 仞 7 (VLSI) implementation 0f",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P003-B00068",
+    "paper_id": "R123",
+    "pdf_page": 3,
+    "bbox": [
+      49.333333333333336,
+      633.0,
+      563.0,
+      642.3333333333334
+    ],
+    "source_method": "ocr",
+    "text_raw": "operations and, thus, is suitable for hardware lmplementation. iBM was proposed by Reed [ 6 ] which registers with",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P003-B00069",
+    "paper_id": "R123",
+    "pdf_page": 3,
+    "bbox": [
+      248.66666666666666,
+      643.0,
+      532.3333333333334,
+      652.0
+    ],
+    "source_method": "ocr",
+    "text_raw": "丿1@一 1 ） and adders in and order.",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P003-B00070",
+    "paper_id": "R123",
+    "pdf_page": 3,
+    "bbox": [
+      49.0,
+      644.3333333333334,
+      559.6666666666666,
+      654.6666666666666
+    ],
+    "source_method": "ocr",
+    "text_raw": "When = 一 1 the iB M algorithm ends with 0 ） = multipliers a simple regular Mean",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P003-B00071",
+    "paper_id": "R123",
+    "pdf_page": 3,
+    "bbox": [
+      49.333333333333336,
+      656.0,
+      563.0,
+      666.3333333333334
+    ],
+    "source_method": "ocr",
+    "text_raw": "0 ） where 0 is a multiplying constant [ 6 ] Afterward, 了 20 ） while, Horner' s rule, Chien algorithm and Forney algorithm",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P003-B00072",
+    "paper_id": "R123",
+    "pdf_page": 3,
+    "bbox": [
+      49.0,
+      668.6666666666666,
+      562.6666666666666,
+      678.0
+    ],
+    "source_method": "ocr",
+    "text_raw": "can be computed as polynomal multiplication in （ 4 ） can be implemented by registers equipped with multipliers",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P003-B00073",
+    "paper_id": "R123",
+    "pdf_page": 3,
+    "bbox": [
+      59.0,
+      680.6666666666666,
+      562.6666666666666,
+      690.0
+    ],
+    "source_method": "ocr",
+    "text_raw": "For the frequency-domain method of FEP, after extrap- and adders [ 8 ] [ 9 ] lt could be observed that the architectures",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P003-B00074",
+    "paper_id": "R123",
+    "pdf_page": 3,
+    "bbox": [
+      49.0,
+      704.6666666666666,
+      563.0,
+      714.0
+    ],
+    "source_method": "ocr",
+    "text_raw": "in frequency domain, FF-IDFT, evaluating a polynomal 0f Accordmgly, the proposed decoder CS and DEP",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P003-B00075",
+    "paper_id": "R123",
+    "pdf_page": 3,
+    "bbox": [
+      49.0,
+      716.6666666666666,
+      562.3333333333334,
+      726.0
+    ],
+    "source_method": "ocr",
+    "text_raw": "degree N—I for K times, is required. However, the degrees 0f blocks into FEP block of iB M t0 reduce hardware complexity.",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P003-B00076",
+    "paper_id": "R123",
+    "pdf_page": 3,
+    "bbox": [
+      75.66666666666667,
+      764.6666666666666,
+      534.0,
+      771.6666666666666
+    ],
+    "source_method": "ocr",
+    "text_raw": "Authorized licensed use 《 imited tO ： Southeast University Down loaded on December 1 1 2026 at 1 1 ： 08 ： 30 UTC from IEEE Xplore Restrictions apply.",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P003-B00077",
+    "paper_id": "R123",
+    "pdf_page": 3,
+    "bbox": [
+      248.33333333333334,
+      767.6666666666666,
+      581.3333333333334,
+      774.3333333333334
+    ],
+    "source_method": "ocr",
+    "text_raw": "、 、 290",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P004-B00078",
+    "paper_id": "R123",
+    "pdf_page": 4,
+    "bbox": [
+      116.33333333333333,
+      60.0,
+      119.66666666666667,
+      64.33333333333333
+    ],
+    "source_method": "ocr",
+    "text_raw": "5",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P004-B00079",
+    "paper_id": "R123",
+    "pdf_page": 4,
+    "bbox": [
+      241.66666666666666,
+      81.33333333333333,
+      265.0,
+      86.66666666666667
+    ],
+    "source_method": "ocr",
+    "text_raw": "Mult1plier",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P004-B00080",
+    "paper_id": "R123",
+    "pdf_page": 4,
+    "bbox": [
+      346.6666666666667,
+      91.66666666666667,
+      472.3333333333333,
+      98.66666666666667
+    ],
+    "source_method": "ocr",
+    "text_raw": "Stage 4",
+    "overlapping_table_regions": [
+      "R123-P004-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P004-B00081",
+    "paper_id": "R123",
+    "pdf_page": 4,
+    "bbox": [
+      344.3333333333333,
+      108.66666666666667,
+      470.0,
+      114.33333333333333
+    ],
+    "source_method": "ocr",
+    "text_raw": "Horner 1 3 1 1",
+    "overlapping_table_regions": [
+      "R123-P004-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P004-B00082",
+    "paper_id": "R123",
+    "pdf_page": 4,
+    "bbox": [
+      90.33333333333333,
+      119.0,
+      450.0,
+      127.33333333333333
+    ],
+    "source_method": "ocr",
+    "text_raw": "A(ai) Syndrome Store 2 2",
+    "overlapping_table_regions": [
+      "R123-P004-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P004-B00083",
+    "paper_id": "R123",
+    "pdf_page": 4,
+    "bbox": [
+      348.3333333333333,
+      131.66666666666666,
+      511.6666666666667,
+      137.33333333333334
+    ],
+    "source_method": "ocr",
+    "text_raw": "iBM 2 2 1 2 2 2",
+    "overlapping_table_regions": [
+      "R123-P004-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P004-B00084",
+    "paper_id": "R123",
+    "pdf_page": 4,
+    "bbox": [
+      327.0,
+      143.0,
+      552.6666666666666,
+      151.0
+    ],
+    "source_method": "ocr",
+    "text_raw": "Computing O@) 2 2 2",
+    "overlapping_table_regions": [
+      "R123-P004-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P004-B00085",
+    "paper_id": "R123",
+    "pdf_page": 4,
+    "bbox": [
+      242.0,
+      155.0,
+      552.0,
+      162.33333333333334
+    ],
+    "source_method": "ocr",
+    "text_raw": "Mult1plier m2 Chien&Forney I 3 1 I 1",
+    "overlapping_table_regions": [
+      "R123-P004-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P004-B00086",
+    "paper_id": "R123",
+    "pdf_page": 4,
+    "bbox": [
+      243.0,
+      176.0,
+      395.3333333333333,
+      180.0
+    ],
+    "source_method": "ocr",
+    "text_raw": "0 ，",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P004-B00087",
+    "paper_id": "R123",
+    "pdf_page": 4,
+    "bbox": [
+      250.66666666666666,
+      180.66666666666666,
+      561.3333333333334,
+      188.33333333333334
+    ],
+    "source_method": "ocr",
+    "text_raw": "Multiplier mg The digit I 2 or 3 denotes the port to which the multiplexers are swltched.)",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P004-B00088",
+    "paper_id": "R123",
+    "pdf_page": 4,
+    "bbox": [
+      60.333333333333336,
+      209.0,
+      288.0,
+      215.0
+    ],
+    "source_method": "ocr",
+    "text_raw": "Controller 关 0 and",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P004-B00089",
+    "paper_id": "R123",
+    "pdf_page": 4,
+    "bbox": [
+      284.0,
+      212.66666666666666,
+      520.6666666666666,
+      222.0
+    ],
+    "source_method": "ocr",
+    "text_raw": "？ S_RAM, a 2t><m-bit RAM for buffering syndrome",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P004-B00090",
+    "paper_id": "R123",
+    "pdf_page": 4,
+    "bbox": [
+      267.0,
+      215.0,
+      562.3333333333334,
+      222.0
+    ],
+    "source_method": "ocr",
+    "text_raw": "2 丿 々 sequence.",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P004-B00091",
+    "paper_id": "R123",
+    "pdf_page": 4,
+    "bbox": [
+      98.66666666666667,
+      223.0,
+      101.33333333333333,
+      227.33333333333334
+    ],
+    "source_method": "ocr",
+    "text_raw": "0",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P004-B00092",
+    "paper_id": "R123",
+    "pdf_page": 4,
+    "bbox": [
+      312.0,
+      248.33333333333334,
+      559.6666666666666,
+      257.6666666666667
+    ],
+    "source_method": "ocr",
+    "text_raw": "the decoder operates as the circults presented by Reed [ 6 ]",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P004-B00093",
+    "paper_id": "R123",
+    "pdf_page": 4,
+    "bbox": [
+      69.0,
+      251.33333333333334,
+      562.3333333333334,
+      259.0
+    ],
+    "source_method": "ocr",
+    "text_raw": "Fig. 4 Architecture of Proposed Low-CompIex1ty RS Decoder ，",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P004-B00094",
+    "paper_id": "R123",
+    "pdf_page": 4,
+    "bbox": [
+      312.0,
+      258.3333333333333,
+      563.0,
+      270.0
+    ],
+    "source_method": "ocr",
+    "text_raw": "Register ,\\ stores the coefficients of 丿 1 )(a; ） while register",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P004-B00095",
+    "paper_id": "R123",
+    "pdf_page": 4,
+    "bbox": [
+      322.0,
+      270.3333333333333,
+      562.6666666666666,
+      282.0
+    ],
+    "source_method": "ocr",
+    "text_raw": "stores the coefficients of 丆 (k)@) m iBM. After 2 cycles,",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P004-B00096",
+    "paper_id": "R123",
+    "pdf_page": 4,
+    "bbox": [
+      312.0,
+      274.6666666666667,
+      317.3333333333333,
+      281.6666666666667
+    ],
+    "source_method": "ocr",
+    "text_raw": "0",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P004-B00097",
+    "paper_id": "R123",
+    "pdf_page": 4,
+    "bbox": [
+      49.0,
+      283.6666666666667,
+      524.0,
+      294.3333333333333
+    ],
+    "source_method": "ocr",
+    "text_raw": "ln Table II the amounts Of hardware components required in iBM finishes with the coefficients 0f 丿 10 ） (/\\o, /\\1",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P004-B00098",
+    "paper_id": "R123",
+    "pdf_page": 4,
+    "bbox": [
+      49.333333333333336,
+      296.3333333333333,
+      563.0,
+      306.3333333333333
+    ],
+    "source_method": "ocr",
+    "text_raw": "decoding blocks are described; furthermore, the complexities in register 丸 Then, syndrome symbols are shifted t0 register T",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P004-B00099",
+    "paper_id": "R123",
+    "pdf_page": 4,
+    "bbox": [
+      49.333333333333336,
+      307.6666666666667,
+      560.3333333333334,
+      318.3333333333333
+    ],
+    "source_method": "ocr",
+    "text_raw": "0f conventional 3-bIock decoder and the proposed decoder again t0 be multiplied by 丿1@;) in register 丸 According t0 （ 3 ）",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P004-B00100",
+    "paper_id": "R123",
+    "pdf_page": 4,
+    "bbox": [
+      49.333333333333336,
+      319.6666666666667,
+      562.6666666666666,
+      330.0
+    ],
+    "source_method": "ocr",
+    "text_raw": "are alSO compared. Among the components listed in Table II the coefficients 0f 了 2 （ ） are produced one by one at the dis-",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P004-B00101",
+    "paper_id": "R123",
+    "pdf_page": 4,
+    "bbox": [
+      49.333333333333336,
+      332.0,
+      563.0,
+      342.0
+    ],
+    "source_method": "ocr",
+    "text_raw": "finite-field multiplier requires much more logic resource than crepancy d, and then shlfted int0 register 7 Thus, after more",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P004-B00102",
+    "paper_id": "R123",
+    "pdf_page": 4,
+    "bbox": [
+      49.0,
+      343.3333333333333,
+      467.6666666666667,
+      354.0
+    ],
+    "source_method": "ocr",
+    "text_raw": "the others. lt could be expected that the number 0f multipliers cycles, the contents in register are （",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P004-B00103",
+    "paper_id": "R123",
+    "pdf_page": 4,
+    "bbox": [
+      439.6666666666667,
+      346.3333333333333,
+      514.6666666666666,
+      353.3333333333333
+    ],
+    "source_method": "ocr",
+    "text_raw": "7 一 1 ： 一 2 ，",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P004-B00104",
+    "paper_id": "R123",
+    "pdf_page": 4,
+    "bbox": [
+      49.0,
+      355.3333333333333,
+      562.6666666666666,
+      366.0
+    ],
+    "source_method": "ocr",
+    "text_raw": "in the proposed decoder will be reduced by about 57 ％ Lastly, since 丿 1 （ ） and 了 20 ） has already been in registers",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P004-B00105",
+    "paper_id": "R123",
+    "pdf_page": 4,
+    "bbox": [
+      49.0,
+      368.0,
+      563.0,
+      378.0
+    ],
+    "source_method": "ocr",
+    "text_raw": "compared with that 0f conventional 3-bIock decoder. and 7 algorithms Chien and Forney of DEP are carried",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P004-B00106",
+    "paper_id": "R123",
+    "pdf_page": 4,
+    "bbox": [
+      59.0,
+      380.0,
+      563.0,
+      390.3333333333333
+    ],
+    "source_method": "ocr",
+    "text_raw": "Architecture 0f the proposed low complexity RS decoder out. Registers and 7 are updated by multipliers ml and",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P004-B00107",
+    "paper_id": "R123",
+    "pdf_page": 4,
+    "bbox": [
+      49.0,
+      392.0,
+      562.6666666666666,
+      402.3333333333333
+    ],
+    "source_method": "ocr",
+    "text_raw": "is depicted in Fig. 4 in which all decodmg im- m3 respectively. The multiplicands 0f multiplier ml are set as",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P004-B00108",
+    "paper_id": "R123",
+    "pdf_page": 4,
+    "bbox": [
+      335.6666666666667,
+      402.6666666666667,
+      458.0,
+      411.0
+    ],
+    "source_method": "ocr",
+    "text_raw": "a2 a2 一 2 t 一 2",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P004-B00109",
+    "paper_id": "R123",
+    "pdf_page": 4,
+    "bbox": [
+      49.0,
+      402.3333333333333,
+      563.0,
+      414.3333333333333
+    ],
+    "source_method": "ocr",
+    "text_raw": "plemented sequentially. The decoder could be summarized 1 1 a4, a (t) and those 0f m3 are",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P004-B00110",
+    "paper_id": "R123",
+    "pdf_page": 4,
+    "bbox": [
+      49.0,
+      414.3333333333333,
+      559.6666666666666,
+      426.3333333333333
+    ],
+    "source_method": "ocr",
+    "text_raw": "three register register T /\\, and three multiplier 1 0 ） The register X is initialized with 1",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P004-B00111",
+    "paper_id": "R123",
+    "pdf_page": 4,
+    "bbox": [
+      108.66666666666667,
+      419.0,
+      562.6666666666666,
+      426.0
+    ],
+    "source_method": "ocr",
+    "text_raw": "groups, 7 ， ， ，",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P004-B00112",
+    "paper_id": "R123",
+    "pdf_page": 4,
+    "bbox": [
+      49.333333333333336,
+      431.0,
+      254.33333333333334,
+      438.0
+    ],
+    "source_method": "ocr",
+    "text_raw": "groups, ml, m2 ， m3 ， group",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P004-B00113",
+    "paper_id": "R123",
+    "pdf_page": 4,
+    "bbox": [
+      49.0,
+      439.6666666666667,
+      562.6666666666666,
+      450.0
+    ],
+    "source_method": "ocr",
+    "text_raw": "t + 1 m-bit subregisters, and each multiplier consists Of clock cycles, from = 1 to K. At the ith cycle, the contents",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P004-B00114",
+    "paper_id": "R123",
+    "pdf_page": 4,
+    "bbox": [
+      49.0,
+      451.6666666666667,
+      382.0,
+      462.0
+    ],
+    "source_method": "ocr",
+    "text_raw": "t + 1 finite-field multipliers AII the registers synchromzed Of registers are",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P004-B00115",
+    "paper_id": "R123",
+    "pdf_page": 4,
+    "bbox": [
+      159.33333333333334,
+      454.0,
+      366.3333333333333,
+      461.0
+    ],
+    "source_method": "ocr",
+    "text_raw": "， are 7",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P004-B00116",
+    "paper_id": "R123",
+    "pdf_page": 4,
+    "bbox": [
+      49.0,
+      464.6666666666667,
+      300.0,
+      474.0
+    ],
+    "source_method": "ocr",
+    "text_raw": "by the data clock 0f received word. Managed by control signal",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P004-B00117",
+    "paper_id": "R123",
+    "pdf_page": 4,
+    "bbox": [
+      520.0,
+      469.3333333333333,
+      527.6666666666666,
+      479.6666666666667
+    ],
+    "source_method": "ocr",
+    "text_raw": "0 ）",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P004-B00118",
+    "paper_id": "R123",
+    "pdf_page": 4,
+    "bbox": [
+      353.6666666666667,
+      474.0,
+      515.3333333333334,
+      479.0
+    ],
+    "source_method": "ocr",
+    "text_raw": "t 一 1 一 2 ， ， 0 ，",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P004-B00119",
+    "paper_id": "R123",
+    "pdf_page": 4,
+    "bbox": [
+      49.333333333333336,
+      476.6666666666667,
+      299.6666666666667,
+      486.0
+    ],
+    "source_method": "ocr",
+    "text_raw": "and decision 乊 7 / multiplexers reconfigure the decoder tO",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P004-B00120",
+    "paper_id": "R123",
+    "pdf_page": 4,
+    "bbox": [
+      49.333333333333336,
+      488.0,
+      549.0,
+      498.3333333333333
+    ],
+    "source_method": "ocr",
+    "text_raw": "accommodate the three decoding blocks ln the following and, therefore, the sum 0f subregisters in is 0@过 ）",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P004-B00121",
+    "paper_id": "R123",
+    "pdf_page": 4,
+    "bbox": [
+      222.33333333333334,
+      491.0,
+      505.6666666666667,
+      498.0
+    ],
+    "source_method": "ocr",
+    "text_raw": "， 7",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P004-B00122",
+    "paper_id": "R123",
+    "pdf_page": 4,
+    "bbox": [
+      49.0,
+      500.0,
+      525.0,
+      510.0
+    ],
+    "source_method": "ocr",
+    "text_raw": "description, it iS as sumed for convenience that the parameter 了 2 （ a Besides, the contents 0f register are",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P004-B00123",
+    "paper_id": "R123",
+    "pdf_page": 4,
+    "bbox": [
+      49.0,
+      512.0,
+      209.66666666666666,
+      520.6666666666666
+    ],
+    "source_method": "ocr",
+    "text_raw": "E is taken as 1 5 is odd, and is even.",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P004-B00124",
+    "paper_id": "R123",
+    "pdf_page": 4,
+    "bbox": [
+      328.0,
+      518.3333333333334,
+      484.6666666666667,
+      528.6666666666666
+    ],
+    "source_method": "ocr",
+    "text_raw": "(AO, A2(al) A30 10",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P004-B00125",
+    "paper_id": "R123",
+    "pdf_page": 4,
+    "bbox": [
+      59.333333333333336,
+      536.6666666666666,
+      563.0,
+      547.0
+    ],
+    "source_method": "ocr",
+    "text_raw": "Once a received word is available at the input, a decoding and, thus, = 丿 1 0 ） = 丿1@0 ） while de is the sum",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P004-B00126",
+    "paper_id": "R123",
+    "pdf_page": 4,
+    "bbox": [
+      49.0,
+      549.0,
+      562.6666666666666,
+      558.6666666666666
+    ],
+    "source_method": "ocr",
+    "text_raw": "process is started. 0f even items in 丿 1 （ a The error magmtude YN—i is",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P004-B00127",
+    "paper_id": "R123",
+    "pdf_page": 4,
+    "bbox": [
+      59.0,
+      560.6666666666666,
+      560.0,
+      571.0
+    ],
+    "source_method": "ocr",
+    "text_raw": "Firstly, registers T and along with multipher ml and m2 computed by dividing 了 2 （ a with ，1/@0 ） as （ 5 ）",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P004-B00128",
+    "paper_id": "R123",
+    "pdf_page": 4,
+    "bbox": [
+      49.333333333333336,
+      571.3333333333334,
+      563.6666666666666,
+      583.0
+    ],
+    "source_method": "ocr",
+    "text_raw": "are devoted to CS. AII subregisters in T and are initialized 丿 1 （ 的 can be obtained by adding de to the product of",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P004-B00129",
+    "paper_id": "R123",
+    "pdf_page": 4,
+    "bbox": [
+      49.0,
+      583.3333333333334,
+      562.6666666666666,
+      594.3333333333334
+    ],
+    "source_method": "ocr",
+    "text_raw": "with zero. Register T and the first t 一 1 subregisters Of are and register X= a¯(N¯i). At this cycles, received symbol",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P004-B00130",
+    "paper_id": "R123",
+    "pdf_page": 4,
+    "bbox": [
+      49.0,
+      608.3333333333334,
+      550.6666666666666,
+      618.6666666666666
+    ],
+    "source_method": "ocr",
+    "text_raw": "two subregisters 0f are idle. Multiplicands 0f ml and m2 locator polynonual 丿 1 （ a and error magnitudes Y 夫",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P004-B00131",
+    "paper_id": "R123",
+    "pdf_page": 4,
+    "bbox": [
+      115.33333333333333,
+      619.0,
+      531.6666666666666,
+      626.0
+    ],
+    "source_method": "ocr",
+    "text_raw": "2 十 1 十 2 十 3 （ N 一 的",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P004-B00132",
+    "paper_id": "R123",
+    "pdf_page": 4,
+    "bbox": [
+      49.333333333333336,
+      619.6666666666666,
+      560.3333333333334,
+      631.6666666666666
+    ],
+    "source_method": "ocr",
+    "text_raw": "are set tO ） and @ ,a2t,0, 0 ） errors can be corrected immediately ： if 丿1@0 ） 0",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P004-B00133",
+    "paper_id": "R123",
+    "pdf_page": 4,
+    "bbox": [
+      49.0,
+      644.6666666666666,
+      374.0,
+      654.3333333333334
+    ],
+    "source_method": "ocr",
+    "text_raw": "nearby. Received word symbols are fed t0 the adders updatmg IS output.",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P004-B00134",
+    "paper_id": "R123",
+    "pdf_page": 4,
+    "bbox": [
+      49.0,
+      656.6666666666666,
+      563.0,
+      666.0
+    ],
+    "source_method": "ocr",
+    "text_raw": "registers T and /\\, and buffered by R RAM, a K × m-bit To clarify the reconfiguration 0f the decoder, states 0f the",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P004-B00135",
+    "paper_id": "R123",
+    "pdf_page": 4,
+    "bbox": [
+      49.0,
+      680.6666666666666,
+      563.0,
+      690.0
+    ],
+    "source_method": "ocr",
+    "text_raw": "computed by repeatmg multiplications and additions as (l). ln Fig. 4 the multiplexing ports are marked by the lines on",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P004-B00136",
+    "paper_id": "R123",
+    "pdf_page": 4,
+    "bbox": [
+      59.666666666666664,
+      704.0,
+      562.6666666666666,
+      714.3333333333334
+    ],
+    "source_method": "ocr",
+    "text_raw": "are （ 50 5 ． 02000 0 ） Then The decoding speed 0f this structure is determmed by",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P004-B00137",
+    "paper_id": "R123",
+    "pdf_page": 4,
+    "bbox": [
+      49.0,
+      716.6666666666666,
+      563.0,
+      726.0
+    ],
+    "source_method": "ocr",
+    "text_raw": "registers T and are serialized t0 shlft syndrome symbols into the critical path, which calculates the discrepancy d and",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P004-B00138",
+    "paper_id": "R123",
+    "pdf_page": 4,
+    "bbox": [
+      75.66666666666667,
+      764.6666666666666,
+      534.0,
+      771.6666666666666
+    ],
+    "source_method": "ocr",
+    "text_raw": "Authorized licensed use 《 imited tO ： Southeast University Down loaded on December 1 1 2026 at 1 1 ： 08 ： 30 UTC from IEEE Xplore Restrictions apply.",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P004-B00139",
+    "paper_id": "R123",
+    "pdf_page": 4,
+    "bbox": [
+      248.33333333333334,
+      767.6666666666666,
+      580.3333333333334,
+      774.3333333333334
+    ],
+    "source_method": "ocr",
+    "text_raw": "、 、 291",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P005-B00140",
+    "paper_id": "R123",
+    "pdf_page": 5,
+    "bbox": [
+      147.43023681640625,
+      108.57603454589844,
+      165.36611938476562,
+      139.85069274902344
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "77.5\n107.5\n351.1\n",
+    "overlapping_table_regions": [
+      "R123-P005-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P005-B00141",
+    "paper_id": "R123",
+    "pdf_page": 5,
+    "bbox": [
+      209.55715942382812,
+      108.56803894042969,
+      227.4930419921875,
+      139.8426971435547
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "42.3\n384.0\n-\n",
+    "overlapping_table_regions": [
+      "R123-P005-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P005-B00142",
+    "paper_id": "R123",
+    "pdf_page": 5,
+    "bbox": [
+      266.4078674316406,
+      108.56004333496094,
+      282.3551940917969,
+      139.83470153808594
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "462\n1408\n1536\n",
+    "overlapping_table_regions": [
+      "R123-P005-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P005-B00143",
+    "paper_id": "R123",
+    "pdf_page": 5,
+    "bbox": [
+      48.95765686035156,
+      170.16941833496094,
+      300.0201721191406,
+      243.76901245117188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "update register λ. It can be obtained that the critical path\ndelay is approximately 2Tmult + ⌈log2t⌉Tadd + 4Tmux. If a\nhigher decoding speed is needed, a multiplexing architecture\nis required.\nAs a result, the proposed architecture is regular and compact\nfor decoding Reed-Solomon codes.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P005-B00144",
+    "paper_id": "R123",
+    "pdf_page": 5,
+    "bbox": [
+      48.94767761230469,
+      285.5023498535156,
+      300.06500244140625,
+      645.2517700195312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "An RS (254, 206, 8) decoder employing the proposed\narchitecture was implemented with Verilog HDL and veriﬁed\nusing ModelSim simulator. The outputs from the Verilog-\ncoded decoder were validated with a bit-accurate C-coded\nmodel. After functional and timing veriﬁcation, the decoder\nwas synthesized for Altera’s FPGA of Stratix II family using\nthe Quartus II compiler.\nImplementation results of the RS (254, 206, 8) decoder\nis presented in Table IV. In addition, performances of an\nRS decoder for optical communications [11] and an Altera’s\nintellectual property (IP) core for RS codes [12], both of which\nprovide FPGA implementation results, are also described in\nTable IV for comparison. Hardware complexities for decoders\nare measured with the numbers of adaptive look-up tables\n(ALUT) and memory bits. Given that the scale of RS decoder\nis in proportion to the number of check symbols, the hardware\ncomplexities are normalized by N −K.\nTable IV shows that the proposed decoding architecture\nsigniﬁcantly reduces hardware complexity. Besides, through\nexperiential and approximate conversion between amounts\nof FPGA elements and logic gates, it can be observed that\nhardware complexity of the proposed architecture gets fairly\nlower than those of RS decoders in the literature [3] and\n[13]. Although the operating speed of the proposed decoder\nis lower than those of existing decoders, the decoder can sat-\nisfy throughput of wireless systems with restricted frequency\nbandwidths. Nevertheless, when some proposed decoders are\nmultiplexed to achieve higher throughput, the proposed decod-\ning architecture still shows reduction of complexity, compared\nwith existing decoders with equivalent throughput.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P005-B00145",
+    "paper_id": "R123",
+    "pdf_page": 5,
+    "bbox": [
+      311.9764099121094,
+      252.89955139160156,
+      563.012939453125,
+      286.7823791503906
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The work reported in this paper is supported in part by the\nNational High Technology Research and Development Pro-\ngram of China (863 Program) under Grant 20060101Z2174.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  },
+  {
+    "evidence_id": "R123-P005-B00146",
+    "paper_id": "R123",
+    "pdf_page": 5,
+    "bbox": [
+      311.9713134765625,
+      311.71978759765625,
+      563.0819091796875,
+      642.56982421875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "[1] Stephen B. Wicker and Vijay K. Bhargava, Reed-Solomon Codes and\nTheir Applications,\nPiscataway, NJ: IEEE Press, 1994, chap. 1, 3, 4,\n7, 8, and 9.\n[2] Dilip V. Sarwate and Naresh R. Shanhag, “High-speed architectures for\nReed-Solomon decoders,”\nIEEE Trans. on Very Large Scale Integr.\n(VLSI) Syst., Vol. 9, No. 5, pp. 641-655, October 2001.\n[3] Hanho Lee, “A high-speed low-complexity Reed-Solomon decoder for\noptical communications,”\nIEEE Tans. Circuits Syst.II, Exp. Briefs, Vol.\n52, No. 8, pp. 461-465, August 2005.\n[4] Y. Sugiyama, M. Kasahara, S. Hirasawa, and T. Namekawa, “A method\nfor solving key equation for decoding Goppa codes,”\nInf. & Control,\n27, pp. 87-99, 1975.\n[5] James L. Massey, “Shift-register synthesis and BCH decoding,”\nIEEE\nTrans. on Inform. Theory, Vol. It-15, No. 1, pp. 122-127, January 1969.\n[6] I. S. Reed, M. T. Shih, T. K. Truong, “VLSI design of inverse-Free\nBerlekamp-Massey algorithm,”\nIEE Proceedings-E, Vol. 138, No. 5,\npp. 295-298, September 1991.\n[7] Richard C. Singleton, “Maximum distance q-nary codes,”\nIEEE Trans.\nInform. Theory, Vol. 10, pp. 116-118,1964.\n[8] Shu Lin, Daniel J. Costello, Error Control Coding: Fundamentals and\napplications, 2nd ed.\nUpper Saddle River, NJ: Prentice Hall, 2004,\nchap. 6 and 7.\n[9] R. T. Chen, “Cyclic decoding procedure for BCH codes,”\nIEEE Trans.\nInform. Theory, Vol. IT-10: pp. 357-363, October 1964.\n[10] G. D. Forney, “On decoding BCH codes,” IEEE Trans. Inform. Theory,\nVol. IT-11, No. 4: pp. 357-363, October 1965.\n[11] Jun Xie, Xiaodong Tu, Songxin Yuan and Gang Hu, “A low-complexity\nReed-Solomon decoder for GPON,” in Proc. 2006 Int. Conf. Commun.,\nCircuits and Syst., Volume 4, pp. 2488-2492, June 2006.\n[12] Altera\nCooperation.\n(2004\nJuly).\nReed-Solomon\nCom-\npiler\nUser\nGuide,\nVers.\n3.6.0\n[Online].\nAvailable:\nhttp://www.altera.com.cn/literature/ug/rs-compiler ug.pdf.\n[13] Abid Rashid, Frank H.P. Fitzek, Ole Olsen, Yannick Le Moullec and\nMorten Gade, “A low complexity, high speed, regular and ﬂexible Reed\nSolomon decoder for wireless communication,”\ninProc. 2006 IEEE\nConf. on Design and Diagnostics of Electron. Circuits and Syst., pp.\n31-36.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R123-2008.pdf",
+    "source_sha256": "388004070b40565ef043deb6ad1561b9e3a125fb971b0831b51724f1568848eb"
+  }
+]

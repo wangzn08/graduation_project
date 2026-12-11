@@ -1,0 +1,106 @@
+Table 1: SHAKE256 module area and timing information, data based on synthesis results
+for Artix 7 board with xc7a200t-3 FPGA chip. The formula for the time-area product,
+T×A, is (SLICES * Time).
+Resources
+Parallel Slices
+Logic
+Memory
+F
+Cycles Time T x A
+(SLICES) (LUT) (DSP) (FF) (BR) (MHz)
+(cyc.)
+(us)
+1
+496
+1,437
+0
+498
+0
+163
+2,408
+14.77
+7,325
+2
+537
+1,558
+0
+466
+0
+167
+1,206
+7.22
+3,877
+4
+560
+1,625
+0
+370
+0
+157
+604
+3.85
+2,156
+8
+675
+1,958
+0
+280
+0
+158
+302
+1.91
+1,289
+16
+972
+2,819
+0
+236
+0
+164
+150
+0.91
+884
+Our Improvement
+32
+1,654
+4,797
+0
+191
+0
+166
+74
+0.45
+744
+vector is equal to 639 clock cycles. With our improvements to the module, we
+achieve the same in 434 clock cycles (i.e., 32% improvement in time). And this
+improvement is up to 65% in larger parameter sets of HQC.
+In addition to the aforementioned changes, we further explored options for
+optimizing the maximum clock frequency by pipelining the critical path. We note
+that there are several such critical paths throughout the design, and pipelining
+each path added severe overhead in terms of clock cycles with minimal improve-
+ment in the maximum clock frequency. Consequently, the results presented in
+Table 1 are optimal time and area results for the given hardware architecture. We
+use a similar performance parameter parallel slices as described in the orig-
+inal keccak/SHAKE256 design in [25]. The SHAKE256 module has a fixed 32-bit
+data ports, and data input and output is based on typical ready-valid protocol.
+The results targeting Xilinx Artix 7 xc7a200t FPGA are shown in Table 1. The
+clock cycle numbers provided in the Table 1 are for processing 320-bits input
+(sample input size chosen as per the seed size used in HQC) and generating one
+block of output (where each block size is 1088-bits). There are six options for
+the parallel slices, which provide different time-area trade-offs. We choose
+parallel slices = 32 as it provides the best time-area product. An interface
+diagram of the SHAKE256 module is shown in Figure 7a. For brevity, we represent
+all the ports interfacing with the SHAKE256 module with ⇔in all further block
+diagrams in this paper.
+Polynomial Multiplication HQC uses polynomial multiplication operation
+in all the primitives of HQC-KEM. The polynomial multiplication operation is
+multiplication of two polynomials with n components in F2. After profiling all
+the polynomial multiplication operations from the HQC specification document
+and the reference design [2], we note that in all the polynomial multiplication
+operations, one of the inputs is a sparse fixed weight vector (with weight w or
+wr in Table 14) of width n-bits. Consequently we design a sparse polynomial
+multiplication technique with an interleaved reduction Xn −1 (values of n can
+be found in Table 14).
+The motivation behind our polynomial multiplication unit is as follows: we
+represent the non-sparse arbitrary polynomial as arb poly and the sparse fixed-
+5

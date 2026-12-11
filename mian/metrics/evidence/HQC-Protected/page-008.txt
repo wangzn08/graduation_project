@@ -1,0 +1,143 @@
+8
+0
+500
+1000
+1500
+2000
+2500
+3000
+2
+1
+0
+1
+2
+3
+Single Trace W/O Countermeasure
+Trace
+Trigger
+(a)
+0
+500
+1000
+1500
+2000
+2500
+3000
+2
+1
+0
+1
+2
+3
+Single Trace W/O Countermeasure
+Trace
+Trigger
+(b)
+(c)
+(d)
+Fig. 9: Comparison of power traces and TVLA of RM-Decoder under different conditions: (a) Countermeasure is turned off,
+(b) Countermeasure is turned on, (c) TVLA under SCA disabled, and (d) TVLA under SCA enabled.
+E. TVLA Validation
+568
+Before trace collection, the hardware API is tested with
+569
+Known Answer Tests (KATs) to verify that the hardware pro-
+570
+duces the correct output, confirming that the implementation
+571
+works as expected and that the design contains no hidden logic
+572
+minimization.
+573
+For the TVLA evaluation, fixed ciphertexts are sent to
+574
+the hardware via the hardware API, and 40,000 traces are
+575
+collected. The ciphertexts are read back at fixed intervals to
+576
+check whether the inputs change due to glitches, which is
+577
+common with asynchronous communication hardware. After
+578
+collecting the fixed ciphertext traces, we randomly change the
+579
+ciphertexts and send them to the hardware to collect traces
+580
+with random inputs. The t-test results are then plotted as shown
+581
+in Figure 9.
+582
+When the countermeasure is disabled, significant side-
+583
+channel leakage during the decoding operation is observed,
+584
+with the absolute t-value exceeding the standard threshold
+585
+(|t| > 4.5) and peaking at +30. In contrast, enabling the
+586
+proposed KECCAK-based dynamic noise generator suppresses
+587
+statistical power correlations across the entire execution trace,
+588
+maintaining (|t| < 4.5) throughout the sensitive decoding
+589
+phase and confirming the physical security of the proposed
+590
+countermeasure.
+591
+V. RESULTS
+592
+This section presents the synthesis results, performance
+593
+analysis, comparison with the state-of-the-art designs, and
+594
+functional correctness validation, including the constant-time
+595
+validation methodology.
+596
+A. Synthesis Results
+597
+The Verilog HDL source code was synthesized for an Artix-
+598
+7 FPGA using AMD Vivado 2025 with the default synthesis
+599
+constraints. TABLE IV shows the synthesis results. The Hash
+600
+function module occupies the most area due to the high-
+601
+performance KECCAK core. By using the sparse polynomial
+602
+multiplier, we significantly reduced the multiplier’s area. To
+603
+balance area and performance, we used single-index process-
+604
+ing instead of multiple indices, keeping overall area low while
+605
+leveraging sparse polynomial multiplication.
+606
+B. Performance Analysis
+607
+Although we used the sparse polynomial multiplier, it
+608
+remains the primary bottleneck because of the dense poly-
+609
+nomial’s large size. To further improve speed, increasing the
+610
+datapath size and the BRAM data bus can significantly reduce
+611
+execution time. Aside from this operation, key generation is
+612
+bottlenecked by fixed-weight sampling, which was recently
+613
+added to the HQC reference software implementation. Adding
+614
+this sampling forces index computation to be sequential be-
+615
+cause each index must be checked for duplicates.
+616
+C. Comparison with the state-of-the-art Designs
+617
+TABLE III compares our proposed design with the state-
+618
+of-the-art hardware implementation of HQC. Compared with
+619

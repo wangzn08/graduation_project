@@ -1,0 +1,167 @@
+Syndrome
+Computation
+Euclidean
+Algorithm
+Chien Search
+Forney
+Algorithm
+Error
+Correction
+L1
+L2
+L3
+L4
+ 
+Fig.4.  The Sequential Scheme of Reed-Solomon Decoder 
+ 
+S1
+S2
+S3
+S4
+S5
+S1
+S2
+S3
+S4
+S5
+S1
+S2
+S3
+S4
+S5
+S1
+S2
+S3
+S4
+S5
+S1
+S2
+S3
+S4
+S5
+S1: Syndrome Computation
+S2: Euclidean Algorithm
+S3: Chien Search
+S4: Forney Algorithm
+S5: Error Correction
+ 
+Fig. 5. The Five-Stage Scheme of Reed-Solomon Decoder 
+ 
+S1
+S2
+S3
+S1
+S2
+S3
+S1
+S2
+S3
+S3: Error Correction
+S2: Error Evaluation
+S1: Syndrome Calculation
+ 
+Fig. 6. The Three-Stage Scheme of Reed-Solomon Decoder 
+ 
+S3: Error Valuation 
+This stage combines the S4 and S4 of five-stage pipeline 
+scheme together to evaluate the errors.  
+This stage reduces the dependencies between S4 and S5 of 
+five-stage pipeline scheme. 
+As described, the Reed-Solomon decoder has five different 
+operations, and  in the three-stage pipeline scheme, three 
+stages have been considered to perform these operations. 
+Therefore, n=5 and K=3. By applying the equation (4) the 
+speedup must be 2.14.  The measured speedup is less than 
+2.14 and it is about 1.8. The loss percentage of speedup, 
+because of the dependencies is about %14. The three-stage 
+scheme of Reed-Solomon decoder has been shown in 
+figure 6. 
+V. RESULTS 
+ 
+In the developed structure of the RS decoder the triple 
+(n,k,m) parameters can be chosen by user according to the 
+proposed application. In table 1 some of these parameters 
+have been summarized and as an example the parameters 
+of  RS(32,28) decoder have been summarized in table 2. 
+There is a trade off between the error correction quality 
+and the amount of hardware which is employed.  In figures 
+7 and 8 the FPGA chip area of pipelined schemes and 
+sequential  vs. the symbol size (m) and error correction (t) 
+have been comprised.   
+ 
+ 
+Table 1:   The RS Parameters 
+m 
+n 
+k 
+t 
+R(k/n) 
+8 
+255 
+241 
+7 
+0.945 
+9 
+511 
+493 
+9 
+0.964 
+10 
+1023 
+1001 
+11 
+0.978 
+11 
+2047 
+2021 
+13 
+0.987 
+12 
+4095 
+4065 
+15 
+0.992 
+ 
+ 
+Table 2:   The RS(32,28) Parameters 
+Parameter 
+Value 
+)
+(x
+g
+ 
+8
+4
+2
+1
+x
+x
+x
++
++
++
+ 
+m  
+)]
+2
+(
+[8
+8
+GF
+ 
+n  
+32 
+k  
+28  
+t  
+4  
+k
+n
+R
+/
+=
+ 
+143
+.1
+ 
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 11:07:31 UTC from IEEE Xplore.  Restrictions apply. 

@@ -1,0 +1,78 @@
+Circuits, Systems, and Signal Processing (2026) 45:9183–9215
+9203
+Table 2 Critical path delay and
+input–output latency
+Quantity
+Value
+Critical path delay
+TAdder + TMU X
+Input–output latency
+(log2N −1)clock cycles
+*The equations in the table are theoretical
+However, its latency is log2N −1 clock cycles, which is similar to the conventional
+WHT architecture. The critical path delay and input–output latency are shown in
+Table 2*.
+6.2 Simulation Results
+Simulations of the conventional WHT and the proposed IC-based WHT, for differ-
+ent sequence lengths, are performed on the 64-bit Vivado (Version: 2021.1, Family:
+artix-7, Package: fbg484 and Device: xc7a200tfbg484-1, Frequency: 800 MHz). The
+synthesis report of RTL (Register Transfer Level) components as obtained with Ver-
+ilog HDL (Hardware Description Language) is provided in Table 3. The statistics of
+device utilization is also given in Table 4. It is noted that the proposed IC-based WHT
+architecture reduces the hardware signiﬁcantly.
+Using the Synopsys Design Compiler 2021.06 with OpenGate 45 nm cell library,
+we have also performed hardware-level simulation for the conventional WHT and the
+proposed IC-based WHT, for different sequence lengths, with a maximum operating
+frequency of 1 GHz and presented the results in Table 5**. It is observed that the pro-
+posed IC-based WHT allows for signiﬁcant savings in area and power at a comparable
+computation time (MCP) in real-time implementation.
+The results obtained with the Design compiler show that the proposed IC-based
+WHT architecture, achieves area and power consumption savings of 32% and 35% for
+a 4-point transform, 63% and 58% for an 8-point transform, 75% and 69% for a 16-
+point transform, and 81% and 75% for a 32-point transform, respectively, compared
+to the conventional architecture. Similarly, the results obtained with Vivado show a
+Table 3 Number of RTL components in conventional WHT and IC-based WHT
+Components
+Conventional WHT
+IC-based WHT
+4-point
+8-point
+16-point
+32-point
+4-point
+8-point
+16-point
+32-point
+16 bit 2
+input
+adders
+4
+12
+32
+80
+2
+4
+8
+16
+16 bit 3
+input
+adders
+4
+12
+32
+80
+2
+4
+8
+16
+16 bit
+registers
+8
+24
+64
+160
+4
+8
+16
+32
+123

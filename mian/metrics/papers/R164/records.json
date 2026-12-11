@@ -1,0 +1,5235 @@
+{
+  "paper": {
+    "paper_id": "R164",
+    "title": "An Efficient Parallel Architecture for Resource-Shareable Reed-Solomon Encoder",
+    "source_pdf": "references/RS/R164-2021.pdf",
+    "source_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846",
+    "pdf_pages": 6,
+    "tables": 3,
+    "rows": 24,
+    "metric_cells": 132,
+    "source_statements": 55,
+    "scanned_pages": [],
+    "bibliography_count": 12,
+    "record_status": "source_rows_available"
+  },
+  "tables": [
+    {
+      "table_id": "R164-P004-T01",
+      "paper_id": "R164",
+      "pdf_page": 4,
+      "caption_raw": "TABLE I",
+      "table_number_raw": "I",
+      "bbox": [
+        319.1810607910156,
+        194.0323944091797,
+        547.327880859375,
+        333.52923583984375
+      ],
+      "image": "papers/R164/R164-P004-T01.png",
+      "columns": [
+        {
+          "column": 1,
+          "header_raw": "tecture COMPLEXITY AND t-ERROR-CORRECTING # of const. mult. over GF(2q) # of adder over GF(2q) # of q-bit AND gates",
+          "metric": null,
+          "unit": null,
+          "x_range": [
+            319.1810607910156,
+            418.0295829772949
+          ],
+          "assignment_status": "geometric_header_assignment"
+        },
+        {
+          "column": 2,
+          "header_raw": "TABLE I ITERATION BOUND FOR RS ENCODERS OVER [1] unfolded 2tp p(4t −1) p(2t −1)",
+          "metric": null,
+          "unit": null,
+          "x_range": [
+            418.0295829772949,
+            483.28458404541016
+          ],
+          "assignment_status": "geometric_header_assignment"
+        },
+        {
+          "column": 3,
+          "header_raw": "p-PARALLEL GF(2q) Proposed 2tp + (2t)2 2tp + 2t(2t −1) 0",
+          "metric": null,
+          "unit": null,
+          "x_range": [
+            483.28458404541016,
+            547.327880859375
+          ],
+          "assignment_status": "geometric_header_assignment"
+        }
+      ],
+      "rows": [
+        {
+          "record_id": "R164-P004-T01-R001",
+          "raw_text": "# of q-bit registers 2t 2t",
+          "cells": [
+            "# of q-bit registers",
+            "2t",
+            "2t"
+          ],
+          "context_rows_before": [],
+          "reference_keys": [],
+          "result_origin": "unspecified",
+          "bbox": [
+            346.3294372558594,
+            303.63250732421875,
+            515.7169189453125,
+            311.554443359375
+          ],
+          "paper_id": "R164",
+          "table_id": "R164-P004-T01",
+          "pdf_page": 4,
+          "table_number_raw": "I",
+          "source_method": "pdf_text",
+          "source_value_status": "verbatim_pdf_text",
+          "bibliography": []
+        }
+      ],
+      "source_method": "pdf_text",
+      "source_pdf": "references/RS/R164-2021.pdf",
+      "source_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846",
+      "region_method": "horizontal_rules",
+      "status": "raw_rows_transcribed; column_semantics_pending"
+    },
+    {
+      "table_id": "R164-P005-T01",
+      "paper_id": "R164",
+      "pdf_page": 5,
+      "caption_raw": "TABLE II",
+      "table_number_raw": "II",
+      "bbox": [
+        97.39689636230469,
+        62.71748352050781,
+        519.6885375976562,
+        328.5661926269531
+      ],
+      "image": "papers/R164/R164-P005-T01.png",
+      "columns": [
+        {
+          "column": 1,
+          "header_raw": "COMPLEXITY AND p Design",
+          "metric": null,
+          "unit": null,
+          "x_range": [
+            97.39689636230469,
+            166.9290714263916
+          ],
+          "assignment_status": "geometric_header_assignment"
+        },
+        {
+          "column": 2,
+          "header_raw": "CRITICAL PATH Encoding (# of XORs)",
+          "metric": null,
+          "unit": null,
+          "x_range": [
+            166.9290714263916,
+            226.86838150024414
+          ],
+          "assignment_status": "geometric_header_assignment"
+        },
+        {
+          "column": 3,
+          "header_raw": "COMPARISONS FOR 13-ERROR-CORRECTING Syndrome computation (# of XORs)",
+          "metric": null,
+          "unit": null,
+          "x_range": [
+            226.86838150024414,
+            289.56311798095703
+          ],
+          "assignment_status": "geometric_header_assignment"
+        },
+        {
+          "column": 4,
+          "header_raw": "TABLE II RESOURCE-SHAREABLE RS (255,229) Total area (normalized)",
+          "metric": "area",
+          "unit": null,
+          "x_range": [
+            289.56311798095703,
+            351.5838623046875
+          ],
+          "assignment_status": "geometric_header_assignment"
+        },
+        {
+          "column": 5,
+          "header_raw": "ENCODERS WITH CODE Critical path (# of gates)",
+          "metric": null,
+          "unit": null,
+          "x_range": [
+            351.5838623046875,
+            407.66260528564453
+          ],
+          "assignment_status": "geometric_header_assignment"
+        },
+        {
+          "column": 6,
+          "header_raw": "DIFFERENT ATP (normalized)",
+          "metric": "efficiency_author",
+          "unit": null,
+          "x_range": [
+            407.66260528564453,
+            463.34043884277344
+          ],
+          "assignment_status": "geometric_header_assignment"
+        },
+        {
+          "column": 7,
+          "header_raw": "PARALLELISMS FOR A Latency (# of clks)",
+          "metric": "time",
+          "unit": null,
+          "x_range": [
+            463.34043884277344,
+            519.6885375976562
+          ],
+          "assignment_status": "geometric_header_assignment"
+        }
+      ],
+      "rows": [
+        {
+          "record_id": "R164-P005-T01-R001",
+          "raw_text": "13 [1] unfolded 13208 - 13208 (1) 676 8928608 (65) 20",
+          "cells": [
+            "13 [1] unfolded",
+            "13208",
+            "-",
+            "13208 (1)",
+            "676",
+            "8928608 (65)",
+            "20"
+          ],
+          "context_rows_before": [],
+          "reference_keys": [
+            "1"
+          ],
+          "result_origin": "cited",
+          "bbox": [
+            105.07600402832031,
+            142.86935424804688,
+            499.4798583984375,
+            150.44085693359375
+          ],
+          "paper_id": "R164",
+          "table_id": "R164-P005-T01",
+          "pdf_page": 5,
+          "table_number_raw": "II",
+          "source_method": "pdf_text",
+          "source_value_status": "verbatim_pdf_text",
+          "bibliography": [
+            {
+              "reference_key": "1",
+              "bibliography_text": "G. Fettweis and M. Hassner, “A combined Reed-Solomon encoder and syndrome generator with small hardware complexity,” Proc. of IEEE Int. Symp. on Circuits and Syst., San Diego, CA, USA, 1992, pp. 1871-1874.",
+              "matched_archive_ids": [
+                "R085"
+              ],
+              "match_method": "normalized_title_substring"
+            }
+          ]
+        },
+        {
+          "record_id": "R164-P005-T01-R002",
+          "raw_text": "[5]⋆† 32528 11583 44111 (3.34) 4 176444 (1.29) 22",
+          "cells": [
+            "[5]⋆†",
+            "32528",
+            "11583",
+            "44111 (3.34)",
+            "4",
+            "176444 (1.29)",
+            "22"
+          ],
+          "context_rows_before": [],
+          "reference_keys": [
+            "5"
+          ],
+          "result_origin": "cited",
+          "bbox": [
+            135.10740661621094,
+            156.6934814453125,
+            499.4798583984375,
+            165.77386474609375
+          ],
+          "paper_id": "R164",
+          "table_id": "R164-P005-T01",
+          "pdf_page": 5,
+          "table_number_raw": "II",
+          "source_method": "pdf_text",
+          "source_value_status": "verbatim_pdf_text",
+          "bibliography": [
+            {
+              "reference_key": "5",
+              "bibliography_text": "J. H. Derby, “High-speed CRC computation using state-space transfor- mations,” Proc. of IEEE Global Telecom. Conf., San Antonio, TX, USA, 2001, pp. 166-170.",
+              "matched_archive_ids": [],
+              "match_method": null
+            }
+          ]
+        },
+        {
+          "record_id": "R164-P005-T01-R003",
+          "raw_text": "[8]† 11706 10959 22665 (1.72) 8 181320 (1.32) 20",
+          "cells": [
+            "[8]†",
+            "11706",
+            "10959",
+            "22665 (1.72)",
+            "8",
+            "181320 (1.32)",
+            "20"
+          ],
+          "context_rows_before": [],
+          "reference_keys": [
+            "8"
+          ],
+          "result_origin": "cited",
+          "bbox": [
+            136.92190551757812,
+            172.0255126953125,
+            499.4798583984375,
+            181.10589599609375
+          ],
+          "paper_id": "R164",
+          "table_id": "R164-P005-T01",
+          "pdf_page": 5,
+          "table_number_raw": "II",
+          "source_method": "pdf_text",
+          "source_value_status": "verbatim_pdf_text",
+          "bibliography": [
+            {
+              "reference_key": "8",
+              "bibliography_text": "X. Zhang, and Y. J. Tang, “Reducing parallel linear feedback shift register complexity through input tap modiﬁcation,” Proc. of IEEE Int. Symp. on Circuits and Syst., Sapporo, Japan, 2019, pp. 1-5.",
+              "matched_archive_ids": [],
+              "match_method": null
+            }
+          ]
+        },
+        {
+          "record_id": "R164-P005-T01-R004",
+          "raw_text": "Proposed⋆ 34285 - 34285 (2.60) 4 137140 (1) 22",
+          "cells": [
+            "Proposed⋆",
+            "34285",
+            "-",
+            "34285 (2.60)",
+            "4",
+            "137140 (1)",
+            "22"
+          ],
+          "context_rows_before": [],
+          "reference_keys": [],
+          "result_origin": "own",
+          "bbox": [
+            127.06185913085938,
+            187.3585205078125,
+            499.4798583984375,
+            196.43890380859375
+          ],
+          "paper_id": "R164",
+          "table_id": "R164-P005-T01",
+          "pdf_page": 5,
+          "table_number_raw": "II",
+          "source_method": "pdf_text",
+          "source_value_status": "verbatim_pdf_text",
+          "bibliography": []
+        },
+        {
+          "record_id": "R164-P005-T01-R005",
+          "raw_text": "26 [1] unfolded 25792 - 25792 (1) 1352 34870784 (190) 10",
+          "cells": [
+            "26 [1] unfolded",
+            "25792",
+            "-",
+            "25792 (1)",
+            "1352",
+            "34870784 (190)",
+            "10"
+          ],
+          "context_rows_before": [],
+          "reference_keys": [
+            "1"
+          ],
+          "result_origin": "cited",
+          "bbox": [
+            105.07600402832031,
+            206.47091674804688,
+            499.4798583984375,
+            214.04241943359375
+          ],
+          "paper_id": "R164",
+          "table_id": "R164-P005-T01",
+          "pdf_page": 5,
+          "table_number_raw": "II",
+          "source_method": "pdf_text",
+          "source_value_status": "verbatim_pdf_text",
+          "bibliography": [
+            {
+              "reference_key": "1",
+              "bibliography_text": "G. Fettweis and M. Hassner, “A combined Reed-Solomon encoder and syndrome generator with small hardware complexity,” Proc. of IEEE Int. Symp. on Circuits and Syst., San Diego, CA, USA, 1992, pp. 1871-1874.",
+              "matched_archive_ids": [
+                "R085"
+              ],
+              "match_method": "normalized_title_substring"
+            }
+          ]
+        },
+        {
+          "record_id": "R164-P005-T01-R006",
+          "raw_text": "[5]⋆† 43199 23151 66350 (2.57) 4 265400 (1.45) 13",
+          "cells": [
+            "[5]⋆†",
+            "43199",
+            "23151",
+            "66350 (2.57)",
+            "4",
+            "265400 (1.45)",
+            "13"
+          ],
+          "context_rows_before": [],
+          "reference_keys": [
+            "5"
+          ],
+          "result_origin": "cited",
+          "bbox": [
+            135.10740661621094,
+            220.29498291015625,
+            499.4798583984375,
+            229.37542724609375
+          ],
+          "paper_id": "R164",
+          "table_id": "R164-P005-T01",
+          "pdf_page": 5,
+          "table_number_raw": "II",
+          "source_method": "pdf_text",
+          "source_value_status": "verbatim_pdf_text",
+          "bibliography": [
+            {
+              "reference_key": "5",
+              "bibliography_text": "J. H. Derby, “High-speed CRC computation using state-space transfor- mations,” Proc. of IEEE Global Telecom. Conf., San Antonio, TX, USA, 2001, pp. 166-170.",
+              "matched_archive_ids": [],
+              "match_method": null
+            }
+          ]
+        },
+        {
+          "record_id": "R164-P005-T01-R007",
+          "raw_text": "[8]† 22388 21903 44291 (1.72) 8 354328 (1.93) 10",
+          "cells": [
+            "[8]†",
+            "22388",
+            "21903",
+            "44291 (1.72)",
+            "8",
+            "354328 (1.93)",
+            "10"
+          ],
+          "context_rows_before": [],
+          "reference_keys": [
+            "8"
+          ],
+          "result_origin": "cited",
+          "bbox": [
+            136.92190551757812,
+            235.6270751953125,
+            499.4798583984375,
+            244.70745849609375
+          ],
+          "paper_id": "R164",
+          "table_id": "R164-P005-T01",
+          "pdf_page": 5,
+          "table_number_raw": "II",
+          "source_method": "pdf_text",
+          "source_value_status": "verbatim_pdf_text",
+          "bibliography": [
+            {
+              "reference_key": "8",
+              "bibliography_text": "X. Zhang, and Y. J. Tang, “Reducing parallel linear feedback shift register complexity through input tap modiﬁcation,” Proc. of IEEE Int. Symp. on Circuits and Syst., Sapporo, Japan, 2019, pp. 1-5.",
+              "matched_archive_ids": [],
+              "match_method": null
+            }
+          ]
+        },
+        {
+          "record_id": "R164-P005-T01-R008",
+          "raw_text": "Proposed⋆ 45853 - 45853 (1.78) 4 183412 (1) 13",
+          "cells": [
+            "Proposed⋆",
+            "45853",
+            "-",
+            "45853 (1.78)",
+            "4",
+            "183412 (1)",
+            "13"
+          ],
+          "context_rows_before": [],
+          "reference_keys": [],
+          "result_origin": "own",
+          "bbox": [
+            127.06185913085938,
+            250.9600830078125,
+            499.4798583984375,
+            260.04046630859375
+          ],
+          "paper_id": "R164",
+          "table_id": "R164-P005-T01",
+          "pdf_page": 5,
+          "table_number_raw": "II",
+          "source_method": "pdf_text",
+          "source_value_status": "verbatim_pdf_text",
+          "bibliography": []
+        },
+        {
+          "record_id": "R164-P005-T01-R009",
+          "raw_text": "52 [1] unfolded 50960 - 50960 (1) 2704 137795840 (510) 5",
+          "cells": [
+            "52 [1] unfolded",
+            "50960",
+            "-",
+            "50960 (1)",
+            "2704",
+            "137795840 (510)",
+            "5"
+          ],
+          "context_rows_before": [],
+          "reference_keys": [
+            "1"
+          ],
+          "result_origin": "cited",
+          "bbox": [
+            105.07600402832031,
+            270.07244873046875,
+            497.5865173339844,
+            277.6439514160156
+          ],
+          "paper_id": "R164",
+          "table_id": "R164-P005-T01",
+          "pdf_page": 5,
+          "table_number_raw": "II",
+          "source_method": "pdf_text",
+          "source_value_status": "verbatim_pdf_text",
+          "bibliography": [
+            {
+              "reference_key": "1",
+              "bibliography_text": "G. Fettweis and M. Hassner, “A combined Reed-Solomon encoder and syndrome generator with small hardware complexity,” Proc. of IEEE Int. Symp. on Circuits and Syst., San Diego, CA, USA, 1992, pp. 1871-1874.",
+              "matched_archive_ids": [
+                "R085"
+              ],
+              "match_method": "normalized_title_substring"
+            }
+          ]
+        },
+        {
+          "record_id": "R164-P005-T01-R010",
+          "raw_text": "[5]⋆† 64156 44820 108976 (2.14) 4 435904 (1.61) 8",
+          "cells": [
+            "[5]⋆†",
+            "64156",
+            "44820",
+            "108976 (2.14)",
+            "4",
+            "435904 (1.61)",
+            "8"
+          ],
+          "context_rows_before": [],
+          "reference_keys": [
+            "5"
+          ],
+          "result_origin": "cited",
+          "bbox": [
+            135.10740661621094,
+            283.8965759277344,
+            497.5865173339844,
+            292.9769592285156
+          ],
+          "paper_id": "R164",
+          "table_id": "R164-P005-T01",
+          "pdf_page": 5,
+          "table_number_raw": "II",
+          "source_method": "pdf_text",
+          "source_value_status": "verbatim_pdf_text",
+          "bibliography": [
+            {
+              "reference_key": "5",
+              "bibliography_text": "J. H. Derby, “High-speed CRC computation using state-space transfor- mations,” Proc. of IEEE Global Telecom. Conf., San Antonio, TX, USA, 2001, pp. 166-170.",
+              "matched_archive_ids": [],
+              "match_method": null
+            }
+          ]
+        },
+        {
+          "record_id": "R164-P005-T01-R011",
+          "raw_text": "[8]† 43786 43572 87358 (1.71) 8 698864 (2.59) 5",
+          "cells": [
+            "[8]†",
+            "43786",
+            "43572",
+            "87358 (1.71)",
+            "8",
+            "698864 (2.59)",
+            "5"
+          ],
+          "context_rows_before": [],
+          "reference_keys": [
+            "8"
+          ],
+          "result_origin": "cited",
+          "bbox": [
+            136.92190551757812,
+            299.2286071777344,
+            497.5865173339844,
+            308.30902099609375
+          ],
+          "paper_id": "R164",
+          "table_id": "R164-P005-T01",
+          "pdf_page": 5,
+          "table_number_raw": "II",
+          "source_method": "pdf_text",
+          "source_value_status": "verbatim_pdf_text",
+          "bibliography": [
+            {
+              "reference_key": "8",
+              "bibliography_text": "X. Zhang, and Y. J. Tang, “Reducing parallel linear feedback shift register complexity through input tap modiﬁcation,” Proc. of IEEE Int. Symp. on Circuits and Syst., Sapporo, Japan, 2019, pp. 1-5.",
+              "matched_archive_ids": [],
+              "match_method": null
+            }
+          ]
+        },
+        {
+          "record_id": "R164-P005-T01-R012",
+          "raw_text": "Proposed⋆ 67522 - 67522 (1.33) 4 270088 (1) 8",
+          "cells": [
+            "Proposed⋆",
+            "67522",
+            "-",
+            "67522 (1.33)",
+            "4",
+            "270088 (1)",
+            "8"
+          ],
+          "context_rows_before": [],
+          "reference_keys": [],
+          "result_origin": "own",
+          "bbox": [
+            127.06185913085938,
+            314.5616455078125,
+            497.5865173339844,
+            323.64105224609375
+          ],
+          "paper_id": "R164",
+          "table_id": "R164-P005-T01",
+          "pdf_page": 5,
+          "table_number_raw": "II",
+          "source_method": "pdf_text",
+          "source_value_status": "verbatim_pdf_text",
+          "bibliography": []
+        }
+      ],
+      "source_method": "pdf_text",
+      "source_pdf": "references/RS/R164-2021.pdf",
+      "source_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846",
+      "region_method": "horizontal_rules",
+      "status": "raw_rows_transcribed; column_semantics_pending"
+    },
+    {
+      "table_id": "R164-P005-T02",
+      "paper_id": "R164",
+      "pdf_page": 5,
+      "caption_raw": "TABLE II",
+      "table_number_raw": "II",
+      "bbox": [
+        116.32660675048828,
+        111.36506652832031,
+        519.6895141601562,
+        313.23321533203125
+      ],
+      "image": "papers/R164/R164-P005-T02.png",
+      "columns": [
+        {
+          "column": 1,
+          "header_raw": "Design",
+          "metric": null,
+          "unit": null,
+          "x_range": [
+            116.32660675048828,
+            171.6614990234375
+          ],
+          "assignment_status": "geometric_header_assignment"
+        },
+        {
+          "column": 2,
+          "header_raw": "Encoding (# of XORs)",
+          "metric": null,
+          "unit": null,
+          "x_range": [
+            171.6614990234375,
+            226.86838150024414
+          ],
+          "assignment_status": "geometric_header_assignment"
+        },
+        {
+          "column": 3,
+          "header_raw": "Syndrome computation (# of XORs)",
+          "metric": null,
+          "unit": null,
+          "x_range": [
+            226.86838150024414,
+            289.56311798095703
+          ],
+          "assignment_status": "geometric_header_assignment"
+        },
+        {
+          "column": 4,
+          "header_raw": "Total area (normalized)",
+          "metric": "area",
+          "unit": null,
+          "x_range": [
+            289.56311798095703,
+            351.5838623046875
+          ],
+          "assignment_status": "geometric_header_assignment"
+        },
+        {
+          "column": 5,
+          "header_raw": "Critical path (# of gates)",
+          "metric": null,
+          "unit": null,
+          "x_range": [
+            351.5838623046875,
+            407.66260528564453
+          ],
+          "assignment_status": "geometric_header_assignment"
+        },
+        {
+          "column": 6,
+          "header_raw": "ATP (normalized)",
+          "metric": "efficiency_author",
+          "unit": null,
+          "x_range": [
+            407.66260528564453,
+            463.34043884277344
+          ],
+          "assignment_status": "geometric_header_assignment"
+        },
+        {
+          "column": 7,
+          "header_raw": "Latency (# of clks)",
+          "metric": "time",
+          "unit": null,
+          "x_range": [
+            463.34043884277344,
+            519.6895141601562
+          ],
+          "assignment_status": "geometric_header_assignment"
+        }
+      ],
+      "rows": [
+        {
+          "record_id": "R164-P005-T02-R001",
+          "raw_text": "[1] unfolded 13208 - 13208 (1) 676 8928608 (65) 20",
+          "cells": [
+            "[1] unfolded",
+            "13208",
+            "-",
+            "13208 (1)",
+            "676",
+            "8928608 (65)",
+            "20"
+          ],
+          "context_rows_before": [],
+          "reference_keys": [
+            "1"
+          ],
+          "result_origin": "cited",
+          "bbox": [
+            124.0047607421875,
+            142.86935424804688,
+            499.4798583984375,
+            150.44085693359375
+          ],
+          "paper_id": "R164",
+          "table_id": "R164-P005-T02",
+          "pdf_page": 5,
+          "table_number_raw": "II",
+          "source_method": "pdf_text",
+          "source_value_status": "verbatim_pdf_text",
+          "bibliography": [
+            {
+              "reference_key": "1",
+              "bibliography_text": "G. Fettweis and M. Hassner, “A combined Reed-Solomon encoder and syndrome generator with small hardware complexity,” Proc. of IEEE Int. Symp. on Circuits and Syst., San Diego, CA, USA, 1992, pp. 1871-1874.",
+              "matched_archive_ids": [
+                "R085"
+              ],
+              "match_method": "normalized_title_substring"
+            }
+          ]
+        },
+        {
+          "record_id": "R164-P005-T02-R002",
+          "raw_text": "[5]⋆† 32528 11583 44111 (3.34) 4 176444 (1.29) 22",
+          "cells": [
+            "[5]⋆†",
+            "32528",
+            "11583",
+            "44111 (3.34)",
+            "4",
+            "176444 (1.29)",
+            "22"
+          ],
+          "context_rows_before": [],
+          "reference_keys": [
+            "5"
+          ],
+          "result_origin": "cited",
+          "bbox": [
+            135.10740661621094,
+            156.6934814453125,
+            499.4798583984375,
+            165.77386474609375
+          ],
+          "paper_id": "R164",
+          "table_id": "R164-P005-T02",
+          "pdf_page": 5,
+          "table_number_raw": "II",
+          "source_method": "pdf_text",
+          "source_value_status": "verbatim_pdf_text",
+          "bibliography": [
+            {
+              "reference_key": "5",
+              "bibliography_text": "J. H. Derby, “High-speed CRC computation using state-space transfor- mations,” Proc. of IEEE Global Telecom. Conf., San Antonio, TX, USA, 2001, pp. 166-170.",
+              "matched_archive_ids": [],
+              "match_method": null
+            }
+          ]
+        },
+        {
+          "record_id": "R164-P005-T02-R003",
+          "raw_text": "[8]† 11706 10959 22665 (1.72) 8 181320 (1.32) 20",
+          "cells": [
+            "[8]†",
+            "11706",
+            "10959",
+            "22665 (1.72)",
+            "8",
+            "181320 (1.32)",
+            "20"
+          ],
+          "context_rows_before": [],
+          "reference_keys": [
+            "8"
+          ],
+          "result_origin": "cited",
+          "bbox": [
+            136.92190551757812,
+            172.0255126953125,
+            499.4798583984375,
+            181.10589599609375
+          ],
+          "paper_id": "R164",
+          "table_id": "R164-P005-T02",
+          "pdf_page": 5,
+          "table_number_raw": "II",
+          "source_method": "pdf_text",
+          "source_value_status": "verbatim_pdf_text",
+          "bibliography": [
+            {
+              "reference_key": "8",
+              "bibliography_text": "X. Zhang, and Y. J. Tang, “Reducing parallel linear feedback shift register complexity through input tap modiﬁcation,” Proc. of IEEE Int. Symp. on Circuits and Syst., Sapporo, Japan, 2019, pp. 1-5.",
+              "matched_archive_ids": [],
+              "match_method": null
+            }
+          ]
+        },
+        {
+          "record_id": "R164-P005-T02-R004",
+          "raw_text": "Proposed⋆ 34285 - 34285 (2.60) 4 137140 (1) 22",
+          "cells": [
+            "Proposed⋆",
+            "34285",
+            "-",
+            "34285 (2.60)",
+            "4",
+            "137140 (1)",
+            "22"
+          ],
+          "context_rows_before": [],
+          "reference_keys": [],
+          "result_origin": "own",
+          "bbox": [
+            127.06185913085938,
+            187.3585205078125,
+            499.4798583984375,
+            196.43890380859375
+          ],
+          "paper_id": "R164",
+          "table_id": "R164-P005-T02",
+          "pdf_page": 5,
+          "table_number_raw": "II",
+          "source_method": "pdf_text",
+          "source_value_status": "verbatim_pdf_text",
+          "bibliography": []
+        },
+        {
+          "record_id": "R164-P005-T02-R005",
+          "raw_text": "[1] unfolded 25792 - 25792 (1) 1352 34870784 (190) 10",
+          "cells": [
+            "[1] unfolded",
+            "25792",
+            "-",
+            "25792 (1)",
+            "1352",
+            "34870784 (190)",
+            "10"
+          ],
+          "context_rows_before": [],
+          "reference_keys": [
+            "1"
+          ],
+          "result_origin": "cited",
+          "bbox": [
+            124.0047607421875,
+            206.47091674804688,
+            499.4798583984375,
+            214.04241943359375
+          ],
+          "paper_id": "R164",
+          "table_id": "R164-P005-T02",
+          "pdf_page": 5,
+          "table_number_raw": "II",
+          "source_method": "pdf_text",
+          "source_value_status": "verbatim_pdf_text",
+          "bibliography": [
+            {
+              "reference_key": "1",
+              "bibliography_text": "G. Fettweis and M. Hassner, “A combined Reed-Solomon encoder and syndrome generator with small hardware complexity,” Proc. of IEEE Int. Symp. on Circuits and Syst., San Diego, CA, USA, 1992, pp. 1871-1874.",
+              "matched_archive_ids": [
+                "R085"
+              ],
+              "match_method": "normalized_title_substring"
+            }
+          ]
+        },
+        {
+          "record_id": "R164-P005-T02-R006",
+          "raw_text": "[5]⋆† 43199 23151 66350 (2.57) 4 265400 (1.45) 13",
+          "cells": [
+            "[5]⋆†",
+            "43199",
+            "23151",
+            "66350 (2.57)",
+            "4",
+            "265400 (1.45)",
+            "13"
+          ],
+          "context_rows_before": [],
+          "reference_keys": [
+            "5"
+          ],
+          "result_origin": "cited",
+          "bbox": [
+            135.10740661621094,
+            220.29498291015625,
+            499.4798583984375,
+            229.37542724609375
+          ],
+          "paper_id": "R164",
+          "table_id": "R164-P005-T02",
+          "pdf_page": 5,
+          "table_number_raw": "II",
+          "source_method": "pdf_text",
+          "source_value_status": "verbatim_pdf_text",
+          "bibliography": [
+            {
+              "reference_key": "5",
+              "bibliography_text": "J. H. Derby, “High-speed CRC computation using state-space transfor- mations,” Proc. of IEEE Global Telecom. Conf., San Antonio, TX, USA, 2001, pp. 166-170.",
+              "matched_archive_ids": [],
+              "match_method": null
+            }
+          ]
+        },
+        {
+          "record_id": "R164-P005-T02-R007",
+          "raw_text": "[8]† 22388 21903 44291 (1.72) 8 354328 (1.93) 10",
+          "cells": [
+            "[8]†",
+            "22388",
+            "21903",
+            "44291 (1.72)",
+            "8",
+            "354328 (1.93)",
+            "10"
+          ],
+          "context_rows_before": [],
+          "reference_keys": [
+            "8"
+          ],
+          "result_origin": "cited",
+          "bbox": [
+            136.92190551757812,
+            235.6270751953125,
+            499.4798583984375,
+            244.70745849609375
+          ],
+          "paper_id": "R164",
+          "table_id": "R164-P005-T02",
+          "pdf_page": 5,
+          "table_number_raw": "II",
+          "source_method": "pdf_text",
+          "source_value_status": "verbatim_pdf_text",
+          "bibliography": [
+            {
+              "reference_key": "8",
+              "bibliography_text": "X. Zhang, and Y. J. Tang, “Reducing parallel linear feedback shift register complexity through input tap modiﬁcation,” Proc. of IEEE Int. Symp. on Circuits and Syst., Sapporo, Japan, 2019, pp. 1-5.",
+              "matched_archive_ids": [],
+              "match_method": null
+            }
+          ]
+        },
+        {
+          "record_id": "R164-P005-T02-R008",
+          "raw_text": "Proposed⋆ 45853 - 45853 (1.78) 4 183412 (1) 13",
+          "cells": [
+            "Proposed⋆",
+            "45853",
+            "-",
+            "45853 (1.78)",
+            "4",
+            "183412 (1)",
+            "13"
+          ],
+          "context_rows_before": [],
+          "reference_keys": [],
+          "result_origin": "own",
+          "bbox": [
+            127.06185913085938,
+            250.9600830078125,
+            499.4798583984375,
+            260.04046630859375
+          ],
+          "paper_id": "R164",
+          "table_id": "R164-P005-T02",
+          "pdf_page": 5,
+          "table_number_raw": "II",
+          "source_method": "pdf_text",
+          "source_value_status": "verbatim_pdf_text",
+          "bibliography": []
+        },
+        {
+          "record_id": "R164-P005-T02-R009",
+          "raw_text": "[1] unfolded 50960 - 50960 (1) 2704 137795840 (510) 5",
+          "cells": [
+            "[1] unfolded",
+            "50960",
+            "-",
+            "50960 (1)",
+            "2704",
+            "137795840 (510)",
+            "5"
+          ],
+          "context_rows_before": [],
+          "reference_keys": [
+            "1"
+          ],
+          "result_origin": "cited",
+          "bbox": [
+            124.0047607421875,
+            270.07244873046875,
+            497.5865173339844,
+            277.6439514160156
+          ],
+          "paper_id": "R164",
+          "table_id": "R164-P005-T02",
+          "pdf_page": 5,
+          "table_number_raw": "II",
+          "source_method": "pdf_text",
+          "source_value_status": "verbatim_pdf_text",
+          "bibliography": [
+            {
+              "reference_key": "1",
+              "bibliography_text": "G. Fettweis and M. Hassner, “A combined Reed-Solomon encoder and syndrome generator with small hardware complexity,” Proc. of IEEE Int. Symp. on Circuits and Syst., San Diego, CA, USA, 1992, pp. 1871-1874.",
+              "matched_archive_ids": [
+                "R085"
+              ],
+              "match_method": "normalized_title_substring"
+            }
+          ]
+        },
+        {
+          "record_id": "R164-P005-T02-R010",
+          "raw_text": "[5]⋆† 64156 44820 108976 (2.14) 4 435904 (1.61) 8",
+          "cells": [
+            "[5]⋆†",
+            "64156",
+            "44820",
+            "108976 (2.14)",
+            "4",
+            "435904 (1.61)",
+            "8"
+          ],
+          "context_rows_before": [],
+          "reference_keys": [
+            "5"
+          ],
+          "result_origin": "cited",
+          "bbox": [
+            135.10740661621094,
+            283.8965759277344,
+            497.5865173339844,
+            292.9769592285156
+          ],
+          "paper_id": "R164",
+          "table_id": "R164-P005-T02",
+          "pdf_page": 5,
+          "table_number_raw": "II",
+          "source_method": "pdf_text",
+          "source_value_status": "verbatim_pdf_text",
+          "bibliography": [
+            {
+              "reference_key": "5",
+              "bibliography_text": "J. H. Derby, “High-speed CRC computation using state-space transfor- mations,” Proc. of IEEE Global Telecom. Conf., San Antonio, TX, USA, 2001, pp. 166-170.",
+              "matched_archive_ids": [],
+              "match_method": null
+            }
+          ]
+        },
+        {
+          "record_id": "R164-P005-T02-R011",
+          "raw_text": "[8]† 43786 43572 87358 (1.71) 8 698864 (2.59) 5",
+          "cells": [
+            "[8]†",
+            "43786",
+            "43572",
+            "87358 (1.71)",
+            "8",
+            "698864 (2.59)",
+            "5"
+          ],
+          "context_rows_before": [],
+          "reference_keys": [
+            "8"
+          ],
+          "result_origin": "cited",
+          "bbox": [
+            136.92190551757812,
+            299.2286071777344,
+            497.5865173339844,
+            308.30902099609375
+          ],
+          "paper_id": "R164",
+          "table_id": "R164-P005-T02",
+          "pdf_page": 5,
+          "table_number_raw": "II",
+          "source_method": "pdf_text",
+          "source_value_status": "verbatim_pdf_text",
+          "bibliography": [
+            {
+              "reference_key": "8",
+              "bibliography_text": "X. Zhang, and Y. J. Tang, “Reducing parallel linear feedback shift register complexity through input tap modiﬁcation,” Proc. of IEEE Int. Symp. on Circuits and Syst., Sapporo, Japan, 2019, pp. 1-5.",
+              "matched_archive_ids": [],
+              "match_method": null
+            }
+          ]
+        }
+      ],
+      "source_method": "pdf_text",
+      "source_pdf": "references/RS/R164-2021.pdf",
+      "source_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846",
+      "region_method": "horizontal_rules",
+      "status": "raw_rows_transcribed; column_semantics_pending"
+    }
+  ],
+  "measurements": [
+    {
+      "record_id": "R164-P004-T01-R001",
+      "column": 2,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "2t",
+      "cell_raw": "2t",
+      "value": 2.0,
+      "suffix_raw": "t",
+      "bbox": [
+        450.8522644042969,
+        303.63250732421875,
+        457.7725830078125,
+        311.2040100097656
+      ],
+      "header_raw": "TABLE I ITERATION BOUND FOR RS ENCODERS OVER [1] unfolded 2tp p(4t −1) p(2t −1)",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R164",
+      "table_id": "R164-P004-T01",
+      "pdf_page": 4,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P004-T01-R001",
+      "column": 3,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "2t",
+      "cell_raw": "2t",
+      "value": 2.0,
+      "suffix_raw": "t",
+      "bbox": [
+        508.79656982421875,
+        303.63250732421875,
+        515.7169189453125,
+        311.2040100097656
+      ],
+      "header_raw": "p-PARALLEL GF(2q) Proposed 2tp + (2t)2 2tp + 2t(2t −1) 0",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R164",
+      "table_id": "R164-P004-T01",
+      "pdf_page": 4,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T01-R001",
+      "column": 1,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "13",
+      "cell_raw": "13 [1] unfolded",
+      "value": 13.0,
+      "suffix_raw": null,
+      "bbox": [
+        105.07600402832031,
+        142.86935424804688,
+        112.64750671386719,
+        150.44085693359375
+      ],
+      "header_raw": "COMPLEXITY AND p Design",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T01",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T01-R001",
+      "column": 2,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "13208",
+      "cell_raw": "13208",
+      "value": 13208.0,
+      "suffix_raw": null,
+      "bbox": [
+        183.9754180908203,
+        142.86935424804688,
+        202.9041748046875,
+        150.44085693359375
+      ],
+      "header_raw": "CRITICAL PATH Encoding (# of XORs)",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T01",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T01-R001",
+      "column": 4,
+      "token_index": 0,
+      "metric": "area",
+      "unit": null,
+      "operation": null,
+      "value_raw": "13208",
+      "cell_raw": "13208 (1)",
+      "value": 13208.0,
+      "suffix_raw": null,
+      "bbox": [
+        314.0968933105469,
+        142.86935424804688,
+        333.02557373046875,
+        150.44085693359375
+      ],
+      "header_raw": "TABLE II RESOURCE-SHAREABLE RS (255,229) Total area (normalized)",
+      "metric_assignment_status": "header_alignment_requires_review",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T01",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T01-R001",
+      "column": 5,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "676",
+      "cell_raw": "676",
+      "value": 676.0,
+      "suffix_raw": null,
+      "bbox": [
+        378.65985107421875,
+        142.86935424804688,
+        390.0170593261719,
+        150.44085693359375
+      ],
+      "header_raw": "ENCODERS WITH CODE Critical path (# of gates)",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T01",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T01-R001",
+      "column": 6,
+      "token_index": 0,
+      "metric": "efficiency_author",
+      "unit": null,
+      "operation": null,
+      "value_raw": "8928608",
+      "cell_raw": "8928608 (65)",
+      "value": 8928608.0,
+      "suffix_raw": null,
+      "bbox": [
+        420.57574462890625,
+        142.86935424804688,
+        447.0758972167969,
+        150.44085693359375
+      ],
+      "header_raw": "DIFFERENT ATP (normalized)",
+      "metric_assignment_status": "header_alignment_requires_review",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T01",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T01-R001",
+      "column": 7,
+      "token_index": 0,
+      "metric": "time",
+      "unit": null,
+      "operation": null,
+      "value_raw": "20",
+      "cell_raw": "20",
+      "value": 20.0,
+      "suffix_raw": null,
+      "bbox": [
+        491.90838623046875,
+        142.86935424804688,
+        499.4798583984375,
+        150.44085693359375
+      ],
+      "header_raw": "PARALLELISMS FOR A Latency (# of clks)",
+      "metric_assignment_status": "header_alignment_requires_review",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T01",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T01-R002",
+      "column": 2,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "32528",
+      "cell_raw": "32528",
+      "value": 32528.0,
+      "suffix_raw": null,
+      "bbox": [
+        183.9754180908203,
+        158.20236206054688,
+        202.9041748046875,
+        165.77386474609375
+      ],
+      "header_raw": "CRITICAL PATH Encoding (# of XORs)",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T01",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T01-R002",
+      "column": 3,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "11583",
+      "cell_raw": "11583",
+      "value": 11583.0,
+      "suffix_raw": null,
+      "bbox": [
+        250.83261108398438,
+        158.20236206054688,
+        269.7613220214844,
+        165.77386474609375
+      ],
+      "header_raw": "COMPARISONS FOR 13-ERROR-CORRECTING Syndrome computation (# of XORs)",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T01",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T01-R002",
+      "column": 4,
+      "token_index": 0,
+      "metric": "area",
+      "unit": null,
+      "operation": null,
+      "value_raw": "44111",
+      "cell_raw": "44111 (3.34)",
+      "value": 44111.0,
+      "suffix_raw": null,
+      "bbox": [
+        309.36492919921875,
+        158.20236206054688,
+        328.2936096191406,
+        165.77386474609375
+      ],
+      "header_raw": "TABLE II RESOURCE-SHAREABLE RS (255,229) Total area (normalized)",
+      "metric_assignment_status": "header_alignment_requires_review",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T01",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T01-R002",
+      "column": 5,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "4",
+      "cell_raw": "4",
+      "value": 4.0,
+      "suffix_raw": null,
+      "bbox": [
+        382.4455871582031,
+        158.20236206054688,
+        386.2313232421875,
+        165.77386474609375
+      ],
+      "header_raw": "ENCODERS WITH CODE Critical path (# of gates)",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T01",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T01-R002",
+      "column": 6,
+      "token_index": 0,
+      "metric": "efficiency_author",
+      "unit": null,
+      "operation": null,
+      "value_raw": "176444",
+      "cell_raw": "176444 (1.29)",
+      "value": 176444.0,
+      "suffix_raw": null,
+      "bbox": [
+        419.6295471191406,
+        158.20236206054688,
+        442.3439636230469,
+        165.77386474609375
+      ],
+      "header_raw": "DIFFERENT ATP (normalized)",
+      "metric_assignment_status": "header_alignment_requires_review",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T01",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T01-R002",
+      "column": 7,
+      "token_index": 0,
+      "metric": "time",
+      "unit": null,
+      "operation": null,
+      "value_raw": "22",
+      "cell_raw": "22",
+      "value": 22.0,
+      "suffix_raw": null,
+      "bbox": [
+        491.90838623046875,
+        158.20236206054688,
+        499.4798583984375,
+        165.77386474609375
+      ],
+      "header_raw": "PARALLELISMS FOR A Latency (# of clks)",
+      "metric_assignment_status": "header_alignment_requires_review",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T01",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T01-R003",
+      "column": 2,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "11706",
+      "cell_raw": "11706",
+      "value": 11706.0,
+      "suffix_raw": null,
+      "bbox": [
+        183.9754180908203,
+        173.53439331054688,
+        202.9041748046875,
+        181.10589599609375
+      ],
+      "header_raw": "CRITICAL PATH Encoding (# of XORs)",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T01",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T01-R003",
+      "column": 3,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "10959",
+      "cell_raw": "10959",
+      "value": 10959.0,
+      "suffix_raw": null,
+      "bbox": [
+        250.83261108398438,
+        173.53439331054688,
+        269.7613220214844,
+        181.10589599609375
+      ],
+      "header_raw": "COMPARISONS FOR 13-ERROR-CORRECTING Syndrome computation (# of XORs)",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T01",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T01-R003",
+      "column": 4,
+      "token_index": 0,
+      "metric": "area",
+      "unit": null,
+      "operation": null,
+      "value_raw": "22665",
+      "cell_raw": "22665 (1.72)",
+      "value": 22665.0,
+      "suffix_raw": null,
+      "bbox": [
+        309.36492919921875,
+        173.53439331054688,
+        328.2936096191406,
+        181.10589599609375
+      ],
+      "header_raw": "TABLE II RESOURCE-SHAREABLE RS (255,229) Total area (normalized)",
+      "metric_assignment_status": "header_alignment_requires_review",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T01",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T01-R003",
+      "column": 5,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "8",
+      "cell_raw": "8",
+      "value": 8.0,
+      "suffix_raw": null,
+      "bbox": [
+        382.4455871582031,
+        173.53439331054688,
+        386.2313232421875,
+        181.10589599609375
+      ],
+      "header_raw": "ENCODERS WITH CODE Critical path (# of gates)",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T01",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T01-R003",
+      "column": 6,
+      "token_index": 0,
+      "metric": "efficiency_author",
+      "unit": null,
+      "operation": null,
+      "value_raw": "181320",
+      "cell_raw": "181320 (1.32)",
+      "value": 181320.0,
+      "suffix_raw": null,
+      "bbox": [
+        419.6295471191406,
+        173.53439331054688,
+        442.3439636230469,
+        181.10589599609375
+      ],
+      "header_raw": "DIFFERENT ATP (normalized)",
+      "metric_assignment_status": "header_alignment_requires_review",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T01",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T01-R003",
+      "column": 7,
+      "token_index": 0,
+      "metric": "time",
+      "unit": null,
+      "operation": null,
+      "value_raw": "20",
+      "cell_raw": "20",
+      "value": 20.0,
+      "suffix_raw": null,
+      "bbox": [
+        491.90838623046875,
+        173.53439331054688,
+        499.4798583984375,
+        181.10589599609375
+      ],
+      "header_raw": "PARALLELISMS FOR A Latency (# of clks)",
+      "metric_assignment_status": "header_alignment_requires_review",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T01",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T01-R004",
+      "column": 2,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "34285",
+      "cell_raw": "34285",
+      "value": 34285.0,
+      "suffix_raw": null,
+      "bbox": [
+        183.9754180908203,
+        188.86740112304688,
+        202.9041748046875,
+        196.43890380859375
+      ],
+      "header_raw": "CRITICAL PATH Encoding (# of XORs)",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T01",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T01-R004",
+      "column": 4,
+      "token_index": 0,
+      "metric": "area",
+      "unit": null,
+      "operation": null,
+      "value_raw": "34285",
+      "cell_raw": "34285 (2.60)",
+      "value": 34285.0,
+      "suffix_raw": null,
+      "bbox": [
+        309.36492919921875,
+        188.86740112304688,
+        328.2936096191406,
+        196.43890380859375
+      ],
+      "header_raw": "TABLE II RESOURCE-SHAREABLE RS (255,229) Total area (normalized)",
+      "metric_assignment_status": "header_alignment_requires_review",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T01",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T01-R004",
+      "column": 5,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "4",
+      "cell_raw": "4",
+      "value": 4.0,
+      "suffix_raw": null,
+      "bbox": [
+        382.4455871582031,
+        188.86740112304688,
+        386.2313232421875,
+        196.43890380859375
+      ],
+      "header_raw": "ENCODERS WITH CODE Critical path (# of gates)",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T01",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T01-R004",
+      "column": 6,
+      "token_index": 0,
+      "metric": "efficiency_author",
+      "unit": null,
+      "operation": null,
+      "value_raw": "137140",
+      "cell_raw": "137140 (1)",
+      "value": 137140.0,
+      "suffix_raw": null,
+      "bbox": [
+        424.36151123046875,
+        188.86740112304688,
+        447.075927734375,
+        196.43890380859375
+      ],
+      "header_raw": "DIFFERENT ATP (normalized)",
+      "metric_assignment_status": "header_alignment_requires_review",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T01",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T01-R004",
+      "column": 7,
+      "token_index": 0,
+      "metric": "time",
+      "unit": null,
+      "operation": null,
+      "value_raw": "22",
+      "cell_raw": "22",
+      "value": 22.0,
+      "suffix_raw": null,
+      "bbox": [
+        491.90838623046875,
+        188.86740112304688,
+        499.4798583984375,
+        196.43890380859375
+      ],
+      "header_raw": "PARALLELISMS FOR A Latency (# of clks)",
+      "metric_assignment_status": "header_alignment_requires_review",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T01",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T01-R005",
+      "column": 1,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "26",
+      "cell_raw": "26 [1] unfolded",
+      "value": 26.0,
+      "suffix_raw": null,
+      "bbox": [
+        105.07600402832031,
+        206.47091674804688,
+        112.64750671386719,
+        214.04241943359375
+      ],
+      "header_raw": "COMPLEXITY AND p Design",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T01",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T01-R005",
+      "column": 2,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "25792",
+      "cell_raw": "25792",
+      "value": 25792.0,
+      "suffix_raw": null,
+      "bbox": [
+        183.9754180908203,
+        206.47091674804688,
+        202.9041748046875,
+        214.04241943359375
+      ],
+      "header_raw": "CRITICAL PATH Encoding (# of XORs)",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T01",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T01-R005",
+      "column": 4,
+      "token_index": 0,
+      "metric": "area",
+      "unit": null,
+      "operation": null,
+      "value_raw": "25792",
+      "cell_raw": "25792 (1)",
+      "value": 25792.0,
+      "suffix_raw": null,
+      "bbox": [
+        315.4221496582031,
+        206.47091674804688,
+        334.350830078125,
+        214.04241943359375
+      ],
+      "header_raw": "TABLE II RESOURCE-SHAREABLE RS (255,229) Total area (normalized)",
+      "metric_assignment_status": "header_alignment_requires_review",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T01",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T01-R005",
+      "column": 5,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "1352",
+      "cell_raw": "1352",
+      "value": 1352.0,
+      "suffix_raw": null,
+      "bbox": [
+        376.7664794921875,
+        206.47091674804688,
+        391.909423828125,
+        214.04241943359375
+      ],
+      "header_raw": "ENCODERS WITH CODE Critical path (# of gates)",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T01",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T01-R005",
+      "column": 6,
+      "token_index": 0,
+      "metric": "efficiency_author",
+      "unit": null,
+      "operation": null,
+      "value_raw": "34870784",
+      "cell_raw": "34870784 (190)",
+      "value": 34870784.0,
+      "suffix_raw": null,
+      "bbox": [
+        416.7900085449219,
+        206.47091674804688,
+        447.0758972167969,
+        214.04241943359375
+      ],
+      "header_raw": "DIFFERENT ATP (normalized)",
+      "metric_assignment_status": "header_alignment_requires_review",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T01",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T01-R005",
+      "column": 7,
+      "token_index": 0,
+      "metric": "time",
+      "unit": null,
+      "operation": null,
+      "value_raw": "10",
+      "cell_raw": "10",
+      "value": 10.0,
+      "suffix_raw": null,
+      "bbox": [
+        491.90838623046875,
+        206.47091674804688,
+        499.4798583984375,
+        214.04241943359375
+      ],
+      "header_raw": "PARALLELISMS FOR A Latency (# of clks)",
+      "metric_assignment_status": "header_alignment_requires_review",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T01",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T01-R006",
+      "column": 2,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "43199",
+      "cell_raw": "43199",
+      "value": 43199.0,
+      "suffix_raw": null,
+      "bbox": [
+        183.9754180908203,
+        221.80392456054688,
+        202.9041748046875,
+        229.37542724609375
+      ],
+      "header_raw": "CRITICAL PATH Encoding (# of XORs)",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T01",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T01-R006",
+      "column": 3,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "23151",
+      "cell_raw": "23151",
+      "value": 23151.0,
+      "suffix_raw": null,
+      "bbox": [
+        250.83261108398438,
+        221.80392456054688,
+        269.7613220214844,
+        229.37542724609375
+      ],
+      "header_raw": "COMPARISONS FOR 13-ERROR-CORRECTING Syndrome computation (# of XORs)",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T01",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T01-R006",
+      "column": 4,
+      "token_index": 0,
+      "metric": "area",
+      "unit": null,
+      "operation": null,
+      "value_raw": "66350",
+      "cell_raw": "66350 (2.57)",
+      "value": 66350.0,
+      "suffix_raw": null,
+      "bbox": [
+        309.36492919921875,
+        221.80392456054688,
+        328.2936096191406,
+        229.37542724609375
+      ],
+      "header_raw": "TABLE II RESOURCE-SHAREABLE RS (255,229) Total area (normalized)",
+      "metric_assignment_status": "header_alignment_requires_review",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T01",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T01-R006",
+      "column": 5,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "4",
+      "cell_raw": "4",
+      "value": 4.0,
+      "suffix_raw": null,
+      "bbox": [
+        382.4455871582031,
+        221.80392456054688,
+        386.2313232421875,
+        229.37542724609375
+      ],
+      "header_raw": "ENCODERS WITH CODE Critical path (# of gates)",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T01",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T01-R006",
+      "column": 6,
+      "token_index": 0,
+      "metric": "efficiency_author",
+      "unit": null,
+      "operation": null,
+      "value_raw": "265400",
+      "cell_raw": "265400 (1.45)",
+      "value": 265400.0,
+      "suffix_raw": null,
+      "bbox": [
+        419.6295471191406,
+        221.80392456054688,
+        442.3439636230469,
+        229.37542724609375
+      ],
+      "header_raw": "DIFFERENT ATP (normalized)",
+      "metric_assignment_status": "header_alignment_requires_review",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T01",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T01-R006",
+      "column": 7,
+      "token_index": 0,
+      "metric": "time",
+      "unit": null,
+      "operation": null,
+      "value_raw": "13",
+      "cell_raw": "13",
+      "value": 13.0,
+      "suffix_raw": null,
+      "bbox": [
+        491.90838623046875,
+        221.80392456054688,
+        499.4798583984375,
+        229.37542724609375
+      ],
+      "header_raw": "PARALLELISMS FOR A Latency (# of clks)",
+      "metric_assignment_status": "header_alignment_requires_review",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T01",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T01-R007",
+      "column": 2,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "22388",
+      "cell_raw": "22388",
+      "value": 22388.0,
+      "suffix_raw": null,
+      "bbox": [
+        183.9754180908203,
+        237.13595581054688,
+        202.9041748046875,
+        244.70745849609375
+      ],
+      "header_raw": "CRITICAL PATH Encoding (# of XORs)",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T01",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T01-R007",
+      "column": 3,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "21903",
+      "cell_raw": "21903",
+      "value": 21903.0,
+      "suffix_raw": null,
+      "bbox": [
+        250.83261108398438,
+        237.13595581054688,
+        269.7613220214844,
+        244.70745849609375
+      ],
+      "header_raw": "COMPARISONS FOR 13-ERROR-CORRECTING Syndrome computation (# of XORs)",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T01",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T01-R007",
+      "column": 4,
+      "token_index": 0,
+      "metric": "area",
+      "unit": null,
+      "operation": null,
+      "value_raw": "44291",
+      "cell_raw": "44291 (1.72)",
+      "value": 44291.0,
+      "suffix_raw": null,
+      "bbox": [
+        309.36492919921875,
+        237.13595581054688,
+        328.2936096191406,
+        244.70745849609375
+      ],
+      "header_raw": "TABLE II RESOURCE-SHAREABLE RS (255,229) Total area (normalized)",
+      "metric_assignment_status": "header_alignment_requires_review",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T01",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T01-R007",
+      "column": 5,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "8",
+      "cell_raw": "8",
+      "value": 8.0,
+      "suffix_raw": null,
+      "bbox": [
+        382.4455871582031,
+        237.13595581054688,
+        386.2313232421875,
+        244.70745849609375
+      ],
+      "header_raw": "ENCODERS WITH CODE Critical path (# of gates)",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T01",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T01-R007",
+      "column": 6,
+      "token_index": 0,
+      "metric": "efficiency_author",
+      "unit": null,
+      "operation": null,
+      "value_raw": "354328",
+      "cell_raw": "354328 (1.93)",
+      "value": 354328.0,
+      "suffix_raw": null,
+      "bbox": [
+        419.6295471191406,
+        237.13595581054688,
+        442.3439636230469,
+        244.70745849609375
+      ],
+      "header_raw": "DIFFERENT ATP (normalized)",
+      "metric_assignment_status": "header_alignment_requires_review",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T01",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T01-R007",
+      "column": 7,
+      "token_index": 0,
+      "metric": "time",
+      "unit": null,
+      "operation": null,
+      "value_raw": "10",
+      "cell_raw": "10",
+      "value": 10.0,
+      "suffix_raw": null,
+      "bbox": [
+        491.90838623046875,
+        237.13595581054688,
+        499.4798583984375,
+        244.70745849609375
+      ],
+      "header_raw": "PARALLELISMS FOR A Latency (# of clks)",
+      "metric_assignment_status": "header_alignment_requires_review",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T01",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T01-R008",
+      "column": 2,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "45853",
+      "cell_raw": "45853",
+      "value": 45853.0,
+      "suffix_raw": null,
+      "bbox": [
+        183.9754180908203,
+        252.46896362304688,
+        202.9041748046875,
+        260.04046630859375
+      ],
+      "header_raw": "CRITICAL PATH Encoding (# of XORs)",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T01",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T01-R008",
+      "column": 4,
+      "token_index": 0,
+      "metric": "area",
+      "unit": null,
+      "operation": null,
+      "value_raw": "45853",
+      "cell_raw": "45853 (1.78)",
+      "value": 45853.0,
+      "suffix_raw": null,
+      "bbox": [
+        309.36492919921875,
+        252.46896362304688,
+        328.2936096191406,
+        260.04046630859375
+      ],
+      "header_raw": "TABLE II RESOURCE-SHAREABLE RS (255,229) Total area (normalized)",
+      "metric_assignment_status": "header_alignment_requires_review",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T01",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T01-R008",
+      "column": 5,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "4",
+      "cell_raw": "4",
+      "value": 4.0,
+      "suffix_raw": null,
+      "bbox": [
+        382.4455871582031,
+        252.46896362304688,
+        386.2313232421875,
+        260.04046630859375
+      ],
+      "header_raw": "ENCODERS WITH CODE Critical path (# of gates)",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T01",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T01-R008",
+      "column": 6,
+      "token_index": 0,
+      "metric": "efficiency_author",
+      "unit": null,
+      "operation": null,
+      "value_raw": "183412",
+      "cell_raw": "183412 (1)",
+      "value": 183412.0,
+      "suffix_raw": null,
+      "bbox": [
+        424.36151123046875,
+        252.46896362304688,
+        447.075927734375,
+        260.04046630859375
+      ],
+      "header_raw": "DIFFERENT ATP (normalized)",
+      "metric_assignment_status": "header_alignment_requires_review",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T01",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T01-R008",
+      "column": 7,
+      "token_index": 0,
+      "metric": "time",
+      "unit": null,
+      "operation": null,
+      "value_raw": "13",
+      "cell_raw": "13",
+      "value": 13.0,
+      "suffix_raw": null,
+      "bbox": [
+        491.90838623046875,
+        252.46896362304688,
+        499.4798583984375,
+        260.04046630859375
+      ],
+      "header_raw": "PARALLELISMS FOR A Latency (# of clks)",
+      "metric_assignment_status": "header_alignment_requires_review",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T01",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T01-R009",
+      "column": 1,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "52",
+      "cell_raw": "52 [1] unfolded",
+      "value": 52.0,
+      "suffix_raw": null,
+      "bbox": [
+        105.07600402832031,
+        270.07244873046875,
+        112.64750671386719,
+        277.6439514160156
+      ],
+      "header_raw": "COMPLEXITY AND p Design",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T01",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T01-R009",
+      "column": 2,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "50960",
+      "cell_raw": "50960",
+      "value": 50960.0,
+      "suffix_raw": null,
+      "bbox": [
+        183.9754180908203,
+        270.07244873046875,
+        202.9041748046875,
+        277.6439514160156
+      ],
+      "header_raw": "CRITICAL PATH Encoding (# of XORs)",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T01",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T01-R009",
+      "column": 4,
+      "token_index": 0,
+      "metric": "area",
+      "unit": null,
+      "operation": null,
+      "value_raw": "50960",
+      "cell_raw": "50960 (1)",
+      "value": 50960.0,
+      "suffix_raw": null,
+      "bbox": [
+        315.4221496582031,
+        270.07244873046875,
+        334.350830078125,
+        277.6439514160156
+      ],
+      "header_raw": "TABLE II RESOURCE-SHAREABLE RS (255,229) Total area (normalized)",
+      "metric_assignment_status": "header_alignment_requires_review",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T01",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T01-R009",
+      "column": 5,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "2704",
+      "cell_raw": "2704",
+      "value": 2704.0,
+      "suffix_raw": null,
+      "bbox": [
+        376.7664794921875,
+        270.07244873046875,
+        391.909423828125,
+        277.6439514160156
+      ],
+      "header_raw": "ENCODERS WITH CODE Critical path (# of gates)",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T01",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T01-R009",
+      "column": 6,
+      "token_index": 0,
+      "metric": "efficiency_author",
+      "unit": null,
+      "operation": null,
+      "value_raw": "137795840",
+      "cell_raw": "137795840 (510)",
+      "value": 137795840.0,
+      "suffix_raw": null,
+      "bbox": [
+        414.8975830078125,
+        270.07244873046875,
+        448.9692077636719,
+        277.6439514160156
+      ],
+      "header_raw": "DIFFERENT ATP (normalized)",
+      "metric_assignment_status": "header_alignment_requires_review",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T01",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T01-R009",
+      "column": 7,
+      "token_index": 0,
+      "metric": "time",
+      "unit": null,
+      "operation": null,
+      "value_raw": "5",
+      "cell_raw": "5",
+      "value": 5.0,
+      "suffix_raw": null,
+      "bbox": [
+        493.80078125,
+        270.07244873046875,
+        497.5865173339844,
+        277.6439514160156
+      ],
+      "header_raw": "PARALLELISMS FOR A Latency (# of clks)",
+      "metric_assignment_status": "header_alignment_requires_review",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T01",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T01-R010",
+      "column": 2,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "64156",
+      "cell_raw": "64156",
+      "value": 64156.0,
+      "suffix_raw": null,
+      "bbox": [
+        183.9754180908203,
+        285.40545654296875,
+        202.9041748046875,
+        292.9769592285156
+      ],
+      "header_raw": "CRITICAL PATH Encoding (# of XORs)",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T01",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T01-R010",
+      "column": 3,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "44820",
+      "cell_raw": "44820",
+      "value": 44820.0,
+      "suffix_raw": null,
+      "bbox": [
+        250.83261108398438,
+        285.40545654296875,
+        269.7613220214844,
+        292.9769592285156
+      ],
+      "header_raw": "COMPARISONS FOR 13-ERROR-CORRECTING Syndrome computation (# of XORs)",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T01",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T01-R010",
+      "column": 4,
+      "token_index": 0,
+      "metric": "area",
+      "unit": null,
+      "operation": null,
+      "value_raw": "108976",
+      "cell_raw": "108976 (2.14)",
+      "value": 108976.0,
+      "suffix_raw": null,
+      "bbox": [
+        307.47161865234375,
+        285.40545654296875,
+        330.18603515625,
+        292.9769592285156
+      ],
+      "header_raw": "TABLE II RESOURCE-SHAREABLE RS (255,229) Total area (normalized)",
+      "metric_assignment_status": "header_alignment_requires_review",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T01",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T01-R010",
+      "column": 5,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "4",
+      "cell_raw": "4",
+      "value": 4.0,
+      "suffix_raw": null,
+      "bbox": [
+        382.4455871582031,
+        285.40545654296875,
+        386.2313232421875,
+        292.9769592285156
+      ],
+      "header_raw": "ENCODERS WITH CODE Critical path (# of gates)",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T01",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T01-R010",
+      "column": 6,
+      "token_index": 0,
+      "metric": "efficiency_author",
+      "unit": null,
+      "operation": null,
+      "value_raw": "435904",
+      "cell_raw": "435904 (1.61)",
+      "value": 435904.0,
+      "suffix_raw": null,
+      "bbox": [
+        419.6295471191406,
+        285.40545654296875,
+        442.3439636230469,
+        292.9769592285156
+      ],
+      "header_raw": "DIFFERENT ATP (normalized)",
+      "metric_assignment_status": "header_alignment_requires_review",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T01",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T01-R010",
+      "column": 7,
+      "token_index": 0,
+      "metric": "time",
+      "unit": null,
+      "operation": null,
+      "value_raw": "8",
+      "cell_raw": "8",
+      "value": 8.0,
+      "suffix_raw": null,
+      "bbox": [
+        493.80078125,
+        285.40545654296875,
+        497.5865173339844,
+        292.9769592285156
+      ],
+      "header_raw": "PARALLELISMS FOR A Latency (# of clks)",
+      "metric_assignment_status": "header_alignment_requires_review",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T01",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T01-R011",
+      "column": 2,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "43786",
+      "cell_raw": "43786",
+      "value": 43786.0,
+      "suffix_raw": null,
+      "bbox": [
+        183.9754180908203,
+        300.7375183105469,
+        202.9041748046875,
+        308.30902099609375
+      ],
+      "header_raw": "CRITICAL PATH Encoding (# of XORs)",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T01",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T01-R011",
+      "column": 3,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "43572",
+      "cell_raw": "43572",
+      "value": 43572.0,
+      "suffix_raw": null,
+      "bbox": [
+        250.83261108398438,
+        300.7375183105469,
+        269.7613220214844,
+        308.30902099609375
+      ],
+      "header_raw": "COMPARISONS FOR 13-ERROR-CORRECTING Syndrome computation (# of XORs)",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T01",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T01-R011",
+      "column": 4,
+      "token_index": 0,
+      "metric": "area",
+      "unit": null,
+      "operation": null,
+      "value_raw": "87358",
+      "cell_raw": "87358 (1.71)",
+      "value": 87358.0,
+      "suffix_raw": null,
+      "bbox": [
+        309.36492919921875,
+        300.7375183105469,
+        328.2936096191406,
+        308.30902099609375
+      ],
+      "header_raw": "TABLE II RESOURCE-SHAREABLE RS (255,229) Total area (normalized)",
+      "metric_assignment_status": "header_alignment_requires_review",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T01",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T01-R011",
+      "column": 5,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "8",
+      "cell_raw": "8",
+      "value": 8.0,
+      "suffix_raw": null,
+      "bbox": [
+        382.4455871582031,
+        300.7375183105469,
+        386.2313232421875,
+        308.30902099609375
+      ],
+      "header_raw": "ENCODERS WITH CODE Critical path (# of gates)",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T01",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T01-R011",
+      "column": 6,
+      "token_index": 0,
+      "metric": "efficiency_author",
+      "unit": null,
+      "operation": null,
+      "value_raw": "698864",
+      "cell_raw": "698864 (2.59)",
+      "value": 698864.0,
+      "suffix_raw": null,
+      "bbox": [
+        419.6295471191406,
+        300.7375183105469,
+        442.3439636230469,
+        308.30902099609375
+      ],
+      "header_raw": "DIFFERENT ATP (normalized)",
+      "metric_assignment_status": "header_alignment_requires_review",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T01",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T01-R011",
+      "column": 7,
+      "token_index": 0,
+      "metric": "time",
+      "unit": null,
+      "operation": null,
+      "value_raw": "5",
+      "cell_raw": "5",
+      "value": 5.0,
+      "suffix_raw": null,
+      "bbox": [
+        493.80078125,
+        300.7375183105469,
+        497.5865173339844,
+        308.30902099609375
+      ],
+      "header_raw": "PARALLELISMS FOR A Latency (# of clks)",
+      "metric_assignment_status": "header_alignment_requires_review",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T01",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T01-R012",
+      "column": 2,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "67522",
+      "cell_raw": "67522",
+      "value": 67522.0,
+      "suffix_raw": null,
+      "bbox": [
+        183.9754180908203,
+        316.0695495605469,
+        202.9041748046875,
+        323.64105224609375
+      ],
+      "header_raw": "CRITICAL PATH Encoding (# of XORs)",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T01",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T01-R012",
+      "column": 4,
+      "token_index": 0,
+      "metric": "area",
+      "unit": null,
+      "operation": null,
+      "value_raw": "67522",
+      "cell_raw": "67522 (1.33)",
+      "value": 67522.0,
+      "suffix_raw": null,
+      "bbox": [
+        309.36492919921875,
+        316.0695495605469,
+        328.2936096191406,
+        323.64105224609375
+      ],
+      "header_raw": "TABLE II RESOURCE-SHAREABLE RS (255,229) Total area (normalized)",
+      "metric_assignment_status": "header_alignment_requires_review",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T01",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T01-R012",
+      "column": 5,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "4",
+      "cell_raw": "4",
+      "value": 4.0,
+      "suffix_raw": null,
+      "bbox": [
+        382.4455871582031,
+        316.0695495605469,
+        386.2313232421875,
+        323.64105224609375
+      ],
+      "header_raw": "ENCODERS WITH CODE Critical path (# of gates)",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T01",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T01-R012",
+      "column": 6,
+      "token_index": 0,
+      "metric": "efficiency_author",
+      "unit": null,
+      "operation": null,
+      "value_raw": "270088",
+      "cell_raw": "270088 (1)",
+      "value": 270088.0,
+      "suffix_raw": null,
+      "bbox": [
+        424.36151123046875,
+        316.0695495605469,
+        447.075927734375,
+        323.64105224609375
+      ],
+      "header_raw": "DIFFERENT ATP (normalized)",
+      "metric_assignment_status": "header_alignment_requires_review",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T01",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T01-R012",
+      "column": 7,
+      "token_index": 0,
+      "metric": "time",
+      "unit": null,
+      "operation": null,
+      "value_raw": "8",
+      "cell_raw": "8",
+      "value": 8.0,
+      "suffix_raw": null,
+      "bbox": [
+        493.80078125,
+        316.0695495605469,
+        497.5865173339844,
+        323.64105224609375
+      ],
+      "header_raw": "PARALLELISMS FOR A Latency (# of clks)",
+      "metric_assignment_status": "header_alignment_requires_review",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T01",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T02-R001",
+      "column": 2,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "13208",
+      "cell_raw": "13208",
+      "value": 13208.0,
+      "suffix_raw": null,
+      "bbox": [
+        183.9754180908203,
+        142.86935424804688,
+        202.9041748046875,
+        150.44085693359375
+      ],
+      "header_raw": "Encoding (# of XORs)",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T02",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T02-R001",
+      "column": 4,
+      "token_index": 0,
+      "metric": "area",
+      "unit": null,
+      "operation": null,
+      "value_raw": "13208",
+      "cell_raw": "13208 (1)",
+      "value": 13208.0,
+      "suffix_raw": null,
+      "bbox": [
+        314.0968933105469,
+        142.86935424804688,
+        333.02557373046875,
+        150.44085693359375
+      ],
+      "header_raw": "Total area (normalized)",
+      "metric_assignment_status": "header_alignment_requires_review",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T02",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T02-R001",
+      "column": 5,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "676",
+      "cell_raw": "676",
+      "value": 676.0,
+      "suffix_raw": null,
+      "bbox": [
+        378.65985107421875,
+        142.86935424804688,
+        390.0170593261719,
+        150.44085693359375
+      ],
+      "header_raw": "Critical path (# of gates)",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T02",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T02-R001",
+      "column": 6,
+      "token_index": 0,
+      "metric": "efficiency_author",
+      "unit": null,
+      "operation": null,
+      "value_raw": "8928608",
+      "cell_raw": "8928608 (65)",
+      "value": 8928608.0,
+      "suffix_raw": null,
+      "bbox": [
+        420.57574462890625,
+        142.86935424804688,
+        447.0758972167969,
+        150.44085693359375
+      ],
+      "header_raw": "ATP (normalized)",
+      "metric_assignment_status": "header_alignment_requires_review",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T02",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T02-R001",
+      "column": 7,
+      "token_index": 0,
+      "metric": "time",
+      "unit": null,
+      "operation": null,
+      "value_raw": "20",
+      "cell_raw": "20",
+      "value": 20.0,
+      "suffix_raw": null,
+      "bbox": [
+        491.90838623046875,
+        142.86935424804688,
+        499.4798583984375,
+        150.44085693359375
+      ],
+      "header_raw": "Latency (# of clks)",
+      "metric_assignment_status": "header_alignment_requires_review",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T02",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T02-R002",
+      "column": 2,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "32528",
+      "cell_raw": "32528",
+      "value": 32528.0,
+      "suffix_raw": null,
+      "bbox": [
+        183.9754180908203,
+        158.20236206054688,
+        202.9041748046875,
+        165.77386474609375
+      ],
+      "header_raw": "Encoding (# of XORs)",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T02",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T02-R002",
+      "column": 3,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "11583",
+      "cell_raw": "11583",
+      "value": 11583.0,
+      "suffix_raw": null,
+      "bbox": [
+        250.83261108398438,
+        158.20236206054688,
+        269.7613220214844,
+        165.77386474609375
+      ],
+      "header_raw": "Syndrome computation (# of XORs)",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T02",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T02-R002",
+      "column": 4,
+      "token_index": 0,
+      "metric": "area",
+      "unit": null,
+      "operation": null,
+      "value_raw": "44111",
+      "cell_raw": "44111 (3.34)",
+      "value": 44111.0,
+      "suffix_raw": null,
+      "bbox": [
+        309.36492919921875,
+        158.20236206054688,
+        328.2936096191406,
+        165.77386474609375
+      ],
+      "header_raw": "Total area (normalized)",
+      "metric_assignment_status": "header_alignment_requires_review",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T02",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T02-R002",
+      "column": 5,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "4",
+      "cell_raw": "4",
+      "value": 4.0,
+      "suffix_raw": null,
+      "bbox": [
+        382.4455871582031,
+        158.20236206054688,
+        386.2313232421875,
+        165.77386474609375
+      ],
+      "header_raw": "Critical path (# of gates)",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T02",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T02-R002",
+      "column": 6,
+      "token_index": 0,
+      "metric": "efficiency_author",
+      "unit": null,
+      "operation": null,
+      "value_raw": "176444",
+      "cell_raw": "176444 (1.29)",
+      "value": 176444.0,
+      "suffix_raw": null,
+      "bbox": [
+        419.6295471191406,
+        158.20236206054688,
+        442.3439636230469,
+        165.77386474609375
+      ],
+      "header_raw": "ATP (normalized)",
+      "metric_assignment_status": "header_alignment_requires_review",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T02",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T02-R002",
+      "column": 7,
+      "token_index": 0,
+      "metric": "time",
+      "unit": null,
+      "operation": null,
+      "value_raw": "22",
+      "cell_raw": "22",
+      "value": 22.0,
+      "suffix_raw": null,
+      "bbox": [
+        491.90838623046875,
+        158.20236206054688,
+        499.4798583984375,
+        165.77386474609375
+      ],
+      "header_raw": "Latency (# of clks)",
+      "metric_assignment_status": "header_alignment_requires_review",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T02",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T02-R003",
+      "column": 2,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "11706",
+      "cell_raw": "11706",
+      "value": 11706.0,
+      "suffix_raw": null,
+      "bbox": [
+        183.9754180908203,
+        173.53439331054688,
+        202.9041748046875,
+        181.10589599609375
+      ],
+      "header_raw": "Encoding (# of XORs)",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T02",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T02-R003",
+      "column": 3,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "10959",
+      "cell_raw": "10959",
+      "value": 10959.0,
+      "suffix_raw": null,
+      "bbox": [
+        250.83261108398438,
+        173.53439331054688,
+        269.7613220214844,
+        181.10589599609375
+      ],
+      "header_raw": "Syndrome computation (# of XORs)",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T02",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T02-R003",
+      "column": 4,
+      "token_index": 0,
+      "metric": "area",
+      "unit": null,
+      "operation": null,
+      "value_raw": "22665",
+      "cell_raw": "22665 (1.72)",
+      "value": 22665.0,
+      "suffix_raw": null,
+      "bbox": [
+        309.36492919921875,
+        173.53439331054688,
+        328.2936096191406,
+        181.10589599609375
+      ],
+      "header_raw": "Total area (normalized)",
+      "metric_assignment_status": "header_alignment_requires_review",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T02",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T02-R003",
+      "column": 5,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "8",
+      "cell_raw": "8",
+      "value": 8.0,
+      "suffix_raw": null,
+      "bbox": [
+        382.4455871582031,
+        173.53439331054688,
+        386.2313232421875,
+        181.10589599609375
+      ],
+      "header_raw": "Critical path (# of gates)",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T02",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T02-R003",
+      "column": 6,
+      "token_index": 0,
+      "metric": "efficiency_author",
+      "unit": null,
+      "operation": null,
+      "value_raw": "181320",
+      "cell_raw": "181320 (1.32)",
+      "value": 181320.0,
+      "suffix_raw": null,
+      "bbox": [
+        419.6295471191406,
+        173.53439331054688,
+        442.3439636230469,
+        181.10589599609375
+      ],
+      "header_raw": "ATP (normalized)",
+      "metric_assignment_status": "header_alignment_requires_review",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T02",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T02-R003",
+      "column": 7,
+      "token_index": 0,
+      "metric": "time",
+      "unit": null,
+      "operation": null,
+      "value_raw": "20",
+      "cell_raw": "20",
+      "value": 20.0,
+      "suffix_raw": null,
+      "bbox": [
+        491.90838623046875,
+        173.53439331054688,
+        499.4798583984375,
+        181.10589599609375
+      ],
+      "header_raw": "Latency (# of clks)",
+      "metric_assignment_status": "header_alignment_requires_review",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T02",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T02-R004",
+      "column": 2,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "34285",
+      "cell_raw": "34285",
+      "value": 34285.0,
+      "suffix_raw": null,
+      "bbox": [
+        183.9754180908203,
+        188.86740112304688,
+        202.9041748046875,
+        196.43890380859375
+      ],
+      "header_raw": "Encoding (# of XORs)",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T02",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T02-R004",
+      "column": 4,
+      "token_index": 0,
+      "metric": "area",
+      "unit": null,
+      "operation": null,
+      "value_raw": "34285",
+      "cell_raw": "34285 (2.60)",
+      "value": 34285.0,
+      "suffix_raw": null,
+      "bbox": [
+        309.36492919921875,
+        188.86740112304688,
+        328.2936096191406,
+        196.43890380859375
+      ],
+      "header_raw": "Total area (normalized)",
+      "metric_assignment_status": "header_alignment_requires_review",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T02",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T02-R004",
+      "column": 5,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "4",
+      "cell_raw": "4",
+      "value": 4.0,
+      "suffix_raw": null,
+      "bbox": [
+        382.4455871582031,
+        188.86740112304688,
+        386.2313232421875,
+        196.43890380859375
+      ],
+      "header_raw": "Critical path (# of gates)",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T02",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T02-R004",
+      "column": 6,
+      "token_index": 0,
+      "metric": "efficiency_author",
+      "unit": null,
+      "operation": null,
+      "value_raw": "137140",
+      "cell_raw": "137140 (1)",
+      "value": 137140.0,
+      "suffix_raw": null,
+      "bbox": [
+        424.36151123046875,
+        188.86740112304688,
+        447.075927734375,
+        196.43890380859375
+      ],
+      "header_raw": "ATP (normalized)",
+      "metric_assignment_status": "header_alignment_requires_review",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T02",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T02-R004",
+      "column": 7,
+      "token_index": 0,
+      "metric": "time",
+      "unit": null,
+      "operation": null,
+      "value_raw": "22",
+      "cell_raw": "22",
+      "value": 22.0,
+      "suffix_raw": null,
+      "bbox": [
+        491.90838623046875,
+        188.86740112304688,
+        499.4798583984375,
+        196.43890380859375
+      ],
+      "header_raw": "Latency (# of clks)",
+      "metric_assignment_status": "header_alignment_requires_review",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T02",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T02-R005",
+      "column": 2,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "25792",
+      "cell_raw": "25792",
+      "value": 25792.0,
+      "suffix_raw": null,
+      "bbox": [
+        183.9754180908203,
+        206.47091674804688,
+        202.9041748046875,
+        214.04241943359375
+      ],
+      "header_raw": "Encoding (# of XORs)",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T02",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T02-R005",
+      "column": 4,
+      "token_index": 0,
+      "metric": "area",
+      "unit": null,
+      "operation": null,
+      "value_raw": "25792",
+      "cell_raw": "25792 (1)",
+      "value": 25792.0,
+      "suffix_raw": null,
+      "bbox": [
+        315.4221496582031,
+        206.47091674804688,
+        334.350830078125,
+        214.04241943359375
+      ],
+      "header_raw": "Total area (normalized)",
+      "metric_assignment_status": "header_alignment_requires_review",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T02",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T02-R005",
+      "column": 5,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "1352",
+      "cell_raw": "1352",
+      "value": 1352.0,
+      "suffix_raw": null,
+      "bbox": [
+        376.7664794921875,
+        206.47091674804688,
+        391.909423828125,
+        214.04241943359375
+      ],
+      "header_raw": "Critical path (# of gates)",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T02",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T02-R005",
+      "column": 6,
+      "token_index": 0,
+      "metric": "efficiency_author",
+      "unit": null,
+      "operation": null,
+      "value_raw": "34870784",
+      "cell_raw": "34870784 (190)",
+      "value": 34870784.0,
+      "suffix_raw": null,
+      "bbox": [
+        416.7900085449219,
+        206.47091674804688,
+        447.0758972167969,
+        214.04241943359375
+      ],
+      "header_raw": "ATP (normalized)",
+      "metric_assignment_status": "header_alignment_requires_review",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T02",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T02-R005",
+      "column": 7,
+      "token_index": 0,
+      "metric": "time",
+      "unit": null,
+      "operation": null,
+      "value_raw": "10",
+      "cell_raw": "10",
+      "value": 10.0,
+      "suffix_raw": null,
+      "bbox": [
+        491.90838623046875,
+        206.47091674804688,
+        499.4798583984375,
+        214.04241943359375
+      ],
+      "header_raw": "Latency (# of clks)",
+      "metric_assignment_status": "header_alignment_requires_review",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T02",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T02-R006",
+      "column": 2,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "43199",
+      "cell_raw": "43199",
+      "value": 43199.0,
+      "suffix_raw": null,
+      "bbox": [
+        183.9754180908203,
+        221.80392456054688,
+        202.9041748046875,
+        229.37542724609375
+      ],
+      "header_raw": "Encoding (# of XORs)",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T02",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T02-R006",
+      "column": 3,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "23151",
+      "cell_raw": "23151",
+      "value": 23151.0,
+      "suffix_raw": null,
+      "bbox": [
+        250.83261108398438,
+        221.80392456054688,
+        269.7613220214844,
+        229.37542724609375
+      ],
+      "header_raw": "Syndrome computation (# of XORs)",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T02",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T02-R006",
+      "column": 4,
+      "token_index": 0,
+      "metric": "area",
+      "unit": null,
+      "operation": null,
+      "value_raw": "66350",
+      "cell_raw": "66350 (2.57)",
+      "value": 66350.0,
+      "suffix_raw": null,
+      "bbox": [
+        309.36492919921875,
+        221.80392456054688,
+        328.2936096191406,
+        229.37542724609375
+      ],
+      "header_raw": "Total area (normalized)",
+      "metric_assignment_status": "header_alignment_requires_review",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T02",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T02-R006",
+      "column": 5,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "4",
+      "cell_raw": "4",
+      "value": 4.0,
+      "suffix_raw": null,
+      "bbox": [
+        382.4455871582031,
+        221.80392456054688,
+        386.2313232421875,
+        229.37542724609375
+      ],
+      "header_raw": "Critical path (# of gates)",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T02",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T02-R006",
+      "column": 6,
+      "token_index": 0,
+      "metric": "efficiency_author",
+      "unit": null,
+      "operation": null,
+      "value_raw": "265400",
+      "cell_raw": "265400 (1.45)",
+      "value": 265400.0,
+      "suffix_raw": null,
+      "bbox": [
+        419.6295471191406,
+        221.80392456054688,
+        442.3439636230469,
+        229.37542724609375
+      ],
+      "header_raw": "ATP (normalized)",
+      "metric_assignment_status": "header_alignment_requires_review",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T02",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T02-R006",
+      "column": 7,
+      "token_index": 0,
+      "metric": "time",
+      "unit": null,
+      "operation": null,
+      "value_raw": "13",
+      "cell_raw": "13",
+      "value": 13.0,
+      "suffix_raw": null,
+      "bbox": [
+        491.90838623046875,
+        221.80392456054688,
+        499.4798583984375,
+        229.37542724609375
+      ],
+      "header_raw": "Latency (# of clks)",
+      "metric_assignment_status": "header_alignment_requires_review",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T02",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T02-R007",
+      "column": 2,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "22388",
+      "cell_raw": "22388",
+      "value": 22388.0,
+      "suffix_raw": null,
+      "bbox": [
+        183.9754180908203,
+        237.13595581054688,
+        202.9041748046875,
+        244.70745849609375
+      ],
+      "header_raw": "Encoding (# of XORs)",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T02",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T02-R007",
+      "column": 3,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "21903",
+      "cell_raw": "21903",
+      "value": 21903.0,
+      "suffix_raw": null,
+      "bbox": [
+        250.83261108398438,
+        237.13595581054688,
+        269.7613220214844,
+        244.70745849609375
+      ],
+      "header_raw": "Syndrome computation (# of XORs)",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T02",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T02-R007",
+      "column": 4,
+      "token_index": 0,
+      "metric": "area",
+      "unit": null,
+      "operation": null,
+      "value_raw": "44291",
+      "cell_raw": "44291 (1.72)",
+      "value": 44291.0,
+      "suffix_raw": null,
+      "bbox": [
+        309.36492919921875,
+        237.13595581054688,
+        328.2936096191406,
+        244.70745849609375
+      ],
+      "header_raw": "Total area (normalized)",
+      "metric_assignment_status": "header_alignment_requires_review",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T02",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T02-R007",
+      "column": 5,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "8",
+      "cell_raw": "8",
+      "value": 8.0,
+      "suffix_raw": null,
+      "bbox": [
+        382.4455871582031,
+        237.13595581054688,
+        386.2313232421875,
+        244.70745849609375
+      ],
+      "header_raw": "Critical path (# of gates)",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T02",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T02-R007",
+      "column": 6,
+      "token_index": 0,
+      "metric": "efficiency_author",
+      "unit": null,
+      "operation": null,
+      "value_raw": "354328",
+      "cell_raw": "354328 (1.93)",
+      "value": 354328.0,
+      "suffix_raw": null,
+      "bbox": [
+        419.6295471191406,
+        237.13595581054688,
+        442.3439636230469,
+        244.70745849609375
+      ],
+      "header_raw": "ATP (normalized)",
+      "metric_assignment_status": "header_alignment_requires_review",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T02",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T02-R007",
+      "column": 7,
+      "token_index": 0,
+      "metric": "time",
+      "unit": null,
+      "operation": null,
+      "value_raw": "10",
+      "cell_raw": "10",
+      "value": 10.0,
+      "suffix_raw": null,
+      "bbox": [
+        491.90838623046875,
+        237.13595581054688,
+        499.4798583984375,
+        244.70745849609375
+      ],
+      "header_raw": "Latency (# of clks)",
+      "metric_assignment_status": "header_alignment_requires_review",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T02",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T02-R008",
+      "column": 2,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "45853",
+      "cell_raw": "45853",
+      "value": 45853.0,
+      "suffix_raw": null,
+      "bbox": [
+        183.9754180908203,
+        252.46896362304688,
+        202.9041748046875,
+        260.04046630859375
+      ],
+      "header_raw": "Encoding (# of XORs)",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T02",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T02-R008",
+      "column": 4,
+      "token_index": 0,
+      "metric": "area",
+      "unit": null,
+      "operation": null,
+      "value_raw": "45853",
+      "cell_raw": "45853 (1.78)",
+      "value": 45853.0,
+      "suffix_raw": null,
+      "bbox": [
+        309.36492919921875,
+        252.46896362304688,
+        328.2936096191406,
+        260.04046630859375
+      ],
+      "header_raw": "Total area (normalized)",
+      "metric_assignment_status": "header_alignment_requires_review",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T02",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T02-R008",
+      "column": 5,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "4",
+      "cell_raw": "4",
+      "value": 4.0,
+      "suffix_raw": null,
+      "bbox": [
+        382.4455871582031,
+        252.46896362304688,
+        386.2313232421875,
+        260.04046630859375
+      ],
+      "header_raw": "Critical path (# of gates)",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T02",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T02-R008",
+      "column": 6,
+      "token_index": 0,
+      "metric": "efficiency_author",
+      "unit": null,
+      "operation": null,
+      "value_raw": "183412",
+      "cell_raw": "183412 (1)",
+      "value": 183412.0,
+      "suffix_raw": null,
+      "bbox": [
+        424.36151123046875,
+        252.46896362304688,
+        447.075927734375,
+        260.04046630859375
+      ],
+      "header_raw": "ATP (normalized)",
+      "metric_assignment_status": "header_alignment_requires_review",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T02",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T02-R008",
+      "column": 7,
+      "token_index": 0,
+      "metric": "time",
+      "unit": null,
+      "operation": null,
+      "value_raw": "13",
+      "cell_raw": "13",
+      "value": 13.0,
+      "suffix_raw": null,
+      "bbox": [
+        491.90838623046875,
+        252.46896362304688,
+        499.4798583984375,
+        260.04046630859375
+      ],
+      "header_raw": "Latency (# of clks)",
+      "metric_assignment_status": "header_alignment_requires_review",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T02",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T02-R009",
+      "column": 2,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "50960",
+      "cell_raw": "50960",
+      "value": 50960.0,
+      "suffix_raw": null,
+      "bbox": [
+        183.9754180908203,
+        270.07244873046875,
+        202.9041748046875,
+        277.6439514160156
+      ],
+      "header_raw": "Encoding (# of XORs)",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T02",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T02-R009",
+      "column": 4,
+      "token_index": 0,
+      "metric": "area",
+      "unit": null,
+      "operation": null,
+      "value_raw": "50960",
+      "cell_raw": "50960 (1)",
+      "value": 50960.0,
+      "suffix_raw": null,
+      "bbox": [
+        315.4221496582031,
+        270.07244873046875,
+        334.350830078125,
+        277.6439514160156
+      ],
+      "header_raw": "Total area (normalized)",
+      "metric_assignment_status": "header_alignment_requires_review",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T02",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T02-R009",
+      "column": 5,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "2704",
+      "cell_raw": "2704",
+      "value": 2704.0,
+      "suffix_raw": null,
+      "bbox": [
+        376.7664794921875,
+        270.07244873046875,
+        391.909423828125,
+        277.6439514160156
+      ],
+      "header_raw": "Critical path (# of gates)",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T02",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T02-R009",
+      "column": 6,
+      "token_index": 0,
+      "metric": "efficiency_author",
+      "unit": null,
+      "operation": null,
+      "value_raw": "137795840",
+      "cell_raw": "137795840 (510)",
+      "value": 137795840.0,
+      "suffix_raw": null,
+      "bbox": [
+        414.8975830078125,
+        270.07244873046875,
+        448.9692077636719,
+        277.6439514160156
+      ],
+      "header_raw": "ATP (normalized)",
+      "metric_assignment_status": "header_alignment_requires_review",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T02",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T02-R009",
+      "column": 7,
+      "token_index": 0,
+      "metric": "time",
+      "unit": null,
+      "operation": null,
+      "value_raw": "5",
+      "cell_raw": "5",
+      "value": 5.0,
+      "suffix_raw": null,
+      "bbox": [
+        493.80078125,
+        270.07244873046875,
+        497.5865173339844,
+        277.6439514160156
+      ],
+      "header_raw": "Latency (# of clks)",
+      "metric_assignment_status": "header_alignment_requires_review",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T02",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T02-R010",
+      "column": 2,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "64156",
+      "cell_raw": "64156",
+      "value": 64156.0,
+      "suffix_raw": null,
+      "bbox": [
+        183.9754180908203,
+        285.40545654296875,
+        202.9041748046875,
+        292.9769592285156
+      ],
+      "header_raw": "Encoding (# of XORs)",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T02",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T02-R010",
+      "column": 3,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "44820",
+      "cell_raw": "44820",
+      "value": 44820.0,
+      "suffix_raw": null,
+      "bbox": [
+        250.83261108398438,
+        285.40545654296875,
+        269.7613220214844,
+        292.9769592285156
+      ],
+      "header_raw": "Syndrome computation (# of XORs)",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T02",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T02-R010",
+      "column": 4,
+      "token_index": 0,
+      "metric": "area",
+      "unit": null,
+      "operation": null,
+      "value_raw": "108976",
+      "cell_raw": "108976 (2.14)",
+      "value": 108976.0,
+      "suffix_raw": null,
+      "bbox": [
+        307.47161865234375,
+        285.40545654296875,
+        330.18603515625,
+        292.9769592285156
+      ],
+      "header_raw": "Total area (normalized)",
+      "metric_assignment_status": "header_alignment_requires_review",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T02",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T02-R010",
+      "column": 5,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "4",
+      "cell_raw": "4",
+      "value": 4.0,
+      "suffix_raw": null,
+      "bbox": [
+        382.4455871582031,
+        285.40545654296875,
+        386.2313232421875,
+        292.9769592285156
+      ],
+      "header_raw": "Critical path (# of gates)",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T02",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T02-R010",
+      "column": 6,
+      "token_index": 0,
+      "metric": "efficiency_author",
+      "unit": null,
+      "operation": null,
+      "value_raw": "435904",
+      "cell_raw": "435904 (1.61)",
+      "value": 435904.0,
+      "suffix_raw": null,
+      "bbox": [
+        419.6295471191406,
+        285.40545654296875,
+        442.3439636230469,
+        292.9769592285156
+      ],
+      "header_raw": "ATP (normalized)",
+      "metric_assignment_status": "header_alignment_requires_review",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T02",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T02-R010",
+      "column": 7,
+      "token_index": 0,
+      "metric": "time",
+      "unit": null,
+      "operation": null,
+      "value_raw": "8",
+      "cell_raw": "8",
+      "value": 8.0,
+      "suffix_raw": null,
+      "bbox": [
+        493.80078125,
+        285.40545654296875,
+        497.5865173339844,
+        292.9769592285156
+      ],
+      "header_raw": "Latency (# of clks)",
+      "metric_assignment_status": "header_alignment_requires_review",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T02",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T02-R011",
+      "column": 2,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "43786",
+      "cell_raw": "43786",
+      "value": 43786.0,
+      "suffix_raw": null,
+      "bbox": [
+        183.9754180908203,
+        300.7375183105469,
+        202.9041748046875,
+        308.30902099609375
+      ],
+      "header_raw": "Encoding (# of XORs)",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T02",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T02-R011",
+      "column": 3,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "43572",
+      "cell_raw": "43572",
+      "value": 43572.0,
+      "suffix_raw": null,
+      "bbox": [
+        250.83261108398438,
+        300.7375183105469,
+        269.7613220214844,
+        308.30902099609375
+      ],
+      "header_raw": "Syndrome computation (# of XORs)",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T02",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T02-R011",
+      "column": 4,
+      "token_index": 0,
+      "metric": "area",
+      "unit": null,
+      "operation": null,
+      "value_raw": "87358",
+      "cell_raw": "87358 (1.71)",
+      "value": 87358.0,
+      "suffix_raw": null,
+      "bbox": [
+        309.36492919921875,
+        300.7375183105469,
+        328.2936096191406,
+        308.30902099609375
+      ],
+      "header_raw": "Total area (normalized)",
+      "metric_assignment_status": "header_alignment_requires_review",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T02",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T02-R011",
+      "column": 5,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "8",
+      "cell_raw": "8",
+      "value": 8.0,
+      "suffix_raw": null,
+      "bbox": [
+        382.4455871582031,
+        300.7375183105469,
+        386.2313232421875,
+        308.30902099609375
+      ],
+      "header_raw": "Critical path (# of gates)",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T02",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T02-R011",
+      "column": 6,
+      "token_index": 0,
+      "metric": "efficiency_author",
+      "unit": null,
+      "operation": null,
+      "value_raw": "698864",
+      "cell_raw": "698864 (2.59)",
+      "value": 698864.0,
+      "suffix_raw": null,
+      "bbox": [
+        419.6295471191406,
+        300.7375183105469,
+        442.3439636230469,
+        308.30902099609375
+      ],
+      "header_raw": "ATP (normalized)",
+      "metric_assignment_status": "header_alignment_requires_review",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T02",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    },
+    {
+      "record_id": "R164-P005-T02-R011",
+      "column": 7,
+      "token_index": 0,
+      "metric": "time",
+      "unit": null,
+      "operation": null,
+      "value_raw": "5",
+      "cell_raw": "5",
+      "value": 5.0,
+      "suffix_raw": null,
+      "bbox": [
+        493.80078125,
+        300.7375183105469,
+        497.5865173339844,
+        308.30902099609375
+      ],
+      "header_raw": "Latency (# of clks)",
+      "metric_assignment_status": "header_alignment_requires_review",
+      "paper_id": "R164",
+      "table_id": "R164-P005-T02",
+      "pdf_page": 5,
+      "source_method": "pdf_text",
+      "pdf_sha256": "bbe708a74c6e1577061da1097efb67752e104ca3b8aaa97597ce460f2053d846"
+    }
+  ],
+  "bibliography": {
+    "1": {
+      "reference_key": "1",
+      "bibliography_text": "G. Fettweis and M. Hassner, “A combined Reed-Solomon encoder and syndrome generator with small hardware complexity,” Proc. of IEEE Int. Symp. on Circuits and Syst., San Diego, CA, USA, 1992, pp. 1871-1874.",
+      "matched_archive_ids": [
+        "R085"
+      ],
+      "match_method": "normalized_title_substring"
+    },
+    "2": {
+      "reference_key": "2",
+      "bibliography_text": "H. Tang, G. Jung and J. Park, “A hybrid multimode BCH encoder architecture for area efﬁcient re-encoding approach,” Proc. of IEEE Int. Symp. on Circuits and Syst., Lisbon, Portugal, 2015, pp. 1997-2000.",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "3": {
+      "reference_key": "3",
+      "bibliography_text": "H. Yoo, J. Jung, J. Jo and I. Park, “Area-efﬁcient multimode encoding architecture for long BCH codes,” IEEE Trans. on Circuits and Syst.-II, vol. 60, no. 12, pp. 872-876, Dec. 2013.",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "4": {
+      "reference_key": "4",
+      "bibliography_text": "A. K. Subbiah and T. Ogunfunmi, “Area-effcient re-encoding scheme for NAND ﬂash memory with multimode BCH error correction,” Proc. of IEEE Int. Symp. on Circuits and Syst., Florence, Italy, 2018, pp. 1-5.",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "5": {
+      "reference_key": "5",
+      "bibliography_text": "J. H. Derby, “High-speed CRC computation using state-space transfor- mations,” Proc. of IEEE Global Telecom. Conf., San Antonio, TX, USA, 2001, pp. 166-170.",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "6": {
+      "reference_key": "6",
+      "bibliography_text": "G. Hu, J. Sha, and Z. Wang, “High-speed parallel LFSR architectures based on improved state-space transformations,” IEEE Trans. on VLSI Syst., vol. 25, no. 3, pp. 1159-1163, Mar. 2017.",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "7": {
+      "reference_key": "7",
+      "bibliography_text": "X. Zhang, “A low-power parallel architecture for linear feedback shift registers,” IEEE Trans. on Circuits and Syst.-II, vol. 66, no. 3, pp. 412- 416, Mar. 2019.",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "8": {
+      "reference_key": "8",
+      "bibliography_text": "X. Zhang, and Y. J. Tang, “Reducing parallel linear feedback shift register complexity through input tap modiﬁcation,” Proc. of IEEE Int. Symp. on Circuits and Syst., Sapporo, Japan, 2019, pp. 1-5.",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "9": {
+      "reference_key": "9",
+      "bibliography_text": "X. Zhang, and Y. J. Tang, “Low-complexity parallel cyclic redundancy check,” Proc. of IEEE Int. Symp. on Circuits and Syst., May 2021.",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "10": {
+      "reference_key": "10",
+      "bibliography_text": "K. K Parhi, VLSI Digital Signal Processing Systems: Design and Implementation, John Wiley & Sons, 1999.",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "11": {
+      "reference_key": "11",
+      "bibliography_text": "X. Zhang and K. K. Parhi, “High-speed VLSI architectures for the AES algorithm,” IEEE Trans. on VLSI Syst., vol. 12, no. 9, pp. 957-967, Sept. 2004.",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "12": {
+      "reference_key": "12",
+      "bibliography_text": "H. Chen, “CRT-based high-speed parallel architecture for long BCH encoding,” IEEE Trans. on Circuits and Syst.-II, vol. 56, no. 8, pp. 684- 686, Aug. 2009. 157",
+      "matched_archive_ids": [],
+      "match_method": null
+    }
+  },
+  "source_statements": [
+    {
+      "paper_id": "R164",
+      "pdf_page": 1,
+      "bbox": [
+        57.998538970947266,
+        246.72308349609375,
+        296.51190185546875,
+        474.9779052734375
+      ],
+      "text": "Abstract—Reed-Solomon (RS) codes are adopted in many digi-\ntal communication and storage systems to ensure data reliability.\nFor many of these systems, the encoder and decoder are not active\nat the same time. In previous designs, RS encoders implemented\nas linear feedback shift registers in a concatenated structure are\nreused to compute the syndromes so that the decoder complexity\nis reduced. However, the parallel versions of such encoders have\nvery long critical path and hence can not achieve high speed. This\npaper proposes a new parallel resource-shareable RS encoder\narchitecture based on the Chinese Remainder Theorem (CRT).\nThe generator polynomial of RS codes is decomposed into factors\nof degree one and state transformation is developed to enable the\nsharing of the hardware units for syndrome computation. As a\nresult, the critical path is reduced to only one multiplier and one\nadder, regardless of the parallelism. Additionally, by utilizing\nthe property that the degrees of the decomposed polynomial\nfactors are one, optimizations are also developed to greatly\nsimplify the CRT-based encoder. For example encoders of a\n(255, 229) RS code over GF(28), our proposed design can\nachieve at least 29% higher efﬁciency in terms of area-time\nproduct for moderate or higher parallelisms compared to the\nprevious resource-shareable RS encoder and traditional parallel\nRS encoders combined with syndrome computation units that\nimplement the same functionality.\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R164",
+      "pdf_page": 1,
+      "bbox": [
+        57.99679946899414,
+        525.5193481445312,
+        296.5218505859375,
+        614.4893798828125
+      ],
+      "text": "Reed-Solomon (RS) error-correcting codes have been used\nin numerous communication and storage systems, such as mo-\nbile communication, magnetic recording, digital video broad-\ncasting, and deep-space probing. In many of these systems,\nencoder and decoder will not be active at the same time. In this\ncase, the encoder can be re-designed [1] so that it is shared to\ncompute the syndromes, which is the ﬁrst step of RS decoding\nand accounts for a signiﬁcant portion of the decoder area.\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R164",
+      "pdf_page": 1,
+      "bbox": [
+        57.99679946899414,
+        616.7704467773438,
+        296.51239013671875,
+        694.3826293945312
+      ],
+      "text": "BCH codes are subﬁeld subcodes of RS codes. Resource-\nshareable encoders have also been investigated for binary BCH\ncodes. In the design of [2], the generator polynomial of BCH\ncode is decomposed to multiple short minimal polynomials\nand the concatenated linear feedback shift register (LFSR)\nstructure from [3] is utilized to compute the remainders over\neach minimal polynomial. Then the complexity of syndrome\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R164",
+      "pdf_page": 1,
+      "bbox": [
+        313.6278076171875,
+        246.14588928222656,
+        552.1622314453125,
+        335.11590576171875
+      ],
+      "text": "computation is reduced by evaluating the short remainders over\nﬁnite ﬁeld elements. However, this design has large iteration\nbound, which limits the achievable critical path and hence\nthe maximum clock frequency. Although the iteration bound\ncan be reduced by modifying the encoding scheme [4], the\nresulted parities are not protected. In the case of RS codes,\nthe concatenated LFSR structure in the design of [2] becomes\nvery similar to that in [1].\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R164",
+      "pdf_page": 1,
+      "bbox": [
+        313.6278076171875,
+        337.0088806152344,
+        552.1527709960938,
+        437.3368225097656
+      ],
+      "text": "Parallel encoders are required to achieve high speed. If\nunfolding is applied, the iteration bound in the resulted p-\nparallel architecture will be increased to p times. Although\nregister state look-ahead [5]–[9] can be applied to a single\nLFSR to derive parallel architectures, the resource-shareable\nencoder of [1] concatenates multiple feedback loops and each\nfeedback loop takes inputs from previous feedback loops. As\na result, the register state look-ahead computation can not be\neasily extended to this case.\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R164",
+      "pdf_page": 1,
+      "bbox": [
+        313.6272888183594,
+        439.22979736328125,
+        552.1530151367188,
+        721.2681274414062
+      ],
+      "text": "This paper proposes an efﬁcient parallel architecture for\nresource-shareable RS encoder that can implement both RS\nencoding and syndrome computation. The proposed design is\nbased on the Chinese Remainder Theorem (CRT). According\nto the CRT, the encoder has three stages of computation.\nDifferent from that for BCH codes, the generator polynomial\nof RS codes is decomposed into factors of degree one. In\nthis case, the simple feedback loops in the second stage lead\nto a very short critical path of only one multiplier and one\nadder, regardless of the parallelism. Also state transformation\nis developed to enable the sharing of the hardware units for\nsyndrome computation. Additionally, utilizing the property\nthat each decomposed factor has degree one, the ﬁrst stage of\nthe CRT computation is replaced by constant scalar multipli-\ncations, which can be integrated with the other computations,\nand the third stage is greatly simpliﬁed. Unlike the design in\n[4], the parities are also protected in our encoding scheme. For\nan example RS (255, 229) code over GF(28), our proposed\ndesign has much shorter critical path and achieves dozens of\ntimes higher efﬁciency in terms of area-time product (ATP)\nthan the parallel encoder achieved by unfolding the resource-\nshareable design in [1] for moderate or higher parallelisms.\nCompared to the best traditional parallel LFSR designs from\n[5], [9] for RS encoding combined with syndrome computation\nunits that implement the same functionality, our resource-\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R164",
+      "pdf_page": 2,
+      "bbox": [
+        58.082210540771484,
+        542.2526245117188,
+        296.6097106933594,
+        703.2376708984375
+      ],
+      "text": "where α is a primitive element of GF(2q) and n ≤2q −1.\nFor systematic RS encoding, a k-symbol message, m(x),\nis encoded into a n-symbol codeword c(x) = m(x)x2t +\nRemg(x)(m(x)x2t), where Remg(x)(m(x)x2t) is the remain-\nder polynomial of dividing m(x)x2t by g(x). Rewrite the\ngenerator polynomial as g(x) = x2t + g2t−1x2t−1 + · · · +\ng1x1 + g0, where g2t−1, · · · , g1, g0 ∈GF(2q). The serial\nLFSR in Fig. 1 computes Remg(x)(m(x)x2t) by taking in the\ncoefﬁcients of m(x) serially starting from the most signiﬁcant\none. After the last coefﬁcient is processed, the coefﬁcients\nof Remg(x)(m(x)x2t) are located in the registers. To allow\nthese coefﬁcients to be serially shifted out in the next 2t clock\ncycles, the output of the right-most register is connected to the\nencoder output through the switch in Fig. 1.\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R164",
+      "pdf_page": 2,
+      "bbox": [
+        314.4405517578125,
+        251.6333465576172,
+        552.9580688476562,
+        307.94842529296875
+      ],
+      "text": "0. Hence, it\ncan be computed by using the serial architecture in Fig. 2 (a).\nBy grouping p consecutive coefﬁcients of c′(x), the p-parallel\nsyndrome computation architecture in Fig. 2(b) can be derived\nto compute Si in ⌈n/p⌉clock cycles.\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R164",
+      "pdf_page": 2,
+      "bbox": [
+        314.44287109375,
+        308.28594970703125,
+        552.9715576171875,
+        590.766357421875
+      ],
+      "text": "For RS codes, g(x) consists of 2t factors in the format of\nx + αi+1 as shown in (1), where 0 ≤i < 2t. Accordingly, by\nutilizing the z-transform, the LFSR in Fig. 1 can be converted\nto the structure in Fig. 3 that consists of multiple concatenated\nfeedback loops [1]. The i-th feedback loop in Fig. 3 happens to\nhave the same constant multiplier as that needed in the archi-\ntecture for computing Si shown in Fig. 2(a). Hence, by adding\nthe AND gates and switching the lower inputs of the AND\ngates between ‘1’ and ‘0’, the architecture in Fig. 3 implements\nRS encoding and syndrome computation, respectively. For\narchitecture with feedback loops, the minimum achievable\ncritical path is lower bounded by the iteration bound T∞,\nwhich is deﬁned as the maximum of the loop bounds. The\nbound of a loop is the computation time of the loop divided by\nthe number of registers in the loop [10]. For the architecture in\nFig. 3, the α constant multiplier contributes to one XOR gate\nin the data path [11]. Due to the long chain of XOR and AND\ngates at the bottom, the iteration bound of this architecture is\nT∞= (2t+1)TXOR+(2t−1)TAND, where TXOR and TAND\nare the propagation delays of an XOR gate and an AND gate,\nrespectively. Hence, its achievable critical path is long. Unlike\nthat in the resource-shareable BCH encoder [2], the feedback\nloops in RS encoders can not be combined to shorten the chain\nof XOR and AND gates since the individual feedback loops\nthemselves are also used to compute the syndromes.\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R164",
+      "pdf_page": 2,
+      "bbox": [
+        314.4458312988281,
+        592.5241088867188,
+        552.9722900390625,
+        704.6419677734375
+      ],
+      "text": "A p-parallel version of the RS encoder in Fig. 3 can be\nderived by the unfolding technique [10]. However, the iteration\nbound in the p-unfolded architecture will be pT∞. Parallel\ndesigns of a single LFSR, such as the one in Fig. 1, can be\nderived by applying look-ahead computation to the register\nstate [5]–[9]. However, different from that in the single LFSR,\nthe output of the rightmost XOR gate on the bottom of the\narchitecture in Fig. 3 that is fed back to every register includes\nthe contributions of every register in the previous clock cycle.\nDue to this reason, the look-ahead register state computation\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R164",
+      "pdf_page": 3,
+      "bbox": [
+        57.50471496582031,
+        223.21092224121094,
+        296.02850341796875,
+        380.32745361328125
+      ],
+      "text": "The CRT decomposes the division by a longer polynomial\nto the divisions by individual factors of the polynomial.\nIntuitively, this may help to disconnect the feedback loops\nthat are concatenated in the RS encoder architecture in Fig.\n3 and reduce the iteration bound. This section proposes a\nparallel CRT-based RS encoder architecture that supports both\nencoding and syndrome computation. Each feedback loop in\nthe proposed architecture only consists of one multiplier and\none adder. As a result, the iteration bound and hence the\nachievable critical path is substantially reduced. Additionally,\nby making use of the property that the generator polynomials\nof RS codes are decomposed into factors with degree one,\noptimizations are developed to greatly simplify the involved\ncomputations.\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R164",
+      "pdf_page": 3,
+      "bbox": [
+        57.494075775146484,
+        381.66876220703125,
+        296.02008056640625,
+        482.4294738769531
+      ],
+      "text": "Suppose that g(x) can be decomposed into l polynomials\nas g(x) = g0(x)g1(x) · · · gl−1(x), where gi(x) and gj(x) for\nany i ̸= j do not have any common factor except 1. Let\nfi(x) = g(x)/gi(x) (0 ≤i < l). By using the Euclidean\nalgorithm, for each fi(x), a polynomial zi(x) satisfying\nzi(x)fi(x) ≡1 mod gi(x) and 0 ≤deg(zi(x)) < deg(gi(x))\ncan be derived. Here deg(·) denotes the degree of the poly-\nnomial. Then, according to the CRT, the Remg(x)(m(x)x2t)\nneeded for RS encoding can be computed as\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R164",
+      "pdf_page": 3,
+      "bbox": [
+        57.49956512451172,
+        516.8648681640625,
+        296.0201110839844,
+        605.8297119140625
+      ],
+      "text": "(2)\nLet r(x) = Remg(x)(m(x)x2t) = r2t−1x2t−1+· · ·+r1x1+r0.\nThe block diagram of the architecture that implements such\ncomputations is shown Fig. 4. It consists of three stages: 1)\nmultiply the input with each zi(x); 2) divide the output of the\nﬁrst stage by each gi(x) to get the remainder; 3) multiply each\nremainder from the second stage by fi(x) and sum up all the\nproducts.\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R164",
+      "pdf_page": 3,
+      "bbox": [
+        57.49372863769531,
+        607.609130859375,
+        296.029296875,
+        707.9376220703125
+      ],
+      "text": "The generator polynomial of a RS code is a product of\n(x + αi+1) for i = 0, 1, · · · , 2t −1 as shown in (1). Hence,\nto apply the CRT formula in (2), l = 2t and gi(x) = (x +\nαi+1). The ﬁrst stage of the CRT-based RS encoding is to\nmultiply m(x)x2t with zi(x). Since deg(gi(x)) = 1, zi(x)\nis a constant that can be pre-computed from the Euclidean\nalgorithm. Assume that zi(x) = βi. The multiplication with βi\ncan be put off and combined with the constant multiplications\nneeded in the third stage of the CRT calculation.\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R164",
+      "pdf_page": 3,
+      "bbox": [
+        314.00604248046875,
+        200.6143035888672,
+        552.520751953125,
+        268.4676513671875
+      ],
+      "text": "In the case that gi(x) = x + αi+1, the division by gi(x) for\nthe second stage of the CRT calculation can be implemented\nby the simple feedback loop shown in Fig. 5. This is a serial\narchitecture. Denote the input and state of the register in clock\ncycle t as u(t) and Ri(t), respectively. From the feedback loop,\nit can be derived that\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R164",
+      "pdf_page": 3,
+      "bbox": [
+        314.0007629394531,
+        294.41802978515625,
+        552.5054931640625,
+        315.67877197265625
+      ],
+      "text": "Substituting this equation back to itself for p iterations [5], the\nstate of the register after p clock cycles is\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R164",
+      "pdf_page": 3,
+      "bbox": [
+        314.0060729980469,
+        340.46954345703125,
+        552.516845703125,
+        385.6781311035156
+      ],
+      "text": "where Bp,i\n=\n[α(i+1)p, · · · , α(i+1)2, αi+1] and up(t)\n=\n[u(t), · · · , u(t + p −2), u(t + p −1)]⊺, where ‘⊺’ denotes\ntranspose. From (3), a p-parallel architecture for the division\nby (x + αi+1) can be derived.\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R164",
+      "pdf_page": 3,
+      "bbox": [
+        314.0089416503906,
+        387.10052490234375,
+        552.5328369140625,
+        442.4369812011719
+      ],
+      "text": "The p-parallel syndrome computation architecture in Fig.\n2(b) can be also described by register state update. Denote\nthe inputs to this architecture in clock cycle t also by up(t).\nFollowing the computations carried out in Fig. 2(b), it can be\nobserved that\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R164",
+      "pdf_page": 3,
+      "bbox": [
+        314.0070495605469,
+        467.8996887207031,
+        552.5215454101562,
+        503.2109680175781
+      ],
+      "text": "p,i = [α(i+1)(p−1), · · · , α(i+1), α0].\nComparing (3) and (4), the only difference lies in the matri-\nces multiplied to up(t). Besides, Bp,i = αi+1B′\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R164",
+      "pdf_page": 3,
+      "bbox": [
+        314.0022888183594,
+        492.25665283203125,
+        552.5286865234375,
+        581.2238159179688
+      ],
+      "text": "p,i. To enable\nthe sharing of hardware units for implementing the division\nby (x + αi+1) and Si syndrome computation, the technique\nof state transformation that was originally proposed for the\nLFSR for cyclic redundancy check in [9] can be extended\nand applied to (3). The register state can be transformed to\nRi(t) = Ti × RT,i(t), where Ti = αi+1. Then the formula in\n(3) becomes\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R164",
+      "pdf_page": 3,
+      "bbox": [
+        314.0022888183594,
+        607.6132202148438,
+        552.5244140625,
+        685.2246704101562
+      ],
+      "text": "which is in exactly the same format as (4). Therefore, (4) can\nbe implemented for both division by (x + αi+1) and Si com-\nputation, except that Ti = αi+1 needs to be multiplied back\nafterwards to reverse the state transformation in the former\ncase. Nevertheless, since Ti is a constant, its multiplication\ncan be also combined with the third-stage calculation in the\nCRT-based encoding.\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R164",
+      "pdf_page": 4,
+      "bbox": [
+        57.45307159423828,
+        72.56346893310547,
+        295.9798889160156,
+        151.7745819091797
+      ],
+      "text": "division by (x + αi+1) is a single coefﬁcient, this polynomial\nmultiplication is reduced to coefﬁcient-by-coefﬁcient multipli-\ncations. Also recall that βi for the ﬁrst stage calculation and\nTi = αi+1 for reversing the state transformation need to be\nmultiplied. Use γi to represent the output of the i-th block in\nthe second stage. Then the coefﬁcients of the overall remainder\npolynomial for RS encoding can be calculated as\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R164",
+      "pdf_page": 4,
+      "bbox": [
+        57.45671081542969,
+        209.8226776123047,
+        295.9659423828125,
+        242.41587829589844
+      ],
+      "text": "(6)\nwhere vj,i = βiαi+1fi,j and fi,j is the coefﬁcient of xj in\nfi(x).\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R164",
+      "pdf_page": 4,
+      "bbox": [
+        57.447818756103516,
+        243.6647491455078,
+        295.9790344238281,
+        492.07598876953125
+      ],
+      "text": "Let V be the 2t × 2t matrix in (6). The proposed p-parallel\nCRT-based resource-shareable RS encoder is illustrated in Fig.\n6. During the encoding process, p coefﬁcients of m(x)x2t are\nsent as the inputs in each clock cycle starting with the most\nsigniﬁcant ones. In Fig. 5, by adding the input to the output of\nthe register, the input polynomial is effectively multiplied by\nx. Hence, only 2t −1 zeros need to be padded after the least\nsigniﬁcant coefﬁcient of m(x) to achieve m(x)x2t. Block Gi\nimplements the computation in (4). After ⌈n/p⌉clock cycles,\nthe computations in the Gi blocks (0 ≤i < 2t) are completed.\nThen their outputs are multiplied with the constant V matrix\nin (6) to derive the 2t coefﬁcients of Remg(x)(m(x)x2t). For\nsyndrome computation, the coefﬁcients of c′(x) are sent in.\nAfter ⌈n/p⌉clock cycles, the syndrome Si is available at the\noutput of the Gi block. Since the multiplication with the V\nmatrix does not have any feedback loops, the iteration bound\nof the overall encoder in Fig. 6 is decided by the feedback\nloops in the Gi blocks. From (4), the feedback loop in block\nGi only consists of an adder and a multiplier with constant\nα(i+1)p. Therefore, the proposed architecture has much smaller\niteration bound and hence can achieve much shorter critical\npath than the architecture in Fig. 3 and its parallel version.\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R164",
+      "pdf_page": 4,
+      "bbox": [
+        57.455265045166016,
+        494.17718505859375,
+        295.9696350097656,
+        628.5780639648438
+      ],
+      "text": "Comparing Fig. 4 and Fig. 6, our proposed RS encoder is\nsubstantially simpliﬁed from straight-forward CRT computa-\ntion. Utilizing the property that the generator polynomial of RS\ncodes is decomposed into factors of degree one, the ﬁrst stage\npolynomial multiplication in Fig. 4 is reduced to constant co-\nefﬁcient multiplications. Additionally, these constant multipli-\ncations can be combined with the third-stage calculation. Also\nthe outputs of the second stage become single coefﬁcients. As\na result, the polynomial multiplications in the third stage of\nFig. 4 become coefﬁcient-by-coefﬁcient multiplications. Due\nto these modiﬁcations, the CRT computation is substantially\nsimpliﬁed in the case of RS encoding.\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R164",
+      "pdf_page": 4,
+      "bbox": [
+        57.45414733886719,
+        630.6792602539062,
+        295.9779052734375,
+        708.2874755859375
+      ],
+      "text": "CRT-based encoder was previously exploited in [12] for\nBCH codes. Different from those of RS codes, the generator\npolynomial of a BCH code is a product of minimal polyno-\nmials, whose degrees are typically q for codes constructed\nover GF(2q) and can not be further decomposed into smaller\nfactors. In this case, the ﬁrst and third stages of the CRT-based\nremainder computation have high complexity. As a result,\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R164",
+      "pdf_page": 4,
+      "bbox": [
+        341.8131408691406,
+        288.34698486328125,
+        514.2695922851562,
+        296.2689208984375
+      ],
+      "text": "# of q-bit AND gates\np(2t −1)\n0\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R164",
+      "pdf_page": 4,
+      "bbox": [
+        314.00189208984375,
+        358.3902587890625,
+        552.5164184570312,
+        401.9285583496094
+      ],
+      "text": "unlike our proposed CRT-based RS encoder, the CRT-based\nBCH encoder in [12] has much larger area compared to the\nencoder utilizing concatenated LFSRs [2], [3], especially for\nhigher parallelisms.\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R164",
+      "pdf_page": 4,
+      "bbox": [
+        313.9914855957031,
+        423.56201171875,
+        552.5057983398438,
+        456.249755859375
+      ],
+      "text": "This section analyzes the complexity of our proposed p-\nparallel recourse-shareable encoder for a t-error-correcting RS\ncode constructed over GF(2q).\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R164",
+      "pdf_page": 4,
+      "bbox": [
+        313.99871826171875,
+        457.55859375,
+        552.5269775390625,
+        569.7456665039062
+      ],
+      "text": "The complexity and iteration bound of the proposed p-\nparallel CRT-based RS encoder are summarized in the last\ncolumn of Table I. In our design, each Gi block implements\n(4) and the architecture is the same as that in Fig. 2(b).\nThe feedback loop consists of one constant multiplier over\nGF(2q), one GF(2q) adder, and one q-bit register. Addition-\nally, there are p −1 constant multipliers and p −1 adders\noutside of the feedback loop. As shown in Fig. 6, the outputs\nof the Gi blocks are multiplied by the 2t × 2t constant V\nmatrix. This matrix multiplication can be carried out by (2t)2\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R164",
+      "pdf_page": 4,
+      "bbox": [
+        313.99407958984375,
+        569.9676513671875,
+        552.5301513671875,
+        660.9491577148438
+      ],
+      "text": "constant multipliers and 2t(2t −1) adders. Over GF(2q),\neach adder is implemented by a q-bit XOR and each constant\nmultiplier can be implemented as a q×q binary constant matrix\nmultiplication. Since only the Gi blocks have feedback loops,\nthe iteration bound of the overall encoder is decided by these\nfeedback loops. A q×q constant matrix can have at most q ‘1’s\nin a row. Hence the iteration bound of our proposed encoder\nis at most (log2q + 1)TXOR.\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R164",
+      "pdf_page": 4,
+      "bbox": [
+        313.9971008300781,
+        662.3521728515625,
+        552.51171875,
+        705.9595947265625
+      ],
+      "text": "For comparisons, the complexity and iteration bound of the\np-unfolded version of the serial design in [1] are also listed in\nTable I. Fig. 3 shows the serial architecture from [1]. It consists\nof 2t constant multipliers, 4t −1 adders, 2t q-bit registers,\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R164",
+      "pdf_page": 5,
+      "bbox": [
+        57.43921661376953,
+        383.5460205078125,
+        295.9630126953125,
+        518.7939453125
+      ],
+      "text": "and 2t −1 q-bit AND gates. In a p-unfolded architecture, p\ntimes more computation units are needed while the number\nof registers remains the same [10]. Hence, the p-unfolded\narchitecture of the encoder in Fig. 3 requires 2tp constant\nmultipliers, p(4t −1) adders, 2t q-bit registers, and p(2t −1)\nq-bit AND gates. Due to the concatenation, the computations\ncarried out by the XOR and AND gates at the bottom of Fig.\n3 can not be implemented in a tree structure. Accordingly, as\nmentioned in Section II, the iteration bound of this architecture\nis T∞= (2t + 1)TXOR + (2t −1)TAND, which is around\n4tTXOR. As a result, the iteration bound of the p-unfolded\narchitecture is pT∞= 4tpTXOR.\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R164",
+      "pdf_page": 5,
+      "bbox": [
+        57.44969177246094,
+        522.299072265625,
+        295.9776306152344,
+        645.3403930664062
+      ],
+      "text": "The RS codes utilized in practical applications are typically\nconstructed over moderate or smaller ﬁnite ﬁelds, such as\nGF(28), and have non-trivial error-correcting capability t. In\nthis case, it can be observed from Table I that our proposed\ndesign apparently has much lower iteration bound and hence\ncan achieve much shorter critical path compared to the p-\nunfolded version of the design in [1]. Also unlike the design\nin [1], the iteration bound of our architecture does not change\nwith p or t. Hence, the speed advantage of our design would\nbe even more signiﬁcant for higher parallelism and/or codes\nwith higher error-correcting capability.\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R164",
+      "pdf_page": 5,
+      "bbox": [
+        57.452796936035156,
+        649.2588500976562,
+        295.9793395996094,
+        704.1510009765625
+      ],
+      "text": "The complexity of each constant multiplier is dependent on\nthe constant. The multiplication with αi when i is not small\nrequires more XOR gates than an adder. Hence, the areas of\nboth the proposed design and that from [1] are dominated by\nthe multipliers. For highly parallel design such that p is much\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R164",
+      "pdf_page": 5,
+      "bbox": [
+        314.2256774902344,
+        384.48773193359375,
+        552.740234375,
+        405.74847412109375
+      ],
+      "text": "larger than t, the area of the proposed encoder would become\nclose to that of the unfolded version of the encoder from [1].\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R164",
+      "pdf_page": 5,
+      "bbox": [
+        314.218017578125,
+        445.37481689453125,
+        552.73583984375,
+        545.700927734375
+      ],
+      "text": "To further illustrate the advantages of the proposed resource-\nshareable RS encoder, this section compares the proposed\ndesign with different parallelisms to the unfolded version of\nthe design in [1] for an example (255, 229) RS code over\nGF(28) with t = (n−k)/2 = 13. There are no other existing\ndesign for resource-shareable RS encoder that can implement\nboth encoding and syndrome computation. Hence, the combi-\nnation of traditional parallel LFSR RS encoders and syndrome\ncomputation units are utilized for further comparison.\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R164",
+      "pdf_page": 5,
+      "bbox": [
+        314.2085876464844,
+        547.5438232421875,
+        552.7501831054688,
+        705.0944213867188
+      ],
+      "text": "The complexities of our proposed design with p\n=\n13, 26, 52 are listed in Table II. The numbers of XOR gates\nare derived according to the actual numbers of ‘1’s in the\nbinary constant matrices for the involved ﬁnite ﬁeld element\nmultiplications. It is also assumed that the area of a register is\naround 3 times the area of an XOR gate. The iteration bound of\nour architecture is 4TXOR for codes over GF(28) regardless\nof p or t. Since the data paths in the non-feedback parts\nof Gi and the V matrix multiplication are longer, pipelining\nregisters can be inserted into each part to reduce the critical\npath to 4 XOR gates. The total area in Table II includes the\ncomplexity of the pipelining registers. Similarly, the numbers\nof XOR gates for the unfolded versions of [1] listed in Table\nII are also derived according to the actual numbers of ‘1’s in\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R164",
+      "pdf_page": 6,
+      "bbox": [
+        57.48577880859375,
+        72.33061218261719,
+        296.0028381347656,
+        127.22679901123047
+      ],
+      "text": "the corresponding binary constant matrices. In the total area\nestimation, it is assumed that each AND gate takes 1/2 the area\nof an XOR gate to implement. For comparisons, the areas of\nour proposed design are normalized with respect to the areas\nof the design from [1].\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R164",
+      "pdf_page": 6,
+      "bbox": [
+        57.46684265136719,
+        129.11973571777344,
+        296.0000915527344,
+        399.8144836425781
+      ],
+      "text": "Although the pipelining leads to a few additional clock\ncycles in the latency, the critical path of our design is only\na fraction of that from [1]. Hence, our design can achieve\nmuch higher clock frequency and processing speed. The area\nof our design is larger. However, the difference becomes\nsmaller for larger p. The number of XOR gates needed for\na matrix multiplication can be further reduced by applying\nsubstructure sharing without changing the critical path [7]. The\nmultiplication of the V matrix with 2t×2t ﬁnite ﬁeld elements\ncan be converted to the multiplication of a 2tq × 2tq constant\nbinary matrix multiplication. More shareable substructures can\nbe typically found for matrices of larger dimension. Hence,\nit is expected that area overhead of our design compared to\nthat from [1] would become smaller if substructure sharing is\nadopted. To compare designs with different area and through-\nput, the efﬁciency in terms of ATP can be adopted. It should\nbe noted that although pipelining increases the latency, it does\nnot change the number of clock cycles needed to process each\nencoding since p data symbols are still processed in each clock\ncycle. Hence, the ATP used for comparison can be deﬁned as\n(total area) × (critical path). It can be observed from Table II,\nthe ATP of the unfolded version of the design from [1] is 65\ntimes higher than the proposed design when p = t and this\nratio further increases for larger p.\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R164",
+      "pdf_page": 6,
+      "bbox": [
+        57.476318359375,
+        401.70745849609375,
+        300.2861328125,
+        626.955322265625
+      ],
+      "text": "Parallel designs of binary LFSRs based on state look-ahead\nare available in [5]–[9]. These architectures consist of an input\npre-processing matrix multiplication and a matrix multiplica-\ntion in a feedback loop. These designs can be extended to\nimplement non-binary LFSRs for RS encoding by replacing\nthe constant ﬁnite ﬁeld elements in the matrices with the\ncorresponding q×q binary matrices. The designs in [6], [7] try\nto ﬁnd a transformation matrix by exhaustive search to reduce\nthe complexities of the pre-processing and feedback matrix\nmultiplications. In the encoders for RS codes over GF(2q) ,\nthe sizes of the matrices are increased by q2 times compared to\nthose for binary LFSRs. Hence, the exhaustive search becomes\nunfeasible. For RS encoding, the design in [9] does not have\nany advantage over [8]. Hence, the encoder-only design in [8]\ncombined with units for syndrome computation is compared\nwith the proposed resource-shareable design that implements\nboth encoding and syndrome computation in Table II. The\ndesign from [5] combined with syndrome computation units\nis also included for comparison since it has the shortest critical\npath among previous designs.\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R164",
+      "pdf_page": 6,
+      "bbox": [
+        57.474281311035156,
+        628.8482666015625,
+        300.2729797363281,
+        706.4600219726562
+      ],
+      "text": "It can be observed from Table II that the proposed encoder\nachieves the same shortest critical path as the design from\n[5]. Also the efﬁciency of our design in terms of ATP is\n(1.29 −1) × 100 = 29% higher than that of the encoder\nfrom [5] combined with syndrome computation units when\np = t and the efﬁciency further improves for larger p .\nAlthough our design requires larger area than the design\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R164",
+      "pdf_page": 6,
+      "bbox": [
+        314.26025390625,
+        72.33067321777344,
+        552.7748413085938,
+        172.65806579589844
+      ],
+      "text": "from [8] combined with syndrome computation units when\np = t, the encoder from [8] has twice longer critical path.\nAs a result, our design is 32% more efﬁcient when p = t.\nAdditionally, the area requirement of the design from [8]\nincreases fast and its efﬁciency becomes much lower for larger\np. Overall, it is evident that the proposed design is much more\nefﬁcient than traditional parallel LFSR RS encoders combined\nwith syndrome computation units that implement the same\nfunctionality, especially for larger p.\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R164",
+      "pdf_page": 6,
+      "bbox": [
+        318.06146240234375,
+        387.50164794921875,
+        552.7776489257812,
+        395.0731506347656
+      ],
+      "text": "[1] G. Fettweis and M. Hassner, “A combined Reed-Solomon encoder and\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R164",
+      "pdf_page": 6,
+      "bbox": [
+        318.06146240234375,
+        395.98272705078125,
+        552.785400390625,
+        420.626953125
+      ],
+      "text": "syndrome generator with small hardware complexity,” Proc. of IEEE Int.\nSymp. on Circuits and Syst., San Diego, CA, USA, 1992, pp. 1871-1874.\n[2] H. Tang, G. Jung and J. Park, “A hybrid multimode BCH encoder\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R164",
+      "pdf_page": 6,
+      "bbox": [
+        318.06146240234375,
+        421.5365295410156,
+        552.7778930664062,
+        446.1807861328125
+      ],
+      "text": "architecture for area efﬁcient re-encoding approach,” Proc. of IEEE Int.\nSymp. on Circuits and Syst., Lisbon, Portugal, 2015, pp. 1997-2000.\n[3] H. Yoo, J. Jung, J. Jo and I. Park, “Area-efﬁcient multimode encoding\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R164",
+      "pdf_page": 6,
+      "bbox": [
+        318.06146240234375,
+        447.0903625488281,
+        552.7779541015625,
+        471.734619140625
+      ],
+      "text": "architecture for long BCH codes,” IEEE Trans. on Circuits and Syst.-II,\nvol. 60, no. 12, pp. 872-876, Dec. 2013.\n[4] A. K. Subbiah and T. Ogunfunmi, “Area-effcient re-encoding scheme\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R164",
+      "pdf_page": 6,
+      "bbox": [
+        318.06146240234375,
+        472.6441650390625,
+        552.7780151367188,
+        497.2884216308594
+      ],
+      "text": "for NAND ﬂash memory with multimode BCH error correction,” Proc.\nof IEEE Int. Symp. on Circuits and Syst., Florence, Italy, 2018, pp. 1-5.\n[5] J. H. Derby, “High-speed CRC computation using state-space transfor-\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R164",
+      "pdf_page": 6,
+      "bbox": [
+        318.06146240234375,
+        498.1979675292969,
+        552.7777709960938,
+        522.8422241210938
+      ],
+      "text": "mations,” Proc. of IEEE Global Telecom. Conf., San Antonio, TX, USA,\n2001, pp. 166-170.\n[6] G. Hu, J. Sha, and Z. Wang, “High-speed parallel LFSR architectures\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R164",
+      "pdf_page": 6,
+      "bbox": [
+        318.06146240234375,
+        523.7517700195312,
+        552.77783203125,
+        548.3960571289062
+      ],
+      "text": "based on improved state-space transformations,” IEEE Trans. on VLSI\nSyst., vol. 25, no. 3, pp. 1159-1163, Mar. 2017.\n[7] X. Zhang, “A low-power parallel architecture for linear feedback shift\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R164",
+      "pdf_page": 6,
+      "bbox": [
+        318.06146240234375,
+        549.3055419921875,
+        552.7853393554688,
+        573.9498291015625
+      ],
+      "text": "registers,” IEEE Trans. on Circuits and Syst.-II, vol. 66, no. 3, pp. 412-\n416, Mar. 2019.\n[8] X. Zhang, and Y. J. Tang, “Reducing parallel linear feedback shift\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R164",
+      "pdf_page": 6,
+      "bbox": [
+        318.06146240234375,
+        574.859375,
+        552.7778930664062,
+        599.503662109375
+      ],
+      "text": "register complexity through input tap modiﬁcation,” Proc. of IEEE Int.\nSymp. on Circuits and Syst., Sapporo, Japan, 2019, pp. 1-5.\n[9] X. Zhang, and Y. J. Tang, “Low-complexity parallel cyclic redundancy\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R164",
+      "pdf_page": 6,
+      "bbox": [
+        314.2757263183594,
+        600.4132080078125,
+        552.7777709960938,
+        616.53955078125
+      ],
+      "text": "check,” Proc. of IEEE Int. Symp. on Circuits and Syst., May 2021.\n[10] K. K Parhi, VLSI Digital Signal Processing Systems: Design and\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R164",
+      "pdf_page": 6,
+      "bbox": [
+        314.2757263183594,
+        617.4490966796875,
+        552.7776489257812,
+        633.575439453125
+      ],
+      "text": "Implementation, John Wiley & Sons, 1999.\n[11] X. Zhang and K. K. Parhi, “High-speed VLSI architectures for the AES\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R164",
+      "pdf_page": 6,
+      "bbox": [
+        331.6220397949219,
+        660.0387573242188,
+        552.7777099609375,
+        676.1651000976562
+      ],
+      "text": "encoding,” IEEE Trans. on Circuits and Syst.-II, vol. 56, no. 8, pp. 684-\n686, Aug. 2009.\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    }
+  ]
+}

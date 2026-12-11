@@ -1,0 +1,136 @@
+Table 5: Post-Synthesis Hierarchical Resource Utilization
+Breakdown.
+Module
+LUT
+FF
+BRAM
+RS Encoder
+916
+509
+0
+RM Encoder (incl. buffer)
+35
+155
+2
+Asymmetric RAM (included above)
+2
+0
+2
+Total (hqc encoder top)
+951
+664
+2
+GF(28) multipliers and parity register chain. The RM
+encoder remains compact (35 LUTs, 155 FFs, includ-
+ing the output buffer control), confirming that single-
+cycle 128-bit encoding is achievable with minimal
+combinational logic. The two Block RAMs reside en-
+tirely within the RM encoder’s asymmetric dual-port
+output buffer.
+4.5
+Discussion
+The main limitation is the cost of sizing the datap-
+ath for HQC-256.
+The unified encoder uses more
+LUTs than LTE at HQC-128 and HQC-192, and its
+249 MHz post-synthesis frequency is lower than the
+374–394 MHz reported for (Antognazza et al., 2024)
+because of the longer feedback-multiplexer path. This
+tradeoff is unfavorable if a device will only ever sup-
+port one level, but beneficial when one reusable en-
+coder must support all three HQC parameter sets. We
+also report FPGA-only results; ASIC area and mea-
+sured power characterization remain outside the scope
+of this encoder-focused study.
+The same observation motivates a complementary
+design direction: an ultra-compact fixed-level HQC-
+128 encoder for IoT-class deployments where area is
+the dominant constraint and the security parameter is
+fixed at deployment. Such a design would intention-
+ally trade runtime security-level agility for a lower
+LUT and memory footprint.
+5
+CONCLUSION
+This paper presented a security-level-selectable stan-
+dalone hardware encoder for HQC, supporting all
+three NIST parameter sets through a unified RS/RM
+datapath with runtime configuration.
+The main architectural result is that this selectabil-
+ity incurs minimal overhead and achieves a core RS-
+stage latency of n1 +1 clock cycles, the lowest among
+the compared standalone implementations.
+For stage-aligned post-synthesis comparison on a
+Xilinx Artix-7 FPGA, the best standalone result uses
+951 LUTs, 664 flip-flops, 2 Block RAMs, and an es-
+timated maximum frequency of 249 MHz; the con-
+strained implementation closes timing at 250 MHz af-
+ter place and route. The design achieves LUT-ADP
+comparable to the best prior standalone encoder (Tu
+et al., 2024) at HQC-128 and up to 1.65× better at
+HQC-256, with improvements of 1.17–2.55× over
+the single-level encoder components reported in (An-
+tognazza et al., 2024).
+Because the generator polynomial coefficients and
+counter widths are stored in ROM and parameterized
+by the configuration signal, the design can accom-
+modate future parameter updates (e.g., from the fi-
+nal FIPS 207 standard (National Institute of Standards
+and Technology, 2025)) by updating the coefficient
+ROM contents and counter bounds without modify-
+ing the datapath logic.
+Future work will extend the encoder into a com-
+plete HQC-KEM accelerator with runtime security-
+level selection and investigate the HQC decoder,
+with the longer-term goal of a fully security-level-
+selectable HQC codec.
+A second direction is the
+fixed-level HQC-128 encoder discussed above, target-
+ing IoT deployments where minimum area is more
+important than post-deployment parameter agility.
+ACKNOWLEDGEMENTS
+This
+work
+has
+received
+partial
+funding
+from
+the European Union’s Horizon Europe research
+and
+innovation
+programme
+under
+grant
+agree-
+ment No. 101308630 (project QUASAR – Post-
+QUAntum Side-Channel Secure and Fault-Resistant
+Architectures for RISC-V Platforms), funded un-
+der
+the
+call
+HORIZON-CL3-2025-02-CS-ECCC
+(HORIZON-RIA action).
+REFERENCES
+Aguilar-Melchor, C., Deneuville, J.-C., Dion, A., Howe, J.,
+Malmain, R., Migliore, V., Nawan, M., and Nawaz,
+K. (2023). Towards Automating Cryptographic Hard-
+ware Implementations: A Case Study of HQC.
+In
+Code-Based Cryptography – CBCrypto 2022, volume
+13839 of Lecture Notes in Computer Science, pages
+62–76. Springer.
+Antognazza, F., Barenghi, A., and Pelosi, G. (2025). An
+efficient and unified RTL accelerator design for HQC-
+128, HQC-192, and HQC-256. IEEE Transactions on
+Computers, 74(7):2306–2320.
+Antognazza, F., Barenghi, A., Pelosi, G., and Susella, R.
+(2024).
+A high efficiency hardware design for the
+post-quantum KEM HQC.
+In 2024 IEEE Interna-
+tional Symposium on Hardware Oriented Security and
+Trust (HOST), pages 431–441.
+Barker, W., Polk, W., and Souppaya, M. (2023). Migra-
+tion to post-quantum cryptography. Technical Report
+SECRYPT 2026 - 23rd International Conference on Security and Cryptography
+356

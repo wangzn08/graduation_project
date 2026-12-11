@@ -1,0 +1,143 @@
+18
+Parallel and Power-Secure Sparse Multiplier for HQC
+5.2
+Performance
+Overall results.
+Table 4 summarizes FPGA synthesis results of the proposed multi-
+plier across the HQC parameter sets. Compared to prior shift-and-add designs [DXN+23,
+THKX23], our co-designed architecture achieves a 1.25× speedup at HQC-1 (36.5K →29.3K
+cycles) while maintaining near-SOTA AT efficiency. Although the slice count increases
+moderately due to the parallel datapath and shuffle controller, the overall AT product
+remains competitive because of the proportional cycle reduction. Unlike previous designs,
+which lack countermeasures against CPA, the proposed architecture simultaneously delivers
+high throughput and intrinsic resistance to power-based side-channel attacks within a
+single lightweight framework. For larger parameter sets (HQC-3 and HQC-5), the same
+architectural scaling holds, demonstrating that the two-index parallel structure and fixed-
+depth shift alignment adapt efficiently to higher security levels without exponential area
+growth.
+Table 4: FPGA implementation results for HQC sparse polynomial multipliers based on
+the secret weight ω on Xilinx Artix-7 xc7a200t (32-bit bandwidth).
+Reference
+LUT
+FF
+Slices
+BRAM
+(36Kb)
+Cycles
+Area–Time
+(Slices×Cycles)
+CPA Prot.
+HQC-1 (ω = 66)
+[THKX23]
+214
+152
+146*
+2
+36,565
+5,338,490
+✗
+[DXN+23]
+412
+189
+139
+1
+36,698
+5,101,022
+✗
+This Work
+657
+159
+202
+2
+29,326
+5,923,852
+✓
+HQC-3 (ω = 100)
+[THKX23]
+238
+156
+172*
+4
+111,301
+19,143,772
+✗
+[DXN+23]
+387
+193
+131
+2
+112,402
+14,724,662
+✗
+This Work
+648
+164
+200
+3
+98,041
+19,608,200
+✓
+HQC-5 (ω = 131)
+[THKX23]
+211
+158
+168*
+8
+236,194
+39,680,592
+✗
+[DXN+23]
+397
+199
+134
+3
+236,457
+31,685,238
+✗
+This Work
+648
+164
+209
+5
+225,805
+47,193,245
+✓
+Note. *Slice count for [THKX23] estimated from reported CLB usage.
+Cross-scheme applicability.
+To confirm that the design generalizes beyond HQC, we
+applied the same architecture to BIKE-1 parameters (n=12,323, ω=71) for comparison
+with the RacingBIKE implementation [RBCGG22]. As shown in Table 5, our design
+completes each multiplication in 19.0K cycles—a 1.46× speedup over the sequential
+baseline—while maintaining comparable area (194 slices vs. 132). The resulting AT product
+(3.69M) remains nearly identical to the reference, indicating that the added countermeasures
+introduce minimal cost even under smaller BIKE parameters.
+Table 5:
+FPGA implementation results for BIKE-1 sparse polynomial multipliers
+(n=12,323, ω=71, 32-bit bandwidth) on Xilinx Artix-7 xc7a200t FPGA.
+Reference
+LUT
+FF
+Slices
+BRAM
+(36Kb)
+Cycles
+Area–Time
+(Slices×Cycles)
+CPA Prot.
+BIKE-1 (n=12,323, ω=71)
+[RBCGG22]
+319
+127
+132
+2
+27,691
+3,655,212
+✗
+This Work
+647
+155
+194
+2
+19,036
+3,692,984
+✓

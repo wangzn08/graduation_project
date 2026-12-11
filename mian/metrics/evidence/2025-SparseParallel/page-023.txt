@@ -1,0 +1,61 @@
+Jaeho Jeon, Suseong Lee , Myeongjun Kim , Eunyoung Seo , Myunghyun Cho ,
+Seonggyeom Kim , Bo Gyeong Kang and Young-Sik Kim
+23
+A
+Comparison to First-Order Masking
+We now compare our approach to first-order Boolean masking, the standard defense for
+arithmetic and logic datapaths on FPGAs. To be conservative, we assume a two-share
+masked implementation with DOM- or TI-style glitch-safe gates, regular share refresh, and
+duplicated memory for each share. Such designs typically incur ≈2.0–2.5× logic overhead,
+≈1.8–2.2× cycle increase (due to refresh synchronization), and 2–3 BRAMs for per-share
+state [NRR06, CPRR13]. Table 7 summarizes these estimates alongside measured results
+for the [DXN+23] and our design.
+Table 7: Resource and performance at HQC-1 (Artix-7, 32-bit bandwidth). Baseline and
+This Work are measured; masked figures are conservative estimates.
+Design
+Slices
+BRAM
+Cycles
+AT (S×C)
+RNG
+TVLA (1st)
+Notes
+[DXN+23]
+139
+1
+36,698
+5.10M
+–
+fails
+fast, vulnerable
+Masked (est.)
+280–350
+2–3
+65–80K
+18–28M
+yes
+pass
+two shares, refresh
+This Work
+202
+2
+29,326
+5.92M
+yes
+pass (0.03%)
+parallel + dummy + shuffle
+Our multiplier delivers first-order TVLA non-leakage (0.03% significant samples at
+|t| > 4.5) with only 2.3× area and 0.79× latency relative to the baseline—a 16% AT
+increase (5.10M →5.92M). In contrast, generic first-order masking inflates AT by roughly
+3–5×, making it prohibitive when slices and cycles are tightly constrained.
+The security semantics differ. Masking provides information-theoretic first-order protec-
+tion under standard leakage models. Our design achieves empirical first-order non-leakage
+(TVLA) and raises CPA complexity from O(n) to O(n2) per iteration by processing two
+randomized indices in parallel (Claim 1). However, we do not claim provable d-th order
+security or resilience against advanced profiled attacks. For systems requiring higher-order
+guarantees, a hybrid approach—lightweight sharing on critical non-linear operations com-
+bined with our dummy/shuffle/parallel pipeline—may retain most of our performance
+gains while extending robustness.
+On embedded FPGAs with single-port BRAM and tight area budgets, the co-designed
+multiplier offers a better overhead-to-security ratio than generic masking for first-order
+protection.

@@ -1,0 +1,920 @@
+[
+  {
+    "evidence_id": "R156-P001-B00001",
+    "paper_id": "R156",
+    "pdf_page": 1,
+    "bbox": [
+      53.880096435546875,
+      185.2651824951172,
+      301.161376953125,
+      324.03936767578125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "  \nAbstract— Error correcting codes are used for detection and \ncorrection of errors in digital communication system. Reed \nSolomon (RS) codes are part of channel coding and are based \non appending of redundancy to the information message to \nwithstand the effect of noise, interference and fading.  \nWith the development of smaller process technology, systems \nare becoming more sensitive to radiation. If not considered, it \nmay result into faulty circuit output even for a good circuit. \nThis paper proposes encoding and decoding algorithm, \nsynthesis and simulation results considering SEU effects for \nRS(15,11) encoder and decoder using VHDL. \nKeywords—Reed \nSolomon, \nForward \nError \nCorrection, \nRadiation hardening, SEU, TMR \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R156-2016.pdf",
+    "source_sha256": "c6e9fd9f9a81888b4edb70a27e92b5e37846d4b8073554db40b87ecc88511449"
+  },
+  {
+    "evidence_id": "R156-P001-B00002",
+    "paper_id": "R156",
+    "pdf_page": 1,
+    "bbox": [
+      53.87775421142578,
+      351.7240905761719,
+      301.4704895019531,
+      707.0597534179688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "ommunication channels incur several types of errors, \nincluding noise and signal attenuation during the \ntransfer of data between transmitter and receiver, \nresulting in data corruption. Errors can occur in varied bit \npositions independent of each other (random errors) or \ncontiguously (burst errors). So it is necessary to check for \nefficient error correcting scheme for controlling both types \nof errors in data communication channels. Forward error \ncorrection (FEC) [1] is more suitable for long-distance and \nrelatively high-noise environment. FEC is accomplished by \nadding redundancy to the transmitted information using a \npredetermined algorithm. It may impose a greater bandwidth, \nbut is able to recover from errors more quickly and with \nsignificantly fewer retransmissions.. \nReed Solomon (RS) codes [2] are systematic linear block \nerror correcting codes and these are sub class of non binary \nBCH error correcting codes. RS codes operate on the \ninformation by dividing the message stream into blocks of \ndata. Then redundancy can be added as per block depending \nonly on the current inputs. RS codes are based on finite field \narithmetic, also known as Galois Field.  \nThe digital circuits used in space applications are prone to \ncosmic rays and the ion radiation causing single event upset \n(SEU) effect [3]. SEUs result in change in state of data or \nglitch because of the free charge created by ionization in or \nclose to an important node of a logic element.  \nThe paper covers Reed Solomon code theory in section II. \nRadiation hardening is discussed in brief in section III. \nSection IV includes proposed radiation hardening circuit. \nSection V provides simulation results for proposed radiation \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R156-2016.pdf",
+    "source_sha256": "c6e9fd9f9a81888b4edb70a27e92b5e37846d4b8073554db40b87ecc88511449"
+  },
+  {
+    "evidence_id": "R156-P001-B00003",
+    "paper_id": "R156",
+    "pdf_page": 1,
+    "bbox": [
+      313.2005920410156,
+      185.40603637695312,
+      560.6376953125,
+      220.6754150390625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "hardened RS(15,11) encoder and decoder. Area comparison \nis shown in section VI. Conclusion is discussed in section \nVII.  \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R156-2016.pdf",
+    "source_sha256": "c6e9fd9f9a81888b4edb70a27e92b5e37846d4b8073554db40b87ecc88511449"
+  },
+  {
+    "evidence_id": "R156-P001-B00004",
+    "paper_id": "R156",
+    "pdf_page": 1,
+    "bbox": [
+      313.2059631347656,
+      249.12435913085938,
+      560.7498168945312,
+      371.7549133300781
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Reed Solomon codes are type of FEC codes and are \nspecified as RS (n, k) with following specifications [4]: \n• length of the codeword block : n = 2m-1 \n•  number of information symbols: k = n-2t , where t \nrepresents the error correction capability of the \ncode  \n• number of parity generated : n-k = 2t \n• Size of each symbol : m \n \n \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R156-2016.pdf",
+    "source_sha256": "c6e9fd9f9a81888b4edb70a27e92b5e37846d4b8073554db40b87ecc88511449"
+  },
+  {
+    "evidence_id": "R156-P001-B00005",
+    "paper_id": "R156",
+    "pdf_page": 1,
+    "bbox": [
+      313.19647216796875,
+      394.5732727050781,
+      560.742431640625,
+      659.1557006835938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": " \n \n \nThe diagram is a representation of the RS(15,11) encoded \nblock defined over GF(2m) i.e. GF(16) where n=15, k=11, \nt=2 and  m=4. \nReed-Solomon \ncodes \nare \ncharacterized \nby \ntwo \npolynomials, the field polynomial and the generator \npolynomial. The field polynomial or primitive polynomial \ndefines the Galois Field to which the information and check \nsymbols belong. It is a polynomial of degree m which is \nirreducible. The generator polynomial determines the check \nsymbol generation, and is a prime polynomial for all \ncodeword’s (i.e. all codeword’s are exactly divisible by the \ngenerator polynomial). Both the field and generator \npolynomials are user configurable. \nFor GF(16) field generator polynomial p(x) and generator \npolynomial g(x) are:  \np(x) =  x4 + x + 1; \ng(x) = (x+Į0) (x+ Į1) (x+ Į2) ... (x+ Į2t-1), where Į = 2; \n       = (x+1)(x+2)(x+4)(x+8); \n       = x4 + 15x3 + 3x2 + x +12; \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R156-2016.pdf",
+    "source_sha256": "c6e9fd9f9a81888b4edb70a27e92b5e37846d4b8073554db40b87ecc88511449"
+  },
+  {
+    "evidence_id": "R156-P001-B00006",
+    "paper_id": "R156",
+    "pdf_page": 1,
+    "bbox": [
+      313.1992492675781,
+      666.104736328125,
+      560.6701049804688,
+      715.9147338867188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "A. RS(15,11) Encoder \nThe design for RS encoder is based on modular LFSR \nwhich performs computations on the sequence of input data \nand generates redundant symbols. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R156-2016.pdf",
+    "source_sha256": "c6e9fd9f9a81888b4edb70a27e92b5e37846d4b8073554db40b87ecc88511449"
+  },
+  {
+    "evidence_id": "R156-P001-B00007",
+    "paper_id": "R156",
+    "pdf_page": 1,
+    "bbox": [
+      136.80136108398438,
+      134.76358032226562,
+      545.2818603515625,
+      159.70294189453125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Manpreet Kaur Jaswal, Debjyoti Mallik, Manjit Kaur                                            \nE-mail: mkjaswal09@gmail.com, mallik@scl.gov.in, manjit_k4@yahoo.com \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R156-2016.pdf",
+    "source_sha256": "c6e9fd9f9a81888b4edb70a27e92b5e37846d4b8073554db40b87ecc88511449"
+  },
+  {
+    "evidence_id": "R156-P001-B00008",
+    "paper_id": "R156",
+    "pdf_page": 1,
+    "bbox": [
+      321.2406005859375,
+      381.1900634765625,
+      547.6272583007812,
+      392.28814697265625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "D \n1 \nD \n2 \nD \n3 \nD \n4 \nD \n5 \nD \n6 \nD \n7 \nD \n8 \nD \n9 \nD \n10 \nD \n11 \nP \n1 \nP \n2 \nP \n3 \nP \n4 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R156-2016.pdf",
+    "source_sha256": "c6e9fd9f9a81888b4edb70a27e92b5e37846d4b8073554db40b87ecc88511449"
+  },
+  {
+    "evidence_id": "R156-P001-B00009",
+    "paper_id": "R156",
+    "pdf_page": 1,
+    "bbox": [
+      399.8407897949219,
+      407.7664489746094,
+      527.8515625,
+      421.67218017578125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2t \nk \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R156-2016.pdf",
+    "source_sha256": "c6e9fd9f9a81888b4edb70a27e92b5e37846d4b8073554db40b87ecc88511449"
+  },
+  {
+    "evidence_id": "R156-P001-B00010",
+    "paper_id": "R156",
+    "pdf_page": 1,
+    "bbox": [
+      148.7982940673828,
+      27.075979232788086,
+      463.1556091308594,
+      36.00397872924805
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2016 3rd International Conference on Signal Processing and Integrated Networks (SPIN)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R156-2016.pdf",
+    "source_sha256": "c6e9fd9f9a81888b4edb70a27e92b5e37846d4b8073554db40b87ecc88511449"
+  },
+  {
+    "evidence_id": "R156-P002-B00011",
+    "paper_id": "R156",
+    "pdf_page": 2,
+    "bbox": [
+      53.880104064941406,
+      54.005950927734375,
+      301.4158935546875,
+      511.8484191894531
+    ],
+    "source_method": "pdf_text",
+    "text_raw": " \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \nFig.1 and fig.2 show the design of the RS encoder block \nand its architecture. The first data symbol initiates with the \nstart signal. After the initialization step, the input data are \nprocessed by the encoder consisting of LFSR, Galois field \nmultipliers and adders. The design has registered inputs and \noutputs, so the data comes out after latency of two clock \ncycles. At the end of k clock cycles, the circuit outputs the n-\nk parity symbols generated by the RS encoder. Ready for \ndata (o_rfd) goes high as soon as the encoder is ready to \nreceive the data and ready for start (o_rfs) goes high when \nnew start pulse can be given to encoder. These two signals \ncan be used for handshaking and putting the desired block of \ndata on “i_datain”. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R156-2016.pdf",
+    "source_sha256": "c6e9fd9f9a81888b4edb70a27e92b5e37846d4b8073554db40b87ecc88511449"
+  },
+  {
+    "evidence_id": "R156-P002-B00012",
+    "paper_id": "R156",
+    "pdf_page": 2,
+    "bbox": [
+      53.87013626098633,
+      518.6799926757812,
+      301.2724914550781,
+      565.841552734375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "B. RS(15,11) Decoder \nThe task of the RS(15,11) decoder is to decode the input \ncodeword and correct up to two symbol errors. Fig. 3 shows \nthe design of the RS decoder block. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R156-2016.pdf",
+    "source_sha256": "c6e9fd9f9a81888b4edb70a27e92b5e37846d4b8073554db40b87ecc88511449"
+  },
+  {
+    "evidence_id": "R156-P002-B00013",
+    "paper_id": "R156",
+    "pdf_page": 2,
+    "bbox": [
+      53.88010025024414,
+      605.9395141601562,
+      230.69097900390625,
+      742.3228149414062
+    ],
+    "source_method": "pdf_text",
+    "text_raw": " \n \n \n \n \n \n \nFig. 3. RS (15,11) decoder block \n \n \n \n \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R156-2016.pdf",
+    "source_sha256": "c6e9fd9f9a81888b4edb70a27e92b5e37846d4b8073554db40b87ecc88511449"
+  },
+  {
+    "evidence_id": "R156-P002-B00014",
+    "paper_id": "R156",
+    "pdf_page": 2,
+    "bbox": [
+      313.19866943359375,
+      54.017059326171875,
+      560.7664794921875,
+      463.49749755859375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The following fig. 4 shows the designed architecture: \n \n \n \n \n \n \n \n \n \n \n \n \n \n \nSyndrome generation block: Exploits the property that \nthe transmitted codeword is always divisible by the \ngenerator polynomial without remainder. If the received data \ncontains an error, the syndrome polynomial generated will \nbe non-zero, else the syndrome polynomial generated will be \nzero and the data is passed out of the decoder without any \nerror correction. \nKey Equation Solver: Euclidean algorithm is used to \ngenerate the Error Locator polynomial and the Error \nEvaluator Polynomial. \nCalculation of error positions: Chien Search algorithm \nhas been used to find the zeros of error locator polynomial \nand find its inverses.  \nCalculation of error values: output from the Chien \nSearch has been used as input to the Forney search \nalgorithm. This outputs the error values while keeping the \nnon- error positions as zero.  \nThe error values obtained are then added to the delayed \noriginal received data to recover the correct data.  \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R156-2016.pdf",
+    "source_sha256": "c6e9fd9f9a81888b4edb70a27e92b5e37846d4b8073554db40b87ecc88511449"
+  },
+  {
+    "evidence_id": "R156-P002-B00015",
+    "paper_id": "R156",
+    "pdf_page": 2,
+    "bbox": [
+      313.20623779296875,
+      492.0048522949219,
+      560.751220703125,
+      696.255615234375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "A single event upset is a change of state caused by one \nsingle ionizing particle striking a sensitive node in a micro-\nelectronic device. The change in state is a result of the free \ncharge created by ionization in or close to any node of a \nlogic element such as flip flop or a glitch in a combinational \ncircuit. The error in device output or operation caused as a \nresult of the strike is called a SEU or a soft error. There are \ndifferent methods to overcome the effects of radiation in \nelectronic circuits. One of the reliable methods is Triple \nModular Redundancy (TMR) [5]. It is a fault-tolerant form \nof N-modular redundancy, in which three systems perform \nthe same task and that result is then processed by a majority \nvoter to produce a single output. If any one of the three \nsystems fails, the other two can correct and mask the fault. If \nthe incoming data is processed at different intervals of time, \nit reduces the probability for the SEU induced glitch to affect \nthe circuit output. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R156-2016.pdf",
+    "source_sha256": "c6e9fd9f9a81888b4edb70a27e92b5e37846d4b8073554db40b87ecc88511449"
+  },
+  {
+    "evidence_id": "R156-P002-B00016",
+    "paper_id": "R156",
+    "pdf_page": 2,
+    "bbox": [
+      124.44026184082031,
+      160.4766845703125,
+      269.6105041503906,
+      177.231689453125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": " \nFig. 1.  RS (15,11) encoder block \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R156-2016.pdf",
+    "source_sha256": "c6e9fd9f9a81888b4edb70a27e92b5e37846d4b8073554db40b87ecc88511449"
+  },
+  {
+    "evidence_id": "R156-P002-B00017",
+    "paper_id": "R156",
+    "pdf_page": 2,
+    "bbox": [
+      109.91706848144531,
+      328.5970764160156,
+      241.77029418945312,
+      347.5120544433594
+    ],
+    "source_method": "pdf_text",
+    "text_raw": " \nFig. 2. RS (15,11) encoder architecture.  \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R156-2016.pdf",
+    "source_sha256": "c6e9fd9f9a81888b4edb70a27e92b5e37846d4b8073554db40b87ecc88511449"
+  },
+  {
+    "evidence_id": "R156-P002-B00018",
+    "paper_id": "R156",
+    "pdf_page": 2,
+    "bbox": [
+      373.32012939453125,
+      207.39678955078125,
+      562.0510864257812,
+      224.27178955078125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": " \nFig. 4.  RS (15,11) decoder internal blocks \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R156-2016.pdf",
+    "source_sha256": "c6e9fd9f9a81888b4edb70a27e92b5e37846d4b8073554db40b87ecc88511449"
+  },
+  {
+    "evidence_id": "R156-P002-B00019",
+    "paper_id": "R156",
+    "pdf_page": 2,
+    "bbox": [
+      148.7982940673828,
+      27.075979232788086,
+      463.1556091308594,
+      36.00397872924805
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2016 3rd International Conference on Signal Processing and Integrated Networks (SPIN)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R156-2016.pdf",
+    "source_sha256": "c6e9fd9f9a81888b4edb70a27e92b5e37846d4b8073554db40b87ecc88511449"
+  },
+  {
+    "evidence_id": "R156-P003-B00020",
+    "paper_id": "R156",
+    "pdf_page": 3,
+    "bbox": [
+      170.40029907226562,
+      587.6467895507812,
+      452.8507995605469,
+      598.6725463867188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 6. Simulation results using normal flip flop in RS(15,11) encoder with SEU effects \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R156-2016.pdf",
+    "source_sha256": "c6e9fd9f9a81888b4edb70a27e92b5e37846d4b8073554db40b87ecc88511449"
+  },
+  {
+    "evidence_id": "R156-P003-B00021",
+    "paper_id": "R156",
+    "pdf_page": 3,
+    "bbox": [
+      53.88385772705078,
+      81.48410034179688,
+      301.3519592285156,
+      344.9084167480469
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The flip flop as shown in fig. 5, used in the synthesis \nusing standard cell library of 0.18 micron technology is \nprone to SEU. To make it SEU tolerant, it has been replaced \nby pin compatible TMR version of the flip flop as shown in \nfig. 6, using same standard cell library. Delay buffers B1, B2 \nare used to take care of the SEU effects in data and clock \nlines. B3 and B4 buffers take care of the SEU effects in reset \nline. If any one of the flip flop changes its state due to SEU, \nit is taken care of by the majority voter circuit. \n \n \n \n \n \n \n \n \n \n \n \n \n \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R156-2016.pdf",
+    "source_sha256": "c6e9fd9f9a81888b4edb70a27e92b5e37846d4b8073554db40b87ecc88511449"
+  },
+  {
+    "evidence_id": "R156-P003-B00022",
+    "paper_id": "R156",
+    "pdf_page": 3,
+    "bbox": [
+      313.202392578125,
+      54.046539306640625,
+      560.732666015625,
+      326.1260986328125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": " \n \n \n \n \n \n \n \n \n \n \n \n \n \n \nSimulation is also carried out introducing glitches up to 150 \nps  (as encircled in the waveforms) in data, clock and reset \npins of the modified flip flop and verified the output as \nshown in fig.7. The ‘Non SEU’ labeled waveform shows the \nunwanted effects in the output due to induced glitches, \nwhereas ‘SEU’ labeled waveform shows output of the \nmajority voter of SEU tolerant circuit, which is as expected \nas the input ‘d’ is also high. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R156-2016.pdf",
+    "source_sha256": "c6e9fd9f9a81888b4edb70a27e92b5e37846d4b8073554db40b87ecc88511449"
+  },
+  {
+    "evidence_id": "R156-P003-B00023",
+    "paper_id": "R156",
+    "pdf_page": 3,
+    "bbox": [
+      125.40660095214844,
+      454.0533142089844,
+      488.9709777832031,
+      465.2184753417969
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "V. SIMULATION RESULTS OF RADIATION HARDENED RS(15,11) ENCODER AND DECODER \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R156-2016.pdf",
+    "source_sha256": "c6e9fd9f9a81888b4edb70a27e92b5e37846d4b8073554db40b87ecc88511449"
+  },
+  {
+    "evidence_id": "R156-P003-B00024",
+    "paper_id": "R156",
+    "pdf_page": 3,
+    "bbox": [
+      53.99787139892578,
+      469.4448547363281,
+      560.5610961914062,
+      700.1362915039062
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Following fig.8 and fig.9 shows the waveform of the designed encoder circuit. The output signal “o_dataout” is compared \nwith o_ideal signal, which is the expected output.  \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R156-2016.pdf",
+    "source_sha256": "c6e9fd9f9a81888b4edb70a27e92b5e37846d4b8073554db40b87ecc88511449"
+  },
+  {
+    "evidence_id": "R156-P003-B00025",
+    "paper_id": "R156",
+    "pdf_page": 3,
+    "bbox": [
+      130.31690979003906,
+      305.9169616699219,
+      261.6905212402344,
+      322.6719665527344
+    ],
+    "source_method": "pdf_text",
+    "text_raw": " \nFig. 5. Normal D flip flop \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R156-2016.pdf",
+    "source_sha256": "c6e9fd9f9a81888b4edb70a27e92b5e37846d4b8073554db40b87ecc88511449"
+  },
+  {
+    "evidence_id": "R156-P003-B00026",
+    "paper_id": "R156",
+    "pdf_page": 3,
+    "bbox": [
+      385.08447265625,
+      210.63677978515625,
+      553.651123046875,
+      226.97406005859375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": " \nFig. 6. TMR version of D flip flop \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R156-2016.pdf",
+    "source_sha256": "c6e9fd9f9a81888b4edb70a27e92b5e37846d4b8073554db40b87ecc88511449"
+  },
+  {
+    "evidence_id": "R156-P003-B00027",
+    "paper_id": "R156",
+    "pdf_page": 3,
+    "bbox": [
+      238.92172241210938,
+      431.7971496582031,
+      552.5709838867188,
+      448.67218017578125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": " \nFig. 7. Simulation results using TMR flip flop \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R156-2016.pdf",
+    "source_sha256": "c6e9fd9f9a81888b4edb70a27e92b5e37846d4b8073554db40b87ecc88511449"
+  },
+  {
+    "evidence_id": "R156-P003-B00028",
+    "paper_id": "R156",
+    "pdf_page": 3,
+    "bbox": [
+      170.87820434570312,
+      700.477783203125,
+      548.131103515625,
+      717.4727783203125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": " \nFig. 7. Simulation results using TMR flip flop in RS (15, 11) encoder with SEU effects \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R156-2016.pdf",
+    "source_sha256": "c6e9fd9f9a81888b4edb70a27e92b5e37846d4b8073554db40b87ecc88511449"
+  },
+  {
+    "evidence_id": "R156-P003-B00029",
+    "paper_id": "R156",
+    "pdf_page": 3,
+    "bbox": [
+      148.7982940673828,
+      27.075979232788086,
+      463.1556091308594,
+      36.00397872924805
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2016 3rd International Conference on Signal Processing and Integrated Networks (SPIN)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R156-2016.pdf",
+    "source_sha256": "c6e9fd9f9a81888b4edb70a27e92b5e37846d4b8073554db40b87ecc88511449"
+  },
+  {
+    "evidence_id": "R156-P004-B00030",
+    "paper_id": "R156",
+    "pdf_page": 4,
+    "bbox": [
+      54.0001220703125,
+      54.125518798828125,
+      548.8063354492188,
+      214.07818603515625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": " \n \n \n \n \n \n \n \n \n \n \nFrom the fig. 9 and fig.10 shown above it can be clearly observed that the designed SEU tolerant RS(15,11) encoder and \ndecoder circuit are able to tolerate glitches in the data, clock or reset and their results are found to be correct.\n \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R156-2016.pdf",
+    "source_sha256": "c6e9fd9f9a81888b4edb70a27e92b5e37846d4b8073554db40b87ecc88511449"
+  },
+  {
+    "evidence_id": "R156-P004-B00031",
+    "paper_id": "R156",
+    "pdf_page": 4,
+    "bbox": [
+      53.879669189453125,
+      242.04440307617188,
+      299.699462890625,
+      276.11761474609375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": " \nTable I and II show area comparison (rounded off to 2 \ndecimal places) between non SEU-tolerant and SEU-tolerant \ndesigns for RS(15,11) encoder and decoder. \n",
+    "overlapping_table_regions": [
+      "R156-P004-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R156-2016.pdf",
+    "source_sha256": "c6e9fd9f9a81888b4edb70a27e92b5e37846d4b8073554db40b87ecc88511449"
+  },
+  {
+    "evidence_id": "R156-P004-B00032",
+    "paper_id": "R156",
+    "pdf_page": 4,
+    "bbox": [
+      101.8822250366211,
+      302.9169616699219,
+      252.69049072265625,
+      311.8173522949219
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "AREA COMPARISON FOR RS (15, 11) ENCODER \n",
+    "overlapping_table_regions": [
+      "R156-P004-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R156-2016.pdf",
+    "source_sha256": "c6e9fd9f9a81888b4edb70a27e92b5e37846d4b8073554db40b87ecc88511449"
+  },
+  {
+    "evidence_id": "R156-P004-B00033",
+    "paper_id": "R156",
+    "pdf_page": 4,
+    "bbox": [
+      136.4403076171875,
+      318.2462463378906,
+      218.598388671875,
+      329.27197265625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "RS(15,11) Encoder \n",
+    "overlapping_table_regions": [
+      "R156-P004-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R156-2016.pdf",
+    "source_sha256": "c6e9fd9f9a81888b4edb70a27e92b5e37846d4b8073554db40b87ecc88511449"
+  },
+  {
+    "evidence_id": "R156-P004-B00034",
+    "paper_id": "R156",
+    "pdf_page": 4,
+    "bbox": [
+      53.88010025024414,
+      363.7263488769531,
+      268.6106872558594,
+      374.7520751953125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Combinational area \n542.00 \n1004.50\n",
+    "overlapping_table_regions": [
+      "R156-P004-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R156-2016.pdf",
+    "source_sha256": "c6e9fd9f9a81888b4edb70a27e92b5e37846d4b8073554db40b87ecc88511449"
+  },
+  {
+    "evidence_id": "R156-P004-B00035",
+    "paper_id": "R156",
+    "pdf_page": 4,
+    "bbox": [
+      53.88010025024414,
+      381.246337890625,
+      263.7154541015625,
+      392.2720642089844
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Buf/Inv area \n325.75 \n510.75\n",
+    "overlapping_table_regions": [
+      "R156-P004-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R156-2016.pdf",
+    "source_sha256": "c6e9fd9f9a81888b4edb70a27e92b5e37846d4b8073554db40b87ecc88511449"
+  },
+  {
+    "evidence_id": "R156-P004-B00036",
+    "paper_id": "R156",
+    "pdf_page": 4,
+    "bbox": [
+      53.88010025024414,
+      398.6464538574219,
+      263.6535949707031,
+      409.67218017578125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Non combinational area \n194.25 \n582.75\n",
+    "overlapping_table_regions": [
+      "R156-P004-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R156-2016.pdf",
+    "source_sha256": "c6e9fd9f9a81888b4edb70a27e92b5e37846d4b8073554db40b87ecc88511449"
+  },
+  {
+    "evidence_id": "R156-P004-B00037",
+    "paper_id": "R156",
+    "pdf_page": 4,
+    "bbox": [
+      53.88010025024414,
+      416.04644775390625,
+      263.7113342285156,
+      427.0721740722656
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Net Interconnect area \n146.34 \n321.52\n",
+    "overlapping_table_regions": [
+      "R156-P004-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R156-2016.pdf",
+    "source_sha256": "c6e9fd9f9a81888b4edb70a27e92b5e37846d4b8073554db40b87ecc88511449"
+  },
+  {
+    "evidence_id": "R156-P004-B00038",
+    "paper_id": "R156",
+    "pdf_page": 4,
+    "bbox": [
+      53.88010025024414,
+      433.446533203125,
+      268.6276550292969,
+      444.9503479003906
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Total cell area \n736.25 \n1587.25\n",
+    "overlapping_table_regions": [
+      "R156-P004-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R156-2016.pdf",
+    "source_sha256": "c6e9fd9f9a81888b4edb70a27e92b5e37846d4b8073554db40b87ecc88511449"
+  },
+  {
+    "evidence_id": "R156-P004-B00039",
+    "paper_id": "R156",
+    "pdf_page": 4,
+    "bbox": [
+      53.88010025024414,
+      450.8465270996094,
+      268.627685546875,
+      461.87225341796875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Total area \n882.59 \n1908.77\n",
+    "overlapping_table_regions": [
+      "R156-P004-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R156-2016.pdf",
+    "source_sha256": "c6e9fd9f9a81888b4edb70a27e92b5e37846d4b8073554db40b87ecc88511449"
+  },
+  {
+    "evidence_id": "R156-P004-B00040",
+    "paper_id": "R156",
+    "pdf_page": 4,
+    "bbox": [
+      101.76017761230469,
+      494.1963195800781,
+      252.8105010986328,
+      503.0975341796875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "AREA COMPARISON FOR RS (15, 11) DECODER \n",
+    "overlapping_table_regions": [
+      "R156-P004-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R156-2016.pdf",
+    "source_sha256": "c6e9fd9f9a81888b4edb70a27e92b5e37846d4b8073554db40b87ecc88511449"
+  },
+  {
+    "evidence_id": "R156-P004-B00041",
+    "paper_id": "R156",
+    "pdf_page": 4,
+    "bbox": [
+      135.6002960205078,
+      509.7666320800781,
+      217.16372680664062,
+      520.7923583984375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "RS(15,11) Decoder \n",
+    "overlapping_table_regions": [
+      "R156-P004-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R156-2016.pdf",
+    "source_sha256": "c6e9fd9f9a81888b4edb70a27e92b5e37846d4b8073554db40b87ecc88511449"
+  },
+  {
+    "evidence_id": "R156-P004-B00042",
+    "paper_id": "R156",
+    "pdf_page": 4,
+    "bbox": [
+      53.88010025024414,
+      555.8466796875,
+      273.5519714355469,
+      566.8724365234375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Combinational area \n6164.25 \n11076.75\n",
+    "overlapping_table_regions": [
+      "R156-P004-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R156-2016.pdf",
+    "source_sha256": "c6e9fd9f9a81888b4edb70a27e92b5e37846d4b8073554db40b87ecc88511449"
+  },
+  {
+    "evidence_id": "R156-P004-B00043",
+    "paper_id": "R156",
+    "pdf_page": 4,
+    "bbox": [
+      53.88010025024414,
+      573.4866943359375,
+      268.629638671875,
+      584.512451171875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Buf/Inv area \n3850.50 \n5815.50\n",
+    "overlapping_table_regions": [
+      "R156-P004-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R156-2016.pdf",
+    "source_sha256": "c6e9fd9f9a81888b4edb70a27e92b5e37846d4b8073554db40b87ecc88511449"
+  },
+  {
+    "evidence_id": "R156-P004-B00044",
+    "paper_id": "R156",
+    "pdf_page": 4,
+    "bbox": [
+      53.88010025024414,
+      591.1268310546875,
+      268.67242431640625,
+      602.152587890625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Non combinational area \n2063.25 \n6189.75\n",
+    "overlapping_table_regions": [
+      "R156-P004-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R156-2016.pdf",
+    "source_sha256": "c6e9fd9f9a81888b4edb70a27e92b5e37846d4b8073554db40b87ecc88511449"
+  },
+  {
+    "evidence_id": "R156-P004-B00045",
+    "paper_id": "R156",
+    "pdf_page": 4,
+    "bbox": [
+      53.88010025024414,
+      608.766845703125,
+      268.62164306640625,
+      619.7926025390625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Net Interconnect area \n2104.31 \n4402.62\n",
+    "overlapping_table_regions": [
+      "R156-P004-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R156-2016.pdf",
+    "source_sha256": "c6e9fd9f9a81888b4edb70a27e92b5e37846d4b8073554db40b87ecc88511449"
+  },
+  {
+    "evidence_id": "R156-P004-B00046",
+    "paper_id": "R156",
+    "pdf_page": 4,
+    "bbox": [
+      53.88010025024414,
+      626.5267944335938,
+      273.5419921875,
+      637.5525512695312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Total cell area \n8227.50 \n17266.50\n",
+    "overlapping_table_regions": [
+      "R156-P004-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R156-2016.pdf",
+    "source_sha256": "c6e9fd9f9a81888b4edb70a27e92b5e37846d4b8073554db40b87ecc88511449"
+  },
+  {
+    "evidence_id": "R156-P004-B00047",
+    "paper_id": "R156",
+    "pdf_page": 4,
+    "bbox": [
+      53.88010025024414,
+      644.1668090820312,
+      273.478271484375,
+      655.1925659179688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Total area \n10331.81 \n21669.12\n",
+    "overlapping_table_regions": [
+      "R156-P004-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R156-2016.pdf",
+    "source_sha256": "c6e9fd9f9a81888b4edb70a27e92b5e37846d4b8073554db40b87ecc88511449"
+  },
+  {
+    "evidence_id": "R156-P004-B00048",
+    "paper_id": "R156",
+    "pdf_page": 4,
+    "bbox": [
+      53.875709533691406,
+      701.2852172851562,
+      301.3667907714844,
+      736.43408203125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "This paper implements the SEU tolerant RS(15,11) Reed-\nSolomon encoder and decoder. The RTL code is written in \nVHDL and synthesised for 0.18 micron technology. The \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R156-2016.pdf",
+    "source_sha256": "c6e9fd9f9a81888b4edb70a27e92b5e37846d4b8073554db40b87ecc88511449"
+  },
+  {
+    "evidence_id": "R156-P004-B00049",
+    "paper_id": "R156",
+    "pdf_page": 4,
+    "bbox": [
+      313.1942443847656,
+      214.56991577148438,
+      560.72802734375,
+      382.5771789550781
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "synthesised netlist is simulated in QuestaSim considering the \neffects of SEU in data, clock and reset pins. The SEU is \nmodelled as glitches of 150 ps. The simulation results of \nnon-SEU tolerant and the SEU-tolerant digital circuits have \nbeen compared. The results have been verified using \navailable functions in MATLAB and are correct. Area \noverhead is calculated which is found to be approximately \ntwice of non SEU tolerant version. Hence the proposed \ndesign for SEU tolerant flip flop proves to be more effective \nin increasing the reliability of the circuit as compared to a \nnormal flip flop. \nThe RTL code is written in VHDL which is technology \nindependent and can be synthesized with any technology \nlibrary. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R156-2016.pdf",
+    "source_sha256": "c6e9fd9f9a81888b4edb70a27e92b5e37846d4b8073554db40b87ecc88511449"
+  },
+  {
+    "evidence_id": "R156-P004-B00050",
+    "paper_id": "R156",
+    "pdf_page": 4,
+    "bbox": [
+      313.2005920410156,
+      474.644775390625,
+      560.178466796875,
+      619.8311157226562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "[1] “Forward Error Correction (FEC)”, available at http://www.tech-\nfaq.com/forward-error-correction-fec.html. \n[2] Reed, I. S. and Solomon, G., “Polynomial Codes Over Certain Finite \nFields”, SIAM Journal of Applied Math., vol. 8, pp. 300-304, 1960.  \n[3] Oliver Höftberger, “Design approaches for radiation hardening in \ndigital circuits”, Vienna University of Technology, pg.17 to 24. \n[4] C.K.P Clarke, “Reed-Solomon error correction”, BBC, WHP 031, \nJuly 2002. \n[5] Petrovic V., Krstic M., “Design flow for radhard TMR Flip-Flops”, \nIEEE 18th International Symposium on Design and Diagnostics of \nElectronic Circuits & Systems, 2015. \n[6] Garg D. Sharma, C.P. Chaurasia, Chowdhury A.R., \"High throughput \nFPGA implementation of Reed-Solomon Encoder for Space Data \nSystems\", IEEE Nirma University International Conference on \nEngineering (NUiCONE), pp.1-5, Nov.2013. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R156-2016.pdf",
+    "source_sha256": "c6e9fd9f9a81888b4edb70a27e92b5e37846d4b8073554db40b87ecc88511449"
+  },
+  {
+    "evidence_id": "R156-P004-B00051",
+    "paper_id": "R156",
+    "pdf_page": 4,
+    "bbox": [
+      166.20030212402344,
+      161.88595581054688,
+      443.28338623046875,
+      172.91168212890625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 8. Simulation results using TMR flip flop in RS(15,11) decoder with SEU effects \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R156-2016.pdf",
+    "source_sha256": "c6e9fd9f9a81888b4edb70a27e92b5e37846d4b8073554db40b87ecc88511449"
+  },
+  {
+    "evidence_id": "R156-P004-B00052",
+    "paper_id": "R156",
+    "pdf_page": 4,
+    "bbox": [
+      148.7982940673828,
+      27.075979232788086,
+      463.1556091308594,
+      36.00397872924805
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2016 3rd International Conference on Signal Processing and Integrated Networks (SPIN)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R156-2016.pdf",
+    "source_sha256": "c6e9fd9f9a81888b4edb70a27e92b5e37846d4b8073554db40b87ecc88511449"
+  }
+]

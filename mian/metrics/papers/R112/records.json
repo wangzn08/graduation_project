@@ -1,0 +1,268 @@
+{
+  "paper": {
+    "paper_id": "R112",
+    "title": "VLSI array architecture for Reed-Solomon decoding",
+    "source_pdf": "references/RS/R112-1991.pdf",
+    "source_sha256": "d1f14635888814aa6af08529e33261d4ec17fc62302f6c00f36675ba27233deb",
+    "pdf_pages": 4,
+    "tables": 0,
+    "rows": 0,
+    "metric_cells": 0,
+    "source_statements": 19,
+    "scanned_pages": [],
+    "bibliography_count": 0,
+    "record_status": "source_statements_available"
+  },
+  "tables": [],
+  "measurements": [],
+  "bibliography": {},
+  "source_statements": [
+    {
+      "paper_id": "R112",
+      "pdf_page": 1,
+      "bbox": [
+        205.6999969482422,
+        105.35676574707031,
+        390.36224365234375,
+        182.28213500976562
+      ],
+      "text": "B. Arambepola * and S .  Choomchuay ** \n** Department of Electrical Engineering \nImperial College of Science, Technology and Medicine \nExhibition Road, London SW7 2BT England. \n* GEC-Marconi Research Centre \nWest Hanningfield Road, Great Baddow \nChelmsford, Essex CM2 8HN, England. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R112",
+      "pdf_page": 1,
+      "bbox": [
+        78.49899291992188,
+        441.7298583984375,
+        292.84661865234375,
+        652.8822021484375
+      ],
+      "text": "Reed-Solomon code'is the most popular algebraic block \ncode [ 13 for correcting random or burst errors introduced by \nnoisy communication channels. This is a non-binary multiple- \nerror correcting BCH code with the symbols and the error- \nlocator in the same field. It is customary to select the field as \nGF[2\"] since each symbol of the resulting code is an n-tuple \nof binary bits. \nRS(N,I) notation is used for a Reed-Solomon code of \nblock length N symbols containing I information symbols \nand r=N - I redundant sytpbols. Such a code can correct any \npatterns of up to t = rl2 errors. \nDecoding a Reed-Solomon code is usually more \ncomplicated than encoding. The decoding can be carried out in \nthe time or frequency domain. The latter involves the use of \nthe Fourier transform defined in a Galois field. Frequency \ndomain decoding is particularly attractive when the block \nlength is composite, since the transform can then be mapped \ninto low-order transforms using the prime factor algorithm. \nIrrespective of whether the decoding is carried out in \ntime or frequency domain, the basic operations involved are \nobtaining the syndromes from received data, deriving the \nerror locator polynomial and then correcting the errors in \nreceived data. The most complex part of the decoder is \nobtaining the error locator polynomial from the syndromes \nand hence this problem is addressed in this paper. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R112",
+      "pdf_page": 1,
+      "bbox": [
+        308.19818115234375,
+        232.32986450195312,
+        521.9383544921875,
+        294.8821716308594
+      ],
+      "text": "The main operation of a Reed-solomon decoder is \nsolving the \"key\" equation to obtain the coefficients of the \nerror locator polynomial, roots of which define the error \nlocations. Systolic arrays have been developed for this \npurpose [2],[3]. They have been based on the Euclidean \nalgorithm and the architecture proposed by Brent and Kung \n141 for obtaining the Greatest Common Divisor of two \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R112",
+      "pdf_page": 1,
+      "bbox": [
+        308.7998046875,
+        445.2757568359375,
+        521.8482666015625,
+        480.58251953125
+      ],
+      "text": "for r = 1,2.. . 2t, where 6(r) = 1 if Ar f 0 and 2L(r-l)S \nr-1. Otherwise 6(r) = 0. A('), is the coefficient of xj of the \npolynomial A(r)j(x). \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R112",
+      "pdf_page": 1,
+      "bbox": [
+        309.0993957519531,
+        488.8301696777344,
+        522.9281005859375,
+        583.4826049804688
+      ],
+      "text": "The polynomial A(2t)(x) is the error locator. with Ao(x) \n= Bo(x) = 1. Here Ar is the discrepancy computed at rth \niteration. To implement equation (1) directly, it is necessary to \nmultiply two polynomials by Ar and Ar-1. Furthermore, the \ninverse of Ar is required to update the polynomials in the \niteration in which Ar is computed. To reduce the complexity, \nwe re-write the polynomial updating equation as (2), replacing \nB(')(x) with the polynomial E(')(x) and increasing the state- \nspace to three variables by introducing the scalar $r). \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R112",
+      "pdf_page": 2,
+      "bbox": [
+        92.29901123046875,
+        203.43008422851562,
+        307.275634765625,
+        511.0256042480469
+      ],
+      "text": "The fully pipelined version of the architecture (figure 1) \nconsists of an array of 2t identical cells, one for each iteration \ngiven by equation (2). The 2t syndrome inputs are \nsequentidy clocked into the. array and the t coefficients of the \nerror locator polynomial are clocked out from the array in t \nclock cycles. \nTo maximise the cell utilization efficiency and to \nimprove the throughput, the array is designed such that the t \ncoefficients of the error locator polynomial for data block (i) \nimmediately folfow those for block (i-l), i.e an e m  locator \npolynomial is generated every t clock cycles. However, note \nthat there are 2t syndrome values for each data block. Hence, \nit is \nto enter the syndmnc over two pardel paths as \nshown m figure 1. The syndromes S2t to St+i for the block \n(i) axe entered into the may through port S2 in parallel with \nsyndromes St to Si for block (i -1) on port S1. \nA 1-bit control signal is clocked through the array for \ntiming purposes. A bit value of \"1\" on the control wire \nsignifies the beginning of a new set of syndromes. This bit \nalso aligned with the First coefficient of the error locator \npolynomial at the output. The separation of 1's in the control \npath is t cycles. \nNow the data organization in the array is described with \nreference to Figures 1,2 and 3. The data input to the array are \nthe 2t syndromes, which are clocked in sequentially as \ndescribed earlier. The discrepancy Ar, is calculated in each \ncell from a window of t syndromes. The positioning of this \nwindow in the syndrome sequence is fixed for each cell in the \narray, but shifted by ohe position from cell to cell. Hence the \nposition of the window slides over the syndrome sequence as \nthe syndromes flow from the left to the right of the array. \nObviously 2t syndromes can support only t complete sliding \nwindows. Since there are 2t cells in the array, we assume the \navailability of 3t syndromes, with the t additional syndromes \nare taken as zero. This is the reason for having the third \nsyndrome input port SO (figure 2). with its left array edge tied \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R112",
+      "pdf_page": 2,
+      "bbox": [
+        92.99981689453125,
+        520.5303344726562,
+        307.1488342285156,
+        650.46875
+      ],
+      "text": "The discrepancy Ar in cell rth is computed by \nmultiplying the syndromes in the path connected to SO with \nthe coefficient of A(')(x) and accumulating the result in t \ncycles (Multiplier M1 and and adder A1 of figure 2. Also the \naccumulator is pre-loaded with one syndrome from path Sl). \nHowever, if not for the multiplexers MUX 0-2 in the paths \nSO, S1 and S2, the results of multiplication will always be \nzero. The multiplexers are switched for each syndrome shift- \nregister to receive a syndrome other than one from its own \npath, when the control bit C is a \"1\". This occurs just once \nevery t clock cycles. At all other times the syndrome shift- \nregisters SREGO, SREGl and SREG2 are connected to their \nown input ports SO, S1 and S2. Also note that the length of \nthe syndrome shift-registers is t+2, whilst that of the shift- \nregister delaying the control bit C is only t+Z. Hence the net \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R112",
+      "pdf_page": 2,
+      "bbox": [
+        321.2996826171875,
+        129.37367248535156,
+        534.7481689453125,
+        173.26881408691406
+      ],
+      "text": "syndmmc vector in the three paths is shown in figure 3. \nFor error locator computation, there is no need to re- \ncycle the syndromes in path SO back to S2. However, the \ncomputations in the decoder which follows the array shown in \nfigure 1 may rely on the availability of 2t s ndrome values. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R112",
+      "pdf_page": 2,
+      "bbox": [
+        321.69952392578125,
+        181.33010864257812,
+        537.44189453125,
+        653.9824829101562
+      ],
+      "text": "Hence t+Z multiply-accumulations are needed in every cell. \nHowever, we know that the coefficient of xo is 1. Hence we \npre-load the accumulator with a value from syndrome from \npath S1 and avoid one multiplication. Furthermore,we do not \nstore (or pass from cell to cell) the coefficient of xo of both \npolynomials A(~)(x) and E(r)(x). Internally, the cell of figure \n2 is designed to take these coefficients as unity. Also, the \npolynomial A@)(,) and R(o)(x) are set to zero by tying the \ncarrcsponding ports in the left edge of the m y  to m \n(figure \nl), although the algorithm states these should be initialid to \n1. \nSince Ar computation in each cell takes t clock cycles \nand since Ar is needed for updating the coefficients of \nA(r)(x), a t cycle delay is introduced in the path of \nThe delay in path E(r)(x) is (t+Z) to enable the multiplication \nof E(r)(x) by x, in accordance with equation (2). The \nMultiplier M2 and Adder A2 implements the Fist row of \nmatrix computation of equation (2) to obtain the updated \nA@)(,). \nThe multiplexers MUX3 and MUX4 implement the \nsecond row of equation (2a) and equation (2b), to obtain the \nupdated E(r)(x) and y(r). These multiplexers are switched \nusing the 1-bit signal 6@), which is generated by comparing \nL, r and Ar. The comparison circuitry is very simple and \nhence is not shown. \nThe data flow in the array is uni-directional. All the \nalgebra is performed in the Galois field GF[2n]. GF[2nl \nadders are simply XOR gates with no carry propagation. The \ntwo Galois field multiplier of figure 2 can be designed either \nusing bit-parallel or bit-serial techniques, A bit-parallel \nrealization as been assumed in figure 2. \nIt should be noted that AI- has to be inverted. However, \nwith the algorithm organized as in equation (2), Ar-l is not \nused for polynomial updating in the cell in which Ar is \ncomputed. Hence we have t clock cycles (the period taken for \npolynomial updating) to generate the inverse of Ar. It is \npossible to include a slow bit-serial inversion unit in each cell \n(this may be appropriate for some applications). The better \nsolution is to share a ROM (containing the Galois field \ninverses) between cells in the array. For Galois field [2\"] \narithmetic, a (2\" x n)-bit ROM is needed. For a relatively long \ncode with n = 8, the ROM size is only (256 x 8) bits. In order \nthat cells share ROM, we must ensure that no two cells need \nto access ROM in the same clock period. Hence we have \nmade the latency in each cell (r+Z) clock cycles. (The control \nbit C is delayed by (t+l).) If the ROM access time matches up \nwith the delay in a multiplier then t cells can share a single \nROM. Since there are t clock cycles to generate the inverse of \nAr in each cell, the Ar inversion path can be pipelined to any \ndegree to prevent address/data-bus wiring delays affecting the \nthroughput. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R112",
+      "pdf_page": 3,
+      "bbox": [
+        72.59928894042969,
+        94.68893432617188,
+        287.71783447265625,
+        238.58474731445312
+      ],
+      "text": "The array of 2r identical cells discussed above and \nshown in figure 1 provide an error locator polynomial of \ndegree r, every t clock cycles. This throughput is too high for \nmany applications. It is possible to use fewer than 2t physical \ncells and make one physical cell carry out the logical functions \nof several cells. For example, if the throughput required is \nonly half of that obtainable from a 2r-cell array, then a r cell \narray can be used with the output of cell t connected to the \ninput of the fiist cell through a suitable multiplexing \narrangement. This is shown in figure 4. In the extreme case, \nit is possible to use just one cell and make this perform the \nfunction of all 2t cells by re-cycling output back to input. \nHence this architecture permits tradeoffs between hardware \ncomplexity and throughput. \nThe value of t i n  each cell easily be made user- \nprogrammable. Hence the same cell design can be used in a \nvariety of applications to correct different numbers of errors. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R112",
+      "pdf_page": 3,
+      "bbox": [
+        72.80010986328125,
+        263.4892883300781,
+        286.94342041015625,
+        382.0409851074219
+      ],
+      "text": "A systolic array architecture for solving the key \nequation in Reed-Solqmon decoding has been developed. \nThe advantages and disadvantage of the proposed \narchitecture are illustrated below by comparing it with the \nsystolic array structure given in references [2] and [3]. \nThe systolic array of references [2],[3] and the one \ngiven here both have 2t cells. However, throughput of the \narray in references [2],[3] is 2t clock cycles per error locator \npolynomial. Since the architecture given here generates an \nerror locator polynomial every t clock cycles, it has the double \nthe throughput of the array in references 121 and [3]. \nThe basic cell of the proposed architecture has only two \nmultipliers while that of references {2] and [3] has four \nmultipliers. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R112",
+      "pdf_page": 3,
+      "bbox": [
+        301.09869384765625,
+        70.38882446289062,
+        514.7491455078125,
+        166.64096069335938
+      ],
+      "text": "The array structure described here needs an additional \ncomponent namely a (2\" x n)-bit ROM, to be shared by t \ncells. This is not a serious drawback, since for the typically \nlong code with n = 8, the ROM size is only 256x8. \nThe systolic array of references [2] and [3] also \ngenerates the error evaluator polynomial. The array given here \nproduces only the error locator polynomial. The error \nevaluator polynomial is the product modulo x2t of the error- \nlocator and syndrome polynomial. However. a frequency \ndomain Reed-Solomon decoder does not require the error \nevaluator polynomial. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R112",
+      "pdf_page": 3,
+      "bbox": [
+        318.70001220703125,
+        195.5001678466797,
+        514.903076171875,
+        238.66317749023438
+      ],
+      "text": "Blahut, R.E :\"Theory andpractice of error control \ncoding\", Addison-Wesley, 1983. \nShao, H.M, Troung, T.K, Deutsch, L.J. and Reed, I.S.: \n\"A VLSI design of a pipeline Reed-Solomon decoder\", \nIEEE Trans. compurers, Vol. C-34, No. 5, May 1985, \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R112",
+      "pdf_page": 3,
+      "bbox": [
+        318.70001220703125,
+        245.5001678466797,
+        517.69970703125,
+        273.19915771484375
+      ],
+      "text": "Shao, H.M. and Reed, I.S.: \"On the VLSI design of a \npipeline Reed-Solomon decoder using systolic arrays\". \nIEEE Trans. computers, Vo1.37, No. 10. October 1988, \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R112",
+      "pdf_page": 3,
+      "bbox": [
+        319.29998779296875,
+        304.2892761230469,
+        495.9928894042969,
+        331.06317138671875
+      ],
+      "text": "Massey, J.L.: \"Shift -Register Synthesis and BCH \nDecoding\", IEEE Trans. Info. Theory, Vol. IT-15, \nNo. 1, January 1969, pp. 122-127. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R112",
+      "pdf_page": 4,
+      "bbox": [
+        179.1999969482422,
+        303.0023498535156,
+        419.2624206542969,
+        332.27935791015625
+      ],
+      "text": "D(t): t stage shift registex \nAI&!: \nfinite field adders (XOR) \nMI,MZ: finite field rnultiplidGF 2*) \nTo shared ROM \nMUX: \n2-input multiplexer. \nF\nm\n \nshared ROM \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R112",
+      "pdf_page": 4,
+      "bbox": [
+        95.5,
+        352.3918762207031,
+        510.3591003417969,
+        382.5093688964844
+      ],
+      "text": "NOTE: The weftidents offlof the polynomials A('(x) and d v x )  are always unity. Hence these two welfidents are not loaded to the cell in figumi. pso. \nzgrv? \ngenerate these ?wu coefficients. For the calculations, every cell inplicitly takes these two wefficients as unity. The weffidents of \n'(x) \nx) are loaded into cell sequentidly wifh the coefficients of 2 first The output coeffidents are also generatedin the same order. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R112",
+      "pdf_page": 4,
+      "bbox": [
+        89.19999694824219,
+        505.6553955078125,
+        524.3145751953125,
+        569.0865478515625
+      ],
+      "text": "0.. . . .o \n0.. . . .o \ns2 \ns1 \nFigure 4: An array will approximately half the throughput as \nfigure 1. using only t cells and recycling the partial \nresults. \nSt+l * .  . . Szt \ns i - * - *  \nSt \nso \ne.. \n. . .AY \n4 x 1  \nc:) Input to cell t+l. \ns2 \n0 . .  . . .o \ns1 \nSl. . . . *st \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R112",
+      "pdf_page": 4,
+      "bbox": [
+        85.69999694824219,
+        601.2312622070312,
+        291.5750732421875,
+        627.8619384765625
+      ],
+      "text": "Figure 3: Alignment of error locator polynomial and the \nsyndrome values of a data block, at several points \nin the array. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    }
+  ]
+}

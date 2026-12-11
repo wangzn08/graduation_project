@@ -1,0 +1,168 @@
+TABLE I.  
+COMPARISIONS OF HARDWARE COMPLEXITY AND KES LATENCY 
+Algorithm 
+Adder 
+Multiplier 
+in KES 
+Multiplier for 
+shortened code 
+Syndrome- 
+Loading MUX 
+Critical  
+Path 
+KES delay 
+riBM 
+3t+1 
+6t+2 
+2t 
+4t 
+TM  + TA 
+2t 
+UiBM 
+1 
+2 
+2t 
+4t 
+TM  + TA 
+6t2 
+TiBM-1 
+3 
+6 
+2t 
+4t 
+TM  + TA 
+2t2 +2t 
+TiBM-2 
+3 
+6 
+2t 
+2t 
+TM  + TA 
+2t2 +3t+1 
+TiBM-3 
+3 
+6 
+2 
+2t 
+TM  + TA 
+2t2 +4t+2 
+ 
+TABLE II.  
+PERFORMANCE COMPARISONS IN PRACTICAL APPLICATIONS 
+Algorithm 
+Throughput (symbol / per clock cycle) 
+Continuous Decoding  
+Maximum Delay Gap 
+DVB1(204,188) 
+IEEE802.16d(255,239) 
+DVB1 
+IEEE802.16d 
+DVB1 
+IEEE802.16d 
+riBM 
+1 
+1 
+√ 
+√ 
+188 
+239 
+UiBM 
+≈ 0.53 
+≈ 0.66 
+× 
+× 
+180 
+129 
+TiBM-1 
+1 
+1 
+√ 
+√ 
+60 
+111 
+TiBM-2 
+1 
+1 
+√ 
+√ 
+51 
+102 
+TiBM-3 
+1 
+1 
+√ 
+√ 
+42 
+93 
+ 
+ 
+Table I summarizes the performance characteristics of 
+proposed architectures and compares them with conventional 
+ones. It also demonstrates the trade-off between hardware 
+consumption and delay in different degrees. Table II shows 
+the other advantages of our algorithms when applied to 
+current standards. Compared to the existing algorithms, our 
+method achieves highest resource utilization efficiency 
+without causing loss of throughput or critical path delay. 
+Additionally, it is clearly illustrated in Fig.6 that our method 
+can dramatically diminish the number of idle clock cycle and 
+hence increase the resource utilization efficiency. Meanwhile, 
+the performance on either throughput or continuous decoding 
+is not degraded. 
+VI. 
+CONCLUSION 
+In conclusion, with three processing elements for solving 
+Key Equation, TiBM-1 strikes better balance between area 
+and latency than UiBM or riBM, and hence gains complexity 
+benefit without degrading performance on overall throughput 
+or critical path delay. Both TiBM-2 and TiBM-3 further 
+reduce the hardware complexity at the expense of the 
+increase in latency of KES block. The former algorithm can 
+save 2t finite field multiplexers, through merging part of 
+syndrome-loading process into KES block. In the latter one, 
+the sharing of hardware unit between KES and CESS allows 
+the number of finite field multiplier used for shortened code 
+to be cut from 2t to 2. Thus, our algorithms are highly 
+recommended as long as the KES latency is less than code 
+length N, since they achieve better area-delay balance in that 
+case, in comparison with the conventional algorithms. 
+Additionally, as indicated in table II, resource utilization 
+efficiency of our algorithms is higher than any existing ones, 
+when used in popular communication standards. At the same 
+time, both the throughput and maximum clock frequency of 
+our algorithms achieve the highest level ever reported. 
+What’s 
+more, 
+our 
+architectures 
+enjoy 
+considerable 
+advantages over current commercial IP core. 
+ 
+REFERENCES 
+[1] Mostafa El-Khamy, Robert J. McEliece, “Iterative algebraic soft-
+decision list decoding of Reed-Solomon codes”, IEEE Journal on 
+Selected Areas in Communications 2006, 24(3): 481-490. 
+[2] J Lee H. “High-speed VLSI Architecture for Parallel Reed-Solomon 
+Decoder”, IEEE Trans on Very Large Scale (VLSI) Integer Syst, 
+2003, 11(2): pp. 288-294. 
+[3] W.Wilheim, “A new scalable VLSI architecture for Reed-Solomon 
+decoders”, IEEE J.Solid-State Circuits, vol. 34, pp.388-396, Mar 
+1999 
+[4] Dilip V. Sarwate and Naresh R. Shanbhag, “High-Speed 
+Architectures for Reed-Solomon Decoders”, IEEE Trans on Very 
+Large Scale (VLSI) Integer Syst, vol. 9, No. 5, Oct 2001 
+[5] Kavish seth, Viswajith K N, S. Srinivasan, V. Kamakoti, “Ultra 
+Folded High-Speed Architectures for Reed-Solomon Decoders,” 
+International Conference on VLSI Design, Hyderabad, Jan 2006 
+[6] M. A. Khan, S. Afzal, R. Manzoor, “Hardware implementation of 
+shortened (48, 38) Reed Solomon forward error correcting code”, 
+Proceedings IEEE INMlC, 2003 
+[7] Shin-Lin Shieh, Shuenn-Gi Lee and Wern-Ho Sheen, “A low-latency 
+decoder for punctured-shortened Reed-Solomon-codes”, IEEE 16th 
+International Symposium on Personal, Indoor and Mobile Radio 
+Communications, 2005 
+ 
+325
+325
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 11:08:35 UTC from IEEE Xplore.  Restrictions apply. 

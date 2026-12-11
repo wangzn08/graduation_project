@@ -8,7 +8,7 @@ module tb_hqc51_encaps;
 
     import hqc_kem_pkg::*;
     logic clk=0, rst_n=0, start=0, key_valid=0, key_last=0;
-    always #4 clk=~clk;
+    always #(6.667/2) clk=~clk;
     logic [255:0] seed_ek_in;
     logic [127:0] m_in, salt_in;
     logic [63:0] key_data;
@@ -17,7 +17,7 @@ module tb_hqc51_encaps;
     wire [255:0] k_out;
     wire [63:0] rd_data;
     wire key_ready, ct_ready, rd_valid, busy, done;
-    hqc_kem_top #(.P(2),.OMEGA(67),.OMEGA_R(76),.OMEGA_E(76),.MAX_W(76)) dut(
+    hqc_kem_top dut(
         .clk,.rst_n,.start,.mode(ENCAPS),.seed('0),.seed_ek_in,.m_in,.salt_in,
         .seed_dk_in('0),.sigma_in('0),.key_data,.key_valid,.key_ready,.key_last,
         .ct_data('0),.ct_valid(1'b0),.ct_ready,.ct_last(1'b0),.seed_ek(),.seed_dk(),

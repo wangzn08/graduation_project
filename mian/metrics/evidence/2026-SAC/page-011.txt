@@ -1,0 +1,46 @@
+Performance Analysis of Parameterizable HQC Hardware Architecture
+11
+4.1
+Polynomial Multiplier
+We first discuss the polynomial multiplication module used across the keygen,
+encapsulation and decapsulation stages in HQC. The polynomial multiplication
+step can be seen as a cyclic convolution between two polynomials with n com-
+ponents in F2, where one of the polynomials is sparse, with a fixed weight w.
+Mathematically, if a(X), b(X) are the input polynomials in F2 and b is sparse
+with hamming weight = w, then their product is given as c(X) = a(X) · b(X)
+mod (Xn −1).
+Existing Architectures: Most designs in the literature follow a standard ‘shift-
+and-add’ approach by storing only the non-zero indices of the sparse polynomial
+and correspondingly shifting the dense polynomial by these indices. The final
+product is obtained by XORing all the shifted copies and performing an inter-
+leaved reduction to reduce the product modulo (Xn −1). Due to the sparse
+structure of HQC polynomials, this approach is a more efficient approach com-
+pared to schoolbook or Karatsuba-based methods. As the value of n is large in
+HQC (Table 1), a simple register-based shifter would consume a huge amount
+of hardware resources. To circumvent this, a more scalable Block RAM-based
+sequential variable shifter is used, where the dense polynomial is loaded into the
+BRAM in chunks, and a small barrel rotator assists in performing the shifts.
+Thus, the dense shifts are performed using the BRAM addressing and loading
+sequences in chunks, while the fine intra-chunk shifts are performed using a com-
+binatorial circuit, the barrel rotator. [12] perform fine rotations by concatenating
+two adjacent memory words of width W, shifting the resulting 2W-bit vector by
+i bits, and extracting the upper W bits. However, their implementation suffers
+from linear complexity because it resolves these shifts using bit-wise comparisons
+rather than a logarithmic structure. [7] propose a pipelined barrel rotation unit,
+which improves the operating frequency. They also utilise a memory organization
+with l read ports to parallelize the addition operation by using l = 4 shifters in
+parallel. This improves the overall multiplication latency at the cost of increased
+area and total BRAM count.
+Proposed Optimization Strategy: The first major optimization is with respect to
+the utilization of the storage unit where the results are accumulated. As dis-
+cussed, existing designs utilize BRAMs for this purpose. However, a notable
+downside arises with using BRAMs when we scale the RAM-Width W. For
+higher values of W, the RAM-Depth, given by ⌈n/W⌉effectively decreases. How-
+ever, BRAM primitives have a rigid aspect ratio with a maximum native port
+width (e.g., 36 bits for Xilinx 7-Series [28]). When the design parameter W
+exceeds this native width, the synthesis tool must instantiate multiple physi-
+cal BRAMs in parallel to satisfy the interface bandwidth. Because the required
+depth D is shallow at high widths, the vast majority of the storage capacity in
+these parallel BRAMs remains unused. Thus, the existing architectures suffer
+from the abrupt increase in overhead due to the significant increase in BRAM
+count for higher datawidths.

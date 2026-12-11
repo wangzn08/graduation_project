@@ -1,0 +1,126 @@
+and C[x]. RC[i] present round constants. While the rotation 
+offsets constants are designed R[x,y]. The binary cyclic shift 
+operation is indicated by Rot (w,r). The bit is shifted to the 
+position i + r. The cyclic shift R[x,y] illustrated in table 1. 
+TABLE 1. KECCAK ALGORITHM CONSTANTS R[X,Y] 
+ 
+ 
+Table 2 show the constants rounds RC[i]. These values are 
+specified in hexadecimal number for lane size 64. The hash 
+function KECCAK includes 24 transformations, there are 
+same. The process for every round has had five steps: Chi (χ), 
+Theta (θ), Pi (π), Rho (ρ) and Iota (ι). 
+TABLE 2. CONSTANT RC[I]  
+ 
+θ step: 
+C[x] = A[x,4]
+A[x,3]
+A[x,2]
+A[x,1]
+A[x,0]
+D[x] = rot(C[x+1],1)
+C[x-1]
+A[x,y] = D[x]
+A[x,y]
+⊕
+⊕
+⊕
+⊕
+⊕
+⊕
+          (1) 
+ρ and π steps: 
+B[y,2 x+3 y] = rot(A[x,y],r[x,y])
+
+
+                                        (2) 
+χ step: 
+A[x,y] = B[x,y]
+(B[x+2,y] and not(B[x+1,y]))
+⊕
+               (3) 
+ι step: 
+A[0,0] = RC
+A[0,0]
+⊕
+                                                          (4) 
+ 
+ 
+ 
+III. 
+PROPOSED KECCAK ARCHITECTURE 
+A. Detail implementation of KECCAK architecture 
+The proposed KECCAK architecture is presented in    
+figure 2. It consists of four modules: the Input/Output Buffer, 
+the Controller, the Padder Unit and the KECCAK Round. 
+Input / Output Buffer
+Padded unit
+Ready
+Library Function
+Data_In 
+Done 
+Reset 
+CLK 
+Hash Ready 
+Data_Out 
+Controller
+Theta (θ) 
+Iota (ι) 
+Chi (χ) 
+Pi (π) 
+Rho (ρ) 
+KECCAK Round
+ 
+Figure 2. Proposed KECCAK Architecture 
+Input/Output Buffer is the input blocks. The input message 
+is 1600-bit length, yet the output is 512-bit. 
+Controller makes the synchronization between all modules. 
+Padder Unit implements the padding operation where the 
+output is 1600-bit. The transfer of Padder output information 
+to the primary KECCAK module is performed via a 2-to-1 
+multiplexer. 
+KECCAK Round is the main component of proposed design. 
+It requires 25 clock cycles to generate the 512 bits message 
+digests. It includes five operations: Chi, Theta, Pi, Rho) and 
+Iota). 
+B. Experimental results and comparisons 
+In this section, the VHDL description language has been 
+used for modelling the new KECCAK design. Also it is 
+simulated and synthesized using ModelSim Simulator and ISE 
+XILINIX 14.1 respectively. The FPGA platform used is the 
+Virtex-5. The studied design performances are: area, 
+frequency, efficiency and throughput. The data throughput 
+and efficiency are calculated by equation 5 and equation 6 
+respectively. 
+bit
+frequency
+Throughput
+clock cycles
+×
+=
+                                              (5) 
+RC[0] 0X0000000000000001
+RC[12] 0X000000008000808B
+RC[1]  0X0000000000008082
+RC[13] 0X800000000000008B
+RC[2]  0X800000000000808A 
+RC[14] 0x8000000000008089
+RC[3]  0X8000000080008000
+RC[15] 0X8000000000008002
+RC[4]  0X000000000000808B
+RC[16] 0X800000000000808B
+RC[5]  0X0000000080000001
+RC[17] 0x8000000000000080
+RC[6]  0X8000000080008081
+RC[18] 0X000000000000800A
+RC[7]  0X8000000000008081
+RC[19] 0x800000008000000A
+RC[8]  0X000000000000008A 
+RC[20] 0X8000000080008081
+RC[9]  0X0000000000000088
+RC[21] 0X8000000000008080
+RC[10] 0X0000000000008082 
+RC[22] 0X0000000080000001
+RC[11] 0X000000080000000A 
+RC[23] 0X8000000800008008
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 11:04:13 UTC from IEEE Xplore.  Restrictions apply. 

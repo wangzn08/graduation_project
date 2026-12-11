@@ -1,0 +1,118 @@
+Sensors 2025, 25, 1678
+15 of 20
+6.1. Randomness Evaluation
+The test suites presented in Section 3 are applied in the following subsections to
+evaluate the entropy and randomness of the proposed architecture.
+6.1.1. NIST SP 800-22
+As detailed in Section 3, each one of the 15 tests of the NIST SP 800-22 statistical test
+suite is passed if p-value ≥α and the proportion of sequences passing a test (Prop.) falls
+into the confidence interval.
+The 1000 sequences of 106 bits each are collected both directly from the noise source and
+after processing through the Keccak block (1500-bit input from TRNG). With α = 0.01, the
+passing rate should be ≥0.98. Table 5 reports the results, with arithmetic means provided for
+tests with multiple outputs. All tests are passed, with the results showing an improvement
+due to Keccak conditioning highlighted in bold. Specifically, the p-values increase for most
+tests, with significant improvements in cases like the Frequency or Block Frequency tests.
+Nevertheless, in some cases there is a slight decrease, such as the Cumulative Sums or FFT
+tests. This is expected since each test examines a different statistical property of the bitstream.
+6.1.2. NIST SP 800-90B
+NIST SP 800-90B min-entropy results for the raw data can be observed in Figure 5 for
+the (13 INV, 32 RO) case. All IID tests are passed, with an average min-entropy of 0.9982
+per bit, as reported in Table 6. For the restart tests, a sequence of 1000 consecutive samples
+is saved after each one of the 1000 restart procedures, which consists of the reprogramming
+of the CW305 board. All the tests are passed, and the resulting entropy is equal to 0.9936.
+Table 6. NIST SP 800-90B IID test results.
+Category
+Test
+C[i][0]
+C[i][1]
+C[i][2]
+Statistical Tests
+Excursion
+9
+0
+6
+NumDirectionalRuns
+34
+0
+6
+LenDirectionalRuns
+4
+2
+5
+NumIncreasesDecreases
+28
+0
+6
+NumRunsMedian
+6
+0
+7
+LenRunsMedian
+3
+3
+8
+AvgCollision
+6
+0
+167
+MaxCollision
+7
+1
+5
+Periodicity Tests
+Periodicity (1)
+6
+0
+13
+Periodicity (2)
+6
+0
+10
+Periodicity (8)
+39
+1
+5
+Periodicity (16)
+6
+0
+14
+Periodicity (32)
+6
+0
+35
+Covariance Tests
+Covariance (1)
+6
+0
+9
+Covariance (2)
+6
+0
+15
+Covariance (8)
+6
+0
+6
+Covariance (16)
+13
+0
+6
+Covariance (32)
+6
+0
+23
+Compression Test
+Compression
+21
+0
+6
+Chi Square Tests
+Chi Square independence
+p_value = 0.6724
+Chi Square goodness of fit
+p_value = 0.3689
+LRS
+46
+Min-Entropy
+0.9982

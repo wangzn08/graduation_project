@@ -1,0 +1,44 @@
+a pipelined Barrett reduction [6] unit to perform the modular reduction (where
+both the input and modulo value can be changed at runtime, note that in most
+other design the modulo is fixed at compile time which makes the design of the
+reduction unit simpler). The operation is shown in step 3 of Algorithm 1. To per-
+form the integer multiplication inside the Barrett reduction, we design karatsuba
+multiplication [7] unit using the Digital Signal Processing (DSP) units available
+on the target FPGA. If the DSP resources are unavailable on the target FPGA,
+we note that our design can naturally be synthesized to use LUTs. We store the
+reduced values in a dual-port BRAM (pos BRAM shown in Figure 1) of depth w.
+Once the BRAM is filled, we perform the compare and swap step with the help of
+the control logic interfaced with the two ports on the BRAM. We note that the
+pseudorandom number generation, Barrett reduction is performed in constant-
+time and since the compare and swap procedure is always over a fixed number
+of memory locations, we achieve a fully constant time hardware implementation
+for the fixed-weight vector generation process. Although the CWW algorithm
+ensures the constant time behavior in generating fixed-weight vectors, there is
+a small bias between the uniform distribution and the algorithm’s output. The
+security analysis performed in [24] for BIKE’s parameters [4] shows that this
+bias has negligible impact on security.
+The time and area results for our hardware design are given in Table 5.
+Because the compare and swap operation requires combinatorial logic between
+two ports of the dual port BRAM, this becomes the critical path for the design.
+The compare and scan step takes w × (w −1)/2 clock cycles. Consequently, as
+shown in the Table 5, as w increases, the number clock cycles also increases.
+2.2
+Encode and Decode Modules
+The encode and decode modules are building blocks of the encrypt and decrypt
+modules, respectively. We describe the encode and decode modules here, before
+describing the bigger encrypt and decrypt modules in Section 2.3.
+Encode Module As specified in [2], HQC Encode uses concatenation of two
+codes namely Reed–Muller and Reed–Solomon codes. The hardware design of
+our encode module is shown in Figure 2. The Encode function takes K-bit
+input and first encodes it with the Reed–Solomon code. The Reed–Solomon en-
+coding process involves systematic encoding using a linear feedback shift register
+(LFSR) with a feedback connection based on the generator polynomial (shown
+on page 23, section 2.5.2 of [2]). The Reed–Solomon code generates a n1-bit
+output (as given in [2] the value for n1 is 368, 448, and 720 for hqc128, hqc192,
+and hqc256 respectively). For the Galois field multiplication unit (for the field
+F2[x]/(x8 +x4 +x3 +x2 +1)) we design an LFSR-based optimized multiplication
+unit similar to the one described in [21]. The number of Galois field multiplica-
+tion units we run in parallel is equal to the degree of the generator polynomial.
+The outputs from Galois field multipliers are fed in to a LFSR after each cycle.
+At the end of encoding process the module generates a n1-bit output.
+11

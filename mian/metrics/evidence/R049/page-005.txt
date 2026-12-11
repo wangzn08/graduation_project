@@ -1,0 +1,189 @@
+shifts to the 4th column of addition. There are three 1’s as a 
+carry was generated from the previous addition. This addition 
+requires a full adder, hence making use of the same. In the 5th 
+column of addition, there are four 1’s including the carry from 
+the previous stage. One-half adder and one full adder are used 
+to perform this addition.  Moving to the 6th column, there are 
+five 1’s because 2 carry bits were generated in the previous 
+stage. Hence, two full adders are used to perform this addition. 
+In this manner, based on the value of the counter, different 
+adders are used to perform addition. This method can reduce 
+the resources required to perform the addition in the 
+reconstruction stage of the proposed composite multiplier but 
+as the choice of adder is depending on the counter value, 
+addition has become sequential in nature which will increase 
+the total delay to get the final output. 
+IV.
+RESULTS AND DISCUSSION 
+The existing [12] and three proposed composite multipliers
+are coded in Verilog HDL and simulated using Xilinx ISE. The 
+performance of all the proposed composite multipliers is
+analyzed and compared with existing composite multiplier [12] 
+concerning the parameters area, power, delay, and area-delay 
+product (ADP). The Cadence Genus RTL synthesis and 
+physical synthesis tool is used to analyze performance with 
+90nm technology.  
+The composite multiplier has three levels based on the 
+number of times the operand size N is divided and Karatsuba 
+algorithm is applied on them. In this work N = 8, which means 
+two 8-digit numbers have been taken as inputs for 
+multiplication. In binary form, these 8-digit numbers are 
+represented by 32-bits and the multiplication of two 32-bits 
+number generates partial product of 64-bits. So, after all the 
+steps of Karatsuba and SBM algorithms, three 64-bit numbers 
+are generated for addition in the recombination stage. 
+TABLE II 
+PERFORMANCE ANALYSIS OF EXISTING AND PROPOSED 
+COMPOSITE MULTIPLIERS FOR COMPOSITE LEVEL-1 
+Multiplier
+Area 
+(Ɋ࢓૛)
+Delay 
+(ps)
+Power 
+(mW)
+ADP 
+(pm2-s)
+Exiting RCA-based 
+Composite Multiplier 
+[12]
+19981.40
+24449
+4.84
+488.53
+Proposed KSA-based 
+Composite Multiplier
+20211.50
+8990
+4.14
+181.70
+Proposed KSA+ 
+Counter-based 
+Composite Multiplier
+18655.31
+8990
+3.96
+167.71
+Proposed Counter + 
+Multiple adders-based 
+Composite Multiplier
+17185.41
+44939
+2.06
+772.30
+Table II depicts the area (Ɋ݉ଶሻ, delay (ps), power (W), and 
+area-delay-product (ADP) for the existing composite multiplier 
+[12] and three proposed composite multipliers with composite 
+Level-1. In the existing composite multiplier, a ripple carry 
+adder (RCA) is used. Further, the ripple carry adder is replaced 
+by a Kogge-stone adder (KSA). A counter was added with the 
+Kogge-stone adder as a second improvement. The Kogge-stone 
+adder with counter is further replaced by multiple adders and a 
+counter in third proposed composite multiplier. Table III and 
+Table IV show the area (Ɋ݉ଶሻ, delay (ps), power (W), and 
+area-delay-product (ADP) for the existing and proposed 
+composite multipliers for composite Level-2 and composite 
+Level-3 respectively. 
+TABLE III 
+PERFORMANCE ANALYSIS OF EXISTING AND PROPOSED 
+COMPOSITE MULTIPLIERS FOR COMPOSITE LEVEL-2 
+Multiplier
+Area 
+(Ɋ࢓૛)
+Delay 
+(ps)
+Power 
+(W)
+ADP 
+(pm2-s)
+Exiting RCA-based 
+Composite Multiplier 
+[12]
+78372.45
+25567
+5.618 x 
+ͳͲିଶ
+2003.75
+Proposed KSA-based 
+Composite Multiplier
+88081.97
+10033
+5.934 x 
+ͳͲିଶ
+883.73
+Proposed KSA+ 
+Counter-based 
+Composite Multiplier
+80915.64
+11397
+5.547 x 
+ͳͲିଶ
+922.19
+Proposed Counter + 
+Multiple adders-based 
+Composite Multiplier
+50417.11
+45836
+2.414 x 
+ͳͲିଶ
+2310.92
+     
+TABLE IV 
+PERFORMANCE ANALYSIS OF EXISTING AND PROPOSED 
+COMPOSITE MULTIPLIERS FOR COMPOSITE LEVEL-3 
+Multiplier
+Area 
+(Ɋ࢓૛)
+Delay 
+(ps)
+Power 
+(W)
+ADP 
+(pm2-s)
+Exiting RCA-based 
+Composite Multiplier 
+[12]
+203335.13
+26935
+1.993 x 
+ͳͲିଵ
+5476.83
+Proposed KSA-based 
+Composite Multiplier
+225441.91
+12554
+2.480 x 
+ͳͲିଵ
+2830.20
+Proposed KSA+ 
+Counter-based 
+Composite Multiplier
+160154.74
+13636
+1.275 x 
+ͳͲିଵ
+2183.87
+Proposed Counter + 
+Multiple adders-based 
+Composite Multiplier
+136494.04
+45909
+0.938 x 
+ͳͲିଵ
+6266.30
+A comparison is drawn between the existing ripple carry 
+adder-based composite multiplier [12] and all the modified 
+composite multipliers. Table V depicts this comparison for 
+composite Level-1. The Kogge-stone adder-based composite 
+multiplier shows a 63% decrease in delay and a 14% decrease 
+in power as compared to the existing composite multiplier [12]. 
+This is because addition in Kogge Stone adder is not 
+completely sequential, hence multiple intermediate operations 
+are performed simultaneously. The Kogge-stone adder with 
+counter-based composite multiplier has a decrease in all three 
+factors: a 7% decrease in area, a 63% decrease in delay, and an 
+18% decrease in power. The decrease in area is because of the 
+reduction in the number of additions. The multiple adders with 
+a counter-based composite multiplier showed a 7% decrease in 
+5
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 11:05:23 UTC from IEEE Xplore.  Restrictions apply. 

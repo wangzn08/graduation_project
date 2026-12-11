@@ -1,0 +1,229 @@
+TABLE V
+COMPARISON OF CLOCK CYCLES, FREQUNCY AND FPGA RESOURCES FOR DIFFERENT STATE-OF-THE-ART IMPLEMENTATIONS. HW/SW REFERS TO
+IMPLEMENTATIONS BASED ON HW/SW CO-DESIGN, FULL REFERS TO FULL HARDWARE IMPLEMENTATIONS OF THE RESPECTIVE SCHEME. NEWHOPE
+AND KYBER ARE STRUCTURED-LATTICE BASED ALGORITHMS, FRODOKEM IS BASED ON LESS-STRUCTURED LATTICES, AND THE REMAINING
+IMPLEMENTATIONS ARE BASED ON CODES.
+Implementation
+Keygen
+Encaps
+Decaps
+Frequency
+FPGA Resources
+Target Plattform
+Cycles
+Cycles
+Cycles
+MHz
+LUTs
+FFs
+BRAMs
+HQC (low area, HW) [4]
+630k
+1500k
+2100k
+132
+8.9k
+4k
+14
+FPGA (Xilinx Artix-7)
+HQC (low latency, HW) [4]
+40k
+89k
+190k
+148
+20k
+16k
+12.5
+FPGA (Xilinx Artix-7)
+BIKE (low area, HW) [12]
+2671k
+153k
+1628k
+121
+13k
+5k
+17
+FPGA (Xilinx Artix-7)
+BIKE (low latency, HW) [12]
+259k
+12k
+189k
+96
+53k
+7k
+49
+FPGA (Xilinx Artix-7)
+NewHope (HW/SW) [10]
+357k
+590k
+167k
+n.A.
+11k
+5k
+1
+FPGA (Xilinx Zynq-7000)
+FrodoKEM (HW/SW) [11]
+23.4M
+25.5M
+25.3M
+100
+5.6k
+1.1k
+0
+FPGA (Xilinx Zynq Ultrascale+)
+Kyber (HW/SW) [9]
+75k
+132k
+142k
+72
+n.A.
+n.A.
+n.A.
+ASIC (40nm)
+HQC on Cortex M4 (SW)
+1048k
+2436k
+4001k
+64
+n.A.
+n.A.
+n.A.
+nRF52840
+This Work HQC (DMA+SW OPT)
+3587k
+7044k
+10851k
+700
+n.A.
+n.A.
+n.A.
+ASIC (22nm)
+This Work HQC (HW/SW)
+56k
+131k
+557k
+700
+n.A.
+n.A.
+n.A.
+ASIC (22nm)
+This Work HQC (HW/SW)
+56k
+131k
+557k
+100
+8k
+2.4k
+3
+FPGA (Xilinx Artix-7)
+proven to be vulnerable to attacks, is overall 100 times slower
+than our work.
+Table VI shows the energy consumption of our implementa-
+tion, of HQC on a Cortex M4 processor and of the structured
+lattice-based KYBER, also implemented as an ASIC. As
+can be seen, our implementation requires considerably less
+energy than the pure software on the Cortex M4 and also less
+than KYBER’s ASIC implementation, which, however, was
+implemented on a larger technology node.
+TABLE VI
+COMPARISON OF ENERGY CONSUMPTION. FOR A TRADE-OFF BETWEEN
+POWER AND LATENCY, OUR DESIGN WAS IMPLEMENTED AND SIMULATED
+WITH A 200 MHZ CLOCK.
+Implementation
+Keygen
+Encaps
+Decaps
+µJ
+µJ
+µJ
+Kyber (HW/SW) [9]
+5.97
+9.37
+11.25
+HQC on Cortex M4 (SW)
+500
+1184
+1872
+This Work HQC (HW/SW)
+1.02
+2.41
+7.1
+VI. CONCLUSION
+In this work, we investigated the performance of the code-
+based post-quantum KEM HQC in the context of low power
+IoT system. We presented the ﬁrst ASIC implementation of a
+code-based US NIST PQC candidate. With a combination of
+software optimizations, instruction set extensions, and loosely
+coupled hardware accelerators, we achieve similar perfor-
+mance to the full SoA hardware implementation of HQC, but
+require signiﬁcantly less hardware resources and provide more
+ﬂexibility. Compared to SoA implementations of lattice-based
+algorithms, we have shown that code-based algorithms are
+promising alternatives in IoT based applications in terms of
+energy efﬁciency, computation time, and required hardware.
+ACKNOWLEDGEMENT
+This paper was partly founded by the German Federal
+Ministry of Education and Research as part of the project
+“SIKRIN-KRYPTOV” (16KIS1069).
+REFERENCES
+[1] P. W. Shor, “Algorithms for quantum computation: Discrete logarithms
+and factoring,” in Proceedings of the 35th Annual Symposium on
+Foundations of Computer Science.
+IEEE Computer Society, 1994, p.
+124–134.
+[2] M. Mosca, “Cybersecurity in an Era with Quantum Computers: Will We
+Be Ready?” IEEE Security & Privacy, vol. 16, no. 5, pp. 38–41, 2018.
+[3] Peikert,
+Christopher
+J.
+and
+Bernstein,
+D.J.,
+“CRYSTALS-
+KYBER:
+Round
+3
+Ofﬁcial
+Comments,”
+https://csrc.nist.gov/
+CSRC/media/Projects/post-quantum-cryptography/documents/round-3/
+ofﬁcial-comments/CRYSTALS-KYBER-round3-ofﬁcial-comment.pdf,
+2022, Retrieved 2022-06-07.
+[4] C. A. Melchor, N. Aragon, S. Bettaieb, L. Bidoux, O. Blazy, J.-
+C. Deneuville, P. Gaborit, E. Persichetti, G. Z´emor, and I. Bourges,
+“Hamming Quasi-Cyclic (HQC),” 2021.
+[5] G. Alagic, J. Alperin-Sheriff, D. Apon, D. Cooper, Q. Dang, J. Kelsey,
+Y.-K. Liu, C. Miller, D. Moody, R. Peralta et al., “Status Report on the
+Second Round of the NIST Post-Quantum Cryptography Standardization
+Process,” NIST, Tech. Rep., July, 2020.
+[6] R. J. McEliece, “A public-key cryptosystem based on algebraic coding
+theory,” The Deep Space Network Progress Report, vol. 42-44, pp. 114–
+116, 1978.
+[7] J.-C. Faugere, A. Otmani, L. Perret, and J.-P. Tillich, “Algebraic crypt-
+analysis of McEliece variants with compact keys,” in Annual Interna-
+tional Conference on the Theory and Applications of Cryptographic
+Techniques.
+Springer, 2010, pp. 279–298.
+[8] National Institute of Standards and Technology, “FIPS PUB 202
+-SHA-3 Standard: Permutation-Based Hash and Extendable-Output
+Functions,”
+https://csrc.nist.gov/Projects/post-quantum-cryptography,
+Retrieved 2022-02-17.
+[9] U. Banerjee, T. S. Ukyab, and A. P. Chandrakasan, “Sapphire: A Con-
+ﬁgurable Crypto-Processor for Post-Quantum Lattice-Based Protocols,”
+arXiv preprint arXiv:1910.07557, 2019.
+[10] T. Fritzmann, U. Sharif, D. M¨uller-Gritschneder, C. Reinbrecht,
+U. Schlichtmann, and J. Sepulveda, “Towards Reliable and Secure Post-
+Quantum Co-Processors based on RISC-V,” in 2019 Design, Automation
+& Test in Europe Conference & Exhibition (DATE), 2019, pp. 1148–
+1153.
+[11] P. Karl, T. Fritzmann, and G. Sigl, “Hardware Accelerated FrodoKEM
+on RISC-V,” in 2022 25th International Symposium on Design and
+Diagnostics of Electronic Circuits and Systems (DDECS), 2022, pp.
+154–159.
+[12] J. Richter-Brockmann, J. Mono, and T. Guneysu, “Folding BIKE:
+Scalable Hardware Implementation for Reconﬁgurable Devices,” IEEE
+Transactions on Computers, vol. 71, no. 5, pp. 1204-1215, 2022.
+[13] Bertoni, G. and Daemen, J. and Peeters, M. and Van Assche, G., “Keccak
+in VHDL,” https://keccak.team/hardware.html, 2022, Retrieved 2022-06-
+07.

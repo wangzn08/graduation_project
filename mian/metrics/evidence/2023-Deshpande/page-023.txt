@@ -1,0 +1,84 @@
+Cryptographic
+Hardware
+and
+Embedded
+Systems
+2020(3),
+269–306
+(Jun
+2020).
+https://doi.org/10.13154/tches.v2020.i3.269-306,
+https://tches.iacr.org/
+index.php/TCHES/article/view/8591
+26. Xing,
+Y.,
+Li,
+S.:
+A
+compact
+hardware
+implementation
+of
+cca-secure
+key
+exchange
+mechanism
+crystals-kyber
+on
+fpga.
+IACR
+Transactions
+on
+Cryptographic
+Hardware
+and
+Embedded
+Systems
+2021(2),
+328–356
+(Feb
+2021).
+https://doi.org/10.46586/tches.v2021.i2.328-356,
+https://tches.iacr.org/
+index.php/TCHES/article/view/8797
+27. Zhu, Y., Zhu, W., Chen, C., Zhu, M., Li, Z., Wei, S., Liu, L.: Compact gf(2) sys-
+temizer and optimized constant-time hardware sorters for key generation in classic
+mceliece. Cryptology ePrint Archive, Paper 2022/1277 (2022), https://eprint.iacr.
+org/2022/1277, https://eprint.iacr.org/2022/1277
+Appendix 1.A
+Preliminaries
+In this section, we briefly introduce HQC. We first introduce notations used
+in this paper. Then HQC public key encryption (PKE) and key encapsulation
+mechanism (KEM) algorithms are described. We refer to the specification of
+HQC [2] for more detailed information.
+1.A.1
+Notation
+In this paper, we denote F2 the binary finite field, and R = F2[X]/(Xn −1)
+the quotient ring on which vectors and operations of HQC are defined. For
+any field or ring, Fl
+2 or Rl denotes the field or ring of l dimensional vectors
+over F2 or R. An element x ∈R can be represented as either a vector x :=
+(x0, x1, . . . , xn−1) or a polynomial x := Pn−1
+i=0 xiXi. The Hamming weight of x is
+defined as Pn−1
+i=0 xi, i.e., the number of non-zero coefficients in x. x ←R denotes
+x is chosen uniformly random from R, while x
+w
+←−R denotes x is randomly
+chosen from R and the Hamming weight of x is w. Optionally, a random seed
+can be specified for the sampling process, and the sampling process with random
+seed θ is denoted as x
+w,θ
+←−−R. For x, y ∈R, the addition a = x + y ∈R and
+is defined as ai = xi + yi mod 2 or ai = xi xor yi for i = 0, . . . , n −1. The
+multiplication a = x · y ∈R and is defined as ak = P
+i+j≡k mod n xi · yj mod 2
+for k = 0, . . . , n−1. Encode(·) and Decode(·) are the encode and decode function
+of concatenated Reed–Muller and Reed–Solomon codes [2]. G(·), H(·), K(·) are
+hash functions with domain separation bytes 3, 4, 5 respectively. Parameters n,
+w, wr depend on the security level, which can be found on Table 14.
+1.A.2
+HQC PKE and KEM Schemes
+Encode of duplicated Reed–Muller code. Encode of duplicated Reed–
+Muller code is to directly perform a matrix vector multiplication. The generator
+23

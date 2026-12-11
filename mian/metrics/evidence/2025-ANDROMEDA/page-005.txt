@@ -1,0 +1,138 @@
+sets in Table II and the evaluation point sets of to Equation
+(9). We zero-padded polynomials to the next power-of-2 size
+(required by the FAFFT method). This allows us to use the
+same FAFFT internal parameters for HQC-192 and HQC-256.
+Compute evaluation points: We can significantly improve
+FAFFT performance by precomputing all si(α) constants,
+along with the evaluation points in Σ for the butterfly struc-
+tures in Equations (6) and (7). However, for HQC-192 and
+HQC-256, the number of required constants grows to 4096
+32-bit values, imposing considerable storage overhead for the
+hardware-based approach. To address this issue, we exploit
+the so-called four Russians method [15]. The FAFFT uses
+fast evaluation of expressions sk(α) = βm/2+i + sk(γ) where
+1 ≤i ≤q and γ ranges over all the points in Vq. Starting
+the original V12 = ⟨β0, . . . , β11⟩, where q = 12, we prepare
+four constant tables: T0 contains the Cantor basis values
+βm/2+1, . . . , βm/2+q, while T1, T2, and T3 contain all of the
+elements in
+V4 = ⟨β0, . . . , β3⟩, ⟨β4, . . . , β7⟩, and ⟨β8, . . . , β11⟩,
+respectively. Splitting the binary vector γ of γ ∈V12 into
+4-bit chunks, i.e. γ
+= γ1 + γ2 + γ3 with each γi
+∈
+⟨β4i−4, . . . , β4i−1⟩, we have
+γ = T1[γ1] ⊕T2[γ2] ⊕T3[γ3],
+using the γi as table indexes.
+Overall, this method requires storing 60 32-bit constants and
+it is fully compatible for HQC-128.
+B. Performance results
+We integrated our FAFFT alternative in the official HQC
+software implementation (taken from the additional imple-
+mentation folder of the Round-4 submission package1). We
+benchmarked this across all HQC security levels on an
+embedded systems platform using the CV32E40P RISC-V-
+based processor [16] with an Instruction RAM of 256KB
+and a Data RAM of the same size. The System-on-Chip
+(SoC) also includes a JTAG module for accessing the mem-
+ory and the platform registers, and a UART module for
+serial communication. All components communicate via an
+OBI bus [17], an open-source interconnect standard for
+RISC-V systems. The SoC platform has been deployed on
+the Xilinx Kintex-7 FPGA from Diligent Genesys 2 board
+xc7k325t-2ffg900c [18]. Synthesis and Place&Route are
+performed using Xilinx Vivado 2019.1 [19]. The code was
+compiled using the riscv32-unknown-elf-gcc com-
+piler with the -O3 optimization flag.
+Since this is the first integration of FAFFT in HQC, we
+compare our approach solely with the HQC software reference
+implementation, which relies on a conventional dense-dense
+multiplication strategy. Table III reports cycle counts for key
+generation, encapsulation, and decapsulation. Our approach
+improves KEM performance over the baseline implementation
+by 3.52×, 4,98×, and 8,08× across the three HQC security
+1https://pqc-hqc.org/implementation.html
+TABLE III: Software execution time (in cycles) for the original
+HQC and our FAFFT-based variant. Speedups relative to our
+variant are shown in brackets.
+Work
+Level
+KeyGen
+Encaps
+Decaps
+SW HQC [4]
+HQC-128
+43,592,464
+87,574,395
+132,101,254
+[3.57×]
+[3.52×]
+[3.47×]
+HQC-192
+132,528,662
+265,882,733
+399,562,345
+[5.03×]
+[4.97×]
+[4.93×]
+HQC-256
+242,546,831
+486,241,524
+731,405,854
+[8.21×]
+[8.07×]
+[7.95×]
+This work
+HQC-128
+12,208,482
+24,882,981
+38,099,269
+(SW)
+HQC-192
+26,347,517
+53,528,998
+81,043,401
+HQC-256
+29,545,963
+60,238,075
+91,987,793
+levels, demonstrating the algorithmic efficiency gains achieved
+by the FAFFT.
+IV. ACCELERATING FAFFT IN HARDWARE
+In this section, we present the first state-of-the-art hardware
+implementation of the FAFFT-based multiplication method.
+Subsection IV-A introduces the Carry-Free Butterfly unit, a
+configurable hardware block designed to accelerate the core
+FFT-based operations of the alternative FAFFT approach.
+In subsection IV-B, we propose ANDROMEDA —the first
+dedicated hardware design aimed at improving the primary
+FAFFT bottlenecks. In subsections IV-C, we demonstrate the
+performance advantages of this hardware solution by analyz-
+ing a single polynomial multiplication scenario. Finally, in
+Subsection IV-D we report the FPGA hardware resources of
+ANDROMEDA.
+A. Carry-Free Butterfly (CFB)
+We profiled Algorithm 1, including PWM step for consis-
+tency. We observed that FFT-based operations take up about
+79% of the total polynomial multiplication time, and therefore
+chose to accelerate these steps using a hardware approach.
+The FFT-based operations rely on the butterfly structures
+outlined in Equations 6 and 7. To accelerate them, we intro-
+duce the Carry-Free Butterfly (CFB) unit, shown in Figure 1.
+This is a configurable, pipelined hardware architecture with
+a 2-clock cycles latency, designed to perform the required
+FAFFT arithmetic operations in F232. Figure 2 presents the
+three specific butterfly configurations that are employed in the
+computation of the target operations.
+The Carry-Free Butterfly unit takes as input two polynomial
+coefficients and one constant value, and produces two output
+values. It is composed of a modular carryless multiplier and
+three carryless adders, implemented using XOR operations.
+For the multiplication, the hardware implementation includes
+modular reduction of the multiplier through the shift-and-
+add method, based on the chosen irreducible polynomial. To
+minimize hardware resources and improve performance, we
+employ the classical 2-way Karatsuba algorithm for scalar
+carryless multiplication. This allows us to multiply two 32-
+bit field elements using three 16-bit multipliers, which we
+implemented using a Schoolbook-based architecture.

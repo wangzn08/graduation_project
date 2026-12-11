@@ -1,0 +1,253 @@
+(a)
+D
+r0,r1,..,rn   -1
+si
+αi
+D
+r0,r1,..,rn   -1
+si
+αi
+D
+D
+D
+...
+...
+...
+Ω0
+...Λn    -k   -1Λn    -k
+sn    -k    -1
+sn    -k   -2
+s0
+Ω1
+Ωn    -k   -1
+D
+D
+D
+...
+...
+...
+Ω0
+...Λn    -k   -1Λn    -k
+sn    -k    -1
+sn    -k   -2
+s0
+Ω1
+Ωn    -k   -1
+(c)
+(d)
+(b)
+RS
+RS
+RS
+RS
+RS
+RS
+RS
+RS
+RS
+RS
+RS
+D
+D
+D
+...
+D
+α-1
+α-2
+α-(n   -k   )
+ 
+ 
+ 
+RS
+RS
+D
+Λ0
+ 
+αl0
+D
+Λ1
+ 
+1
+D
+Λ2
+D
+...
+Λn   -k  
+RS
+RS
+...αl2αl1
+Fig. 4. Architectures of the erasure-only RS decoder. (a) Syndrome compu-
+tation; (b) Λ(X) computation; (c) Ω(X) computation; (d) Chien search.
+error locator and evaluator polynomials for hard-decision
+error-correcting RS decoding as in prior works [14], [15],
+our proposed design adopts direct polynomial multiplication
+to compute the erasure locator and evaluator polynomials
+to reduce the complexity. Denote the erasure locations by
+l0, l1, · · · , lnRS−kRS−1. The erasure locator polynomial is de-
+fined as Λ(X) = QnRS−kRS−1
+i=0
+(X −αli). This polynomial
+can be computed using the parallel architecture presented in
+Fig. 4(b) simultaneously with the syndrome computation. The
+registers Λ0 and Λ1 are initialized to αl0 and 1, respectively,
+for the first term (X −αl0). In each clock cycle, one more
+(X −αli), i > 0 is multiplied, and the coefficients of Λ(X)
+are located at the registers after nRS −kRS clock cycles.
+The syndromes can be considered as the coefficients of a
+syndrome polynomial S(X). The erasure evaluator polynomial
+Ω(X) is defined as Ω(X) = S(X)Λ(X) mod XnRS−kRS.
+This operation is realized by a polynomial multiplication
+architecture similar to that of an FIR filter as shown in Fig.
+4(c), where the coefficients of Λ(X) are supplied serially
+and the coefficients of S(X) act as filter coefficients. The
+coefficients of Ω(X) are located in the registers after the last
+coefficient of Λ(X) is processed.
+The magnitudes of the erased symbols are computed using
+Forney’s formula eli = Ω(α−li)/Λ′(α−li), which can be
+reformulated as eli = α−liΩ(α−li)/Λodd(α−li) [25], where
+Λodd(X) is a polynomial consisting of the odd coefficients of
+Λ(X). Ω(α−li) and Λodd(α−li) can be computed using the
+Chien search architecture. Since nRS is small and the latency
+of the RS decoding contributes to a small portion of the overall
+HQC decryption latency, a serial Chien search architecture
+as depicted in Fig. 4(d) is employed for each of Ω(X) and
+Λodd(X) in our design to reduce the area requirement.
+Table II lists the hardware requirement and latency of each
+component in the proposed erasure-only RS decoder with the
+reduced codeword length. For the operations in GF(28), the
+areas for an adder, a general multiplier, and an inverter are
+approximately the area requirement of 8, 100, and 148 XOR
+gates, respectively. The areas of 1 bit of memory, multiplexer,
+and register can be estimated as the areas of 1, 1, and 3
+XOR gates, respectively [25]. The area of a constant multiplier
+TABLE II
+HARDWARE REQUIREMENT AND LATENCY OF THE PROPOSED
+ERASURE-ONLY (40, 16) RS DECODER OVER GF(28)
+General
+Add.
+Inv.
+Constant
+Mux
+Reg.
+Latency
+mult.
+mult.
+(8-bit) (8-bit)
+(# of clks)
+Syn. comp.
+0
+24
+0
+24
+0
+24
+40
+Λ(X) comp.
+25
+24
+0
+0
+2
+25
+24
+Ω(X) comp.
+24
+23
+0
+0
+0
+24
+24
+Mag. comp.
+2
+0
+1
+37
+36
+39
+40
+Total
+51
+71
+1
+61
+38
+112
+104
+TABLE III
+AREA AND LATENCY COMPARISON FOR THE HQC-128 DECRYPTION
+Proposed
+Prior works [14], [15]
+Codeword len. (bits)
+15361
+17669
+(normalized)
+(0.87)
+(1)
+Area
+Latency
+Area
+Latency
+(# of XORs) (# of clks)
+(# of XORs) (# of clks)
+Poly. operations
+34332
+8125
+39006
+9313
+RM decoder
+20362
+760
+19702
+874
+Top-x selector
+748
++ 16
+/
+/
+RS decoder
+10011
+104
+11816
+122
+Total (norm.)
+65453 (0.93) 9003 (0.87)
+70524 (1)
+10309 (1)
+depends on the constant operand, and can be estimated as the
+area of 15 XOR gates on average in our design [26].
+The area and latency of the overall HQC-128 decryption uti-
+lizing the proposed erasure-only RS decoder and top-x selector
+are analyzed and listed in Table III. Due to the improved error-
+correcting capability of the proposed soft-decision decoder,
+nRS is reduced from 46 to 40. Hence, the codeword length of
+the proposed design is reduced to 15361, which is the smallest
+primitive prime larger than nRSnRM = 15360. The area and
+latency of each module in the prior HQC decryptors with
+the original RS [46, 16] code using the hard-decision ePIBM
+decoder [14], [15] are also listed in the table. Since the critical
+path delays are similar, the latency is compared by the number
+of clock cycles. The polynomial operations process 128 bits
+at a time. The FHT takes kRM −1 = 7 clock cycles. Using
+ptree = 16 and taking into account the de-duplication, each
+RM decoding is completed in 3 + 7 + (128/16 + 1) = 19
+clock cycles. The proposed design has smaller area and shorter
+latency than the prior works in polynomial operations, RM
+decoder, and RS decoder because of the smaller nRS. The top-
+x selector needs kRS clock cycles to incorporate one entry to
+the set of entries it keeps. All these updates overlap with RM
+decoding except the last one. Hence, it adds kRS = 16 clock
+cycles to the latency. Overall, our proposed design reduces the
+codeword length, area requirement and latency by 13%, 7%,
+and 13%, respectively.
+V. CONCLUSIONS
+This work presents an HQC decryption module with re-
+duced key length through utilizing soft-decision RS decoder. A
+top-x selector is adopted to generate the soft information from
+RM decoding results and a low-complexity erasure decoder is
+proposed to efficiently utilize the soft information. Efficient
+hardware architectures for soft information extraction and RS
+decoding are developed. The proposed design achieves signif-
+icant key length reduction with lower hardware complexity.
+835
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 10:43:47 UTC from IEEE Xplore.  Restrictions apply. 

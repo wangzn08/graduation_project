@@ -1,0 +1,152 @@
+division by (x + αi+1) is a single coefﬁcient, this polynomial
+multiplication is reduced to coefﬁcient-by-coefﬁcient multipli-
+cations. Also recall that βi for the ﬁrst stage calculation and
+Ti = αi+1 for reversing the state transformation need to be
+multiplied. Use γi to represent the output of the i-th block in
+the second stage. Then the coefﬁcients of the overall remainder
+polynomial for RS encoding can be calculated as
+⎡
+⎢⎢⎢⎣
+r0
+r1
+...
+r2t−1
+⎤
+⎥⎥⎥⎦=
+⎡
+⎢⎢⎢⎣
+v0,0
+v0,1
+· · ·
+v0,2t−1
+v1,0
+v1,1
+· · ·
+v1,2t−1
+...
+...
+...
+...
+v2t−1,0
+v2t−1,1
+· · ·
+v2t−1,2t−1
+⎤
+⎥⎥⎥⎦
+⎡
+⎢⎢⎢⎣
+γ0
+γ1
+...
+γ2t−1.
+⎤
+⎥⎥⎥⎦
+(6)
+where vj,i = βiαi+1fi,j and fi,j is the coefﬁcient of xj in
+fi(x).
+Let V be the 2t × 2t matrix in (6). The proposed p-parallel
+CRT-based resource-shareable RS encoder is illustrated in Fig.
+6. During the encoding process, p coefﬁcients of m(x)x2t are
+sent as the inputs in each clock cycle starting with the most
+signiﬁcant ones. In Fig. 5, by adding the input to the output of
+the register, the input polynomial is effectively multiplied by
+x. Hence, only 2t −1 zeros need to be padded after the least
+signiﬁcant coefﬁcient of m(x) to achieve m(x)x2t. Block Gi
+implements the computation in (4). After ⌈n/p⌉clock cycles,
+the computations in the Gi blocks (0 ≤i < 2t) are completed.
+Then their outputs are multiplied with the constant V matrix
+in (6) to derive the 2t coefﬁcients of Remg(x)(m(x)x2t). For
+syndrome computation, the coefﬁcients of c′(x) are sent in.
+After ⌈n/p⌉clock cycles, the syndrome Si is available at the
+output of the Gi block. Since the multiplication with the V
+matrix does not have any feedback loops, the iteration bound
+of the overall encoder in Fig. 6 is decided by the feedback
+loops in the Gi blocks. From (4), the feedback loop in block
+Gi only consists of an adder and a multiplier with constant
+α(i+1)p. Therefore, the proposed architecture has much smaller
+iteration bound and hence can achieve much shorter critical
+path than the architecture in Fig. 3 and its parallel version.
+Comparing Fig. 4 and Fig. 6, our proposed RS encoder is
+substantially simpliﬁed from straight-forward CRT computa-
+tion. Utilizing the property that the generator polynomial of RS
+codes is decomposed into factors of degree one, the ﬁrst stage
+polynomial multiplication in Fig. 4 is reduced to constant co-
+efﬁcient multiplications. Additionally, these constant multipli-
+cations can be combined with the third-stage calculation. Also
+the outputs of the second stage become single coefﬁcients. As
+a result, the polynomial multiplications in the third stage of
+Fig. 4 become coefﬁcient-by-coefﬁcient multiplications. Due
+to these modiﬁcations, the CRT computation is substantially
+simpliﬁed in the case of RS encoding.
+CRT-based encoder was previously exploited in [12] for
+BCH codes. Different from those of RS codes, the generator
+polynomial of a BCH code is a product of minimal polyno-
+mials, whose degrees are typically q for codes constructed
+over GF(2q) and can not be further decomposed into smaller
+factors. In this case, the ﬁrst and third stages of the CRT-based
+remainder computation have high complexity. As a result,
+G0
+G1
+G2t-1
+V
+r(x)
+p
+2t
+S0S1
+S2t-1
+m(x)x2t
+or  c'(x)
+Fig. 6. Proposed p-parallel CRT-based resource-shareable RS encoder archi-
+tecture
+TABLE I
+COMPLEXITY AND ITERATION BOUND FOR p-PARALLEL
+t-ERROR-CORRECTING RS ENCODERS OVER GF(2q)
+[1] unfolded
+Proposed
+# of const. mult. over GF(2q)
+2tp
+2tp + (2t)2
+# of adder over GF(2q)
+p(4t −1)
+2tp + 2t(2t −1)
+# of q-bit AND gates
+p(2t −1)
+0
+# of q-bit registers
+2t
+2t
+Iteration bounds (# of TXOR)
+4tp
+log2q + 1
+unlike our proposed CRT-based RS encoder, the CRT-based
+BCH encoder in [12] has much larger area compared to the
+encoder utilizing concatenated LFSRs [2], [3], especially for
+higher parallelisms.
+IV. COMPLEXITY AND ITERATION BOUND ANALYSES
+This section analyzes the complexity of our proposed p-
+parallel recourse-shareable encoder for a t-error-correcting RS
+code constructed over GF(2q).
+The complexity and iteration bound of the proposed p-
+parallel CRT-based RS encoder are summarized in the last
+column of Table I. In our design, each Gi block implements
+(4) and the architecture is the same as that in Fig. 2(b).
+The feedback loop consists of one constant multiplier over
+GF(2q), one GF(2q) adder, and one q-bit register. Addition-
+ally, there are p −1 constant multipliers and p −1 adders
+outside of the feedback loop. As shown in Fig. 6, the outputs
+of the Gi blocks are multiplied by the 2t × 2t constant V
+matrix. This matrix multiplication can be carried out by (2t)2
+constant multipliers and 2t(2t −1) adders. Over GF(2q),
+each adder is implemented by a q-bit XOR and each constant
+multiplier can be implemented as a q×q binary constant matrix
+multiplication. Since only the Gi blocks have feedback loops,
+the iteration bound of the overall encoder is decided by these
+feedback loops. A q×q constant matrix can have at most q ‘1’s
+in a row. Hence the iteration bound of our proposed encoder
+is at most (log2q + 1)TXOR.
+For comparisons, the complexity and iteration bound of the
+p-unfolded version of the serial design in [1] are also listed in
+Table I. Fig. 3 shows the serial architecture from [1]. It consists
+of 2t constant multipliers, 4t −1 adders, 2t q-bit registers,
+155
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 11:10:11 UTC from IEEE Xplore.  Restrictions apply. 

@@ -1,0 +1,128 @@
+aj, let xi(aj) ∈{0, 1} indicate whether pi selects aj, and
+define
+Ij = { i ∈{1, . . . , N} | xi(aj) = 1 }.
+For Ij ̸= ∅, define i∗
+j = min(Ij) as the index of the first
+Pareto point that uses aj, and i†
+j = max(Ij) as the index of
+the last Pareto point that uses aj. We quantify the prevalence
+and continuity of aj through the occupancies
+ηtot(aj) = |Ij|
+N ,
+ηrel(aj) =
+|Ij|
+i†
+j −i∗
+j + 1
+.
+The total occupancy ηtot(aj) measures the prevalence of an
+architectural feature over the complete Pareto front; a value
+close to 1 indicates that the feature is required in almost all
+Pareto-optimal configurations. The relative occupancy ηrel(aj)
+measures the continuity of a feature between its first and last
+occurrence on the Pareto front. A high ηrel(aj) together with a
+low ηtot(aj) therefore indicates that the feature is relevant only
+within a limited region of the front, but is selected consistently
+throughout that active region.
+Let Rj form the maximal contiguous intervals contained in
+Ij with the number of intervals
+rj = |Rj|.
+A large rj therefore indicates frequent changes in the selection
+of the respective architectural feature along the Pareto front,
+i.e., the feature is repeatedly activated and deactivated and
+thereby contributes to local LUT–latency refinements.
+The persistence range Qj is the maximal occurrence run
+ending at the minimum-latency point pN, with normalized
+length
+ηpers(aj) = |Qj|
+N .
+If ηpers(aj) > 0, the respective feature is required at the
+minimum-latency Pareto-optimal point. A larger ηpers(aj) in-
+dicates that the feature is required earlier along the Pareto front
+and remains selected up to the minimum-latency endpoint.
+V. RESULTS
+The software part was implemented in C based on the HQC
+reference [14], optimized for the selected processor width
+and ISA extensions, and the software was compiled using
+GCC Version 15.2.1 with the -Os flag. For the FIPS 202
+software we used the RISC-V optimized implementations
+from the XKCP project for RV32 and RV64 [19]. Memory
+requirements were largest for HQC-5, ranging from 6 KB to
+36 KB (”ROM”, text and rodata sections) and from 30 KB
+to 45 KB (”RAM”, sbss, bss, sdata, data sections,
+and maximum stack). The hardware design was described in
+SystemVerilog and implemented on the Xilinx Artix 7 FPGA
+using Vivado 2024.2.
+As exhaustive simulation and physical implementation of
+all configurations is infeasible, we employ a two-stage char-
+acterization flow. First, the clock cycles of the KEM functions
+were measured using superset systems containing all required
+ISA extensions and accelerators. For each measurement, the
+5k
+8k
+11k
+14k
+17k
+20k
+23k
+26k
+29k
+32k
+35k
+0.5
+1
+2
+5
+10
+20
+50
+SoA
+B1
+B8
+B9
+B18
+B19
+B47
+RUNIT crossover
+FIPS202 crossover
+Fisher-Yates crossover
+highest eﬃciency
+LUTs (linear)
+Latency [ms] (log)
+Fig. 2. Bob metric (ENCAPS). Red Points - Pareto front. Blue Points - RV32.
+Black Points - RV64. B1: RV32E, 32b Inter. B8: B1 with 32b R-UNIT, B9:
+B8 with zbasic, B18: B8 with FIPS 202 (blocks, 16 slices), B19: B18
+with zbasic, B47: RV32IM_Zpqc, 64b inter., 128b R-UNIT, FY, FIPS 202
+(bytes, full state). SoA refers to [7].
+corresponding superset was loaded on the FPGA and the
+software was compiled for the selected ISA and accelerator
+configuration. All 198,000 KEM-operation results were veri-
+fied against the reference implementation on the host server.
+Second, resource utilization was reconstructed from imple-
+mentation sweeps of the RISC-V, HQC, and FIPS 202 groups
+in Table I. All 80 RISC-V configurations were implemented,
+while the HQC and FIPS 202 sweeps used a fixed minimum
+RV32E processor and were conducted for 32- and 64-bit inter-
+connects. Resource contributions of individual configurations
+were derived from the differences within these sweeps and
+combined to estimate full-system utilization. This was cross-
+verified against 200 full-system implementations distributed
+across the design space, yielding a mean LUT discrepancy
+of 2.56 % and a maximum discrepancy of 5.42 %. Timing
+was evaluated over the sweeps; the critical path remained in
+the processor, yielding achievable frequencies ranging from
+76 MHz for the largest RV64 configuration to 102 MHz for
+the minimum RV32E.
+LUTs were used as the primary metric for the FPGA
+resources, and the Flip-Flop usage stayed below 12.5K
+(4.7 % utilization). Required Block Random Access Memories
+(BRAMs) are detailed in Section V-C.
+A. Pareto Analysis
+Figs. 2 and 4 show the LUT–latency results of the explored
+HQC-1 configurations for the Bob and Alice metrics. Each
+point represents one architectural configuration. RV32 config-
+urations are shown in blue, whereas RV64 configurations are
+shown in black. The configurations on the global LUT–latency
+Pareto front are highlighted in red.
+As shown, the Pareto fronts range from 6.8 kLUTs to
+24 kLUTs and reduce the latency by 57.5× from 78.25 ms

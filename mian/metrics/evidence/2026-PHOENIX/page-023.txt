@@ -1,0 +1,108 @@
+Ras, Loiseau, Carmona, Pontié, Renault, Smith, Valea
+23
+FPGA platform,
+SEC := ⌊LUT/4⌋+ ⌊FF/8⌋+ 200 · BRAM + 100 · DSP .
+We also use the Area-Time Product (ATP) metric, which multiplies a design’s area (in
+this case SEC) and latency, which is the cycle count divided by the maximum frequency.
+Table 9: Area and performance of PHOENIX on the Artix-7 FPGA and comparison with
+state-of-the-art solutions on the same FPGA. Reported execution time is referred to the
+execution the NTT and INTT operations.
+Time
+ATP
+LUT
+FF
+BRAM
+DSP
+SEC
+Cycles MHz
+µs
+Value
+Ratio
+This work
+5076
+4083
+8.5
+0
+3479
+236
+125
+1.88
+6569
+1
+[YMÖS21]
+2543
+792
+9
+4
+2935
+232
+182
+1.27
+3741
+÷1.8
+[IUH22]
+904
+811
+2.5
+4
+1227
+268
+216
+1.24
+1522
+÷4.3
+[LTHW22]
+1170
+1164
+2
+4
+1638
+235
+303
+0.78
+1270
+÷5.2
+[BNAMK21]
+801
+717
+2
+4
+1090
+324
+222
+1.46
+1590
+÷4.1
+The results are shown in Table 9. As expected, compared with dedicated hardware NTT
+accelerators, hardware-agility implies a higher consumption of resources. For example: the
+high number of BRAMs in Phoenix is imposed by the need to compute with long HQC
+polynomials. The agility overhead of Phoenix is lower compared with [YMÖS21], due
+to the smaller difference in SEC: while Phoenix has 2× the LUTs and 5×5 the FFs, it
+uses the same number of BRAMs and benefits from the absence of DSPs. The overhead
+of agility is worse when comparing Phoenix with lower-resource approaches, such as
+[IUH22][BNAMK21][LTHW22], with ATP overheads between 4.1× and 5.2×. It should
+be noted that this overhead is due to a singular feature of our work. Our hardware can be
+used to accelerate ML-KEM and HQC.
+Reassuringly, the time-overhead of agility is mild. Phoenix executes NTT and INTT
+operations with a number of cycles that is consistent with the current state of the art.
+However, as the lowest-frequency solution, Phoenix has the longest total execution time.
+For PWM, due to the cascading configuration of the two SBUs during the execution of
+this operation, the latency is 152 clocks (128 for processing and 24 for pipeline latency).
+Performances for ML-KEM KeyGen, Encaps and Decaps are reported in Section 6.3.
+6
+An Agile SoC for ML-KEM and HQC with PHOENIX
+We now look at the impact of Phoenix on KEM performance for ML-KEM and HQC.
+We optimize ML-KEM integration using the internal resources of our design in §6.1.
+We show how to improve HQC performance using an alternative FAFFT-domain data
+representation in §6.1.2. Section 6.2 gives results for HQC, providing a complete overview
+between the pure-software and the hardware-software co-design scenarios. Additionally, we
+describe their comparison using the optimization proposed in §6.1.2. We give results for
+ML-KEM in §6.3, showing the speedup with respect to the reference version. Furthermore
+we analyze the Phoenix positioning in the co-design and fully in the hardware state of
+the art ecosystem, highlighting the impact of our proposed agile solution.
+6.1
+Optimizing KEM integrations
+Integrating Phoenix in HQC is straightforward. As we saw in §3.4.3, the FFT is a mono-
+lithic operation divided into a sequence of subroutines. Polynomials A and B are converted
+to the new polynomial basis and encoded, then offloaded to the accelerator to speed up
+the subsequent FFTLCH, PWMLCH, and IFFTLCH. Phoenix can simultaneously perform an

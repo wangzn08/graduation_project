@@ -1,0 +1,3635 @@
+[
+  {
+    "evidence_id": "R039-P001-B00001",
+    "paper_id": "R039",
+    "pdf_page": 1,
+    "bbox": [
+      222.28201293945312,
+      147.53439331054688,
+      372.53253173828125,
+      159.9778289794922
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Pascal Giorgi1, Christophe Nègre2\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P001-B00002",
+    "paper_id": "R039",
+    "pdf_page": 1,
+    "bbox": [
+      217.08502197265625,
+      161.82846069335938,
+      378.2308349609375,
+      182.2514190673828
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Équipe DALI, LP2A, Unversité de Perpignan\navenue P. Alduy, F66860 Perpignan, France\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P001-B00003",
+    "paper_id": "R039",
+    "pdf_page": 1,
+    "bbox": [
+      73.70098876953125,
+      311.34490966796875,
+      521.540283203125,
+      366.3130798339844
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Abstract:\nWe propose a new space efﬁcient operator to multiply elements lying in a binary ﬁeld F2k. Our approach is\nbased on a novel system of representation called Double Polynomial System which set elements as a bivariate\npolynomials over F2. Thanks to this system of representation, we are able to use a Lagrange representation\nof the polynomials and then get a logarithmic time multiplier with a space complexity of O(k1.31) improving\nprevious best known method.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P001-B00004",
+    "paper_id": "R039",
+    "pdf_page": 1,
+    "bbox": [
+      73.70100402832031,
+      399.0376281738281,
+      196.3469696044922,
+      411.9886474609375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1\nINTRODUCTION\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P001-B00005",
+    "paper_id": "R039",
+    "pdf_page": 1,
+    "bbox": [
+      73.70100402832031,
+      426.2179260253906,
+      286.32159423828125,
+      723.5299682617188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Efﬁcient hardware implementation of ﬁnite ﬁeld\narithmetic, and speciﬁcally of binary ﬁeld F2k, is\noften required in cryptography and in coding the-\nory (Berlekamp, 1982). For example in elliptic curve\ncryptosystem (Koblitz, 1987; Miller, 1986), the main\noperation is the scalar multiplication on the curve,\nwhich necessitates thousands of multiplications and\nadditions over a ﬁnite ﬁeld. Similarly, hundreds of\nmultiplications over a binary ﬁeld are required for\nthe Difﬁe-Hellman Key exchange protocol (Difﬁe and\nHellman, 1976).\nPreviously to this work, several architectures have\nalready been proposed to efﬁciently implement the\narithmetic in F2k. These architectures are mostly ded-\nicated to the multiplication since this operation is ex-\ntensively used and is often the most expensive. Each\nof them takes advantage of a special representation of\nthe ﬁeld. In particular, one of them uses polynomial\nbasis or shifted polynomial basis (Mastrovito, 1991;\nFan and Dai, 2005) while another uses normal ba-\nsis (Gao, 1993; Hasan et al., 1993). The latter pro-\nviding a really efﬁcient squaring in the ﬁeld since in\nthis basis the squaring is just a cyclic shift of the co-\nefﬁcients.\nIn these representations the main approach to per-\nform the multiplication consists to express the oper-\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P001-B00006",
+    "paper_id": "R039",
+    "pdf_page": 1,
+    "bbox": [
+      308.9950256347656,
+      401.4219665527344,
+      521.6158447265625,
+      723.5299682617188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "ation as a matrix-vector product with binary entries.\nParallel architectures are thus capable to perform this\nproduct within logarithmic time. However, these ar-\nchitectures still achieve a space complexity of k2. Ac-\ncording to the recent improvements proposed in (Fan\nand Hasan, 2007), one can still perform the matrix-\nvector product in logarithmic time but with a space\ncomplexity of k1.56 or k1.63. This has been made pos-\nsible thanks to structured matrices such as Toeplitz\nones and a divide-and-conquer approach for the prod-\nucts.\nIn this paper we propose a new approach which\nreduces the exponent in the space complexity to 1.31\nwhile keeping a logarithmic time complexity. First,\nwe introduce a novel system of representation, the\nDouble Polynomial System. In this representation,\nelements of F2k are polynomials in two variables\nA(t,Y) = ∑n−1\ni=0 ai(t)Y i where ai(t) have degree strictly\nless than r.\nTherefore, as in classical polynomial represen-\ntation, the multiplication can be performed in two\nsteps: a polynomial multiplication, and then a reduc-\ntion phase to reduce the degrees in Y and in t.\nThe reduction in Y is simple due to the deﬁnition\nof DPS. The same is not true for the reduction in t.\nHere, we use a Montgomery-like reduction approach\nin order to perform this reduction with few polyno-\nmial multiplications, this enabling us to easily use\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P001-B00007",
+    "paper_id": "R039",
+    "pdf_page": 1,
+    "bbox": [
+      95.3010025024414,
+      760.9797973632812,
+      522.0,
+      807.8674926757812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "229\nGiorgi P., Nègre C. and Plantard T. (2007).\nSUBQUADRATIC BINARY FIELD MULTIPLIER IN DOUBLE POLYNOMIAL SYSTEM.\nIn Proceedings of the Second International Conference on Security and Cryptography, pages 229-236\nDOI: 10.5220/0002126102290236\nCopyright c\n⃝SciTePress\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P002-B00008",
+    "paper_id": "R039",
+    "pdf_page": 2,
+    "bbox": [
+      73.70098876953125,
+      97.08418273925781,
+      286.3215026855469,
+      198.70294189453125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "the Fast Fourier Transform. Therefore, our multiplier\nfully beneﬁts from the FFT process which is highly\nparallelizable and provides a subquadratic space com-\nplexity.\nHence, we propose a binary ﬁeld multiplier which\nhas a delay of (16log3(k)+20)TX +8TA and a space\ncomplexity of O(k1.31), where TX and TA correspond\nrespectively to the delay of one XOR gate and one\nAND gate.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P002-B00009",
+    "paper_id": "R039",
+    "pdf_page": 2,
+    "bbox": [
+      73.70101165771484,
+      211.65394592285156,
+      286.32147216796875,
+      359.1006774902344
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Let us brieﬂy give the outline of the paper. We\nﬁrst introduce the DPS representation for binary ﬁelds\nF2k (Section 2). We present the DPS multiplication in\nSection 3 and discuss the problem of ﬁnding a suit-\nable polynomial to achieve our Montgomery-like co-\nefﬁcient reduction in Section 4.\nThen, we present\nin Section 5 a modiﬁed version of our multiplica-\ntion introducing Lagrange basis. We recall in Sec-\ntion 6 some basic facts on the architecture design of a\nternary FFT. We ﬁnally conclude this paper by a de-\ntailed explanation of the complete architecture for our\nDPS-Lagrange multiplier and its complexity analysis\nand comparison (Section 7).\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P002-B00010",
+    "paper_id": "R039",
+    "pdf_page": 2,
+    "bbox": [
+      73.70101165771484,
+      382.7313537597656,
+      238.60609436035156,
+      395.682373046875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2\nDPS REPRESENTATION\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P002-B00011",
+    "paper_id": "R039",
+    "pdf_page": 2,
+    "bbox": [
+      73.70101165771484,
+      406.0794982910156,
+      286.3283386230469,
+      442.2316589355469
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "A binary ﬁeld F2k is generally constructed as the set\nof polynomials modulo an irreducible polynomial P ∈\nF2[t] of degree k\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P002-B00012",
+    "paper_id": "R039",
+    "pdf_page": 2,
+    "bbox": [
+      97.18101501464844,
+      447.2655029296875,
+      262.8375549316406,
+      471.9606628417969
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "F2k\n=\nF2[t]/(P(t))\n=\n{A(t) ∈F2[t] s.t. degA(t) < k}\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P002-B00013",
+    "paper_id": "R039",
+    "pdf_page": 2,
+    "bbox": [
+      73.7010498046875,
+      479.0826721191406,
+      286.321533203125,
+      523.4166870117188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "We introduce a novel binary ﬁeld representation,\nthe Double Polynomial System (DPS), inspired from\nAMNS number system of Bajard et al. (J.-C. Bajard,\n2005).\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P002-B00014",
+    "paper_id": "R039",
+    "pdf_page": 2,
+    "bbox": [
+      73.70098876953125,
+      528.63671875,
+      286.3276062011719,
+      561.5137329101562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Deﬁnition 1 (DPS representation). A Double Poly-\nnomial System (DPS) is a quintuplet B = (P,γ,n,r,λ)\nsuch that\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P002-B00015",
+    "paper_id": "R039",
+    "pdf_page": 2,
+    "bbox": [
+      78.68199920654297,
+      565.6539916992188,
+      286.31695556640625,
+      603.7781372070312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "• P(t) ∈F2[t] is an irreducible polynomial of degree\nk,\n• γ(t),λ(t) ∈F2[t]/(P(t)) satisfy\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P002-B00016",
+    "paper_id": "R039",
+    "pdf_page": 2,
+    "bbox": [
+      73.70098876953125,
+      646.2659912109375,
+      286.3276062011719,
+      672.0911254882812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "A DPS representation of an element A(t) ∈F2[t]/(P)\nis a polynomial AB(t,Y) ∈F2[t,Y] such that\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P002-B00017",
+    "paper_id": "R039",
+    "pdf_page": 2,
+    "bbox": [
+      98.43600463867188,
+      678.0100708007812,
+      261.3536071777344,
+      706.5601806640625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "AB(t,Y) =\nn−1\n∑\ni=0\nai(t)Y i with degt ai(t) < r\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P002-B00018",
+    "paper_id": "R039",
+    "pdf_page": 2,
+    "bbox": [
+      308.7459716796875,
+      167.82704162597656,
+      521.6221923828125,
+      228.03805541992188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Example 1. Let us consider the ﬁeld F24, then the\nquintuplet B = (P = t4 +t3 +t2 +t +1,γ = t3 +t2 +\nt,n = 3,r = 2,λ = t) is a DPS for this ﬁeld. We can\ncheck this with Table 1 which gives the DPS expres-\nsion of each element in F24.\n",
+    "overlapping_table_regions": [
+      "R039-P002-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P002-B00019",
+    "paper_id": "R039",
+    "pdf_page": 2,
+    "bbox": [
+      358.9330139160156,
+      240.62701416015625,
+      468.89447021484375,
+      253.4840087890625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Table 1: Elements of F24 in B.\n",
+    "overlapping_table_regions": [
+      "R039-P002-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P002-B00020",
+    "paper_id": "R039",
+    "pdf_page": 2,
+    "bbox": [
+      320.2049865722656,
+      255.8142852783203,
+      508.4100036621094,
+      278.90679931640625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "A(t)\n0\nt2\nt3 +t2 +t +1\nt3 +t\nAB\n0\n(t +1)Y 2\nY +1\nY 2 +t +1\n",
+    "overlapping_table_regions": [
+      "R039-P002-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P002-B00021",
+    "paper_id": "R039",
+    "pdf_page": 2,
+    "bbox": [
+      320.20501708984375,
+      286.8973388671875,
+      507.1670227050781,
+      309.9898681640625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "A(t)\n1\nt2 +1\nt3 +t2 +t\nt3 +t +1\nAB\n1\n(t +1)Y 2 +1\nY\nY 2 +t\n",
+    "overlapping_table_regions": [
+      "R039-P002-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P002-B00022",
+    "paper_id": "R039",
+    "pdf_page": 2,
+    "bbox": [
+      320.20501708984375,
+      317.58233642578125,
+      501.68402099609375,
+      340.2768859863281
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "A(t)\nt\nt2 +t\nt3 +t2\nt3 +1\nAB\nt\nY 2 +Y +1\nY +t\nY 2\n",
+    "overlapping_table_regions": [
+      "R039-P002-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P002-B00023",
+    "paper_id": "R039",
+    "pdf_page": 2,
+    "bbox": [
+      320.20501708984375,
+      347.4703063964844,
+      494.99102783203125,
+      358.51776123046875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "A(t)\nt +1\nt2 +t +1\nt3 +t2 +1\nt3\n",
+    "overlapping_table_regions": [
+      "R039-P002-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P002-B00024",
+    "paper_id": "R039",
+    "pdf_page": 2,
+    "bbox": [
+      322.06402587890625,
+      357.4333190917969,
+      502.927978515625,
+      370.1648864746094
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "AB\nt +1\nY 2 +Y\nY +t +1\nY 2 +1\n",
+    "overlapping_table_regions": [
+      "R039-P002-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P002-B00025",
+    "paper_id": "R039",
+    "pdf_page": 2,
+    "bbox": [
+      308.7460021972656,
+      382.9537353515625,
+      521.622314453125,
+      438.9753112792969
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "In particular, we can verify that if we evaluate (t +\n1)Y 2 +1 in γ, we get (t +1)γ2 +1 = (t +1)(t3 +t2 +\nt)2+1 = t2+1 mod P, as expected. One can also see\nthat degY((t + 1)Y 2 + 1) = 2 < 3 = n and degt((t +\n1)Y 2 +1) = 1 < 2 = r.\n♦\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P002-B00026",
+    "paper_id": "R039",
+    "pdf_page": 2,
+    "bbox": [
+      308.9949645996094,
+      444.7863464355469,
+      521.62255859375,
+      535.0391235351562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Remark 1. The DPS can be seen as a generalization\nof the polynomial representation of double extensions\nF2rn. Such extensions are usually constructed ﬁrst as\nF2r = F2[t]/(P(t)) and then as F2rn = F2r[Y]/(Y n −λ)\nwith λ ∈F2r, see (Guajardjo and Paar, 1997). How-\never, this construction is not possible when the degree\nk of the ﬁeld F2k is prime. DPS provides an alternative\nfor double extension in this situation.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P002-B00027",
+    "paper_id": "R039",
+    "pdf_page": 2,
+    "bbox": [
+      308.9950256347656,
+      540.850341796875,
+      521.615478515625,
+      573.8182983398438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Remark 2. As in classical polynomial representa-\ntion, the addition in DPS is just a parallel bitwise\nXOR on the coefﬁcients.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P002-B00028",
+    "paper_id": "R039",
+    "pdf_page": 2,
+    "bbox": [
+      308.9948425292969,
+      579.7202758789062,
+      521.62255859375,
+      704.6763305664062
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "We proceed now by considering the problem of\nthe multiplication of two elements expressed in a\nDPS. This can be done in two steps as described in\nAlgorithm 1.\nThe ﬁrst step of the algorithm consists of a clas-\nsical polynomial multiplication modulo the binomial\nE(Y) = (Y n −λ). The resulting polynomial C(t,Y)\nsatisﬁesC(t,γ) = A(t,γ)B(t,γ) mod P(t) since E(γ) ≡\n0 mod P(t) by deﬁnition of the DPS.\nThe second step computes an element R(t,Y) such\nthat it becomes a valid DPS representation of A×B:\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P002-B00029",
+    "paper_id": "R039",
+    "pdf_page": 2,
+    "bbox": [
+      74.0,
+      40.87101364135742,
+      341.75,
+      50.834014892578125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "SECRYPT 2007 - International Conference on Security and Cryptography\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P002-B00030",
+    "paper_id": "R039",
+    "pdf_page": 2,
+    "bbox": [
+      73.0,
+      760.9800415039062,
+      88.0,
+      772.0499877929688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "230\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P003-B00031",
+    "paper_id": "R039",
+    "pdf_page": 3,
+    "bbox": [
+      73.70096588134766,
+      99.67321014404297,
+      249.9171142578125,
+      181.423095703125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Algorithm 1: DPS multiplication scheme.\nInput\n: A,B ∈B = (P,γ,n,r,λ)\nOutput: C = A×B ∈B\n1. Polynomial multiplication in Y:\nC = AB mod (Y n −λ).\n2. Coefﬁcients reduction :\nR = RedCoef f(C).\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P003-B00032",
+    "paper_id": "R039",
+    "pdf_page": 3,
+    "bbox": [
+      73.70098876953125,
+      209.70423889160156,
+      286.3259582519531,
+      276.953125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "It is clear from the DPS system and from the multi-\nplication modulo a binomial Y n −λ that C has coef-\nﬁcients ci(t) with degree in t bounded by 2(r −2) +\ndegt λ. Therefore, these coefﬁcients must be reduced\nto get the result of the multiplication expressed in the\nDPS representation.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P003-B00033",
+    "paper_id": "R039",
+    "pdf_page": 3,
+    "bbox": [
+      73.70101165771484,
+      304.1888122558594,
+      253.31837463378906,
+      317.13983154296875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "3\nMULTIPLICATION IN DPS\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P003-B00034",
+    "paper_id": "R039",
+    "pdf_page": 3,
+    "bbox": [
+      73.20301055908203,
+      330.7151184082031,
+      286.32147216796875,
+      375.04913330078125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "A straightforward method for the reduction phase in\nt of Algorithm 1 is to perform an Euclidean division\nC = Q × M + R where degt R < r. This reduction is\nonly valid if M(t,Y) is monic in t and satisﬁes\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P003-B00035",
+    "paper_id": "R039",
+    "pdf_page": 3,
+    "bbox": [
+      99.88006591796875,
+      383.6434326171875,
+      286.3189697265625,
+      395.73553466796875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "M(t,γ) ≡0 mod P(t) with degt(M) = r.\n(1)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P003-B00036",
+    "paper_id": "R039",
+    "pdf_page": 3,
+    "bbox": [
+      73.7010726928711,
+      402.74365234375,
+      286.3215637207031,
+      435.797119140625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Generally, one can easily compute a polynomial M\nsatisfying equation (1), e.g. Section 4, but ensuring\nmonicity is difﬁcult.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P003-B00037",
+    "paper_id": "R039",
+    "pdf_page": 3,
+    "bbox": [
+      80.78699493408203,
+      452.9842834472656,
+      218.66314697265625,
+      463.0382385253906
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Algorithm 2: DPS Multiplication.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P003-B00038",
+    "paper_id": "R039",
+    "pdf_page": 3,
+    "bbox": [
+      87.87393951416016,
+      467.0802917480469,
+      257.6773681640625,
+      557.5573120117188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Input : A,B ∈B = (P,γ,n,r,λ)\nwith E = Y n −λ\nData\n: M such that M(γ) ≡0 mod P,\na polynomial m ∈F2[t] and\nM′ = −M−1 mod (E,m)\nOutput: R such that\nR(t,γ) = A(t,γ)B(t,γ)m−1 mod P\nbegin\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P003-B00039",
+    "paper_id": "R039",
+    "pdf_page": 3,
+    "bbox": [
+      73.70099639892578,
+      621.9102172851562,
+      286.32763671875,
+      723.5302124023438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "In order to avoid monicity attached to a divi-\nsion strategy, we adapt the Montgomery trick (Mont-\ngomery, 1985) to our DPS system. The idea is to re-\nplace the Euclidean division by few multiplications\nand one exact division. This corresponds to annihi-\nlating the lower part of the ci(t) instead of the higher\nones. This method is given in Algorithm 2 assuming\na polynomial M(t,Y) satisfying M(t,γ) ≡0 mod P(t)\nis given.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P003-B00040",
+    "paper_id": "R039",
+    "pdf_page": 3,
+    "bbox": [
+      308.9949645996094,
+      94.67707824707031,
+      521.6221923828125,
+      141.41815185546875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Example 2. We consider the ﬁeld F24, with the DPS\nB = (P = t4 +t3 +t2 +t +1,γ = t3 +t2 +t,n = 3,r =\n2,λ = t). In Table 2, we give an example of trace of\nDPS multiplication.\n",
+    "overlapping_table_regions": [
+      "R039-P003-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P003-B00041",
+    "paper_id": "R039",
+    "pdf_page": 3,
+    "bbox": [
+      354.0010070800781,
+      158.20736694335938,
+      476.6020812988281,
+      167.17335510253906
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Table 2: DPS multiplication trace.\n",
+    "overlapping_table_regions": [
+      "R039-P003-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P003-B00042",
+    "paper_id": "R039",
+    "pdf_page": 3,
+    "bbox": [
+      339.4639892578125,
+      182.1307373046875,
+      491.1434631347656,
+      251.89170837402344
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Operations\nResults\nA\ntY 2 +tY\nB\n(t +1)Y +t\nM\ntY 2 +Y +t +1\nM′\n(1+t)Y 2 +(1+t)Y +1\nm\nt2\n",
+    "overlapping_table_regions": [
+      "R039-P003-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P003-B00043",
+    "paper_id": "R039",
+    "pdf_page": 3,
+    "bbox": [
+      358.82598876953125,
+      250.6426239013672,
+      477.39166259765625,
+      276.2616882324219
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "C\ntY 2 +t2Y +t3 +t\nQ\ntY 2\n",
+    "overlapping_table_regions": [
+      "R039-P003-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P003-B00044",
+    "paper_id": "R039",
+    "pdf_page": 3,
+    "bbox": [
+      349.3080139160156,
+      274.6135559082031,
+      483.5279541015625,
+      288.2466735839844
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Q×M\n(t2 +t)Y 2 +t3Y +t2\n",
+    "overlapping_table_regions": [
+      "R039-P003-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P003-B00045",
+    "paper_id": "R039",
+    "pdf_page": 3,
+    "bbox": [
+      340.37200927734375,
+      286.5986022949219,
+      485.61993408203125,
+      300.2326965332031
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "C +Q×M\nt2Y 2 +(t3 +t2)Y +t3\n",
+    "overlapping_table_regions": [
+      "R039-P003-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P003-B00046",
+    "paper_id": "R039",
+    "pdf_page": 3,
+    "bbox": [
+      359.4630126953125,
+      298.5845642089844,
+      476.36566162109375,
+      312.3941650390625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "R\nY 2 +(t +1)Y +t\n",
+    "overlapping_table_regions": [
+      "R039-P003-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P003-B00047",
+    "paper_id": "R039",
+    "pdf_page": 3,
+    "bbox": [
+      308.9949951171875,
+      329.04754638671875,
+      521.6152954101562,
+      355.0111999511719
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "We can check that R(t,γ) ≡t2 +t mod P is equal\nto A(t,γ)B(t,γ)t−2 mod P.\n♦\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P003-B00048",
+    "paper_id": "R039",
+    "pdf_page": 3,
+    "bbox": [
+      308.9949951171875,
+      371.89263916015625,
+      446.9903869628906,
+      381.9411315917969
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Lemma 1. Algorithm 2 is correct.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P003-B00049",
+    "paper_id": "R039",
+    "pdf_page": 3,
+    "bbox": [
+      347.82598876953125,
+      421.13006591796875,
+      521.61279296875,
+      435.9031677246094
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "R(t,γ) = A(t,γ)B(t,γ)m−1 mod P.\n(2)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P003-B00050",
+    "paper_id": "R039",
+    "pdf_page": 3,
+    "bbox": [
+      308.99493408203125,
+      445.0630798339844,
+      521.6112060546875,
+      467.1791687011719
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "From the deﬁnition 1 of DPS representation, we\nknow that E(γ) ≡0 mod P. Thus, we have\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P003-B00051",
+    "paper_id": "R039",
+    "pdf_page": 3,
+    "bbox": [
+      308.9947509765625,
+      494.87237548828125,
+      521.6123657226562,
+      516.6520385742188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "By deﬁnition of M, we have M(t,γ) ≡0 mod P and\nconsequently\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P003-B00052",
+    "paper_id": "R039",
+    "pdf_page": 3,
+    "bbox": [
+      308.9946594238281,
+      560.132568359375,
+      521.6154174804688,
+      627.5570678710938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "We now need to prove that the division by m is ex-\nact. This is equivalent to prove the following equiva-\nlence C + Q × M mod E ≡0 mod m. By deﬁnition,\nwe have Q = C × M′ mod E and M′ = −M−1 mod\n(E,m).\nWe consider R′ = C + Q × M mod (E,m),\nthen the following equivalences hold\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P003-B00053",
+    "paper_id": "R039",
+    "pdf_page": 3,
+    "bbox": [
+      329.21966552734375,
+      633.2183837890625,
+      501.397216796875,
+      670.0720825195312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "R′\n≡\nC +C ×(−M−1 ×M) mod (E,m)\n≡\n(C −C) mod (E,m)\n≡\n0 mod (E,m).\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P003-B00054",
+    "paper_id": "R039",
+    "pdf_page": 3,
+    "bbox": [
+      507.0,
+      760.9800415039062,
+      522.0,
+      772.0499877929688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "231\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P004-B00055",
+    "paper_id": "R039",
+    "pdf_page": 4,
+    "bbox": [
+      73.70100402832031,
+      97.08418273925781,
+      286.3215026855469,
+      164.33203125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "At this level, we know that the resulting polyno-\nmial R of the previous algorithm satisﬁes the equation\nR(t,γ) = A(t,γ)B(t,γ)m−1 mod P but we do not know\nwhether it is expressed in the DPS, i.e., if the coefﬁ-\ncients of R have degree in t smaller than r. This is the\ngoal of the following theorem.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P004-B00056",
+    "paper_id": "R039",
+    "pdf_page": 4,
+    "bbox": [
+      73.70098876953125,
+      169.41822814941406,
+      286.32269287109375,
+      225.43858337402344
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Theorem 1. Let B = (P,γ,n,r,λ) a Double Poly-\nnomial System, M be a polynomial of B such that\nM(γ) ≡0 mod P and σ = degt(M). Let A,B be two\nelements expressed in the DPS B. If r and the poly-\nnomial m satisfy\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P004-B00057",
+    "paper_id": "R039",
+    "pdf_page": 4,
+    "bbox": [
+      78.6820068359375,
+      233.8665008544922,
+      286.3178405761719,
+      245.8284912109375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "r > σ+degt(λ)\nand\ndegt(m) > degt(λ)+r (3)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P004-B00058",
+    "paper_id": "R039",
+    "pdf_page": 4,
+    "bbox": [
+      73.70095825195312,
+      252.3646240234375,
+      286.3214111328125,
+      274.9916687011719
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "then the polynomial R output by the Algorithm 2 is\nexpressed in the DPS B.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P004-B00059",
+    "paper_id": "R039",
+    "pdf_page": 4,
+    "bbox": [
+      73.70095825195312,
+      282.3087158203125,
+      286.32147216796875,
+      372.6540832519531
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Proof. From the Deﬁnition 1, the polynomial R be-\nlongs to the DPS B = (P,γ,n,r,λ) if degY R < n and\nif degt(R) < r. The fact that degY R < n is easy to see\nsince all the computation in the Algorithm 2 are done\nmodulo E = Y n −λ.\nHence, we have only to prove that degt R < r.\nSince by deﬁnition degt A,degt B < r we have the fol-\nlowing inequalities\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P004-B00060",
+    "paper_id": "R039",
+    "pdf_page": 4,
+    "bbox": [
+      78.68196105957031,
+      380.49139404296875,
+      282.1575927734375,
+      428.40716552734375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "degt R\n=\ndegt((A×B+Q×M) mod E)/m\n≤\nmax(degt A+degt B,degt Q+degt M)\n+degt λ−degt m\n≤\nmax(2r,σ+degt m)+degt λ−degt m.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P004-B00061",
+    "paper_id": "R039",
+    "pdf_page": 4,
+    "bbox": [
+      73.70086669921875,
+      433.3970642089844,
+      286.3280944824219,
+      477.7310791015625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "According to our hypothesis in the equation (3), we\nhave both 2r + degt λ −degt m < r and σ + degt m +\ndegt λ −degt m < r. Hence, we get degt(R) < r as\nrequired.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P004-B00062",
+    "paper_id": "R039",
+    "pdf_page": 4,
+    "bbox": [
+      73.70096588134766,
+      491.432861328125,
+      250.3267059326172,
+      519.327880859375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "4\nCONSTRUCTION OF THE\nPOLYNOMIAL M\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P004-B00063",
+    "paper_id": "R039",
+    "pdf_page": 4,
+    "bbox": [
+      73.70095825195312,
+      532.1931762695312,
+      286.32147216796875,
+      645.2761840820312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The result of this section uses mathematical structures\ninvolving module over the polynomial ring F2[t] in\norder to prove existence of a suitable polynomial M.\nThe remaining of the paper is independent from this\nsection and readers who are not familiar with such\nmathematical structure can skip this section without\nmisunderstanding.\nOur goal is to construct a polynomial M such that\nM(t,γ) ≡0 mod P and degt M is small. This polyno-\nmial belongs to the set\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P004-B00064",
+    "paper_id": "R039",
+    "pdf_page": 4,
+    "bbox": [
+      94.37495422363281,
+      651.3500366210938,
+      265.6536865234375,
+      666.0697631835938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "M = {A(t,Y) ∈F2[t,Y] with degY A < n}.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P004-B00065",
+    "paper_id": "R039",
+    "pdf_page": 4,
+    "bbox": [
+      73.70095825195312,
+      669.801025390625,
+      286.32183837890625,
+      705.9541625976562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The set M has a natural structure of F2[t] module.\nRecall that an F2[t]-module M is an (additive) abelian\ngroup, with a scalar multiplication over F2[t]:\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P004-B00066",
+    "paper_id": "R039",
+    "pdf_page": 4,
+    "bbox": [
+      145.26797485351562,
+      711.1600341796875,
+      214.76068115234375,
+      724.5608520507812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "F2[t]×M →M .\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P004-B00067",
+    "paper_id": "R039",
+    "pdf_page": 4,
+    "bbox": [
+      343.6228942871094,
+      139.3536834716797,
+      435.4514465332031,
+      204.06227111816406
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "P\n0\n0\n...\n0\n−γ\n1\n0\n...\n0\n−γ2\n0\n1\n...\n0\n...\n...\n...\n−γn−1\n0\n0\n...\n1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P004-B00068",
+    "paper_id": "R039",
+    "pdf_page": 4,
+    "bbox": [
+      450.25689697265625,
+      139.2245635986328,
+      510.0419006347656,
+      204.06227111816406
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "←P\n←Y −γ\n←Y 2 −γ2\n...\n←Y n−1 −γn−1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P004-B00069",
+    "paper_id": "R039",
+    "pdf_page": 4,
+    "bbox": [
+      308.9947814941406,
+      213.4916229248047,
+      521.6162719726562,
+      384.68896484375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Each of the polynomials V(t,Y) deﬁned by the rows\nof Ωsatisfy V(t,γ) ≡0, and any F2[t]-linear combina-\ntion of these polynomials satisﬁes also this property.\nTherefore, one way to construct M consists to com-\npute a minimal basis of M ′ and deﬁne M as the basis\nelement with the smaller degree in t. The notion of\nminimality is related to the degree in t of the basis\nelements.\nAccording to polynomial matrix properties, one\ncan ﬁnd a minimal basis of Ωby computing its ma-\ntrix reduced form called the Popov form (Mulders and\nStorjohann, 2003). In particular, the properties of the\nPopov form (Villard, 1996, §1.2) tell us that there ex-\nists a minimal basis (f1, f2,..., fn) of M ′ which sat-\nisﬁes the following degree properties:\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P004-B00070",
+    "paper_id": "R039",
+    "pdf_page": 4,
+    "bbox": [
+      366.8017578125,
+      392.09735107421875,
+      521.6128540039062,
+      420.511962890625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "n\n∑\ni=1\ndegt fi = degt(det(Ω))\n(4)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P004-B00071",
+    "paper_id": "R039",
+    "pdf_page": 4,
+    "bbox": [
+      341.48394775390625,
+      422.6814880371094,
+      521.61279296875,
+      435.35369873046875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "degt f1 ≤degt f2 ≤... ≤degt fn\n(5)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P004-B00072",
+    "paper_id": "R039",
+    "pdf_page": 4,
+    "bbox": [
+      308.99493408203125,
+      443.0576171875,
+      521.6129760742188,
+      464.70819091796875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "If we set M = f1 then the degree in t of M is min-\nimal and satisﬁes the degree bound\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P004-B00073",
+    "paper_id": "R039",
+    "pdf_page": 4,
+    "bbox": [
+      374.7719421386719,
+      474.0274963378906,
+      521.61279296875,
+      486.6986999511719
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "degt M ≤(degt P)/n\n(6)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P004-B00074",
+    "paper_id": "R039",
+    "pdf_page": 4,
+    "bbox": [
+      308.99493408203125,
+      494.6341857910156,
+      521.621826171875,
+      631.2301635742188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Indeed, according to equations (4) and (5), we\nhave n × degt M < ∑n\ni=1 degt fi and since det(Ω) =\nP(t) we get the announced bound.\nBeside the fact that the calculation of M is only\nneeded once at the construction of the DPS rep-\nresentation, one would need to efﬁciently compute\nsuch polynomial. This can be achieve within a com-\nplexity of O(n3k2) binary operations with Algorithm\nWeakPopovForm of (Mulders and Storjohann, 2003)\nor with an asymptotic complexity of O(n3klogk) bi-\nnary operations with Algorithm ColumnReduction of\n(Giorgi et al., 2003).\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P004-B00075",
+    "paper_id": "R039",
+    "pdf_page": 4,
+    "bbox": [
+      308.99493408203125,
+      659.5529174804688,
+      443.28424072265625,
+      687.4478759765625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "5\nDPS-LAGRANGE\nMULTIPLICATION\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P004-B00076",
+    "paper_id": "R039",
+    "pdf_page": 4,
+    "bbox": [
+      308.99493408203125,
+      702.1101684570312,
+      521.6156616210938,
+      723.5302124023438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "In this section, we present a version of Algorithm 2\nusing a Lagrange representation of the DPS elements.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P004-B00077",
+    "paper_id": "R039",
+    "pdf_page": 4,
+    "bbox": [
+      74.0,
+      40.87101364135742,
+      341.75,
+      50.834014892578125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "SECRYPT 2007 - International Conference on Security and Cryptography\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P004-B00078",
+    "paper_id": "R039",
+    "pdf_page": 4,
+    "bbox": [
+      73.0,
+      760.9800415039062,
+      88.0,
+      772.0499877929688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "232\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P005-B00079",
+    "paper_id": "R039",
+    "pdf_page": 5,
+    "bbox": [
+      73.70099639892578,
+      95.46431732177734,
+      230.21585083007812,
+      107.41931915283203
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "5.1\nLagrange Representation\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P005-B00080",
+    "paper_id": "R039",
+    "pdf_page": 5,
+    "bbox": [
+      73.70095825195312,
+      121.53321838378906,
+      286.3214416503906,
+      212.1009521484375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Let R a ring, and R [Y] the polynomial ring over R .\nThe Lagrange representation of a polynomial of de-\ngree n −1 in R [Y] is given by its values at n dis-\ntinct points. For us, these n points will be the roots\nof a polynomial E = ∏n\ni=1(Y −αi) ∈R [Y]. From an\narithmetic point of view, this is related to the Chinese\nRemainder Theorem which asserts that the following\napplication is an isomorphism\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P005-B00081",
+    "paper_id": "R039",
+    "pdf_page": 5,
+    "bbox": [
+      81.46595764160156,
+      219.26136779785156,
+      286.31787109375,
+      247.56594848632812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "R [Y]/(E(Y))\ng\n−→\nn\n∏\ni=1\nR [Y]/(Y −αi)\n(7)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P005-B00082",
+    "paper_id": "R039",
+    "pdf_page": 5,
+    "bbox": [
+      129.7729949951172,
+      250.4044952392578,
+      278.56268310546875,
+      263.3556213378906
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "A\n7−→\n(A mod (Y −αi))i∈{1,...,n} .\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P005-B00083",
+    "paper_id": "R039",
+    "pdf_page": 5,
+    "bbox": [
+      73.70095825195312,
+      271.99249267578125,
+      286.322509765625,
+      339.6000671386719
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The computation of A mod (Y −αi) is simply the\ncomputation of A(αi). In other words, the image of\nA(Y) by the isomorphism (7) is nothing else than the\nmulti-points evaluation of A at the roots of E. This\nfact motivates the following Lagrange representation\nof the polynomials.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P005-B00084",
+    "paper_id": "R039",
+    "pdf_page": 5,
+    "bbox": [
+      73.70099639892578,
+      345.6352233886719,
+      286.3277282714844,
+      378.74169921875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Deﬁnition 2 (Lagrange representation). Let A ∈R [Y]\nwith degA < n, and α1,...,αn be the n distinct roots\nof a polynomial E(Y).\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P005-B00085",
+    "paper_id": "R039",
+    "pdf_page": 5,
+    "bbox": [
+      125.68602752685547,
+      386.41259765625,
+      234.3323211669922,
+      414.7171936035156
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "E(Y) =\nr\n∏\ni=1\n(Y −αi) mod m\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P005-B00086",
+    "paper_id": "R039",
+    "pdf_page": 5,
+    "bbox": [
+      73.70103454589844,
+      422.50250244140625,
+      286.3306579589844,
+      456.607177734375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "If ai = A(αi) for 1 ≤i ≤n, the Lagrange repre-\nsentation (LR) of A(Y) is deﬁned by LR(A(Y)) =\n(a1,...,an).\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P005-B00087",
+    "paper_id": "R039",
+    "pdf_page": 5,
+    "bbox": [
+      73.7010498046875,
+      600.6043090820312,
+      229.7855224609375,
+      612.559326171875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "5.2\nMultiplication Algorithm\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P005-B00088",
+    "paper_id": "R039",
+    "pdf_page": 5,
+    "bbox": [
+      73.7010498046875,
+      627.0802001953125,
+      286.3215637207031,
+      683.7391357421875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Let us go back to the Algorithm 2 and see how to use\nLagrange representation to perform polynomial arith-\nmetic in each step. The ﬁrst two steps can be done\nin Lagrange representation modulo m1(t) such that E\nsplit modulo m1(t):\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P005-B00089",
+    "paper_id": "R039",
+    "pdf_page": 5,
+    "bbox": [
+      115.46604919433594,
+      690.3656005859375,
+      243.4557647705078,
+      718.670166015625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "E\n=\nn\n∏\ni=1\n(Y −αi) mod m1(t),\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P005-B00090",
+    "paper_id": "R039",
+    "pdf_page": 5,
+    "bbox": [
+      308.99493408203125,
+      97.08418273925781,
+      521.6221923828125,
+      176.70303344726562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The third step must be done modulo a second\npolynomial m2(t), which also splits E = ∏n\ni=1(Y −\nα′\ni) mod m2(t), since the division by m1 cannot be\nperformed modulo the polynomial m1(t).\nWe then need to represent the polynomials A and\nB in Algorithm 2 with both their Lagrange represen-\ntations modulo m1(t) and m2(t).\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P005-B00091",
+    "paper_id": "R039",
+    "pdf_page": 5,
+    "bbox": [
+      308.9949951171875,
+      181.31524658203125,
+      521.615478515625,
+      214.28314208984375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Notation 1. We will use in the sequel the following\nnotation. For a polynomial A of degree n−1 in Y we\nwill denote\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P005-B00092",
+    "paper_id": "R039",
+    "pdf_page": 5,
+    "bbox": [
+      313.97601318359375,
+      219.5404815673828,
+      521.6226806640625,
+      231.35711669921875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "• A the Lagrange representation in αi modulo m1(t)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P005-B00093",
+    "paper_id": "R039",
+    "pdf_page": 5,
+    "bbox": [
+      313.97601318359375,
+      234.23284912109375,
+      521.6127319335938,
+      248.875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "• A the Lagrange representation in α′\ni modulo m2(t).\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P005-B00094",
+    "paper_id": "R039",
+    "pdf_page": 5,
+    "bbox": [
+      308.9950256347656,
+      251.68397521972656,
+      521.611328125,
+      273.10394287109375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Hence, we can do the following modiﬁcations to\nthe Algorithm 2:\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P005-B00095",
+    "paper_id": "R039",
+    "pdf_page": 5,
+    "bbox": [
+      316.0820007324219,
+      289.8970947265625,
+      470.00762939453125,
+      299.9510498046875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Algorithm 3: DPS-LR Multiplication.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P005-B00096",
+    "paper_id": "R039",
+    "pdf_page": 5,
+    "bbox": [
+      323.16796875,
+      307.3744812011719,
+      505.1017150878906,
+      380.34808349609375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Input : A,A,B,B\nData\n: M such that M(t,γ) ≡0 mod P, M′\nsuch that M′ = −M−1 (mod E,m1).\nOutput: R,R such that R ∈B and R(t,γ) =\nA(t,γ)B(t,γ)m−1\n1\nmod P(t)\nbegin\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P005-B00097",
+    "paper_id": "R039",
+    "pdf_page": 5,
+    "bbox": [
+      323.1679992675781,
+      381.6358947753906,
+      460.5566711425781,
+      446.1730651855469
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Q ←A×B×M′;\nQ ←Convertm1→m2(Q);\nR ←(A×B)+Q×M)×m−1\n1 ;\nR ←Convertm2→m1(R);\nend\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P005-B00098",
+    "paper_id": "R039",
+    "pdf_page": 5,
+    "bbox": [
+      308.994873046875,
+      468.4346008300781,
+      521.61572265625,
+      570.2760620117188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The operations to compute Q and R are performed\nin Lagrange representation and then can be easily par-\nallelized. It consists of n independent multiplications\nin F2[t]/(m1(t)) and F2[t]/(m2(t)).\nThe major drawback of this algorithm is the con-\nversions between Lagrange representations modulo\nm1 and m2. It is necessary to perform these opera-\ntions efﬁciently in order to get a multiplier yielding\nour announced space complexity.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P005-B00099",
+    "paper_id": "R039",
+    "pdf_page": 5,
+    "bbox": [
+      308.994873046875,
+      579.9181518554688,
+      393.74383544921875,
+      591.8731689453125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "5.3\nConversion\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P005-B00100",
+    "paper_id": "R039",
+    "pdf_page": 5,
+    "bbox": [
+      308.9947814941406,
+      602.2530517578125,
+      521.6156005859375,
+      659.5390625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "In order to provide an efﬁcient implementation of\nconversions between Lagrange representations mod-\nulo m1 and m2, we rely on the binomial form of\nE = Y n −λ. Indeed, if µ1 = α1 is a root of E mod-\nulo m1 then all others roots can be written\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P005-B00101",
+    "paper_id": "R039",
+    "pdf_page": 5,
+    "bbox": [
+      308.99493408203125,
+      661.8794555664062,
+      521.6168823242188,
+      726.5200805664062
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "α j = µ1ωi\n1 mod m1\nwhere ω1 is a n-th primitive root of unity in\nF2[t]/(m1). This property comes from the fact that\n(α j/µ1)n = 1 mod m1 and thus there exists an inte-\nger i such that αj/µ1 = ωi\n1 mod m1. This is still true\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P005-B00102",
+    "paper_id": "R039",
+    "pdf_page": 5,
+    "bbox": [
+      507.0,
+      760.9800415039062,
+      522.0,
+      772.0499877929688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "233\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P006-B00103",
+    "paper_id": "R039",
+    "pdf_page": 6,
+    "bbox": [
+      73.70097351074219,
+      96.90770721435547,
+      286.3218078613281,
+      129.96112060546875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "modulo m2. Thus, the multi-point evaluation of the\npolynomial A(Y) in αi modulo m1 can be done as fol-\nlow :\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P006-B00104",
+    "paper_id": "R039",
+    "pdf_page": 6,
+    "bbox": [
+      76.19100189208984,
+      132.7440185546875,
+      225.03140258789062,
+      161.29415893554688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1. set eA(Y) = A(µ−1\n1 Y) =\nn−1\n∑\ni=0\naiµ−i\n1 Y i\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P006-B00105",
+    "paper_id": "R039",
+    "pdf_page": 6,
+    "bbox": [
+      76.19100189208984,
+      167.4606170654297,
+      211.9607696533203,
+      182.1763153076172
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2. compute A = DFTm1(eA,n,ω1),\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P006-B00106",
+    "paper_id": "R039",
+    "pdf_page": 6,
+    "bbox": [
+      73.70098876953125,
+      184.9946746826172,
+      286.32147216796875,
+      277.47906494140625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "where DFTm1(eA,n,ω1) is the evaluations of the poly-\nnomial eA in the n-th roots of unity ωi\n1.\nSimilarly the Lagrange interpolation which com-\npute A(Y) from A can be done by reversing the previ-\nous process.\nBy gluing together this two processes we get the\nfollowing algorithm to perform conversion between\nLagrange representations.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P006-B00107",
+    "paper_id": "R039",
+    "pdf_page": 6,
+    "bbox": [
+      80.78700256347656,
+      294.1326904296875,
+      197.77276611328125,
+      306.2193603515625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Algorithm 4: Convertm1→m2.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P006-B00108",
+    "paper_id": "R039",
+    "pdf_page": 6,
+    "bbox": [
+      87.87397003173828,
+      310.51171875,
+      197.29168701171875,
+      393.7702941894531
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Input : A\nOutput: A\neA(Y) ←DFT −1\nm1 (A,n,ω1) ;\nA(Y) ←eA(µ−1\n1 Y) mod m1 ;\neA(Y) ←A(µ2Y) mod m2 ;\nA ←DFTm2(eA(Y),n,ω2);\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P006-B00109",
+    "paper_id": "R039",
+    "pdf_page": 6,
+    "bbox": [
+      73.70099639892578,
+      408.8691711425781,
+      286.3214416503906,
+      453.20318603515625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "As a consequence, the conversion has a cost of\ntwo Discrete Fourier Transforms. This can be done\nefﬁciently by using FFT algorithm (Gathen and Ger-\nhard, 1999, §8.2).\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P006-B00110",
+    "paper_id": "R039",
+    "pdf_page": 6,
+    "bbox": [
+      73.70099639892578,
+      479.7678527832031,
+      257.1777648925781,
+      507.6628723144531
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "6\nARCHITECTURE FOR FFT\nCOMPUTATION\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P006-B00111",
+    "paper_id": "R039",
+    "pdf_page": 6,
+    "bbox": [
+      73.70097351074219,
+      520.5651245117188,
+      286.3282775878906,
+      657.710205078125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "We present an architecture to perform the FFT calcu-\nlation of a polynomial A(Y) ∈R [Y] of degree n −1,\nkeeping in mind our targeted Lagrange conversion\nalgorithm. We consider the ring R = F2[t]/(m(t))\nwhere m(t) = t2n/3+tn/3+1 and n = 3s. Note that the\nFFT process needs to be performed using the ternary\nmethod since the binary one is not feasible over char-\nacteristic 2 rings (Schonhage, 1977).\nLet us denote ω a primitive n-th root of unity mod-\nulo m(t) and θ = ωn/3 a 3rd root of unity. The ternary\nFFT process is based on the following three-way split-\nting of A\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P006-B00112",
+    "paper_id": "R039",
+    "pdf_page": 6,
+    "bbox": [
+      127.19499206542969,
+      662.1300048828125,
+      223.41867065429688,
+      678.1371459960938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "A1\n=\n∑\nn/3−1\nj=0\na3 jY 3 j,\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P006-B00113",
+    "paper_id": "R039",
+    "pdf_page": 6,
+    "bbox": [
+      127.1949462890625,
+      677.5280151367188,
+      232.83364868164062,
+      693.53515625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "A2\n=\n∑\nn/3−1\nj=0\na3 j+1Y 3 j,\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P006-B00114",
+    "paper_id": "R039",
+    "pdf_page": 6,
+    "bbox": [
+      127.1949234008789,
+      692.927001953125,
+      232.83364868164062,
+      708.93310546875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "A3\n=\n∑\nn/3−1\ni=0\na3 j+2Y 3 j,\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P006-B00115",
+    "paper_id": "R039",
+    "pdf_page": 6,
+    "bbox": [
+      73.70092010498047,
+      711.9151611328125,
+      203.25369262695312,
+      725.024169921875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "such that A = A1 +YA2 +Y 2A3 .\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P006-B00116",
+    "paper_id": "R039",
+    "pdf_page": 6,
+    "bbox": [
+      410.2467346191406,
+      149.50875854492188,
+      431.5375671386719,
+      154.80914306640625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2(i+n/3)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P006-B00117",
+    "paper_id": "R039",
+    "pdf_page": 6,
+    "bbox": [
+      415.65185546875,
+      142.6296844482422,
+      430.3271789550781,
+      147.93006896972656
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "i+n/3\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P006-B00118",
+    "paper_id": "R039",
+    "pdf_page": 6,
+    "bbox": [
+      414.6690368652344,
+      175.30569458007812,
+      431.9344787597656,
+      187.97682189941406
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2i+n/3\ni+2n/3\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P006-B00119",
+    "paper_id": "R039",
+    "pdf_page": 6,
+    "bbox": [
+      418.6000061035156,
+      108.99897766113281,
+      422.63055419921875,
+      121.6417236328125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "i\n2i\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P006-B00120",
+    "paper_id": "R039",
+    "pdf_page": 6,
+    "bbox": [
+      483.01007080078125,
+      141.83953857421875,
+      488.0382080078125,
+      151.57220458984375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "3]\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P006-B00121",
+    "paper_id": "R039",
+    "pdf_page": 6,
+    "bbox": [
+      466.5086669921875,
+      173.51316833496094,
+      488.7594909667969,
+      182.55966186523438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "ˆA[i+ 2n\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P006-B00122",
+    "paper_id": "R039",
+    "pdf_page": 6,
+    "bbox": [
+      484.8157958984375,
+      175.00694274902344,
+      491.15875244140625,
+      185.1105499267578
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "3 ]\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P006-B00123",
+    "paper_id": "R039",
+    "pdf_page": 6,
+    "bbox": [
+      343.2567443847656,
+      99.26728820800781,
+      476.3728332519531,
+      115.24201965332031
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "ˆA[i]\nˆA1[i]\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P006-B00124",
+    "paper_id": "R039",
+    "pdf_page": 6,
+    "bbox": [
+      343.2567443847656,
+      139.06809997558594,
+      356.8623046875,
+      148.82998657226562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "ˆA2[i]\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P006-B00125",
+    "paper_id": "R039",
+    "pdf_page": 6,
+    "bbox": [
+      343.2567443847656,
+      180.34335327148438,
+      356.8623046875,
+      190.10498046875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "ˆA3[i]\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P006-B00126",
+    "paper_id": "R039",
+    "pdf_page": 6,
+    "bbox": [
+      350.5669860839844,
+      198.00436401367188,
+      480.0360412597656,
+      206.97035217285156
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Figure 1: Ternary butterﬂy operator.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P006-B00127",
+    "paper_id": "R039",
+    "pdf_page": 6,
+    "bbox": [
+      308.99505615234375,
+      233.29066467285156,
+      521.616943359375,
+      304.297119140625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Let\nbA[i] = A(ωi) be the i-th coefﬁcient of\nDFTm(A,n,ω). Let us also denote by ˆA1[i], ˆA2[i] and\nˆA3[i] the coefﬁcients of the DFT of order n/3 of re-\nspectively A1,A2 and A3.\nThe following relations can be obtained by evalu-\nating A = A1 +YA2 +Y 2A3 in ωi,ωi+n/3 and ωi+2n/3\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P006-B00128",
+    "paper_id": "R039",
+    "pdf_page": 6,
+    "bbox": [
+      315.2950134277344,
+      319.57611083984375,
+      521.6128540039062,
+      365.56622314453125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "ˆA[i]\n=\nˆA1[i]+ωi ˆA2[i]+ω2i ˆA3[i],\nˆA[i+n/3]\n=\nˆA1[i]+θωi ˆA2[i]+θ2ω2i ˆA3[i], (8)\nˆA[i+2n/3]\n=\nˆA1[i]+θ2ωi ˆA2[i]+θω2i ˆA3[i].\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P006-B00129",
+    "paper_id": "R039",
+    "pdf_page": 6,
+    "bbox": [
+      308.9950256347656,
+      374.6102294921875,
+      521.6222534179688,
+      661.4672241210938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "This operation is frequently called the butterﬂy\noperation. It can be performed efﬁciently if we com-\npute modulo m(t)(tn/3 + 1) = tn + 1 instead of m(t).\nIndeed, in this case ω = t and a multiplication a(t)×\nωi modulo tn +1 is a simple cyclic shift. The butterﬂy\ncircuit (Figure 1) is a consequence of this remark and\nthe relations given in (8).\nIn Figure 1, the ≫blocks refer to a simple shift\noperations by the given value and the L blocks refer\nto XOR operator. When no value is given, then shift\noperation is not performed.\nWithin the FFT, the computations of ˆA1, ˆA2 and\nˆA3 are done in the same way. These polynomials are\nsplit in three parts and butterﬂy operations are applied\nagain. This process is done recursively until constant\npolynomial are reached.\nIf we entirely develop this recursive process we\nobtain the schematized architecture in Figure 2.\nLet us now evaluate the complexity of this archi-\ntecture. It is composed of log3(n) stages where each\nstage consists of n/3 butterﬂy operations. Each of\nthese butterﬂy operations requires 6n XOR gates, and\nhas a delay of 2TX, where TX is the delay of one XOR\ngate. Consequently, this architecture has a space com-\nplexity of\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P006-B00130",
+    "paper_id": "R039",
+    "pdf_page": 6,
+    "bbox": [
+      342.237060546875,
+      670.4922485351562,
+      521.6074829101562,
+      682.7601928710938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "S(FFTm(t)) = (2nlog3(n)+n) XOR\n(9)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P006-B00131",
+    "paper_id": "R039",
+    "pdf_page": 6,
+    "bbox": [
+      348.6939697265625,
+      709.279296875,
+      521.6123046875,
+      721.5482177734375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "D(FFTm(t)) = (2log3(n)+1)TX.\n(10)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P006-B00132",
+    "paper_id": "R039",
+    "pdf_page": 6,
+    "bbox": [
+      74.0,
+      40.87101364135742,
+      341.75,
+      50.834014892578125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "SECRYPT 2007 - International Conference on Security and Cryptography\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P006-B00133",
+    "paper_id": "R039",
+    "pdf_page": 6,
+    "bbox": [
+      73.0,
+      760.9800415039062,
+      88.0,
+      772.0499877929688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "234\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P007-B00134",
+    "paper_id": "R039",
+    "pdf_page": 7,
+    "bbox": [
+      170.63873291015625,
+      188.6781768798828,
+      213.35104370117188,
+      198.52291870117188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "3s−1 butterﬂies\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P007-B00135",
+    "paper_id": "R039",
+    "pdf_page": 7,
+    "bbox": [
+      103.31147766113281,
+      167.41693115234375,
+      273.59130859375,
+      177.2616729736328
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "3s−2 butterﬂies\n3s−2 butterﬂies\n3s−2 butterﬂies\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P007-B00136",
+    "paper_id": "R039",
+    "pdf_page": 7,
+    "bbox": [
+      214.75173950195312,
+      158.8491973876953,
+      285.9459533691406,
+      166.4317626953125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "ωi\nω2i\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P007-B00137",
+    "paper_id": "R039",
+    "pdf_page": 7,
+    "bbox": [
+      113.94200134277344,
+      89.19840240478516,
+      272.96673583984375,
+      99.3039321899414
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "A[0] , A[1] , A[2] , ... , A[3s −3] , A[3s −2] , A[3s −1]\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P007-B00138",
+    "paper_id": "R039",
+    "pdf_page": 7,
+    "bbox": [
+      117.48573303222656,
+      227.3961639404297,
+      276.51019287109375,
+      237.50192260742188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "ˆA[0] , ˆA[1] , ˆA[2] , ... , ˆA[3s −3] , ˆA[3s −2] , ˆA[3s −1]\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P007-B00139",
+    "paper_id": "R039",
+    "pdf_page": 7,
+    "bbox": [
+      125.88899230957031,
+      250.60934448242188,
+      234.12660217285156,
+      259.5753479003906
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Figure 2: Ternary FFT circuit.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P007-B00140",
+    "paper_id": "R039",
+    "pdf_page": 7,
+    "bbox": [
+      73.70098876953125,
+      284.8189392089844,
+      230.18789672851562,
+      312.71392822265625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "7\nARCHITECTURE AND\nCOMPLEXITY\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P007-B00141",
+    "paper_id": "R039",
+    "pdf_page": 7,
+    "bbox": [
+      73.70098114013672,
+      326.293212890625,
+      286.3282165527344,
+      405.8672180175781
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "We now present a hardware architecture associated to\nAlgorithm 3 in the special case where m1 = t2n +tn +\n1 and m2 = t2n/3 +tn/3 +1. This choice enables us to\nuse the FFT circuit presented in the previous section.\nThe architecture of our binary ﬁeld multiplier is given\nin Figure 3. It is constituted of FFT blocks and multi-\npliers modulo m1(t) and m2(t).\n",
+    "overlapping_table_regions": [
+      "R039-P007-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P007-B00142",
+    "paper_id": "R039",
+    "pdf_page": 7,
+    "bbox": [
+      81.41199493408203,
+      421.52655029296875,
+      278.6064758300781,
+      432.17437744140625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Table 3: Complexity of multipliers modulo m1 and m2.\n",
+    "overlapping_table_regions": [
+      "R039-P007-T01",
+      "R039-P007-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P007-B00143",
+    "paper_id": "R039",
+    "pdf_page": 7,
+    "bbox": [
+      94.71099853515625,
+      441.4515380859375,
+      252.0350799560547,
+      484.2834167480469
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Mulm1\nSpace\nTime\n#AND\n3nlog3(6)\n1\n#XOR\n72\n",
+    "overlapping_table_regions": [
+      "R039-P007-T01",
+      "R039-P007-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P007-B00144",
+    "paper_id": "R039",
+    "pdf_page": 7,
+    "bbox": [
+      133.50999450683594,
+      471.73974609375,
+      265.3070068359375,
+      487.2186279296875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "5 nlog3(6) −9n−7/5\n3log3(n)+3\n",
+    "overlapping_table_regions": [
+      "R039-P007-T01",
+      "R039-P007-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P007-B00145",
+    "paper_id": "R039",
+    "pdf_page": 7,
+    "bbox": [
+      96.95299530029297,
+      489.7176208496094,
+      263.07476806640625,
+      535.2660522460938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Mulm2\nSpace\nTime\n#AND\n1\n2nlog3(6)\n1\n#XOR\n36\n15nlog3(6) −n/5+n−1\n3log3(n)\n",
+    "overlapping_table_regions": [
+      "R039-P007-T01",
+      "R039-P007-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P007-B00146",
+    "paper_id": "R039",
+    "pdf_page": 7,
+    "bbox": [
+      73.7009506225586,
+      552.747802734375,
+      286.3284912109375,
+      724.7175903320312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "These multipliers are referenced by blocks Mulm1\nand Mulm2 in our architecture. Because of the special\nform of m1(t) and m2(t) we can use the multiplier of\nFan and Hasan (Fan and Hasan, 2007) to perform this\noperation. Therefore, the complexity (cf. Table 3) of\nthese blocks are easily deduced from (Fan and Hasan,\n2007, Table 1).\nThe FFT blocks are designed using the ternary\nmethod presented in previous section.\nTherefore,\ntheir complexity are those given in (9) and (10). The\ncomplexity of our multiplier can be evaluated with re-\nspect to the numbers of each blocks and their cor-\nresponding space complexity denoted S, and time\ncomplexity denoted D.\nFor the space complex-\nity this gives 4nS(Mulm1)+5nS(Mulm2)+2S(FFTm1)+\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P007-B00147",
+    "paper_id": "R039",
+    "pdf_page": 7,
+    "bbox": [
+      359.9407043457031,
+      173.23280334472656,
+      521.7947387695312,
+      185.36944580078125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1\nµ−1\n1\nµ−(n−1)\n1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P007-B00148",
+    "paper_id": "R039",
+    "pdf_page": 7,
+    "bbox": [
+      501.3417663574219,
+      375.4712829589844,
+      513.9378051757812,
+      385.68780517578125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "µn−1\n1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P007-B00149",
+    "paper_id": "R039",
+    "pdf_page": 7,
+    "bbox": [
+      501.3417663574219,
+      349.98431396484375,
+      521.7947387695312,
+      361.02471923828125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "µ−(n−1)\n2\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P007-B00150",
+    "paper_id": "R039",
+    "pdf_page": 7,
+    "bbox": [
+      376.10845947265625,
+      91.9081039428711,
+      499.6880187988281,
+      100.59170532226562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "a1\nm′1\nb1\nbn−1\nan−1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P007-B00151",
+    "paper_id": "R039",
+    "pdf_page": 7,
+    "bbox": [
+      402.6898498535156,
+      164.12850952148438,
+      424.695068359375,
+      173.78013610839844
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "FFTm1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P007-B00152",
+    "paper_id": "R039",
+    "pdf_page": 7,
+    "bbox": [
+      343.22442626953125,
+      245.86578369140625,
+      502.7022399902344,
+      257.0648193359375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "b1\na1\nm1\nb1\na0\nm0\nbn−1\nmn−1an−1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P007-B00153",
+    "paper_id": "R039",
+    "pdf_page": 7,
+    "bbox": [
+      359.9405517578125,
+      198.7200469970703,
+      513.9376831054688,
+      209.10910034179688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "µ2\nµn−1\n2\n1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P007-B00154",
+    "paper_id": "R039",
+    "pdf_page": 7,
+    "bbox": [
+      359.9405822753906,
+      352.5924987792969,
+      363.5520935058594,
+      359.8155212402344
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P007-B00155",
+    "paper_id": "R039",
+    "pdf_page": 7,
+    "bbox": [
+      359.9405822753906,
+      377.25555419921875,
+      409.3772888183594,
+      386.13470458984375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1\nµ1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P007-B00156",
+    "paper_id": "R039",
+    "pdf_page": 7,
+    "bbox": [
+      403.2378234863281,
+      352.17877197265625,
+      413.30560302734375,
+      362.3952941894531
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "µ−1\n2\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P007-B00157",
+    "paper_id": "R039",
+    "pdf_page": 7,
+    "bbox": [
+      377.4785461425781,
+      119.53628540039062,
+      394.85955810546875,
+      127.85639953613281
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Mulm1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P007-B00158",
+    "paper_id": "R039",
+    "pdf_page": 7,
+    "bbox": [
+      377.4785461425781,
+      143.92526245117188,
+      394.85955810546875,
+      152.24537658691406
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Mulm1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P007-B00159",
+    "paper_id": "R039",
+    "pdf_page": 7,
+    "bbox": [
+      476.40447998046875,
+      119.53628540039062,
+      493.78546142578125,
+      127.85639953613281
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Mulm1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P007-B00160",
+    "paper_id": "R039",
+    "pdf_page": 7,
+    "bbox": [
+      476.4044494628906,
+      143.92526245117188,
+      493.7854309082031,
+      152.24537658691406
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Mulm1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P007-B00161",
+    "paper_id": "R039",
+    "pdf_page": 7,
+    "bbox": [
+      335.0033264160156,
+      91.90840911865234,
+      368.9442138671875,
+      100.59201049804688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "m′0\nb0\na0\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P007-B00162",
+    "paper_id": "R039",
+    "pdf_page": 7,
+    "bbox": [
+      336.0995788574219,
+      268.6356201171875,
+      493.8718566894531,
+      275.29168701171875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Mulm2\nMulm2\nMulm2\nMulm2\nMulm2\nMulm2\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P007-B00163",
+    "paper_id": "R039",
+    "pdf_page": 7,
+    "bbox": [
+      348.43096923828125,
+      313.85125732421875,
+      485.6509704589844,
+      320.5070495605469
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Mulm2\nMulm2\nMulm2\nMulm2\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P007-B00164",
+    "paper_id": "R039",
+    "pdf_page": 7,
+    "bbox": [
+      489.21112060546875,
+      296.3125915527344,
+      500.8825988769531,
+      306.52880859375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "m−1\n1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P007-B00165",
+    "paper_id": "R039",
+    "pdf_page": 7,
+    "bbox": [
+      336.64764404296875,
+      119.53628540039062,
+      354.0283508300781,
+      127.85639953613281
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Mulm1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P007-B00166",
+    "paper_id": "R039",
+    "pdf_page": 7,
+    "bbox": [
+      336.64764404296875,
+      143.92526245117188,
+      354.0283508300781,
+      152.24537658691406
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Mulm1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P007-B00167",
+    "paper_id": "R039",
+    "pdf_page": 7,
+    "bbox": [
+      336.9214172363281,
+      189.140625,
+      494.0594787597656,
+      197.46104431152344
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Mulm1\nMulm1\nMulm1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P007-B00168",
+    "paper_id": "R039",
+    "pdf_page": 7,
+    "bbox": [
+      476.6784973144531,
+      390.5552062988281,
+      494.05950927734375,
+      398.8753662109375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Mulm1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P007-B00169",
+    "paper_id": "R039",
+    "pdf_page": 7,
+    "bbox": [
+      476.67852783203125,
+      365.8921813964844,
+      494.0595397949219,
+      374.2126159667969
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Mulm2\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P007-B00170",
+    "paper_id": "R039",
+    "pdf_page": 7,
+    "bbox": [
+      315.5908508300781,
+      116.80069732666016,
+      325.8206481933594,
+      400.271484375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "A×B×M′\nconvertm2→m1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P007-B00171",
+    "paper_id": "R039",
+    "pdf_page": 7,
+    "bbox": [
+      401.8675537109375,
+      411.3818664550781,
+      420.83746337890625,
+      419.7020263671875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "FFTm1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P007-B00172",
+    "paper_id": "R039",
+    "pdf_page": 7,
+    "bbox": [
+      502.16375732421875,
+      91.90840911865234,
+      517.898193359375,
+      100.31793212890625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "m′n−1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P007-B00173",
+    "paper_id": "R039",
+    "pdf_page": 7,
+    "bbox": [
+      368.16143798828125,
+      327.1623840332031,
+      503.4549865722656,
+      335.402099609375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "r0\nr1\nrn−1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P007-B00174",
+    "paper_id": "R039",
+    "pdf_page": 7,
+    "bbox": [
+      402.689697265625,
+      340.6065368652344,
+      424.69488525390625,
+      350.25787353515625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "FFTm2\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P007-B00175",
+    "paper_id": "R039",
+    "pdf_page": 7,
+    "bbox": [
+      402.689697265625,
+      233.73342895507812,
+      424.69488525390625,
+      243.38475036621094
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "FFTm2\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P007-B00176",
+    "paper_id": "R039",
+    "pdf_page": 7,
+    "bbox": [
+      336.9214782714844,
+      213.8037109375,
+      494.0595703125,
+      222.1238250732422
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Mulm2\nMulm2\nMulm2\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P007-B00177",
+    "paper_id": "R039",
+    "pdf_page": 7,
+    "bbox": [
+      336.9214782714844,
+      390.8292541503906,
+      354.302490234375,
+      399.1494140625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Mulm1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P007-B00178",
+    "paper_id": "R039",
+    "pdf_page": 7,
+    "bbox": [
+      336.9214782714844,
+      366.1662292480469,
+      395.40765380859375,
+      374.4866943359375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Mulm2\nMulm2\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P007-B00179",
+    "paper_id": "R039",
+    "pdf_page": 7,
+    "bbox": [
+      378.0266418457031,
+      390.8292541503906,
+      395.40765380859375,
+      399.1494140625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Mulm1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P007-B00180",
+    "paper_id": "R039",
+    "pdf_page": 7,
+    "bbox": [
+      341.58001708984375,
+      434.4006042480469,
+      493.2973937988281,
+      442.31146240234375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "r0\nr1\nrn−1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P007-B00181",
+    "paper_id": "R039",
+    "pdf_page": 7,
+    "bbox": [
+      364.8000183105469,
+      296.3125915527344,
+      418.6725769042969,
+      306.8028564453125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "m−1\n1\nm−1\n1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P007-B00182",
+    "paper_id": "R039",
+    "pdf_page": 7,
+    "bbox": [
+      314.8399963378906,
+      180.35084533691406,
+      326.6908874511719,
+      322.4461975097656
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "(A×B+Q×M)m−1\n1\nconvertm1→m2\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P007-B00183",
+    "paper_id": "R039",
+    "pdf_page": 7,
+    "bbox": [
+      350.7779846191406,
+      455.0544738769531,
+      479.8256530761719,
+      464.0204772949219
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Figure 3: DPS-Lagrange Multiplier.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P007-B00184",
+    "paper_id": "R039",
+    "pdf_page": 7,
+    "bbox": [
+      308.9949645996094,
+      491.5301818847656,
+      521.6221923828125,
+      619.7383422851562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2S(FFTm2) + 2n2/3 XOR. Similarly,\nthe critical path\nof\nthis\narchitecture\ngives\nthe\ndelay\n4D(Mulm1) +\n4D(Mulm2)+2D(FFTm1)+2D(FFTm2)+TX.\nUsing these expressions, (9),(10) and Table 3, we\ncan compute the complexity with respect to the num-\nber of XOR and AND gates and their corresponding\ndelay TX and TA.\nLet r be the degree in t of the coefﬁcients in\nthe DPS representation then degt(m2) must satisfy\ndegt(m2) ≥r. Therefore, this implies that k ≤r×n =\n2n2/3 and thus leads to use n ≈\n√\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P007-B00185",
+    "paper_id": "R039",
+    "pdf_page": 7,
+    "bbox": [
+      308.9949645996094,
+      609.5978393554688,
+      521.6173095703125,
+      723.5303344726562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "k, where k is the\ndegree of the ﬁeld F2k.\nFinally, we obtain the complexity of the DPS-\nLagrange multiplier stated in Table 4. We also give in\nthis table the complexity of the best known method,\nregarding space and time complexity, to perform bi-\nnary ﬁeld multiplication. One can remark that our ap-\nproach decrease the space complexity from k1.58 to\nk1.31, while it is slower by a factor roughly equals to\n5.3.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P007-B00186",
+    "paper_id": "R039",
+    "pdf_page": 7,
+    "bbox": [
+      507.0,
+      760.9800415039062,
+      522.0,
+      772.0499877929688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "235\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P008-B00187",
+    "paper_id": "R039",
+    "pdf_page": 8,
+    "bbox": [
+      237.5419921875,
+      98.83626556396484,
+      357.76708984375,
+      107.8022689819336
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Table 4: Complexity comparison.\n",
+    "overlapping_table_regions": [
+      "R039-P008-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P008-B00188",
+    "paper_id": "R039",
+    "pdf_page": 8,
+    "bbox": [
+      120.90899658203125,
+      118.96019744873047,
+      474.4039611816406,
+      182.22317504882812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Space Complexity\nTime Complexity\nMethod\n# AND\n# XOR\nTA\nTX\nThis paper\n14.5k1.31\n69.6k1.31 −31k +k0.5(8log3(k)+39)\n8\n16log3(k)+20\nFH∗binary\nk1.58\n5.5k1.58 −5k −0.5\n1\n2log2(k)+1\nFH∗ternary\nk1.63\n4.8k1.63 −4k −0.8\n1\n3log3(k)+1\n",
+    "overlapping_table_regions": [
+      "R039-P008-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P008-B00189",
+    "paper_id": "R039",
+    "pdf_page": 8,
+    "bbox": [
+      90.36499786376953,
+      188.28302001953125,
+      213.33717346191406,
+      200.1632080078125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "FH∗= (Fan and Hasan, 2007);\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P008-B00190",
+    "paper_id": "R039",
+    "pdf_page": 8,
+    "bbox": [
+      73.70099639892578,
+      225.15586853027344,
+      180.9093780517578,
+      238.1068572998047
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "8\nCONCLUSION\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P008-B00191",
+    "paper_id": "R039",
+    "pdf_page": 8,
+    "bbox": [
+      73.70097351074219,
+      251.9851837158203,
+      286.3215026855469,
+      457.40704345703125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "In this paper we have presented a novel algorithm to\nperform multiplication in binary ﬁeld, using a Dou-\nble Polynomial System of representation. This system\nenables the use of Fast Fourier Transform in the mul-\ntiplication according to Lagrange representation. The\nresulting multiplier still achieves a logarithmic time\ncomplexity, but asymptotically improves the space\ncomplexity from O(k1.58) to O(k1.31),\nOur method is a ﬁrst approach to reduce the space\ncomplexity of binary ﬁeld multiplier. In particular,\nsome optimizations can be done to reduce the con-\nstant factors in the complexity. For example, a lot of\nmultiplications by a constant are counted as full mul-\ntiplication in the current complexity evaluation.\nFurthermore, one can also reduce the exponent\nin the space complexity by replacing Fan and Hasan\nmultipliers with a quasi-linear approach (e.g. Schön-\nhage’s technique (Schonhage, 1977)).\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P008-B00192",
+    "paper_id": "R039",
+    "pdf_page": 8,
+    "bbox": [
+      73.70099639892578,
+      510.5403137207031,
+      286.32073974609375,
+      529.269287109375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Berlekamp, E. (1982). Bit-serial Reed-Solomon encoder.\nIEEE Transactions on Inf. Th., IT-28.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P008-B00193",
+    "paper_id": "R039",
+    "pdf_page": 8,
+    "bbox": [
+      73.70099639892578,
+      534.7402954101562,
+      286.32080078125,
+      563.2332763671875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Difﬁe, W. and Hellman, M. (1976). New directions in cryp-\ntography. IEEE Transactions on Information Theory,\n24:644–654.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P008-B00194",
+    "paper_id": "R039",
+    "pdf_page": 8,
+    "bbox": [
+      73.70099639892578,
+      566.8364868164062,
+      286.32025146484375,
+      597.197265625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fan, H. and Dai, Y. (2005). Fast bit-parallel GF(2n) mul-\ntiplier for all trinomials.\nIEEE Trans. on Comp.,\n54(4):485–490.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P008-B00195",
+    "paper_id": "R039",
+    "pdf_page": 8,
+    "bbox": [
+      73.70099639892578,
+      602.6682739257812,
+      286.32073974609375,
+      640.92431640625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fan, H. and Hasan, A. (2007).\nA new approach to\nsubquadratic space complexity parallel multipliers\nfor extended binary ﬁelds.\nIEEE Trans. Comput.,\n56(2):224–233.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P008-B00196",
+    "paper_id": "R039",
+    "pdf_page": 8,
+    "bbox": [
+      73.70099639892578,
+      646.2364501953125,
+      286.3169860839844,
+      665.124267578125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Gao, S. (1993). Normal Bases over Finite Fields. Phd the-\nsis, Waterloo University, Canada.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P008-B00197",
+    "paper_id": "R039",
+    "pdf_page": 8,
+    "bbox": [
+      73.70099639892578,
+      670.4364624023438,
+      286.32025146484375,
+      699.0882568359375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Gathen, J. v. and Gerhard, J. (1999). Modern Computer\nAlgebra. Cambridge University Press, New York, NY,\nUSA.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P008-B00198",
+    "paper_id": "R039",
+    "pdf_page": 8,
+    "bbox": [
+      73.70099639892578,
+      704.5592651367188,
+      286.32073974609375,
+      723.2892456054688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Giorgi, P., Jeannerod, C.-P., and Villard, G. (2003).\nOn\nthe complexity of polynomial matrix computations.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P008-B00199",
+    "paper_id": "R039",
+    "pdf_page": 8,
+    "bbox": [
+      328.9200134277344,
+      228.13748168945312,
+      521.6073608398438,
+      247.02626037597656
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "In Proceedings of ISSAC’03, Philadelphia, Pennsyl-\nvania, USA, pages 135–142. ACM Press.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P008-B00200",
+    "paper_id": "R039",
+    "pdf_page": 8,
+    "bbox": [
+      308.9950256347656,
+      251.80831909179688,
+      521.6146850585938,
+      290.0643005371094
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Guajardjo, J. and Paar, C. (1997). Efﬁcient algorithms for\nelliptic curve cryptosystems.\nIn Advances in Cryp-\ntology, Proceedings of Eurocrypt’97, volume 1233 of\nLNCS, pages 342–356. Springer-Verlag.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P008-B00201",
+    "paper_id": "R039",
+    "pdf_page": 8,
+    "bbox": [
+      308.99505615234375,
+      294.8462829589844,
+      521.614501953125,
+      333.1022644042969
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Hasan, M., Wang, M., and Bhargava, V. (1993). A Mod-\niﬁed Massey-Omura Parallel Multiplier for a Class\nof Finite Fields. IEEE Transactions on Computeurs,\n42(10):1278–1280.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P008-B00202",
+    "paper_id": "R039",
+    "pdf_page": 8,
+    "bbox": [
+      308.9950866699219,
+      337.88531494140625,
+      521.6146850585938,
+      376.1413269042969
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "J.-C. Bajard, L.Imbert, T. P. (2005).\nModular num-\nber systems:\nBeyong the mersenne family.\nIn\nSAC’04,Waterloo, Canada, volume 3357 of LNCS,\npages 159–169. Springer-Verlag.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P008-B00203",
+    "paper_id": "R039",
+    "pdf_page": 8,
+    "bbox": [
+      308.9951171875,
+      380.7644958496094,
+      521.6109008789062,
+      399.6533203125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Koblitz, N. (1987). Elliptic curve cryptosystems. Mathe-\nmatics of Computation, 48:203–209.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P008-B00204",
+    "paper_id": "R039",
+    "pdf_page": 8,
+    "bbox": [
+      308.9951477050781,
+      404.2764892578125,
+      521.6149291992188,
+      432.9283142089844
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Mastrovito, E. (1991). VLSI architectures for computations\nin Galois ﬁelds. PhD thesis, Dep.Elec.Eng.,Linkoping\nUniv.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P008-B00205",
+    "paper_id": "R039",
+    "pdf_page": 8,
+    "bbox": [
+      308.99517822265625,
+      437.7102966308594,
+      521.6148681640625,
+      475.96630859375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Miller, V. (1986).\nUse of elliptic curves in cryptogra-\nphy.\nIn Advances in Cryptology, proceeding’s of\nCRYPTO’85, volume 218 of LNCS, pages 417–426.\nSpringer-Verlag.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P008-B00206",
+    "paper_id": "R039",
+    "pdf_page": 8,
+    "bbox": [
+      308.9952087402344,
+      480.7492980957031,
+      521.6148071289062,
+      509.2413024902344
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Montgomery, P. L. (1985). Modular multiplication with-\nout trial division.\nMathematics of Computation,\n44(170):519–521.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P008-B00207",
+    "paper_id": "R039",
+    "pdf_page": 8,
+    "bbox": [
+      308.9952392578125,
+      514.0242309570312,
+      521.6163330078125,
+      542.5162353515625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Mulders, T. and Storjohann, A. (2003). On lattice reduction\nfor polynomial matrices. Journal of Symbolic Compu-\ntation, 35(4):377–401.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P008-B00208",
+    "paper_id": "R039",
+    "pdf_page": 8,
+    "bbox": [
+      308.9952697753906,
+      547.2992553710938,
+      521.6149291992188,
+      575.791259765625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Schonhage, A. (1977). Schnelle multiplikation von poly-\nnomen uber korpern der charakteristik 2. Acta Infor-\nmatica, 7:395–398.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P008-B00209",
+    "paper_id": "R039",
+    "pdf_page": 8,
+    "bbox": [
+      308.99530029296875,
+      580.5742797851562,
+      521.6150512695312,
+      609.0672607421875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Villard, G. (1996). Computing Popov and Hermite forms\nof polynomial matrices. In Proceedings of ISSAC’96,\nZurich, Suisse, pages 250–258. ACM Press.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P008-B00210",
+    "paper_id": "R039",
+    "pdf_page": 8,
+    "bbox": [
+      74.0,
+      40.87101364135742,
+      341.75,
+      50.834014892578125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "SECRYPT 2007 - International Conference on Security and Cryptography\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  },
+  {
+    "evidence_id": "R039-P008-B00211",
+    "paper_id": "R039",
+    "pdf_page": 8,
+    "bbox": [
+      73.0,
+      760.9800415039062,
+      88.0,
+      772.0499877929688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "236\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R039-2007.pdf",
+    "source_sha256": "aff733a95249cb20c5b420140828bbbfa6ac843bad889be28b9227940b83af2a"
+  }
+]

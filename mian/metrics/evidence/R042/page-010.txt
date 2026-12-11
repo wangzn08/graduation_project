@@ -1,0 +1,96 @@
+presented in the previous section. The architecture of our
+binary field multiplier is given in Fig. 3. It is constituted of
+FFT blocks, multipliers modulo ðÞ (referenced by Mult)
+and coefficient reduction block (referenced by CoeffRed).
+As much as possible, all the computations are parallelized.
+6.1
+Complexity Evaluation of Each Block
+We now evaluate the complexity of this architecture block
+by block.
+.
+Complexity of Mult blocks. Since we consider ðÞ ¼
+2=3 þ =3 þ 1 and  ¼ 	m ¼ 	3s, if  is a power of
+three, then we can use the multiplier of Fan and
+Hasan [6] to perform multiplication modulo . The
+complexity (cf. Table 1) of these blocks is easily
+deduced from [6, Table 1].
+.
+Complexity of FFT blocks. The FFT blocks are designed
+using the ternary method presented in the previous
+section. Therefore, their complexities are given in
+(31) and (32).
+.
+Complexity of CoeffRed blocks. Recall that the
+coefficient reduction is performed (Algorithm 3)
+by computing
+W  SRðQÞt þ R
+N times, where (see Lemma 1)
+N 
+r  1 þ deg cðÞ
+r  deg Z  deg cðÞ
+
+
+:
+At each time, to compute W we need only to
+compute SRðQÞ, and no more operation is needed
+since degðSRðQÞtÞ  t and degðRÞ < t. Conse-
+quently, the corresponding architecture of the
+coefficient reduction consists of N circuits perform-
+ing a semireduction.
+The semireduction process (Algorithm 2) consists
+of the following operation:
+B  B þ M  B;
+where B is such that deg B  r þ  and B < r and
+B < . The matrix M is as follows:
+z0ðÞ
+cðÞzm1ðÞ
+  
+cðÞz1ðÞ
+z1ðÞ
+z0ðÞ
+  
+cðÞz2ðÞ
+..
+.
+..
+.
+zm1ðÞ
+zm2ðÞ
+  
+z0ðÞ
+2
+6664
+3
+7775:
+The complexity of the semireduction is thus related
+to Z, the ADPS representation of r, and to cðÞ
+(cf. Section 3.2). We assume here that Z is sparse as
+polynomial in  and has degree 0 in . We also assume
+that deg cðÞ is small relatively to r. Consequently, in
+the matrix M, the zi are equal to 0 or 1 and the matrix
+coefficients are equal to 1, to cðÞ, or to 0. Thus, for
+computing the matrix vector product M  B, we first
+compute cðÞbiðÞ for i ¼ 1; . . . ; m  1, then, for each
+row of the matrix M, we add at most HWðZÞ
+coefficients of fcðÞbiðÞ; i ¼ 1; . . . ; m  1g [ fbiðÞ;
+i ¼ 0; . . . ; m  1g, where HWðZÞ is the number of
+ziðÞ 6¼ 0. We obtain the complexity of the resulting
+architecture in Table 2.
+The architecture for the multiplication by cðÞ
+corresponds to the parallel binary tree of XOR, and
+no AND gates are needed since cðÞ is a constant.
+We, finally, can deduce the complexity of the
+CoeffRed architecture, it is just N times the complex-
+ity of the semireduction architecture.
+1594
+IEEE TRANSACTIONS ON COMPUTERS,
+VOL. 59,
+NO. 12,
+DECEMBER 2010
+Fig. 3. DPS-Lagrange Multiplier.
+TABLE 1
+Complexity of Multipliers Modulo 
+Fig. 2. Ternary FFT circuit.
+TABLE 2
+SR Complexity
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 11:05:21 UTC from IEEE Xplore.  Restrictions apply. 

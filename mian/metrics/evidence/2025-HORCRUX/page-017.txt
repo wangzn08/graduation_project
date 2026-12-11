@@ -1,0 +1,101 @@
+Alessandra Dolmeta, Valeria Piscopo et al.
+17
+we measured clock-cycle reductions for both binary-field multiplications and the entire
+decoding. Note that the binary-field multiplication refers to the inner base multiplication
+operation (schoolbook_mul), which operates on 64-bit words, not the entire polynomial.
+Our accelerator achieves a substantial improvement, with the HQC base multiplication clock
+cycles reduced by a factor of ×215 and the full HQC decoder reduced by ×4.4 (Table 5).
+Compared to the Kintex-7 implementation in [DDMV+25], which required 52 clock cycles
+for a single HQC base multiplication, our solution reduces the cycle count to just 13,
+yielding a ×4 speedup. While their design occupies 905 LUTs and 255 FFs, our version
+uses a comparable 932 LUTs and 363 FFs, with no DSP or BRAM usage in either case.
+However, while [DDMV+25] reports the resource cost of the Karatsuba datapath alone,
+our design includes the necessary CV-X-IF controller logic and tightly coupled instruction
+support. Moreover, our implementation refers to the latest HQC specification, updated
+in August 2025. The ASIC-based work in [LKK23] reports a reduction in Karatsuba
+multiplication by a factor of 7.55, and a reduction in the Reed-Solomon decoder by a
+factor of 2.86. In contrast, our ZCU-102 implementation achieves a much higher reduction:
+the overall vector multiplication for HQC is reduced by a factor of 26.26, and the entire
+decoding stage by a factor of 4.4. Note that [LKK23] reports performance for the full
+coprocessor, while our results focus on the acceleration module alone.
+5
+Results
+This section evaluates the proposed PQC-ISA prototype in terms of code size, execution
+performance, and area overhead for all four supported NIST PQC algorithms.
+Code Size.
+Table 6 compares the .text section size before and after optimization for all
+evaluated schemes. The measurements were obtained using the riscv32-unknown-elf-size
+utility from the GCC toolchain. Results show consistent reductions, with code size im-
+provements ranging from approximately 10% to 15% (1.10×–1.15×), confirming that the
+proposed optimizations effectively decrease the code footprint across all schemes.
+Table 6: Comparison of baseline and optimized code size (.text) in bytes.
+KEM
+Baseline
+Optimized
+SIGN
+Baseline
+Optimized
+ML-KEM-512
+27,564
+24,004
+[1.15×]
+ML-DSA-2
+32,704
+28,472
+[1.15×]
+ML-KEM-768
+27,400
+23,572
+[1.16×]
+ML-DSA-3
+32,424
+28,688
+[1.13×]
+ML-KEM-1024
+28,008
+24,280
+[1.15×]
+ML-DSA-5
+32,072
+28,416
+[1.13×]
+HQC-1
+37,606
+33,654
+[1.12×]
+SLH-DSA-128f-s
+27,624
+24,140
+[1.14×]
+HQC-3
+38,838
+34,870
+[1.11×]
+SLH-DSA-192f-s
+27,596
+24,116
+[1.14×]
+HQC-5
+45,426
+41,430
+[1.10×]
+SLH-DSA-256f-s
+28,000
+24,516
+[1.14×]
+Performance.
+The performance results are reported in Table 7. For each algorithm,
+we executed the full reference flow against the NIST KATs—generated with the official
+KAT framework [Nat20, Nat25c]—to validate correctness. Cycle counts in Table 7 are
+averages, computed over 100 independent simulation runs per operation to ensure statistical
+consistency and mitigate measurement variability. For Sign, cycles are measured from
+API entry to return on the KAT messages and seeds, considering an average-case behavior
+under the KAT-driven randomness.
+Although the accelerator supports all SLH-DSA
+variants, we tested all s variants, and just one r variant. The remaining variants should
+perform similarly, so we omitted them to reduce simulation time. The results in Table 7
+demonstrate substantial performance improvements across all targeted PQC schemes using
+our optimized ISE-based HORCRUX implementation. For lattice-based schemes like
+ML-KEM and ML-DSA, we observe consistent 2× to 2.9× speed-ups, while (binary-field)
+code-based schemes such as HQC benefit from even greater acceleration, achieving up
+to 34× improvement in key generation and encapsulation. Similarly, SLH-DSA exhibits

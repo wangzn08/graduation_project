@@ -1,0 +1,133 @@
+V. GF OPERATOR ARCHITECTURES 
+ 
+This section briefly discusses the six variants of GF operator, 
+particularly the ones widely used in encoding and decoding 
+process, i.e. the multiplication. Variant 1 of multiplier 
+implements Mastrovito's circuit in [12]. Multiplication is 
+proceeding partially in variant 2 by the circuit shown in Fig.1. 
+Variant 3 and 4 are realized based on the NB multiplier in [13]. 
+Multiplier variant 5 and 6 are implemented using parallel and 
+serial structure in [13]. 
+ 
+ 
+ 
+Fig. 1. Serial PB Multiplier GF(2m).  
+ 
+The implementation of six multiplier variants results in 
+delays shown in Table II. It can be seen that the parallel 
+multiplier in dual basis has the biggest combination delay. The 
+best variant is the one having the smallest delay, i.e. 
+polynomial based parallel multiplier or variant 1.  
+ 
+TABLE II  
+DELAY OF GF(24) MULTIPLIER IN NS 
+ 
+Structure 
+Tools 
+PB 
+NB 
+DB 
+Parallel 
+Xilinx 
+12,69 
+13,49 
+17,61 
+Altium 
+11,37 
+11,94 
+14,25 
+Serial 
+Xilinx 
+15,96 
+15,18 
+15,31 
+Altium 
+15,24 
+16,26 
+15,14 
+ 
+VI. RS ENCODER 
+ 
+The Reed Solomon encoder circuit is shown in Fig.2. Based 
+on the same structure, six versions of RS Encoder were 
+implemented, each of which employs multiplier from the 
+variants in Table I and their performance were compared each 
+other. Addition in encoding process can easily be implemented 
+using XOR, bit-serially as well as in parallel. Therefore, 
+performance is totally affected by the delay of each multiplier 
+type in the encoder.  
+ 
+The RS(15,11) 4-bit encodes the information of 11 symbols 
+@4-bit or in total 44 bits. Number of cycle required for the 
+encoding process is 1 cycle initialization plus 11 cycles for 
+parallel multiplication. The serial PB and NB require 1 
+(initialization) + 11 × (1 init + 4 bit) = 56 cycles. Specific for 
+serial DB, 1 (initialization) + 11 × 4 bit = 45 cycles. Synthesis 
+result reports a minimum period as shown in Table III. As 
+consequences the throughput obtained by each version of RS 
+Encoder are shown in Table IV. 
+ 
+ 
+Fig. 2. Block of RS encoding process.  
+ 
+ 
+TABLE III 
+MINIMUM PERIOD OF RS ENCODER IN NS 
+ 
+Tool 
+PB 
+NB 
+DB 
+Xilinx 
+2,50 
+3,80 
+2,76 
+Altium 
+2,11 
+3,69 
+2,55 
+ 
+TABLE IV  
+RS ENCODER THROUGHPUT IN MBPS 
+ 
+Structure 
+Tools 
+PB 
+NB 
+DB 
+Parallel 
+Xilinx 
+36,00 
+33,95 
+26,00 
+Altium 
+40,30 
+38,39 
+32,20 
+Serial 
+Xilinx 
+39,30 
+25,90 
+44,25 
+Altium 
+46,52 
+26,60 
+48,00 
+ 
+It is shown that RS Encoder has the biggest throughput by 
+using multiplier variant 6, i.e. dual based serial structure. In 
+fact Table II shows that the fastest multiplier is performed by 
+variant 1, i.e. polynomial based parallel multiplier.  
+ 
+ 
+VII. RS DECODER 
+ 
+The main function of decoding process is to detect the 
+existence of error and make correction of it (if any). The 
+configuration of RS(15,11) allows the maximum number of 
+error (t) exists in 2 symbols. The decoding process has main 
+process as shown in Fig.3. 
+ 
+ 
+Fig. 3. RS Decoder.  
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 11:05:11 UTC from IEEE Xplore.  Restrictions apply. 

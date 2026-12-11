@@ -1,0 +1,65 @@
+1512
+IEEE TRANSACTIONS ON VERY LARGE SCALE INTEGRATION (VLSI) SYSTEMS, VOL. 31, NO. 10, OCTOBER 2023
+TABLE II
+M-TERM KM IN TERMS OF RECURSIVE PRODUCTS AND RECONSTRUC-
+TION. THE TWO INPUT POLYNOMIALS ARE DENOTED
+AS A
+=
+A0, . . . , AM−1 AND B = B0, . . . , BM−1. PK REPRESENT THE PAR-
+TIAL PRODUCTS
+stration, we chose n and M to be equal. Both of the input
+polynomials are first split into M equal parts denoted as
+A0, A1, . . . , AM−1 and B0, B1, . . . , BM−1. Partial products are
+represented as P0, P1, . . . , PK, where “K” is the number of
+partial products. In Table III, reconstruction signals are given
+for each M-term KM, where M = 5–8.
+The two n-bit operands A(n) and B(n) yield a multipli-
+cation result of 2n −1 bits where the final product is the
+array C[2n −2:0].
+Using the equations in Table III, the theoretical boundaries
+for time and space complexities in terms of XOR and AND
+gates were determined and presented in Table IV. The follow-
+ing nomenclature was used in Table III.
+1) S(XOR,M-KM): Number of XOR gates required also
+called as additive cost.
+2) S(AND,M-KM): Number of AND gates required also
+called as multiplicative cost.
+3) D(M-KM): Combinational delay required to multiply the
+given operands.
+4) D⊕: Combinational delay of an XOR gate.
+5) D⊗: Combinational delay of an AND gate.
+6) n: Operand size (number of bits).
+III. PROPOSED WORK
+This section explores the new delay-optimized recurrence
+reconstruction for all the previously known M-term KM.
+It also presents the space and time complexity overheads
+for all functions. A unique and novel input operand splitting
+strategy is employed in the proposed designs to reduce the
+length of the critical path of each recursion of a given M-
+term KM. This novel modification to the traditional M-term
+KM-based multipliers results in the proposed M-term OFKM-
+based multipliers. Furthermore, the delay was optimized by
+including two-term OFKMs at the final stage of each design
+to reduce the need for excessive zero-padding in the hardware
+implementations. To summarize, the three proposed novelties
+of these designs are a modified input operand splitting strategy,
+overlap-free reconstruction to reduce the critical path of each
+recursion in the multipliers, and the use of two-term OFKMs
+for the final multiplication stage. These novel design concepts
+are subsequently detailed.
+A. Stage I: Splitting the Operands
+This process contains the splitting of the input operand A
+and B of size n into M parts. Instead of splitting each of the
+operands into higher and lower bounds as is the case in tradi-
+tional KM, the OFKM engages a different splitting technique.
+The two-term overlap-free splitting involves splitting the input
+operands into two parts based on the parity of the polynomial
+exponents [30].
+Algorithm 1 presents a splitting strategy for all the M-term
+where M can be any number greater than 1. The inputs to
+the algorithm are the input polynomials A and B, the size of
+polynomials n, and the number parts M into which the input
+operands will be split. This algorithm returns the array A and
+B of size M −1. The first step involves the zero padding to
+the input operands A and B such that the number of bits in
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 11:05:26 UTC from IEEE Xplore.  Restrictions apply. 

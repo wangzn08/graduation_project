@@ -1,0 +1,142 @@
+given Ai for 0 5 i 5 s + t-1.  Note  that ( 8 )  has 
+a form  which  is  identical  to  the  syndrome  computa- 
+tion (1). However,  in ( 8 )  the  polynomial  is 
+shorter  than  in (1). Also  since N > s + t-1, 
+( 8 )  is  evaluated  over 
+a wider  range of field  ele- 
+ment  than  was  needed  for 
+(1). 
+These  differences 
+make it  inefficient  to  implement 
+(8) in  a  manner 
+similar  to  that  used  for  the  syndrome  computa- 
+tions. A better  method  is  to  evaluate  Ai(aiIk 
+sequentially  for  each 
+k at  the  ith  cell. This 
+is  illustrated  in  Fig. 5. The polynomial  coeffi- 
+cient A;  is multiplied  by a
+'
+ 
+at  the  initializa- 
+tion of  cell i. From  then on a feedback  loop  com- 
+putes  the  quantities 
+Ai(a'Ik 
+recursively  for  k 
+= 1, 
+2, 3 ,  ..., N-1. 
+The  summation shown at  the  bottom 
+of the  figure  is  implemented  quite  simply  since 
+all  quantities  are  binary. 
+Fig. 4. The Structure  of a  Recursive  Cell  That 
+Performs The Modified  Euclid's  Algorithm 
+CONCLUSION 
+An improved  VLSI  architecture 
+of a  pipeline  Reed- 
+Solomon decoder  is  presented  herein.  Compared 
+with 
+the  previous  design  in  [2],  this  architecture  not 
+only now  corrects  erasures, 
+it  is  also  simpler, 
+more  regular,  smaller  in  chip  area  and  operates 
+equally as fast. 
+Since  the  new 
+RS decoder  has  a  pipeline  design, 
+the  interconnections  are  short  and  simple.  By 
+determining  the  size 
+of the  major  building  blocks, 
+such as  registers,  latches,  multipliers  and  other 
+basic cells,  estimates  of 
+the  transistor  counter 
+of  the  functional  blocks  for 
+a (255,223)  Reed- 
+Solomon decoder  are  given  in  Table 
+2. 
+It  appears 
+feasible  to  integrate  the  entire  (255,233) 
+RS 
+decoder  onto  a  single  chip  with  current  technology. 
+Note  that  the  functional  block,  called  "delay 
+II", takes  about  half  of  all  the  transistors. 
+The 
+rest of the  decoder,  which  actually  performs  the 
+decoding  operations,  takes  approximately 
+60 
+thousand  transistors. If the  delay I1 circuitry 
+is  implemented on another  chip,  then  it  is  certain 
+that  such a pipeline  design  of 
+a (255,223)  RS 
+decoder  could  be  fabricated 
+on a single  chip  with 
+present  technology. 
+Table 2. Estimates  of  Transistor  Counts  for  VLSI 
+(255,223)  Reed-Solomon  Decoder 
+Estimated 
+Functional 
+ 
+Block 
+ 
+Transistor 
+ 
+Counts 
+Transform 
+ 
+a
+'
+ 
+generation 
+500 
+2X  Polynomial 
+Expansion/Multiplication 
+2 x 9,800 
+Delay 
+ 
+I 
+ 
+8,200 
+Modified 
+ 
+Euclid's 
+ 
+Algorithm 
+ 
+20,000 
+3X Polynomial 
+ 
+Evaluations 
+ 
+3 
+x 2,500 
+Delay I1 
+65,000 
+Miscellaneous 
+2,000 
+Total 
+ 
+124,800 
+References 
+R.  P. Brent  and H. T. Kung, "Systolic  VLSI 
+arrays  for  polynomial  GCD  computations,"  Dep. 
+Computer  Science,  Carnegie-Melon 
+Univ., 
+Pittsburgh,  PA,  Rep.,  1982. 
+H. M. Shao, T.  K. Truong, L. J. Deutsch, 
+J. H. Yuen and I. S .  Reed, "A  VLSI Design  of 
+a  Pipeline  Reed-Solomon  Decoder,''  IEEE  Trans. 
+on Computer, Vol. C-34, No. 5,  May  1985. 
+H.  M. Shao,  "A  VLSI  Syndrome  Computing  Chip 
+for  Reed-Solomon  Decoding,"  to  be  published 
+by  JPL  TDA  progress  report. 
+I. S .  Reed, T. K. Truong  and R.  L. Miller, 
+"Decoding  of B. C. H. and R. S. codes  with 
+errors  and  erasures  using  continued  frac- 
+tions,"  Electronic  Letters,  August  1979, 
+Vol. 
+15, No. 17,  pp.  542-544. 
+I. S .  Hsu and H. M. Shao, "A VLSI  chip  for 
+the  implementation  of  the  modified  Euclid's 
+Algorith,"  to  be  published  by  the  JPL  TDA 
+Progress  Report. 
+41. 5. 4 
+2154 
+ICASSP 86, TOKYO 
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 11:06:53 UTC from IEEE Xplore.  Restrictions apply. 

@@ -1,0 +1,161 @@
+)
+(r
+δ
+)
+(r
+γ
+)
+(r
+δ
+)
+(
+,
+24
+~ r
+LSB
+θ
+)
+(
+24
+~ r
+δ
+)
+(
+24
+~ r
+δ
+)
+(r
+γ
+ 
+Figure 2. Simplified boundary cell. 
+B. Folded RiBM (FRiBM) Architecture 
+Figure 3 shows the proposed folded architecture with its 
+initial values indicated in the folded PE (FPE) cells. The 
+architecture consists of 2 FPE cells together with a boundary 
+cell. More specifically, each FPE cell is derived from a folding 
+structure of 12 PE1 cells, in which the 12 pairs of registers in 
+each FPE cell share the same arithmetic resources. In Fig. 3, 
+three extra registers, denoted as Di for 0 ≤ i ≤ 5, are employed 
+to reduce the critical path delay, and the signal SEL is 
+introduced to control the folded dataflow. Hence, (12+2) clock 
+cycles are needed to complete the operations in each iteration. 
+After initializing the registers in Fig. 3, the schedule in 
+each iteration of the proposed FRiBM architecture for 
+resource sharing is described as follows. 
+Proposed Control Scheme 
+// Initialization:  each pair registers are initialized with si 
+for i = 0 step 1 until 11 do 
+begin 
+if i = 0 
+SEL=1; // outer transfer between two FPE cells 
+   else 
+      SEL=0; // inner update between two adjacent PE1 cells 
+   shift operation; // inner data propagation 
+end 
+ 
+At the end of the 16-th iteration, we can obtain both the 
+coefficients of Ω(h)(x) and Λ(x) at the positions of 
+0
+~δ  to 
+7
+~δ  and 
+8
+~δ  to 
+16
+~δ
+, respectively. The total number of clock cycles 
+needed to calculate Ω(h)(x) and Λ(x) is 16×(12+2) = 224. As 
+described above, the increased cycle counts resulting from 
+adopting the folding scheme do not lead to performance 
+degradation. The architecture designed based on the proposed 
+folding scheme can efficiently handle the data flow, and can 
+operate at high speeds with a significant hardware reduction as 
+compared to conventional parallel architectures. 
+)
+(
+1ˆ
+r
+δ
+)
+(
+0ˆ
+r
+δ
+)
+(
+11
+ˆ
+r
+δ
+SEL
+)
+(
+13
+ˆ
+r
+δ
+)
+(
+12
+ˆ
+r
+δ
+)
+(
+23
+ˆ
+r
+δ
+SEL
+)
+(
+24
+ˆ r
+δ
+)
+(
+~ r
+θ
+)
+(r
+δ
+)
+(r
+γ
+)
+(
+~ r
+θ
+Figure 3. Proposed FRiBM architecture. 
+C. Hardware Utilization 
+Figure 4 depicts the overall architecture of the proposed 
+RS decoder, in which the FIFO is employed to compensate for 
+the delays of the three main blocks. Since the total number of 
+clock cycles spent in the KES unit is 224, which is less than 
+the codeword length 255, there is no performance degradation 
+in the proposed FRiBM architecture. Figure 5 draws the 
+timing relationship among the three units of the RS(255,239) 
+decoder. Compared with the original RiBM architecture, the 
+idle time of the developed KES unit could be greatly reduced. 
+This implies that the hardware utilization of the proposed 
+decoder can be improved with the pipelining strategy, and the 
+proposed decoder has the advantage of low area requirement. 
+ 
+Figure 4. Proposed RS decoder architecture 
+ 
+Figure 5. Pipelining strategy with the FRiBM architecture. 
+IV. 
+SIMULATION RESULTS AND COMPARISON 
+From the proposed architecture, a low-complexity 
+RS(255,239) decoder has been coded in Verilog hardware 
+description language and synthesized using the Design 
+Compiler from Synopsys. Simulation results show that the 
+proposed design can operate up to 425MHz with a total gate 
+count of 12,668 when implemented in the TSMC 0.18μm 
+technology. To show the effectiveness of the proposed FRiBM 
+architecture, Table I lists the complexity analysis of related 
+works. From this table, one can see that the proposed FRiBM 
+architecture possesses the lowest hardware complexity as 
+compared with the related studies, and has a lower critical path 
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 11:09:16 UTC from IEEE Xplore.  Restrictions apply. 

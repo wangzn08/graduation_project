@@ -1,0 +1,84 @@
+26 Side-Channel Sensitivity Analysis on HQC: Towards a Fully Masked Implementation
+Reed-Muller code of HQC is indeed made of n1 independent Reed-Muller codes. Our new
+attack can be performed independently on each of the n1 Reed-Muller decoders. Indeed, a
+decoding failure in a single of these decoders leads to an erroneous codeword at the input
+of the Reed-Solomon code.
+As is done in the state of the art, we consider a ciphertext of the form (u, v) = (1, v),
+such that the HQC decoder decodes v −y. Because y has a small Hamming weight,
+the Reed-Muller decoder decodes it as the zero codeword, which is also a Reed-Solomon
+error-free codeword. We consider this as a Decoding Success case.
+As the Reed-Muller code is public, and its parameters known, it is easy to chose vector v
+just above the Reed-Muller error Correcting Capability (CC): O(v) = Decoding Failure.
+We then call our oracle to obtain O(v −y) with two possible outcomes:
+• O(v −y) = Decoding Failure means that the Hamming weight of v −y is larger
+than the Reed-Muller error CC.
+• O(v −y) = Decoding Success means that the Hamming weight of v −y is smaller
+than the Reed-Muller error CC.
+In the second case, since decoding v alone leads into a Decoding Failure, we know
+that v −y has a smaller Hamming weight than v, in other words v ∩y ̸= ∅.
+Find collisions with y
+Table 8 shows the parameters of the Reed-Muller code for the
+different HQC security levels. The codes are specified by their length n, dimension k and
+minimal distance d using the common [n, k, d] notation.
+Table 8: Parameters of HQC Reed-Muller codes
+Security
+Non-duplicated code
+Multiplicity
+Duplicated code
+HQC-128
+[128, 8, 64]
+3
+[384, 8, 192]
+HQC-192
+[128, 8, 64]
+5
+[640, 8, 320]
+HQC-256
+[128, 8, 64]
+5
+[640, 8, 320]
+The input v −y of the Reed-Muller decoder is a vector of length mul × 128, where
+mul = 3 or 5 depending on the security level (see Table 8).
+It is composed of mul
+blocks of length 128, and is first transformed by ExpandAndSum into a 128-components
+vector z = ExpandAndSum(v −y) where the 3 or 5 multiplicity has been removed. The
+transformation is defined component-wise as:
+zj =
+mul
+X
+i=1
+(v −y)i·128+j
+(5)
+Since the multiplicity is removed with a maximum-likelihood decoding strategy, for
+which no exact formula exists, we cannot precisely determine the decoding pattern of the
+duplicated Reed-Muller code. However, we can do this for the non-duplicated Reed-Muller
+code used after ExpandAndSum: z is further processed by the Reed-Muller decoder that
+detects an error if any component of z is different from 0 and mul.
+The minimal distance d of the Reed-Muller codes does not depend on the security
+level, it is always 64. So their error CC is always
+ d
+2
+
+−1 = 31. We can leverage this to
+construct our chosen-ciphertext attack and identify the non-zero coordinates of y with a
+dichotomous strategy.
+To build vector v we first select a set I of 32 positions from 128. Next we choose a set
+B of
+ mul
+2
+
++ 1 blocks of v and in each of these blocks, we set to 1 the locations in I.
+vi =
+
+
+
+
+
+1 if i mod 128 ∈I and
+$
+i
+mul
+%
+∈B
+0 otherwise
+(6)

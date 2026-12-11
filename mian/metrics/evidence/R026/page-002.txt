@@ -1,0 +1,131 @@
+mains the development of standalone SHA-3 implementations 
+aimed at achieving faster computation and higher   efficiency. 
+Reference [9] presents a SHA-3 hardware architecture de- 
+signed for Kyber-768, where each module employs a finite 
+state machine with datapath (FSMD) structure. The required 
+mode information is stored in separate ROMs, and the control 
+signals are managed by a dedicated controller. Implemented 
+using Synopsys 65 nm technology, the design achieved a   
+frequency of 312.5 MHz and an area of 340,048 µ𝑚𝑚2 .  
+However, this architecture lacks flexibility in its padding 
+mechanism, making it difficult to adapt to varying input   
+lengths. 
+Similarly, [10] also presented a SHA-3 hardware design 
+for Kyber-768, employing a divider-based architecture to 
+allow the padding mechanism to dynamically accommodate 
+different input lengths. This design, implemented using 
+Synopsys 65 nm technology, achieved a frequency of 400 
+MHz, an area of 130,069 µ𝑚𝑚2, and 67.7 kGE (where GE 
+represents the size  of a standard NAND gate). 
+However, neither of these works includes an architecture  
+for rejection sampling. In the cryptographic operations of 
+CRYSTALS-KYBER, the sampling mechanism is crucial for 
+ensuring both security and computational efficiency. 
+Especially in the computation of the Module-LWE (Learning 
+With Errors) problem, the quality of random sampling directly 
+impacts the system’s security and resistance to attacks. 
+Therefore, our work further integrates Rejection Sampling 
+into the SHA-3 hardware architecture to enhance the overall 
+performance 
+of 
+CRYSTALS-KYBER 
+in 
+hardware  
+implementations. 
+III. FUNDAMENTAL STRUCTURE 
+SHA-3 is a secure hash algorithm based on the Keccak 
+algorithm. Keccak utilizes a sponge function. Fig. 1 presents 
+the structure of the sponge function, which constitutes the  
+core computational framework in SHA-3. After the input 
+message is processed with the appropriate suffix and padding, 
+it undergoes a bitwise XOR operation with the r-bit input 
+blocks. The result is then concatenated with the c-bit and 
+passed through the permutation function f. The output is 
+subsequently truncated to obtain the desired number of bits.   
+If the required output length is not met, the permutation 
+function f is reapplied, and the output is truncated again. This 
+process is repeated until the output length satisfies the specified 
+requirement. 
+In the CRYSTALS-KYBER encryption process, rejection 
+sampling is a critical mechanism for generating random values 
+that fall within a valid range, typically less than the prime mod- 
+ulus q. Values outside this range are discarded and regenerated. 
+This technique ensures uniform distribution and plays a vital 
+role in maintaining the security of lattice-based cryptographic 
+systems. 
+IV. THE PROPOSED DESIGN 
+This section introduces the SHA-3 scheme  proposed  in  
+this paper, which is specifically  designed  and  constructed 
+for CRYSTALS-KYBER, as shown in TABLE I. ”FUNC” 
+represents the functions in CRYSTALS-KYBER that utilize 
+SHA-3, while ”MODE” corresponds to the specific SHA-3 
+algorithm used. 
+ 
+ 
+Fig. 1.   Sponge function 
+ 
+TABLE I 
+CONFIGURATION MAPPING OF  SHA-3 MODES AND   FUNCTIONS 
+ 
+SHA-3 
+Function 
+MODE 
+FUNC 
+r 
+r/64 
+SHA3 256 
+H(pk) 
+H(c) 
+H(m) 
+G(d) 
+01 
+– 
+1088 
+17 
+SHA3 512 
+G(m∥H(pk)) 
+G(m∥h) 
+00 
+– 
+576 
+9 
+SHAKE-128 
+XOF 
+10 
+– 
+1344 
+21 
+SHAKE- 256 
+PRF 
+KDF 
+11 
+00 
+01 
+1088 
+17 
+ 
+The proposed circuit architecture is shown in Fig. 2, 
+which consists of two main modules: Data Process and SHA-
+3 Permutation. TABLE II describes the external input and 
+output ports of the proposed hardware design. The Data 
+Process module is responsible for handling the input string. 
+The input string is provided in 64-bit segments, which are 
+collected and padded by the Data Process module before 
+being passed to the SHA-3 Permutation module. The SHA-
+3 Permutation module performs the Keccak computation 
+along with Rejection Sampling on the padded data. 
+ 
+ 
+Fig. 2.   Proposed SHA-3 hardware  core 
+ 
+A. Padding 
+The padding logic fills input messages that do not reach 
+the full r-bit length to ensure alignment with the SHA-3 
+specification. The proposed architecture supports dynamic 
+padding by appending 64-bit segments per cycle until a 
+complete r-bit block is formed. As shown in Table III, the 
+val_bytelen signal indicates the number of valid bytes in 
+the final input data. Fig. 3 illustrates the padding mechanism 
+979-8-3315-8907-3/25/$31.00 
+©2025 IEEE
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 11:04:42 UTC from IEEE Xplore.  Restrictions apply. 

@@ -1,0 +1,94 @@
+Buschkowski et al.
+5
+Table 1. Latency and RAM demand of multiplication using the masked barrel shifter approach
+[DR24] for all HQC parameter sets assuming a 64-bit RAM data width, both with (p) and without
+(s) pipelining across support indices, compared to the average latency of our approach for C = 1
+and C = 4 (see Section 3.3).
+Variant
+n
+ω
+Masked barrel shifter
+This work
+Lat. (s) Lat. (p)
+RAM [kB]
+Lat. (C = 1) Lat. (C = 4) RAM [kB]
+HQC-1
+17 669
+66
+274 230
+22 160 15.5 / 68.7
+19 054
+4 954
+6.6 / 13.3
+HQC-3
+35 851 100
+897 600
+64 515 31.4 / 148.1
+57 246
+14 358 13.5 / 26.9
+HQC-5
+57 637 131 1 888 496
+131 546 50.5 / 237.9
+119 518
+30 154 21.6 / 43.2
+3.2
+Analysis of Previous Masked Designs
+Demange and Rossi [DR24] proposed different ways of implementing a masked sparse-
+dense polynomial multiplication routine for software implementations of BIKE. They
+either convert the sparse vector to a dense representation and apply a Boolean-masked
+multiplication, or utilize a Boolean-masked barrel shifter to implement the Rotate-and-Add
+technique. Similarly, Banegas et al. [BSZ26] suggest converting the sparse vector to
+a Boolean-masked dense vector, so that each masked product requires two full-length
+unmasked multiplications.
+While the barrel shifter technique by Demange and Rossi would technically also be
+applicable to hardware implementations, it is only practical when storing the dense vector
+in a large register, which would require 2·n flip-flops in addition to the area and randomness
+demand of the masked AND-gadgets in each shifter stage. When operating over a regular
+w-bit single-port RAM instead, each of the log2 n rotation stages requires ⌈n/w⌉clock
+cycles, and pipelining between subsequent support entries, which would reduce the total
+latency to (⌈log2 n⌉+ ω −1) · ⌈n/w⌉, requires a separate result RAM for each rotation
+stage. Therefore, we conclude that this approach either introduces a significant latency or
+a significant area overhead, as shown in Table 1.
+3.3
+Proposal of a Hardware-Friendly Masked Multiplication Technique
+Instead of relying on a Boolean sharing of the support indices, we convert them to an
+arithmetic sharing modulo n, such that si = s(0)
+i,A + s(1)
+i,A mod n. The core idea is that
+rotation by si is equivalent to subsequent rotation by both arithmetic shares individually,
+i.e., vdense ≪si =
+
+vdense ≪s(0)
+i,A
+
+≪s(1)
+i,A. Since each rotation offset is now statistically
+independent of the secret support entry, RAM addresses can be considered public. However,
+this alone would not be secure, considering issue (2), since an attacker can simply compare
+the rotated dense vector against the non-rotated version to recover si. Therefore, the dense
+vector needs to be Boolean-masked after the first rotation is performed. Intuitively, an
+adversary then either needs to probe all arithmetic shares of si directly or all Boolean shares
+of the rotated vector in order to recover the rotation offset, as we prove in Section 3.5.
+Furthermore, the addition of the second sparse secret vector vsparse,2 to the multiplication
+result can be efficiently integrated into this routine. As the weight of both sparse vectors is
+identical in HQC, each iteration can be assigned a pair of support indices (si, s′
+i) from both
+vectors. We also convert the value s′
+i to an arithmetic sharing modulo n, choosing the same
+random share as for si. As a result, si = s(0)
+i,A + s(1)
+A
+mod n and s′
+i = s′(0)
+i,A + s(1)
+A
+mod n
+with s(1)
+A
+being the common arithmetic share. Addition is now implemented by XORing
+a single 1-bit at position s′(0)
+i,A after already having performed the rotation of the public
+vector by s(0)
+i,A. Since the position of the one bit is a single share which is independent of
+the secret support entry, this insertion can happen unmasked by flipping the respective bit
+in one share of the Boolean-masked intermediate rotation output. After this intermediate

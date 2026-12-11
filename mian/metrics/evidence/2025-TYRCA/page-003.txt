@@ -1,0 +1,82 @@
+Fig. 1: Common tightly-coupled approach vs CV-X-IF
+information leakage [9], using classical dense-dense multipli-
+cation is significantly more complex and slower than sparse-
+dense multiplication. This is because dense-dense multiplica-
+tion processes all terms, whereas sparse-dense multiplication
+can skip many zero terms, thereby reducing the number of
+operations and execution time. Nevertheless, existing FPGA
+implementations are detailed and compared in Table II, offering
+insights into performance metrics and resource utilization for
+KeyGen (K), Encaps (E), and Decaps (D) operations. Our
+proposal pioneers tightly-coupled acceleration using the latest
+version of HQC, from round 4 (2024) [9], that employs dense-
+dense polynomial multiplication.
+III. CV-X-IF
+Adding a custom instruction to a RISC-V processor typically
+involves several key steps: defining the instruction format
+and opcode, designing the coprocessor, and updating some
+hardware components of the CPU such as the decoder, datapath,
+and control signals. Additionally, software modifications are
+required, including updating the assembler, compiler (to support
+intrinsic functions), simulators, debugging tools, and software
+libraries and drivers. The Core-V eXtension interface (CV-
+X-IF) is a RISC-V extension interface designed to simplify
+the integration of custom coprocessors and instruction set
+extensions into existing RISC-V processors without altering
+the CPU or the toolchain. This interface includes dedicated
+channels for offloading instructions to accelerators, regardless
+of their type, and for writing back the resulting data using
+organized and standardized signals. The CV-X-IF was first
+introduced as a feature of the CV32E40X core [11], a standard-
+compliant 32-bit RISC-V processor, supporting the base RISC-
+V integer instruction set (RV32I, RV32E) along with many
+other standard extensions. Recently, the CV-X-IF was success-
+fully integrated into the CV32E40P core, resulting in a variant
+labeled CV32E40PX 2.
+Fig.1 shows the key differences between the traditional
+approach and the CV-X-IF approach. In a standard RISC-
+V core, adding a custom instruction requires modifications
+to the decode and execution stages to recognize and handle
+new custom opcodes, ensuring correct operand routing and the
+integration of the Coprocessor with the existing datapath. In
+contrast, with the CV-X-IF, the RISC-V core is equipped with
+a dispatcher that sends instructions to the interface. This setup
+does not modify the CPU but simply redirects all necessary
+signals to the CV-X Interface.
+2https://github.com/esl-epfl/cv32e40px
+Hardware accelerators can be connected to the interface
+through a dedicated controller. In our work, we implemented
+the CV-X-IF controller, which works in parallel with the core’s
+decoding unit. This controller is responsible for decoding
+incoming instructions, directing them to the appropriate accel-
+erator, tracking the identification of the offloaded instruction,
+and managing the destination register address for the result.
+Specifically, as shown in Fig.3, the CV-X-IF controller exam-
+ines the instruction opcode extracted from the issue request
+signal (issue req), which is coming directly from the decoding
+stage of the core. If there is a match with one of the custom
+instruction opcodes, it activates a valid signal of the response
+package (issue resp), indicating the accelerator’s readiness
+to receive data. Upon validation, the accelerator samples its
+inputs from the core’s register file, ensuring synchronous and
+efficient data transfer. Subsequently, the co-processor activates
+the appropriate block from the range of integrated accelerators.
+After executing the instruction, if the core is prepared to
+receive the result and the result is valid (result ready and
+result valid), it is written back into the register file, at the
+destination address previously saved. This is done through
+the result interface (result). Notably, instructions offloaded
+by the RISC-V core during its decode stage are speculative,
+necessitating thorough verification before the accelerator can
+write back results through the commit and result interfaces.
+IV. TYRCA
+In this section, we describe the proposed architecture. In
+subsection IV-A we provide an overview of the complete
+SoC. Details on TYRCA and the methodology for the choice
+of the accelerators are presented in subsection IV-B. The
+integration method is explained in subsection IV-C, showing the
+simplicity of this new approach, which allows the addition of
+custom instructions without modifying the CPU’s decode unit,
+maintaining efficiency and reducing integration complexity.
+Fig. 2: SoC architecture
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 10:43:39 UTC from IEEE Xplore.  Restrictions apply. 

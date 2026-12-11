@@ -1,0 +1,124 @@
+Low-Hardware Digit-Serial Sequential Polynomial …
+409
+Table 1 Comparison of area complexities for GF(2m)
+Design
+XOR
+AND
+Register
+[4]
+lm + 3l
+lm
+2m + l
+[5]
+lm + (l2 + l)/2
+lm
+2m + l
+[6]
+lm + (l2 + l)/2
+lm
+2m + l
+[7]
+69/20mlog6
+4 −
+1/4mlog2
+4 −11/5
+mlog6
+4
+2m −1
+[8]
+lm + l2/2 + 3l/2 −1
+lm
+2m
+[Proposed]
+lm + (2l −1)
+lm
+2m
+Table 2 Comparison of time complexities for GF(2m)
+Design
+Critical path
+Latency (clock cycles)
+[4]
+TA + (⌈log2l+1
+2
+⌉)TX
+s + 2
+[5]
+TA + (⌈logl
+2⌉+ 2)TX
+s
+[6]
+TA + (⌈logl
+2⌉+ 2)TX
+s + 1
+[7]
+TA + (1 + 3 logm
+4 )TX
+s + 1
+[8]
+TA + (⌈logl
+2⌉+ 2)TX
+s + 1
+[Proposed]
+TA + (⌈logl
+2⌉+ 2)TX
+s
+Table 3 Area and time complexities comparison for GF(2409) over x409 + x87 + 1 with l = 8
+Design
+Area (in terms
+of number of
+NAND gate
+equivalents)
+Latency
+(clock cycles)
+Critical path
+delay (ns)
+Delay (ns)
+Area-delay
+product
+(NAND
+equivalents ×
+delay (ns))
+[4]
+13,780
+54
+0.27
+14.58
+200,913
+[5]
+13,804
+52
+0.23
+11.96
+165,096
+[6]
+13,804
+53
+0.23
+12.19
+168,271
+[7]
+23,299
+53
+0.59
+31.27
+728,560
+[8]
+13,788
+53
+0.23
+12.19
+168,076
+[Proposed]
+13,732
+52
+0.23
+11.96
+164,235
+ﬁeld to be GF(2409) over an irreducible polynomial x409 + x87 + 1 with a digit-size
+l = 8, the complexities presented in Tables1 and 2 are computed and presented in
+Table3.
+We have 65 nm standard library statistics to estimate the time and area require-
+ments. With this technology, the NAND gate equivalents for XOR gate, AND gate,
+and register are assumed to be 2, 1.25, and 3.75 [11]. The delays for XOR gate and
+AND gate are assumed to be 0.04 and 0.03 [11]. It is observed from Table3, the
+proposed multiplier requires marginally less hardware when compared with other

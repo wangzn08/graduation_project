@@ -1,0 +1,96 @@
+1472 
+Mi 
+M3 
+M4 
+hi5 
+M6 
+Transistor I Wn I L, I Transistor I Wp I Lp 
+M1 
+I 6.4 I 1.0 I M11 
+I 6.4 I 1.0 
+2.4 
+2.0 
+M12 
+6.9 
+1.0 
+6.9 
+1.0 
+M13 
+2.4 
+1.0 
+2.4 
+2.0 
+M14 
+6.9 
+1.0 
+6.9 
+1.0 
+M15 
+2.4 
+1.0 
+6.4 
+1.0 
+M16 
+6.4 
+1.0 
+L 
+I 
+1 
+I 
+Table 1: RAM cell device sizes. 
+top half is constructed from p-channel devices while the 
+bottom half consists solely of n-channel devices. Transis- 
+tors M2 and M4 are sized to be weak compared to M3 and 
+M5 while M13 and M15 are sized to be weak compared 
+to Mi2 and M14. The other transistors are sized using 
+the nortnal design considerations for a RAM cell to allow 
+the cell to be written and read to meet the performance 
+required. 
+Nodes N1 and N2 can store 0’s that cannot be upset 
+whde N11 and N12 can store 1’s that cannot be upset. 
+If N11 is storing a 0 and is hit driving the node to a 1, 
+M14 turns off but node N12 remains at a 1. M2 turns on 
+but is weak and cannot over drive N1 keeping M13 on and 
+restoring NI1 to a 0. If N1 is storing a 1 and is hit driving 
+the node to a 0, M5 turns off leaving node N2 at a 0. M13 
+turns on but is weak and cannot over drive N11 keeping 
+M2 on and restoring N1 to a 1. 
+The memory cell was designed for the desired write time, 
+read time and recovery time resulting in the device sizes 
+shown in Table 1. The layout was drawn and is shown 
+in Figure 2. The cell is 21pm by 31pm or 54.3pm2 per 
+transistor. The density for an unhardened static RAM 
+cell in this process is 40.4pm2 per transistor. The higher 
+complexity of the interconnect for the feedback between 
+sections and the increased number of metal/diffusion and 
+metal/poly contacts resulted in the increased area per de- 
+vice over the unhardened static RAM cell. 
+After layout was complete, parasitics were extracted and 
+SPICE simulations run to verify functionality and perfor- 
+mance. The write time, which was measured from the 
+midpoint of a 2ns transition on the input to the midpoint 
+of the transition on the internal node, was less than 0.5ns. 
+For the read time simulation, the data lines were loaded 
+with 1pF and precharged to Vdd. The clock was transi- 
+tioned in 2ns and the read time was measured from the 
+midpoint of the clock transition to the point in time when 
+a 0.5V differential existed between the data lines. The read 
+time under these conditions was less than 1.5ns. The sim- 
+ulations were performed under worst case speed conditions 
+(Vdd = 4.3V, Tj = 14OOC and 3a parameters). 
+SPICE simulations were also performed depositing 5pC 
+on N11 and removing 5pC from node N1 verifying the cell 
+recovery. Figure 3 shows the response of N11 during the 
+recovery from a particle strike. Figure 4 shows the response 
+of N1 during the recovery from an SEU. Both simulations 
+show a recovery time of only a few nanoseconds. 
+Figure 2: RAM cell layout. 
+time( ns) 
+0 
+2 
+4 
+6 
+8 
+10 12 14 16 18 20 
+Figure 3: RAM cell N11 recovery from an SEU. 
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 11:07:55 UTC from IEEE Xplore.  Restrictions apply. 

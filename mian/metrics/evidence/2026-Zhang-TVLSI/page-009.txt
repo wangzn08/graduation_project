@@ -1,0 +1,50 @@
+3840
+IEEE TRANSACTIONS ON VERY LARGE SCALE INTEGRATION (VLSI) SYSTEMS, VOL. 34, NO. 12, DECEMBER 2026
+TABLE II
+SAMPLER RESOURCE UTILIZATION
+Fig. 10. FGOES.
+proposed scheme initiates polynomial multiplications as soon
+as a small batch of sparse indices becomes available, while
+the remaining indices are sampled concurrently. In particular,
+once four sparse indices—matching the four-way parallelism
+of the PPAM—are sampled and written into the MBspi, the
+PPAM immediately launches the ﬁrst batch of sparse-dense
+polynomial multiplications without waiting for all ω indices
+to be generated. As illustrated in Fig. 10, this technique
+eﬀectively hides the majority of the sampling overhead and
+signiﬁcantly enhances intermodule execution overlap.
+A batch size of 4 is selected to match the four-shifter
+architecture of the PPAM, ensuring the full and parallel
+utilization of all shifters during each multiplication round.
+At dual-candidate iteration j, the PSM service interval is
+τPSM( j) = max(19, j) cycles, whereas the PPAM consumes
+a batch of four indices every ⌈n/128⌉clock cycles (e.g., 139
+clock cycles for HQC-1). Since the generation throughput of
+the PSM exceeds the batch consumption rate of the PPAM,
+the pipeline remains fully saturated. For larger values of ω,
+a greater proportion of the sampling latency can be masked,
+yielding a more signiﬁcant relative latency reduction.
+Furthermore, in the encapsulation algorithm, the encoded
+message Encode(m) must be added to the result of a poly-
+nomial multiplication, as illustrated in (4). Previous designs
+[10], [17] execute the encoding operation independently and
+allocate a dedicated RAM block to store its output. The
+polynomial multiplication is then performed, followed by the
+polynomial addition only after the multiplication completes.
+This sequential approach incurs higher memory overhead and
+prevents the overlapping execution of diﬀerent modules. On
+the contrary, our design concurrently executes the encoding
+operation and the polynomial multiplication, utilizing a hand-
+shake mechanism to stream the output data from the encoding
+module. During the output phase of the PPAM, the encoded
+data is synchronously added to the PPAM output by reusing
+the reduction XOR units within the PPAM. This strategy
+eﬀectively reduces memory overhead and enables overlapped
+execution across modules.
+1) Fig. 11(a) illustrates the hardware scheduling ﬂow for
+the KeyGen algorithm. The blue box represents the poly-
+nomial multiplication stage, which employs FGOES for
+y · h. By partially overlapping the y sampling stage, this
+scheme eﬀectively masks most of the sampling latency,
+thereby signiﬁcantly reducing the overall execution time.
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 10:32:41 UTC from IEEE Xplore.  Restrictions apply. 

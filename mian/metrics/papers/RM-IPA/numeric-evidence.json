@@ -1,0 +1,2239 @@
+[
+  {
+    "evidence_id": "RM-IPA-P001-B00001",
+    "paper_id": "RM-IPA",
+    "pdf_page": 1,
+    "bbox": [
+      54.42499923706055,
+      211.05892944335938,
+      299.9455871582031,
+      387.5630798339844
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "In this work, we present a simpliﬁcation and a corresponding\nhardware architecture for hard-decision recursive projection-\naggregation (RPA) decoding of Reed-Muller (RM) codes.\nIn particular, we transform the recursive structure of RPA\ndecoding into a simpler and iterative structure with mini-\nmal error-correction degradation. Our simulation results for\nRM(7, 3) show that the proposed simpliﬁcation has a small\nerror-correcting performance degradation (0.005 in terms of\nchannel crossover probability) while reducing the average num-\nber of computations by up to 40%. In addition, we describe\nthe ﬁrst fully parallel hardware architecture for simpliﬁed RPA\ndecoding. We present FPGA implementation results for an\nRM(6, 3) code on a Xilinx Virtex-7 FPGA showing that our\nproposed architecture achieves a throughput of 171 Mbps at a\nfrequency of 80 MHz.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P001-B00002",
+    "paper_id": "RM-IPA",
+    "pdf_page": 1,
+    "bbox": [
+      129.51600646972656,
+      405.5525207519531,
+      222.36740112304688,
+      415.5151062011719
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1. INTRODUCTION\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P001-B00003",
+    "paper_id": "RM-IPA",
+    "pdf_page": 1,
+    "bbox": [
+      54.09600067138672,
+      428.0074462890625,
+      299.8630065917969,
+      723.5169067382812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Reed-Muller (RM) codes were ﬁrst proposed in 1954 [1]. Re-\ncently, there has been a renewed interest in RM codes because,\nin some cases, they were shown to be capable of achieving the\nShannon capacity of the binary erasure channel (BEC) [2] and\nthe binary symmetric channel (BSC) [3]. The oldest decoding\nalgorithm for RM codes is based on majority voting [1], and\nit guarantees correction of the error patterns with a weight\nless than half of the minimum distance. A wide variety of\nalgorithms has been proposed afterward to improve decoding\ncapacity. For example, the Sidel’nikov-Pershakov algorithm\n[4] corrects most of the corrupted codewords with a number\nof errors less than (1 −ε)n/2, where n indicates blocklength\nof the RM codes and ε ≥n−1/3. Some hardware architec-\ntures are also available for the aforementioned methods. A\nparallel decoding architecture for majority-logic decoding al-\ngorithms was provided in [5], and a low-area decoder for the\nReed decoding method was introduced in [6].\nSuccessive-cancellation (SC) decoding [7] and SC list\n(SCL) decoding [8], make use of the decomposable struc-\nture of RM codes to provide recursive decoding methods with\nreasonable complexity. The work of [9] improved the perfor-\nmance of SC and SCL decoding methods by exploring several\ncarefully selected permutations of the factor graph of RM\ncodes. The work of [10] exploits the symmetric structure of\nRM codes and applies an iterative decoding method to provide\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P001-B00004",
+    "paper_id": "RM-IPA",
+    "pdf_page": 1,
+    "bbox": [
+      314.85400390625,
+      193.78231811523438,
+      560.7396850585938,
+      490.507080078125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "near maximum likelihood (ML) performance. Other works\nfocused on special cases of RM codes. For example, [11] is\na modiﬁed version of the Sidel’nikov-Pershakov algorithm\nthat improves error-correcting performance for second-order\nRM codes. Moreover, the work of [12] provided a new ML\ndecoder with a lower complexity for RM codes of order m−3,\nwhere m = log2 n.\nThe main drawback of the aforementioned algorithms is\nthat they have poor error-correcting performance for short\nblocklength RM codes. For this reason, the authors of [13] pro-\nposed a new algorithm called recursive projection-aggregation\n(RPA) decoding that improves the error-correcting perfor-\nmance of RM codes in the regimes of interest of ultra-reliable\nlow-latency communications (URLLC) and of the Internet of\nThings (IoT), i.e., low rate and short blocklength RM codes.\nThe RPA algorithm is highly parallelizable. However, it has a\nhigh complexity and its recursive structure is not particularly\namenable to hardware implementations.\nContributions: In this paper, we present a simpliﬁed ver-\nsion of the RPA algorithm to make a trade-off between the\nerror-correcting performance and computations. We simplify\nthe RPA algorithm by carefully removing computations in the\nrecursion levels to make the structure suitable for hardware\nimplementations. Moreover, we propose the ﬁrst fully parallel\nhardware architecture for RPA decoding.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P001-B00005",
+    "paper_id": "RM-IPA",
+    "pdf_page": 1,
+    "bbox": [
+      374.61199951171875,
+      511.3375244140625,
+      499.5928039550781,
+      521.3001098632812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2. REED-MULLER CODES\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P001-B00006",
+    "paper_id": "RM-IPA",
+    "pdf_page": 1,
+    "bbox": [
+      314.90399169921875,
+      534.6982421875,
+      558.9962768554688,
+      580.4088134765625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The focus of this paper is on the BSC, so all operations and\nvectors are in F2. RM codes are denoted by RM(m, r), where\nm indicates the code length n = 2m and r is the order. RM\ncodes are linear block codes with rate R = k\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P001-B00007",
+    "paper_id": "RM-IPA",
+    "pdf_page": 1,
+    "bbox": [
+      315.2130126953125,
+      567.5557250976562,
+      560.2372436523438,
+      592.3180541992188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "n, k = Pr\ni=0\n\u0000n\ni\n\u0001\n,\nand with the following recursively deﬁned generator matrix:\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P001-B00008",
+    "paper_id": "RM-IPA",
+    "pdf_page": 1,
+    "bbox": [
+      318.11602783203125,
+      604.0013427734375,
+      463.9624328613281,
+      627.8295288085938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "G(m,r) =\n\u0014\nG(m−1,r)\nG(m−1,r)\n0\nG(m−1,r−1)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P001-B00009",
+    "paper_id": "RM-IPA",
+    "pdf_page": 1,
+    "bbox": [
+      464.4600524902344,
+      604.0013427734375,
+      546.4022827148438,
+      626.6835327148438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "\u0015\n,\nG(1,1)=\n\u0014\n1\n1\n0\n1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P001-B00010",
+    "paper_id": "RM-IPA",
+    "pdf_page": 1,
+    "bbox": [
+      547.3760986328125,
+      628.3704833984375,
+      558.9925537109375,
+      638.3330688476562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "(1)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P001-B00011",
+    "paper_id": "RM-IPA",
+    "pdf_page": 1,
+    "bbox": [
+      315.2131042480469,
+      658.0425415039062,
+      521.7876586914062,
+      668.005126953125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2.1. Recursive Aggregation Projection Decoding\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P001-B00012",
+    "paper_id": "RM-IPA",
+    "pdf_page": 1,
+    "bbox": [
+      314.85400390625,
+      677.8172607421875,
+      559.25732421875,
+      723.5410766601562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "As Algorithm 1 shows, the RPA algorithm has three main\nsteps: projection (line 6), recursive decoding (line 7), and\naggregation (line 9). Let us consider a noisy received vector y\nof the transmitted codeword c of length n.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P001-B00013",
+    "paper_id": "RM-IPA",
+    "pdf_page": 1,
+    "bbox": [
+      10.940000534057617,
+      222.8399658203125,
+      37.619998931884766,
+      555.0
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "arXiv:2012.00581v1  [cs.IT]  1 Dec 2020\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P002-B00014",
+    "paper_id": "RM-IPA",
+    "pdf_page": 2,
+    "bbox": [
+      54.06700134277344,
+      74.19644927978516,
+      280.87744140625,
+      84.66909790039062
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Algorithm 1 The RPA decoding of RM codes RM(m, r)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P002-B00015",
+    "paper_id": "RM-IPA",
+    "pdf_page": 2,
+    "bbox": [
+      53.82701110839844,
+      88.35308837890625,
+      264.5166931152344,
+      247.18157958984375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Input: The noisy codeword y, m, r, Nmax\nOutput: The decoded codeword c\n1: if r = 1 do\n2:\nc ←order-1-decoding (y, m)\n3: else\n4:\nfor j = 1 : Nmax do\n5:\nfor i = 1 : 2m −1 do\n6:\nyi ←Proj(y, i, m)\n7:\nˆyi ←RPA(yi, m −1, r −1, Nmax)\n8:\nend for\n9:\nˆy ←Agg(y, y1, y2, . . . , yn−1, ˆy2, ˆy2, . . . , ˆyn−1)\n10:\nif y = ˆy do\n11:\nbreak\n--RPA converges to a ﬁxed point\n12:\nend if\n13:\ny ←ˆy\n14:\nend for\n15: end if\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P002-B00016",
+    "paper_id": "RM-IPA",
+    "pdf_page": 2,
+    "bbox": [
+      54.06700134277344,
+      263.1253967285156,
+      228.78021240234375,
+      273.5980529785156
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Algorithm 2 The projection function Proj\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P002-B00017",
+    "paper_id": "RM-IPA",
+    "pdf_page": 2,
+    "bbox": [
+      53.826995849609375,
+      277.3768310546875,
+      147.11776733398438,
+      304.4686584472656
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Input: yin(0 to n−1), i, m\nOutput: yout(0 to n/2 −1)\n1: n ←2m\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P002-B00018",
+    "paper_id": "RM-IPA",
+    "pdf_page": 2,
+    "bbox": [
+      53.826995849609375,
+      305.73114013671875,
+      259.91766357421875,
+      436.30859375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2: if i < n/2 do\n3:\nyout(0 to n/4−1) ←Proj(yin(0 to n/2−1), m−1, i)\n4:\nyout(n/4 to n/2−1) ←Proj(yin(n/2 to n−1), m−1, i)\n5: else\n6:\nfor j=1 : n/2−1 do\n7:\nytmp(2j) ←yin(j)\n8:\nytmp(2j+1) ←yin(bi2de(de2bi(j)⊕de2bi(i))\n9:\nend for\n10:\nytmp(0) ←yin(0)\n11:\nytmp(1) ←yin(i)\n12:\nfor t=0 : n/2−1 do\n13:\nyout(t) ←ytmp(2t) ⊕ytmp(2t + 1)\n14:\nend for\n15: end if\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P002-B00019",
+    "paper_id": "RM-IPA",
+    "pdf_page": 2,
+    "bbox": [
+      54.06700134277344,
+      460.6817932128906,
+      299.9010009765625,
+      724.8045043945312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "In the projection step, y is transformed into n −1 distinct\nvectors of length n/2. For hard-decision decoding, each trans-\nformed vector yi, i ∈{1, 2, . . ., n−1}, is obtained by taking\nthe modulo-2 sum over speciﬁc coordinates of the input vector\ncorresponding to the i-th projection, as shown on lines 2-11 of\nAlgorithm 2. Next, on line 13, a binary XOR operation sums\nevery two adjacent bits to convert each n-bit input vector y to\nan n/2-bit vector yi.\nIn the recursive decoding step, each vector yi, produced\nin the projection step, is recursively decoded by RPA for\nRM(m−1, r−1) until ﬁrst-order RM codes are reached, which\ncan be decoded efﬁciently using the fast Hadamard transform\n(FHT) [14]. Each ˆyi is a decoded vector of yi.\nIn the aggregation step, for each coordinate ˆy(z), Algo-\nrithm 4 ﬁnds the corresponding coordinates in yi that were\noriginally created with y(z). These coordinates together with\ntheir decoded value in ˆyi represent n −1 estimations for each\ncoordinate of vector ˆy (see line 3-6 in Algorithm 3). Next, in\nline 7 of Algorithm 3, per-coordinate majority voting is per-\nformed to produce an estimate ˆy of the transmitted codeword.\nThis procedure is repeated for multiple iterations. In [13],\nthe maximum number of iterations is set to Nmax = ⌈m/2⌉.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P002-B00020",
+    "paper_id": "RM-IPA",
+    "pdf_page": 2,
+    "bbox": [
+      314.85400390625,
+      73.58841705322266,
+      490.02569580078125,
+      84.06106567382812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Algorithm 3 The aggregation function Agg\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P002-B00021",
+    "paper_id": "RM-IPA",
+    "pdf_page": 2,
+    "bbox": [
+      314.61505126953125,
+      87.5001220703125,
+      495.7066345214844,
+      171.95225524902344
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Input: m, yin, y1, y2. . ., yn−1, ˆy1, ˆy2, . . ., ˆyn−1\nOutput: yout\n1: for z = 0 : 2m −1 do\n2:\nvote(z) ←0\n3:\nfor i = 1 : 2m −1 do\n4:\nInd ←FindIndex(z, i, m)\n5:\nvote(z) ←yi(Ind) ⊕ˆyi(Ind) + vote(z)\n6:\nend for\n7:\nyout(z) ←yin(z) ⊕1\nh\nvote(z) > 2m−1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P002-B00022",
+    "paper_id": "RM-IPA",
+    "pdf_page": 2,
+    "bbox": [
+      463.3609924316406,
+      159.81393432617188,
+      480.22296142578125,
+      173.60792541503906
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2\ni\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P002-B00023",
+    "paper_id": "RM-IPA",
+    "pdf_page": 2,
+    "bbox": [
+      315.2129821777344,
+      174.72776794433594,
+      348.62054443359375,
+      182.7706298828125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "8: end for\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P002-B00024",
+    "paper_id": "RM-IPA",
+    "pdf_page": 2,
+    "bbox": [
+      314.614990234375,
+      199.07241821289062,
+      530.5972290039062,
+      333.9156188964844
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Algorithm 4 The function FindIndex\nInput: Index z, branch number i, m\nOutput: Ind\n1: if i ≥2m−1 do\n2:\nif z < 2m−1 do\n3:\nInd ←z\n4:\nelse\n5:\nInd ←bi2de(de2bi (z)⊕de2bi(i))\n6:\nend if\n7: else\n8:\nif z < 2m−1 do\n9:\nInd ←FindIndex(z, i, m −1)\n10:\nelse\n11:\nInd ←FindIndex(z −(2m−1), i, m −1) + 2m−2\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P002-B00025",
+    "paper_id": "RM-IPA",
+    "pdf_page": 2,
+    "bbox": [
+      314.6148681640625,
+      335.2897644042969,
+      358.23760986328125,
+      352.7496337890625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "12:\nend if\n13: end if\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P002-B00026",
+    "paper_id": "RM-IPA",
+    "pdf_page": 2,
+    "bbox": [
+      329.760986328125,
+      377.7485046386719,
+      544.445068359375,
+      399.6070861816406
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "3. ITERATIVE PROJECTION-AGGREGATION\nDECODING\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P002-B00027",
+    "paper_id": "RM-IPA",
+    "pdf_page": 2,
+    "bbox": [
+      314.4649963378906,
+      413.93829345703125,
+      560.6491088867188,
+      723.5650634765625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "As can be seen on line 4 of Algorithm 1, RPA decoding per-\nforms multiple iterations at each level of the recursion. After\neach aggregation, if ˆy ̸= y, y will be updated by ˆy, and the\nwhole procedure from projection to aggregation will iterate\nagain. Unfortunately, having iterations on each recursion level\nmakes the RPA structure complicated, especially for hard-\nware implementations, as it requires very complicated control\ncircuitry and memory structures.\nIn the case of a noisy received vector y with only one\nerror, for all projected vectors at each recursion level, it can\nbe veriﬁed from Algorithm 2 that there exists exactly one\nerror for every level of the recursion and for all projections,\nwhich is corrected in level r = 1 because FHT decoding\nguarantees the correction of one error. However, the condition\nfor skipping the remaining iterations is not satisﬁed (see line\n10 in Algorithm 1), and as a result, RPA runs another iteration\nat this level. This additional iteration is unnecessary because\nit performs projection, ﬁrst-order decoding, and aggregation\non the already corrected codewords. More generally, and\nmotivated by the above example, if the iteration loops for a\nrecursion level run more than once but stop before reaching\nNmax, the last iteration always runs only to check the stop\ncondition. We call these iterations ineffective.\nBased on our simulations of various RM codes, at low\nchannel crossover probabilities, more than 50% of internal\niterations are ineffective. Motivated by this observation, we\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P003-B00028",
+    "paper_id": "RM-IPA",
+    "pdf_page": 3,
+    "bbox": [
+      467.6881103515625,
+      100.29194641113281,
+      491.9226379394531,
+      105.68798065185547
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "m\nr=3\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P003-B00029",
+    "paper_id": "RM-IPA",
+    "pdf_page": 3,
+    "bbox": [
+      137.3216552734375,
+      175.93128967285156,
+      141.76893615722656,
+      191.62646484375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "ROU(m,1)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P003-B00030",
+    "paper_id": "RM-IPA",
+    "pdf_page": 3,
+    "bbox": [
+      134.64990234375,
+      216.6311798095703,
+      135.84561157226562,
+      218.9895782470703
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P003-B00031",
+    "paper_id": "RM-IPA",
+    "pdf_page": 3,
+    "bbox": [
+      134.64990234375,
+      221.57260131835938,
+      135.84561157226562,
+      223.93099975585938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "3\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P003-B00032",
+    "paper_id": "RM-IPA",
+    "pdf_page": 3,
+    "bbox": [
+      134.64990234375,
+      226.50559997558594,
+      135.85130310058594,
+      228.87522888183594
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "4\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P003-B00033",
+    "paper_id": "RM-IPA",
+    "pdf_page": 3,
+    "bbox": [
+      134.64990234375,
+      231.447021484375,
+      135.85130310058594,
+      233.816650390625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "5\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P003-B00034",
+    "paper_id": "RM-IPA",
+    "pdf_page": 3,
+    "bbox": [
+      134.64990234375,
+      246.28250122070312,
+      135.85130310058594,
+      248.65213012695312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "8\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P003-B00035",
+    "paper_id": "RM-IPA",
+    "pdf_page": 3,
+    "bbox": [
+      134.64990234375,
+      251.2435760498047,
+      135.84561157226562,
+      253.6019744873047
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "9\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P003-B00036",
+    "paper_id": "RM-IPA",
+    "pdf_page": 3,
+    "bbox": [
+      134.64990234375,
+      211.6678466796875,
+      135.85130310058594,
+      214.0374755859375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P003-B00037",
+    "paper_id": "RM-IPA",
+    "pdf_page": 3,
+    "bbox": [
+      134.64990234375,
+      206.73486328125,
+      135.84561157226562,
+      209.09326171875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "0\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P003-B00038",
+    "paper_id": "RM-IPA",
+    "pdf_page": 3,
+    "bbox": [
+      160.9876708984375,
+      230.1751708984375,
+      162.18338012695312,
+      232.5335693359375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P003-B00039",
+    "paper_id": "RM-IPA",
+    "pdf_page": 3,
+    "bbox": [
+      159.71636962890625,
+      244.05606079101562,
+      163.42132568359375,
+      245.74063110351562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "(n/2)-\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P003-B00040",
+    "paper_id": "RM-IPA",
+    "pdf_page": 3,
+    "bbox": [
+      161.15390014648438,
+      245.93435668945312,
+      162.013671875,
+      247.63015747070312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P003-B00041",
+    "paper_id": "RM-IPA",
+    "pdf_page": 3,
+    "bbox": [
+      160.9876708984375,
+      222.91127014160156,
+      162.18338012695312,
+      225.26966857910156
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P003-B00042",
+    "paper_id": "RM-IPA",
+    "pdf_page": 3,
+    "bbox": [
+      160.9876708984375,
+      215.6344757080078,
+      162.18907165527344,
+      218.0041046142578
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "0\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P003-B00043",
+    "paper_id": "RM-IPA",
+    "pdf_page": 3,
+    "bbox": [
+      134.89697265625,
+      168.430419921875,
+      153.1953125,
+      171.05123901367188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Projection Unit(1)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P003-B00044",
+    "paper_id": "RM-IPA",
+    "pdf_page": 3,
+    "bbox": [
+      137.34410095214844,
+      144.49656677246094,
+      141.7913818359375,
+      160.13613891601562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "ROU(m,2)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P003-B00045",
+    "paper_id": "RM-IPA",
+    "pdf_page": 3,
+    "bbox": [
+      135.03173828125,
+      136.95852661132812,
+      153.32589721679688,
+      139.56692504882812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Projection Unit(2)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P003-B00046",
+    "paper_id": "RM-IPA",
+    "pdf_page": 3,
+    "bbox": [
+      137.34410095214844,
+      103.41032409667969,
+      141.7913818359375,
+      120.49247741699219
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "ROU(m,n-1)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P003-B00047",
+    "paper_id": "RM-IPA",
+    "pdf_page": 3,
+    "bbox": [
+      134.91943359375,
+      96.45189666748047,
+      155.28106689453125,
+      99.07271575927734
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Projection Unit(n-1)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P003-B00048",
+    "paper_id": "RM-IPA",
+    "pdf_page": 3,
+    "bbox": [
+      169.55429077148438,
+      192.08836364746094,
+      177.2786102294922,
+      195.7405242919922
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "PU(1)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P003-B00049",
+    "paper_id": "RM-IPA",
+    "pdf_page": 3,
+    "bbox": [
+      169.55429077148438,
+      183.2271728515625,
+      177.24403381347656,
+      186.86585998535156
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "PU(2)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P003-B00050",
+    "paper_id": "RM-IPA",
+    "pdf_page": 3,
+    "bbox": [
+      168.45370483398438,
+      168.1558380126953,
+      178.27574157714844,
+      174.62718200683594
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "PU\n(n/2 -1)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P003-B00051",
+    "paper_id": "RM-IPA",
+    "pdf_page": 3,
+    "bbox": [
+      169.68907165527344,
+      160.69879150390625,
+      177.40611267089844,
+      164.3374786376953
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "PU(1)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P003-B00052",
+    "paper_id": "RM-IPA",
+    "pdf_page": 3,
+    "bbox": [
+      169.68907165527344,
+      151.81771850585938,
+      177.37879943847656,
+      155.45640563964844
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "PU(2)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P003-B00053",
+    "paper_id": "RM-IPA",
+    "pdf_page": 3,
+    "bbox": [
+      168.58847045898438,
+      136.7418975830078,
+      178.41050720214844,
+      143.21774291992188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "PU\n(n/2 -1)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P003-B00054",
+    "paper_id": "RM-IPA",
+    "pdf_page": 3,
+    "bbox": [
+      169.55429077148438,
+      120.260009765625,
+      177.27134704589844,
+      123.89868927001953
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "PU(1)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P003-B00055",
+    "paper_id": "RM-IPA",
+    "pdf_page": 3,
+    "bbox": [
+      169.55429077148438,
+      111.37443542480469,
+      177.24403381347656,
+      115.01311492919922
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "PU(2)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P003-B00056",
+    "paper_id": "RM-IPA",
+    "pdf_page": 3,
+    "bbox": [
+      168.45370483398438,
+      96.3031005859375,
+      178.27574157714844,
+      102.77445983886719
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "PU\n(n/2 -1)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P003-B00057",
+    "paper_id": "RM-IPA",
+    "pdf_page": 3,
+    "bbox": [
+      286.50872802734375,
+      201.6612548828125,
+      312.9891662597656,
+      212.62301635742188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Matrix for \nRM(m-r+1,1)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P003-B00058",
+    "paper_id": "RM-IPA",
+    "pdf_page": 3,
+    "bbox": [
+      270.1346740722656,
+      229.11083984375,
+      276.5707092285156,
+      233.57159423828125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "(t-1)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P003-B00059",
+    "paper_id": "RM-IPA",
+    "pdf_page": 3,
+    "bbox": [
+      270.1346740722656,
+      248.09263610839844,
+      276.5707092285156,
+      252.5533905029297
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "(t-1)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P003-B00060",
+    "paper_id": "RM-IPA",
+    "pdf_page": 3,
+    "bbox": [
+      328.7789611816406,
+      226.01290893554688,
+      337.837158203125,
+      236.2969970703125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "G\n(t-1)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P003-B00061",
+    "paper_id": "RM-IPA",
+    "pdf_page": 3,
+    "bbox": [
+      321.1459045410156,
+      224.37535095214844,
+      322.171875,
+      226.15428161621094
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P003-B00062",
+    "paper_id": "RM-IPA",
+    "pdf_page": 3,
+    "bbox": [
+      321.1459045410156,
+      228.9125518798828,
+      322.171875,
+      230.6914825439453
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P003-B00063",
+    "paper_id": "RM-IPA",
+    "pdf_page": 3,
+    "bbox": [
+      320.1237487792969,
+      242.9857940673828,
+      323.1905212402344,
+      244.7647247314453
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "t+1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P003-B00064",
+    "paper_id": "RM-IPA",
+    "pdf_page": 3,
+    "bbox": [
+      354.2650146484375,
+      222.93357849121094,
+      355.2909851074219,
+      224.71250915527344
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P003-B00065",
+    "paper_id": "RM-IPA",
+    "pdf_page": 3,
+    "bbox": [
+      354.2650146484375,
+      227.44110107421875,
+      355.2909851074219,
+      229.22003173828125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P003-B00066",
+    "paper_id": "RM-IPA",
+    "pdf_page": 3,
+    "bbox": [
+      365.48272705078125,
+      196.65628051757812,
+      369.12139892578125,
+      207.066162109375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": " (m-1,1)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P003-B00067",
+    "paper_id": "RM-IPA",
+    "pdf_page": 3,
+    "bbox": [
+      364.9649963378906,
+      210.99603271484375,
+      378.8101501464844,
+      216.26539611816406
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Agg(1)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P003-B00068",
+    "paper_id": "RM-IPA",
+    "pdf_page": 3,
+    "bbox": [
+      365.9532775878906,
+      146.13766479492188,
+      379.7984619140625,
+      151.40701293945312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Agg(2)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P003-B00069",
+    "paper_id": "RM-IPA",
+    "pdf_page": 3,
+    "bbox": [
+      363.9317932128906,
+      105.66484832763672,
+      381.7214660644531,
+      110.92072296142578
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Agg(n-1)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P003-B00070",
+    "paper_id": "RM-IPA",
+    "pdf_page": 3,
+    "bbox": [
+      219.93768310546875,
+      226.16737365722656,
+      232.89041137695312,
+      229.38644409179688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "FHT(t-1)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P003-B00071",
+    "paper_id": "RM-IPA",
+    "pdf_page": 3,
+    "bbox": [
+      219.80984497070312,
+      247.08253479003906,
+      232.76339721679688,
+      250.30755615234375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "FHT(t-1)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P003-B00072",
+    "paper_id": "RM-IPA",
+    "pdf_page": 3,
+    "bbox": [
+      113.03500366210938,
+      275.9289245605469,
+      500.3824768066406,
+      286.1220703125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 1. An example of the proposed hardware architecture for IPA decoding for RM(m, 3) codes.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P003-B00073",
+    "paper_id": "RM-IPA",
+    "pdf_page": 3,
+    "bbox": [
+      54.06700134277344,
+      305.4914245605469,
+      262.88385009765625,
+      315.9640808105469
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Algorithm 5 The IPA decoding of RM(m, r) codes\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P003-B00074",
+    "paper_id": "RM-IPA",
+    "pdf_page": 3,
+    "bbox": [
+      53.82696533203125,
+      319.64910888671875,
+      276.0806579589844,
+      592.6016845703125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Input: The noisy codeword y, m, r, Nmax\nOutput: The decoded codeword c\n1: y(1,0) ←y;\nntmp ←1\n2: for j = 1 : Nmax do\n3:\nfor l = 1 : r −1 do\n--Projection loop\n4:\nntmp ←ntmp × (2m −1)\n5:\nfor i = 1 : ntmp do\n6:\nytmp ←y(⌈i/(2m−1)⌉,l−1)\n7:\ny(i,l) ←Proj(ytmp, mod(i, 2m −1), m)\n8:\nend for\n9:\nm ←m −1\n10:\nend for\n11:\nfor t : 1 : ntmp do\n--First-order decoding\n12:\nˆy(t,r−1) ←order-1-decoding (y(t,r−1), m)\n13:\nend for\n14:\nfor l = r −2 : 0 do\n--Aggregation loop\n15:\nm ←m + 1;\nt ←2m −1;\nntmp ←ntmp/t\n16:\nfor i = 1 : ntmp do\n17:\nd ←(i −1) × t\n18:\nˆy(i,l) ←Agg(y(i,l), y(d+1,l+1), . . ., y(d+t,l+1),\nˆy(d+1,l+1), . . ., ˆy(d+t,l+1))\n19:\nend for\n20:\nend for\n21:\nif y(1,0) = ˆy(1,0) do\n22:\nbreak\n--IPA converges to a ﬁxed point\n23:\nend if\n24:\ny(1,0) ←ˆy(1,0)\n25: end for\n26: c ←ˆy(0,1)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P003-B00075",
+    "paper_id": "RM-IPA",
+    "pdf_page": 3,
+    "bbox": [
+      54.06700134277344,
+      618.3402709960938,
+      299.8553771972656,
+      723.5410766601562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "present a simpliﬁcation of RPA by removing iterations on\nthe internal levels of the RPA recursion. Effectively, our pro-\nposed iterative projection-aggregation (IPA) algorithm sets\nNmax = 1 for all recursive decoding steps of the RPA algo-\nrithm except for the ﬁrst one. Moreover, in Algorithm 5, we\nshow an iterative structure that is more convenient for a hard-\nware implementation. As we show in Section 5, this reduces\ncomplexity and hardware implementation signiﬁcantly, with\nonly a small penalty in the error-correcting performance.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P003-B00076",
+    "paper_id": "RM-IPA",
+    "pdf_page": 3,
+    "bbox": [
+      315.2130126953125,
+      305.77459716796875,
+      560.23583984375,
+      375.1420593261719
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "It can be shown that the complexity of RPA decoding with\ninternal iterations is O(nr(log2 n)r+1). For the IPA algorithm,\nthe complexity is O(nr(log2 n)2) as we remove the internal\niterations. We also show in the Section 5 that the overall calls\nto the ﬁrst-order decoder, which is a more practical complexity\nmeasure, are decreased signiﬁcantly.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P003-B00077",
+    "paper_id": "RM-IPA",
+    "pdf_page": 3,
+    "bbox": [
+      330.6920166015625,
+      394.197509765625,
+      543.1644897460938,
+      404.16009521484375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "4. PROPOSED HARDWARE ARCHITECTURE\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P003-B00078",
+    "paper_id": "RM-IPA",
+    "pdf_page": 3,
+    "bbox": [
+      314.8840026855469,
+      416.99029541015625,
+      560.734375,
+      701.1290283203125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Our proposed fully parallel IPA architecture, which is shown\nin Fig. 1, consists of three main components and a control unit.\nThe ﬁrst component is the projection, including r −1 levels\nof the projection for RM(m, r) codes (line 3 of Algorithm 5).\nThe second component, which we call the ﬁrst-order decoder,\nhas parallel decoders for all RM(m−r+1, 1) codes generated\nin the innermost level of the RPA (line 11 of Algorithm 5).\nThe third component is the aggregation unit performing r −1\nlevels of aggregation (line 14 of Algorithm 5).\nThe projection component performs r −1 levels of pro-\njection, as described in Section 2.1. Each projection level has\nparallel projection units, each consisting of a re-ordering unit\n(ROU) and an XOR unit. The re-ordering unit ROU(m,i) ﬁnds\nthe coordinates for i-th projection of the input vector y with\nlength of 2m based on lines 2-11 of Algorithm 2. Then, an\nXOR unit is assigned to each projection branch for performing\nthe sum operations as described in lines 12-13 of Algorithm 2.\nThe ﬁrst-order decoder component provides ﬁrst-order\ndecoders (FODs) for all RM(m−r+1, 1) codes, obtained in\nthe innermost level of projection, in parallel. Each FOD was\ndesigned based on the decoding method proposed in [14],\nand consists of three sub-units: FHT, Argmax, and Generator\nmatrix. The ﬁrst unit gives the vector l, which is the result of\nthe FHT on a binary input vector y:\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P003-B00079",
+    "paper_id": "RM-IPA",
+    "pdf_page": 3,
+    "bbox": [
+      402.1809997558594,
+      713.2188110351562,
+      558.9924926757812,
+      724.1515502929688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "l=(1 −2y)H2m,\n(2)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P004-B00080",
+    "paper_id": "RM-IPA",
+    "pdf_page": 4,
+    "bbox": [
+      79.552001953125,
+      187.89736938476562,
+      284.6632995605469,
+      205.11553955078125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "0\n0.02\n0.04\n0.06\n0.08\n0.1\n10−5\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P004-B00081",
+    "paper_id": "RM-IPA",
+    "pdf_page": 4,
+    "bbox": [
+      79.552001953125,
+      165.17233276367188,
+      99.716064453125,
+      176.5054931640625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "10−4\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P004-B00082",
+    "paper_id": "RM-IPA",
+    "pdf_page": 4,
+    "bbox": [
+      79.552001953125,
+      142.44839477539062,
+      99.716064453125,
+      153.780517578125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "10−3\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P004-B00083",
+    "paper_id": "RM-IPA",
+    "pdf_page": 4,
+    "bbox": [
+      79.552001953125,
+      119.72335052490234,
+      99.716064453125,
+      131.05548095703125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "10−2\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P004-B00084",
+    "paper_id": "RM-IPA",
+    "pdf_page": 4,
+    "bbox": [
+      79.552001953125,
+      96.9983139038086,
+      99.716064453125,
+      108.33148193359375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "10−1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P004-B00085",
+    "paper_id": "RM-IPA",
+    "pdf_page": 4,
+    "bbox": [
+      85.77799987792969,
+      74.36476135253906,
+      99.716064453125,
+      85.60650634765625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "100\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P004-B00086",
+    "paper_id": "RM-IPA",
+    "pdf_page": 4,
+    "bbox": [
+      218.96400451660156,
+      147.97366333007812,
+      255.58511352539062,
+      154.34439086914062
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "RPA RM(6, 3)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P004-B00087",
+    "paper_id": "RM-IPA",
+    "pdf_page": 4,
+    "bbox": [
+      218.96400451660156,
+      156.06866455078125,
+      255.58511352539062,
+      170.534423828125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "IPA RM(6, 3)\nRPA RM(7, 3)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P004-B00088",
+    "paper_id": "RM-IPA",
+    "pdf_page": 4,
+    "bbox": [
+      205.9199981689453,
+      172.25765991210938,
+      268.6290588378906,
+      187.1049346923828
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "IPA RM(7, 3)\nIPA RM(7, 3) Nmax=20\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P004-B00089",
+    "paper_id": "RM-IPA",
+    "pdf_page": 4,
+    "bbox": [
+      54.42499923706055,
+      237.94549560546875,
+      298.56304931640625,
+      259.8940734863281
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 2. Frame error rate Comparison between RPA and IPA\nfor RM(6, 3) and RM(7, 3) codes over BSC channels.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P004-B00090",
+    "paper_id": "RM-IPA",
+    "pdf_page": 4,
+    "bbox": [
+      54.066978454589844,
+      279.9494323730469,
+      197.23504638671875,
+      291.02154541015625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "where the Hadamard matrix H2m is\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P004-B00091",
+    "paper_id": "RM-IPA",
+    "pdf_page": 4,
+    "bbox": [
+      63.491981506347656,
+      301.2052917480469,
+      176.4772491455078,
+      325.116455078125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "H2m =\n\u0014\nH2m−1\nH2m−1\nH2m−1\n−H2m−1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P004-B00092",
+    "paper_id": "RM-IPA",
+    "pdf_page": 4,
+    "bbox": [
+      177.47097778320312,
+      301.2052001953125,
+      267.83526611328125,
+      323.8873596191406
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "\u0015\nand H2 =\n\u0014\n1\n1\n1\n−1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P004-B00093",
+    "paper_id": "RM-IPA",
+    "pdf_page": 4,
+    "bbox": [
+      267.8359680175781,
+      301.2052001953125,
+      298.2043151855469,
+      318.28192138671875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "\u0015\n.\n(3)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P004-B00094",
+    "paper_id": "RM-IPA",
+    "pdf_page": 4,
+    "bbox": [
+      54.11600112915039,
+      336.4142761230469,
+      298.20794677734375,
+      370.2640686035156
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The architecture of FHT unit is derived from [15]. The Argmax\nunit ﬁnds the index z of the maximum value of l. The output\nof the FOD unit is:\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P004-B00095",
+    "paper_id": "RM-IPA",
+    "pdf_page": 4,
+    "bbox": [
+      147.59298706054688,
+      382.7629089355469,
+      298.204345703125,
+      394.0095520019531
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "ˆy = ˆxG(m,1),\n(4)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P004-B00096",
+    "paper_id": "RM-IPA",
+    "pdf_page": 4,
+    "bbox": [
+      54.066001892089844,
+      405.9633483886719,
+      146.91964721679688,
+      420.0462646484375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "where ˆx =\nh\n1−sign(l(z))\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P004-B00097",
+    "paper_id": "RM-IPA",
+    "pdf_page": 4,
+    "bbox": [
+      54.42499923706055,
+      405.9633483886719,
+      299.8600769042969,
+      473.7270202636719
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2\nzbin\ni\nwith zbin being the binary rep-\nresentation of z, and where G(m,1) is the generator matrix of\nRM(m, 1).\nThe aggregation component provides r−1 levels of ag-\ngregation, each of which has\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P004-B00098",
+    "paper_id": "RM-IPA",
+    "pdf_page": 4,
+    "bbox": [
+      54.066001892089844,
+      458.745361328125,
+      299.8558044433594,
+      572.3180541992188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Qr−2\ni=0 (2m−i−1)\nQj\ni=1(2(m−r+1)+i−1) AGG units\nin parallel (line 16 of Algorithm 5), where j denotes the cur-\nrent level of aggregation. As Fig. 1 shows, each AGG unit\nconsists of 2m−1 RRUMs (the hardware implementation of\nAlgorithm 4) and one majority voter to aggregate into a n-bit\ncodeword ˆy calculated in line 7 of Algorithm 3. Finally, XOR\ngates are used to ﬂip the desired bits of input vector y in ˆy as\ndescribed in line 7 of Algorithm 3.\nThe throughput of the decoder is calculated by:\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P004-B00099",
+    "paper_id": "RM-IPA",
+    "pdf_page": 4,
+    "bbox": [
+      107.06500244140625,
+      583.0984497070312,
+      298.2043762207031,
+      607.4069213867188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Throughput =\nFrequency\nNiterNcycles/iter\n× n,\n(5)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P004-B00100",
+    "paper_id": "RM-IPA",
+    "pdf_page": 4,
+    "bbox": [
+      54.066001892089844,
+      618.1849365234375,
+      299.8539733886719,
+      724.8045043945312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "where Niter\n= Nmax for the minimum throughput and\nNiter = Navg is the average number of iterations for the\naverage throughput. Registers are inserted to the architecture\nto reduce the critical path through the proposed decoder. In\nparticular, r −1 and 2(r −1) registers are inserted between\nthe projection and aggregation levels, respectively. Addition-\nally, three registers are inserted between the components of\nthe FODs, and one register is used to check the termination\ncondition. As such, we have Ncycles/iter = 3(r −1) + 4.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P004-B00101",
+    "paper_id": "RM-IPA",
+    "pdf_page": 4,
+    "bbox": [
+      364.5140075683594,
+      211.2649383544922,
+      544.0543212890625,
+      235.26751708984375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "0\n1\n2\n3\n4\n5\n6\n7\n·10−2\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P004-B00102",
+    "paper_id": "RM-IPA",
+    "pdf_page": 4,
+    "bbox": [
+      358.5039978027344,
+      204.1979217529297,
+      363.48529052734375,
+      214.1605224609375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "0\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P004-B00103",
+    "paper_id": "RM-IPA",
+    "pdf_page": 4,
+    "bbox": [
+      358.5039978027344,
+      162.10789489746094,
+      363.48529052734375,
+      172.07049560546875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P004-B00104",
+    "paper_id": "RM-IPA",
+    "pdf_page": 4,
+    "bbox": [
+      358.5039978027344,
+      120.01689147949219,
+      363.48529052734375,
+      129.9794921875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P004-B00105",
+    "paper_id": "RM-IPA",
+    "pdf_page": 4,
+    "bbox": [
+      367.2040100097656,
+      71.04377746582031,
+      383.9090881347656,
+      82.2855224609375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "·104\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P004-B00106",
+    "paper_id": "RM-IPA",
+    "pdf_page": 4,
+    "bbox": [
+      326.89849853515625,
+      77.3431167602539,
+      336.8611145019531,
+      215.06600952148438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Avg. number of order-1 decodings\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P004-B00107",
+    "paper_id": "RM-IPA",
+    "pdf_page": 4,
+    "bbox": [
+      394.0810241699219,
+      90.31271362304688,
+      430.70208740234375,
+      96.68343353271484
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "RPA RM(6, 3)\n",
+    "overlapping_table_regions": [
+      "RM-IPA-P004-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P004-B00108",
+    "paper_id": "RM-IPA",
+    "pdf_page": 4,
+    "bbox": [
+      394.0810241699219,
+      98.40673828125,
+      430.70208740234375,
+      112.8724594116211
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "IPA RM(6, 3)\nRPA RM(7, 3)\n",
+    "overlapping_table_regions": [
+      "RM-IPA-P004-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P004-B00109",
+    "paper_id": "RM-IPA",
+    "pdf_page": 4,
+    "bbox": [
+      395.12103271484375,
+      114.59671020507812,
+      429.662109375,
+      120.9674301147461
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "IPA RM(7, 3)\n",
+    "overlapping_table_regions": [
+      "RM-IPA-P004-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P004-B00110",
+    "paper_id": "RM-IPA",
+    "pdf_page": 4,
+    "bbox": [
+      315.2130126953125,
+      254.05853271484375,
+      558.9942626953125,
+      276.0070495605469
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 3. Comparison of the number of the ﬁrst-order decoding\nbetween RPA and IPA for RM(6, 3) and RM(7, 3) codes.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P004-B00111",
+    "paper_id": "RM-IPA",
+    "pdf_page": 4,
+    "bbox": [
+      314.85400390625,
+      305.3119201660156,
+      559.2405395507812,
+      327.40008544921875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Table 1. Post-PAR results for an RM(6, 3) code on a Xilinx\nVirtex-7 FPGA (xc7vx1140T).\n",
+    "overlapping_table_regions": [
+      "RM-IPA-P004-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P004-B00112",
+    "paper_id": "RM-IPA",
+    "pdf_page": 4,
+    "bbox": [
+      321.781982421875,
+      331.96746826171875,
+      550.191162109375,
+      384.786376953125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "LUTs\n602, 111/712, 000(84.57%)\nFlip-ﬂops\n65, 699/1, 424, 000(4.6%)\nClock frequency\n80 MHz\nMin. throughput\n171 Mbps\nAvg. throughput @ FER=10−3\n284 Mbps\n",
+    "overlapping_table_regions": [
+      "RM-IPA-P004-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P004-B00113",
+    "paper_id": "RM-IPA",
+    "pdf_page": 4,
+    "bbox": [
+      408.135986328125,
+      421.0975036621094,
+      466.0685119628906,
+      431.0600891113281
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "5. RESULTS\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P004-B00114",
+    "paper_id": "RM-IPA",
+    "pdf_page": 4,
+    "bbox": [
+      315.2130126953125,
+      453.4004211425781,
+      559.1652221679688,
+      558.4490356445312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Simulation results for IPA decoding and RPA decoding for the\nRM(6, 3) and RM(7, 3) codes over the BSC channel are shown\nin Fig. 2. We observe that IPA decoding has exactly the same\nframe error rate (FER) as RPA decoding for RM(6, 3), while\nthere is a minimal error-correcting performance degradation\nup to 0.005 in terms of channel cross-over probability for\nRM(7, 3). We also increased Nmax to see if this compensates\nthe performance degradation of IPA, but we observed that it\nunfortunately does not help.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P004-B00115",
+    "paper_id": "RM-IPA",
+    "pdf_page": 4,
+    "bbox": [
+      315.2130126953125,
+      565.5783081054688,
+      559.1617431640625,
+      635.0470581054688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 3 shows the average number of ﬁrst-order decodings\nfor IPA and RPA decoding for RM(6, 3) and RM(7, 3) codes\nover the BSC channel. The number of the ﬁrst-order decodings\nis decreased by up to 40% for RM(6, 3) and up to 50% for\nRM(7, 3). Therefore, our proposed IPA decoding provides a\ngood trade-off between FER and computations.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P004-B00116",
+    "paper_id": "RM-IPA",
+    "pdf_page": 4,
+    "bbox": [
+      315.2130126953125,
+      642.210205078125,
+      560.6500854492188,
+      723.5410766601562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "We provide post-PAR results of our IPA decoder architec-\nture for RM(6, 3) on a Xilinx Virtex-7 FPGA with a frequency\nof 80 MHz in Table 1. The resource utilization is high due\nto the fully parallel nature of the decoder, but the achieved\ndecoding throughput is also relatively high. There are no other\nimplementations of RPA in the literature, we cannot perform a\ndirect comparison.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P005-B00117",
+    "paper_id": "RM-IPA",
+    "pdf_page": 5,
+    "bbox": [
+      136.1009979248047,
+      74.31652069091797,
+      216.5290069580078,
+      84.27912139892578
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "6. REFERENCES\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P005-B00118",
+    "paper_id": "RM-IPA",
+    "pdf_page": 5,
+    "bbox": [
+      59.40699768066406,
+      96.61347961425781,
+      299.95147705078125,
+      142.26205444335938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "[1] I. Reed, “A class of multiple-error-correcting codes and\nthe decoding scheme,” Transactions of the IRE Profes-\nsional Group on Information Theory, vol. 4, no. 4, pp.\n38–49, sep 1954.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P005-B00119",
+    "paper_id": "RM-IPA",
+    "pdf_page": 5,
+    "bbox": [
+      59.40699768066406,
+      152.09030151367188,
+      299.9434509277344,
+      197.81405639648438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "[2] S. Kudekar, S. Kumar, M. Mondelli, H. D. Pﬁster,\nE. S¸as¸o˘glu, and R. Urbanke,\n“Reed–Muller codes\nachieve capacity on erasure channels,” IEEE Trans. Inf.\nTheory, vol. 63, no. 7, pp. 4298–4316, July 2017.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P005-B00120",
+    "paper_id": "RM-IPA",
+    "pdf_page": 5,
+    "bbox": [
+      59.40699768066406,
+      207.64126586914062,
+      299.8547668457031,
+      253.36508178710938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "[3] O. Sberlo and A. Shpilka,\n“On the performance of\nReed–Muller codes with respect to random errors and\nerasures,” in Annual ACM-SIAM Symp. on Discrete Al-\ngorithms, 2020, p. 1357–1376.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P005-B00121",
+    "paper_id": "RM-IPA",
+    "pdf_page": 5,
+    "bbox": [
+      59.40700149536133,
+      263.1932678222656,
+      299.8577575683594,
+      297.0210876464844
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "[4] V. M. Sidel’nikov and A. S. Pershakov, “Decoding of\nReed–Muller codes with a large number of errors,” Prob-\nlemy Peredachi Informatsii, vol. 28, pp. 80–94, 1992.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P005-B00122",
+    "paper_id": "RM-IPA",
+    "pdf_page": 5,
+    "bbox": [
+      59.40699768066406,
+      306.84930419921875,
+      299.9472351074219,
+      364.46807861328125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "[5] J. Bertram, P. Hauck, and M. Huber, “An improved\nmajority-logic decoder offering massively parallel decod-\ning for real-time control in embedded systems,” IEEE\nTrans. Commun., vol. 61, no. 12, pp. 4808–4815, Dec.\n2013.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P005-B00123",
+    "paper_id": "RM-IPA",
+    "pdf_page": 5,
+    "bbox": [
+      59.40699768066406,
+      374.3714599609375,
+      299.8594970703125,
+      420.02008056640625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "[6] M. Hiller, L. Kurzinger, G. Sigl, S. Muelich, S. Puchinger,\nand M. Bossert, “Low-area reed decoding in a general-\nized concatenated code construction for PUFs,” in IEEE\nComputer Society Annual Symp. on VLSI, July 2015.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P005-B00124",
+    "paper_id": "RM-IPA",
+    "pdf_page": 5,
+    "bbox": [
+      59.407012939453125,
+      429.8810119628906,
+      299.4500427246094,
+      463.67608642578125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "[7] I. Dumer, “Recursive decoding and its performance for\nlow-rate Reed–Muller codes,” IEEE Trans. Inf. Theory,\nvol. 50, no. 5, pp. 811–823, May 2004.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P005-B00125",
+    "paper_id": "RM-IPA",
+    "pdf_page": 5,
+    "bbox": [
+      320.1940002441406,
+      74.36228942871094,
+      560.73974609375,
+      108.16006469726562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "[8] I. Dumer and K. Shabunov, “Soft-decision decoding of\nReed–Muller codes: Recursive lists,” IEEE Trans. Inf.\nTheory, vol. 52, no. 3, pp. 1260–1266, Mar. 2006.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P005-B00126",
+    "paper_id": "RM-IPA",
+    "pdf_page": 5,
+    "bbox": [
+      320.1940002441406,
+      119.77604675292969,
+      560.2322387695312,
+      165.45108032226562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "[9] S. A. Hashemi, N. Doan, M. Mondelli, and W. J. Gross,\n“Decoding Reed–Muller and polar codes by successive\nfactor graph permutations,” in Int. Symp. on Turbo Codes\n& Iterative Inf. Proc. (ISTC), Dec. 2018.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P005-B00127",
+    "paper_id": "RM-IPA",
+    "pdf_page": 5,
+    "bbox": [
+      315.2130126953125,
+      177.01828002929688,
+      560.644775390625,
+      222.74209594726562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "[10] E. Santi, C. H¨ager, and H. D. Pﬁster,\n“Decod-\ning Reed–Muller codes using minimum-weight parity\nchecks,” in IEEE Int. Symp. Inf. Theory (ISIT). June\n2018, IEEE.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P005-B00128",
+    "paper_id": "RM-IPA",
+    "pdf_page": 5,
+    "bbox": [
+      315.2129821777344,
+      234.30929565429688,
+      559.1640625,
+      268.1370544433594
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "[11] B. Sakkour, “Decoding of second order Reed–Muller\ncodes with a large number of errors,” in IEEE Inf. Theory\nWorkshop, Oct. 2005.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P005-B00129",
+    "paper_id": "RM-IPA",
+    "pdf_page": 5,
+    "bbox": [
+      315.21295166015625,
+      279.70428466796875,
+      560.7658081054688,
+      349.0940856933594
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "[12] A. Thangaraj and H. D. Pﬁster, “Efﬁcient maximum-\nlikelihood decoding of Reed–Muller RM(m-3,m) codes,”\nin Int. Symp. Inf. Theory (ISIT), June 2020.\n[13] M. Ye and E. Abbe, “Recursive projection-aggregation\ndecoding of Reed–Muller codes,” IEEE Trans. Inf. The-\nory, vol. 66, no. 8, pp. 4948–4965, Aug. 2020.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P005-B00130",
+    "paper_id": "RM-IPA",
+    "pdf_page": 5,
+    "bbox": [
+      315.2129821777344,
+      360.6725158691406,
+      559.3424072265625,
+      406.38507080078125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "[14] Y. Be’ery and J. Snyders, “Optimal soft decision block\ndecoders based on fast Hadamard transform,”\nIEEE\nTrans. Inf. Theory, vol. 32, no. 3, pp. 355–364, May\n1986.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  },
+  {
+    "evidence_id": "RM-IPA-P005-B00131",
+    "paper_id": "RM-IPA",
+    "pdf_page": 5,
+    "bbox": [
+      315.2130126953125,
+      418.0274658203125,
+      560.7650146484375,
+      463.67608642578125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "[15] A. Agrawal, R. Bairathi, and A. Joshi, “FPGA implemen-\ntation of 4-point and 8-point fast Hadamard transform,”\nInternational Journal of Computer Applications, vol. 124,\nno. 3, pp. 23–28, Aug. 2015.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/RM-IPA.pdf",
+    "source_sha256": "f7b13d2d830bbb466568297f2e083c4a7a01d39eeed4ba37069b705da2c7eaea"
+  }
+]

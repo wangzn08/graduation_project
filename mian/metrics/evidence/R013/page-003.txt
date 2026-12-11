@@ -1,0 +1,141 @@
+ 
+ 
+ 
+The constants RC[z] are the round constants. 
+The following table determines their values in 
+hexadecimal notation for lane size 64 and shown in        
+TABLE 1.  
+TABLE I.  
+RC CONSTANT VALUES 
+RC [0]   0x0000000000000001 
+RC [12] 0x000000008000808B 
+RC [1]   0x0000000000008082 
+RC [13] 0x800000000000008B 
+RC [2]   0x800000000000808A 
+RC [14] 0x8000000000008089 
+RC [3]   0x8000000080008000 
+RC [15] 0x8000000000008002 
+RC [4]   0x000000000000808B 
+RC [16] 0x800000000000808B 
+RC [5]   0x0000000080000001 
+RC [17] 0x8000000000000080 
+RC [6]   0x8000000080008081 
+RC [18] 0x000000000000800A 
+RC [7]   0x8000000000008081 
+RC [19] 0x800000008000000A 
+RC [8]   0x000000000000008A 
+RC [20] 0x8000000080008081 
+RC [9]   0x0000000000000088 
+RC [21] 0x8000000000008080 
+RC [10] 0x0000000000008082 
+RC [22] 0x0000000080000001 
+RC [11] 0x000000080000000A 
+RC [23] 0x8000000800008008 
+ 
+IV. 
+IMPLEMENTATION 
+ 
+The purpose of this work is to implement in an optimal 
+way the KECCAK (SHA-3) hash function. The hardware 
+architecture of the KECCAK hash function is shown in 
+fig.2.The proposed design treated the message block from the 
+beginning until the generation of the hash value including the 
+padding part. This design can be divided into 3 parts 
+preprocessing unit, a processing unit, and a control unit as 
+shown in fig.2. 
+Unlike a number of works, our design treated the message 
+block from the beginning until the generation of the hash 
+value including the padding Unit. Additionally, it did not 
+depend on any FPGA resources such as Digital signal 
+processors (DSPs)) and did not use any software aid or any 
+dedicated interfaces. 
+Firstly, the processed message must be padded. The 
+padding consists of adding a predetermined bit string as 
+indicated by “pad10*1” rule (Eq. 1), at first annexes a single 
+1 bit and afterward it adds the minimum number of 0 bits 
+pursued by a single 1 bit, so the length of the result is a 
+multiple of r. 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+After the process of padding, the padded message must be 
+cut into blocks of a similar size, the underneath formula is 
+utilized so as to get a 1600 bits data, that will be changed over 
+in this way to a state data = (Block xor r) ||C. 
+And finally, the 1600-bit data will be converted into 3 
+dimensional arrays (state) by applying the following equation. 
+ 
+ 
+ 
+ 
+The 1600-bit state matrix of KECCAK comprises of 5x5 
+matrixes of 64-bit words.  
+ 
+With: 0≤x≤4; 0≤y≤4; 0≤z≤63 
+After the pre-treatment process, there is a two-to-one 
+multiplexer for the round's feedback, at the beginning of the 
+round, this Multiplexer drives the data output from the 
+preprocessing block to the fundamental components of 
+KECCAK (Compression function) and works as an input Mux 
+so as to be worked the twenty-four rounds. At the point when 
+Ctrl_Mux is low, the multiplexer selects the input data and at 
+high, the Mux will choose the feedback data. the input data is 
+selected for the first round and feedback data for other twenty-
+three rounds. 
+The output of the Mux is forwarded to the compression 
+functions which is the fundamental part of KECCAK. 
+Throughout this phase, the computation part of the algorithm 
+will be done. This module consists of 24 processing rounds of 
+the compression function. The mathematical formulas of these 
+permutations are given above (Section II). Toward the end of 
+the round a register is used in order to synchronize the data 
+path, the result of each round is put away in this register, this 
+component is controlled by two signals that are fed as inputs 
+into the core: clock and reset.  
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Eq. 2 
+State (x, y, z) =f(z+64*(5*y+x)) 
+ 
+Pad(m)=m||P10*1=…,x1,x0  
+Eq. 1 
+fig. 2:  Overview of the design 
+Control 
+Unit  
+Pre-processing  
+Unit 
+64 
+E 
+512 
+Hash 
+value 
+Reset 
+ST 
+Clk 
+Ctrl_Mux 
+Ctrl_DMux 
+CMPT
+1600 
+        
+5 
+processing  
+Unit 
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 11:04:17 UTC from IEEE Xplore.  Restrictions apply. 

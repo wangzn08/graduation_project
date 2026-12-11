@@ -1,0 +1,167 @@
+J. Richter-Brockmann et al.
+21
+Table 4: Comparison of our inversion module to related work for r = 12 323.
+Resources
+Performance
+Logic
+Memory
+Area
+Cycles
+Frequency
+Latency
+b
+LUT
+FF
+BRAM
+Slices
+Cycles
+MHz
+µs
+Our light-weight designs (s = 1)
+32
+580
+117
+7
+196
+9 637 363
+100
+96 637
+64
+1 020
+183
+7
+377
+4 880 299
+100
+48 803
+128
+1 805
+247
+14
+671
+2 514 091
+100
+25 141
+Our high-speed design (s = b)
+32
+5 038
+943
+8
+1 473
+316 504
+100
+3 165
+64
+18 610
+3 563
+8
+5 457
+91 678
+100
+917
+128
+75 269
+14 028
+16
+21 435
+47 386
+100
+474
+Our design with the best area-time product (s = 23, s = 31, s = 16)
+32
+3 359
+643
+8
+995
+434 255
+100
+4 343
+64
+7 801
+1 473
+8
+2 269
+172 522
+100
+1 725
+128
+8 322
+1 245
+16
+2 560
+182 138
+100
+1 821
+Our design targeting the clock cycles of [RBMG21] (s = 4, s = 7, s = 11)
+32
+905
+179
+8
+313
+2 416 672
+100
+24 167
+64
+2 391
+334
+8
+786
+708 310
+100
+7 083
+128
+5 615
+1 157
+16
+1 807
+253 533
+100
+2 535
+Inversion Module used in [RBMG21]
+32
+1 721
+343
+5
+495
+2 670 881
+131.58
+20 299
+64
+3 597
+419
+5
+994
+748 769
+113.64
+6 589
+128
+11 878
+722
+10
+3 352
+258 555
+96.15
+2 689
+Since our proposed inversion module is highly scalable, there are many other possible
+conﬁgurations. An estimation of the expected footprint and clock cycles can be obtained
+by using the results provided in the appendix.
+Unfortunately, the authors of [RBMG21] did not implement a PRNG to provide
+randomness to the sampler which makes a comparison more diﬃcult. Therefore, we
+determined the hardware utilization of our Keccak core which consumes roughly 800 slices.
+Considering these additional costs, our design adjusted to the AT products of the inversion
+modules is roughly 5.5 times faster while it only consumes 3.6 more number of slices for
+b = 32.
+4.5
+United Design
+We present the implementation results of the united hardware design of BIKE, introduced
+in Section 3.5, in Table 6 for the lowest security level. Results for Level 3 and Level 5 can
+be found in the appendix in Table 11. We created three diﬀerent implementations where
+the ﬁrst one is a light-weight design (b = 32), the second one is a design with a trade-oﬀ
+between hardware resources and performance (b = 64), and the last one is a high-speed
+design with b = 128. The instantiations of the inversion module are the designs with the
+best AT product identiﬁed in Section 4.3.
+Table 6 also contains the estimated implementation results for a united hardware
+design of BIKE from [RBMG21]. For the light-weight conﬁguration, our design clearly
+outperforms the previous design with respect to the hardware resources and performance.
+This improvement is mainly due to the new multiplier design and inversion module.
+For the high-speed design, our proposed implementation consumes only half the amount

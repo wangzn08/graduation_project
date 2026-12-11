@@ -1,0 +1,110 @@
+X = 2 . g x , + 4 + f  
+x,2' =X,2"+X, 
+i=o 
+' 
+So the product P = XY can be computed as follows: 
+P = X Y  
+= (X, 2" +Xi)( Y, 2" + Y , )  
+2*n(XHYH) + 2"(XHYl. +XLYH) +XLYl, 
+= 
+Using 
+the 
+equation 
+above, 
+it 
+needs 
+4 
+n-bits 
+multiplications to compute the product P. The standard 
+multiplication algorithm is based on that equation. So 
+assumiiig that a multiplication of k-bits operands is 
+performed using T(k) one-bit operations, we can formulate 
+that: 
+T(k) = T(n)+6 k, 
+wherein 6k is a number of one-bit operations to compute all 
+the additions and shift operations. Considering that 
+TI) = I ,  we find that the standard multiplication algorithm 
+requires: 
+T(k) = O@0624) = O G 2 )  
+The computation of P can be improved by noticing the 
+following: 
+XH YI. + XI. YH = (XH + XI.)( YH + YL) - XHYH - XI, Y ,  
+The Karatsuba-Ofman's algorithm is based on the 
+above observation and so the 2n-bits multiplication can be 
+reduced to three n-bits multiplications, namely XHYH, X,Y, 
+and (X, + XI,)(Y, 
++ YL). The Karatsuba-Ofman's 
+multiplication method can then be expressed as in the 
+algorithm in Fig. 'I. wherein function Sizefa returns the 
+number of bits of X ,  function High(X) returns the higher 
+half part ofX, hnction Low(X) retums the lower half ofX, 
+RighlSh@(X, n) returns X n  and OneBilMulliplication(X, Y) 
+retums.XY when both X and Y are formed by a single bit. If 
+Size(X) is odd, then High(X) and Low(X) right-pad X with a 
+zero before extracting the high and the low half 
+respectively. 
+~~~~~~~~~~~~ 
+~~ 
+~~ 
+~ 
+~ 
+~ 
+~ 
+~ 
+~ 
+~ 
+Algorithm KaratsubaOfman(X, Yl 
+if (Size(X1 = 1 K t h e n  
+KaratsubaOfmanz OneBitMultiplieriX, Y) 
+Productl : =  KaratsubaOfmaniHiqh(X) , High(Y) 1 ; 
+Product2 := KaratsubaOfman(Low(X) , Low(Y1) ; I 
+Product3 := KaratsubaOfman(Hiqh(XliLow(X), High(Yl+LowiYll ; 
+KaratsubaOfman : =  RiyhtShiftiProductl, SizeiXIl + 
+else 
+RightShift(Product3 - Productl 
+~ 
+ProductZ, Size(X)/Zl + ProductZ; 
+end alqorithm. 
+Fig I Karalsubo-Ofmm ~ecu~srye 
+multrphcalion olgorrrhm 
+The algorithm above requires 3 n-bits multiplications to 
+compute the product P. So we can stipulate that: 
+T(k)=2T(n)+T(n+l)+6'k=3T(n)+6'k 
+wherein S'n is a number of one-bit operations to compute 
+all the additions, subtractions and shit? operations. 
+Considering that T(I) = I, we find that the Karatsuba- 
+Ofman's algorithm requires: 
+Tk) 
+0@%27) 
+= 
+, 6 1 5 8 )  
+and so is asymptotically 
+faster than the standard 
+multiplication algorithm. 
+111. ADAPTED KARATSUBA-OFMAN'S 
+ALGORITHM 
+follows, wherein Size(X) = 2n, Z, and U, are the high parts 
+of Z and U respectively and Z, and U, are the low parts of Z 
+and U respectively. Note that Z, and U, may be equal to 0 
+or 1. 
+Productj = ZU 
+= (Z, 2" + Z/,)(UH 2" + U,) 
+= 22fl(Z/,UH) t 2"(ZHUL + Z/,U,) + Z,U, 
+Depending on the value of Z, and U, 
+the above 
+expression can be obtained using one of the alternatives of 
+Table I .  As it is clear from Table I, computing the third 
+product requires one multiplication of size n and some 
+extra adding, shifting and multiplexing operations. So we 
+adapt Karatsub-Ofman's algorithm of Figure 1 to this 
+modification as shown in the algorithm of Figure 2. 
+We now modify Karatsuba-Ohan's algorithm of 
+Figure 1 so that the third multiplication is performed 
+efficiently. For this, consider the arguments of the third 
+recursive call, which computes Product3. They have 
+Size(4/2+1 bits. Let Z and U be these arguments left- 
+padded with Size(X)/Z-l 0-bits. So now Z and U have 
+Size(X) bits. So we can write the product Product, as 
+l'ablel Computing eflicienlly the third product 
+1077 
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 11:05:02 UTC from IEEE Xplore.  Restrictions apply. 

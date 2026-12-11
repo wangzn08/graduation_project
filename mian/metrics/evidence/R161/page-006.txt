@@ -1,0 +1,239 @@
+2958
+IEICE TRANS. INF. & SYST., VOL.E100–D, NO.12 DECEMBER 2017
+Table 3
+Resources used for synthesis of fully pipelined architecture
+(N = 255).
+k
+res
+time domain
+RN
+CIII
+CIV
+CIII
+CIV
+lelm
+5,815
+6,422
+3.7
+4.1
+249
+comb
+5,511
+4,358
+-
+-
+reg
+495
+2,292
+-
+-
+mem
+4,770
+720
+-
+-
+lelm
+10,639
+19,260
+4.7
+8.7
+243
+comb
+10,047
+10,028
+-
+-
+reg
+985
+10,156
+-
+-
+mem
+9,540
+1,440
+-
+-
+lelm
+13,809
+25,353
+5.2
+9.7
+239
+comb
+13,025
+13,049
+-
+-
+reg
+1,317
+13,548
+-
+-
+mem
+12,720
+1,920
+-
+-
+when k = 239. Like this, RN depends on the implemented
+devices. However as a whole, the number of the used logic
+elements of the time domain decoder tends to be smaller
+than that of the frequency domain decoder according to the
+evaluaton result. The number of used memory bits of the
+synthesis result of Cyclone III is larger than that of Cyclone
+IV. On the other hand, the number of used logic registers
+of the synthesis result of Cyclone IV is larger than that of
+Cyclone III. It is because the shift registers of D(N) of Fig. 1
+are constructed using memory bits in case of Cyclone III,
+and those are constructed using logic registers in case of
+Cyclone IV.
+4.2
+Pipelined Architecture
+This section evaluates the number of the consumed re-
+sources for the fully pipelined architecture when the size of
+information symbols k = 249, 243, and 239.
+Theoretically, the data throughput of the typical sin-
+gle input channel Reed Solomon Decoder including Alteara
+Reed Solomon II IP Core is expressed by fnk/N (bit/s),
+where f is the clock frequency, n is the bit width of a code
+word, k is the number of information symbols, and N is the
+block size. On the other hand, the data throughput of the
+pipelined architecture of the time domain Reed Solomon
+Decoder is express by Eq. (3). When N is enough larger
+than 2, then we can approcimate that N + 2 ≃N. Because
+257 ≃255, the data throughput of the time domain Reed
+Solomon Decoder can be approximated to be equal to that
+of the frequency domain Reed Solomon Decoder.
+Table 3 shows the result of the evaluation. The number
+of all the required resources increases as k decreases. When
+k=239, RN of Cyclone III and Cyclone IV is 5.2 and 9.7. It
+indicates that the area of the fully pipelined time domain de-
+coder are 5.2 times of the frequency domain decoder in case
+of Cyclone III, and it is 9.7 times of the frequency domain
+decoder in case of Cyclone IV.
+4.3
+Parallel Architecture
+This section evaluates the number of the consumed re-
+sources for the parallel architecture RS (255, 239) when the
+Table 4
+Data throughput of RS (255, 239) (Mbit/s).
+p
+CIII
+CIV
+1
+23.2
+46.5
+2
+46.3
+92.6
+4
+91.9
+183.8
+8
+181.1
+362.1
+16
+351.5
+702.9
+Table 5
+Resources used for synthesis of parallel architecture of
+RS (255, 239).
+device
+p
+lelm
+comb
+reg
+mem
+CIII
+1
+1,742
+1,697
+96
+795
+2
+3,095
+2,983
+147
+1,590
+4
+5,673
+5,465
+249
+3,180
+8
+11,018
+10,618
+453
+6,360
+16
+21,323
+20,539
+861
+12,720
+CIV
+1
+2,471
+1,687
+852
+120
+2
+4,559
+3,007
+1,668
+240
+4
+8,551
+5,463
+3,300
+480
+8
+16,700
+10,540
+6,564
+960
+16
+32,706
+20,402
+13,092
+1,920
+parallel size p is 1, 2, 4, 8, and 16. Table 4 shows the evalua-
+tion result of data throughput. The data throughput increases
+linearly because k is ﬁxed to 239. Therefore, we can con-
+clude that data throughput is increase by p times when p
+parallel architecture is applied.
+Table 5 shows the consumed resources.
+The data
+throughput of RS (255, 239) of p parallel architecture can
+be approximated to be equal to the pipelined architecture of
+RS (255, 239). The required resources of the p parallel ar-
+chitecture is larger than those of the pipelined architecture.
+It is because the p parallel architecture requires extra control
+logics. Those logics result in the increase of the consumed
+resources. The number of the consumed resources of the
+pipelined architecture is 35% and 22% smaller than those of
+the 16 parallel architecture when Cyclone III and Cyclone
+IV are targeted, respectively.
+The Eq. (3), which is used for calculation of the data
+throughput of the fully pipelined architecture, can be ap-
+proximated to fnk/N when N is enough larger than 2. On
+the other hand, Eq. (4) is transformed to fnk/(N + 1 + 1)
+when 2t is substituted to p. When N is enough larger than
+2, the data throughput is approximated to fnk/N. Accord-
+ingly, the data throughput of the fully pipelined architecture
+and 2t parallel architecture can be approximated to be equal
+to that of the frequency domain decoder.
+Table
+6 shows the consumed
+resources of the
+fully pipelined
+architecture and
+2t
+parallel architec-
+ture of RS (255, 253), RS (255, 251), RS (255, 247), and
+RS (255, 239). The ratio of the number of the used resources
+for synthesis of the fully pipelined architecture against that
+of the 2t parallel architecture RN2 is deﬁned as follows.
+RN2 = NFP/NP,
+(7)
+where NFP is the number of used resources for synthesis
+of the pipelined architecture and NP is that of the 2t paral-
+lel architecture. RN2 of lelm and comb is smaller than 1.

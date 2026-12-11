@@ -1,0 +1,159 @@
+Table 4: Post-Synthesis Comparison of RS-Stage Latency, Resource Utilization, and LUT-ADP across HQC Security Levels.
+Security Level
+Design
+RS Latency
+Freq.
+LUT
+FF
+BRAM
+LUT-ADP
+(Cycles)
+(MHz)
+HQC-128
+(n1 = 46)
+This Work
+47
+249
+951
+664
+2
+179.5
+LTE (Tu et al., 2024)
+62
+228
+680
+617
+2
+184.9
+(Antognazza et al., 2024)
+148
+374
+532
+620
+2
+210.5
+HQC-192
+(n1 = 56)
+This Work
+57
+249
+951
+664
+2
+217.7
+LTE (Tu et al., 2024)
+80
+235
+906
+845
+2
+308.4
+(Antognazza et al., 2024)
+290
+394
+570
+644
+2
+419.3
+HQC-256
+(n1 = 90)
+This Work
+91
+249
+951
+664
+2
+347.6
+LTE (Tu et al., 2024)
+112
+236
+1205
+1329
+2
+571.9
+(Antognazza et al., 2024)
+460
+386
+743
+854
+2
+885.1
+ble 4 and Table 5 report clean post-synthesis figures;
+the constrained post-route implementation closes tim-
+ing at 250 MHz.
+Functional correctness was verified against the of-
+ficial HQC reference C implementation using NIST
+KAT vectors for all three security levels, an inde-
+pendently written Python model following the HQC
+specification (Gaborit et al., 2025), and directed all-
+zero/all-one corner cases.
+Post-route power was also estimated at 250 MHz.
+Vivado reported 0.274 W total on-chip power, includ-
+ing 0.142 W dynamic power and 0.131 W device
+static power. Because this estimate used vectorless
+activity propagation and Vivado reported low overall
+confidence, we treat it only as indicative and do not
+use it for cross-work comparison.
+For fair comparison, we report LUT Area-Delay
+Product (LUT-ADP). All compared designs use 2
+BRAMs for codeword buffering, so a BRAM-to-LUT
+conversion would add the same memory term to ev-
+ery row. The compared 7-series designs are also LUT-
+limited rather than flip-flop-limited:
+LUT-ADP = LUT×Latency (cycles)
+Fmax (MHz)
+(5)
+Lower LUT-ADP values indicate better area-time
+efficiency.
+4.2
+Results and Comparison
+Table 4 compares RS-stage latency, resource utiliza-
+tion, and LUT-ADP. The “This Work” rows use one
+unified post-synthesis encoder instance: 951 LUTs,
+664 flip-flops, 2 BRAMs, and 249 MHz estimated
+maximum frequency.
+The final constrained imple-
+mentation closes at 250 MHz after place and route;
+the critical path traverses the RS feedback multiplexer
+network. The coefficient ROM occupies distributed
+LUT memory, while both BRAMs are used by the
+RM output buffer.
+4.2.1
+Comparison with the LTE Encoder
+LTE is a single-level design, so each LTE row repre-
+sents a different synthesized instance, while all “This
+Work” rows use the same hardware. The unified data-
+path is larger than LTE at HQC-128 and HQC-192 be-
+cause it is sized for HQC-256, but the lower RS-stage
+latency gives comparable LUT-ADP at HQC-128 and
+1.42×/1.65× improvement at HQC-192/HQC-256.
+For a system requiring all three levels, three LTE in-
+stances would require 2,791 LUTs, 2,791 FFs, and 6
+BRAMs, versus 951 LUTs, 664 FFs, and 2 BRAMs
+for the unified encoder.
+4.2.2
+Comparison with Antognazza et Al
+Against the single-level encoder components reported
+by Antognazza et al. (Antognazza et al., 2024), our
+LUT-ADP improves by 1.17×, 1.93×, and 2.55×
+for HQC-128/192/256, respectively. These gains are
+primarily latency-driven: that design reaches higher
+frequency, but its 32-bit-at-a-time RM processing in-
+creases the RS-RM encoder latency.
+4.3
+Runtime Security Level Selection
+Benefits
+Beyond area, runtime selectability lets a protocol or
+SoC controller change the HQC level through a 2-
+bit configuration signal without FPGA re-synthesis,
+while keeping one fixed encoder IP interface for sys-
+tem integration.
+4.4
+Resource Breakdown
+Table 5 shows the post-synthesis hierarchical resource
+utilization, consistent with the totals reported in Ta-
+ble 4. The RS encoder dominates the logic footprint,
+consuming 96.3% of the total LUTs and 76.7% of
+the flip-flops, which is expected given its 58 parallel
+Area-Time Efﬁcient Hardware Implementation of HQC Encoder with Selectable Security Levels
+355

@@ -1,0 +1,201 @@
+V. EXPERIMENTAL RESULTS AND COMPARISON 
+In this section,  we  compare  the  implementation  results  
+of the proposed design with related works reported in the  open 
+literature. The proposed architecture is implemented in 
+Verilog RTL and synthesized using Synopsys Design 
+Compiler with TSMC 40nm process technology. Due to 
+differences in technology nodes, design scopes, and 
+optimization objectives among studies, achieving a fully fair 
+and representative comparison is inherently challenging. To 
+provide a meaningful and informative comparison, we 
+compare the implemented components of the proposed design 
+with available ASIC synthesis results from the literature. The 
+comparison covers key metrics such as the rejection sampling 
+unit, the Keccak-f [1600] core, and the overall SHA-3 core   
+architecture. 
+As shown in Table IV, the comparison of the proposed 
+Rejection Sampling module with those reported in previous 
+works demonstrates that our design achieves a smaller gate 
+equivalent (GE) count than those presented in [11] and [12]. 
+Although the area reported in [13] is smaller than ours, it 
+should be noted that the implementation in [13] focuses solely 
+on the comparison logic for values less than q and does not 
+incorporate the signal control logic related to the Keccak core 
+in SHA-3. 
+TABLE IV 
+COMPARISON  OF  REJECTION SAMPLING UNIT  IMPLEMENTATIONS 
+Rejection Sampling (q=3329) 
+References 
+Tech(nm) Freq(MHz) Area(GEs) 
+[11]* 
+28 
+300 
+325K 
+[12] 
+65 
+200 
+13K 
+[13] 
+65 
+50 
+4.19K 
+This work 
+40 
+400 
+10.4K 
+ 
+* : Total cell area of the sample unit 
+ 
+In the Keccak-f implementation results shown in Table V, 
+our design achieves the best area and frequency performance 
+among the listed works. This is primarily due to the adoption 
+of a 7-bit round constant representation, which effectively 
+reduces hardware resource usage and leads to area 
+optimization. 
+TABLE V 
+COMPARISON  OF  KECCAK-f [1600] HARDWARE IMPLEMENTATIONS 
+Keccak-f [1600] 
+References 
+Tech(nm) 
+Freq(MHz) 
+Area(GEs) 
+Round 
+[11] 
+28 
+300 
+26K 
+24 
+[12] 
+65 
+200 
+24K 
+24 
+[14] 
+40 
+72 
+34.5K 
+24 
+This work 
+40 
+400 
+22.5K 
+24 
+This work 
+40 
+400 
+47K 
+12 
+ 
+The ASIC implementation results based on the TSMC 
+40nm process are summarized in Table VI. Compared to [9] 
+and [10], our design achieves a smaller gate equivalent (GE) 
+count. 
+ 
+Moreover, while the implementations in [9] and [10] 
+only support the Kyber-768 security level (parameter k=3),  
+the proposed design in this work is applicable to Kyber-512, 
+Kyber-768, and Kyber-1024. In addition, as shown in the 
+Table VII, we also implemented versions that include 
+rejection sampling and reduced the number of Keccak-f 
+rounds reduced from 24 to 12. Although these configurations 
+result in area increases of 28.53% and 65.6%, respectively, 
+they significantly enhance the completeness of the 
+CRYSTALS-KYBER flow and improve the overall 
+computation time. 
+TABLE VI 
+HARDWARE COMPARISON OF SHA-3 CORE  DESIGNS 
+SHA-3 core 
+References 
+[12] 
+[10] 
+This work 
+Tech(nm) 
+65 
+65 
+40 
+Freq(MHz) 
+312.5 
+400 
+400 
+Area(𝛍𝛍𝒎𝒎𝟐𝟐) 
+340048 
+130069 
+59167 
+Area(GEs) 
+– 
+67.7K 
+65.2K 
+Round 
+24 
+24 
+24 
+Rejection Sampling 
+X 
+X 
+X 
+k 
+3 
+3 
+2,3,4 
+ 
+TABLE VII 
+COMPARISON OF SHA-3 CORE VARIANTS  UNDER  DIFFERENT 
+CONFIGURATIONS 
+SHA-3 core 
+Tech(nm) 
+40 
+40 
+40 
+40 
+Freq(MHz) 
+500 
+400 
+400 
+400 
+Area(𝛍𝛍𝒎𝒎𝟐𝟐) 
+60396 
+59167 
+76080 
+98420 
+Area(GEs) 
+66.5K 
+65.2K 
+83.8K 
+108K 
+Round 
+24 
+24 
+24 
+12 
+Rejection Sampling 
+X 
+X 
+✓ 
+✓ 
+k 
+2,3,4 
+2,3,4 
+2,3,4 
+2,3,4 
+ 
+VI. CONCLUSION 
+This paper presents a high-performance SHA-3 
+hardware core that supports SHA-3 primitives as well as 
+Kyber-512, Kyber-768, and Kyber-1024, with integrated 
+rejection sampling functionality. In future work, we will 
+implement the   full CRYSTALS-KYBER algorithm and 
+further optimize the SHA-3 primitives to meet growing 
+security and efficiency requirements in applications such as 
+IoT. 
+ACKNOWLEDGMENT  
+This work was supported in part by the Industrial 
+Technology Research Institute, Taiwan, and in part by the 
+National Science and Technology Council, Taiwan, under 
+grant numbers 112-2221-E-033-050-MY3 and 114-2640-E-
+008-001. 
+REFERENCES 
+[1] R. Avanzi, J. Bos, L. Ducas, E. Kiltz, T. Lepoint, V. 
+Lyubashevsky, J. M. Schanck, P. Schwabe, G. Seiler, and D. 
+979-8-3315-8907-3/25/$31.00 
+©2025 IEEE
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 11:04:42 UTC from IEEE Xplore.  Restrictions apply. 

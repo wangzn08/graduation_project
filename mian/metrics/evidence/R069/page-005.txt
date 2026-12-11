@@ -1,0 +1,177 @@
+0
+1
+0
+1
+0
+1
+Proposed
+4-point
+1D-
+Discrete
+Hadamard
+Transform
+x(i,0)
+x(i,1)
+x(i,2)
+x(i,3)
+sel
+sel
+sel
+y(i,0)
+y(i,1)
+y(i,2)
+y(i,3)
+R10
+R11
+R12
+R13
+z(0,i)
+z(1,i)
+z(2,i)
+z(3,i)
+z(0,i)
+z(1,i)
+z(2,i)
+z(3,i)
+sel=0 for row process and sel=1 for column process
+Feedback for column process (-1<i<4)
+0
+1
+sel
+4-to-1 multiplexer
+0
+1
+2
+3
+0
+1
+2
+3
+0
+1
+2
+3
+0
+1
+2
+3
+2-bit up
+counter
+Clock
+Reset
+R20
+R30
+R31
+R40
+R41
+R42
+R43
+R44
+R45
+R46
+R32
+R33
+R34
+R35
+R21
+R22
+R23
+R24
+R13
+R12
+R11
+R10
+R24
+R23
+R22
+R21
+R35
+R34
+R33
+R32
+R46
+R45
+R44
+R43
+Transpose Buffer
+Figure 7.
+Proposed 4 × 4-point 2D-discrete Hadamard transform architecture
+row and column processes. An another important thing with
+proposed 2D-DHT is that, the feasibility of 1D and 2D,
+which means that the proposed 2D-DHT architecture can
+act as 1D or 2D by making sel = 0 or 1 respectively. In
+Figure 7, hardware registers are represented as shaded boxes.
+IV. DESIGN MODELING, IMPLEMENTATION, AND
+RESULTS
+All the existing and proposed designs are modeled in
+Verilog HDL. These Verilog HDL models are simulated
+and veriﬁed using Xilinx ISE simulator. The timing, area,
+and power analysis of this implementation are done with
+Cadence 6.1 ASIC design tool. All the designs are imple-
+mented for CMOS TSMC 45 nm technology library, where
+tcbn45gsbwpbc088 ccs.lib is used as library. Here the op-
+erating voltage is 0.88 v. Table III shows the comparison
+of worst path delay, total area, net power, and power delay
+product (PDP) or energy per operation [12] between various
+8-point 1D and 8×8-point 2D discrete Hadamard transform
+architectures. In this implementation, all the input signal
+sample values are considered as 32-bits wide.
+Table II
+NUMBER OF CLOCK CYCLES FOR DIFFERENT ARCHITECTURES FOR
+1D/2D DHT WITH INPUTS OF n-BITS WIDE
+N-point 1D DHTN × N-point 2D DHT
+Conventional [5]
+1
+2N
+Linear systolic array [6]
+1
+2N
+Distributed arithmetic [8]
+n
+2Nn
+Proposed
+1
+2N
+The power delay product stands for the average energy
+consumed per switching event and it is apparent from the
+units (W.s = Joule). The PDP can be easily calculated
+by multiplying worst path delay with sum of switching and
+leakage power. Since the proposed architecture is designed
+for delay optimization, 55.14%, 42.07%, and 17.77% of im-
+provement in worst path delay can be achieved by proposed
+8-point 1D-DHT over conventional, linear systolic array, and
+distributed arithmetic based 1D-DHT architectures respec-
+tively. Here, distributed arithmetic based 1D-DHT architec-
+ture requires less delay then other existing techniques but it
+needs n-clock cycles to produce the output, where n-is the
+number of bits for input signal sample values. The number
+of clock cycles required for conventional, linear systolic
+array, and proposed 1D-DHT architectures is 1. Similarly
+proposed 8 × 8-point 2D-DHT achieves an improvement of
+50.7%, 21.7%, and 51.17% in worst path delay over conven-
+tional, linear systolic array, and distributed arithmetic based
+2D-DHT architectures respectively. In case of distributed
+arithmetic based 2D-discrete Hadamard transform [8], the
+feedback includes 1D-DHT (which includes accumulator)
+architecture along with counter for column process and this
+causes the worst path delay of distributed arithmetic based
+2D-DHT to be higher than others. Here the number of clock
+cycles required for conventional, linear systolic array, and
+proposed N × N-point 2D-DHT architectures is 2N. In
+case of distributed arithmetic based N × N-point 2D-DHT
+architecture, the number of clock cycles is 2nN. Table II
+shows the number of clock cycles for different architectures
+for 1D/2D DHT. Figure 8 shows the layout diagram for
+proposed 8 × 8-point 2D-DHT architecture using 45-nm
+technology.
+V. CONCLUSION
+In this paper, a high performance VLSI architecture for
+N-point discrete Hadamard transform is proposed, where
+the proposed architecture is designed with signed carry save
+adder tree. So the depth of the architecture falls within the
+bounds of O(log2 N). The same proposed architecture is
+implemented for N × N-point 2D-discrete Hadamard trans-
+129
+142
+144
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 11:06:17 UTC from IEEE Xplore.  Restrictions apply. 

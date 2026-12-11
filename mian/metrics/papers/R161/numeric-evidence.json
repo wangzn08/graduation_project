@@ -1,0 +1,1694 @@
+[
+  {
+    "evidence_id": "R161-P001-B00001",
+    "paper_id": "R161",
+    "pdf_page": 1,
+    "bbox": [
+      49.11600112915039,
+      43.60327911376953,
+      547.2539672851562,
+      59.31810760498047
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "IEICE TRANS. INF. & SYST., VOL.E100–D, NO.12 DECEMBER 2017\n2953\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  },
+  {
+    "evidence_id": "R161-P001-B00002",
+    "paper_id": "R161",
+    "pdf_page": 1,
+    "bbox": [
+      49.115997314453125,
+      196.59027099609375,
+      286.84808349609375,
+      348.06060791015625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "SUMMARY\nThis paper analyzes the time domain Reed Solomon De-\ncoder with FPGA implementation. Data throughput and area is carefully\nevaluated compared with typical frequency domain Reed Solomon De-\ncoder. In this analysis, three hardware architecture to enhance the data\nthroughput, namely, the pipelined architecture, the parallel architecture,\nand the truncated arrays, is evaluated, too. The evaluation reveals that the\nnumber of the consumed resources of RS (255, 239) is about 20% smaller\nthan those of the frequency domain decoder although data throughput is\nless than 10% of the frequency domain decoder. The number of the con-\nsumed resources of the pipelined architecture is 28% smaller than that of\nthe parallel architecture when data throughput is same. It is because the\npipeline architecture requires less extra logics than the parallel architec-\nture. To get higher data throughput, the pipelined architecture is better than\nthe parallel architecture from the viewpoint of consumed resources.\nkey words: FPGA, reed solomon decoder, error correcting code, time do-\nmain\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  },
+  {
+    "evidence_id": "R161-P001-B00003",
+    "paper_id": "R161",
+    "pdf_page": 1,
+    "bbox": [
+      49.11600112915039,
+      365.4646301269531,
+      120.6046371459961,
+      375.4272155761719
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1.\nIntroduction\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  },
+  {
+    "evidence_id": "R161-P001-B00004",
+    "paper_id": "R161",
+    "pdf_page": 1,
+    "bbox": [
+      49.11500549316406,
+      392.4754943847656,
+      286.8578186035156,
+      612.9130249023438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Error control coding has become an essential means of en-\nsuring data integrity in a variety of applications including\nsatellite and mobile communications and the storage of data\nin magnetic and optical media. Among the various codes\navailable for correcting multiple errors, the Reed-Solomon\ncode is one of the most important codes. The notation RS(N,\nk) is commonly used to donate a Reed-Solomon code of\nblock size N symbols with each block containing k informa-\ntion symbols. Each symbol is an n bit word, which is usually\ninterpreted as an element in GF[2n]. This can correct for t\nerrors, where t = (N −k)/2. The time domain algorithm\nhas been developed by Blahut [1] by taking the inverse DFT\nof all the sequences and operators of the Berlekamp-Massey\n(BM) algorithm. This operates directly on the received data\nand generates the error sequence in the domain in which\nthe data is received. Hence it eliminates the need for trans-\nform and inverse transformation operators such as syndrome\ncomputation and Chien search. As a result, the complete al-\ngorithm can be implemented by the repeated application of\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  },
+  {
+    "evidence_id": "R161-P001-B00005",
+    "paper_id": "R161",
+    "pdf_page": 1,
+    "bbox": [
+      49.115718841552734,
+      624.5806884765625,
+      286.8670349121094,
+      743.4807739257812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Manuscript received January 24, 2017.\nManuscript revised June 25, 2017.\nManuscript publicized August 23, 2017.\n†The author is with the department of Creative Engineering,\nNational Institute of Technology, Tsuruoka College, Tsuruoka-shi,\n997–8511, Japan.\n††The author is with Electronics Engineering Department, King\nMonkut’s Institute of Technology, Ladkrabang, Chalongkrung Rd.\nLadkrabang Bangkok 10520, Thailand.\na) E-mail: k-katoh@tsuruoka-nct.ac.jp (Corresponding author)\nb) E-mail: kchsomsa@kmitl.ac.th\nDOI: 10.1587/transinf.2017EDP7039\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  },
+  {
+    "evidence_id": "R161-P001-B00006",
+    "paper_id": "R161",
+    "pdf_page": 1,
+    "bbox": [
+      309.52197265625,
+      195.15052795410156,
+      547.2727661132812,
+      450.6621398925781
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "a single operation, which is of importance for hardware im-\nplementation.\nHowever, the main drawback of the time domain algo-\nrithm is its high computation count. This is brought about\nby the fact that time domain key equation solving algorithm\nhas to operate on the complete data sequence of length N,\nwhile the frequency domain algorithm needs to work only\nthe syndrome sequence of length N −k. The computational\ncount can be reduced by modifying the algorithm or consid-\nering hardware architecture [2].\nIt is known that time domain Reed Solomon decoder\nhas lower area and longer computational time in general.\nBut it is not well analyzed quantitatively in circuit level from\npractical point of view.\nThis paper analyzes the time domain Reed Solomon\nDecoder with FPGA implementation. Data throughput and\narea is carefully evaluated compared with typical frequency\ndomain Reed Solomon Decoder. In this analysis, three hard-\nware architecture to enhance the data throughput, namely,\nthe pipelined architecture, parallel architecture, and the trun-\ncated array, is carefully evaluated in addition to the analysis\nof the normal time domain Reed Solomon decoder.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  },
+  {
+    "evidence_id": "R161-P001-B00007",
+    "paper_id": "R161",
+    "pdf_page": 1,
+    "bbox": [
+      319.4308166503906,
+      481.4435729980469,
+      547.260498046875,
+      585.320556640625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "• We ﬁrst analyzed the performance of three diﬀerent\nstyles of the architecture of time domain Reed Solomon\nDecoder shown in [2] in the circuit level.\n• We ﬁrst revealed quantitatively that the pipelined archi-\ntecture of the time domain Reed Solomon Decoder is\nbetter than the parallel architecture from the viewpoint\nof area cost.\n• We provided the data for design of practical time do-\nmain Reed Solomon Decoder.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  },
+  {
+    "evidence_id": "R161-P001-B00008",
+    "paper_id": "R161",
+    "pdf_page": 1,
+    "bbox": [
+      309.5220031738281,
+      593.0874633789062,
+      547.253662109375,
+      649.823486328125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The rest of the paper is organized as follows. Section 2\nshows the related works. Section 3 explains the detail of the\npartially parallel time-domain Reed Solomon decoder. Sec-\ntion 4 gives the evaluation results. Finally Sect. 5 concludes\nthe paper.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  },
+  {
+    "evidence_id": "R161-P001-B00009",
+    "paper_id": "R161",
+    "pdf_page": 1,
+    "bbox": [
+      309.5220031738281,
+      663.321533203125,
+      390.1104431152344,
+      673.2841186523438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2.\nRelated Works\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  },
+  {
+    "evidence_id": "R161-P001-B00010",
+    "paper_id": "R161",
+    "pdf_page": 1,
+    "bbox": [
+      116.42788696289062,
+      756.2140502929688,
+      479.9052429199219,
+      766.5442504882812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Copyright c⃝2017 The Institute of Electronics, Information and Communication Engineers\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  },
+  {
+    "evidence_id": "R161-P002-B00011",
+    "paper_id": "R161",
+    "pdf_page": 2,
+    "bbox": [
+      49.11600112915039,
+      43.60327911376953,
+      547.2281494140625,
+      59.31810760498047
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2954\nIEICE TRANS. INF. & SYST., VOL.E100–D, NO.12 DECEMBER 2017\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  },
+  {
+    "evidence_id": "R161-P002-B00012",
+    "paper_id": "R161",
+    "pdf_page": 2,
+    "bbox": [
+      49.11598205566406,
+      78.21351623535156,
+      286.868408203125,
+      590.9832153320312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "a soft-input algebraic decoding [3] is quite well known. In-\nspired by the research published by Yedidia et al. [4], Jiang\net al. [5] has proposed a stochastic shifting based itera-\ntive decoding (SSID) scheme in decoding RS codes. They\nshowed that Belief Propagation algorithm (BPA) can be\nused to decoded RS code.\nIt should be noted that BPA\nand SPA [6], [7] are commonly not practical for high den-\nsity parity check code such as RS code in [5]. Regardless,\nthe extensive computation caused by Gaussian elimination\n(GE), Jiang’s work can outperform about 2 dB (FER, at 200\nouter rounds and 50 SPA) compared to HDD (Hard decision\ndecoding). However, their method diminishes as the code-\nword length becomes long, i.e. With such a regard, Bel-\nlorado et al. [8] has proposed an iterative RS decoder based\non reduced-density, binary, parity check matrix. The com-\nputation complexity is reduced notably as the error rate is\nbetter. They said algorithm seems to be implementable in\nhardware. However, for the application which FER is not as\nthat low and energy saving is more concerned, the tradition\nHDD is still reveal.\nArchitecture of higher performance Reed Solomon de-\ncoder has been researched for a long time, which is still one\nof the hot research topics. A syndrome-based RS decoder\ngenerally consists of three main blocks: a syndrome calcu-\nlation (SC) block, a key equation solver (KES) block, and a\nChien search and error evaluation (CSEE) block [9]. Dayal\net al. [10] proposed the RS (255, 239) decoder for wireless\nnetwork 802.16 introduced pipelining in Chien-Search com-\nponent of decoder to improve the maximum frequency of\nReed-Solomon codes. Jiang et al. [11] proposed a multi-\ngigabit Reed-Solomon (RS) convolutional codes (CC) de-\ncoder architecture for 60 GHz systems. They introduced\nreformulated inversionless Berlekamp-Massey (RIBM) al-\ngorithm via double-clock methods to improve the decod-\ning speed in the RS decoder part. Lee et al. proposed a\nlow-complexity, high-speed RS (255, 239) decoder architec-\nture using Modiﬁed Euclidean (ME) algorithm for the high-\nspeed optic communication systems [12]. These days, com-\nmunication system is often implemented on FPGA for lower\ndevelopment costs and its re-conﬁgurability [13]. RS de-\ncoders for several communication systems have been im-\nplemented on FPGA [14], [15]. However because FPGA is\nvulnerable to soft error, soft error tolerant system design is\nimportant for communication systems on FPGA [16].\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  },
+  {
+    "evidence_id": "R161-P002-B00013",
+    "paper_id": "R161",
+    "pdf_page": 2,
+    "bbox": [
+      49.11900329589844,
+      604.3019409179688,
+      226.28599548339844,
+      614.2645263671875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "3.\nTime Domain Reed Solomon Decoder\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  },
+  {
+    "evidence_id": "R161-P002-B00014",
+    "paper_id": "R161",
+    "pdf_page": 2,
+    "bbox": [
+      49.11900329589844,
+      627.7850952148438,
+      286.8475646972656,
+      707.9122314453125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "This section explains the target time domain Reed Solomon\ndecoder [2]. Either the Modiﬁed Euclidean (ME) algorithm\nor BM algorithm can be used to solve a key equation for\nan error locator polynomial and an error evaluator polyno-\nmial [9]. The target decoder uses BM algorithm. Section 3.1\nexplains the decoding algorithm brieﬂy.\nSection 3.2 de-\nscribes hardware architecture.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  },
+  {
+    "evidence_id": "R161-P002-B00015",
+    "paper_id": "R161",
+    "pdf_page": 2,
+    "bbox": [
+      309.5254211425781,
+      91.60389709472656,
+      414.667724609375,
+      101.56649780273438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "3.1\nDecoding Algorithm\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  },
+  {
+    "evidence_id": "R161-P002-B00016",
+    "paper_id": "R161",
+    "pdf_page": 2,
+    "bbox": [
+      309.525390625,
+      116.67774963378906,
+      547.2609252929688,
+      314.842529296875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The target algorithm is Algorithm D proposed in [2]. The\nalgorithm consists of 3 phases. In the ﬁrst phase, the 9 pa-\nrameters for this algorithm are initialized. After that, in the\n2nd phase, the process to update the parameters following\nthe Eqs. (1a) and (1b) is repeated 2t times. This algorithm\ndoes not require transform and inverse transformation oper-\nators such as syndrome computation and Chien search. As\na result, the complete algorithm can be implemented by the\nrepeated application of a single operation, which is of im-\nportance for hardware implementation. Finally, in the 3rd\nphase, error magnitude in each location i is calculated by\nthe Eq. (1c).\nAlgorithm D:\nInitialize : λ0\ni = γ0\ni = ω0\ni = 1;\nζ0\ni = ξ0\ni = μ0\ni = 0;\nL0 = 0;\nK0 = u0 = 1;\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  },
+  {
+    "evidence_id": "R161-P002-B00017",
+    "paper_id": "R161",
+    "pdf_page": 2,
+    "bbox": [
+      309.52166748046875,
+      326.7770690917969,
+      547.2522583007812,
+      470.2746276855469
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "for r = 1, 2, . . . 2t\nbegin\nδr = 1 if both Δ \u0002 0 and 2Lr−1 ≪r −1; otherwise δr = 0. If\nδr = 0, ur = ur−1 + 1;otherwise ur = 1.\nfor i = 0, 1, . . . , N −1\nbegin\nΔr = \u0002N−1\n0\nviλr−1\ni\nαi(r−1)\n(1.a)\nLr = δr(r −Lr−1) + (1 −δr)Lr−1\nKr = δrΔ−1\nr + (1 −δr)Kr−1\n⎡⎢⎢⎢⎢⎢⎢⎢⎢⎢⎢⎢⎢⎣\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  },
+  {
+    "evidence_id": "R161-P002-B00018",
+    "paper_id": "R161",
+    "pdf_page": 2,
+    "bbox": [
+      319.78204345703125,
+      478.5049743652344,
+      501.7197265625,
+      525.949462890625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1\n−ΔrKr−1α−iur\n0\n0\nλr\n(1 −δr)\n0\n0\n0\n−ΔrKr−1urα−i(ur+1−t0)\n1\n−ΔrKr−1α−iur\n0\n0\nδr\n(1 −δr)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  },
+  {
+    "evidence_id": "R161-P002-B00019",
+    "paper_id": "R161",
+    "pdf_page": 2,
+    "bbox": [
+      351.29998779296875,
+      527.4649047851562,
+      367.3777770996094,
+      576.7816162109375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "λr−1\ni\nγr−1\ni\nζr−1\ni\nξr−1\ni\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  },
+  {
+    "evidence_id": "R161-P002-B00020",
+    "paper_id": "R161",
+    "pdf_page": 2,
+    "bbox": [
+      367.87799072265625,
+      522.8238525390625,
+      506.8153991699219,
+      567.099609375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "⎤⎥⎥⎥⎥⎥⎥⎥⎥⎥⎥⎥⎥⎦\n(1.b)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  },
+  {
+    "evidence_id": "R161-P002-B00021",
+    "paper_id": "R161",
+    "pdf_page": 2,
+    "bbox": [
+      328.37701416015625,
+      569.1198120117188,
+      418.0917053222656,
+      599.848388671875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "\n=\n\t\n1\n−ΔrKr−1α−iur\nλr\n(1 −δr)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  },
+  {
+    "evidence_id": "R161-P002-B00022",
+    "paper_id": "R161",
+    "pdf_page": 2,
+    "bbox": [
+      419.2138671875,
+      569.1198120117188,
+      445.7857666015625,
+      601.6216430664062
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "\n \t\nωr−1\ni\nμr−1\ni\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  },
+  {
+    "evidence_id": "R161-P002-B00023",
+    "paper_id": "R161",
+    "pdf_page": 2,
+    "bbox": [
+      309.5223693847656,
+      600.598388671875,
+      526.9134521484375,
+      641.5767822265625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "end\nend\nei =\nω2t\ni\nζ2t\ni where λi = 0\n(1.c)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  },
+  {
+    "evidence_id": "R161-P002-B00024",
+    "paper_id": "R161",
+    "pdf_page": 2,
+    "bbox": [
+      309.52252197265625,
+      650.2262573242188,
+      423.38519287109375,
+      660.1888427734375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "3.2\nHardware Architecture\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  },
+  {
+    "evidence_id": "R161-P002-B00025",
+    "paper_id": "R161",
+    "pdf_page": 2,
+    "bbox": [
+      309.52154541015625,
+      675.2911987304688,
+      547.2542114257812,
+      743.71826171875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Here the hardware architecture of the time domain Reed\nSolomon decoder to reduce the computational time is ex-\nplained. The processing module computes the arithmetic\ncalculation formulated (1a), (1b), and (1c). The data are de-\ncoded by 2t times calculation with the processing modules.\nFirst the processing module, which is the basic unit for the\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  },
+  {
+    "evidence_id": "R161-P003-B00026",
+    "paper_id": "R161",
+    "pdf_page": 3,
+    "bbox": [
+      49.11600112915039,
+      43.60327911376953,
+      547.2539672851562,
+      59.31810760498047
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "KATO and CHOOMCHUAY: AN ANALYSIS OF TIME DOMAIN REED SOLOMON DECODER WITH FPGA IMPLEMENTATION\n2955\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  },
+  {
+    "evidence_id": "R161-P003-B00027",
+    "paper_id": "R161",
+    "pdf_page": 3,
+    "bbox": [
+      49.115997314453125,
+      78.21351623535156,
+      286.83660888671875,
+      146.64956665039062
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "time domain decoder, is described in Sect. 3.2.1. Choom-\nchuay proposed three hardware architectures to make the\ncomputational time practical, namely pipelined architec-\nture, parallel architecture, and truncated arrays [2].\nSec-\ntions 3.2.2, 3.2.3, and 3.2.4 explain the architecture, respec-\ntively.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  },
+  {
+    "evidence_id": "R161-P003-B00028",
+    "paper_id": "R161",
+    "pdf_page": 3,
+    "bbox": [
+      49.115997314453125,
+      161.3105010986328,
+      155.64706420898438,
+      171.27310180664062
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "3.2.1\nProcessing Module\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  },
+  {
+    "evidence_id": "R161-P003-B00029",
+    "paper_id": "R161",
+    "pdf_page": 3,
+    "bbox": [
+      49.11548614501953,
+      185.94300842285156,
+      286.85595703125,
+      441.4533996582031
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Figure 1 depicts the block diagram of the processing mod-\nule. The processing module calculates Δr and updates the 6\nparameters λi, γi, ζi, ξi, ωi, μi (0 ≤i ≤N −1). The left side\nis the input-side. The right side is the output-side. The mod-\nule consists of Δr computation unit for calculating Δr and\nthe units for updating the 6 parameters, matrix coeﬀgener-\nation, iteration decision, and vector modiﬁcation unit. N bit\nshift register D(N) is connected to vi and each input line of\nthe 6 parameters. The processing module calculates N ele-\nments of each parameter sequentially with shift operation of\nD(N). In addition to the N clock cycles, 1 clock cycle for\ninitialization and 1 clock cycle for updating Δr are needed.\nTherefore, N + 2 clock cycles are required for the calcula-\ntion. The waveforms of the logic simulation of a processing\nmodule for RS (15, 9) is shown in Fig. 3.\nFigure 2 shows the sequential decoding architecture us-\ning single Processing Module. The time domain architec-\nture decodes the encoded codeword by repeating computa-\ntion of (1.a) and (1.b) 2t times. The precomputed Δr and\nthe 8 parameters are applied to the Processing Module and\nthe Processing Module generates the updated parameters.\nThe updated parameters are looped back to the inputs of the\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  },
+  {
+    "evidence_id": "R161-P003-B00030",
+    "paper_id": "R161",
+    "pdf_page": 3,
+    "bbox": [
+      214.04100036621094,
+      733.2537841796875,
+      382.3193054199219,
+      741.5180053710938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 3\nWaveform of logic simulation of RS (15, 9).\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  },
+  {
+    "evidence_id": "R161-P003-B00031",
+    "paper_id": "R161",
+    "pdf_page": 3,
+    "bbox": [
+      382.3680114746094,
+      304.7972717285156,
+      472.4023132324219,
+      312.8481140136719
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 1\nProcessing module\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  },
+  {
+    "evidence_id": "R161-P003-B00032",
+    "paper_id": "R161",
+    "pdf_page": 3,
+    "bbox": [
+      374.72698974609375,
+      430.1582946777344,
+      479.5602722167969,
+      438.2091369628906
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 2\nSequential architecture.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  },
+  {
+    "evidence_id": "R161-P004-B00033",
+    "paper_id": "R161",
+    "pdf_page": 4,
+    "bbox": [
+      49.11600112915039,
+      43.60327911376953,
+      547.2281494140625,
+      59.31810760498047
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2956\nIEICE TRANS. INF. & SYST., VOL.E100–D, NO.12 DECEMBER 2017\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  },
+  {
+    "evidence_id": "R161-P004-B00034",
+    "paper_id": "R161",
+    "pdf_page": 4,
+    "bbox": [
+      116.08499908447266,
+      150.24029541015625,
+      217.39215087890625,
+      158.29112243652344
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 4\nPipelined architecture.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  },
+  {
+    "evidence_id": "R161-P004-B00035",
+    "paper_id": "R161",
+    "pdf_page": 4,
+    "bbox": [
+      49.11528015136719,
+      178.95762634277344,
+      286.8497009277344,
+      259.1856384277344
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Processing Module via MUX. This process is repeated 2t\ntimes. The value of Δ(r+1) is calculated simultanously. This\ncalculation requires N clock cycles. Here, let PM(N) be the\nProcessing Module including shift registers whose length is\ncommon N.\nIn this case, data throughput TH (bit/s) of RS (N, k) is\nexpressed by the following formula.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  },
+  {
+    "evidence_id": "R161-P004-B00036",
+    "paper_id": "R161",
+    "pdf_page": 4,
+    "bbox": [
+      68.95977783203125,
+      267.37457275390625,
+      286.8369445800781,
+      291.01812744140625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "TH =\nfnk\n2t(N + 2),\n(2)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  },
+  {
+    "evidence_id": "R161-P004-B00037",
+    "paper_id": "R161",
+    "pdf_page": 4,
+    "bbox": [
+      49.11734390258789,
+      345.5403747558594,
+      168.92254638671875,
+      355.50299072265625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "3.2.2\nPipelined Architecture\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  },
+  {
+    "evidence_id": "R161-P004-B00038",
+    "paper_id": "R161",
+    "pdf_page": 4,
+    "bbox": [
+      49.11500549316406,
+      368.7153625488281,
+      286.845458984375,
+      460.5244445800781
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "As shown in Fig. 4, fully pipelined architecture consists of\n2t processing modules connected serially each other. Each\nprocessing module carries out each iteration from 1 to 2t of\nthe algorithm. The Δr comp unit of each stage calculates\nthe value of Δr+1 used in the next stage. In this case, data\nthroughput TH (bit/s) of RS (N, k) increases 2t times com-\npared with the sequential architecture. Accordingly, the data\nthroughput is expressed by the following formula.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  },
+  {
+    "evidence_id": "R161-P004-B00039",
+    "paper_id": "R161",
+    "pdf_page": 4,
+    "bbox": [
+      68.95950317382812,
+      468.7223815917969,
+      286.8359375,
+      492.3571472167969
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "TH =\nfnk\n(N + 2).\n(3)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  },
+  {
+    "evidence_id": "R161-P004-B00040",
+    "paper_id": "R161",
+    "pdf_page": 4,
+    "bbox": [
+      49.1153564453125,
+      500.23028564453125,
+      286.849853515625,
+      533.6759643554688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "This architecture requires 2t processing modules. There-\nfore, the required hardware resources increase linearly as\nthe iteration time increases.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  },
+  {
+    "evidence_id": "R161-P004-B00041",
+    "paper_id": "R161",
+    "pdf_page": 4,
+    "bbox": [
+      49.11536407470703,
+      546.8883666992188,
+      161.56222534179688,
+      556.8509521484375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "3.2.3\nParallel Architecture\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  },
+  {
+    "evidence_id": "R161-P004-B00042",
+    "paper_id": "R161",
+    "pdf_page": 4,
+    "bbox": [
+      49.11529541015625,
+      569.9534912109375,
+      286.84942626953125,
+      743.7182006835938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Figure 5 shows the p-parallel processing architecture. The\ndecoding architecture is based on the sequential decoding\narchitecture shown in Fig. 2. However in the parallel archi-\ntecture, the single Processing Module is replaced by the p\nparallel Processing Modules. Let Br−1(i) be the set of pa-\nrameters of the location i in the loop r −1. The Process-\ning Modules calculate Br(i) · · · Br(i + p −1) simultaniously.\nThus, the p parallel processing reduces the number of the\nloop back operation and the length of shift registers of each\nProcessing Modules from N to (N + 1)/p. The number of\ninputs of Δr comp unit increases p times compared with that\nof the sequential architecture because the data of p locations\nare processed simultaniously. The required resources for the\nΔr comp unit is p times theoretically, too. On the other hand,\nthe clock cycles are reduced from N to (N + 1)/p.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  },
+  {
+    "evidence_id": "R161-P004-B00043",
+    "paper_id": "R161",
+    "pdf_page": 4,
+    "bbox": [
+      376.3110046386719,
+      366.249267578125,
+      477.9769592285156,
+      374.30010986328125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 5\np parallel architecture.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  },
+  {
+    "evidence_id": "R161-P004-B00044",
+    "paper_id": "R161",
+    "pdf_page": 4,
+    "bbox": [
+      384.6090087890625,
+      469.37127685546875,
+      469.68670654296875,
+      477.422119140625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 6\nTruncated arrays.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  },
+  {
+    "evidence_id": "R161-P004-B00045",
+    "paper_id": "R161",
+    "pdf_page": 4,
+    "bbox": [
+      329.3659973144531,
+      529.9129638671875,
+      547.24267578125,
+      553.6651000976562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "TH =\nfnk\n2t((N + 1)p−1 + 1).\n(4)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  },
+  {
+    "evidence_id": "R161-P004-B00046",
+    "paper_id": "R161",
+    "pdf_page": 4,
+    "bbox": [
+      309.5211181640625,
+      632.6685180664062,
+      409.0315246582031,
+      642.631103515625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "3.2.4\nTruncated Arrays\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  },
+  {
+    "evidence_id": "R161-P004-B00047",
+    "paper_id": "R161",
+    "pdf_page": 4,
+    "bbox": [
+      309.5211181640625,
+      656.0597534179688,
+      547.2798461914062,
+      712.7957153320312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The pipelined architecture can be truncated. An array con-\nsisting of only t processing modules can be used and the\ndata recycled twice through the array as shown in Fig. 6.\nData throughput and hardware are halved in this case. It is\npossible to truncate the array further.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  },
+  {
+    "evidence_id": "R161-P005-B00048",
+    "paper_id": "R161",
+    "pdf_page": 5,
+    "bbox": [
+      49.11600112915039,
+      43.60327911376953,
+      547.2539672851562,
+      59.31810760498047
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "KATO and CHOOMCHUAY: AN ANALYSIS OF TIME DOMAIN REED SOLOMON DECODER WITH FPGA IMPLEMENTATION\n2957\n",
+    "overlapping_table_regions": [
+      "R161-P005-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  },
+  {
+    "evidence_id": "R161-P005-B00049",
+    "paper_id": "R161",
+    "pdf_page": 5,
+    "bbox": [
+      49.11600112915039,
+      89.50663757324219,
+      112.93741607666016,
+      99.46923828125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "4.\nEvaluation\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  },
+  {
+    "evidence_id": "R161-P005-B00050",
+    "paper_id": "R161",
+    "pdf_page": 5,
+    "bbox": [
+      49.11499786376953,
+      112.70185852050781,
+      286.86639404296875,
+      344.8292541503906
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Performance of time domain Reed Solomon decoder is ana-\nlyzed compared with frequency domain Reed Solomon de-\ncoder on FPGA. The performance of Reed Solomon de-\ncoder depends on the number of the information symbols\nper block size. Section 4.1 evaluates the sequential archi-\ntecture. Sections 4.2, 4.3, and 4.4 analyze the performance\nof the pipeline architecture, the parallel architecture, and the\ntruncated arrays, respectively. In this evaluation, the block\nsize N is ﬁxed to 255. The bit width of an information sym-\nbol n is 8 bit. Each hardware architecture of the time domain\nReed Solomon decoder is described by VHDL. QuartusII\n13.1 Web Edition and ModelSim-Altera 10.1d are used for\nthe implementation. The target devices are CycloneIII, and\nCycloneIVGX. The clock frequency of CycloneIII and Cy-\ncloneIVGX are 50MHz and 100 MHz, respectively. Altera\nReed-Solomon II IP Core [17] is used as the frequency do-\nmain Reed Solomon Decoder for this evaluation. Here, the\ntwo parameters for the evaluation, the ratio of data through-\nput RTH and the ratio of consumed resources RN, are deﬁned\nas follows.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  },
+  {
+    "evidence_id": "R161-P005-B00051",
+    "paper_id": "R161",
+    "pdf_page": 5,
+    "bbox": [
+      98.83200073242188,
+      356.9718933105469,
+      286.8365783691406,
+      374.84844970703125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "THF\n,\n(5)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  },
+  {
+    "evidence_id": "R161-P005-B00052",
+    "paper_id": "R161",
+    "pdf_page": 5,
+    "bbox": [
+      93.8550033569336,
+      429.1069030761719,
+      286.8370361328125,
+      446.9924621582031
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "NF\n,\n(6)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  },
+  {
+    "evidence_id": "R161-P005-B00053",
+    "paper_id": "R161",
+    "pdf_page": 5,
+    "bbox": [
+      49.11576843261719,
+      523.5879516601562,
+      165.86151123046875,
+      533.550537109375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "4.1\nSequential Architecture\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  },
+  {
+    "evidence_id": "R161-P005-B00054",
+    "paper_id": "R161",
+    "pdf_page": 5,
+    "bbox": [
+      49.1147575378418,
+      546.6732788085938,
+      286.857177734375,
+      745.2120971679688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "This section evaluates the basic sequential architecture. In\nthis evaluation, the block size is ﬁxed to 255. First, the\ndata throughput and the number of consumed resources, is\nevaluated when the size of information symbols k = 249,\n243, 239, 233, and 223. Data throughput is calculated from\nthe Eq. (2). The number of consumed resources is obtained\nfrom the synthesis result.\nTable 1 shows the evaluation result. As size of infor-\nmation symbol increases, data throughput increases. The\ncolumn CIII is the results of Cyclone III. The column CIV\nis the results of Cyclone IV. According to the result, data\nthroughput of time domain decoder is lower than that of\nfrequency domain decoder. The frequency domain decoder\ndoes require no iteration of calculation. On the other hand\nthe time domain decoder requires 2t iterations. Therefore as\nthe size of information symbols decreases the data through-\nput becomes lower. The value of RTH is 0.08 when k=243.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  },
+  {
+    "evidence_id": "R161-P005-B00055",
+    "paper_id": "R161",
+    "pdf_page": 5,
+    "bbox": [
+      309.5220031738281,
+      75.16229248046875,
+      547.250244140625,
+      92.78044891357422
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Table 1\nData throughput of sequential architecture of time domain Reed\nSolomon Decoder (Mbit/s).\n",
+    "overlapping_table_regions": [
+      "R161-P005-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  },
+  {
+    "evidence_id": "R161-P005-B00056",
+    "paper_id": "R161",
+    "pdf_page": 5,
+    "bbox": [
+      325.7669982910156,
+      118.83000183105469,
+      530.9949951171875,
+      165.0684051513672
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "255\n249\n390.6\n781.2\n64.6\n129.2\n0.17\n0.17\n255\n243\n381.2\n762.4\n31.5\n63.0\n0.08\n0.08\n255\n239\n374.9\n748.8\n23.2\n46.5\n0.06\n0.06\n255\n233\n365.5\n731.0\n16.5\n33.0\n0.05\n0.05\n255\n223\n349.8\n699.6\n10.8\n21.7\n0.03\n0.03\n",
+    "overlapping_table_regions": [
+      "R161-P005-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  },
+  {
+    "evidence_id": "R161-P005-B00057",
+    "paper_id": "R161",
+    "pdf_page": 5,
+    "bbox": [
+      309.5220031738281,
+      190.0653076171875,
+      547.2486572265625,
+      207.68345642089844
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Table 2\nResources used for synthesizes of frequency and time domain\ndecoder (N = 255).\n",
+    "overlapping_table_regions": [
+      "R161-P005-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  },
+  {
+    "evidence_id": "R161-P005-B00058",
+    "paper_id": "R161",
+    "pdf_page": 5,
+    "bbox": [
+      320.8985595703125,
+      212.13330078125,
+      535.8681030273438,
+      425.0691223144531
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "k\nres\nfreq domain\ntime domain\nRN\nCIII\nCIV\nCIII\nCIV\nCIII\nCIV\nlelm\n1,585\n1,585\n1,742\n2,471\n1.10\n1.56\n249\ncomb\n1,478\n1,478\n1,697\n1,687\n-\n-\nreg\n645\n645\n96\n852\n-\n-\nmem\n5,120\n5,120\n795\n120\n-\n-\nlelm\n2,218\n2,218\n1,742\n2,471\n0.65\n0.94\n243\ncomb\n2,083\n2,083\n1,697\n1,687\n-\n-\nreg\n945\n945\n96\n852\n-\n-\nmem\n5,120\n5,120\n795\n120\n-\n-\nlelm\n2,664\n2,623\n1,742\n2,471\n0.65\n0.94\n239\ncomb\n2,509\n2,508\n1,697\n1,687\n-\n-\nreg\n1,148\n1,138\n96\n852\n-\n-\nmem\n5.120\n5,120\n795\n120\n-\n-\nlelm\n3,312\n3,312\n1,742\n2,471\n0.52\n0.75\n233\ncomb\n3,133\n3,133\n1,697\n1,687\n-\n-\nreg\n1,437\n1,437\n96\n852\n-\n-\nmem\n5,120\n5,120\n795\n120\n-\n-\nlelm\n4,383\n4,342\n1,742\n2,471\n0.39\n0.57\n223\ncomb\n4,160\n4,160\n1,697\n1,687\n-\n-\nreg\n1,928\n1,918\n96\n852\n-\n-\nmem\n5,120\n5,120\n795\n120\n-\n-\n",
+    "overlapping_table_regions": [
+      "R161-P005-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  },
+  {
+    "evidence_id": "R161-P005-B00059",
+    "paper_id": "R161",
+    "pdf_page": 5,
+    "bbox": [
+      309.5220031738281,
+      453.1264343261719,
+      547.271728515625,
+      743.71875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "It indicates that data throughput of time domain decoder is\nless than 10%. The results of Cyclone IV is twice of those\nof Cyclone III. It is because the clock frequency of Cyclone\nIV is twice of that of Cyclone III.\nTable 2 shows the evaluation result of the number of\nthe consumed resources for the implementation. The rows,\nlelm, comb, reg, and mem, are the number of used logic ele-\nments, combinational functions, logic registers and memory\nbits, respectively. The number of the used logic elements of\nthe frequency domain decoder increases as the size of infor-\nmation symbols increases. It indicates that larger amount of\nresources are required as t increases. On the other hand, the\nnumber of the logic elements of the time domain decoder is\nconstant. It is because the time domain decoding uses the\ncommon processing modules even when t is changed. The\nvalue RN is larger than 1 when k=249, which means that the\narea of the time domain decoder requires larger resources\nthan the frequency decoder.\nIn case of Cyclone III, RN is smaller than 1 when k is\nsmaller than 243. It indicates that the area of processing\nmodule is lower than that of frequency domain decoder. In\ncase of Cyclone III, the area of the time domain decoder is\n65% of that of frequency decoder when k = 239. In case\nof Cyclone IV, the number of the used logic elements of the\ntime domain decoder is 94% of that of frequency decoder\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  },
+  {
+    "evidence_id": "R161-P006-B00060",
+    "paper_id": "R161",
+    "pdf_page": 6,
+    "bbox": [
+      49.11600112915039,
+      43.60327911376953,
+      547.2281494140625,
+      59.31810760498047
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2958\nIEICE TRANS. INF. & SYST., VOL.E100–D, NO.12 DECEMBER 2017\n",
+    "overlapping_table_regions": [
+      "R161-P006-F02",
+      "R161-P006-F01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  },
+  {
+    "evidence_id": "R161-P006-B00061",
+    "paper_id": "R161",
+    "pdf_page": 6,
+    "bbox": [
+      49.11600112915039,
+      75.16229248046875,
+      286.8155517578125,
+      92.78044891357422
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Table 3\nResources used for synthesis of fully pipelined architecture\n(N = 255).\n",
+    "overlapping_table_regions": [
+      "R161-P006-F02",
+      "R161-P006-F01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  },
+  {
+    "evidence_id": "R161-P006-B00062",
+    "paper_id": "R161",
+    "pdf_page": 6,
+    "bbox": [
+      86.8438491821289,
+      118.83000183105469,
+      249.1103057861328,
+      232.82908630371094
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "lelm\n5,815\n6,422\n3.7\n4.1\n249\ncomb\n5,511\n4,358\n-\n-\nreg\n495\n2,292\n-\n-\nmem\n4,770\n720\n-\n-\nlelm\n10,639\n19,260\n4.7\n8.7\n243\ncomb\n10,047\n10,028\n-\n-\nreg\n985\n10,156\n-\n-\nmem\n9,540\n1,440\n-\n-\nlelm\n13,809\n25,353\n5.2\n9.7\n239\ncomb\n13,025\n13,049\n-\n-\nreg\n1,317\n13,548\n-\n-\nmem\n12,720\n1,920\n-\n-\n",
+    "overlapping_table_regions": [
+      "R161-P006-F02",
+      "R161-P006-F01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  },
+  {
+    "evidence_id": "R161-P006-B00063",
+    "paper_id": "R161",
+    "pdf_page": 6,
+    "bbox": [
+      49.11600112915039,
+      254.8129425048828,
+      286.85406494140625,
+      393.7632141113281
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "when k = 239. Like this, RN depends on the implemented\ndevices. However as a whole, the number of the used logic\nelements of the time domain decoder tends to be smaller\nthan that of the frequency domain decoder according to the\nevaluaton result. The number of used memory bits of the\nsynthesis result of Cyclone III is larger than that of Cyclone\nIV. On the other hand, the number of used logic registers\nof the synthesis result of Cyclone IV is larger than that of\nCyclone III. It is because the shift registers of D(N) of Fig. 1\nare constructed using memory bits in case of Cyclone III,\nand those are constructed using logic registers in case of\nCyclone IV.\n",
+    "overlapping_table_regions": [
+      "R161-P006-F02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  },
+  {
+    "evidence_id": "R161-P006-B00064",
+    "paper_id": "R161",
+    "pdf_page": 6,
+    "bbox": [
+      49.11650085449219,
+      406.9755859375,
+      161.4427947998047,
+      416.9382019042969
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "4.2\nPipelined Architecture\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  },
+  {
+    "evidence_id": "R161-P006-B00065",
+    "paper_id": "R161",
+    "pdf_page": 6,
+    "bbox": [
+      49.116363525390625,
+      430.1595458984375,
+      286.8541564941406,
+      685.6683959960938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "This section evaluates the number of the consumed re-\nsources for the fully pipelined architecture when the size of\ninformation symbols k = 249, 243, and 239.\nTheoretically, the data throughput of the typical sin-\ngle input channel Reed Solomon Decoder including Alteara\nReed Solomon II IP Core is expressed by fnk/N (bit/s),\nwhere f is the clock frequency, n is the bit width of a code\nword, k is the number of information symbols, and N is the\nblock size. On the other hand, the data throughput of the\npipelined architecture of the time domain Reed Solomon\nDecoder is express by Eq. (3). When N is enough larger\nthan 2, then we can approcimate that N + 2 ≃N. Because\n257 ≃255, the data throughput of the time domain Reed\nSolomon Decoder can be approximated to be equal to that\nof the frequency domain Reed Solomon Decoder.\nTable 3 shows the result of the evaluation. The number\nof all the required resources increases as k decreases. When\nk=239, RN of Cyclone III and Cyclone IV is 5.2 and 9.7. It\nindicates that the area of the fully pipelined time domain de-\ncoder are 5.2 times of the frequency domain decoder in case\nof Cyclone III, and it is 9.7 times of the frequency domain\ndecoder in case of Cyclone IV.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  },
+  {
+    "evidence_id": "R161-P006-B00066",
+    "paper_id": "R161",
+    "pdf_page": 6,
+    "bbox": [
+      49.116363525390625,
+      698.8897705078125,
+      154.09327697753906,
+      708.8523559570312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "4.3\nParallel Architecture\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  },
+  {
+    "evidence_id": "R161-P006-B00067",
+    "paper_id": "R161",
+    "pdf_page": 6,
+    "bbox": [
+      49.116363525390625,
+      722.0648193359375,
+      286.8429870605469,
+      743.718505859375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "This section evaluates the number of the consumed re-\nsources for the parallel architecture RS (255, 239) when the\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  },
+  {
+    "evidence_id": "R161-P006-B00068",
+    "paper_id": "R161",
+    "pdf_page": 6,
+    "bbox": [
+      341.427001953125,
+      74.94892883300781,
+      512.8551025390625,
+      83.21312713623047
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Table 4\nData throughput of RS (255, 239) (Mbit/s).\n",
+    "overlapping_table_regions": [
+      "R161-P006-F02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  },
+  {
+    "evidence_id": "R161-P006-B00069",
+    "paper_id": "R161",
+    "pdf_page": 6,
+    "bbox": [
+      394.5093688964844,
+      87.978271484375,
+      462.2632141113281,
+      144.2613983154297
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "p\nCIII\nCIV\n1\n23.2\n46.5\n2\n46.3\n92.6\n4\n91.9\n183.8\n8\n181.1\n362.1\n16\n351.5\n702.9\n",
+    "overlapping_table_regions": [
+      "R161-P006-F02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  },
+  {
+    "evidence_id": "R161-P006-B00070",
+    "paper_id": "R161",
+    "pdf_page": 6,
+    "bbox": [
+      309.5220031738281,
+      165.333251953125,
+      547.2327880859375,
+      182.95140075683594
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Table 5\nResources used for synthesis of parallel architecture of\nRS (255, 239).\n",
+    "overlapping_table_regions": [
+      "R161-P006-F02",
+      "R161-P006-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  },
+  {
+    "evidence_id": "R161-P006-B00071",
+    "paper_id": "R161",
+    "pdf_page": 6,
+    "bbox": [
+      371.93701171875,
+      199.4340057373047,
+      517.392578125,
+      245.67210388183594
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1\n1,742\n1,697\n96\n795\n2\n3,095\n2,983\n147\n1,590\n4\n5,673\n5,465\n249\n3,180\n8\n11,018\n10,618\n453\n6,360\n16\n21,323\n20,539\n861\n12,720\n",
+    "overlapping_table_regions": [
+      "R161-P006-F02",
+      "R161-P006-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  },
+  {
+    "evidence_id": "R161-P006-B00072",
+    "paper_id": "R161",
+    "pdf_page": 6,
+    "bbox": [
+      371.93701171875,
+      247.66490173339844,
+      517.392578125,
+      293.90313720703125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1\n2,471\n1,687\n852\n120\n2\n4,559\n3,007\n1,668\n240\n4\n8,551\n5,463\n3,300\n480\n8\n16,700\n10,540\n6,564\n960\n16\n32,706\n20,402\n13,092\n1,920\n",
+    "overlapping_table_regions": [
+      "R161-P006-F02",
+      "R161-P006-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  },
+  {
+    "evidence_id": "R161-P006-B00073",
+    "paper_id": "R161",
+    "pdf_page": 6,
+    "bbox": [
+      309.5210266113281,
+      317.9626159667969,
+      547.2608032226562,
+      680.3131103515625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "parallel size p is 1, 2, 4, 8, and 16. Table 4 shows the evalua-\ntion result of data throughput. The data throughput increases\nlinearly because k is ﬁxed to 239. Therefore, we can con-\nclude that data throughput is increase by p times when p\nparallel architecture is applied.\nTable 5 shows the consumed resources.\nThe data\nthroughput of RS (255, 239) of p parallel architecture can\nbe approximated to be equal to the pipelined architecture of\nRS (255, 239). The required resources of the p parallel ar-\nchitecture is larger than those of the pipelined architecture.\nIt is because the p parallel architecture requires extra control\nlogics. Those logics result in the increase of the consumed\nresources. The number of the consumed resources of the\npipelined architecture is 35% and 22% smaller than those of\nthe 16 parallel architecture when Cyclone III and Cyclone\nIV are targeted, respectively.\nThe Eq. (3), which is used for calculation of the data\nthroughput of the fully pipelined architecture, can be ap-\nproximated to fnk/N when N is enough larger than 2. On\nthe other hand, Eq. (4) is transformed to fnk/(N + 1 + 1)\nwhen 2t is substituted to p. When N is enough larger than\n2, the data throughput is approximated to fnk/N. Accord-\ningly, the data throughput of the fully pipelined architecture\nand 2t parallel architecture can be approximated to be equal\nto that of the frequency domain decoder.\nTable\n6 shows the consumed\nresources of the\nfully pipelined\narchitecture and\n2t\nparallel architec-\nture of RS (255, 253), RS (255, 251), RS (255, 247), and\nRS (255, 239). The ratio of the number of the used resources\nfor synthesis of the fully pipelined architecture against that\nof the 2t parallel architecture RN2 is deﬁned as follows.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  },
+  {
+    "evidence_id": "R161-P006-B00074",
+    "paper_id": "R161",
+    "pdf_page": 6,
+    "bbox": [
+      329.367431640625,
+      689.242919921875,
+      547.2425537109375,
+      700.6995239257812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "RN2 = NFP/NP,\n(7)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  },
+  {
+    "evidence_id": "R161-P006-B00075",
+    "paper_id": "R161",
+    "pdf_page": 6,
+    "bbox": [
+      309.5220031738281,
+      710.272705078125,
+      547.2539672851562,
+      745.2120971679688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "where NFP is the number of used resources for synthesis\nof the pipelined architecture and NP is that of the 2t paral-\nlel architecture. RN2 of lelm and comb is smaller than 1.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  },
+  {
+    "evidence_id": "R161-P007-B00076",
+    "paper_id": "R161",
+    "pdf_page": 7,
+    "bbox": [
+      49.11600112915039,
+      43.60327911376953,
+      547.2539672851562,
+      59.31810760498047
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "KATO and CHOOMCHUAY: AN ANALYSIS OF TIME DOMAIN REED SOLOMON DECODER WITH FPGA IMPLEMENTATION\n2959\n",
+    "overlapping_table_regions": [
+      "R161-P007-F01",
+      "R161-P007-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  },
+  {
+    "evidence_id": "R161-P007-B00077",
+    "paper_id": "R161",
+    "pdf_page": 7,
+    "bbox": [
+      144.03070068359375,
+      74.94905090332031,
+      449.84539794921875,
+      83.21324920654297
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Table 6\nData throughput (Mbit/s) and area of pipelined architecture and parallel architecture.\n",
+    "overlapping_table_regions": [
+      "R161-P007-F01",
+      "R161-P007-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  },
+  {
+    "evidence_id": "R161-P007-B00078",
+    "paper_id": "R161",
+    "pdf_page": 7,
+    "bbox": [
+      134.31011962890625,
+      87.978271484375,
+      462.0496826171875,
+      300.91412353515625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "N\nk\ndata throughput\nresource\npipelined\nparallel\nRN2\nCIII\nCIV\nCIII\nCIV\nCIII\nCIV\nCIII\nCIV\nlelm\n2,562\n3,983\n3,095\n4,559\n0.83\n0.87\n255\n253\n397\n794\ncomb\n2,450\n2,431\n2,983\n3,007\n0.82\n0.81\nreg\n179\n1,700\n147\n1,668\n1.22\n1.02\nmem\n1,590\n240\n1,590\n240\n1,00\n1.00\nlelm\n4,204\n7,052\n5,673\n8,551\n0.74\n0.82\n255\n251\n394\n787\ncomb\n3,996\n3,964\n5,465\n5,463\n0.73\n0.73\nreg\n345\n3,396\n249\n3,300\n1.39\n1.03\nmem\n3,180\n480\n3,180\n480\n1.00\n1.00\nlelm\n7,439\n13,168\n11,018\n16,700\n0.65\n0.78\n255\n247\n388\n775\ncomb\n7,039\n7,008\n10,618\n10,540\n0.63\n0.64\nreg\n677\n6,788\n453\n6,564\n1.53\n1.03\nmem\n6,360\n960\n63,600\n960\n1.00\n1.00\nlelm\n13,809\n25,353\n21,323\n32,706\n0.65\n0.78\n255\n239\n375\n750\ncomb\n13,025\n13,049\n20,539\n20,402\n0.63\n0.64\nreg\n1,317\n13,548\n861\n13,092\n1.53\n1.03\nmem\n12,720\n1,920\n12,720\n1,920\n1.00\n1.00\nlelm\n-\n-\n-\n-\n0.72\n0.82\naverage of\ncomb\n-\n-\n-\n-\n0.71\n0.71\nRN2\nreg\n-\n-\n-\n-\n1.41\n1.03\nmem\n-\n-\n-\n-\n1.00\n1.00\n",
+    "overlapping_table_regions": [
+      "R161-P007-F01",
+      "R161-P007-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  },
+  {
+    "evidence_id": "R161-P007-B00079",
+    "paper_id": "R161",
+    "pdf_page": 7,
+    "bbox": [
+      70.90499877929688,
+      490.5302734375,
+      262.5813903808594,
+      499.77813720703125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 7\nt speciﬁcation of RN2 of lelm, comb,reg, and mem.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  },
+  {
+    "evidence_id": "R161-P007-B00080",
+    "paper_id": "R161",
+    "pdf_page": 7,
+    "bbox": [
+      49.11399841308594,
+      523.2904663085938,
+      286.8485107421875,
+      743.719970703125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "They indicate the number of the logic elements, the combi-\nnational functions used for synthesis of the pipelined archi-\ntecture is smaller than that of the 2t parallel architecture. It\nis because the p parallel architecture requires extra control\nlogics. Those logics result in the increase of the consumed\nresources. On average, the number of used logic element of\nthe fully pipelined architecture of Cyclone III and Cyclone\nIV are 28% and 18% smaller than those of the 2t parallel\narchitecture, respectively. On the other hand, the number of\nthe logic registers used for synthesis of the fully pipelined\narchitecture is larger than that of the 2t parallel architecture.\nIt indicates the number of the logic registers used for synthe-\nsis of the pipelined architecture is larger than that of the 2t\nparallel architecture. The number of the registers for D(N)\nis proportional to the number of the pipeline stages of the\nfully pipelined architecture. On the other hand the number\nof the registers for D(N) does not depend on p of the par-\nallel architecture. The result is aﬀected by the diﬀerence.\nThe number of the memory bits is constant. Figure 7 plots t\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  },
+  {
+    "evidence_id": "R161-P007-B00081",
+    "paper_id": "R161",
+    "pdf_page": 7,
+    "bbox": [
+      331.760986328125,
+      321.4202880859375,
+      522.529541015625,
+      329.47113037109375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Table 7\nUsed resources for synthesis of truncated arrays.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  },
+  {
+    "evidence_id": "R161-P007-B00082",
+    "paper_id": "R161",
+    "pdf_page": 7,
+    "bbox": [
+      387.6512145996094,
+      334.3080139160156,
+      469.1278991699219,
+      380.95208740234375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "res\nCIII\nCIV\nlelm\n7,472\n13,206\ncomb\n7,072\n7,046\nreg\n677\n6,788\nmem\n6,360\n960\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  },
+  {
+    "evidence_id": "R161-P007-B00083",
+    "paper_id": "R161",
+    "pdf_page": 7,
+    "bbox": [
+      309.5220031738281,
+      402.31964111328125,
+      547.2416381835938,
+      435.7652282714844
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "speciﬁcation of RN2 of lelm, comb, reg, and mem. Although\nRN2 of the logic register increases as t increases, RN2 of logic\nelements decreases.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  },
+  {
+    "evidence_id": "R161-P007-B00084",
+    "paper_id": "R161",
+    "pdf_page": 7,
+    "bbox": [
+      309.52301025390625,
+      448.8331604003906,
+      401.5654602050781,
+      458.7957763671875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "4.4\nTruncated Arrays\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  },
+  {
+    "evidence_id": "R161-P007-B00085",
+    "paper_id": "R161",
+    "pdf_page": 7,
+    "bbox": [
+      309.52301025390625,
+      471.8726806640625,
+      547.2537231445312,
+      551.9908447265625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Table 7 shows the result of the evaluation of the consumed\nresources of the truncated arrays of RS (255, 239). The num-\nber of the consumed resources is about the half of the fully\npipelined architecture. Concretely, the number of the con-\nsumed resources of the truncated arrays of RS (255, 239) are\n43% and 46% smaller than those of the fully pipelined ar-\nchitecture. However the data throughput is halved, too.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  },
+  {
+    "evidence_id": "R161-P007-B00086",
+    "paper_id": "R161",
+    "pdf_page": 7,
+    "bbox": [
+      309.5250244140625,
+      565.058837890625,
+      375.6607360839844,
+      575.0214233398438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "4.5\nDiscussion\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  },
+  {
+    "evidence_id": "R161-P007-B00087",
+    "paper_id": "R161",
+    "pdf_page": 7,
+    "bbox": [
+      309.5250244140625,
+      628.4256591796875,
+      547.2724609375,
+      743.7181396484375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Universality: The time domain Reed Solomon Decoder is\nan universal Reed Solomon Decoder [1]. This is a good\npoint. The universal decoder can decode the encoded\ncodeword including arbitrary information symbols un-\nlike the frequency domain Reed Solomon Decoder. Es-\npecially the sequential architecture shown in Fig. 2 can\ndecode arbitrary encoded codeword with single Pro-\ncessing Modules. We can conclude that it is area ef-\nﬁcient compared with typical frequency domain Reed\nSolomon Decoder. The evaluation result of the area\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  },
+  {
+    "evidence_id": "R161-P008-B00088",
+    "paper_id": "R161",
+    "pdf_page": 8,
+    "bbox": [
+      49.11600112915039,
+      43.60327911376953,
+      547.2281494140625,
+      59.31810760498047
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2960\nIEICE TRANS. INF. & SYST., VOL.E100–D, NO.12 DECEMBER 2017\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  },
+  {
+    "evidence_id": "R161-P008-B00089",
+    "paper_id": "R161",
+    "pdf_page": 8,
+    "bbox": [
+      49.115997314453125,
+      407.2442932128906,
+      286.82904052734375,
+      424.8624572753906
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 8\nPipelined architecture of time domain decoder applied DMR (a)\nand TMR (b).\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  },
+  {
+    "evidence_id": "R161-P008-B00090",
+    "paper_id": "R161",
+    "pdf_page": 8,
+    "bbox": [
+      49.11482238769531,
+      446.62091064453125,
+      286.852294921875,
+      679.1180419921875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "eﬃciency of the sequential architecture of the time do-\nmain Reed Solomon decoder is shown in Table 2.\nSimplicity of hardware architecture: Because the algo-\nrithm can be implemented by the repeated application\nof a single operation, it is easy to implement on hard-\nware.\nEspecially, the devices with regular structure\nsuch as FPGA and GPGPU [18] is suitable for the im-\nplementation.\nEase to apply techniques for dependable design:\nBecause hardware architecture consisits of simple con-\ntroller and simple and regular Processing Modules, it\nis easy to apply fault tolerant techniques such as dual\nmodular redundancy (DMR), or triple modular redun-\ndancy (TMR) [19]. Especially, it is good point for the\nimplementation using SRAM-based FPGA, which is\nvulnerble to soft error occuring during normal opera-\ntion [16]. Figure 8 depicts the pipelined architecture of\nthe time domain Reed Solomon Decoder applied DMR\nand TMR. The above statements are added to page 4,\nright, 3rd line of the revised manuscript, too.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  },
+  {
+    "evidence_id": "R161-P008-B00091",
+    "paper_id": "R161",
+    "pdf_page": 8,
+    "bbox": [
+      49.11383056640625,
+      698.484130859375,
+      114.14271545410156,
+      708.4467163085938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "5.\nConclusion\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  },
+  {
+    "evidence_id": "R161-P008-B00092",
+    "paper_id": "R161",
+    "pdf_page": 8,
+    "bbox": [
+      309.5192565917969,
+      78.21784973144531,
+      547.2777099609375,
+      263.5828552246094
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "area is carefully evaluated compared with typical frequency\ndomain Reed Solomon Decoder. In this analysis, three hard-\nware architecture to enhance the data throughput, namely,\nthe pipelined architecture, the parallel architecture, and the\ntruncated arrays, have been evaluated, too.\nThe evalua-\ntion reveals that the number of the consumed resources of\nRS (255, 239) is about 20% smaller than those of the fre-\nquency domain decoder although data throughput is less\nthan 10% of the frequency domain decoder. The number\nof the consumed resources of the pipelined architecture is\n28% smaller than that of the parallel architecture when data\nthroughput is same. It is because the pipeline architecture\nrequires less extra logics than the parallel architecture. To\nget higher data throughput, the pipelined architecture is bet-\nter than the parallel architecture from the viewpoint of con-\nsumed resources.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  },
+  {
+    "evidence_id": "R161-P008-B00093",
+    "paper_id": "R161",
+    "pdf_page": 8,
+    "bbox": [
+      312.8438720703125,
+      298.7491149902344,
+      547.2574462890625,
+      743.2425537109375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "[1] R.E. Blahut, “A universal reed-solomon decoder,” IBM Journal of\nResearch and Development, vol.28, no.2, pp.150–158, March 1984.\n[2] S. Choomchuay and B. Arambepola, “Time domain algorithms\nand architechures for reed-solomn decoding,” IEE Proceedings-I,\nvol.140, no.3, pp.150–158, June 1984.\n[3] R. Koetter and A. Vardy, “Algebraic soft-decision decoding of\nreed-solomon codes,” IEEE Trans. Inf. Theory, vol.49, no.11,\npp.2809–2825, Nov. 2003.\n[4] J.S. Yedidia, W.T. Freeman, and Y. Weiss, “Constructing free-\nenergy approximations and generalized belief propagation algo-\nrithms,” IEEE Transactions on Information Theory, vol.51, no.7,\npp.2282–2312, 2005.\n[5] J. Jiang and K.R. Narayanan, “Iterative soft decoding of reed\nsolomon codes,” IEEE Commun. Lett., vol.8, no.4, pp.244–246,\nMay 2004.\n[6] J. Hagenauer, E. Oﬀer, and L. Papke, “Iterative decoding of binary\nblock and convolutional codes,” IEEE Trans. Inf. Theory, vol.42,\nno.2, pp.429–445, March 1996.\n[7] R. Lucas, M. Bossert, and M. Breitbach, “On iterative soft-decision\ndecoding of linear binary block codes and product codes,” IEEE J.\nSel. Areas Commun., vol.16, no.2, pp.276–296, Feb. 1998.\n[8] J. Bellorado, A. Kavcic, M. Marrow, and L. Ping, “Low-complexity\nsoft-decoding algorithms for reed–solomon codes—part II: Soft-\ninput soft-output iterative decoding,” IEEE Trans. Inf. Theory,\nvol.56, no.3, pp.960–967, March 2010.\n[9] S.D. Mhaske, U. Ghodeswar, and G.G. Sarate, “Design of area eﬃ-\ncient reed solomon decoder,” IEEE 2nd International Conference on\nDevices, Circuits and Systems (ICDCS’14), pp.1–4, March 2014.\n[10] P. Dayal and R.K. Patial, “Implementation of reed-solomon codec\nfor IEEE 802.16 network using VHDL code,” IEEE International\nConference on Reliability Optimization and Information Technol-\nogy (ICROIT’14), pp.452–455, Feb. 2014.\n[11] P. Jiang, B. Gao, Z. Xiao, L. Su, and D. Jin, “Multigigabit rs-cc de-\ncoder for 60-GHz systems,” IEEE International Conference on Com-\nputational Problem-Solving (ICCP’13), pp.207–210, Oct. 2013.\n[12] P. Jiang, B. Gao, Z. Xiao, L. Su, and D. Jin, “Multigigabit rs-cc de-\ncoder for 60-GHz systems,” IEEE International Conference on Com-\nputational Problem-Solving (ICCP’13), pp.207–210, Oct. 2013.\n[13] P. Parvathi and P.R. Rasad, “FPGA based design and implemen-\ntation of reed-solomon encoder & decoder for error detection\nand correction,” IEEE Conference on Power, Control, Commu-\nnication and Computational Technologies for Sustainable Growth\n(PCCCTSG’15), pp.261–266, Dec. 2015.\n[14] T.C. Barbosa, R.L. More, T.C. Pereira, and L.H.C. Ferreira, “FPGA\nimplementation of a reed-solomon codec for otn g.709 standard\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  },
+  {
+    "evidence_id": "R161-P009-B00094",
+    "paper_id": "R161",
+    "pdf_page": 9,
+    "bbox": [
+      49.11600112915039,
+      43.60327911376953,
+      547.2539672851562,
+      59.31810760498047
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "KATO and CHOOMCHUAY: AN ANALYSIS OF TIME DOMAIN REED SOLOMON DECODER WITH FPGA IMPLEMENTATION\n2961\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  },
+  {
+    "evidence_id": "R161-P009-B00095",
+    "paper_id": "R161",
+    "pdf_page": 9,
+    "bbox": [
+      52.43751525878906,
+      79.73429870605469,
+      286.844482421875,
+      236.5266571044922
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "with reduced decoder area,” IEEE 6th International Conference\non Wireless Communications Networking and Mobile Computing\n(WiCOM’10), pp.1–4, Sept. 2010.\n[15] B. Tiwari and R. Mehra, “Design and implementation of reed\nsolomon decoder for 802.16 network using FPGA,” IEEE Interna-\ntional Conference on Signal Processing, Coumputing and Control\n(ISPCC’12), pp.1–5, March 2012.\n[16] M.T. Leipnitz, L.H. Geferson, and G.L. Nazar, “A fault injection\nplatform for FPGA-based communication systems,” IEEE 7th Latin\nAmerican Symposium on Circuits and Systems (LASCAS’16),\npp.59–62, March 2016.\n[17] Altera Inc., http://www.altera.com, Reed-Solomon II IP Core User\nGuide, UG-01090 ed., May 2016.\n[18] Nvidia Inc., http://www.nvidia.com.\n[19] D. Pradhan, Fault Tolerant Computer System Design, Prentice Hall,\nNew Jersey, 1995.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  },
+  {
+    "evidence_id": "R161-P009-B00096",
+    "paper_id": "R161",
+    "pdf_page": 9,
+    "bbox": [
+      49.11604309082031,
+      307.88427734375,
+      286.8569030761719,
+      474.6756591796875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Kentaro Kato\nreceived the B.E. and\nM.E. degrees from Nagoya University, Nagoya,\nJapan, in 1997 and 1999, respectively, and the\nPh.D. degree from Chiba University, Chiba,\nJapan, in 2009. In 1999, he joined Fujitsu Lim-\nited and engaged in the development of the em-\nbedded control system of HDD from 1999 to\n2001.\nHe joined Chiba University, in 2001.\nSince 2011, he has been a member of National\nInstitute of Technology, Tsuruoka College. He\nis currently an Associate Professor with the Cre-\native Engineering Department. He was a visiting researcher of Gunma Uni-\nversity, Japan, in 2013. He was a visiting scholar of King Monkut’s Insti-\ntute of Technology, Ladkrabang, Thailand, in 2015. His research interests\ninclude design for logic testing method, testability of mixed signal SoC,\nand fault-tolerant design of reconﬁgurable hardware, SoC, and Biomedical\nequipments. He is a member of the IEEE.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  },
+  {
+    "evidence_id": "R161-P009-B00097",
+    "paper_id": "R161",
+    "pdf_page": 9,
+    "bbox": [
+      134.15699768066406,
+      504.894287109375,
+      286.8395690917969,
+      612.16015625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Somsak Choomchuay\nreceived M.Phil.\nand Ph.D. from Imperial college, University of\nLondon, United Kingdom in 1994. Since then\nhe had joined King Mongkut’s Institute of Tech-\nnology Ladkrabang, Bangkok, Thailand.\nHe\nwas promoted to an Associate Professor in Elec-\ntronic Engineering in 2000.\nHis current re-\nsearch interests are data security, error control\ncodes, and applications of signal processing in\nBiomedical Engineering. Dr. Somsak is a mem-\nber of ECTI (Thailand) and IEEE (USA).\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R161-2017.pdf",
+    "source_sha256": "83b3e7dc12e70f90905b39a90f3c6b195a9d22fb82421bc108f2eb50467374a2"
+  }
+]

@@ -1,0 +1,83 @@
+ZHANG et al.: AREA-EFFICIENT HQC ACCELERATOR WITH UNIFIED PARALLEL MODULES
+3843
+TABLE IV
+SYSTEM-LEVEL HQC RESOURCE UTILIZATION COMPARISON
+inherent maximum frequency advantage of nearly 2×, the
+proposed PPAM achieves a highly competitive ATP. Notably,
+the ATPs of the BRAM-based and BRAM-less variants in [14]
+are 1.07×–1.19× and 4.34×–4.91× higher than that of the
+proposed PPAM, respectively.
+By employing a four-way parallel architecture, the proposed
+PPAM reduces the cycle count per multiplication to 2519 for
+HQC-1. This corresponds to reductions of 72.9% relative to
+the fastest Artix-7 single-shifter implementation (9307 cycles
+[16]) and 86.4% relative to the design in [8] (18 482 cycles).
+The standalone PPAM requires 3096 LUTs and eight BRAMs,
+resulting in an EqS value approximately 1.92× that of the
+single-shifter design in [16]. Thus, the four-way architecture
+substantially improves throughput without incurring the 4×
+area increase expected from direct replication. This sublinear
+area scaling is enabled by the shared register bank, which
+eliminates redundant replication of the dense-polynomial read
+memory and consequently achieves a lower ATP than the
+evaluated prior designs.
+D. Overall Performance Comparison
+Table IV summarizes the implementation results and pro-
+vides a comparison with state-of-the-art HQC accelerators.
+Our proposed design consumes 22 702 LUTs, 12 350 FFs, zero
+DSP slices, and 18 BRAMs, resulting in a total of 9491.50
+EqSs on the Artix-7 xc7a200t FPGA platform. The identical
+resource footprint across all three NIST security categories
+(i.e., HQC-1, HQC-3, and HQC-5) is a direct consequence of
+the uniﬁed PSM/PPAM/UPRNG architecture, which reuses the
+same datapath for all parameter sets via control-register-based
+mode conﬁguration.
+At the standalone-module level, the PSM is reported as 0.5
+BRAM in Table II. At the system level, the sparse indices
+of x, y, r1, e, and r2 are stored in one shared BRAM through
+phasewise time multiplexing. Therefore, the sparse-index
+storage contributes one BRAM to the complete HQC acceler-
+ator. Together with eight BRAMs for the PPAM temporary
+accumulation memories, eight for the system-level dense-
+polynomial memories, and one for auxiliary data, the total
+utilization is 8 + 8 + 1 + 1 = 18 BRAMs.
+Our design achieves the lowest BRAM utilization among
+the evaluated implementations, requiring only 18 BRAMs.
+This corresponds to reductions of 35.7%, 44.6%, and 73.5%
+compared with [10] (28 BRAMs), [17] (32.5 BRAMs), and [9]
+(68 BRAMs), respectively. These BRAM savings arise from
+two independent architectural innovations.
+First, the shared register bank in the PPAM (Section III-C)
+eliminates the dense-polynomial BRAM replication required
+in prior multishifter architectures. Each MBdpc (dense poly-
+nomial memory) occupies two BRAMs. In prior four-way
+parallel designs, two instances of MBdpc are replicated to pro-
+vide four independent read ports—one per shifter—consuming
+2
+×
+2 = 4 BRAMs for the main dense-polynomial stor-
+age alone. Our shared register bank, by contrast, decouples
+read-port access from the shifters through a sliding-window
+mechanism, reducing the read-port requirement from four
+to one. Consequently, only a single MBdpc instance (two
+BRAMs) is needed, saving two BRAMs at the main-memory
+level.
+Second, the FGOES scheduling strategy (Section IV)
+executes the encoding operation concurrently with PPAM
+polynomial multiplication in the Encaps phase. The encoding
+output is streamed via a handshake mechanism and syn-
+chronously combined with the PPAM output by reusing the
+PPAM’s internal reduction-XOR unit. This eliminates the ded-
+icated encoding buﬀer RAM required in prior schemes [10],
+yielding additional BRAM savings beyond those achieved at
+the module level.
+The ATP serves as a comprehensive ﬁgure of merit that
+jointly evaluates area eﬃciency and computational speed.
+At the HQC-1 security level, our design achieves the low-
+est reported ATP of 1.28
+×
+103, representing a 2.05×
+improvement over [17], a 2.44× improvement over [10], a
+3.49× improvement over [8] (HS), and an 11.02× improve-
+ment over [9]. These enhancements are primarily attributed
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 10:32:41 UTC from IEEE Xplore.  Restrictions apply. 

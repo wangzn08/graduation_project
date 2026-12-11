@@ -1,0 +1,108 @@
+A Versatile and Uniﬁed HQC Hardware Accelerator
+217
+Table 1. HQC top-modules w/o SHAKE256. Area × Time product is expressed
+in eSlices · ms. If a uniﬁed top-level is not provided, the sum of the resources of
+the three KEM modules, and the minimum working frequency, are considered.
+HQC designs
+Resources
+freq.
+Keygen
+Encap
+Decap
+sec. margin design
+uniﬁed LUT
+FF
+BR
+DSP eSlice MHz µs
+AT
+µs
+AT
+µs
+AT
+AES-128
+[6] balanced
+✓
+13865 6897
+22.0 8
+6283
+164
+96
+603
+203 1281 293
+1847
+[6] high speed ✓
+15214 7293
+24.0 8
+6876
+178
+88
+608
+125 866
+208
+1436
+[1] HLS, perf
+✗
+36807 26828 34.0 –
+13554 150
+269 3652 594 8051 1287 17446
+our
+✓
+20735 10834 27.5 0
+8704
+150
+37
+324
+80
+696
+123
+1075
+AES-192
+our
+✓
+20735 10834 27.5 0
+8704
+150
+91
+798
+194 1688 239
+2554
+AES-256
+our
+✓
+20735 10834 27.5 0
+8704
+150
+173 1505 365 3181 552
+4805
+each tap of the feedback network contains a fully combinatorial F28 multiplier
+with a coeﬃcient of the polynomial g(x) as the ﬁrst operand and the symbol fed
+back in the network as the second operand. In the ﬁrst ke cycles the symbols of
+the message m(x) are introduced in the LFSR and also exposed to the output.
+Afterwards, the content of the LFSR registers is read out obtaining the codeword
+c(x) in systematic form. To support multiple parameter sets, we instantiated the
+largest LFSR, selected the appropriate symbol to feedback, and determined the
+correct generator polynomial g(x) using multiplexers. For the Reed-Muller code,
+we apply the standard encoding process, multiplying the RS codeword vector by
+the RM generator matrix. Finally, the duplication is performed by copying the
+resulting 128 bits blocks depending on the multiplicity of each parameter sets.
+In contrast, correcting a corrupted codeword is a more complex task. The
+received codeword is de-duplicated, accumulating the bit-wise sum of the 128-
+bit replicas in a buﬀer using 128 adders. Since the code is a ﬁrst order RM(1, 7)
+code, we use the Maximum Likelihood (ML) decoder applying the fast Hadamard
+transform to reduce the cycle count to only O(ni log(ni)). Finding the accumula-
+tor index containing the maximum absolute value determines the correct message
+symbol. Decoding the RS codeword requires initially the computation of the syn-
+drome polynomial S(x) given by the evaluation of the codeword with the ﬁrst
+ne −ke power of α in parallel (Horner’s method). Next, the error locator polyno-
+mial Λ(x) is computed through the Berlekamp-Massey algorithm, and searching
+for its zeros via the Chien search reveals the inverse values of the error locations.
+Finally, the error values are retrieved from the constructed error evaluator poly-
+nomial Ω(x). We based our design, for all the security levels, on the algorithms
+introduced in [7] to provide an eﬃcient and highly parallelized module. Finally,
+the SHAKE256 module is implemented with a high-performance design per-
+forming a Keccak-f[1600] transformation in 24 clock cycles, using 64 bits wide
+input/output ports connected to a shared buﬀer to maximize the throughput.
+4
+Experimental Evaluation
+Our design is realized with a description at the Register Transfer Level (RTL)
+using the SystemVerilog language and validated via a behavioral simulation using

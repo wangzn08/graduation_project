@@ -1,0 +1,74 @@
+THIRUMOORTHI et al.: OPTIMIZED M-TERM KARATSUBA-LIKE BINARY POLYNOMIAL MULTIPLIER
+609
+Fig. 4.
+Proposed composite levels using M-term Karatsuba-like functions and SBM for the operand size n. Three levels have been introduced to achieve an
+optimized multiplier. Level 1: M-term followed by SBM. Level 2: two iterative M-term followed by SBM. Level 3: three iterative M-term followed by SBM.
+M-term Karatsuba utilized.
+TABLE III
+NUMBER OF LUTS USED AND NUMBER OF RECURRENT STAGES (REC)
+REQUIRED
+TO COMPUTE
+THE MULTIPLICATION FOR
+THE GIVEN
+OPERAND SIZE n = 232, 282, AND 409 IN XILINX ARTIX 7 FPGA
+TABLE IV
+COMBINATIONAL DELAY AND NUMBER OF RECURRENT STAGES (REC)
+REQUIRED
+TO COMPUTE
+THE MULTIPLICATION FOR
+THE GIVEN
+OPERAND SIZE n = 232, 282, AND 409 IN XILINX ARTIX 7 FPGA
+whereas each Rec stage has a lower critical path. Though
+seven-term has lower Rec stages for N = 232, 282, and
+409, the FPGA delays are not lesser than three-term because
+of the higher critical path delay of each Rec stage. The
+two-term function has less area utilization; on the other hand;
+it requires more delay because of the extensive recurrent
+stage (Rec). For n = 232 multiplication, two-term requires
+14.4 ns, and seven-term requires only 9.7 ns, hence seven-term,
+which is 67% faster for given operand size. To understand
+the performance behavior of the M-term Karatsuba-like for
+higher operand sizes, area and delay complexity analyses were
+extended up to n = 2500. Then, LUTs and combinational
+delays were recorded, and the ADP was computed to pick
+the efﬁcient M-term Karatsuba-like functions for each operand
+size.
+B. Optimization Using Proposed Method
+After implementing the M-term Karatsuba-like for n =
+232 to 2500, the efﬁcient M-term multiplier is chosen for
+TABLE V
+EFFICIENT M-TERM KARATSUBA-LIKE FUNCTIONS AND THEIR LUTS,
+COMBINATIONAL DELAY, AND ADP ON XILINX SPARTAN 7 FOR VARI-
+OUS OPERAND SIZES
+each operand size (n). The ADPs, along with the efﬁcient
+M-term Karatsuba-like corresponding to the operand sizes,
+were tabulated in Table V. The main advantage of Karatsuba
+over SBM is having a lower area complexity. The tradeoff,
+however, is an increase in time complexity. The delay of
+M-term Karatsuba-like multipliers required is competitive to
+SBM, yet it does not suffer from the very high space complex-
+ity of the SBM. It is evident that the M-term Karatsuba-like
+multipliers have better performance in the higher bound of
+the recurrent stage (Rec), and SBM is more efﬁcient in lower
+bounds. To make the multiplier more efﬁcient, the composite
+model was presented by investigating the tradeoff between the
+area and time complexities.
+Phase B introduces the composite method with different
+levels by combining SBM with M-term Karatsuba-like multi-
+pliers. Combined designs were developed by using the M-term
+function on top levels and SBM on bottom levels.
+Fig. 4 demonstrates the different levels of composite level
+explorations for an operand size n. In level 1, the M-term
+Karatsuba function is implemented in the ﬁrst recurrent stage
+for operand size n, and the single-step SBM is implemented
+on the next recurrent step (n/M). In level 2, two M-term
+functions have been employed on the top-two recurrent stages
+continued by SBM with a size of (n/M2). In level 3, SBM
+is implemented in the fourth recurrent stage with a size of
+(n/M3).
+All of these levels were tested on Xilinx Spartan 7, and
+performance metrics were recorded. Table VI summarizes the
+results for all three composite levels based on the ADP. As the
+data in Table VI show, after ﬁnding the efﬁcient M-term
+Karatsuba-like, our proposed method was able to ﬁnd the more
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 11:05:21 UTC from IEEE Xplore.  Restrictions apply. 

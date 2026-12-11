@@ -1,0 +1,2944 @@
+[
+  {
+    "evidence_id": "R104-P001-B00001",
+    "paper_id": "R104",
+    "pdf_page": 1,
+    "bbox": [
+      68.15999603271484,
+      269.9820251464844,
+      297.99786376953125,
+      492.7621765136719
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Introduction \nReed-Solomon \ncodes \n[1] and \nother \nBose-Chaudhuri-\nHocquenghem (BCH) [2, 3] codes have come into widespread \nuse both in communication systems and in magnetic recording \nsystems. Every particular application has its own distinct \nrequirements usually satisfied by its own individual hardware \ndesign. It may be more efficient, instead, to develop a single \nuniversal decoder on a very-large-scale integrated-circuit chip. \nBy a universal decoder we mean a decoder that can be used \nto decode any Reed-Solomon or BCH codeword up to the \nlimits of the storage registers associated with the chip. Within \nthese limits it should correct any number of errors and era-\nsures, depending on the code, and for any code blocklength n \nand symbol alphabet size q. We limit ^ to be a power of two. \nA universal chip that could be \"programmed\" by a few discrete \ninputs to decode any code within its limits could find extensive \napplications in magnetic storage systems, in optical disc re-\ncording systems, in spread-spectrum packet radio for mobile \ncommunications, and in many other places. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P001-B00002",
+    "paper_id": "R104",
+    "pdf_page": 1,
+    "bbox": [
+      319.67999267578125,
+      283.03814697265625,
+      548.967041015625,
+      329.0821533203125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "to these as the n^ decoder and the 2tn decoder, respectively. \nOther possibilities such as a 2t{n — It) decoder can be \ndeveloped along the same lines but are not studied in any \ndetail. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P001-B00003",
+    "paper_id": "R104",
+    "pdf_page": 1,
+    "bbox": [
+      319.4399719238281,
+      343.03814697265625,
+      552.6868286132812,
+      553.0022583007812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Both of the universal decoders decode primitive codes of \nblocklength equal to ^^ — 1 for some integer m, codes whose \nblocklength « is a divisor of ^'\" - 1, shortened codes, and \ncodes extended by a single symbol. The development of the \ntheory and the notation is consistent with that given in [4]. \nBoth of the decoders are of the kind we call \"time-domain\" \ndecoders. By this we mean that the Berlekamp or Berlekamp-\nMassey iterations operate on the raw input data as they are \nreceived. There is no step that could be called a syndrome \ncomputation or a computation of power-sum symmetric func-\ntions. This is part of the reason why we feel that our algorithms \nare good candidates for universal decoders. Of course, the \nmore conventional \"frequency domain\" algorithms can also \nbe used to build a universal decoder. However, there are then \nmore subsections of the algorithm that need to be reconfigured \nfor every rate, blocklength, or field size. Further, the time-\ndomain algorithms have a regular structure which is important \nfor VLSI circuits. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P001-B00004",
+    "paper_id": "R104",
+    "pdf_page": 1,
+    "bbox": [
+      21.1199951171875,
+      692.3822021484375,
+      38.724281311035156,
+      704.2798461914062
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "150 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P001-B00005",
+    "paper_id": "R104",
+    "pdf_page": 1,
+    "bbox": [
+      68.87998962402344,
+      666.0783081054688,
+      553.5816650390625,
+      702.7622680664062
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "® Copyright 1984 by International Business Machines Corporation. Copying in printed form for private use is permitted without payment of \nroyalty provided that (1) each reproduction is done without alteration and (2) the Journal reference and IBM copyright notice are included on the \nfirst page. The title and abstract, but no other portions, of this paper may be copied or distributed royalty free without further permission by \ncomputer-based and other information-service systems. Permission to republish any other portion of this paper must be obtained from the Editor. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P001-B00006",
+    "paper_id": "R104",
+    "pdf_page": 1,
+    "bbox": [
+      21.359989166259766,
+      743.9102783203125,
+      548.2088012695312,
+      751.3082275390625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "RICHARD E. BLAHUT \nIBM J. RES. DEVELOP. « VOL. 28 • NO. 2 • MARCH 1984 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P002-B00007",
+    "paper_id": "R104",
+    "pdf_page": 2,
+    "bbox": [
+      70.08000183105469,
+      199.99087524414062,
+      201.15321350097656,
+      222.76199340820312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "n - l \nVj= Y ^''Vi, \nJ = 0, • • • , « - 1, \n/-o \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P002-B00008",
+    "paper_id": "R104",
+    "pdf_page": 2,
+    "bbox": [
+      67.9200210571289,
+      489.9181213378906,
+      301.5427551269531,
+      699.882080078125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "A Reed-Solomon code can be defined using the language \nof the Fourier transform. Let c be a vector of length n over \nthe field GF(q) with spectrum C in GF(q). The r-error-\ncorrecting Reed-Solomon code of blocklength n with symbols \nin GF(q) is the set of all vectors c whose spectrum satisfies C, \n= 0 for;' = 1, • • •, 2;. One way to find these codewords is to \nencode in the frequency domain. This means setting C, = 0 \nfor; = 1, •• •, 2; and setting the remaining n-2t \ncomponents \nof C equal to the n — It information symbols. An inverse \nFourier transform gives the codeword c. Thus, the number of \ninformation symbols equals n - It and there are two parity \nsymbols for every error to be corrected. This is not the only \nway to encode the n - 2r information symbols into code-\nwords—others may yield a simpler implementation—but the \nfrequency-domain method is the most convenient to deal with \nhere. The decoder does not depend on how the codewords are \nused to store information except for the final step of reading \nthe information out of the corrected codeword. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P002-B00009",
+    "paper_id": "R104",
+    "pdf_page": 2,
+    "bbox": [
+      319.9200134277344,
+      131.11807250976562,
+      442.30865478515625,
+      141.16207885742188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Vi = Ct + e, \n/ = 0, . . . , n - l . \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P002-B00010",
+    "paper_id": "R104",
+    "pdf_page": 2,
+    "bbox": [
+      320.1600036621094,
+      157.27804565429688,
+      549.9630737304688,
+      203.32205200195312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The decoder must process the received word v so as to \nremove the error word e; the information is then recovered \nfrom c. The syndromes of this noisy codeword v are defined \nby the following set of 2 Z equations: \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P002-B00011",
+    "paper_id": "R104",
+    "pdf_page": 2,
+    "bbox": [
+      339.1199951171875,
+      218.9130401611328,
+      438.6175231933594,
+      233.4598388671875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "i-O \n• ,2t. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P002-B00012",
+    "paper_id": "R104",
+    "pdf_page": 2,
+    "bbox": [
+      319.91998291015625,
+      242.23806762695312,
+      553.6777954101562,
+      311.0821228027344
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Obviously, the syndromes are computed as It components of \na Fourier transform. The received noisy codeword has a \nFourier transform given by Vj = Cj + Ej for 7 = 0, • • •, \nn - 1, and the syndromes are the 2t components of this \nspectrum from 1 to 2t. But, by construction of a Reed-\nSolomon code, \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P002-B00013",
+    "paper_id": "R104",
+    "pdf_page": 2,
+    "bbox": [
+      320.15997314453125,
+      320.6241149902344,
+      413.3058166503906,
+      330.1441345214844
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Cj = 0, \n; • = ! , . . . , 2 / ; \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P002-B00014",
+    "paper_id": "R104",
+    "pdf_page": 2,
+    "bbox": [
+      319.4399719238281,
+      356.1331481933594,
+      435.0295104980469,
+      366.03314208984375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Sj=Vj = E,, \nj=l,...,2t. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P002-B00015",
+    "paper_id": "R104",
+    "pdf_page": 2,
+    "bbox": [
+      319.4399719238281,
+      382.6381530761719,
+      549.2408447265625,
+      452.6821594238281
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The block of syndromes gives us a window through which \nwe can look at 2t of the n components of the transform of the \nerror pattern. The decoder must find the entire transform of \nthe error pattern given a segment of length 2/ of that transform \nand the additional information that at most; components of \nthe time-domain error pattern are nonzero. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P002-B00016",
+    "paper_id": "R104",
+    "pdf_page": 2,
+    "bbox": [
+      319.4399719238281,
+      469.9981384277344,
+      548.8936767578125,
+      491.8021545410156
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Suppose there are c < / errors at locations with index 4 for \nk= 1, •••,(/. Define the polynomial \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P002-B00017",
+    "paper_id": "R104",
+    "pdf_page": 2,
+    "bbox": [
+      319.91998291015625,
+      506.2381896972656,
+      399.1525573730469,
+      516.2821655273438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "A ( x ) = n (1-xa.\"), \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P002-B00018",
+    "paper_id": "R104",
+    "pdf_page": 2,
+    "bbox": [
+      319.6799621582031,
+      571.0381469726562,
+      383.5061340332031,
+      590.922119140625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1 \"-' \nX, = - S A,-a;-'>. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P002-B00019",
+    "paper_id": "R104",
+    "pdf_page": 2,
+    "bbox": [
+      319.43994140625,
+      686.6251831054688,
+      595.560791015625,
+      703.7221069335938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "X- = - n (1 -a)-V'), \nn k-i \n151 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P002-B00020",
+    "paper_id": "R104",
+    "pdf_page": 2,
+    "bbox": [
+      68.15997314453125,
+      743.6521606445312,
+      594.673828125,
+      750.34814453125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "IBM J. RES. DEVELOP. • VOL. 28 . NO. 2 . MARCH 1984 \nRICHARD E. BLAHUT \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P003-B00021",
+    "paper_id": "R104",
+    "pdf_page": 3,
+    "bbox": [
+      68.87999725341797,
+      52.878021240234375,
+      298.88482666015625,
+      109.9620590209961
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "which is zero if / = 4 where the 4 for fc = 1, • • •, v index the \nerror locations; and otherwise X, is nonzero. Heoce \nX, = 0 if and only if e, ¥= 0. That is, in the time domain, \nA,€; = 0; therefore, the convolution in the frequency domain \nis zero: \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P003-B00022",
+    "paper_id": "R104",
+    "pdf_page": 3,
+    "bbox": [
+      69.12000274658203,
+      118.63803100585938,
+      113.09185028076172,
+      128.68203735351562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "A * E = 0. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P003-B00023",
+    "paper_id": "R104",
+    "pdf_page": 3,
+    "bbox": [
+      69.12000274658203,
+      142.63803100585938,
+      272.27392578125,
+      152.68203735351562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "But Aj = 0 for; > /, and Ao = 1, so this can be written \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P003-B00024",
+    "paper_id": "R104",
+    "pdf_page": 3,
+    "bbox": [
+      70.56000518798828,
+      161.53602600097656,
+      216.84109497070312,
+      170.4640350341797
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "£ AjEjc^j = -Ek, \nk = 0, •••,»- \nI. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P003-B00025",
+    "paper_id": "R104",
+    "pdf_page": 3,
+    "bbox": [
+      68.8800048828125,
+      191.59799194335938,
+      302.658203125,
+      272.2020568847656
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "This convolution is a set of n equations in B — f unknowns \n(t unknown components of A and n - It unknown compo-\nnents of E), and 2t known components of E given by the \nsyndromes. This computation can be described as the opera-\ntion of a linear feedback shift register with tap weights given \nby the coefficients of A(x). It is an autoregressive filter. Of the \nn equations, the t equations \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P003-B00026",
+    "paper_id": "R104",
+    "pdf_page": 3,
+    "bbox": [
+      148.0800018310547,
+      287.4930725097656,
+      191.50729370117188,
+      297.39306640625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "k=\\^t,---,2t. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P003-B00027",
+    "paper_id": "R104",
+    "pdf_page": 3,
+    "bbox": [
+      69.1199951171875,
+      419.570068359375,
+      216.28079223632812,
+      431.13006591796875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "£'* = —£ A.jEk-j, \n^ = 0, . . . , « - 1. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P003-B00028",
+    "paper_id": "R104",
+    "pdf_page": 3,
+    "bbox": [
+      71.27999114990234,
+      645.0160522460938,
+      215.4114990234375,
+      653.8161010742188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2^ AjOk^j — \nOk \nk=l+t, \n•••,2t. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P003-B00029",
+    "paper_id": "R104",
+    "pdf_page": 3,
+    "bbox": [
+      21.1199951171875,
+      693.1701049804688,
+      38.91425704956055,
+      704.7301025390625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "152 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P003-B00030",
+    "paper_id": "R104",
+    "pdf_page": 3,
+    "bbox": [
+      318.719970703125,
+      115.75808715820312,
+      549.0196533203125,
+      209.80209350585938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The problem of solving for A is the problem of inverting a \nsystem of Toeplitz equations. There are many ways of dealing \nwith a Toeplitz system of equations. This instance has an \nextra property in that the vector on the right side of the \nequation is related to elements of the Toeplitz matrix in a \nspecial way. The most popular algorithm for solving this \nsystem of equations for error-control decoders is the Berle-\nkamp-Massey algorithm [5,6] stated as follows. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P003-B00031",
+    "paper_id": "R104",
+    "pdf_page": 3,
+    "bbox": [
+      318.47998046875,
+      229.27810668945312,
+      548.4853515625,
+      251.32211303710938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Let S,, • ••, S2,be given. Let the following set of recursive \nequations be used to compute A*^'*(.v): \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P003-B00032",
+    "paper_id": "R104",
+    "pdf_page": 3,
+    "bbox": [
+      377.7599792480469,
+      312.73614501953125,
+      425.3473205566406,
+      321.66412353515625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1 \n-A,x \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P003-B00033",
+    "paper_id": "R104",
+    "pdf_page": 3,
+    "bbox": [
+      369.8399658203125,
+      330.61614990234375,
+      429.5973205566406,
+      339.4161376953125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "A7'6r \n(l-Sr)X \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P003-B00034",
+    "paper_id": "R104",
+    "pdf_page": 3,
+    "bbox": [
+      320.39996337890625,
+      353.1181335449219,
+      549.9295654296875,
+      411.1621398925781
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "for r = 1, ••., It. The initial conditions are A\"\"(x) \n= 1, J'^Cx) = I, Lo = 0, and «, = 1 if both A, ^^ 0 and \n2Lr^, < r - 1, and otherwise J, = 0. Then A*-\"(x) is the \nsmallest-degree polynomial with the properties that A^^'> = 1 \nand \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P003-B00035",
+    "paper_id": "R104",
+    "pdf_page": 3,
+    "bbox": [
+      320.15997314453125,
+      425.838134765625,
+      490.53118896484375,
+      435.88214111328125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Sk+l \nAf'>S,-, = 0, \nk = L2,+ I, • ••,2t. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P003-B00036",
+    "paper_id": "R104",
+    "pdf_page": 3,
+    "bbox": [
+      320.3999938964844,
+      459.91815185546875,
+      549.9610595703125,
+      517.9620971679688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The Berlekamp-Massey algorithm has 2nterations and each \niteration can have on the order of t operations, so the com-\nplexity is on the order of ?^. There are also several Fourier \ntransforms to support it and these can have on the order of «-\noperations. After A is computed, the recursive extension \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P003-B00037",
+    "paper_id": "R104",
+    "pdf_page": 3,
+    "bbox": [
+      320.3999938964844,
+      533.296142578125,
+      469.945556640625,
+      542.2241821289062
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Ek= —Y. AjEk-j, \nk=2t+ \n\\, • • -,11, \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P003-B00038",
+    "paper_id": "R104",
+    "pdf_page": 3,
+    "bbox": [
+      320.3999938964844,
+      556.878173828125,
+      550.2206420898438,
+      578.68212890625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "computes the unknown components of E. This requires \nn — 2t more iterations. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P003-B00039",
+    "paper_id": "R104",
+    "pdf_page": 3,
+    "bbox": [
+      320.8800048828125,
+      597.1981811523438,
+      550.6461791992188,
+      703.2421264648438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "An alternative computation can be used to avoid the \nn-2t \niterations of the recursive extension, but at the expense \nof increasing the complexity of the first 2/ iterations by in-\ncreasing the number of iterates. The algorithm, now known \nas the Berlekamp algorithm [5], is expanded to compute three \n(or sometimes two) polynomials A(x), A'(x), and r(x). The \nerror-locator polynomial A(x) is as before, A'(x) is its formal \nderivative, and r(x), known as the error-evaluator polyno-\nmial, is defined by \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P003-B00040",
+    "paper_id": "R104",
+    "pdf_page": 3,
+    "bbox": [
+      22.08001708984375,
+      744.6121215820312,
+      551.0100708007812,
+      751.7881469726562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "RICHARD E. BLAHUT \nIBM J. RES, DEVELOP, * VOL. 28 • NO- 2 % MARCH 1984 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P004-B00041",
+    "paper_id": "R104",
+    "pdf_page": 4,
+    "bbox": [
+      71.27999877929688,
+      70.87802124023438,
+      300.32647705078125,
+      92.9220199584961
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The reason for computing these quantities is the formula \nknown as the Forney algorithm [7], which is given by \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P004-B00042",
+    "paper_id": "R104",
+    "pdf_page": 4,
+    "bbox": [
+      71.27999877929688,
+      130.87808227539062,
+      302.2509460449219,
+      164.44210815429688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "whenever X, = 0. This expression can be used to compute the \nerror magnitudes directly without the need for the n - 2 f extra \niterations needed by the Berlekamp-Massey algorithm. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P004-B00043",
+    "paper_id": "R104",
+    "pdf_page": 4,
+    "bbox": [
+      71.5199966430664,
+      178.39810180664062,
+      301.04803466796875,
+      260.4421081542969
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Both A'(x) and T(x) can be computed from A(x) after the \nfirst 2t iterations are complete, but this procedure does not \nreadily lend itself to the time-domain equations that we want. \nInstead, it is more convenient to include one or both of them \nas iterates. To include A'(x) and T(x) as iterates, we must \nalso introduce the temporary iterates B'ix) and A(x). The \niterations then become \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P004-B00044",
+    "paper_id": "R104",
+    "pdf_page": 4,
+    "bbox": [
+      84.23999786376953,
+      342.9761657714844,
+      101.72834777832031,
+      351.9041442871094
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "^ 1 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P004-B00045",
+    "paper_id": "R104",
+    "pdf_page": 4,
+    "bbox": [
+      95.27999877929688,
+      378.7361755371094,
+      101.22000122070312,
+      387.6641540527344
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "0 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P004-B00046",
+    "paper_id": "R104",
+    "pdf_page": 4,
+    "bbox": [
+      95.27999877929688,
+      396.7361755371094,
+      101.22000122070312,
+      405.6641540527344
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "0 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P004-B00047",
+    "paper_id": "R104",
+    "pdf_page": 4,
+    "bbox": [
+      118.31998443603516,
+      396.078125,
+      145.57566833496094,
+      406.12213134765625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "(1-5.) \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P004-B00048",
+    "paper_id": "R104",
+    "pdf_page": 4,
+    "bbox": [
+      135.11997985839844,
+      424.5761413574219,
+      141.0599822998047,
+      433.5041198730469
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P004-B00049",
+    "paper_id": "R104",
+    "pdf_page": 4,
+    "bbox": [
+      127.19998168945312,
+      442.9361267089844,
+      146.7148895263672,
+      451.7361145019531
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "A7'6r \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P004-B00050",
+    "paper_id": "R104",
+    "pdf_page": 4,
+    "bbox": [
+      162.95997619628906,
+      342.97613525390625,
+      220.50669860839844,
+      351.90411376953125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "0 \n0 \n' \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P004-B00051",
+    "paper_id": "R104",
+    "pdf_page": 4,
+    "bbox": [
+      162.95997619628906,
+      360.73614501953125,
+      203.1896209716797,
+      369.66412353515625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "0 \n0 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P004-B00052",
+    "paper_id": "R104",
+    "pdf_page": 4,
+    "bbox": [
+      164.15997314453125,
+      378.73614501953125,
+      210.19796752929688,
+      387.66412353515625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1 \n-ArX \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P004-B00053",
+    "paper_id": "R104",
+    "pdf_page": 4,
+    "bbox": [
+      155.99996948242188,
+      397.09613037109375,
+      219.94920349121094,
+      405.8961181640625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "A7'&r \n(l-6r)X_ \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P004-B00054",
+    "paper_id": "R104",
+    "pdf_page": 4,
+    "bbox": [
+      154.07997131347656,
+      442.5761413574219,
+      186.7183074951172,
+      451.5041198730469
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "(1 -br)X \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P004-B00055",
+    "paper_id": "R104",
+    "pdf_page": 4,
+    "bbox": [
+      233.27996826171875,
+      359.26513671875,
+      266.557861328125,
+      369.64215087890625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "5<^-\"(x) \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P004-B00056",
+    "paper_id": "R104",
+    "pdf_page": 4,
+    "bbox": [
+      231.8399658203125,
+      395.025146484375,
+      267.1483154296875,
+      405.40216064453125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "5'\"^\"(x) \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P004-B00057",
+    "paper_id": "R104",
+    "pdf_page": 4,
+    "bbox": [
+      70.07996368408203,
+      513.4381713867188,
+      190.0609588623047,
+      523.4821166992188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "^\"\"(Jt) = A'<'»(x) = B'^°\\x) = 0. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P004-B00058",
+    "paper_id": "R104",
+    "pdf_page": 4,
+    "bbox": [
+      69.8399658203125,
+      535.66015625,
+      299.6593933105469,
+      700.3621215820312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Time-domain decoding \nBy recognizing the problem of dedoding Reed-Solomon codes \nas a computation in the Fourier transform domain, we have \nopened other possibilities for the processing. The Berlekamp-\nMassey algorithm processes the transform of the received \nword. The Berlekamp-Massey algorithm is preceded by a \nFourier transform and is followed by a Fourier transform in \nsome form. However, instead of pushing the received word \ninto the frequency domain, it is possible to push the Berle-\nkamp-Massey algorithm into the time domain [8]. This makes \nthe Fourier transforms simply vanish. On the other hand, the \nfrequency-domain vectors of length / are replaced by time-\ndomain vectors of length n; algorithms that in the frequency \ndomain have complexity t^ or nt become algorithms in the \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P004-B00059",
+    "paper_id": "R104",
+    "pdf_page": 4,
+    "bbox": [
+      321.8399963378906,
+      112.87814331054688,
+      551.4024047851562,
+      228.76223754882812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Let \\ and b denote respectively the inverse Fourier trans-\nforms of the vectors A and B. To push the Berlekamp-Massey \nequations into the time domain, simply replace the frequency-\ndomain variables A; and Bj with the time-domain variables X, \nand bi, replace the delay operator x with u~', and replace \nproduct terms with convolution terms. Replacement of the \ndelay operator with oi\"' is justified by the translation property \nof Fourier transforms; replacement of a product with a con-\nvolution is justified by the convolution theorem. Then, as is \nproved in [8], the time-domain algorithm is as follows. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P004-B00060",
+    "paper_id": "R104",
+    "pdf_page": 4,
+    "bbox": [
+      321.8399963378906,
+      244.15823364257812,
+      553.737548828125,
+      277.7222595214844
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Let V be the received noisy Reed-Solomon codeword and \nlet the following set of recursive equations be used to compute \nXp'for/• = 0, • • • , « - 1: \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P004-B00061",
+    "paper_id": "R104",
+    "pdf_page": 4,
+    "bbox": [
+      321.3599853515625,
+      318.7532653808594,
+      430.3955383300781,
+      326.72625732421875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Lr=5r(r-Lr-,) \n+ \n(l-5r)Lr-\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P004-B00062",
+    "paper_id": "R104",
+    "pdf_page": 4,
+    "bbox": [
+      373.44000244140625,
+      343.572265625,
+      425.4951477050781,
+      350.2682800292969
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1 \n-ArO}-' \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P004-B00063",
+    "paper_id": "R104",
+    "pdf_page": 4,
+    "bbox": [
+      365.2799987792969,
+      339.33514404296875,
+      469.30047607421875,
+      368.72625732421875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "AT'&r \n( l - 6 r ) a ) - ' \nxr\" \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P004-B00064",
+    "paper_id": "R104",
+    "pdf_page": 4,
+    "bbox": [
+      321.1200256347656,
+      382.6382751464844,
+      558.6090698242188,
+      427.9623107910156
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "for (' = 0, • • •, n - 1 and for r = 1, • • •, 2t. The initial \nconditions are \\f^ = 1 for all /, ij\"' = 1 for all /, Lo = 0, and \n&r = 1 if both Ar ^ 0 and 2L^i < / • - ! , and otherwise 6, = 0. \nThen Xp\" = 0 if and only iff, # 0. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P004-B00065",
+    "paper_id": "R104",
+    "pdf_page": 4,
+    "bbox": [
+      336.48004150390625,
+      491.1183166503906,
+      491.6120910644531,
+      501.1623229980469
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "• - 1 \n-AjEk-j, \nk = 2t+ \n1, •• \n1. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P004-B00066",
+    "paper_id": "R104",
+    "pdf_page": 4,
+    "bbox": [
+      320.4000549316406,
+      515.1183471679688,
+      554.1204833984375,
+      560.4423217773438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "It is not possible to just write the Fourier transform of this \nequation; some restructuring is necessary. The following \nequivalent set of recursive equations ior r = 2t + 1, • • •, « is \nsuitably restructured: \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P004-B00067",
+    "paper_id": "R104",
+    "pdf_page": 4,
+    "bbox": [
+      339.36004638671875,
+      587.0303344726562,
+      346.5127868652344,
+      592.9803466796875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "i-0 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P004-B00068",
+    "paper_id": "R104",
+    "pdf_page": 4,
+    "bbox": [
+      320.1600341796875,
+      619.5183715820312,
+      528.5115356445312,
+      641.5623168945312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Starting with v?'^ = v,, and X, = X?\" for / = 0, \nn - 1, the last iteration results in \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P004-B00069",
+    "paper_id": "R104",
+    "pdf_page": 4,
+    "bbox": [
+      320.4000244140625,
+      650.6222534179688,
+      433.7720642089844,
+      661.332275390625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "v\\\"^=e,. \n/ = 0, \n1. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P004-B00070",
+    "paper_id": "R104",
+    "pdf_page": 4,
+    "bbox": [
+      320.4000244140625,
+      668.7183227539062,
+      596.2843627929688,
+      703.7222900390625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The reason this works is that £, = Vjior j = 1, • • -,21, and \nthe new equations, though written in the time domain, are \nactually sequentially changing F, lo Ej for j = 2t + 1, •••,«. \n153 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P004-B00071",
+    "paper_id": "R104",
+    "pdf_page": 4,
+    "bbox": [
+      69.60000610351562,
+      742.7103271484375,
+      595.93896484375,
+      750.3482666015625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "IBM J. RES. DEVELOP. « VOL. 28 • NO. 2 • MARCH 1984 \nRICHARD E. BLAHUT \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P005-B00072",
+    "paper_id": "R104",
+    "pdf_page": 5,
+    "bbox": [
+      151.67999267578125,
+      92.38905334472656,
+      237.3997039794922,
+      98.34024047851562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "S. = !-. \n( = 0 , •••, « — I \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P005-B00073",
+    "paper_id": "R104",
+    "pdf_page": 5,
+    "bbox": [
+      151.67999267578125,
+      101.40408325195312,
+      237.49964904785156,
+      116.48602294921875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "K^ = b. = i \ni = 0, \n•^•, \n« - l \nL'=r = 0 \n6=0 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P005-B00074",
+    "paper_id": "R104",
+    "pdf_page": 5,
+    "bbox": [
+      80.39999389648438,
+      135.56301879882812,
+      206.24044799804688,
+      152.9440155029297
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "p \"erasure\" iterations \n• • - r + 1 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P005-B00075",
+    "paper_id": "R104",
+    "pdf_page": 5,
+    "bbox": [
+      102.7199935913086,
+      178.8159942626953,
+      114.3267593383789,
+      187.74400329589844
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "= 0 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P005-B00076",
+    "paper_id": "R104",
+    "pdf_page": 5,
+    "bbox": [
+      98.39999389648438,
+      379.9119873046875,
+      141.255126953125,
+      395.8799743652344
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "8 = 1 \nI <- r - i - p \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P005-B00077",
+    "paper_id": "R104",
+    "pdf_page": 5,
+    "bbox": [
+      143.75999450683594,
+      274.27398681640625,
+      190.64486694335938,
+      282.32598876953125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "I \n= 0 \nVe \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P005-B00078",
+    "paper_id": "R104",
+    "pdf_page": 5,
+    "bbox": [
+      153.60000610351562,
+      322.9939880371094,
+      169.77064514160156,
+      330.8059997558594
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "« = 1 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P005-B00079",
+    "paper_id": "R104",
+    "pdf_page": 5,
+    "bbox": [
+      181.6800079345703,
+      385.3940124511719,
+      197.37149047851562,
+      393.2060241699219
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "6 = 0 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P005-B00080",
+    "paper_id": "R104",
+    "pdf_page": 5,
+    "bbox": [
+      236.40000915527344,
+      277.81201171875,
+      278.73138427734375,
+      284.5080261230469
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "i. <- 5 - i W \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P005-B00081",
+    "paper_id": "R104",
+    "pdf_page": 5,
+    "bbox": [
+      120.0,
+      414.5010070800781,
+      202.59571838378906,
+      434.9849853515625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "-1 \n-i,a,-'_ir\\1 \n_i;'8^, (l-8,.to JL^.J \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P005-B00082",
+    "paper_id": "R104",
+    "pdf_page": 5,
+    "bbox": [
+      71.52000427246094,
+      461.2959899902344,
+      218.9536895751953,
+      470.2239685058594
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Figure 1 Time-domain decoder algorithm. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P005-B00083",
+    "paper_id": "R104",
+    "pdf_page": 5,
+    "bbox": [
+      327.84002685546875,
+      58.877960205078125,
+      340.5950927734375,
+      68.92195892333984
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "7!\" \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P005-B00084",
+    "paper_id": "R104",
+    "pdf_page": 5,
+    "bbox": [
+      375.84002685546875,
+      57.197967529296875,
+      430.5860595703125,
+      67.2419662475586
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1 \n-A,a)-' \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P005-B00085",
+    "paper_id": "R104",
+    "pdf_page": 5,
+    "bbox": [
+      368.1600341796875,
+      75.67794799804688,
+      432.46759033203125,
+      85.7219467163086
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "A7'«, \n( 1 - « , K \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P005-B00086",
+    "paper_id": "R104",
+    "pdf_page": 5,
+    "bbox": [
+      449.280029296875,
+      59.357940673828125,
+      459.9393615722656,
+      69.40193939208984
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "75 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P005-B00087",
+    "paper_id": "R104",
+    "pdf_page": 5,
+    "bbox": [
+      321.60003662109375,
+      100.63790893554688,
+      553.233154296875,
+      146.68191528320312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "for J = 0, • • • , « - 1, and for r = 1, • • •, It. The initial \nconditions are Xf> = d f = r f = 1 for all i; X?«» = \nbf> = a f = 0 for all i; U = 0; and «. = 1 if both A, T^ 0 and \n2Lr-i < r — 1, and otherwise Sr = 0. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P005-B00088",
+    "paper_id": "R104",
+    "pdf_page": 5,
+    "bbox": [
+      320.8800354003906,
+      164.68994140625,
+      550.9138793945312,
+      331.9619445800781
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Architecture of the decoders \nNow we are ready for the central section of the paper, the \narchitecture of the universal decoders. A flow diagram for the \nbasic K^ time-domain decoder, which was developed in the \nprevious section, is shown in Figure 1. Notice that the initial-\nization is trivial, starting with a syndrome vector equal to the \nraw data vector just as it is received. At the end of n iterations, \nthis syndrome vector has been changed into the error vector. \nThe decoder decodes both errors and erasures, and can be \nused for Reed-Solomon codes, BCH codes, and singly ex-\ntended versions of these codes. Discussion of the algorithmic \ntheory associated with these enhancements is deferred to the \nnext section, although the enhancements themselves are in-\ncluded in the figures of this section. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P005-B00089",
+    "paper_id": "R104",
+    "pdf_page": 5,
+    "bbox": [
+      320.6400146484375,
+      349.9979248046875,
+      550.9386596679688,
+      489.40203857421875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Most of the clutter in Fig. 1 is concerned with logical tests \nand the setting of switches, and is quite trivial in a hardware \nimplementation of a decoder. The index r counts out the « \niterations, and the flow diagram is best understood by follow-\ning the r index. During the first p iterations, with p equal to \nthe number of erased symbols, the basic Berlekamp-Massey \niteration is tricked into initialijing itself for p erasures as is \ndescribed in the next section. This is done with the same \ncomputations as would be done if there were no erasures, \nexcept that different variables are switched into the input of \nthe computations. There is virtually no increase in complexity \nto fill erasures. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P005-B00090",
+    "paper_id": "R104",
+    "pdf_page": 5,
+    "bbox": [
+      23.280017852783203,
+      693.4100341796875,
+      40.88222122192383,
+      704.9700317382812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "154 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P005-B00091",
+    "paper_id": "R104",
+    "pdf_page": 5,
+    "bbox": [
+      123.36001586914062,
+      654.6929931640625,
+      181.5690155029297,
+      664.593017578125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "7% {l-&r)w~' \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P005-B00092",
+    "paper_id": "R104",
+    "pdf_page": 5,
+    "bbox": [
+      124.56001281738281,
+      672.3180541992188,
+      172.19485473632812,
+      682.3619995117188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "0 \n-A, \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P005-B00093",
+    "paper_id": "R104",
+    "pdf_page": 5,
+    "bbox": [
+      125.0400161743164,
+      690.0780639648438,
+      177.87332153320312,
+      700.1220092773438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "0 \n(1-5,) \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P005-B00094",
+    "paper_id": "R104",
+    "pdf_page": 5,
+    "bbox": [
+      193.92001342773438,
+      635.5980834960938,
+      235.66929626464844,
+      645.6420288085938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "0 \n0 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P005-B00095",
+    "paper_id": "R104",
+    "pdf_page": 5,
+    "bbox": [
+      193.92001342773438,
+      653.8380737304688,
+      235.9098663330078,
+      663.8820190429688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "0 \n0 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P005-B00096",
+    "paper_id": "R104",
+    "pdf_page": 5,
+    "bbox": [
+      195.60000610351562,
+      671.1181030273438,
+      246.4434356689453,
+      681.1620483398438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1 \n—A^'' \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P005-B00097",
+    "paper_id": "R104",
+    "pdf_page": 5,
+    "bbox": [
+      187.92001342773438,
+      690.2560424804688,
+      246.10580444335938,
+      699.18408203125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "A7'5, (1 -6r)a) \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P005-B00098",
+    "paper_id": "R104",
+    "pdf_page": 5,
+    "bbox": [
+      257.760009765625,
+      633.3400268554688,
+      300.27178955078125,
+      645.2400512695312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "p x<-» -1 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P005-B00099",
+    "paper_id": "R104",
+    "pdf_page": 5,
+    "bbox": [
+      254.40000915527344,
+      686.8600463867188,
+      296.86248779296875,
+      706.2150268554688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "b\"r'^ \nJ L \n—1 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P005-B00100",
+    "paper_id": "R104",
+    "pdf_page": 5,
+    "bbox": [
+      322.32000732421875,
+      508.8780822753906,
+      552.379150390625,
+      613.0020141601562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Next the Berlekamp-Massey algorithm proceeds through \n2t - p iterations to compute the time-domain error-locator \nvector. The next-to-last of these iterations is special when \ndecoding singly extended codes. A special test determines \nwhether an extra syndrome is needed, and if so, mxs the switch \nposition denoted by « to a one. Then iteration 2/ can be \ncompleted. Otherwise only 2/ - 1 iterations are needed by the \nBerlekamp-Massey algorithm. The last n-Itior \nn-2t+ \n1) \niterations update 5, to compute the error vector. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P005-B00101",
+    "paper_id": "R104",
+    "pdf_page": 5,
+    "bbox": [
+      322.8000183105469,
+      632.4780883789062,
+      552.8584594726562,
+      702.5220336914062
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The flow can be simplified a little more than is shown in \nFig. 1. After the block that updates r, one inserts Si«- w'i,. \nThen the equation for Ar loses the term in w, as does the \nequation for St on the right. Because w has order «, and there \nare n iterations, the final Si is multiplied by w\"', which equals \none. Hence, the final result is not affected. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P005-B00102",
+    "paper_id": "R104",
+    "pdf_page": 5,
+    "bbox": [
+      24.96002197265625,
+      743.4120483398438,
+      553.1723022460938,
+      751.0679931640625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "RICHARD E, BLAHUT \nIBM J. RES. DEVELOP, t VOL. 28 %N0. 2 % MARCH 1984 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P006-B00103",
+    "paper_id": "R104",
+    "pdf_page": 6,
+    "bbox": [
+      215.99996948242188,
+      91.63397979736328,
+      245.3346405029297,
+      106.64599609375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "GF (2'\") \narithmetic \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P006-B00104",
+    "paper_id": "R104",
+    "pdf_page": 6,
+    "bbox": [
+      100.55998229980469,
+      146.71163940429688,
+      298.6987609863281,
+      159.6644287109375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "3m \nT \nTime ~ n\" \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P006-B00105",
+    "paper_id": "R104",
+    "pdf_page": 6,
+    "bbox": [
+      71.27996826171875,
+      168.68003845214844,
+      278.30194091796875,
+      177.90403747558594
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Figure 2 Architecture of a universal Reed-Solomon decoder. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P006-B00106",
+    "paper_id": "R104",
+    "pdf_page": 6,
+    "bbox": [
+      68.87997436523438,
+      227.4800262451172,
+      298.0508728027344,
+      307.2640686035156
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2. The largest symbol field is GF(2'\"), which consists of m-bit \nsymbols. In particular, we can take m equal to 8 so the code \nsymbols are up to 8-bit bytes. Then there are 24 bits moving \nthrough the decoder in parallel and recirculating back to the \nshift registers. The contents of the shift registers are shifted \ninto the decoder n times and the shift registers are of length \nn, so the decoding time is n^ clock intervals. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P006-B00107",
+    "paper_id": "R104",
+    "pdf_page": 6,
+    "bbox": [
+      68.87997436523438,
+      323.29608154296875,
+      297.98284912109375,
+      508.62420654296875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The computations within the decoder are just those shown \nin Fig. 1. There are five hard-wired w-bit by m-bit multipli-\ncations running concurrently, an OJ\"' generator, and an inverse \ncomputation. The multiplier structure and the inversion \nchange with the field size. Multipliers are special 8-bit by 8-\nbit multipliers without carry and with the high-order output \nbits folded back by the rules of Galois field multiplication. \nThere are also some adders which are bit-by-bit exclusive-or \ncircuits. The accumulation of the sum defining A, proceeds as \nthe variables X„ bi, and i, are shifted into the decoder arith-\nmetic section. Meanwhile, at the same time, X, and i, are \nupdated and returned to the shift registers to be ready for the \nnext iteration. After A, is computed, it is inverted, perhaps by \na table look-up or by discrete logic. In this way, the discrepancy \nfor one value of the index r is being computed concurrently \nwith the update of X, and bi. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P006-B00108",
+    "paper_id": "R104",
+    "pdf_page": 6,
+    "bbox": [
+      77.75997161865234,
+      658.0961303710938,
+      297.51922607421875,
+      667.024169921875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "A flow diagram for the more complex 2tn time-domain \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P006-B00109",
+    "paper_id": "R104",
+    "pdf_page": 6,
+    "bbox": [
+      68.63996887207031,
+      669.8001708984375,
+      297.841796875,
+      679.024169921875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "decoder is shown in Figure 3 and a decoder is shown in Figure \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P006-B00110",
+    "paper_id": "R104",
+    "pdf_page": 6,
+    "bbox": [
+      68.63996887207031,
+      681.8001708984375,
+      297.46148681640625,
+      691.024169921875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "4. Now there are seven words flowing through the decoder in \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P006-B00111",
+    "paper_id": "R104",
+    "pdf_page": 6,
+    "bbox": [
+      68.63996887207031,
+      694.0961303710938,
+      295.7470397949219,
+      703.024169921875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "parallel. This requires a 56-bit-wide data path to handle Reed-\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P006-B00112",
+    "paper_id": "R104",
+    "pdf_page": 6,
+    "bbox": [
+      379.91998291015625,
+      72.73616790771484,
+      459.92999267578125,
+      99.42417907714844
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Initiaiize \nX, = fe, = -y, = l \ni=0. \n\\' = b'.-a. = 0 \ni = 0. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P006-B00113",
+    "paper_id": "R104",
+    "pdf_page": 6,
+    "bbox": [
+      386.39996337890625,
+      99.2371826171875,
+      484.0055847167969,
+      109.50457000732422
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "I \nI \nI \ns. = v. \ni = 0. \n•, n-\\ \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P006-B00114",
+    "paper_id": "R104",
+    "pdf_page": 6,
+    "bbox": [
+      338.8799743652344,
+      202.0151824951172,
+      357.4177551269531,
+      210.086181640625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "5 =0 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P006-B00115",
+    "paper_id": "R104",
+    "pdf_page": 6,
+    "bbox": [
+      330.9599914550781,
+      416.2317199707031,
+      385.1376037597656,
+      425.9341125488281
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "\\ \n<- \\ - A 0) \nb \nI \nI \nr \nI \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P006-B00116",
+    "paper_id": "R104",
+    "pdf_page": 6,
+    "bbox": [
+      330.719970703125,
+      470.8205261230469,
+      385.7252502441406,
+      477.7225036621094
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "7 f- 7 — A OJ \na \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P006-B00117",
+    "paper_id": "R104",
+    "pdf_page": 6,
+    "bbox": [
+      330.719970703125,
+      484.03411865234375,
+      416.4935302734375,
+      491.84613037109375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "a. • A \n8 7 +(1—8 )u) 'a \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P006-B00118",
+    "paper_id": "R104",
+    "pdf_page": 6,
+    "bbox": [
+      489.1199645996094,
+      467.714111328125,
+      514.382568359375,
+      475.526123046875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "If X =0 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P006-B00119",
+    "paper_id": "R104",
+    "pdf_page": 6,
+    "bbox": [
+      319.6799621582031,
+      552.97607421875,
+      493.822021484375,
+      561.9041137695312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Figure 3 Another time-domain decoder algorithm. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P006-B00120",
+    "paper_id": "R104",
+    "pdf_page": 6,
+    "bbox": [
+      319.4399719238281,
+      598.3361206054688,
+      548.927978515625,
+      630.7841186523438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Solomon codes on 8-bit bytes. The decoder terminates with \nthe Forney algorithm. Many of the other features of the \ndecoder are carried over from the n^ decoder. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P006-B00121",
+    "paper_id": "R104",
+    "pdf_page": 6,
+    "bbox": [
+      328.5599670410156,
+      645.8560791015625,
+      548.68896484375,
+      654.7841186523438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "One way to compare the timing of Figs. 1 and 3 is with the \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P006-B00122",
+    "paper_id": "R104",
+    "pdf_page": 6,
+    "bbox": [
+      319.4399719238281,
+      657.5601196289062,
+      548.6901245117188,
+      666.7841186523438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "grid shown in Figure 5. Each cell in the grid represents one \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P006-B00123",
+    "paper_id": "R104",
+    "pdf_page": 6,
+    "bbox": [
+      319.4399719238281,
+      692.864013671875,
+      596.714111328125,
+      703.5715942382812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "represents one iteration during which that vector is processed. \n155 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P006-B00124",
+    "paper_id": "R104",
+    "pdf_page": 6,
+    "bbox": [
+      69.11996459960938,
+      743.3517456054688,
+      596.8506469726562,
+      750.3045043945312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "IBM J. RES, DEVELOP. • VOL. 28 . NO. 2 . MARCH 1984 \nRICHARD E. BLAHUT \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P007-B00125",
+    "paper_id": "R104",
+    "pdf_page": 7,
+    "bbox": [
+      195.32000732421875,
+      108.9940185546875,
+      212.10829162597656,
+      115.82801818847656
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "- 7 ^ \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P007-B00126",
+    "paper_id": "R104",
+    "pdf_page": 7,
+    "bbox": [
+      230.12001037597656,
+      95.31402587890625,
+      258.9884338378906,
+      109.10804748535156
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "GF (2 ) \narithmetic \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P007-B00127",
+    "paper_id": "R104",
+    "pdf_page": 7,
+    "bbox": [
+      236.6000213623047,
+      197.9320068359375,
+      245.81890869140625,
+      204.6280059814453
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "6m \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P007-B00128",
+    "paper_id": "R104",
+    "pdf_page": 7,
+    "bbox": [
+      70.52001953125,
+      213.71798706054688,
+      299.4599609375,
+      223.76199340820312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Figure 4 Architecture of another universal Reed-Solomon decoder. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P007-B00129",
+    "paper_id": "R104",
+    "pdf_page": 7,
+    "bbox": [
+      72.9200210571289,
+      407.45196533203125,
+      81.38691711425781,
+      452.83148193359375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "c \nc o a. \nE \n0 \n^ \nO \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P007-B00130",
+    "paper_id": "R104",
+    "pdf_page": 7,
+    "bbox": [
+      24.680023193359375,
+      693.864990234375,
+      40.56952667236328,
+      704.241943359375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "156 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P007-B00131",
+    "paper_id": "R104",
+    "pdf_page": 7,
+    "bbox": [
+      71.72002410888672,
+      501.71795654296875,
+      155.7003936767578,
+      511.761962890625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Figure 5 Timing cliart. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P007-B00132",
+    "paper_id": "R104",
+    "pdf_page": 7,
+    "bbox": [
+      72.9200210571289,
+      549.7179565429688,
+      303.060546875,
+      655.7619018554688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The speed of an algorithm is, in part, determined by the length \nof the vectors and the number of iterations. The first algorithm \nhas n iterations and processes vectors of length n. The com-\nputation may be thought of as stepping through the squares \nof the grid column-by-column. There are n^ computational \nsteps, each of which is rather simple. The second algorithm \ndescribed has fewer steps because there are only 2t iterations. \nThere are 2tn computational steps, but these are each about \nthree times as difficult as before. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P007-B00133",
+    "paper_id": "R104",
+    "pdf_page": 7,
+    "bbox": [
+      73.88002014160156,
+      669.4779663085938,
+      303.64483642578125,
+      703.5219116210938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "One can also use Fig. 5 to contemplate the number \nof clocks of the more conventional \nfrequency-domain \nBeriekamp-Massey algorithm. Then one has something like \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P007-B00134",
+    "paper_id": "R104",
+    "pdf_page": 7,
+    "bbox": [
+      321.32000732421875,
+      53.397918701171875,
+      550.5175170898438,
+      87.9218978881836
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "If clocks because there are 2t iterations involving vectors of \nlength t. That decoder, however, includes other processing \nsteps such as a Fourier transform. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P007-B00135",
+    "paper_id": "R104",
+    "pdf_page": 7,
+    "bbox": [
+      320.8399658203125,
+      250.67794799804688,
+      550.0853881835938,
+      296.7219543457031
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The filling of erasures makes use of a time-domain version \nof the procedure described in [9]. It is shown there that it \nsuffices to initialize the Beriekamp-Massey algorithm with the \nerasure-locator polynomial \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P007-B00136",
+    "paper_id": "R104",
+    "pdf_page": 7,
+    "bbox": [
+      321.0799560546875,
+      343.31793212890625,
+      552.7742309570312,
+      401.3619384765625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "where 4 is the location of the ^th of p erasures. The initiali-\nzation A(jc) = B(x) — fi(jc) can be put in the form of the other \niterations by using the index r in place of k, and in each \niteration multiplying in one factor (1 - xiJ'). This we put in \nthe form \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P007-B00137",
+    "paper_id": "R104",
+    "pdf_page": 7,
+    "bbox": [
+      380.1199645996094,
+      418.67791748046875,
+      386.8024597167969,
+      428.721923828125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P007-B00138",
+    "paper_id": "R104",
+    "pdf_page": 7,
+    "bbox": [
+      380.3599548339844,
+      436.67791748046875,
+      387.0424499511719,
+      446.721923828125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P007-B00139",
+    "paper_id": "R104",
+    "pdf_page": 7,
+    "bbox": [
+      322.0399475097656,
+      464.03790283203125,
+      555.5808715820312,
+      558.0818481445312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "for r = 1, • • •, p, and now with the initialization A(x) = \nB{x) = 1. This is very neariy the form of the Beriekamp-\nMassey iteration. All that is needed in a circuit is a few switches \nto replace the discrepancy Ar with the erasure location «>', and \nto update B^'\\x) in the same manner as A'\"{x). These com-\nputations are readily transformed into the time domain. \nHence, the cost of including the ability to correct erasures is \nvirtually zero. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P007-B00140",
+    "paper_id": "R104",
+    "pdf_page": 7,
+    "bbox": [
+      322.99993896484375,
+      571.5579223632812,
+      552.7837524414062,
+      665.6018676757812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Extended Reed-Solomon codes are described by Wolf [10]. \nThe decoding of a singly extended Reed-Solomon code is \ndescribed in [4]. Singly extended codes are important because \nthey allow one to use codes such as a (32,16) or a (256,240) \nReed-Solomon code in which the blocklength is a power of \ntwo. Often, a power-of-two blocklength will fit into an appli-\ncation more snugly than a blocklength that is not a power of \ntwo. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P007-B00141",
+    "paper_id": "R104",
+    "pdf_page": 7,
+    "bbox": [
+      323.9599304199219,
+      679.0779418945312,
+      553.0408935546875,
+      701.1218872070312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "An in,k) singly extended Reed-Solomon code with \n« = 2\"\" can be described as an (« - 1,/t) Reed-Solomon code \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P007-B00142",
+    "paper_id": "R104",
+    "pdf_page": 7,
+    "bbox": [
+      25.87994384765625,
+      741.7899169921875,
+      552.5895385742188,
+      752.06787109375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "RICHARD E. BLAHUT \nIBM J. RES. DEVELOP. • VOL. 28 . NO. 2 • MARCH 1984 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P008-B00143",
+    "paper_id": "R104",
+    "pdf_page": 8,
+    "bbox": [
+      68.5999984741211,
+      115.27798461914062,
+      302.2203063964844,
+      207.64205932617188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "provided d , Cz, •••, Ci,^i have been chosen as \"parity \nfrequencies.\" With these parity frequencies the 2f - 1 spectral \ncomponents of the received word Fi, F2, •• •, F2,^i give enough \nsyndromes to correct t - 1 errors and detect t errors in the \nirst « - 1 symbols of the received word. If there are t errors \ndetected, then the appended symbol c+ is error-free. Hence, \nV2, — c+ gives one more valid syndrome and the / errors can \nbe corrected. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P008-B00144",
+    "paper_id": "R104",
+    "pdf_page": 8,
+    "bbox": [
+      67.87998962402344,
+      227.11807250976562,
+      299.63507080078125,
+      295.9621276855469
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "To enhance our decoder so that it can decode a singly \nextended Reed-Solomon code only requires a test of the \ndiscrepancy for zero at iteration It ~ \\ followed by the trivial \nequation S2, = V2, - i;+ in the frequency domain. It is trivial \nto include the equivalent of this equation in the time-domain \ndecoder. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P008-B00145",
+    "paper_id": "R104",
+    "pdf_page": 8,
+    "bbox": [
+      67.6399917602539,
+      306.5581359863281,
+      297.52679443359375,
+      376.6021423339844
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The decoders also work for nonprimitive Reed-Solomon \ncodes. These are codes whose blocklength is a divisor of \nq — \\. One merely uses an element of order n for oj. For \nexample, 51 divides 255, so one has a nonprimitive Reed-\nSolomon code of blocklength 51 with 8-bit symbols. This \ncould be extended to blocklength 52. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P008-B00146",
+    "paper_id": "R104",
+    "pdf_page": 8,
+    "bbox": [
+      66.91999816894531,
+      495.9181823730469,
+      297.0597839355469,
+      623.5621337890625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Finally, we mention other variations that might be used. \nThe method of Burton [11] could be incorporated to trade a \ndivision for multiplications. If a circuit for dividing by the \ngenerator polynomial is available to use without additional \ncost, then one might wish to divide out the generator poly-\nnomial to change the input vector to length n ~ 2t, thereby \nobtaining some speed advantage [but at the cost of using the \ndivide by g(x} circuit]. One also can incorporate schemes that \nkick out after fewer than 2/ iterations if there are fewer than t \nerrors in the received word. Simple logical tests suffice for this \ntest. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P008-B00147",
+    "paper_id": "R104",
+    "pdf_page": 8,
+    "bbox": [
+      67.16000366210938,
+      642.2901611328125,
+      296.92510986328125,
+      701.8021240234375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Summary \nTypical performance parameters for a universal decoder are \ngiven in Table 1. Of course, one might also choose to enlarge \nthese numbers to handle larger codes; the parameters given \nwere chosen to cover most potential apphcations. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P008-B00148",
+    "paper_id": "R104",
+    "pdf_page": 8,
+    "bbox": [
+      319.6400146484375,
+      52.158172607421875,
+      525.302490234375,
+      62.202171325683594
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Table 1 Typical design parameters of the universal decoder. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P008-B00149",
+    "paper_id": "R104",
+    "pdf_page": 8,
+    "bbox": [
+      381.08001708984375,
+      72.07815551757812,
+      490.6504821777344,
+      135.64218139648438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "n s 256 bytes \n9 = 2, 4, 8, 16, 32, 64, 128, 256 \n(1-bit to 8-bit bytes) \nBCH and Reed-Solomon codes \nErrors and erasures decoding \nDecode time (clocks): n^ or 2tn \nLc^c delay: 7 gates/clock \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P008-B00150",
+    "paper_id": "R104",
+    "pdf_page": 8,
+    "bbox": [
+      319.8800048828125,
+      188.23818969726562,
+      551.4622802734375,
+      207.16220092773438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Table 2 Performance calculations: (a) for the n^ decoder; (b) for the \n2tn decoder. \n",
+    "overlapping_table_regions": [
+      "R104-P008-F01",
+      "R104-P008-F02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P008-B00151",
+    "paper_id": "R104",
+    "pdf_page": 8,
+    "bbox": [
+      337.6400146484375,
+      257.2359924316406,
+      348.9704895019531,
+      295.2641906738281
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "212 \n2« \n2' \n2* \n",
+    "overlapping_table_regions": [
+      "R104-P008-F01",
+      "R104-P008-F02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P008-B00152",
+    "paper_id": "R104",
+    "pdf_page": 8,
+    "bbox": [
+      384.44000244140625,
+      258.9762268066406,
+      402.1947021484375,
+      279.14019775390625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "4096 \n: \n",
+    "overlapping_table_regions": [
+      "R104-P008-F01",
+      "R104-P008-F02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P008-B00153",
+    "paper_id": "R104",
+    "pdf_page": 8,
+    "bbox": [
+      319.3999938964844,
+      304.81622314453125,
+      371.1730041503906,
+      334.376220703125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "(b) 2tn decoder \nSymbol \nfield \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P008-B00154",
+    "paper_id": "R104",
+    "pdf_page": 8,
+    "bbox": [
+      332.6000061035156,
+      342.916015625,
+      342.9880676269531,
+      350.7257995605469
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2.2 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P008-B00155",
+    "paper_id": "R104",
+    "pdf_page": 8,
+    "bbox": [
+      332.1200256347656,
+      353.7762451171875,
+      341.60894775390625,
+      381.1842041015625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2* \n2^ \n2* \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P008-B00156",
+    "paper_id": "R104",
+    "pdf_page": 8,
+    "bbox": [
+      370.0400085449219,
+      344.896240234375,
+      388.2933349609375,
+      381.1842041015625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "4096 \n256 \n52 \n18 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P008-B00157",
+    "paper_id": "R104",
+    "pdf_page": 8,
+    "bbox": [
+      389.4800109863281,
+      268.0962219238281,
+      402.5955505371094,
+      295.2641906738281
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "256 \n52 \n18 \n",
+    "overlapping_table_regions": [
+      "R104-P008-F01",
+      "R104-P008-F02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P008-B00158",
+    "paper_id": "R104",
+    "pdf_page": 8,
+    "bbox": [
+      415.8800048828125,
+      316.9361877441406,
+      424.0217590332031,
+      325.7361755371094
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2t \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P008-B00159",
+    "paper_id": "R104",
+    "pdf_page": 8,
+    "bbox": [
+      413.9599914550781,
+      345.79327392578125,
+      428.408935546875,
+      381.18414306640625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "-MX) \n40 \n10 \n6 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P008-B00160",
+    "paper_id": "R104",
+    "pdf_page": 8,
+    "bbox": [
+      437.239990234375,
+      259.2162170410156,
+      455.5646057128906,
+      295.2641906738281
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "4095 \n255 \n51 \n17 \n",
+    "overlapping_table_regions": [
+      "R104-P008-F01",
+      "R104-P008-F02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P008-B00161",
+    "paper_id": "R104",
+    "pdf_page": 8,
+    "bbox": [
+      458.84002685546875,
+      344.896240234375,
+      473.16778564453125,
+      381.1842041015625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "400 \n40 \n10 \n6 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P008-B00162",
+    "paper_id": "R104",
+    "pdf_page": 8,
+    "bbox": [
+      491.72003173828125,
+      259.2162170410156,
+      531.4180297851562,
+      295.2641906738281
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "87.9 Kbps \n941.2 Kbps \n4.7 Mbps \n14.1 Mbps \n",
+    "overlapping_table_regions": [
+      "R104-P008-F01",
+      "R104-P008-F02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P008-B00163",
+    "paper_id": "R104",
+    "pdf_page": 8,
+    "bbox": [
+      501.55999755859375,
+      344.6562194824219,
+      541.2560424804688,
+      381.1841735839844
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "899.9 Kbps \n6.0 Mbps \n24.0 Mbps \n40.0 Mbps \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P008-B00164",
+    "paper_id": "R104",
+    "pdf_page": 8,
+    "bbox": [
+      319.1600036621094,
+      393.9721984863281,
+      375.27996826171875,
+      407.86822509765625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "^ n clock tiines-\n** At a 30-MHz clock. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P008-B00165",
+    "paper_id": "R104",
+    "pdf_page": 8,
+    "bbox": [
+      317.72003173828125,
+      545.8382568359375,
+      547.9666748046875,
+      602.9221801757812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Performance calculations for the n^ and 2tn decoders are \nlisted in Table 2. These calculations pertain to a decoder that \ncorrects the worst-case error pattern in every received word. \nWe have not considered alternative configurations whose de-\ncoding time varies with the number of errors. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P008-B00166",
+    "paper_id": "R104",
+    "pdf_page": 8,
+    "bbox": [
+      317.96002197265625,
+      616.3702392578125,
+      596.9083862304688,
+      704.490234375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "References \n1. 1. S. Reed and G. Solomon, \"Polynomial Codes over Certain \nFinite Fields,\" J. Soc^ Indust. Appl. Math. 8, 300-304 (1960). \n2. A. Hocquenghem, \"Codes Conecteurs d'Erreure,\" Chiffres 2, \n147-156(1959). \n3. R. C. Bose and D. K. Ray-Chaudhuri, \"On a Qass of Error-\nCorrecting Binary Group Codes,\" Info. Control i, 68-79 (1960). \n4. R. E. Blahut, Theory and Practice of Error Control Codes. Addi-\nson-Wesley Publishing Co., Reading, MA, 1983. \n157 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P008-B00167",
+    "paper_id": "R104",
+    "pdf_page": 8,
+    "bbox": [
+      67.1600341796875,
+      742.9322509765625,
+      593.673828125,
+      750.1082153320312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "IBM J. RES. DEVELOP. *VOL. 28 %N0. 2 %MARCH 1984 \nRICHARD E. BLAHUT \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P009-B00168",
+    "paper_id": "R104",
+    "pdf_page": 9,
+    "bbox": [
+      21.360000610351562,
+      692.4518432617188,
+      39.09101104736328,
+      704.0095825195312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "158 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P009-B00169",
+    "paper_id": "R104",
+    "pdf_page": 9,
+    "bbox": [
+      68.4000015258789,
+      51.678009033203125,
+      308.3528137207031,
+      196.12203979492188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "5. E. R. Berlekamp, Algebraic Coding Theory, McGraw-Hill Book \nCo., Inc., New York, 1968. \n6. J. L. MasKy, \"Shift-Register Synthesis and BCH Decoding,\" \nTEEE Tram. Info. Theory TT-IS, 122-127 (1969). \n7. G. D. Forney, Jr., \"On Decoding BCH Codes,\" IEEE Trans. Info. \nTheory TT-n, 549-557 (1965). \n8. R. E. Blahut, \"Transform Decoding without Transforms,\" pre-\nsented at the Tenth IEEE Communication Theory Workshop, \nCypress Gartens, FL, 1980. \n9. R. E. Blahut, \"Transform Techniques for Error Control Codes,\" \nIBM J. Res. Develop. 23, 299-315 (1979). \n10. J. K. Wolf, \"Adding Two Information Symbols to Certain Non-\nbinaiy BCH Codes and Some Applications,\" Belt Syst. Tech. J. \n48,2405-2424(1969). \n11. H. O. Burton, \"Inversionless Decoding of Binary BCH CodM,\" \nIEEE Trans. Info Theory TT-ll, 464-466 (1971). \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P009-B00170",
+    "paper_id": "R104",
+    "pdf_page": 9,
+    "bbox": [
+      67.68000030517578,
+      205.1730499267578,
+      258.23614501953125,
+      215.07305908203125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Received August 4,1983; revised October 11, 1983 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P009-B00171",
+    "paper_id": "R104",
+    "pdf_page": 9,
+    "bbox": [
+      317.2799987792969,
+      51.345069885253906,
+      562.2498779296875,
+      212.68215942382812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Rjchard E. Blahut \nIBM Federal Systems Division, Owego, New \nYork 13827. Dr. Blahut is an IBM Fellow at the Owego facility, where \nhe joined IBM in 1964. He is involved in analyzing and designing \njanj-protectcd digital communications systems, statistical information \nprocessing systems, and radar imaging systems. He was awarded an \nIBM Outstanding Contribution Award in 1976 for developing coher-\nent passive location theory. He is also the recipient of the IEEE \nInformation Theory Group 1974 paper award for his paper, \"Com-\nputation of Channel Capacity and Rate Distortion Functions.\" Dr. \nBlahut is writing several textbooks, including one on error-control \ncodes, which has recently appeared. He was the 1982 president of the \nIEEE Information Theory Group and is an IEEE Fellow and a \nCourtesy Professor of Electrical Engineering at Cornell University, \nIthaca, New York. His education includes a Ph.D. in electrical engi-\nneering from Cornell University in 1972, an M.S. in physics from \nStevens Institute of Technology, Hoboken, New Jersey, in 1964, and \na B.S. in electrical engineering from the Massachusetts Institute of \nTechnology in 1960. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  },
+  {
+    "evidence_id": "R104-P009-B00172",
+    "paper_id": "R104",
+    "pdf_page": 9,
+    "bbox": [
+      22.319976806640625,
+      741.97216796875,
+      552.0798950195312,
+      749.1481323242188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "RICHARD E. BLAHUT \nIBM J. RES. DEVELOP. « VOL. 2% • N O . 2 .MARCH 1984 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R104-1984.pdf",
+    "source_sha256": "c6f6d376be03135751678dad7e04d20518ef3cadb27345d6509574b799775742"
+  }
+]

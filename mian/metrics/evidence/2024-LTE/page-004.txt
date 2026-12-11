@@ -1,0 +1,94 @@
+190
+IEEE COMPUTER ARCHITECTURE LETTERS, VOL. 23, NO. 2, JULY-DECEMBER 2024
+TABLE I
+COMPARISON OF THE PROPOSED HQC ENCODER IMPLEMENTED WITH TWO
+DIFFERENT GALOIS MULTIPLIERS
+TABLE II
+COMPARISON OF FPGA IMPLEMENTATIONS OF PROPOSED LTE ARCH. II AND
+EXISTING HQC ENCODERS
+has a higher frequency across security levels owing to a shorter
+criticalpath. However,Arch. Ihasmuchhigherlatencyasittakes
+8 cycles as opposed to only one cycle of Arch. II to complete the
+Galois multiplication during Reed-Solomon encoding. Overall,
+Arch. II is more efﬁcient than Arch. I for all security levels given
+its lower equivalent area-delay product (EADP).
+Comparison: We also compared the FPGA implementation
+results of our LTE encoder Arch. II with two existing designs
+reported in [14] and [9]. From Table II, it is evident that Arch.
+II possesses a higher processing speed than [14] and [9]. Also,
+Arch. II consumes less LUT and FF resources, which leads to
+a much smaller area-delay product (ADP). The EADP of Arch.
+II is 34.5%, 26.7%, and 35.2%, respectively, smaller than those
+of [9] for the three security levels of HQC. The lower latency and
+areausageof Arch. II arebrought bytheimprovedpipeliningand
+parallelism in the computations of the encoding process. Note
+that the resource usage for storing the codeword is identical for
+the three levels of HQC in the proposed and existing designs, as
+they store only one copy of the codeword and read the memory
+multiple times to obtain the complete codeword.
+Attacks and Future Work: Hardware implementation of PQC
+may suffer different physical attacks, like active (fault attacks)
+and passive (side-channel analysis), and combined fault and
+power analysis attacks, which will be explored in our future
+work along with related countermeasures.
+VI. CONCLUSION
+This paper proposes a hardware implementation of the HQC
+encoder based on two different Galois multiplication methods.
+Two methods are introduced to optimize the Galois ﬁeld mul-
+tiplier for Reed-Solomon encoding. We also analyzed different
+approaches to optimize the Reed-Solomon encoder to determine
+the most efﬁcient structure of the HQC encoder. The complete
+hardware structure of the proposed HQC encoder, including
+the main optimized components like Reed-Solomon ecoder and
+Reed-Muller encoder, is implemented on an FPGA platform and
+compared against the state-of-the-art encoder to demonstrate its
+signiﬁcant improvement in area-time performance for all secu-
+rity levels of HQC. Our future research will explore the HQC
+decoder, low-power Galois ﬁeld multiplier, and its resistance to
+side-channel attacks.
+REFERENCES
+[1] P. W. Shor, “Algorithms for quantum computation: Discrete logarithms
+and factoring,” in Proc. 35th Annu. Symp. Foundations Comput. Sci., 1994,
+pp. 124–134.
+[2] “PQC standardization process: Announcing four candidates to be stan-
+dardized, plus fourth round candidates,” [Online]. Available: https://csrc.
+nist.gov/News/2022/pqc-candidates-to-be-standardized-and-round-4
+[3] “HQC (hamming quasi-cyclic),” [Online]. Available: https://pqc-hqc.org/
+[4] “Post-quantum cryptography: Digital signature schemes, round 1 addi-
+tional signatures,” [Online]. Available: https://csrc.nist.gov/projects/pqc-
+dig-sig/round-1-additional-signatures
+[5] B. J. Lucas et al., “Lightweight hardware implementation of binary
+Ring-LWE PQC accelerator,” IEEE Comput. Archit. Lett., vol. 21, no. 1,
+pp. 17–20, Jan.-Jun., 2022.
+[6] A. Khalid, S. Bian, C. Wang, M. O’Neill, and W. Liu, “AxrLWE: A
+multilevel approximate Ring-LWE co-processor for lightweight IoT ap-
+plications,” IEEE Internet Things J., vol. 9, no. 13, pp. 10492–10501,
+Jul. 2022.
+[7] B. Koziel, R. Azarderakhsh, M. Mozaffari Kermani, and D. Jao, “Post-
+quantum cryptography on FPGA based on isogenies on elliptic curves,”
+IEEE Trans. Circuits Syst. I: Regular Papers, vol. 64, no. 1, pp. 86–99,
+Jan. 2017.
+[8] M. Bisheh-Niasar, R. Azarderakhsh, and M. Mozaffari-Kermani, “High-
+speed NTT-based polynomial multiplication accelerator for post-quantum
+cryptography,” in Proc. IEEE 28th Symp. Comput. Arithmetic, 2021,
+pp. 94–101.
+[9] S. Deshpande, C. Xu, M. Nawan, K. Nawaz, and J. Szefer, “Fast
+and efﬁcient hardware implementation of HQC,” Cryptol. ePrint Arch.,
+pp. 1–30, 2022.
+[10] Y. Tu, P. He, Ç. K. Koç, and J. Xie, “LEAP: Lightweight and efﬁ-
+cient accelerator for sparse polynomial multiplication of HQC,” IEEE
+Trans. Very Large Scale Integr. (VLSI) Syst., vol. 31, no. 6, pp. 892–896,
+Jun. 2023.
+[11] P. He, Y. Tu, and J. Xie, “LOCS: Low-latency and constant-timing imple-
+mentation of ﬁxed-weight sampler for HQC,” in Proc. IEEE Int. Symp.
+Circuits Syst., 2023, pp. 1–5.
+[12] L. Yu, S.-J. Lin, H. Hou, and Z. Li, “Reed-solomon coding algorithms
+based on reed-muller transform for any number of parities,” IEEE Trans.
+Comput., vol. 72, no. 9, pp. 2677–2688, Sep. 2023.
+[13] J. Jittawutipoka and J. Ngarmnil, “Low complexity reed-solomon encoder
+using globally optimized ﬁnite ﬁeld multipliers,” in Proc. IEEE Region 10
+Conf. TENCON, 2004, pp. 423–426.
+[14] C. Aguilar-Melchor et al., “Towards automating cryptographic hardware
+implementations: A case study of HQC,” Cryptol. ePrint Arch., Paper
+2022/1425, 2022. [Online]. Available: https://eprint.iacr.org/2022/1425
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 10:43:37 UTC from IEEE Xplore.  Restrictions apply. 

@@ -1,0 +1,46 @@
+module has 32-bit interface, the seed is loaded in 32-bit chunks, and the seed is
+stored in seed RAM as shown in the Figure 5. The 32-bit chunk from SHAKE256
+is broken into 24-bit integer by preprocess unit and stored in the ctx RAM then
+threshold check and reduction are performed. For the reduction, we use Barrett
+reduction [6]. Unlike the variable Barrett reduction discussed in Section 2.1.A,
+this specific Barrett reduction is optimized as we always reduce the inputs to a
+specific fixed value (n). After the reduction, the integer values are stored in the
+locations RAM. Once the locations RAM is filled, the duplicate detection
+module is triggered. The duplicate detection module helps detect potential
+duplicates values in the location RAM by traversing through all address loca-
+tions of location RAM and updating the value stored in a dual-ported RAM
+VectorBRAM. While the duplicate detection module checks for duplicates, the
+SHAKE256 module generates the next 24 × w-bit string to tackle any potential
+duplicates and stores them in the ctx RAM. This way, we can mask any clock
+cycles taken for seed expansion.
+Our hardware design uses a PRNG to generate the uniformly random bits
+required for the fixed weight vector generation from an input seed of length
+320-bits. Our hardware design includes this PRNG in the form of SHAKE256
+and assumes that the seed will be initialized by some other hardware module
+implementing a true random number generator.
+Our FNB fixed-weight generation module can be parametrized to create de-
+sign with an arbitrarily small probability of timing attack being possible. In our
+hardware module, have a parameter name is ACCEPTABLE REJECTIONS, which
+can be used to specify how many indices could be rejected, and still, the de-
+sign will behave constant time (at the cost of extra area for more storage and
+extra cycles). The extra area is needed because we generate additional (based
+on parameter value) uniformly random bits in advance and store them in the
+ctx RAM (shown in Figure 5). The extra clock cycles are needed because even
+after we found the required number of indices that are under the threshold value,
+we still go over all the ctx RAM locations. And for the duplicate detection logic
+inside duplicate detection module (shown in Figure 5), the control logic is
+programmed to take the same cycles in both cases of duplicate being detected or
+not. The parameter (ACCEPTABLE REJECTIONS) can be set based on user’s target
+failure probability. If the actual failures are within the failure probability set by
+the selected parameter value, then the timing side channel given in [13] is not
+possible.
+Table 5 shows the comparison of our new FNB design to the CCW design.
+The area results shown in Table 5 exclude SHAKE256 module as the SHAKE256
+is shared among all primitives. The reported frequency in Although the CWW
+algorithm ensures the constant time behavior in generating fixed-weight vectors,
+there is a small bias between the uniform distribution and the algorithm’s output.
+Meanwhile, for the new FNB algorithm, there is no bias. Further, FNB is faster
+than CWW, and the time-area product is better. These benefits come at the
+cost of extremely small probabilities that the design is not constant time, but
+only if it happens that there are more rejections than wr. Table 5 shows that
+26

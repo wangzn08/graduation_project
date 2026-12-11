@@ -1,0 +1,64 @@
+1. General aspects
+Kђѐѐюј implementation overview
+r
+c
+Relative performance
+576
+1024
+÷1.778
+832
+768
+÷1.231
+1024
+576
+1
+1088
+512
+×1.063
+1152
+448
+×1.125
+1216
+384
+×1.188
+1280
+320
+×1.250
+1344
+256
+×1.312
+1408
+192
+×1.375
+Table 1.1: Relative performance of Kђѐѐюј-f [r + c = 1600] with respect to Kђѐѐюј[].
+For an output length n smaller than or equal to the bitrate, the squeezing phase does not
+imply any additional processing. However, if more output bits are needed, the additional
+number of calls to Kђѐѐюј-f for an n-bit output is ⌈n
+r ⌉−1.
+When evaluating Kђѐѐюј, the processing time is dominantly spent in the evaluation of
+Kђѐѐюј-f. In good approximation, the throughput of Kђѐѐюј for long messages is therefore
+proportional to r for a given permutation width b. For instances with r + c = 1600, we will
+oĞen write performance ﬁgures for the default bitrate r = 1024. To estimate the performance
+for another bitrate, Table 1.1 provides the performance relative to the default bitrate. This
+is valid for long messages; for short messages, the processing time is determined by the
+required number of calls to Kђѐѐюј-f (e.g., one when l ≤r −2).
+On a platform supporting operations on w-bit words, each lane can be mapped to such
+a word. If the platform supports only smaller, m-bit words, each lane has to be mapped to
+b/m such words. There are diﬀerent kinds of mappings. As long as the same mapping is
+applied to all lanes, each bitwise Boolean operation on a lane is translated as b/m instructions
+on CPU words. The most straightforward mapping is to take as CPU word i the lane bits
+with z = mi . . . m(i + 1) −1. In that case, the b-bit rotations need to be implemented using a
+number of shiĞs and bitwise Boolean instructions. Another possible mapping, that translates
+the b-bit rotations into a series of m-bit CPU word rotation instructions, is introduced in
+Section 2.1.
+If we use a b-bit platform, the evaluation of Kђѐѐюј-f [b] uses in terms of lane operations
+• 76nr XORs,
+• 25nr ANDs and 25nr NOTs, and
+• 29nr b-bit rotations.
+For Kђѐѐюј-f [1600] speciﬁcally, this becomes
+• 1824 XORs,
+• 600 ANDs and 600 NOTs, and
+• 696 64-bit rotations.
+Some instruction sets propose an instruction that combines the AND and NOT operations
+in one operation as in χ, i.e., c ←(NOT a) AND b. If such an instruction is not available on
+11 / 59

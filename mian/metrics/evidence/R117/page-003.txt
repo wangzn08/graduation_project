@@ -1,0 +1,89 @@
+390
+IEEE JOURNAL OF SOLID-STATE CIRCUITS, VOL. 34, NO. 3, MARCH 1999
+Fig. 3.
+One stage of a pipelined FFI architecture for GF(23) without local
+control circuitry.
+Fig. 4.
+Multiplexed FFI architecture for m = 8 and N = 8.
+is composed of a pipelined core region with
+stages. Multiplexers and data-select latches are placed at the
+boundary.
+The ﬁrst row of the SFG for the FFI algorithm can be
+eliminated by shifting the input signal one column to the left.
+For example, time-sharing factors of
+(640 Mbit/s),
+(430 Mbit/s),
+(320 Mbit/s), and
+(260 Mbit/s) lead to similar architectures with eight, ﬁve,
+four, and three stages, respectively. Apart from the number
+of stages within the datapath, these architectures differ only
+in the latency and the time partition for data selection at the
+output.
+Thus, based on two leaf cells for multiplexing and data
+selection, three leaf cells for the control circuit, and one leaf
+cell for the datapath, throughput rate can be efﬁciently traded
+for silicon area.
+In Fig. 5, implementations for several time-sharing factors
+are shown in order to demonstrate the scalability of this
+architecture.
+Some bit-parallel and several bit-serial FFI architectures
+based on the EA have been presented in the past. For a fast
+pipelined bit-parallel division and a slow multiplexed inversion
+Fig. 5.
+Layout examples for the inversion over GF(28).
+time-shared by
+the gate complexities required by the
+proposed architecture and those architectures presented in [10]
+and [11] are listed in Table I. As the silicon areas were not
+given for the implementations presented in [10] and [11], only
+a comparison by gate complexities is possible. Regarding the
+table entries, it becomes obvious that the architecture proposed
+here yields the lowest gate complexities.
+In order also to cover time-sharing factors larger than
+as
+they will be reached for typical DVB requirements, in general
+a two-dimensional assignment of nodes in the SFG for the FFI
+to processing elements is necessary. The subsequent vertical
+and horizontal mapping steps can be performed systematically
+following the rules for efﬁcient multiplexed architectures given
+in [4].
+Besides architectures based on the EA, most commonly an
+-bit ROM lookup table is used to perform the FFI requiring a
+transistor complexity of
+A ROM-based architecture
+with pipelined address decoding for fast read access requires a
+smaller amount of silicon area only for the highest throughput
+rates. Thus, assuming
+a ROM-based architecture will
+be preferred for applications with
+III. SYNDROME EVALUATION
+The ﬁrst component of the decoder calculates the discrete
+Fourier transform (DFT) of the received sequence
+at
+consecutive distinct frequencies.
+By these
+DFT coefﬁcients
+, the syndrome polynomial
+is deﬁned as
+with
+(1)
+where
+is primitive in
+If no error occurs, the
+syndromes
+are all zero.
+According to Horner’s rule, the expression for calculating
+one DFT coefﬁcient can be written in a nested multiplication
+form
+(2)
+By delaying the ﬁrst product term
+by one symbol
+cycle before adding the next received symbol
+, a second
+product term can be built from the resulting sum, and so
+forth. Thus,
+simple recursive multiply-accumulate circuits
+(MAC’s), as shown in Fig. 6(a), render it possible to compute
+the syndromes within
+symbol periods (e.g., [12]). Assuming
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 11:08:14 UTC from IEEE Xplore.  Restrictions apply. 

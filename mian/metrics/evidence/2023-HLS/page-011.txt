@@ -1,0 +1,197 @@
+In this subsection, we provide a detailed breakdown of the hardware compo-
+nents utilized for all the 3 functions, for the sake of completeness of our results,
+in Table 4.
+Table 4: Implementation comparisons of HQC-128 across the different imple-
+mentation variants with state-of-the-art.
+Target
+Alg.
+Design
+Freq
+Slices
+LUT
+FF
+BRAM
+Latency
+(MHz)
+Clocks
+ms
+keygen
+pure
+Perf
+153
+8 359
+24 746
+21 746
+7
+40 427
+0.27
+Comp
+132
+2 470
+7 907
+9 544
+7
+626 589
+5.01
+optimized
+Perf
+150
+3 921
+11 484
+8 798
+6
+40 427
+0.27
+Comp
+130
+1 541
+4 676
+9 544
+6
+626 589
+5.01
+encaps
+pure
+Perf
+148
+9 955
+29 496
+26 333
+11
+89 131
+0.59
+HLS
+Comp
+131
+3 075
+9 544
+9 544
+11
+1 482 332
+11.85
+(this work)
+optimized
+Perf
+152
+5 575
+16 487
+13 390
+10
+89 110
+0.59
+Comp
+129
+2 122
+9 544
+9 544
+1 482 332
+11.85
+decaps
+pure
+Perf
+150
+8 434
+24 898
+21 680
+18
+193 004
+1.27
+Comp
+129
+3 168
+9 544
+9 544
+21
+2 152 313
+17.21
+optimized
+Perf
+152
+6 223
+18 739
+15 243
+18
+193 082
+1.27
+Comp
+130
+2 678
+9 544
+9 544
+21
+2 152 313
+17.21
+keygen
+single clock
+-
+164
+-
+2 350
+1 106
+9.5
+23 480
+0.14
+dual clock
+-
+242
+-
+3 094
+879
+14.5
+27 013
+0.12
+RTL
+encaps
+single clock
+-
+164
+-
+2 725
+2 060
+15.5
+52 757
+0.32
+[9]
+dual clock
+-
+218
+-
+2 609
+2 070
+15.5
+45 739
+0.30
+decaps
+single clock
+-
+164
+-
+8 426
+6 642
+36
+78 233
+0.48
+dual clock
+-
+204
+-
+8 434
+6 652
+36
+71 199
+0.43
+Figure 3 provides a comparison of the area (measured in the number of LUTs)
+between the different variants the HLS HQC-128 design offers. Clearly,
+– The area utilization of the perf version is ×2 - ×3 the comp version, which
+is expected. This is further elaborated in the difference (both in terms of
+absolute latency (measured in ms and the number of clock cycles) and the
+frequency of operation, as detailed in Table 4.
+– The optimized version clearly outperforms the pure or the baseline version,
+for both the perf and comp variants, across all the functional modules, i.e.,
+keygen, encapsulation and decapsulation.
+– Interestingly, the gain (in terms of area, higher is better) is better for the op-
+timized version across the perf and comp variants compared to the baseline
+implementation. This demonstrates that irrespective of the architecture de-
+ployed, (i.e., round based or performance oriented), HLS is able to optimize
+the overall design in a better fashion.
+11

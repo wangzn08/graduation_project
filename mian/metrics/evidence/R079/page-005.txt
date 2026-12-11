@@ -1,0 +1,152 @@
+initialized by the erasure locator vector. In iterations 
+p+l u p  to n-k, the value of 6 and updated value of L 
+are calculated based on the value of iteration counter r , 
+discrepancy A and previous value of L . In these itera- 
+tions Xi, 
+bi and A are calculated simultaneously. In 
+iterations n-k+i up to n-1, value of si is added to A 
+and simultaneously the new value of A is calculated. In 
+these iterations Xi 
+is also shifted circularly to maintain 
+the contents. 
+In the last iteration (n), s i  is added to the previ- 
+ous value of A to be used for correcting v i .  For proper 
+correction, the values of Xisi 
+are compared with zero, 
+and if so, the corresponding component of V is 
+corrected. 
+If 
+Xisi#o 
+then the component 
+vi 
+and 
+remaining components are directed t o  the work buffer 
+without correction. This is done by an m-bit O R  gate 
+and a JK flip-flop. 
+In this design two similar circuitries are used to 
+calculate values of a' and a-'. The registers of these 
+two circuitries are initialized at the beginning of each 
+iteration to CY' 
+and it is loaded with Clki clock. 
+T o  change the decoder to decode a singly extended 
+Reed-Solomon 
+code 
+only 
+requires 
+a test 
+of 
+the 
+discrepancy A for zero at iteration n-k-1 
+[3]. If A=o 
+at this iteration, the Berlekamp-Massey algorithm is 
+only performed for n -k -1 iterations and the vector b is 
+updated for k + l  iterations. In case of A#o in iteration 
+n -k-l, A is added to U +  (received extra parity symbol). 
+And one extra iteration is performed for Berlekamp- 
+Massey algorithm. In this case k iterations are per- 
+formed for updating the vector S .  These changes can 
+be easily included in the control circuitry of the decoder 
+of Fig. 3, and therefore this decoder structure can also 
+be used for singly extended RS codes. 
+3.3. Complexity and Throughput 
+In this section the complexity and throughput of 
+the versatile decoder is discussed for different Galois 
+fleld sizes. 
+This decoder uses 8 n -stage parallel-in/parallel-out 
+shift registers (n =zm-l) which consist of m-bit sym- 
+bols. There are ten parallel multipliers in GF(2'"), four 
+m-bit exclusive or gates for Galois fleld addition and 
+two inversions in GF(2"'). 
+Also some switches (multi- 
+plexer), counters and other control circuitries are avail- 
+able. 
+The main blocks of this decoder are multipliers 
+and 
+n -stage 
+parallel-in/parallel-out 
+shift 
+registers. 
+These main blocks are repeated in the decoder struc- 
+ture, therefore for VLSI realization of the decoder we 
+need to copy these main blocks as required. The VLSI 
+design of the rest of the system is also straightforward 
+and some parts like the registers and counters can be 
+found in standard libraries of VLSI design. In second 
+column of Table 1, the total number of gates needed to 
+design the versatile decoder (I/O and Decoding Units) 
+are given for different Galois flelds. The Arst column 
+gives the number of gates needed to design 8 n-stage 
+shift registers. Comparing these gate numbers, we can 
+conclude that the main part of chip area of the decoder 
+is used for designing the shift registers and hence the 
+design procedure becomes simple. 
+Table 1: Number of Gates Needed for the Versatile 
+RS Decoder in GF(2") 
+Number of Gates 
+11000 
+21546 
+I 
+24500 
+7 1  
+50673 
+I 
+54000 
+1 8  1 
+11 6280 
+I 120000 I 
+The decoding time of the decoder is determined by 
+the longest delay path. 
+This path has a delay r 
+equivalent to delay of 24 gates. The decoding algorithm 
+needs n=2"' 
+iterations and one extra iteration for ini- 
+tialization. 
+In each iteration the shift registers are 
+shifted to the right n =2"' 
+times, so one iteration period 
+is T=n r and the decoding time is n (n +I)T. 
+The decod- 
+ing time can be used to evaluate the maximum input 
+bit rate of the code, which is m/(2"+1)~. Considering 
+an internal clock of 20 MHz (-50 
+n s ) ,  the maximum 
+bit rates at the input of the decoder for m=5,6.7,8 are 
+3, 1.8, 1.1 & 0.6 Mb/s respectively. 
+4. CONCLUSION 
+In this paper, a versatile Reed-Solomon decoder 
+was presented to decode any RS(n .k) code in a specifled 
+Galois fleld. The time domain decoding algorithm was 
+modifled to increase the performance of the decoder. A 
+method was also introduced to decode an RS code gen- 
+erated by any generator polynomial. The structure of 
+the versatile decoder is such that different RS codes can 
+be programmed to correct errors and erasures including 
+shortened and singly extended codes. 
+The structure of the decoder is very simple and 
+easy to be implemented on a VLSI chip. The number of 
+gates of the decoder depends only on the symbol size of 
+the Galois fleld which is given in Table 1. The longest 
+delay path r of the decoder is equivalent to delay of 24 
+gates and the decoding time is n (n + i ) ~ .  
+REFERENCES 
+[I] B. L. Johnson, "Design and Hardware Implementa- 
+tion of a Versatile Transform Decoder for Reed- 
+Solomon Codes," Impact of Processing Techniques 
+on Communications (J. IC Skwirzynski, Editor), 
+Proceedings of the Nato Advanced Study Institute, 
+[a] R. E. Blahut, "Transform 
+Decoding without 
+Transforms," The Tenth IEEE Communication 
+Theory M.'orkshop, Cypress Gardens, FL, 1980. 
+[3] 
+R. 
+E. 
+Blahut, 
+"A Universal 
+Reed-Solomon 
+Decoder," IBM J. Res. Develop., Vol. 28, No. 2, 
+pp. 150-158, March 1984. 
+PP. 447-464, 1985. 
+30.2.5. 
+1092 
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 11:06:42 UTC from IEEE Xplore.  Restrictions apply. 

@@ -1,0 +1,294 @@
+{
+  "paper": {
+    "paper_id": "R098",
+    "title": "Reconfigurable hardware accelerator for a universal Reed Solomon codec",
+    "source_pdf": "references/RS/R098-0.pdf",
+    "source_sha256": "50c196bbb3fbc4b37946074bcfccfca643ba25d1125b974353c5f9af27a3dd6e",
+    "pdf_pages": 4,
+    "tables": 0,
+    "rows": 0,
+    "metric_cells": 0,
+    "source_statements": 21,
+    "scanned_pages": [],
+    "bibliography_count": 0,
+    "record_status": "source_statements_available"
+  },
+  "tables": [],
+  "measurements": [],
+  "bibliography": {},
+  "source_statements": [
+    {
+      "paper_id": "R098",
+      "pdf_page": 1,
+      "bbox": [
+        94.89961242675781,
+        312.219970703125,
+        305.6438903808594,
+        551.61376953125
+      ],
+      "text": "Reed Solomon (Rs) codes have been widely accepted as \nthe preferred forward error correction scheme for a large \nvariety of communication systems like ADSL networks, \ncellular phones, satellite communication and digital video \nbroadcast. All these systems require different code param- \neters, often varying field dimensions in different environ- \nments. More and more different standards and modes are \nbeing supported within one system. Hence efficient real- \nizations of universal RS codecs which can be reconfigured \nto any such standard is of immense benefit. \nHasan et. a1 (13 describe a universal serial Galois Field \n(GF) multiplier and its application to RS encoders. A ver- \nsatile GF(2m) processor is presented in [2]. In this paper \nwe present a hardware accelerator for Reed Solomon codec \nmapped to a generic architecture. The architecture, as \nshown in [3], is meant to support various types of communi- \ncation and signal processing applications and thus it serves \nas a basic building block in a SOC. Section 11 describes the \narchitecture in brief. Then a parallel GF multiplier which \ncan handle variable field dimension in standard basis is pre- \nsented. The next sections describe the processing element \nfor the Ks codec, the scheduling and some methods to scale \nthe performance of the system. Finally we compare the per- \nformance of the accelerator with the Reed Solomon decoder \nimplementation on the state-of-the-art TMS320C64X DSP. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R098",
+      "pdf_page": 1,
+      "bbox": [
+        310.99951171875,
+        534.41552734375,
+        520.3546752929688,
+        620.230224609375
+      ],
+      "text": "This universal multiplier can be configured to handle \nany primitive polynomial p ( z )  and field dimension m, with \n1 < m 5 M where M is the maximum'word size of the reg- \nisters and datapath. It is similar to a parallel array-based \nGF multiplier [4] with some modifications. The inputs and \noutputs for GF(2\") are specified in the left justified form \nas shown in Fig.2. One of the inputs is right shifted by \nM -m bits, with zero padding to the left. Then the two in- \nputs are passed onto the normal array of M stages with the \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R098",
+      "pdf_page": 2,
+      "bbox": [
+        78.39842224121094,
+        56.354835510253906,
+        288.4795227050781,
+        114.15393829345703
+      ],
+      "text": "primitive polynomial p(s) also used in left justified form. \nThe shift value and p ( z )  are loaded into dedicated regis- \nters and are changed only when m of the RS code changes. \nIn this architecture, multiplications in all dimensions pass \nthrough A4 stages irrespective of m, thus makiig it suitable \nfor pipelined operation if required. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R098",
+      "pdf_page": 2,
+      "bbox": [
+        78.39959716796875,
+        202.52720642089844,
+        287.9454650878906,
+        272.4696044921875
+      ],
+      "text": "The PE as shown in Fig.3 has three parts - the data- \npath which does all the GF operations, the instruction de- \ncoder and finally the control which provides the control sig- \nnals during the BerlekampMassey Algorithm (BMA) and \nChien Search - Forney algorithm. The instruction decoder \nbasically expands the instruction into a series of control \nsignals for the multiplexers inside the PE. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R098",
+      "pdf_page": 2,
+      "bbox": [
+        77.79533386230469,
+        396.0548095703125,
+        287.74273681640625,
+        491.5545654296875
+      ],
+      "text": "The datapath as shown in Fig.4 has two pipeline stages, \nmaking the total number of pipeline stages within the PE \nto be three. It basically has two sets of multiply-and- \naccumulate (MAC) in the first stage and an adder chain \nacross the two PES in the second stage. The control sig- \nnals of the multiplexers are set through the configuration \nvector before runtime, except the two dark colored ones, \nwhich are controllable by signals computed at run-time. \nBoth the PES are identical except that one of them has an \nadditional RAM used as a look-uptable for GF inversion. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R098",
+      "pdf_page": 2,
+      "bbox": [
+        77.49903869628906,
+        534.454833984375,
+        286.80267333984375,
+        620.8543090820312
+      ],
+      "text": "The entire decoding of a codeword is done in two \nmegasweeps. The first megasweep computes the 2t syn- \ndromes, where t denotes the number of correctable errors. \nIf all the syndromes are zero, there are no errors in the \ncodeword and the microcontroller passes on the next code- \nword to the accelerator. Otherwise, the second megasweep \ncalculates the error locator polynomial A(s) (by inversion- \nless Berlekamp Massey Algorithm (BMA)), the error mag- \nnitude polynomial O(z), and ultimately h d s  the roots of \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R098",
+      "pdf_page": 2,
+      "bbox": [
+        293.1986083984375,
+        394.5548095703125,
+        503.69708251953125,
+        529.9539184570312
+      ],
+      "text": "The configuration of a single PE during syndrome com- \nputation is shown in Fig.5. The scheduling describing the \ninputs and corresponding outputs of a single PE is de- \nscribed by the following algorithm: \nInitial cycle: A = C = 0; B = ~ ~ - 1 ;  \nfor i=2 to n cycles: A = d ;  B = r,,-i; C = cd+l; \nend for; \nSj = Y and Sj+l = 2. \nHere r(z) represents the received codeword of length n \nand the syndromes are denoted by SI, ,732,. . . , Sst. It should \nbe noted that the inputs and their corresponding outputs \nare separated by the pipeline delay of the PE. Each PE cal- \nculates 2 syndromes. Therefore the number of activations \nrequired in this single sweep computation is \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R098",
+      "pdf_page": 2,
+      "bbox": [
+        292.89959716796875,
+        552.1766357421875,
+        503.8257141113281,
+        622.4292602539062
+      ],
+      "text": "The inversionless BMA as described in [5] consists of \n2t iterations, each of them having a discrepancy calcu- \nlation (DC) sweep and a following error locator update \n(ELU) sweep. The discrepancy at iteration i is given by \nAi = CLi-l \n3=0 A:!-’)Si-j, \nwhere Li signifies the length of the \nshift register being dynamically constructed during BMA. \nSince we do not know Li before runtime and we need to \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R098",
+      "pdf_page": 3,
+      "bbox": [
+        90.1998291015625,
+        118.8952407836914,
+        301.8380126953125,
+        297.9940490722656
+      ],
+      "text": "This is basically a MAC operation and we parallelly com- \npute the partial products in the first pipeline stage of both \nPES and add them up in the next stage through the INI, \nOUT1 connections between the two PES. The DC sweep \nis followed by the ELU sweep, which begins with a control \ncycle. The control part of the PE evaluates the condition \n(Ai # 0 and 2Li-l 5 i - 1) and outputs the control sig- \nnal which configures the PE for the update of h ( ~ )  \nand \nB(z) in the following activations. The control cycle also \noutputs Ri-1 and computes Li. In the following cycles the \ncoefficients Ai and Bi are updated two at a time, the odd \nones in one PE and the even ones in the other. The PE \nconfiguration for ELU is shown in Fig.6. The scheduling of \none of the PES during the ith ELU sweep is its follows: \nData Cycles: for j = (0 or 1) to t cycles in steps of 2 \nA = A?-'); B = Ai; C = B(*-l). \n3-1 \n7 \nAY) = y ;  \n= z; \nend for. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R098",
+      "pdf_page": 3,
+      "bbox": [
+        312.70001220703125,
+        56.82963943481445,
+        491.8760070800781,
+        87.57408905029297
+      ],
+      "text": "A = Si++l or (0 i j i  < j )  ; B = Aj; C = S+j+2; \nend for; \nni = X and Ri+l = 2. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R098",
+      "pdf_page": 3,
+      "bbox": [
+        308.6000061035156,
+        93.51708984375,
+        456.2611083984375,
+        103.03728485107422
+      ],
+      "text": "A.4 Chien Search and Forney Algorithm \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R098",
+      "pdf_page": 3,
+      "bbox": [
+        307.0,
+        106.99503326416016,
+        554.5535278320312,
+        292.63726806640625
+      ],
+      "text": "The Chien Search maintains two state variables cor- \nresponding to Aj (=C in Fig.7) and R j  (=A) and up- \ndates them each time by multiplying by cy3 (=B), for \nj = 0,1,. . . ,t. Assuming n = 2\" - 1, at iteration i the \nsum of these state variables yield A (ai) \nand 52 (cyi) re- \nspectively, with i varying from 1 to n. The sum A(&) is \nstored in the register L and the control part of the PE \nsubsequently determines if A(&) = 0 to find out if it is \na valid error location. The Forney equation is realized in \ntwo steps - F1 and F2. F1 multiplies R (ai) \nwith bj. \nThe second term is the inverse of the sum of odd coeffi- \ncients of A(z) at z = cyi and is obtained through enabling \nthe RAM for the inverse. F1 also outputs \n[b=offset] \nby similar updating of the corresponding state variable. Fi- \nnally, F2 multiplies the two outputs of F1 and subtracts the \ncorresponding received symbol from it to get the decoded \nsymbol. F2 has two versions to speed up the whole com- \nputation - F2a is always preceded by F1 and F2b operates \non the F1 outputs of the previous sweep. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R098",
+      "pdf_page": 3,
+      "bbox": [
+        88.59950256347656,
+        457.5206604003906,
+        298.8874206542969,
+        513.6316528320312
+      ],
+      "text": "*PI I \nAf-\"Si \n... \nA ~ ~ ~ ' ) S i - t + l  C \nA t )  \n... \nAY-l'Si-1 \n. . . \nAP-')S+t \nC A?) \n... \nThe BMA is completed in 2t iterations, each of them re- \nquiring a DC sweep with 1-1 \nactivations and an \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R098",
+      "pdf_page": 3,
+      "bbox": [
+        88.29927062988281,
+        544.106201171875,
+        302.1600036621094,
+        613.0596923828125
+      ],
+      "text": "Once A(z) and S(Z) are known O(Z) can be directly cal- \nculated as Oi = E:, \nAjSi-j+1 fori = 0, l,. . . , t - l. This \nis also a typical single sweep MAC operation and we calcu- \nlate 2 52is in each PE. Hence the whole system calculates 4 \nRis in parallel. The first set of 4 &s require 4 syndromes \nand hence 4 activations, the next 4 requires 8 activations, \nand so on.The scheduling of a single PE is as follows: \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R098",
+      "pdf_page": 3,
+      "bbox": [
+        306.1996765136719,
+        398.41705322265625,
+        516.8364868164062,
+        426.6236572265625
+      ],
+      "text": "Let \n= A j ~ r j . ~ ,  \nwith i basically denoting the index of \nthe received symbol. The scheduling for ith and (i + 1)th \niteration is shown below for odd and even t respectively. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R098",
+      "pdf_page": 3,
+      "bbox": [
+        305.3993225097656,
+        574.9953002929688,
+        515.4932250976562,
+        622.7696533203125
+      ],
+      "text": "The encoder consists of a linear feedback shift register \nstructure of length 2t, denoted by l(z). The data to be \ntransmitted is denoted by U(Z) and the generator polyns \nmial by g(z). The scheme for encoding is as follows: \n(tmp)(k-l) = Uh-1; \nl ( k - l ) ( z )  = 0; \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R098",
+      "pdf_page": 4,
+      "bbox": [
+        87.3955078125,
+        60.14579772949219,
+        295.23040771484375,
+        179.73487854003906
+      ],
+      "text": "for i = k-1 downto 0 sweeps \nfor j = 0 to 2t-1 cycles in steps of 2 \nist PE : A = g j ; ~  \n= (tmp)(i); c = i!i) \n3 - l r  .i(!-l) \n3 \n= y ;  \n2nd PE : A = g j + l ;  B = (tmp)(a); C = 1;); ljz) \n= Y ;  \nend for j; \n2nd P E  : A = 1; B = ui-1; (tmp)(i-l) = Y ;  \nend for i; \nParity symbols = {\nl\n~\n~\n~\n~\n,\n \nl:;?;, . . . \nHence the encoder takes k sweeps with t + 1 activations \nper sweep. The encoder PE configuration is shown in Fig.8 \n(except the last cycle of the sweep when it is similar to \nsyndrome computation). \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R098",
+      "pdf_page": 4,
+      "bbox": [
+        86.49647521972656,
+        301.135498046875,
+        295.3294982910156,
+        476.4341125488281
+      ],
+      "text": "VI. IMPROVING \nTHE PERFORMANCE \n1. The reasonably small area of the accelerator enables us \nto employ a number of them in parallel with a controller, \nthus scaling up the system throughput by the same amount. \n2. The concept can be further extended to larger number \nof PES. In the best case if we know the maximum t (say \nT )  the system needs to support, we can parallelly operate \non the polynomials. For example we need T + 1 PES for \nA(z) and a further one to perform the Forney equation. \nThe datapath shown in Fig.4 has to be modified to take \noutputs OUT1 and OUT2 from the adder outputs rather \nthan the inputs. This sets up a vertical adder chain for \nmore than 2 PES and the wraparound connection around \nthe set of PES is removed. A special PE with the RAM for \ninverse computes the Forney Equation. In this method we \ncan calculate the BMA in 2t sweeps and the Chien Scarch \nin a single sweep of n activations. This gives a large im- \nprovement in performance. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R098",
+      "pdf_page": 4,
+      "bbox": [
+        86.79936218261719,
+        482.1894226074219,
+        295.6744079589844,
+        619.4347534179688
+      ],
+      "text": "VII. RESULTS \nNow we discuss the performance of the codec mapped \non the architecture of section 11. The PE without the \nRAM has an approximate gate count of 3700 for M=8 \nand a frequency above 300 MHz under worst case condi- \ntions (synthesized with 0.13 pm standard cell library). The \nTMS320C64X DSP [6], which supports GF arithmetic, is \ntreated as the benchmark. The DSP can perform 8 GF \nmultiplies in parallel, while our system has only 4. Hence \nwe compare the throughput of 2 parallel accelerators with \nthe DSP, both the systems performing 8 multiplies in par- \nallel every cycle. \nWe see from Fig.9 that the accelerator proposed here per- \nforms better than the DSP during syndrome computation \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R098",
+      "pdf_page": 4,
+      "bbox": [
+        301.8979797363281,
+        214.0002899169922,
+        511.0031433105469,
+        378.3092956542969
+      ],
+      "text": "and BMA. Chien Search is the most time consuming part \nin this architecture because the inter-sweep cycles domi- \nnate when the number of sweeps n become large. After \nevery sweep 3 cycles are required to fill the pipeline in the \nPE and a further cycle for the accelerator overhead. The \nnumber of cycles is greater than the number of activations \ndue to these inter-sweep cycles. Also, here we explicitly \noutput all the corrected n symbols of a codeword, while \nthe DSP implementation just calculates the error locations \nand magnitudes and leaves it there. Since the maximum \ntargeted code length is generally 255, we get comparable \nperformance to the hand optimized assembly implementa- \ntion on the DSP, with a generic C code implementation \nof the scheduling on the controller. The field dimension \nand code parameters are passed as function arguments to \nthe scheduling program. No manual intervention is needed \nwhen the characteristics of the Rs code change. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R098",
+      "pdf_page": 4,
+      "bbox": [
+        313.1000061035156,
+        471.2349853515625,
+        511.6931457519531,
+        618.18798828125
+      ],
+      "text": "REFERENCES \nM.A. Hasan and M.Ebtedaei, “Efficient architectures for compu- \ntations over variable dimensional Galois Fields,” IEEE Trans. on \nCarcuats nnd System-Z : Fundamental Theory and npplacntaorrs, \nvol. 45, no. 11, November 1998. \nM.A. Hasan and A.G. Wassal, “VLSI algorithms, architectures, \nand implementation of a versatile GF(2m) processor,” IEEE \nTmns. on Computers, vol. 49, no. 10, October 2000. \nB. Oelkrug, M. Bucker, D. Uffmann, A. Droge, J. Brakensiek and \nM. Darianian, “Programmable Hardware Accelerator for Univer- \nsal Telecommunication Applications,” 2nd Workshop on Software \nRadros, Karlsruhe, Germany, March 2002. \nB.A. Laws and C.K. Rushforth, “A cellular-array multiplier for \nGF(2”),” IEEE Trans. on Computers, December 1971. \nLeilei Song, “An efficient architecture for implementing the mod- \nified Euclidean Algorithm,” 9th NASA Symposium on VLSI De- \nsign, 2000. \nJagadeesh Sankaran, “Reed solomon decoder : TMS320C64X \nimplementation,” Tech. Rep. SPRA686, Texas Instruments Inc., \nDecember 2000. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    }
+  ]
+}

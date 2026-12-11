@@ -1,0 +1,129 @@
+Table 2: Post-synthesis latency and area results for the individual enc functions.
+Module (function)
+Latency
+BRAM
+DSP
+FF
+LUT
+Clocks
+Time
+reed_solomon_encode
+803
+5.3 µs
+0
+0
+423
+1 523
+reed_muller_encode
+6 441
+42.511 µs
+0
+0
+180
+496
+vect_add
+2 211
+14.593 µs
+0
+0
+54
+112
+shake256_512_ds
+238
+1.57 µs
+0
+0
+3 721
+10 343
+shake256 [7]
+270
+1.80 µs
+0
+0
+270
+2017
+hqc_ciphertext_to_st
+4 489
+29.627 µs
+0
+0
+177
+483
+hqc_public_key_from_s
+559
+3.689 µs
+0
+0
+118
+164
+From Table 2, specifically for the SHAKE256 module, HLS outperforms the
+handcrafted RTL design in terms of latency. Although, the reader may be
+tempted to point to the larger usage area using HLS, which indeed can be further
+optimized, the design from [7] uses a parallel slice based design, and the total
+area is computed using the LUTs as both logic and memory, which amortizes the
+total overall area cost.
+3) crypto_kem_dec: Table 3 presents the synthesis and implementation re-
+sults for the modules (functions) comprising the encapsulation module. Again,
+for the sake of brevity, we report the minimum values of the latency (both in
+terms of the number of clock cycles required and the absolute time) to demon-
+strate the competitiveness of the HLS based designs like above. Additionally, we
+omit the modules which are shared across the different functions for instance,
+the shake_prng_init, the vect_set_random_fixe functions described above.
+Table 3: Post-synthesis latency and area results for the individual dec functions.
+Module (function)
+Latency
+BRAM
+DSP
+FF
+LUT
+Clocks
+Time
+reed_solomon_decode
+12 774
+0.11 ms
+3
+0
+1 910
+7 894
+reed_muller_decode
+55 845
+0.482 ms
+0
+0
+659
+2260
+vect_compare_64
+18
+0.115 µs
+0
+0
+13
+100
+vect_compare
+2 210
+19.070 µs
+0
+0
+19
+143
+hqc_ciphertext_from_s
+4 465
+38.528 µs
+0
+0
+152
+413
+hqc_public_key_from_s
+559
+4.824 µs
+0
+0
+118
+164
+4.3
+Modular comparisons among different versions
+To the best of our knowledge, this is the first work which targets a high-level
+synthesis hardware implementation of the HQC algorithm, although a very recent
+work which targets a complete handcrafted Hardware implementation of HQC
+is available from [9].
+10

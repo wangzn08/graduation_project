@@ -1,0 +1,71 @@
+Sensors 2025, 25, 1678
+6 of 20
+A test is passed if both p-value ≥α and Prop. fall into the confidence interval:
+ˆp ± 3
+r
+ˆp(1 −ˆp)
+m
+with ˆp = 1 −α, and m is the number of tested sequences. The value of m depends on
+the chosen significance value of α. If too few sequences are tested relative to α, no false
+positives may appear, thereby compromising the final results.
+Table 2. NIST SP 800-22 tests overview.
+Type of Test
+Description
+Frequency
+Checks for equal proportion of 1s and 0s in the entire sequence.
+Block Frequency
+Checks for equal proportion of 1s and 0s in M-bit blocks.
+Cumulative Sums
+Evaluates the maximal excursion of the cumulative sum random walk, where the sequence
+digits are adjusted (0 →−1).
+Runs
+Counts the total number of uninterrupted sequences of identical bits (runs).
+Longest Run
+Checks for the longest run of 1s in M-bit blocks.
+Rank
+Analyzes the rank of disjoint sub-matrices within the sequence.
+FFT
+Detects peaks in the Discrete Fourier Transform of the sequence.
+Non Overlapping Template Counts occurrences of m-bit target strings.
+Overlapping Template
+Similar to the non-overlapping template test, but considers sliding m-bit strings with a
+1-bit overlap.
+Universal
+Measures the distance between matching patterns in the sequence.
+Approximate Entropy
+Evaluates the frequency of all possible overlapping m-bit patterns in the sequence.
+Random Excursions
+Counts the number of cycles with exactly K visits in a cumulative sum random walk.
+Random Excursions Variant Tracks the number of visits to a specific state in a cumulative sum random walk.
+Serial
+Measures the frequency of all possible overlapping m-bit patterns in the sequence.
+Linear Complexity
+Determines the length of the Linear Feedback Shift Register (LFSR) that generates M-
+bit blocks.
+BSI AIS-31, procedure A. Procedure A of the BSI AIS-31 suite is composed of the
+remaining tests of the battery (tests T0–T5). The procedure requires executing test T0 first,
+and then use the remaining bits produced by the suite as input for tests T1–T5.
+Table 3 summarizes the purpose and characteristics of the different test suites described
+above.
+Table 3. Recap of NIST SP 800-22, NIST SP 800-90B, and BSI AIS-31 tests for TRNG validation.
+Test Suite
+NIST SP 800-22
+NIST SP 800-90B
+BSI AIS-31
+Procedure A
+Procedure B
+Focus
+Randomness assessment
+Entropy assessment
+Randomness assess-
+ment
+Entropy assessment
+Tests
+15 statistical tests
+IID tests, non-IID tests,
+restart tests, conditioning
+tests
+T0, T1 to T5
+T6 to T8
+4. Noise Source
+The design investigated in this paper uses ROs as the basic blocks of the noise source.

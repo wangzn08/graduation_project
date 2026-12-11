@@ -1,0 +1,194 @@
+ 
+ 
+Throughput
+Efficiency
+Area
+=
+                                                      (6) 
+As presented in table 3, our KECCAK design requires 1388 
+slices for 287.4 MHz working frequency and 11.5 Gbps 
+throughput. 
+TABLE 3. FPGA KECCAK IMPLEMENTATION: RESULTS AND COMPARISON 
+ 
+In addition, the table 3 compares our KECCAK designs 
+with other works. Compared to [8], [10] and [11], the 
+proposed architecture has the highest working frequency and 
+the lowest area. From hardware performances viewpoint, our 
+architecture requires 1388 slices for 287.4 MHz working 
+frequency while the KECCAK design in [11] requires 2640 
+slices with 122 MHz working frequency. Although the design 
+in [8] increases the throughput compared to our work, our 
+design is more efficient from area and frequency viewpoint. 
+Therefore, our design realizes a trade-off between the 
+hardware performances. 
+IV. 
+ERROR DETECTION SCHEME 
+We first explain the motivations for proposed scheme, then 
+we present a robust fault detection method, based on 
+scrambling slices of KECCAK architecture. 
+A. Motivations 
+The KECCAK is the main hash functions which applied for 
+system and information integrity. The KECCAK algorithm is 
+used to ensure the data integrity as assurance that information 
+is shared only among authorized persons or organizations. The 
+evolution of microelectronics technology increases the 
+sensitivity of cryptographic circuits which making them less 
+resistant face to fault attacks. 
+B. Proposed fault detection scheme 
+In a duplicated KECCAK hardware design, the encryption 
+data is duplicated, then two process of the KECCAK Round 
+execute simultaneously. 
+Using this approach, it is simple to scramble the slices 
+between two KECCAK round processes. We applied the 
+scrambling technique at the end of Iota, Chi, Pi, Rho and 
+Theta operations. We guarantee that a fault injected on one 
+data path will result in a fault on the other data path. The 
+scrambling method avoids the fault injection attacks, also does 
+not modify the exact KECCAK Round process in absence of 
+attacks. The scrambling method is implemented at the bit level. 
+The proposed methodology is presented in figure 3. 
+ 
+ 
+ 
+KECCAK DATA PATH 1 
+ 
+χ0,0 
+χ0,1 χ0,2 χ0,3 χ0,4
+ 
+χ0,0 χ0,1 χ0,2 χ0,3
+χ0,4 
+χ1,0 
+χ1,1 χ1,2 χ1,3 χ1,4
+ 
+χ1,0 χ1,1 χ1,2 χ1,3
+χ1,4 
+χ2,0 
+χ2,1 χ2,2 χ2,3 χ2,4
+ 
+χ2,0 χ2,1 χ2,2 χ2,3
+χ2,4 
+χ3,0 
+χ3,1 χ3,2 χ3,3 χ3,4
+ 
+χ3,0 χ3,1 χ3,2 χ3,3
+χ3,4 
+χ4,0 
+χ4,1 χ4,2 χ4,3 χ4,4
+ 
+χ4,0 χ4,1 χ4,2 χ4,3
+χ4,4 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+χ0,0 
+χ0,1 χ0,2 χ0,3 χ0,4
+ 
+χ0,0 χ0,1 χ0,2 χ0,3
+χ0,4 
+χ1,0 
+χ1,1 χ1,2 χ1,3 χ1,4
+ 
+χ1,0 χ1,1 χ1,2 χ1,3
+χ1,4 
+χ2,0 
+χ2,1 χ2,2 χ2,3 χ2,4
+ 
+χ2,0 χ2,1 χ2,2 χ2,3
+χ,4 
+χ2,0 
+χ3,1 χ3,2 χ3,3 χ3,4
+ 
+χ3,0 χ3,1 χ3,2 χ3,3
+χ3,4 
+χ3,0 
+χ4,1 χ4,2 χ4,3 χ4,4
+ 
+χ4,0 χ4,1 χ4,2 χ4,3
+χ4,4 
+ 
+KECCAK DATA PATH 2 
+ 
+ 
+Figure 3. Technique of scrambling bytes in KECCAK Operation 
+The slice KECCAK half (in data path 1) are scrambled with 
+the KECCAK slice (in data path 2). The bit level scrambling 
+technique causes a robust KECCAK design. In addition, in 
+terms of hardware implementation, it is effortless to 
+implement this technique. Also, it does not augment the 
+implementation complexity level. 
+V. FAULT DETECTION ANALYSIS 
+We analysed the fault coverage of our KECCAK detection 
+scheme. The random faults are injected into all KECCAK 
+operations. The erroneous bits number varies from 1 to 15. 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Design
+Area
+(Slice) 
+Frequency
+(MHz)
+Throughput
+(Gbps)
+Efficiency
+(Mbps/slices)
+[8] 
+1414 
+271 
+12.3 
+8.68
+[10]
+2573 
+285 
+0.07 
+-
+[11]
+2640 
+122 
+5.2 
+-
+Proposed 
+1388 
+287.4 
+11.5 
+8.48
+KECCAK operation 
+& scrambling slices 
+1-bit error in 
+each vector 
+Random errors 
+Input 
+Output
+  
+2.000.000 
+error  blocks
+Random-bit error 
+in each vector
+ Theta (θ)
+Rho (ρ)
+Pi (π)
+Chi (χ)
+Iota (ι)
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 11:04:13 UTC from IEEE Xplore.  Restrictions apply. 

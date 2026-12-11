@@ -1,0 +1,75 @@
+Control Logic
+start
+expand_
+and_
+sum_
+Hadamard_
+transform
+find_ 
+peaks
+128
+0
+1
+0
+1
+din
+8
+comp_ 
+syndrome
+comp_
+error_ 
+locator_ 
+poly
+comp_
+Z_ 
+poly
+comp_
+root
+comp_
+error_ 
+values
+fix_ 
+messages
+K
+m_out
+Control Logic
+Reed Solomon Decode
+Reed Muller Decode
+done
+Fig. 3: Hardware design of decode module (formed by concatenating two decode func-
+tionalities, Reed-Muller on the the left side and Reed-Solomon on the right side).
+expand and sum module collects data inputs into m x 128-bit shift register, then
+add and shift the last 2-bit lsb of each shift register to produce a pair of data
+outputs. The data pair is then processed in hadamard transformation module
+which consist of 7 layers of similar blocks of radix-2 butterfly structure. With
+the outputs from hadamard transformation coming in pairs, finding peak can
+be done in parallel inside the Find Peak module and compare the peaks of each
+to be the final peak. The whole processes then repeated n1 times to produce n1
+data output to Reed-Solomon Decoder.
+To decode Reed-Solomon code, we need to sequentially compute syndromes
+Si, coefficients σi of error location polynomial σ(x), roots of error location poly-
+nomial (αi)−1, pre-defined helper polynomial Z((αi)−1), errors ei, and finally
+correct the output of decode of Reed-Muller code based on the errors.
+Evaluation Table 6 and Table 7 show time and area results for our decode mod-
+ule. Out of the existing other hardware designs [2,3,22] (i.e., HLS and hardware-
+software codesign), only [3] provides a breakdown of the performance for encode
+and decode modules. As shown in Table 7 and Table 6 our hardware design
+outperforms the other designs by a significant margin in all aspects.
+To the
+best of our knowledge our implementation of encode and decode is the first
+hand-optimized hardware implementation of concatenated encode (shortened
+Reed–Solomon encode + duplicated Reed–Muller encode) and decode (dupli-
+cated Reed–Muller decode and shortened Reed–Solomon decode) modules. There
+are other hand-optimized hardware designs in the literature for Reed–Solomon
+and Reed–Muller encode and decode (given in [23,5,14]), but their target was
+not a cryptographic application. Hence, the implementation strategy is highly
+focused on timing, throughput, and area performance rather than a secure im-
+plementation (e.g., constant-time). Consequently, although our design is very
+efficient, it will not be fair to compare our hardware implementations with them.
+2.3
+Encrypt and Decrypt Modules
+The encrypt and decrypt modules are building blocks of the encapsulation and
+decapsulation modules, respectively. We describe the encrypt and decrypt mod-
+ules here, before describing the bigger encapsulation and decapsulation mod-
+ules later.
+13

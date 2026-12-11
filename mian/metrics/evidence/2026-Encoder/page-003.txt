@@ -1,0 +1,128 @@
+RS encoder buffers incoming 32-bit words in a single
+register and processes them byte-by-byte, simultane-
+ously feeding each symbol to both the internal LFSR
+(for parity computation) and the RM encoder. This
+parallel data flow eliminates the need for intermedi-
+ate shift registers between the two encoding stages—a
+key differentiator from prior designs (Tu et al., 2024;
+Antognazza et al., 2024).
+The RM encoder receives 8-bit symbols from the
+RS encoder and produces 128-bit RM codewords in
+a single clock cycle. These codewords are written to
+an asymmetric dual-port RAM and subsequently read
+out with the appropriate multiplicity factor through a
+32-bit AXI4-Stream output interface.
+3.2
+Reed-Solomon Encoder
+Architecture
+The RS encoder uses a unified 58-stage LFSR, sized
+for the HQC-256 parity length and reused for the
+lower levels by selecting the active feedback tap and
+generator-coefficient set at runtime. The coefficient
+ROM stores 30, 32, and 58 coefficients for HQC-128,
+HQC-192, and HQC-256, respectively; unused stages
+receive zero coefficients for the lower levels. Figure 2
+shows the resulting parallel feedback network.
+During message processing, each incoming byte is
+XORed with the last active parity register (R29, R31, or
+R57) to form the feedback value. The same symbol is
+also sent directly to the RM encoder in that cycle. Af-
+ter all k message bytes are consumed, one wait cycle
+allows the final LFSR update to settle, and the n1 −k
+parity bytes are streamed to the RM encoder. This
+schedule is the source of the n1 + 1 RS-stage latency
+used in Section 3.6.
+Each LFSR stage contains one GF(28) multiplier,
+an 8-bit parity register, and an XOR with the pre-
+vious stage.
+Multiplication uses schoolbook poly-
+nomial multiplication followed by reduction modulo
+the HQC primitive polynomial 1 + α2 + α3 + α4 +
+α8 (Gaborit et al., 2025). We use dynamic multipli-
+ers rather than single-level constant-coefficient mul-
+tipliers because the active coefficient set changes at
+runtime.
+3.3
+Reed-Muller Encoder Architecture
+The RM encoder implements RM(1,7) as a single-
+cycle combinational mask-and-XOR network.
+It
+computes all 128 output bits for one RS byte in paral-
+lel, then writes the codeword to an asymmetric dual-
+port RAM with a 128-bit write port and a 32-bit read
+port. The output controller implements the HQC du-
+plication factor by re-reading each stored codeword
+Table 2: Architectural Feature Comparison.
+Feature
+This Work
+LTE (Tu et al., 2024)
+(Antognazza et al., 2024)
+RS→RM Interface
+Direct
+Shift Reg.
+Buffer
+RM Processing
+128-bit/cyc
+128-bit/cyc
+32-bit/cyc
+Security Levels
+All three
+Single
+Single
+Configuration
+Runtime
+Design-time
+Design-time
+f times rather than storing multiple copies.
+Thus
+the RM memory footprint is independent of f, while
+the output stream remains compatible with a 32-bit
+AXI4-Stream interface.
+Our stored generator-row basis matches the HQC
+reference implementation (Gaborit et al., 2025). In
+particular, rows G[5] and G[6] store complemented
+evaluation vectors, so the final mask uses b5⊕b6⊕b7:
+c =
+ 6
+M
+i=0
+{128{bi}}∧G[i]
+!
+⊕({128{b5 ⊕b6 ⊕b7}}∧G[7]).
+(2)
+Expanding xi = 1 ⊕xi shows that the extra b5 and
+b6 constant terms cancel, producing the standard
+RM(1,7) codeword.
+3.4
+Key Architectural Differences
+Relative to the LTE encoder (Tu et al., 2024), the pro-
+posed design removes the RS-to-RM shift register and
+makes security-level selection a runtime configuration
+rather than a synthesis-time choice. Relative to the
+encoder component in (Antognazza et al., 2024), it
+uses full-width 128-bit RM generation rather than 32-
+bit-at-a-time RM processing. The tradeoff is a uni-
+fied RS datapath sized for HQC-256, which increases
+LUT use at the lower levels but avoids three separate
+encoder instances.
+3.5
+Security Remarks
+For a fixed public security level, the encoder control
+flow is independent of the message: the RS stage al-
+ways takes n1 + 1 cycles and the RM stage performs
+one combinational encoding per byte. The total time
+differs across HQC-128/192/256 because the selected
+security level changes public parameters, not because
+of secret data. This addresses timing leakage, but not
+physical leakage. Recent work shows that HQC RM
+encoding can leak through power side channels (Jeon
+et al., 2026); adding masking to the RM and RS data-
+paths is therefore left as future work.
+3.6
+Latency Analysis
+The RS-stage latency determines when the last sym-
+bol is delivered to the RM stage:
+LRS = n1 +1 clock cycles
+(3)
+Area-Time Efﬁcient Hardware Implementation of HQC Encoder with Selectable Security Levels
+353

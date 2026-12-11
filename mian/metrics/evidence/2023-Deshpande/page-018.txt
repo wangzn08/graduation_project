@@ -1,0 +1,137 @@
+Table 12: decap module area and timing information, data based on synthesis results
+for Artix 7 board with xc7a200t-3 FPGA chip.
+Resources†
+Design
+Logic
+Memory
+F
+Cycles
+Time
+T x A
+(SLICES) (LUT) (DSP)
+(FF)
+(BR) (MHz)
+(cyc.)
+(ms)
+our decap module with encrypt
+hqc128
+3,035
+8,984
+4
+6,596 20
+192
+48,212
+0.25
+758
+hqc192
+3,368
+9,969
+5
+7,911 22
+186
+125,805
+0.68
+2,290
+hqc256
+3,693
+10,931
+5
+9,424 22
+186
+248,338
+1.33
+4,911
+our decap module with parallel encrypt
+hqc128
+3,702
+10,959
+4
+7,003 22
+179
+37,197
+0.21
+777
+hqc192
+4,025
+11,915
+5
+8,320 24
+186
+92,773
+0.50
+2,012
+hqc256
+4,347
+12,868
+5
+9,794 24
+186
+179,711
+0.97
+4,216
+hqc128 perf HLS∗[2]
+6,200
+19,000
+0
+15,000
+9.0
+152
+190,000
+1.20
+7,440
+hqc128 comp. HLS∗[2]
+2,700
+7,700
+0
+5,600 10.5
+130
+2,100,000
+16.00
+43,200
+hqc128 optimized HLS∗[3]
+6,223
+18,739
+0
+15,243 18.0
+152
+193,082
+1.27
+7,903
+hqc128 pure HLS∗[3]
+8,434
+24,898
+0
+21,680 18.0
+150
+193,004
+1.27
+10,711
+† = Given resources does not include the area for SHAKE256 module, ∗= Target FGPA is Artix-7 xc7a100t-1
+while using 40% lower FPGA footprint. Hence, achieving the best Time Area
+product. We highlight that this improvement comes mainly from our optimized
+decode, encode, and poly mult designs discussed in Section 2.2, Section 2.2,
+and Section 2.1 repectively.
+3
+HQC Joint Design and Related Work
+In this section, we present our joint hardware design of a HQC combining our
+keygen, encap, and decap modules (described in Section 2.4, Section 2.5, and
+Section 2.6 respectively) into one overall design. Following that we compare
+our joint design with other HQC combined designs from the literature in Sec-
+tion 3.2. In addition to that, we also conduct a comprehensive literature survey
+focusing on full hardware designs of the other three fourth-round public-key en-
+cryption and key-establishment algorithms in NIST’s standardization process:
+BIKE, Classic McEliece, and SIKE. We also include the CRYSTALS-Kyber, a
+public-key encryption and key-establishment algorithm selected for standardiza-
+tion at the end of the prior third round. Due to limited space we discuss this
+part in Appendix 1.C.
+3.1
+HQC Joint Design
+In this work, we present two designs, Balanced and HighSpeed. The main differ-
+ence between our Balanced and HighSpeed designs is that our Balanced design
+uses the regular encrypt module (shown in Figure 4a), and our HighSpeed
+design uses the parallel encrypt module (shown in Figure 8a) for performing
+the encryption and re-encryption operations in encapsulation and decapsulation.
+The In order to build a resource-efficient yet performant joint design, we start
+by identifying the common sub-modules among the three keygen, encap, and
+decap by using hqc128 parameter set as an example:
+18

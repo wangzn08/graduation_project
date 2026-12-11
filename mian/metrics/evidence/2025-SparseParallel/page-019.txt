@@ -1,0 +1,66 @@
+Jaeho Jeon, Suseong Lee , Myeongjun Kim , Eunyoung Seo , Myunghyun Cho ,
+Seonggyeom Kim , Bo Gyeong Kang and Young-Sik Kim
+19
+Qualitative synergy analysis.
+Table 6 qualitatively compares the effect of each individual
+countermeasure. Dummy insertion alone obscures index-dependent patterns but increases
+latency by 1.55×, while parallelization halves the cycle count at the cost of a 7.9× area
+overhead due to deep shift alignment under single-port BRAMs.
+Random shuffling
+further desynchronizes power traces without additional hardware cost. When combined,
+however, the three techniques complement one another: the dummy mechanism bounds
+shift distances, enabling shallower parallel alignment and recovering much of the cycle
+loss while reducing area from 7.9× to only 2.3× over baseline. This dummy–parallel
+synergy achieves a 0.79× cycle improvement with strong first-order side-channel resistance,
+validating the co-design approach described in Section 1.1.
+Table 6: Qualitative effect of each countermeasure (relative to baseline shift-and-add).
+Configuration
+Cycles
+Slices
+Side-Channel Resistance
+Baseline
+36.8K
+88
+–
++ Dummy Insertion
+56.9K (↑1.55× slower)
+88
+↑(real index obfuscation)
++ Parallelization
+18.9K (↓0.51× faster)
+697 (↑7.9× area)
+↑(CPA hypothesis complexity)
++ Random Shuffling
+–
+–
+↑(trace desynchronization)
++ Dummy + Parallel + Shuffle
+29.2K (↓0.79× faster)
+202 (↑2.3× area)
+⊚(highest SCA resistance achieved)
+Legend: ↑increase / improvement, ↓decrease, – no significant change, ⊚strong improvement.
+baseline: 36.8K cycles, 88 slices (Artix-7 xc7a200t, 32-bit bandwidth).
+Summary.
+We have shown that side-channel protection need not compromise
+performance. Despite using single-port BRAMs, our multiplier achieves 1.25× speedup
+with only 2.3× area overhead while suppressing first-order leakage to near-background
+levels (0.09% significant points). The design principles extend naturally to other code-based
+KEMs like BIKE.
+6
+Conclusion
+This paper presented a co-designed sparse–dense polynomial multiplier for HQC that
+integrates dummy insertion, randomized scheduling, and two-index parallel execution
+within a compact architecture. The proposed design resolves the long-standing trade-off
+between performance and side-channel resistance in conventional shift-and-add multipliers.
+Implementation on a Xilinx Artix-7 FPGA achieved a 1.25× speedup at the HQC-1
+parameter set with near–state-of-the-art area–time efficiency. Test Vector Leakage
+Assessment (TVLA) results show that significant leakage points drop from 4.29% to
+0.09%, confirming strong first-order side-channel resistance, while the parallel structure
+theoretically increases CPA complexity to quadratic (n2) per iteration. Based on the
+proportion of polynomial multiplications in the full HQC flow, this speedup is expected to
+yield an overall acceleration of about 1.13× for KeyGen, Encap, and Decap phases.
+The bounded-distance dummy mechanism and fixed-depth shift-register alignment
+provide a tunable trade-off between area and latency, allowing efficient adaptation to
+various FPGA resource budgets. Overall, the proposed architecture demonstrates that
+parallelism and side-channel robustness can be synergistically co-optimized, offering a
+practical template for secure and efficient HQC and BIKE hardware accelerators.

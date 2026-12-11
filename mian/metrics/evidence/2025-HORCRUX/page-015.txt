@@ -1,0 +1,176 @@
+Alessandra Dolmeta, Valeria Piscopo et al.
+15
+confirm that the proposed instruction set delivers uniform benefits across diverse PQC
+workloads without algorithm-specific tuning. For SLH-DSA (simple/robust), all Keccak-
+based functions halve their cycles across sign and verify.
+Polynomial Coefficient Compression.
+The hardware module supports multiple com-
+pression formats selected via the instruction insn_i. It first applies: u = a+((a ≫15) ∧q)
+to handle negative coefficients correctly. The value of u is then left-shifted by d and offset
+by either 1664 or 1665, depending on the compression mode, before being entered into
+the shift-and-add multiplier. This unified architecture minimizes area and latency while
+maintaining constant-time operation. The compress-ISE is utilized in the pack-cp function,
+which results in a speed-up of ×3.42. Unlike Gewehr et al. [GLM24], who use constant
+multipliers and dedicated instructions, our approach avoids multipliers, reducing area
+and simplifying the datapath while supporting all ML-KEM compression modes. While
+their implementation achieves up to 78 % speedup, our design reaches 62 %, still delivering
+significant acceleration. A direct area comparison is not feasible, as they report only
+ASIC-level results without isolating the compression unit.
+Modular Reduction.
+We implement a single modular reduction unit that supports all
+four optimized reduction routines described in Section 3. Most of the implementations
+cited in Table 4 target full NTT, INTT, or PWM acceleration, and typically include
+dedicated memory blocks to handle polynomial coefficients during computation. While
+effective for improving throughput, such designs are not RISC-V compliant, as they require
+custom memory management and modifications to the execution model. [AEL+20] adds
+instruction to rv32im ISE, exploiting a BRAM on the Artix-7 FPGA. [FSS20] implement
+NTT and modular reduction unit exploiting on-the-fly twiddle factor calculation, accessing
+FPRs, and storing two coefficients in one word. They implement it on a Zynq-7000
+FPGA, occupying more than 4× our resources, and 6 DSPs. [KA20] proposes a domain-
+specific NTT architecture that uses application-specific dynamic instruction scheduling and
+memory dependence prediction. NTT has a speed-up of ×3.7 and ×2.8, respectively, for
+Kyber and Dilithium. It occupies just 417 LUTs when synthesized on Virtex-7, but INTT
+and PWM are not considered. [LQYW24] adopts k2-reduction to the design of modulo
+operations, which extremely reduces the area overhead. [MBB+23] implements a very
+compact modular reduction unit, using a unified multiplier for both Kyber and Dilithium.
+It is implemented on Zynq-7000 FPGA, having half of our LUTs, but uses 2 DSPs, and
+a speed-up between ×3.4 and ×3.6. [NDMZ+21] has higher speed-up, but two different
+structures are implemented on ZCU-106 FPGA, losing the versatility between Kyber and
+Dilithium. Lastly, [SOSK23] implements a PQ-ALU, with a Twiddle and Round Counter
+Update unit (TRCU) and a Register Address Unit (RAU), achieving a high speed-up, but
+at the expense of very high area occupancy on the Kintex-7.
+Table 4: Comparison of NTT/INTT/PWM implementations for ML-KEM (K) and ML-DSA
+(D) on various FPGAs: ▲Artix-7 35T, ■Zynq-7000, ♢ZCU-106, ⋆ZCU-102, ▽Kintex-7.
+Ref.
+Baseline
+Optimized
+FPGA
+LUTs/FFs/
+NTT
+INTT
+PWM
+NTT
+INTT
+PWM
+DSPs/BRAMs
+[AEL+20]
+K
+34,538
+56,040
+13,634
+6,868
+[×5.0]
+6,367
+[×8.8]
+2,395
+[×5.7]
+[▲]
+104 / 35 / 0 / 1
+[FSS20]
+K
+34,703
+53,636
+-
+1,930
+[×17.9]
+1,930
+[×27.8]
+-
+[■]
+2,908 / 170 / 9 / 0
+[LQYW24]
+K
+24,670
+34,911
+9,263
+4,189
+[×5.9]
+3,481
+[×10]
+3,257
+[×2.8]
+[▲]
+93 / 0 / 1 / 0
+[MBB+23]
+D
+17,041
+20,371
+4,346
+4,753
+[×3.6]
+6,027
+[×3.4]
+1,274
+[×3.4]
+[■]
+360 / 16 / 2 / 0
+[NDMZ+21]
+K
+50,355
+76,912
+-
+18,488
+[×2.7]
+18,488
+[×4.2]
+-
+[♢]
+178 / 0 / 5 / 0.5
+D
+38,043
+46,266
+-
+18,554
+[×2.0]
+21,375
+[×2.2]
+-
+[SOSK23]
+K
+37,975
+53,189
+16,417
+1,454
+[×26.1]
+1,726
+[×30.8]
+1,448
+[×11.3]
+[▽]
+3,387 / 951 / 33 / 0
+D
+40,002
+46,649
+7,455
+1,972
+[×20.3]
+2,244
+[×20.8]
+768
+[×9.7]
+This work
+K
+46,923
+91,626
+73,948
+21,693
+[×2.2]
+18,757
+[×4.88]
+11,321
+[×6.53]
+[⋆]
+632 / 76 / 0 / 0
+D
+46,920
+55,911
+191,771
+23,896
+[×1.96]
+28,233
+[×1.98]
+109,698
+[ ×1.75]
+Our approach, in contrast, focuses on small, ISA-compliant extensions that integrate
+tightly into the existing RISC-V pipeline, avoiding changes to memory hierarchy or
+instruction flow. Importantly, these modular reductions are not limited to NTT/INTT

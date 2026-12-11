@@ -1,0 +1,342 @@
+TABLE II: Comparison With The Existing Works for Sampler
+Design
+Device
+LUT
+FF
+DSP
+BRAM
+Slice
+Fmax1
+Latency2
+Delay3
+ELUT4
+EADP5
+EADPR6
+HQC-1
+[9]
+Artix-7
+201
+229
+4
+1
+67
+201
+3,062
+15.23
+1,956
+29,791
+59.80%
+[12]
+Artix-7
+1,055
+1,189
+0
+2
+NA
+230
+2,335
+10.15
+1,287
+13,070
+8.37%
+TW
+Artix-7
+1,046
+1,370
+0
+0.5
+455
+279
+3,037
+10.85
+1,104
+11,976
+NA
+HQC-3
+[9]
+Artix-7
+221
+245
+5
+1
+71
+200
+6,817
+34.09
+2,385
+81,300
+67.37%
+[12]
+Artix-7
+1,010
+1,178
+0
+2
+389
+237
+5,207
+21.97
+1,242
+27,296
+2.83%
+TW
+Artix-7
+1,027
+1,289
+0
+0.5
+482
+279
+6,820
+24.44
+1,085
+26,525
+NA
+HQC-5
+[9]
+Artix-7
+216
+248
+5
+1
+72
+204
+11,487
+56.31
+2,380
+134,026
+65.92%
+[12]
+Artix-7
+1,027
+1,172
+0
+2
+393
+225
+8,834
+39.26
+1,259
+49,447
+7.63%
+TW
+Artix-7
+1,049
+1,360
+0
+0.5
+452
+279
+11,510
+41.25
+1,107
+45,673
+NA
+Note: The notations below apply to the other tables in this paper.
+1: Fmax: Maximum frequency. Unit: MHz
+2: Latency: Calculation latency (number of cycles).
+3: Delay = Latency/Fmax. unit: μs.
+4: ELUT: Equivalent LUT, following [18]. 1 DSP = 102.4 Slices; one 18K BRAM = 116.2 Slices, 1 Slice = 4 LUTs.
+5: EADP: Equivalent ADP. EADP = #ELUT×delay.
+6: EADPR: EADP reduction.
+TW: This work.
+TABLE III: Comparison With The Existing Works for Polynomial Multiplier
+Design
+Device
+LUT
+FF
+BRAM
+Slice
+Fmax
+Latency
+Delay
+ELUT
+EADP
+EADPR
+HQC-1
+[9]
+Artix-7
+1,439
+496
+4
+486
+238
+9,374
+39.39
+1,904
+74,984
+11.88%
+[6]
+Artix-7
+2,453
+663
+4
+678
+196
+9,241
+47.15
+2,918
+137,568
+51.97%
+TW
+Artix-7
+1,628
+291
+2
+564
+264
+9,374
+35.52
+1,860
+66,079
+NA
+HQC-3
+[9]
+Artix-7
+1,445
+500
+4
+488
+240
+28,042
+116.84
+1,910
+223,144
+10.15%
+[6]
+Artix-7
+2,370
+664
+4
+657
+210
+27,901
+132.86
+2,835
+376,637
+46.77%
+TW
+Artix-7
+1,662
+298
+2
+539
+265
+28,402
+105.83
+1,894
+200,485
+NA
+HQC-5
+[9]
+Artix-7
+1,448
+474
+4
+488
+240
+59,476
+247.82
+1,913
+474,024
+13.79%
+[6]
+Artix-7
+2,247
+665
+8
+648
+207
+59,213
+286.05
+3,177
+908,676
+55.03%
+[12](1 read port)
+Artix-7
+1,442
+1,315
+6.5
+348
+254
+59,744
+235.21
+2,197
+516,833
+20.93%
+[12](4 read ports)
+Artix-7
+5,101
+3,903
+11
+1,254
+233
+15,057
+64.62
+6,379
+412,239
+0.86%
+TW
+Artix-7
+1,609
+293
+2
+528
+268
+59,476
+221.94
+1,841
+408,674
+NA
+If the reconstructed ciphertext matches the input ciphertext
+(indicating successful decapsulation), the architecture sends
+the recovered message m′ and veriﬁed ciphertext components
+to Keccak to calculate the shared secret key K. The calculated
+K is stored in the same RAM previously used for intermediate
+data, optimizing memory utilization and reducing the number
+of required memory tiles in the implementation.
+V. IMPLEMENTATION RESULTS
+A. Experimental Setup
+The experimental setup is as follows: (i) all the designs
+(under different parameter settings) are coded in VHDL,
+simulated and tested through ModelSim, and ﬁnally im-
+plemented using Vivado 2023.2; (ii) we have used the
+NIST-recommended Artix-7 (XC7a200t) FPGA to implement
+LEAH; (iii) key results obtained from the implementation,
+including resource usage, maximum frequency (Fmax), and
+delay, are listed and compared with the existing works; (iv)
+we have followed the approach used in [6], [18] to calculate
+Equivalent Area-Delay Product (EADP) for a balanced area-
+time overall consideration (see the footnote of tables);
+B. Performance Discussion
+Sampler. As shown in Table II, the proposed sampler
+design demonstrates competitive performance across all HQC
+parameter sets. For HQC-1, our design achieves the highest
+operating frequency of 279 MHz while maintaining reasonable
+resource utilization with and minimal BRAM usage. Com-
+pared to [9], our design uses 5.2× more LUTs but achieves
+38.8% higher frequency and reduces BRAM requirements
+by 50%. For HQC-3 and HQC-5, our sampler maintains
+consistent performance with slight increases in latency but
+achieves competitive EADP, better than [9] and [12].
+Polynomial Multiplier. Table III reveals that our polyno-
+mial multiplier achieves excellent area-time efﬁciency across
+all parameter sets. For HQC-1, our design operates at 264
+MHz with 1,628 LUTs and only 2 BRAMs, which represents
+an 11.9% improvement over [9] and 51.9% better than [6].
+Notably, our design uses 50% fewer BRAMs compared to ex-
+isting works while achieving higher operating frequencies. For
+HQC-5, our multiplier signiﬁcantly outperforms the single-
+port design [12] by 20.9% in EADP while using substantially
+fewer resources than their 4-port variant.
+Encoder. The encoder comparison in Table IV shows our
+design achieving optimal cycle counts across all parameter
+sets. For HQC-1, our encoder completes encoding in just 62
+cycles at 270 MHz, matching the best cycle count from [15]
+while achieving better timing performance. The EADP of
+351 represents the most efﬁcient implementation among all
+compared designs. For HQC-3, our design maintains 80 cycles
+with competitive resource usage of 871 LUTs and achieves an
+2026 IEEE International Symposium on Hardware Oriented Security and Trust (HOST)
+41
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 10:43:41 UTC from IEEE Xplore.  Restrictions apply. 

@@ -1,0 +1,50 @@
+Sensors 2025, 25, 1678
+5 of 20
+The output quality of a TRNG is given by the amount of entropy it is able to provide.
+Different formal definitions of entropy exist; the strictest one is the min-entropy, defined as
+the greatest lower bound for the information content of potential observations of a random
+variable [14]. It can be expressed in bits as:
+Hmin = −log2[maxi(pi)]
+where pi is the ith probability of a discrete distribution having n possible outputs with
+probabilities p1, ..., pn.
+The entropy can be assessed by means of the NIST SP800-90B tests [14] and the
+procedure B of the BSI suite [15]. For more technical details about the entropy estimation
+methodologies used in these tests, refer to [14,15].
+NIST SP 800-90B. NIST SP800-90B tests are composed of four batteries, each one
+providing entropy assessment of the input bitstream:
+•
+IID tests /non-IID tests: These two batteries are mutually exclusive as they determine
+whether or not the source generates Independent and Identically Distributed (IID)
+samples. A million samples are provided in input; if just one of the IID tests is failed,
+the bitstream is defined as non-IID and the other battery of tests must be applied to
+assess the min-entropy. Otherwise, the IID tests provide the result.
+•
+Restart tests: The input consists in a 1000 × 1000 matrix. Each row corresponds to a
+sequence of 1000 consecutive samples to be taken immediately after the restart of the
+noise source. The restart tests check that there are no correlations between the samples.
+•
+Conditioning tests: If the random number generator design also includes a conditioning
+component, these tests assess the min-entropy reduction due to the deterministic
+post-processing.
+BSI AIS-31, procedure B. The BSI AIS-31 suite encompasses a total of nine tests. Tests
+T6 to T8 compose the so-called Procedure B and assess the entropy of the input bitstream.
+The obtained min-entropy results are generally higher compared to the ones obtained by
+testing the same input sequence with the NIST SP 800-90B suite.
+Another important procedure for validating the security of a TRNG involves analyzing
+the output randomness—i.e., how much the bitstream produced by the source under test
+differs from that of an ideal random generator (null hypothesis). The metrics indicating
+if the null hypothesis holds are the p-value and the false positive probability α (or level of
+significance). The p-value is the probability that an ideal random number generator would
+produce a less random sequence than the one under the test. Therefore, a p-value closer
+to 1 indicates a bitstream more similar to an ideal random sequence. Instead, α is the
+probability that a properly functioning noise source will fail the test for a specific output.
+For cryptographic applications, α is chosen in the range [0.001, 0.01]. If p-value ≥α, the
+sequence can be considered random with a confidence of (1 −α) · 100%. Also in this case,
+the randomness can be evaluated in two ways: NIST SP800-22 statistical test suite [21] and
+procedure A of the BSI suite [15].
+NIST SP 800-22. The NIST SP 800-22 statistical test suite is composed of 15 tests, each
+one checking a different statistical property of the bitstream, as outlined in Table 2.
+Along with the p-value, each test also provides as output the proportion of passing
+sequences:
+Proportion = N. sequences passing a test
+Tot. n. tested sequences

@@ -1,0 +1,45 @@
+SHAKE256: The SHAKE256 module is used in all the primitives (keygen, encap,
+and decap) in HQC. As shown in Table 1, the SHAKE256 with parallel slices
+= 32 has a high area utilization. Consequently, we share one SHAKE256 module
+among all the primitives.
+Polynomial Multiplication: The poly mult module is also common among all
+the primitives. Table 3 shows the area utilization of the poly mult module. In
+our Balanced design, we use only one poly mult module which takes up 60%,
+35% and 16% of area resources in overall keygen, encap, and decap modules
+respectively. And in our HighSpeed design, we use two poly mult modules for
+faster Encrypt and Re-encrypt operations as described in Section 2.5 and Sec-
+tion 2.6 this takes up 50% and 26% of overall area resources in encap, and decap
+modules respectively.
+Encapsulation: As specified in Section 2.6, we use the encap module (described
+in Section 2.5) inside decap module to perform re-encryption and hash compu-
+tation. This encap module takes up 46% of the overall decap resources in the
+Balanced design and 53% in the HighSpeed design. Consequently, sharing one
+encap module to perform both encapsulation and decapsulation would save a
+significant amount of area.
+In order to save the resource overhead due to the duplication of modules,
+we decide to share the aforementioned modules between the three primitives
+in our joint design. To differentiate between different operations, we provide a
+2-bit port in the interface, which helps in choosing the operation between Key
+Generation, Encapsulation, and Decapsulation. The results for our combined
+Balanced and HighSpeed implementations are shown in Table 13 in comparison
+with the most recent related work. Our results are generated targeting the Artix
+7 (xc7a100t-csg324-3) FPGA. This is the same target FPGA family type as
+used in the related works [22,3,2]. Our data is from synthesis and implementation
+reports, while data for the other related works are from the cited papers.
+3.2
+Evaluation and Comparison to Existing HQC Hardware Designs
+Previously, a hardware design for HQC has been generated using high-level syn-
+thesis (HLS) [2], and code targeting Artix-7 is available online.4 The gener-
+ated code can obtain the performance numbers: 0.3ms for key generation, 0.6ms
+for encapsulation, and 1.2ms for decapsulation, the times correspond to the
+HighSpeed implementation of the lowest security level. Authors also provide
+LightWeight version for the lowest security level, but did not provide hardware
+designs for other security levels. A different HLS-based design with better results
+has been presented in [3]. This HLS design can achieve the performance of: 0.27
+ms for key generation, 0.59 ms for encapsulation, and 1.27 ms for decapsulation
+with their HighSpeed version. Apart from the HLS designs, a recent hardware
+design [22] presented a hardware-software codesign approach and reports bet-
+ter performance numbers than that of LightWeight versions of both the HLS
+designs. Note, however, that there is area overhead of the CPU core. The HLS
+4 https://pqc-hqc.org/implementation.html
+19

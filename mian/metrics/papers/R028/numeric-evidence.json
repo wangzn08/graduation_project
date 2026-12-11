@@ -1,0 +1,1654 @@
+[
+  {
+    "evidence_id": "R028-P001-B00001",
+    "paper_id": "R028",
+    "pdf_page": 1,
+    "bbox": [
+      58.33439636230469,
+      96.89434051513672,
+      555.2447509765625,
+      121.8682632446289
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "An Efficient Keccak-based FPGA Architecture for 5G \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R028-2026.pdf",
+    "source_sha256": "fbcf7352fbf7cf1998ce0a354f09d2b4cfa68932a1532b77bbda27ba9f35e1f6"
+  },
+  {
+    "evidence_id": "R028-P001-B00002",
+    "paper_id": "R028",
+    "pdf_page": 1,
+    "bbox": [
+      58.898399353027344,
+      257.9210510253906,
+      297.60198974609375,
+      442.60565185546875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Abstract— The increasing demand for secure and high-performance \nauthentication mechanisms in 5G networks has intensified the need \nfor efficient hardware acceleration techniques. Among the \ncryptographic primitives employed in modern communication \nsystems, the Keccak algorithm — the basis of the SHA-3 standard — \nplays a critical role in ensuring data integrity, authentication, and \nsecure key generation. This paper presents the design and \nimplementation of a novel FPGA-based Keccak core optimized for \n5G Authentication and Key Agreement (AKA) procedures. The \nproposed architecture focuses on improving throughput, reducing \nlatency, and enhancing resource efficiency through parallel \nprocessing \nand \noptimized \nhardware \ndesign \ntechniques. \nFurthermore, the paper evaluates the integration of the proposed \nKeccak core within a 5G security framework, analyzing its \nperformance, scalability, and suitability for next-generation mobile \ncommunication infrastructures. Experimental results demonstrate \nthat the proposed implementation achieves significant improvements \nin processing efficiency while maintaining the flexibility and \nreconfigurability required by modern 5G systems. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R028-2026.pdf",
+    "source_sha256": "fbcf7352fbf7cf1998ce0a354f09d2b4cfa68932a1532b77bbda27ba9f35e1f6"
+  },
+  {
+    "evidence_id": "R028-P001-B00003",
+    "paper_id": "R028",
+    "pdf_page": 1,
+    "bbox": [
+      58.898399353027344,
+      446.56964111328125,
+      297.4468994140625,
+      465.6356506347656
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Keywords—5G networks, Authentication and Key Agreement \nProtocol, KMAC-SHA3, FPGA, Keccak Core; \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R028-2026.pdf",
+    "source_sha256": "fbcf7352fbf7cf1998ce0a354f09d2b4cfa68932a1532b77bbda27ba9f35e1f6"
+  },
+  {
+    "evidence_id": "R028-P001-B00004",
+    "paper_id": "R028",
+    "pdf_page": 1,
+    "bbox": [
+      58.898399353027344,
+      473.60894775390625,
+      297.79437255859375,
+      600.8521728515625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "I. \nINTRODUCTION \nThe fifth generation of mobile communication networks \n(5G) has transformed modern telecommunications by enabling \nultra-high data rates, massive device connectivity, and ultra-\nreliable low-latency communication (URLLC) [1]. These \ncapabilities support a wide range of emerging applications, \nincluding Internet of Things (IoT) infrastructures, autonomous \nvehicles, industrial automation, smart cities, and mission-\ncritical services [2]. As a result, security has become one of the \nmost critical aspects of 5G systems, since any vulnerability may \ncompromise sensitive data, communication integrity, and \nservice availability [3]. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R028-2026.pdf",
+    "source_sha256": "fbcf7352fbf7cf1998ce0a354f09d2b4cfa68932a1532b77bbda27ba9f35e1f6"
+  },
+  {
+    "evidence_id": "R028-P001-B00005",
+    "paper_id": "R028",
+    "pdf_page": 1,
+    "bbox": [
+      58.898399353027344,
+      606.4209594726562,
+      297.8183898925781,
+      719.4295043945312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "To address these challenges, the 3rd Generation Partnership \nProject (3GPP) introduced an enhanced security architecture \nfor 5G networks. A fundamental component of this architecture \nis the 5G Authentication and Key Agreement (5G-AKA) \nprotocol, which provides mutual authentication between the \nUser Equipment (UE), the Serving Network (SN), and the \nHome Network (HN), while also establishing cryptographic \nsession keys for secure communication. Compared to previous \ngenerations such as LTE and 4G-AKA, the 5G-AKA protocol \nincorporates significant improvements in subscriber identity \nprotection and resistance against man-in-the-middle attacks. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R028-2026.pdf",
+    "source_sha256": "fbcf7352fbf7cf1998ce0a354f09d2b4cfa68932a1532b77bbda27ba9f35e1f6"
+  },
+  {
+    "evidence_id": "R028-P001-B00006",
+    "paper_id": "R028",
+    "pdf_page": 1,
+    "bbox": [
+      314.1524963378906,
+      251.9281768798828,
+      553.0650024414062,
+      406.14056396484375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Despite \nthese \nenhancements, \nrecent \nstudies \nhave \ndemonstrated that 5G-AKA still suffers from important security \nand privacy limitations. One of the most critical weaknesses is \nthe absence of Perfect Forward Secrecy (PFS), [4] meaning that \nthe compromise of long-term cryptographic keys may expose \npreviously transmitted communications. This issue becomes \neven more significant in the emerging era of quantum \ncomputing, [5] where future quantum-capable adversaries may \nbe able to break conventional public-key cryptographic \nmechanisms currently used in communication systems. \nAdditionally, the increasing deployment of cloud-native \narchitectures, edge computing, network slicing, and massive \nIoT connectivity has considerably expanded the attack surface \nof modern 5G infrastructures, creating new requirements for \nstronger, faster, and more scalable cryptographic solutions. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R028-2026.pdf",
+    "source_sha256": "fbcf7352fbf7cf1998ce0a354f09d2b4cfa68932a1532b77bbda27ba9f35e1f6"
+  },
+  {
+    "evidence_id": "R028-P001-B00007",
+    "paper_id": "R028",
+    "pdf_page": 1,
+    "bbox": [
+      314.1524963378906,
+      411.68121337890625,
+      553.0834350585938,
+      534.9769897460938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Among modern cryptographic primitives, the Keccak \nalgorithm, which forms the basis of the SHA-3 standard, has \nattracted significant interest due to its strong security \nproperties, \nsponge-based \narchitecture, \nflexibility, \nand \nresistance against known cryptanalytic attacks. Keccak \nsupports efficient hashing, authentication, and key generation \nmechanisms, making it highly suitable for next-generation \nsecure communication systems, including 5G and Beyond-5G \nnetworks. \nFurthermore, \nsymmetric-key \ncryptographic \napproaches based on SHA-3 and Keccak are considered more \nresilient against post-quantum threats compared to traditional \npublic-key infrastructures. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R028-2026.pdf",
+    "source_sha256": "fbcf7352fbf7cf1998ce0a354f09d2b4cfa68932a1532b77bbda27ba9f35e1f6"
+  },
+  {
+    "evidence_id": "R028-P001-B00008",
+    "paper_id": "R028",
+    "pdf_page": 1,
+    "bbox": [
+      314.1524963378906,
+      540.517578125,
+      553.065185546875,
+      663.9356079101562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "However, software-based implementations of cryptographic \nalgorithms often introduce latency and throughput limitations, \nparticularly in real-time authentication procedures such as 5G-\nAKA. To overcome these constraints, hardware acceleration \ntechniques have become increasingly important. Field-\nProgrammable Gate Arrays (FPGAs) provide an ideal platform \nfor cryptographic acceleration due to their inherent parallelism, \nreconfigurability, \nand \ncapability \nfor \nhardware-level \noptimization. FPGA-based cryptographic accelerators can \nsignificantly improve throughput, reduce authentication \nlatency, and enhance energy efficiency while maintaining \nflexibility for future security upgrades. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R028-2026.pdf",
+    "source_sha256": "fbcf7352fbf7cf1998ce0a354f09d2b4cfa68932a1532b77bbda27ba9f35e1f6"
+  },
+  {
+    "evidence_id": "R028-P001-B00009",
+    "paper_id": "R028",
+    "pdf_page": 1,
+    "bbox": [
+      314.1524963378906,
+      669.4761962890625,
+      553.0137329101562,
+      720.8958740234375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "In this work, a novel Keccak-based FPGA core optimized for \n5G-AKA environments is presented. The proposed architecture \nfocuses on efficient hardware implementation of the Keccak \npermutation function, aiming to improve authentication \nperformance and reduce computational overhead in 5G security \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R028-2026.pdf",
+    "source_sha256": "fbcf7352fbf7cf1998ce0a354f09d2b4cfa68932a1532b77bbda27ba9f35e1f6"
+  },
+  {
+    "evidence_id": "R028-P001-B00010",
+    "paper_id": "R028",
+    "pdf_page": 1,
+    "bbox": [
+      300.0,
+      748.5360107421875,
+      312.0,
+      756.5360107421875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "236\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R028-2026.pdf",
+    "source_sha256": "fbcf7352fbf7cf1998ce0a354f09d2b4cfa68932a1532b77bbda27ba9f35e1f6"
+  },
+  {
+    "evidence_id": "R028-P001-B00011",
+    "paper_id": "R028",
+    "pdf_page": 1,
+    "bbox": [
+      171.57000732421875,
+      23.170000076293945,
+      440.42999267578125,
+      33.16999816894531
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2026 29th Euromicro Conference on Digital System Design (DSD)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R028-2026.pdf",
+    "source_sha256": "fbcf7352fbf7cf1998ce0a354f09d2b4cfa68932a1532b77bbda27ba9f35e1f6"
+  },
+  {
+    "evidence_id": "R028-P001-B00012",
+    "paper_id": "R028",
+    "pdf_page": 1,
+    "bbox": [
+      46.0,
+      748.5360107421875,
+      184.6719970703125,
+      764.5360107421875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "© 2026, copyrighted by Euromicro.\nDOI 10.23919/DSDCPS00089.2026.00040\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R028-2026.pdf",
+    "source_sha256": "fbcf7352fbf7cf1998ce0a354f09d2b4cfa68932a1532b77bbda27ba9f35e1f6"
+  },
+  {
+    "evidence_id": "R028-P002-B00013",
+    "paper_id": "R028",
+    "pdf_page": 2,
+    "bbox": [
+      59.47119903564453,
+      71.2527084350586,
+      298.323974609375,
+      143.2244873046875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "procedures. The design emphasizes low-latency operation, \noptimized resource utilization, and scalability for integration \ninto modern 5G infrastructures. Experimental evaluation \ndemonstrates that the proposed Keccak core achieves enhanced \nperformance and efficiency, making it a suitable solution for \nsecure and high-speed authentication mechanisms in next-\ngeneration communication systems. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R028-2026.pdf",
+    "source_sha256": "fbcf7352fbf7cf1998ce0a354f09d2b4cfa68932a1532b77bbda27ba9f35e1f6"
+  },
+  {
+    "evidence_id": "R028-P002-B00014",
+    "paper_id": "R028",
+    "pdf_page": 2,
+    "bbox": [
+      86.5656967163086,
+      174.54421997070312,
+      298.2904357910156,
+      270.2655029296875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "• \nOptimization of the Keccak architecture for low-\nlatency 5G-AKA operations. \n• \nEfficient hardware resource utilization and high-\nthroughput processing. \n• \nInvestigation of FPGA-based acceleration for \nsecure 5G authentication procedures. \n• \nEvaluation of the proposed implementation in terms \nof performance, scalability, and suitability for \nBeyond-5G security environments. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R028-2026.pdf",
+    "source_sha256": "fbcf7352fbf7cf1998ce0a354f09d2b4cfa68932a1532b77bbda27ba9f35e1f6"
+  },
+  {
+    "evidence_id": "R028-P002-B00015",
+    "paper_id": "R028",
+    "pdf_page": 2,
+    "bbox": [
+      59.47119903564453,
+      292.6133117675781,
+      298.4004211425781,
+      387.4132385253906
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "User Equipment and Home Network authenticate each other \nvia a challenge-response method and establish anchor keys \ntogether with Serving Network SN. A key idea is that we set a \nDiffie–Hellman public key Y as a random challenge RAND, \nand a Diffie–Hellman key (DHK) is used as a key material for \nforward secrecy. This phase uses a series of ΚMAC Keccak \ncryptographic key derivation functions F1, F2, F3, F4, F5 as \nspecified by TS 33.501 combined TS 35.232 [6] (Fig. 1). \n   \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R028-2026.pdf",
+    "source_sha256": "fbcf7352fbf7cf1998ce0a354f09d2b4cfa68932a1532b77bbda27ba9f35e1f6"
+  },
+  {
+    "evidence_id": "R028-P002-B00016",
+    "paper_id": "R028",
+    "pdf_page": 2,
+    "bbox": [
+      59.47119903564453,
+      465.2449645996094,
+      271.3283996582031,
+      489.2904357910156
+    ],
+    "source_method": "pdf_text",
+    "text_raw": " \nFig. 1. Computations of MAC, XRES, CK, IK, AK, in 5G-AKA-FS. \n \n",
+    "overlapping_table_regions": [
+      "R028-P002-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R028-2026.pdf",
+    "source_sha256": "fbcf7352fbf7cf1998ce0a354f09d2b4cfa68932a1532b77bbda27ba9f35e1f6"
+  },
+  {
+    "evidence_id": "R028-P002-B00017",
+    "paper_id": "R028",
+    "pdf_page": 2,
+    "bbox": [
+      59.47119903564453,
+      489.6937255859375,
+      298.3306579589844,
+      510.8866882324219
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "In Table 1, the function parameters implemented by \n5G AKA are presented. \n",
+    "overlapping_table_regions": [
+      "R028-P002-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R028-2026.pdf",
+    "source_sha256": "fbcf7352fbf7cf1998ce0a354f09d2b4cfa68932a1532b77bbda27ba9f35e1f6"
+  },
+  {
+    "evidence_id": "R028-P002-B00018",
+    "paper_id": "R028",
+    "pdf_page": 2,
+    "bbox": [
+      59.471099853515625,
+      520.375244140625,
+      270.9898986816406,
+      602.34423828125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "TABLE 1: 5G AKA Functions \nF1* \nMAC ← F1(k, SQN, AMF, RAND ⊕ DHK) \nF2 \nRES ← F2(k, RAND ⊕ DHK) \nF3 \nCK ← F3(k, RAND ⊕ DHK) \nF4 \nIK ← F4(k, RAND ⊕ DHK) \nF5 \nAK ← F5(k, RAND ⊕ DHK) \n \n",
+    "overlapping_table_regions": [
+      "R028-P002-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R028-2026.pdf",
+    "source_sha256": "fbcf7352fbf7cf1998ce0a354f09d2b4cfa68932a1532b77bbda27ba9f35e1f6"
+  },
+  {
+    "evidence_id": "R028-P002-B00019",
+    "paper_id": "R028",
+    "pdf_page": 2,
+    "bbox": [
+      59.471099853515625,
+      634.1058959960938,
+      298.3445739746094,
+      654.73486328125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "RAND: A 128-bit pseudorandom challenge generated by the \nHN, used to trigger authentication. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R028-2026.pdf",
+    "source_sha256": "fbcf7352fbf7cf1998ce0a354f09d2b4cfa68932a1532b77bbda27ba9f35e1f6"
+  },
+  {
+    "evidence_id": "R028-P002-B00020",
+    "paper_id": "R028",
+    "pdf_page": 2,
+    "bbox": [
+      314.0707092285156,
+      71.2527084350586,
+      552.9107666015625,
+      91.88165283203125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "RES: The expected response from the UE, typically between \n32 and 128 bits in length. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R028-2026.pdf",
+    "source_sha256": "fbcf7352fbf7cf1998ce0a354f09d2b4cfa68932a1532b77bbda27ba9f35e1f6"
+  },
+  {
+    "evidence_id": "R028-P002-B00021",
+    "paper_id": "R028",
+    "pdf_page": 2,
+    "bbox": [
+      314.0707092285156,
+      97.44112396240234,
+      552.9017944335938,
+      118.070068359375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "CK: A 128-bit Ciphering Key used for the encryption of user \ndata and signaling. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R028-2026.pdf",
+    "source_sha256": "fbcf7352fbf7cf1998ce0a354f09d2b4cfa68932a1532b77bbda27ba9f35e1f6"
+  },
+  {
+    "evidence_id": "R028-P002-B00022",
+    "paper_id": "R028",
+    "pdf_page": 2,
+    "bbox": [
+      327.62548828125,
+      123.61067962646484,
+      537.4334716796875,
+      133.974853515625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "AUTN: The 128-bit Authentication Token, comprising: \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R028-2026.pdf",
+    "source_sha256": "fbcf7352fbf7cf1998ce0a354f09d2b4cfa68932a1532b77bbda27ba9f35e1f6"
+  },
+  {
+    "evidence_id": "R028-P002-B00023",
+    "paper_id": "R028",
+    "pdf_page": 2,
+    "bbox": [
+      327.62548828125,
+      139.51551818847656,
+      505.0599060058594,
+      149.87969970703125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "MAC (64 bits): Message Authentication Code, \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R028-2026.pdf",
+    "source_sha256": "fbcf7352fbf7cf1998ce0a354f09d2b4cfa68932a1532b77bbda27ba9f35e1f6"
+  },
+  {
+    "evidence_id": "R028-P002-B00024",
+    "paper_id": "R028",
+    "pdf_page": 2,
+    "bbox": [
+      327.62548828125,
+      155.42030334472656,
+      458.3607177734375,
+      165.78448486328125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "SQN (48 bits): Sequence Number, \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R028-2026.pdf",
+    "source_sha256": "fbcf7352fbf7cf1998ce0a354f09d2b4cfa68932a1532b77bbda27ba9f35e1f6"
+  },
+  {
+    "evidence_id": "R028-P002-B00025",
+    "paper_id": "R028",
+    "pdf_page": 2,
+    "bbox": [
+      327.62548828125,
+      171.32508850097656,
+      519.385498046875,
+      181.68927001953125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "AMF (16 bits): Authentication Management Field. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R028-2026.pdf",
+    "source_sha256": "fbcf7352fbf7cf1998ce0a354f09d2b4cfa68932a1532b77bbda27ba9f35e1f6"
+  },
+  {
+    "evidence_id": "R028-P002-B00026",
+    "paper_id": "R028",
+    "pdf_page": 2,
+    "bbox": [
+      314.0707092285156,
+      187.22987365722656,
+      552.775390625,
+      207.85888671875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "IK: A 128-bit Integrity Key used to protect the integrity of \nsignaling messages. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R028-2026.pdf",
+    "source_sha256": "fbcf7352fbf7cf1998ce0a354f09d2b4cfa68932a1532b77bbda27ba9f35e1f6"
+  },
+  {
+    "evidence_id": "R028-P002-B00027",
+    "paper_id": "R028",
+    "pdf_page": 2,
+    "bbox": [
+      314.0707092285156,
+      229.3042755126953,
+      552.9600830078125,
+      260.19805908203125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Given that KMAC-Keccak is employed in all derivation \nfunctions, input parameters are padded to 512 bits to meet the \nfunction's required input size. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R028-2026.pdf",
+    "source_sha256": "fbcf7352fbf7cf1998ce0a354f09d2b4cfa68932a1532b77bbda27ba9f35e1f6"
+  },
+  {
+    "evidence_id": "R028-P002-B00028",
+    "paper_id": "R028",
+    "pdf_page": 2,
+    "bbox": [
+      314.0707092285156,
+      282.2357177734375,
+      552.9998779296875,
+      313.1294860839844
+    ],
+    "source_method": "pdf_text",
+    "text_raw": " \nThe proposed implementation is based on Keccak \nalgorithm, with modifications that integrate KMAC- Keccak \ninstead of the standard operations [7].  \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R028-2026.pdf",
+    "source_sha256": "fbcf7352fbf7cf1998ce0a354f09d2b4cfa68932a1532b77bbda27ba9f35e1f6"
+  },
+  {
+    "evidence_id": "R028-P002-B00029",
+    "paper_id": "R028",
+    "pdf_page": 2,
+    "bbox": [
+      314.0707092285156,
+      318.67010498046875,
+      552.9998779296875,
+      411.2654724121094
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Keccak is a versatile cryptographic function. Best known as \na hash function, it nevertheless can also be used for \nauthentication, (authenticated) encryption and pseudo-random \nnumber generation. Its structure is an extremely simple sponge \nconstruction and internally it uses the innovative Keccak-f \ncryptographic permutation. Keccak has been standardized in \n3GPP TS 35.232 for mobile telephony (TUAK), and in NIST \nstandards FIPS 202 and SP 800-185 [8]. Consequently, it has \nreceived extensive public scrutiny and third-party cryptanalysis. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R028-2026.pdf",
+    "source_sha256": "fbcf7352fbf7cf1998ce0a354f09d2b4cfa68932a1532b77bbda27ba9f35e1f6"
+  },
+  {
+    "evidence_id": "R028-P002-B00030",
+    "paper_id": "R028",
+    "pdf_page": 2,
+    "bbox": [
+      314.0707092285156,
+      416.8249206542969,
+      552.9998779296875,
+      519.572265625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The Keccak specification includes the concept of a security \nparameter which the designers call \"capacity\". Based on the \nrecommendations, a formal capacity of 512 bits is used: all input \nstrings to the Keccak permutation shall be padded to 1024 bits, \nThe core module utilized in this work receives the 1024-bit input \nthrough an Input Buffer/Padder in 64-bit blocks. The core output \nprovides the 256-bit hash value also in 64-bit blocks; therefore, \nthe implementation of an Output Buffer system was necessary \nto ensure proper interfacing with the remaining modules. (Fig. \n2). \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R028-2026.pdf",
+    "source_sha256": "fbcf7352fbf7cf1998ce0a354f09d2b4cfa68932a1532b77bbda27ba9f35e1f6"
+  },
+  {
+    "evidence_id": "R028-P002-B00031",
+    "paper_id": "R028",
+    "pdf_page": 2,
+    "bbox": [
+      314.0707092285156,
+      525.1129150390625,
+      552.9702758789062,
+      638.1532592773438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "For the purposes of the proposed design, a simplified KMAC \nsystem was implemented with emphasis on the correct \nformatting of the message and key data, ensuring full \ncompatibility with the specifications of the system’s Keccak \ncore. \nThe \ndesign \nfollows \nthe \nSP800-185 \nformatting \nrequirements and focuses on efficient integration with the \nunderlying cryptographic architecture. Nevertheless, through \nstructural modifications of the Keccak core, the proposed \nKMAC system can be extended into a more flexible and \ndynamic cryptographic module supporting variable-length keys \nand variable-length messages. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R028-2026.pdf",
+    "source_sha256": "fbcf7352fbf7cf1998ce0a354f09d2b4cfa68932a1532b77bbda27ba9f35e1f6"
+  },
+  {
+    "evidence_id": "R028-P002-B00032",
+    "paper_id": "R028",
+    "pdf_page": 2,
+    "bbox": [
+      300.0,
+      748.5360107421875,
+      312.0,
+      756.5360107421875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "237\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R028-2026.pdf",
+    "source_sha256": "fbcf7352fbf7cf1998ce0a354f09d2b4cfa68932a1532b77bbda27ba9f35e1f6"
+  },
+  {
+    "evidence_id": "R028-P003-B00033",
+    "paper_id": "R028",
+    "pdf_page": 3,
+    "bbox": [
+      74.5344009399414,
+      168.9019775390625,
+      369.8824157714844,
+      187.58447265625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 2. Structure of Keccak Core System. \n \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R028-2026.pdf",
+    "source_sha256": "fbcf7352fbf7cf1998ce0a354f09d2b4cfa68932a1532b77bbda27ba9f35e1f6"
+  },
+  {
+    "evidence_id": "R028-P003-B00034",
+    "paper_id": "R028",
+    "pdf_page": 3,
+    "bbox": [
+      59.116600036621094,
+      193.1250762939453,
+      297.79962158203125,
+      213.75408935546875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Figure 3 illustrates the block diagram of the simplified \nKMAC architecture. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R028-2026.pdf",
+    "source_sha256": "fbcf7352fbf7cf1998ce0a354f09d2b4cfa68932a1532b77bbda27ba9f35e1f6"
+  },
+  {
+    "evidence_id": "R028-P003-B00035",
+    "paper_id": "R028",
+    "pdf_page": 3,
+    "bbox": [
+      59.116600036621094,
+      337.340576171875,
+      191.1959991455078,
+      345.70684814453125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 3. Structure of KMAC Padder System. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R028-2026.pdf",
+    "source_sha256": "fbcf7352fbf7cf1998ce0a354f09d2b4cfa68932a1532b77bbda27ba9f35e1f6"
+  },
+  {
+    "evidence_id": "R028-P003-B00036",
+    "paper_id": "R028",
+    "pdf_page": 3,
+    "bbox": [
+      59.116600036621094,
+      361.563720703125,
+      297.9716796875,
+      495.124267578125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The security of modern communication systems relies \nheavily on cryptographic functions that process highly sensitive \nsubscriber data, with the Authentication Key (K) being one of \nthe most critical parameters. In the proposed implementation of \nthe F1* function for network identity authentication, the \nSequence Number (SQN) is utilized as a core security \nparameter. The SQN is maintained independently by both the \nHome Service Network and the Mobile Station, while remaining \nunique for each subscriber. The F1* procedure generates a \nMessage \nAuthentication \nCode \n(MAC), \nensuring \nthe \nauthenticity, integrity, and uniqueness of the authentication \nprocess. The primary inputs of the algorithm are the parameters \nSQN, RAND, AMF, and K. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R028-2026.pdf",
+    "source_sha256": "fbcf7352fbf7cf1998ce0a354f09d2b4cfa68932a1532b77bbda27ba9f35e1f6"
+  },
+  {
+    "evidence_id": "R028-P003-B00037",
+    "paper_id": "R028",
+    "pdf_page": 3,
+    "bbox": [
+      59.116600036621094,
+      500.6649169921875,
+      298.0472106933594,
+      665.14208984375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Initially, the SQN and AMF values are combined into a \nsingle 256-bit input block. To ensure compatibility with the \nKMAC-Keccak \narchitecture, \nan \nappropriate \npadding \nmechanism is applied according to the formatting requirements \nof the cryptographic core. The resulting block is then XORed \nwith the subscriber-specific key OPc, which has been pre-\nencrypted using the KMAC-Keccak algorithm. This operation \nenhances the uniqueness and security of the authentication \nprocess. Subsequently, the modified block undergoes a 64-bit \nrotation, followed by an additional XOR operation with a 256-\nbit constant value c1 and the encrypted RAND value. The final \nblock produced by these operations serves as the input message \nto the KMAC-Keccak system, where it is combined with the \nsubscriber’s secret key K to generate the authentication output. \nFinally, the generated output is XORed with the encrypted OPc \nvalue of the subscriber, producing the final MAC output. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R028-2026.pdf",
+    "source_sha256": "fbcf7352fbf7cf1998ce0a354f09d2b4cfa68932a1532b77bbda27ba9f35e1f6"
+  },
+  {
+    "evidence_id": "R028-P003-B00038",
+    "paper_id": "R028",
+    "pdf_page": 3,
+    "bbox": [
+      59.116600036621094,
+      670.678955078125,
+      298.0064697265625,
+      691.3079833984375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The integration of the KMAC-Keccak cryptographic \nmechanism within the F1* function significantly enhances the \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R028-2026.pdf",
+    "source_sha256": "fbcf7352fbf7cf1998ce0a354f09d2b4cfa68932a1532b77bbda27ba9f35e1f6"
+  },
+  {
+    "evidence_id": "R028-P003-B00039",
+    "paper_id": "R028",
+    "pdf_page": 3,
+    "bbox": [
+      314.097900390625,
+      193.1250762939453,
+      552.87646484375,
+      234.28369140625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "overall security of the authentication procedure by introducing \nincreased cryptographic complexity, stronger data diffusion, and \nimproved resistance against attacks. The architecture of the \nproposed F1* implementation is illustrated in Fig. 4. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R028-2026.pdf",
+    "source_sha256": "fbcf7352fbf7cf1998ce0a354f09d2b4cfa68932a1532b77bbda27ba9f35e1f6"
+  },
+  {
+    "evidence_id": "R028-P003-B00040",
+    "paper_id": "R028",
+    "pdf_page": 3,
+    "bbox": [
+      314.097900390625,
+      341.6269836425781,
+      437.0404968261719,
+      349.9932556152344
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 4. Structure of F1* in 5G-AKA-FS. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R028-2026.pdf",
+    "source_sha256": "fbcf7352fbf7cf1998ce0a354f09d2b4cfa68932a1532b77bbda27ba9f35e1f6"
+  },
+  {
+    "evidence_id": "R028-P003-B00041",
+    "paper_id": "R028",
+    "pdf_page": 3,
+    "bbox": [
+      314.097900390625,
+      365.85009765625,
+      553.005615234375,
+      437.8218688964844
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "In addition to F1*, the F2 algorithm is implemented to \nprovide subscriber identity authentication through the \ngeneration of the Response (RES) value, which acts as the \nsubscriber authentication token during the 5G-AKA procedure. \nThe inputs of the F2 algorithm include the random challenge \nRAND, the subscriber secret key K, and the subscriber-specific \nidentifier OPc. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R028-2026.pdf",
+    "source_sha256": "fbcf7352fbf7cf1998ce0a354f09d2b4cfa68932a1532b77bbda27ba9f35e1f6"
+  },
+  {
+    "evidence_id": "R028-P003-B00042",
+    "paper_id": "R028",
+    "pdf_page": 3,
+    "bbox": [
+      314.097900390625,
+      443.3625183105469,
+      553.037841796875,
+      566.7522583007812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The F2 authentication procedure begins with the encryption \nof both the OPc and RAND values using the KMAC-Keccak \nalgorithm with the subscriber key K. The two encrypted outputs \nare then combined through an XOR operation, generating an \nintermediate data block. A zero-bit rotation is subsequently \napplied, effectively preserving the block structure while \nmaintaining compatibility with the authentication flow. The \nresulting block is then XORed with a predefined constant value \nc2 and re-encrypted using the KMAC-Keccak cryptographic \ncore and the subscriber key K. Finally, the encrypted output is \nXORed once more with the encrypted OPc value, producing the \nfinal RES authentication value. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R028-2026.pdf",
+    "source_sha256": "fbcf7352fbf7cf1998ce0a354f09d2b4cfa68932a1532b77bbda27ba9f35e1f6"
+  },
+  {
+    "evidence_id": "R028-P003-B00043",
+    "paper_id": "R028",
+    "pdf_page": 3,
+    "bbox": [
+      314.097900390625,
+      572.2928466796875,
+      552.9367065429688,
+      623.7444458007812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The proposed F2 implementation improves the robustness of \nsubscriber authentication by leveraging the strong cryptographic \nproperties of the KMAC-Keccak algorithm, while also \nproviding efficient hardware-oriented processing suitable for \nFPGA-based 5G authentication systems. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R028-2026.pdf",
+    "source_sha256": "fbcf7352fbf7cf1998ce0a354f09d2b4cfa68932a1532b77bbda27ba9f35e1f6"
+  },
+  {
+    "evidence_id": "R028-P003-B00044",
+    "paper_id": "R028",
+    "pdf_page": 3,
+    "bbox": [
+      314.097900390625,
+      665.7157592773438,
+      552.9985961914062,
+      696.6095581054688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The same stages and steps are executed for the F5 function, \nwhich generates the AK (Anonymity Key). The main difference \nlies in the rotation of the block before the final encryption. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R028-2026.pdf",
+    "source_sha256": "fbcf7352fbf7cf1998ce0a354f09d2b4cfa68932a1532b77bbda27ba9f35e1f6"
+  },
+  {
+    "evidence_id": "R028-P003-B00045",
+    "paper_id": "R028",
+    "pdf_page": 3,
+    "bbox": [
+      300.0,
+      748.5360107421875,
+      312.0,
+      756.5360107421875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "238\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R028-2026.pdf",
+    "source_sha256": "fbcf7352fbf7cf1998ce0a354f09d2b4cfa68932a1532b77bbda27ba9f35e1f6"
+  },
+  {
+    "evidence_id": "R028-P004-B00046",
+    "paper_id": "R028",
+    "pdf_page": 4,
+    "bbox": [
+      58.81660079956055,
+      71.9071273803711,
+      297.761474609375,
+      113.08447265625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Instead of a 0-bit rotation as in F2, a 96-bit rotation is applied as \nin F5 (see Table 3). Additionally, after the rotation, an XOR \noperation is performed with the constant C5 (see Table 2). The \narchitecture of F2 and F5 is illustrated in Fig. 5. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R028-2026.pdf",
+    "source_sha256": "fbcf7352fbf7cf1998ce0a354f09d2b4cfa68932a1532b77bbda27ba9f35e1f6"
+  },
+  {
+    "evidence_id": "R028-P004-B00047",
+    "paper_id": "R028",
+    "pdf_page": 4,
+    "bbox": [
+      58.81660079956055,
+      209.57080078125,
+      200.51220703125,
+      228.2532958984375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 5. Structure of F2 and F5 in 5G-AKA-FS. \n \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R028-2026.pdf",
+    "source_sha256": "fbcf7352fbf7cf1998ce0a354f09d2b4cfa68932a1532b77bbda27ba9f35e1f6"
+  },
+  {
+    "evidence_id": "R028-P004-B00048",
+    "paper_id": "R028",
+    "pdf_page": 4,
+    "bbox": [
+      58.81660079956055,
+      233.7938995361328,
+      297.5859069824219,
+      285.2454833984375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The processes for F3 and F4 are identical to those of F2 and F5. \nThe key difference lies in the rotation of the block before the \nfinal encryption (see Table 3). Additionally, after the rotation, \nan XOR operation is performed with the constants C3 and C4, \nrespectively (see Table 2). Fig. 6 shows the F3 function.  \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R028-2026.pdf",
+    "source_sha256": "fbcf7352fbf7cf1998ce0a354f09d2b4cfa68932a1532b77bbda27ba9f35e1f6"
+  },
+  {
+    "evidence_id": "R028-P004-B00049",
+    "paper_id": "R028",
+    "pdf_page": 4,
+    "bbox": [
+      58.81660079956055,
+      381.9573669433594,
+      256.9122009277344,
+      409.3254699707031
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 6. Structure of F3 in 5G-AKA-FS. \n \nAnd finally, the structure of F4 is depicted in Fig. 7.  \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R028-2026.pdf",
+    "source_sha256": "fbcf7352fbf7cf1998ce0a354f09d2b4cfa68932a1532b77bbda27ba9f35e1f6"
+  },
+  {
+    "evidence_id": "R028-P004-B00050",
+    "paper_id": "R028",
+    "pdf_page": 4,
+    "bbox": [
+      58.81660079956055,
+      505.83056640625,
+      177.92401123046875,
+      524.8515014648438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 7. Structure of F4 in 5G-AKA-FS. \n \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R028-2026.pdf",
+    "source_sha256": "fbcf7352fbf7cf1998ce0a354f09d2b4cfa68932a1532b77bbda27ba9f35e1f6"
+  },
+  {
+    "evidence_id": "R028-P004-B00051",
+    "paper_id": "R028",
+    "pdf_page": 4,
+    "bbox": [
+      58.81660079956055,
+      525.3160400390625,
+      297.7338562011719,
+      568.1666870117188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The constants that are used to the implementation of \nfunctions describes in hex in Table 2 while the rotation values \nare described in Table 3. \n \n",
+    "overlapping_table_regions": [
+      "R028-P004-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R028-2026.pdf",
+    "source_sha256": "fbcf7352fbf7cf1998ce0a354f09d2b4cfa68932a1532b77bbda27ba9f35e1f6"
+  },
+  {
+    "evidence_id": "R028-P004-B00052",
+    "paper_id": "R028",
+    "pdf_page": 4,
+    "bbox": [
+      64.11820220947266,
+      568.4345703125,
+      292.3314208984375,
+      655.7276611328125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "TABLE 2: Constant Values \nConstant \nValue \nC1 \n0x0 \nC2 \n0x1 \nC3 \n0x2 \nC4 \n0x4 \nC5 \n0x8 \nOP \n0xCDC202D5123E20F62B6D676AC72CB318 \n",
+    "overlapping_table_regions": [
+      "R028-P004-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R028-2026.pdf",
+    "source_sha256": "fbcf7352fbf7cf1998ce0a354f09d2b4cfa68932a1532b77bbda27ba9f35e1f6"
+  },
+  {
+    "evidence_id": "R028-P004-B00053",
+    "paper_id": "R028",
+    "pdf_page": 4,
+    "bbox": [
+      314.39788818359375,
+      72.05615997314453,
+      553.3162231445312,
+      224.19989013671875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "TABLE 3: Rotate Values \nRotation \nBits \nR1 \n64 bits \nR2 \n0 bits \nR3 \n32 bits \nR4 \n64 bits \nR5 \n96 bits \n \nThe main components that were implemented and constitute \nthe core of the system are, the ΚMAC-Keccak, which \nincorporates the basic Keccak Core module, and the OP \nComputation, which integrates KMAC-Keccak. The structure \nof these two main components is analyzed in the following \ndiagrams. The KMAC-Keccak is depicted in Fig. 8.  \n",
+    "overlapping_table_regions": [
+      "R028-P004-F01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R028-2026.pdf",
+    "source_sha256": "fbcf7352fbf7cf1998ce0a354f09d2b4cfa68932a1532b77bbda27ba9f35e1f6"
+  },
+  {
+    "evidence_id": "R028-P004-B00054",
+    "paper_id": "R028",
+    "pdf_page": 4,
+    "bbox": [
+      314.39788818359375,
+      281.6567077636719,
+      537.6478881835938,
+      331.0496826171875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": " \nFig. 8. Structure of KMAC- Keccak. \n \nThe architecture of OPc computation is depicted in Fig. 9.  \n \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R028-2026.pdf",
+    "source_sha256": "fbcf7352fbf7cf1998ce0a354f09d2b4cfa68932a1532b77bbda27ba9f35e1f6"
+  },
+  {
+    "evidence_id": "R028-P004-B00055",
+    "paper_id": "R028",
+    "pdf_page": 4,
+    "bbox": [
+      314.39788818359375,
+      386.3639831542969,
+      490.9486999511719,
+      419.09503173828125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": " \n \nFig. 9. Structure of OPc Computation. \n \n",
+    "overlapping_table_regions": [
+      "R028-P004-F02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R028-2026.pdf",
+    "source_sha256": "fbcf7352fbf7cf1998ce0a354f09d2b4cfa68932a1532b77bbda27ba9f35e1f6"
+  },
+  {
+    "evidence_id": "R028-P004-B00056",
+    "paper_id": "R028",
+    "pdf_page": 4,
+    "bbox": [
+      314.39788818359375,
+      441.62591552734375,
+      553.2599487304688,
+      516.8500366210938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "From the structural diagrams of the five basic functions, it \nwas observed that 90 percent of them are identical. Therefore, \nit was proposed that the final architecture be unified, and each \nfunction can be selected via Mode Select signals. Thus, the \nfollowing diagram of the final architecture and the selection \nsignals for each function of the system arises. The selection \nSignal values are described in Table 4. \n",
+    "overlapping_table_regions": [
+      "R028-P004-F02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R028-2026.pdf",
+    "source_sha256": "fbcf7352fbf7cf1998ce0a354f09d2b4cfa68932a1532b77bbda27ba9f35e1f6"
+  },
+  {
+    "evidence_id": "R028-P004-B00057",
+    "paper_id": "R028",
+    "pdf_page": 4,
+    "bbox": [
+      314.39788818359375,
+      527.94677734375,
+      553.2578125,
+      658.4422607421875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "TABLE 4: Mode Select Values \nOperation \nLogic Vector Values \nF1 \n100 \nF2  \n000 \nF3 \n001 \nF4 \n010 \nF5 \n011 \n \nThe proposed architecture of the Authentication and Key \nAgreement architecture is illustrated in Fig. 10. The numbers \non the interfaces indicate the amount of information transferred \nin bits. \n",
+    "overlapping_table_regions": [
+      "R028-P004-F02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R028-2026.pdf",
+    "source_sha256": "fbcf7352fbf7cf1998ce0a354f09d2b4cfa68932a1532b77bbda27ba9f35e1f6"
+  },
+  {
+    "evidence_id": "R028-P004-B00058",
+    "paper_id": "R028",
+    "pdf_page": 4,
+    "bbox": [
+      300.0,
+      748.5360107421875,
+      312.0,
+      756.5360107421875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "239\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R028-2026.pdf",
+    "source_sha256": "fbcf7352fbf7cf1998ce0a354f09d2b4cfa68932a1532b77bbda27ba9f35e1f6"
+  },
+  {
+    "evidence_id": "R028-P005-B00059",
+    "paper_id": "R028",
+    "pdf_page": 5,
+    "bbox": [
+      69.1801986694336,
+      236.93971252441406,
+      552.0299682617188,
+      297.0768737792969
+    ],
+    "source_method": "pdf_text",
+    "text_raw": " \nFig. 10. shows the Complete Structural Block Diagram and their interconnection. \n \nThe datapath (with green lines) of the functions is shown in  \n the below figures (Fig. 11 to Fig. 15).  \n \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R028-2026.pdf",
+    "source_sha256": "fbcf7352fbf7cf1998ce0a354f09d2b4cfa68932a1532b77bbda27ba9f35e1f6"
+  },
+  {
+    "evidence_id": "R028-P005-B00060",
+    "paper_id": "R028",
+    "pdf_page": 5,
+    "bbox": [
+      69.1801986694336,
+      465.06829833984375,
+      552.0299682617188,
+      492.8036804199219
+    ],
+    "source_method": "pdf_text",
+    "text_raw": " \nFig. 11. Datapath of F1 Function \n \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R028-2026.pdf",
+    "source_sha256": "fbcf7352fbf7cf1998ce0a354f09d2b4cfa68932a1532b77bbda27ba9f35e1f6"
+  },
+  {
+    "evidence_id": "R028-P005-B00061",
+    "paper_id": "R028",
+    "pdf_page": 5,
+    "bbox": [
+      69.1801986694336,
+      660.8006591796875,
+      552.0299682617188,
+      688.5360717773438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": " \nFig. 12. Datapath of F2 Function. \n \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R028-2026.pdf",
+    "source_sha256": "fbcf7352fbf7cf1998ce0a354f09d2b4cfa68932a1532b77bbda27ba9f35e1f6"
+  },
+  {
+    "evidence_id": "R028-P005-B00062",
+    "paper_id": "R028",
+    "pdf_page": 5,
+    "bbox": [
+      300.0,
+      748.5360107421875,
+      312.0,
+      756.5360107421875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "240\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R028-2026.pdf",
+    "source_sha256": "fbcf7352fbf7cf1998ce0a354f09d2b4cfa68932a1532b77bbda27ba9f35e1f6"
+  },
+  {
+    "evidence_id": "R028-P006-B00063",
+    "paper_id": "R028",
+    "pdf_page": 6,
+    "bbox": [
+      60.9984016418457,
+      236.8305206298828,
+      543.8482055664062,
+      253.7984619140625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": " \nFig. 13. Datapath of F3 Function. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R028-2026.pdf",
+    "source_sha256": "fbcf7352fbf7cf1998ce0a354f09d2b4cfa68932a1532b77bbda27ba9f35e1f6"
+  },
+  {
+    "evidence_id": "R028-P006-B00064",
+    "paper_id": "R028",
+    "pdf_page": 6,
+    "bbox": [
+      60.9984016418457,
+      432.47271728515625,
+      543.8482055664062,
+      460.3208923339844
+    ],
+    "source_method": "pdf_text",
+    "text_raw": " \nFig. 14. Datapath of F4 Function. \n \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R028-2026.pdf",
+    "source_sha256": "fbcf7352fbf7cf1998ce0a354f09d2b4cfa68932a1532b77bbda27ba9f35e1f6"
+  },
+  {
+    "evidence_id": "R028-P006-B00065",
+    "paper_id": "R028",
+    "pdf_page": 6,
+    "bbox": [
+      60.9984016418457,
+      628.2088623046875,
+      543.8482055664062,
+      656.0570678710938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": " \nFig. 15. Datapath of F5 Function. \n \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R028-2026.pdf",
+    "source_sha256": "fbcf7352fbf7cf1998ce0a354f09d2b4cfa68932a1532b77bbda27ba9f35e1f6"
+  },
+  {
+    "evidence_id": "R028-P006-B00066",
+    "paper_id": "R028",
+    "pdf_page": 6,
+    "bbox": [
+      60.9984016418457,
+      656.0704956054688,
+      299.8989562988281,
+      686.9605102539062
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The implementation results are shown in Table 5. The \nanalysis describes the FPGA ZYNQ 7020 – G system resources \nthat were committed. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R028-2026.pdf",
+    "source_sha256": "fbcf7352fbf7cf1998ce0a354f09d2b4cfa68932a1532b77bbda27ba9f35e1f6"
+  },
+  {
+    "evidence_id": "R028-P006-B00067",
+    "paper_id": "R028",
+    "pdf_page": 6,
+    "bbox": [
+      300.0,
+      748.5360107421875,
+      312.0,
+      756.5360107421875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "241\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R028-2026.pdf",
+    "source_sha256": "fbcf7352fbf7cf1998ce0a354f09d2b4cfa68932a1532b77bbda27ba9f35e1f6"
+  },
+  {
+    "evidence_id": "R028-P007-B00068",
+    "paper_id": "R028",
+    "pdf_page": 7,
+    "bbox": [
+      110.38500213623047,
+      72.49256134033203,
+      263.90582275390625,
+      90.01099395751953
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "TABLE 5: Hardware Resources Zynq 7020 \nSite Type \nUsed \nAvailable \nUtil% \n",
+    "overlapping_table_regions": [
+      "R028-P007-F01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R028-2026.pdf",
+    "source_sha256": "fbcf7352fbf7cf1998ce0a354f09d2b4cfa68932a1532b77bbda27ba9f35e1f6"
+  },
+  {
+    "evidence_id": "R028-P007-B00069",
+    "paper_id": "R028",
+    "pdf_page": 7,
+    "bbox": [
+      88.95670318603516,
+      94.05615997314453,
+      264.01861572265625,
+      102.42241668701172
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "LUT \n7806 \n53200 \n14.67 \n",
+    "overlapping_table_regions": [
+      "R028-P007-F01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R028-2026.pdf",
+    "source_sha256": "fbcf7352fbf7cf1998ce0a354f09d2b4cfa68932a1532b77bbda27ba9f35e1f6"
+  },
+  {
+    "evidence_id": "R028-P007-B00070",
+    "paper_id": "R028",
+    "pdf_page": 7,
+    "bbox": [
+      88.95670318603516,
+      107.70496368408203,
+      262.21380615234375,
+      116.07122039794922
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Slice Registers \n7678 \n106400 \n7.22 \n",
+    "overlapping_table_regions": [
+      "R028-P007-F01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R028-2026.pdf",
+    "source_sha256": "fbcf7352fbf7cf1998ce0a354f09d2b4cfa68932a1532b77bbda27ba9f35e1f6"
+  },
+  {
+    "evidence_id": "R028-P007-B00071",
+    "paper_id": "R028",
+    "pdf_page": 7,
+    "bbox": [
+      88.95670318603516,
+      121.24097442626953,
+      257.4761962890625,
+      129.60723876953125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "MUXFX \n0 \n50800 \n0 \n",
+    "overlapping_table_regions": [
+      "R028-P007-F01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R028-2026.pdf",
+    "source_sha256": "fbcf7352fbf7cf1998ce0a354f09d2b4cfa68932a1532b77bbda27ba9f35e1f6"
+  },
+  {
+    "evidence_id": "R028-P007-B00072",
+    "paper_id": "R028",
+    "pdf_page": 7,
+    "bbox": [
+      58.81660079956055,
+      134.8897705078125,
+      261.1986083984375,
+      156.16668701171875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "IO \n512 \n512 \n100 \n \n",
+    "overlapping_table_regions": [
+      "R028-P007-F01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R028-2026.pdf",
+    "source_sha256": "fbcf7352fbf7cf1998ce0a354f09d2b4cfa68932a1532b77bbda27ba9f35e1f6"
+  },
+  {
+    "evidence_id": "R028-P007-B00073",
+    "paper_id": "R028",
+    "pdf_page": 7,
+    "bbox": [
+      58.81660079956055,
+      161.70729064941406,
+      297.6257019042969,
+      192.60107421875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": " \nAs the Table 5 shows the hardware implementation of the \nproposed system covers a very small number of FPGA \nresources.  \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R028-2026.pdf",
+    "source_sha256": "fbcf7352fbf7cf1998ce0a354f09d2b4cfa68932a1532b77bbda27ba9f35e1f6"
+  },
+  {
+    "evidence_id": "R028-P007-B00074",
+    "paper_id": "R028",
+    "pdf_page": 7,
+    "bbox": [
+      58.81660079956055,
+      198.1416778564453,
+      297.6074523925781,
+      259.94268798828125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": " \nTo evaluate the hardware efficiency of the proposed \narchitecture, its implementation results were compared with \nthose of the previous FPGA implementation on the same Zynq-\n7020 device [9]. Table 6 summarizes the resource utilization of \nboth implementations. \n \n",
+    "overlapping_table_regions": [
+      "R028-P007-F02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R028-2026.pdf",
+    "source_sha256": "fbcf7352fbf7cf1998ce0a354f09d2b4cfa68932a1532b77bbda27ba9f35e1f6"
+  },
+  {
+    "evidence_id": "R028-P007-B00075",
+    "paper_id": "R028",
+    "pdf_page": 7,
+    "bbox": [
+      117.04019927978516,
+      260.1259765625,
+      239.0897979736328,
+      268.49224853515625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "TABLE 6: Implementation Comparison \n",
+    "overlapping_table_regions": [
+      "R028-P007-F02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R028-2026.pdf",
+    "source_sha256": "fbcf7352fbf7cf1998ce0a354f09d2b4cfa68932a1532b77bbda27ba9f35e1f6"
+  },
+  {
+    "evidence_id": "R028-P007-B00076",
+    "paper_id": "R028",
+    "pdf_page": 7,
+    "bbox": [
+      129.10980224609375,
+      276.996826171875,
+      146.79119873046875,
+      284.86358642578125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "in [9] \n",
+    "overlapping_table_regions": [
+      "R028-P007-F02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R028-2026.pdf",
+    "source_sha256": "fbcf7352fbf7cf1998ce0a354f09d2b4cfa68932a1532b77bbda27ba9f35e1f6"
+  },
+  {
+    "evidence_id": "R028-P007-B00077",
+    "paper_id": "R028",
+    "pdf_page": 7,
+    "bbox": [
+      65.69740295410156,
+      285.5059814453125,
+      288.23614501953125,
+      298.1586608886719
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "LUT \n25,377 \n7,806 \n69.2% fewer \n",
+    "overlapping_table_regions": [
+      "R028-P007-F02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R028-2026.pdf",
+    "source_sha256": "fbcf7352fbf7cf1998ce0a354f09d2b4cfa68932a1532b77bbda27ba9f35e1f6"
+  },
+  {
+    "evidence_id": "R028-P007-B00078",
+    "paper_id": "R028",
+    "pdf_page": 7,
+    "bbox": [
+      65.69740295410156,
+      294.19158935546875,
+      288.23614501953125,
+      320.0418395996094
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "LUTs \nSlice \nRegisters \n17,290 \n7,678 \n55.6% fewer \n",
+    "overlapping_table_regions": [
+      "R028-P007-F02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R028-2026.pdf",
+    "source_sha256": "fbcf7352fbf7cf1998ce0a354f09d2b4cfa68932a1532b77bbda27ba9f35e1f6"
+  },
+  {
+    "evidence_id": "R028-P007-B00079",
+    "paper_id": "R028",
+    "pdf_page": 7,
+    "bbox": [
+      58.81660079956055,
+      320.5867614746094,
+      283.3074035644531,
+      361.71649169921875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "MUXFX \n6,096 \n0 \n100% \nreduction \nIO \n512 \n512 \nSame \n \n",
+    "overlapping_table_regions": [
+      "R028-P007-F02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R028-2026.pdf",
+    "source_sha256": "fbcf7352fbf7cf1998ce0a354f09d2b4cfa68932a1532b77bbda27ba9f35e1f6"
+  },
+  {
+    "evidence_id": "R028-P007-B00080",
+    "paper_id": "R028",
+    "pdf_page": 7,
+    "bbox": [
+      58.81660079956055,
+      367.2571105957031,
+      297.7458190917969,
+      521.4600830078125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The comparison demonstrates a significant reduction in the \nrequired FPGA resources. More specifically, the proposed \narchitecture reduces the LUT utilization from 25,377 to 7,806, \ncorresponding to a 69.2% reduction. Similarly, the number of \nSlice Registers is reduced from 17,290 to 7,678, representing a \n55.6% reduction. In addition, the proposed implementation \ncompletely eliminates the use of MUXFX resources, whereas \nthe previous implementation required 6,096 MUXFX elements. \nOverall, the proposed architecture achieves substantially higher \nhardware efficiency than the previous implementation while \npreserving the same functionality. The considerable reduction in \nlogic resource utilization leaves a significant amount of \nprogrammable logic available for integrating additional \ncryptographic modules or application-specific functionality \nwithout requiring a larger FPGA device. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R028-2026.pdf",
+    "source_sha256": "fbcf7352fbf7cf1998ce0a354f09d2b4cfa68932a1532b77bbda27ba9f35e1f6"
+  },
+  {
+    "evidence_id": "R028-P007-B00081",
+    "paper_id": "R028",
+    "pdf_page": 7,
+    "bbox": [
+      58.81660079956055,
+      527.0006713867188,
+      297.7072448730469,
+      568.1592407226562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": " \nFinally, Table 7 describes the time characteristics of the \nproposed architecture e.g. the completion time, and the output \nthroughput. The Zedboard FPGA clock is 100 MHz and the \noutput bits are equal to 256 bits. \n",
+    "overlapping_table_regions": [
+      "R028-P007-F03"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R028-2026.pdf",
+    "source_sha256": "fbcf7352fbf7cf1998ce0a354f09d2b4cfa68932a1532b77bbda27ba9f35e1f6"
+  },
+  {
+    "evidence_id": "R028-P007-B00082",
+    "paper_id": "R028",
+    "pdf_page": 7,
+    "bbox": [
+      137.908203125,
+      590.0001831054688,
+      218.1090087890625,
+      598.366455078125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "TABLE 7: Timing Report \n",
+    "overlapping_table_regions": [
+      "R028-P007-F03"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R028-2026.pdf",
+    "source_sha256": "fbcf7352fbf7cf1998ce0a354f09d2b4cfa68932a1532b77bbda27ba9f35e1f6"
+  },
+  {
+    "evidence_id": "R028-P007-B00083",
+    "paper_id": "R028",
+    "pdf_page": 7,
+    "bbox": [
+      72.35260009765625,
+      606.7581787109375,
+      265.93621826171875,
+      626.00244140625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "(Mbps) \nF1 \n1,55 μs \n155 \n165,16 \n",
+    "overlapping_table_regions": [
+      "R028-P007-F03"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R028-2026.pdf",
+    "source_sha256": "fbcf7352fbf7cf1998ce0a354f09d2b4cfa68932a1532b77bbda27ba9f35e1f6"
+  },
+  {
+    "evidence_id": "R028-P007-B00084",
+    "paper_id": "R028",
+    "pdf_page": 7,
+    "bbox": [
+      72.35260009765625,
+      631.2849731445312,
+      265.93621826171875,
+      639.6512451171875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "F2 \n1,55 μs \n155 \n165,16 \n",
+    "overlapping_table_regions": [
+      "R028-P007-F03"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R028-2026.pdf",
+    "source_sha256": "fbcf7352fbf7cf1998ce0a354f09d2b4cfa68932a1532b77bbda27ba9f35e1f6"
+  },
+  {
+    "evidence_id": "R028-P007-B00085",
+    "paper_id": "R028",
+    "pdf_page": 7,
+    "bbox": [
+      72.35260009765625,
+      644.9337768554688,
+      265.93621826171875,
+      653.300048828125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "F3 \n1,55 μs \n155 \n165,16 \n",
+    "overlapping_table_regions": [
+      "R028-P007-F03"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R028-2026.pdf",
+    "source_sha256": "fbcf7352fbf7cf1998ce0a354f09d2b4cfa68932a1532b77bbda27ba9f35e1f6"
+  },
+  {
+    "evidence_id": "R028-P007-B00086",
+    "paper_id": "R028",
+    "pdf_page": 7,
+    "bbox": [
+      72.35260009765625,
+      658.5825805664062,
+      265.93621826171875,
+      666.9488525390625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "F4 \n1,55 μs \n155 \n165,16 \n",
+    "overlapping_table_regions": [
+      "R028-P007-F03"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R028-2026.pdf",
+    "source_sha256": "fbcf7352fbf7cf1998ce0a354f09d2b4cfa68932a1532b77bbda27ba9f35e1f6"
+  },
+  {
+    "evidence_id": "R028-P007-B00087",
+    "paper_id": "R028",
+    "pdf_page": 7,
+    "bbox": [
+      58.81660079956055,
+      672.2276000976562,
+      265.93621826171875,
+      693.5044555664062
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "F5 \n1,55 μs \n155 \n165,16 \n \n",
+    "overlapping_table_regions": [
+      "R028-P007-F03"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R028-2026.pdf",
+    "source_sha256": "fbcf7352fbf7cf1998ce0a354f09d2b4cfa68932a1532b77bbda27ba9f35e1f6"
+  },
+  {
+    "evidence_id": "R028-P007-B00088",
+    "paper_id": "R028",
+    "pdf_page": 7,
+    "bbox": [
+      314.0707092285156,
+      71.57991790771484,
+      553.0018310546875,
+      277.13507080078125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": " \nA throughput of 165,16 Mbps at 100 MHz is achieved for all \nfunctions. The I/O limitation observed in the current \nimplementation is mainly related to the direct connection of the \ninternal signals of the architecture to the FPGA external pins. \nThis approach increases the number of required I/O resources \nand limits the scalability of the design when additional modules \nor functionalities need to be integrated. This limitation can be \neffectively addressed by adapting the system interconnection \nscheme and adopting appropriate interface configurations. The \nconversion of the proposed architecture into a reusable IP block \ncan provide significant advantages in I/O management by \nreplacing direct external connections with standardized on-chip \ncommunication interfaces, such as AXI. This approach reduces \nthe number of required FPGA pins, improves system \nintegration, and increases the flexibility and portability of the \ndesign. Furthermore, an IP-based implementation enables easier \nintegration with embedded processors or other hardware \naccelerators within the Zynq processing system, allowing the \nproposed architecture to be efficiently reused in different \napplication scenarios without modifying the core design. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R028-2026.pdf",
+    "source_sha256": "fbcf7352fbf7cf1998ce0a354f09d2b4cfa68932a1532b77bbda27ba9f35e1f6"
+  },
+  {
+    "evidence_id": "R028-P007-B00089",
+    "paper_id": "R028",
+    "pdf_page": 7,
+    "bbox": [
+      314.0707092285156,
+      299.48291015625,
+      552.8142700195312,
+      374.70709228515625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "    This work presents the implementation of a secure 5G system \non FPGA platforms, highlighting notable improvements in both \ndata protection and processing efficiency. Exploiting the high \nperformance and reconfigurability of FPGAs, the proposed \narchitecture \neffectively \naddresses \nmodern \nsecurity \nrequirements while offering a scalable foundation for future \ndevelopments in next-generation 5G communication systems. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R028-2026.pdf",
+    "source_sha256": "fbcf7352fbf7cf1998ce0a354f09d2b4cfa68932a1532b77bbda27ba9f35e1f6"
+  },
+  {
+    "evidence_id": "R028-P007-B00090",
+    "paper_id": "R028",
+    "pdf_page": 7,
+    "bbox": [
+      314.0707092285156,
+      396.8293151855469,
+      552.8654174804688,
+      499.5954895019531
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "This article describes work undertaken in the context of the \nSAND5G project, “Security Assessments for Networks anD \nservices in 5G” which has received funding from the European \nUnion’s Digital Europe programme under grant agreement No \n101127979 and is supported by European Cybersecurity \nCompetence Center. Views and opinions expressed are \nhowever those of the author(s) only and do not necessarily \nreflect those of the European Union. Neither the European \nUnion nor the granting authority can be held responsible for \nthem. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R028-2026.pdf",
+    "source_sha256": "fbcf7352fbf7cf1998ce0a354f09d2b4cfa68932a1532b77bbda27ba9f35e1f6"
+  },
+  {
+    "evidence_id": "R028-P007-B00091",
+    "paper_id": "R028",
+    "pdf_page": 7,
+    "bbox": [
+      314.0707092285156,
+      521.97216796875,
+      552.5091552734375,
+      686.02685546875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "[1] N. Panwar, S. Sharma, A.K. Singh, A survey on 5G: The next generation of \nmobile communication, Phys. Commun. 18 (2016) 64–84. \n[2] O.O. Erunkulu, A.M. Zungeru, C.K. Lebekwe, M. Mosalaosi, J.M. Chuma, \n5G mobile communication applications: A survey and comparison of use cases, \nIEEE Access 9 (2021) 97251–97295. \n[3] T.S.G. Services, S.A. (SA3), TS 33.501: Security architecture and \nprocedures fo 5G system (release 16). Technical specification, 3rd generation \npartnership project (3GPP), 2020. \n[4] A. Braeken, M. Liyanage, P. Kumar, J. Murphy, Novel 5G authentication \nprotocol to improve the resistance against active attacks and malicious serving \nnetworks, Ieee Access 7 (2019) 64040–64052. \n[5] M. Mehic, L. Michalek, E. Dervisevic, P. Burdiak, M. Plakalovic, J. \nRozhon, N. Mahovac, F. Richter, E. Kaljic, F. Lauterbach, et al., Quantum \ncryptography in 5G networks: a comprehensive overview, IEEE Commun. \nSurv. & Tutorials (2023). \n[6] 3GPP. Security Architecture and Procedures for 5G System TS 33.501 \nv18.2.0. Technical Report, 3rd Generation Partnership Project, 2023. \n[7] ETSI SAGE Task Force for 3GPP Authentication Function Algorithms. \nSpecification of The Milenage Algorithm Set: An Example Algorithm Set for \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R028-2026.pdf",
+    "source_sha256": "fbcf7352fbf7cf1998ce0a354f09d2b4cfa68932a1532b77bbda27ba9f35e1f6"
+  },
+  {
+    "evidence_id": "R028-P007-B00092",
+    "paper_id": "R028",
+    "pdf_page": 7,
+    "bbox": [
+      300.0,
+      748.5360107421875,
+      312.0,
+      756.5360107421875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "242\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R028-2026.pdf",
+    "source_sha256": "fbcf7352fbf7cf1998ce0a354f09d2b4cfa68932a1532b77bbda27ba9f35e1f6"
+  },
+  {
+    "evidence_id": "R028-P008-B00093",
+    "paper_id": "R028",
+    "pdf_page": 8,
+    "bbox": [
+      59.36199951171875,
+      71.53797149658203,
+      297.83392333984375,
+      341.4731750488281
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "3GPP Authentication and Key Generation Function F1, F2, F3, F4, F5, and F5*. \nNovember 2000. \n[8] 3GPP TS 35.232: \"3G Security; Specification of the Tuak Algorithm Set: a \nSecond example algorithm set for the 3GPP authentication and key generation \nfunctions f1, f1*, f2, f3, f4, f5 and f5* \n[9] M. Papadopoulos, K. Lampropoulos and P. Kitsos, \"An FPGA Architecture \nfor Authentication and Key Agreement Protocol for 5G Networks,\" 2025 28th \nEuromicro Conference on Digital System Design (DSD), Salerno, Italy, 2025, \npp. 191-197. \n[10] F. Alotaibi, A. Aziz, and M. Abdallah, “Hardware Implementation of \nLightweight AKA Protocol for 5G Using FPGA,” in Proc. IEEE Int. Conf. on \nCommunications (ICC), Dublin, Ireland, pp. 1–6, Jun. 2020. \n[11] Wang, Y.; Zhang, Z.; Xie, Y. \"Privacy-Preserving and Standard-\nCompatible AKA Protocol for 5G.\" In Proceedings of the 30th USENIX \nSecurity Symposium (USENIX Security ’21), Online, August 11–13, 2021; \nUSENIX Association: Vancouver, BC, Canada, 2021; pp. 3595–3612. \n[12] 3GPP. Authentication and Key Management for Applications (AKMA) \nBased on 3GPP Credentials in the 5G System (5GS) TS 33.535 (Release 18). \nTechnical Report, 3rd Generation Partnership Project, 2023. \n[13] GSMA. European 5G Performance Trails its International Peers. GSMA \nMembership Resources. Accessed: April 13, 2025. \n[14] 3GPP. 3GPP System Architecture Evolution (SAE)—Security \nArchitecture (Release 17) TS 33.401 V17.4.0. Technical Report, 3rd \nGeneration Partnership Project, 2023. \n[15] Arkko, J.; Norrman, K.; Mattsson, J. P. \"Forward Secrecy for the \nExtensible Authentication Protocol Method for Authentication and Key \nAgreement (EAP-AKA’ FS).\" Internet-Draft draft-ietf-emu-aka-pfs-11, \nInternet Engineering Task Force (IETF), 2023. \n[16] Xiao, Y.; Wu, Y. \"5G-IPAKA: An improved primary authentication and \nkey agreement protocol for 5G networks.\" Information, 2022, 13, 125. \n \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R028-2026.pdf",
+    "source_sha256": "fbcf7352fbf7cf1998ce0a354f09d2b4cfa68932a1532b77bbda27ba9f35e1f6"
+  },
+  {
+    "evidence_id": "R028-P008-B00094",
+    "paper_id": "R028",
+    "pdf_page": 8,
+    "bbox": [
+      300.0,
+      748.5360107421875,
+      312.0,
+      756.5360107421875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "243\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R028-2026.pdf",
+    "source_sha256": "fbcf7352fbf7cf1998ce0a354f09d2b4cfa68932a1532b77bbda27ba9f35e1f6"
+  }
+]

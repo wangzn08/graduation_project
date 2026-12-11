@@ -1,0 +1,113 @@
+THIRUMOORTHI et al.: NOVEL FORMULATIONS OF M-TERM OVERLAP-FREE KARATSUBA BINARY POLYNOMIAL MULTIPLIERS
+1511
+Fig. 2.
+n-bit two-term overlap-free Karatsuba multiplier. (A2, A0) and
+(B2, B0) represent even exponents and (A3, A1) and (B3, B1) represent odd
+exponents of the operands. XOR gates in the critical path are highlighted
+in green. Here, operand size n is assumed as 2 m. This figure is adopted
+from [17] only to explain the working of basic two-term OFKM.
+the circuit complexity compared to Montgomery’s recurrence
+formulation. Depending on the operand size, their solution
+optimizes the performance by allowing the operands to be
+split into four, five, six, or seven terms. Their work contributed
+lower-depth circuits than the previously known functions, how-
+ever, the number of operations involved in the partial products
+increases the space complexity of the multiplication [33].
+Based on [25], Cenk and Hasan [34] presented improve-
+ments in the bounds for binary polynomial multiplication by
+using the three-term and five-term splitting algorithm together
+to create M-term (M = 9 and 15) KM.
+Thirumoorthi
+et
+al.
+[35]
+proposed
+bit
+parallel
+finite
+field
+multipliers
+that
+were
+hybrids
+of
+the
+M-term
+Karatsuba-like
+algorithm
+and
+the
+school-book
+method.
+Thirumoorthi et al. [35] presented the composite multiplier
+design, which combines the benefits of the existing M-term
+Karatsuba-like algorithm and school-book multiplication.
+With the ability to modify the number of recurrences based
+on the composite method, the design has 18 degrees of
+freedom to select the most effective multiplier.
+In the proposed work, the M-term overlap-free Karatsuba
+multipliers for all M = 5–8 were developed for the first time.
+For the proof of concept, these multipliers are designed and
+experimentally tested for all NIST specified operand sizes on
+the FPGA. To further reduce the complexity of the circuit, the
+author included a design optimization by using the two-term
+OFKM in the last recurrent stage which has low complexity.
+B. Overlap-Free Karatsuba Multiplication
+Fan et al. [30] introduced the overlap-free splitting on two-
+term KM and three-term KM. Here, the polynomials are split
+into coefficients of odd and even powers of X and some
+additions in the reconstruction part of the algorithm are saved.
+It was also shown that this approach can be applied to M-term
+splitting by switching the exponents of the parity of X into Xk
+for k greater than 1. Fig. 2 demonstrates the logic gate design
+of the 2-bit two-term OFKM.
+Lee and Meher [28] presented digit-level (DL) finite-field
+multipliers over GF(2n) combining bivariate polynomial basis
+TABLE I
+TRADITIONAL M-TERM KM-BASED MULTIPLIERS AND THE NUMBER OF
+PARTIAL PRODUCTS REQUIRED
+(BPB) multiplication to obtain a novel DL-parallel in serial out
+(PISO) multiplier based on the two-term OFKM approach.
+A DL-PISO multiplier over GF(2m) based on overlap-free
+Karatsuba algorithm was proposed in [36]. The author theoret-
+ically evaluated the proposed multiplier based on the two-term
+OFKA approach to achieve low complexity implementation.
+Lee and Xie [37] proposed a digit-serial versatile multiplier
+by combining the two-term OFKA with block recombination
+approach of OFKM. In this work, the author presented a
+new modified overlap-free algorithm with block recombination
+(MOFKABR) decomposition for polynomial basis multiplica-
+tion.
+Heidarpur and Mirhassani [17] evaluated the two-term
+OFKM for the first time on FPGA devices and presented
+a new hybrid approach of combining the traditional SBM
+algorithm with the two-term OFKM to reduce the complexity
+to subquadratic. Compared to the state-of-the-art works, their
+results indicated that the design had higher speed and lower
+ADP. Based on these findings, the proposed work extends the
+OFKM algorithm to higher degrees of splitting (M =5–8).
+This extension for higher degrees of splitting presents sig-
+nificant additional design considerations (detailed in Section
+III), these design improvements are proposed to realize the
+anticipated further delay improvements.
+Zhang et al. [38] explored several Karatsuba-algorithm
+based multiplication to design Hybrid SET-MOS multiplier
+for area optimization. In the work, the author also utilized
+two-term overlap-free Karatsuba algorithm for the design and
+theoretically evaluated the hardware design.
+C. M-Term KM-Based Multipliers
+In this section, detailed characterizations of traditional
+M-term KM for M = 5–8 are presented. Although the
+traditional M-term KM can be described above M = 8,
+for the purpose of theoretical and hardware analyses, M
+is characterized up to 8. As guided by Bernstein [25] and
+Weimerskirch and Paar [26], five-, six-, seven-, and eight-term
+KM are classified into partial products and reconstruction for
+the operand of A and B.
+According to [26], Table I presents the number of partial
+products required to compute the multiplication using different
+M-term KM where M = 5–13.
+Table II presents the partial products required to compute
+the multiplication using M-term KM where M = 5–8 for
+different operand sizes of n. Here, for simplicity and demon-
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 11:05:26 UTC from IEEE Xplore.  Restrictions apply. 

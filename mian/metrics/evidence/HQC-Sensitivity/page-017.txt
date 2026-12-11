@@ -1,0 +1,87 @@
+Goy G. et al.
+17
+off, one may choose between (i) an implementation secure in the NI model, which remains
+comparable to most state-of-the-art masked PQC schemes [DR24, ABC+22b], or (ii) a
+more robust implementation that satisfies the MIMO-SNI security model. Nevertheless,
+even our MIMO-SNI-masked implementation remains competitive when compared to BIKE
+for the same masking order. For example, at masking order 5, HQC key generation requires
+447 million cycles, compared to 853 million for BIKE [DR24]. For the same masking order,
+the encapsulation and decapsulation phases require 2063 million cycles for both NI BIKE
+and MIMO-SNI HQC, while the NI version of HQC reduces this number to 1975 million
+cycles.
+It is worth noting that the observed difference in cycle counts for encapsulation between
+HQC and BIKE is due to the intrinsic structural differences between the two schemes. This
+performance gap is already present in the unmasked reference implementations: according
+to benchmark data from the official documentations (Table 8 of [AMAB+23] and Tables 8
+and 9 of [ABB+22]), HQC encapsulation is inherently slower by a factor of 2 to 4 compared
+to BIKE encapsulation. This trend is consistently reflected in the masked implementations.
+A significant part of the computation time in HQC comes from the encoding and
+decoding operations of the public concatenated Reed-Muller and Reed-Solomon codes.
+It is known that this concatenated construction can be replaced, without compromising
+security, by an alternative code exhibiting similar properties, particularly the proven low
+Decryption Failure Rate (DFR). A future work could be to identify a code that remains
+compatible with the HQC specifications while offering a friendlier structure to masking
+techniques.
+Scaling
+Figure 9 represents the scaling of the number of cycles of our implementation
+with the masking order. We use the execution time of our order-0 masked implementation
+as the reference value to construct the plot.
+0
+1
+2
+3
+4
+5
+6
+7
+Masking Order
+0
+20
+40
+60
+80
+100
+120
+140
+Scaling
+Scaling
+0
+1
+2
+3
+4
+5
+6
+7
+Masking Order
+100
+101
+102
+Scaling (log-scale)
+Scaling (log-scale)
+KG HQC-128 NI
+EN HQC-128 NI
+DE HQC-128 NI
+KG HQC-192 NI
+EN HQC-192 NI
+DE HQC-192 NI
+KG HQC-256 NI
+EN HQC-256 NI
+DE HQC-256 NI
+KG HQC-128 PINI
+EN HQC-128 PINI
+DE HQC-128 PINI
+KG HQC-192 PINI
+EN HQC-192 PINI
+DE HQC-192 PINI
+KG HQC-256 PINI
+EN HQC-256 PINI
+DE HQC-256 PINI
+Figure 9: Scaling of the number of cycles with masking order, for all security levels, based
+on benchmarks with -O3 optimization flag.
+6
+Conclusion
+In this work, we analyzed the side-channel security of the post-quantum standard HQC
+through a comprehensive sensitivity analysis, to identify and protect future HQC implemen-
+tations. We show the need for fine-grained protections at all stages of the HQC decoding
+process and demonstrates that strong provable security against side-channel attacks must

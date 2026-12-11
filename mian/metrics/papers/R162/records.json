@@ -1,0 +1,303 @@
+{
+  "paper": {
+    "paper_id": "R162",
+    "title": "Reed-Solomon Encoder Design by Means of the Digital Filtration",
+    "source_pdf": "references/RS/R162-2019.pdf",
+    "source_sha256": "4b6ad9f06636ba9db30c9cdba2718f38e9ac55c487be6956939dd1529cd7e253",
+    "pdf_pages": 4,
+    "tables": 0,
+    "rows": 0,
+    "metric_cells": 0,
+    "source_statements": 17,
+    "scanned_pages": [],
+    "bibliography_count": 10,
+    "record_status": "source_statements_available"
+  },
+  "tables": [],
+  "measurements": [],
+  "bibliography": {
+    "1": {
+      "reference_key": "1",
+      "bibliography_text": "Bleykhut R. Theory and practice of error control codes. USA, Addison- Wesley Publishing Company, 1984, 576 p.",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "2": {
+      "reference_key": "2",
+      "bibliography_text": "Yoo H., Lee Y., 7.3 Gb/s Universal BCH Encoder and Decoder for SSD Controllers, IEEE 978-1-4799-2816-3, 2014. - pp. 37-38.",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "3": {
+      "reference_key": "3",
+      "bibliography_text": "Kirillov S.N., Semin D.S. Modified error-correcting encoder on IIR- filter base // Vestnik RGPTU.-2009.-No.2.",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "4": {
+      "reference_key": "4",
+      "bibliography_text": "Patent US 8464141 B2 Programmable error correction capability for BCH codes.",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "5": {
+      "reference_key": "5",
+      "bibliography_text": "T. Zhang, K. K. Parhi On the HighSpeed VLSI Implementation of ErrorsandErasures Correcting ReedSolomon Decoders , Department of Electrical and Computer Engineering, University of Minnesota.",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "6": {
+      "reference_key": "6",
+      "bibliography_text": "Poperechny P. S., Petrichkovich J. J., Belyaev A. A. Patent RU № 2605672, Rossiiskaya Federatsiya, Rekonfiguriruemyj koder Rida- Solomona. Patent RU no. 2605672. [Reconfigurable Reed-Solomon coder]; zayavitel’ i patentoobladatel’ OAO NPC «JeLVIS»; zayavl.",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "02": {
+      "reference_key": "02",
+      "bibliography_text": "12.2016, opubl. 21.07.2015 (In Russian).",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "7": {
+      "reference_key": "7",
+      "bibliography_text": "Verner M. Osnovi kodirovaniya. Мoscow.: Technosfera. – 288 pp.",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "8": {
+      "reference_key": "8",
+      "bibliography_text": "Morelos-Saragosa R. The art of noise-immune coding. Methods of algorithms, applications. England, Jon Wiley&Sons, 2002, 320 p.",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "9": {
+      "reference_key": "9",
+      "bibliography_text": "Andrey A. Belyaev, Pavel Poperechny, Irina Poperechnaya. Method of the accelerated verification of ECC (Error – Correcting Codes) codecs by means of Simulink/MatLab packet // Young Researchers in Electrical and Electronic Engineering (EIConRus), 2018 IEEE Conference of Russian. pp.1352-1355.",
+      "matched_archive_ids": [],
+      "match_method": null
+    }
+  },
+  "source_statements": [
+    {
+      "paper_id": "R162",
+      "pdf_page": 1,
+      "bbox": [
+        36.59941864013672,
+        463.6850891113281,
+        291.42919921875,
+        518.5108642578125
+      ],
+      "text": "RS (Reed-Solomon) codes refer to block coding and are \nwidely used in information storage and transmission systems. \nThese codes allow you to correct multiple errors in data blocks \nfrom several bits to several kilobytes (an increase in the data \nblock leads to hardware difficulties) [1]. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R162",
+      "pdf_page": 1,
+      "bbox": [
+        306.5999450683594,
+        228.00759887695312,
+        561.4398193359375,
+        326.3946533203125
+      ],
+      "text": "length. However, in order for the code in the same data block \nto correct for example 12 errors, it is necessary to use another \ngenerating polynomial with a shorter length. So in order to use \nthe same device with different drives, it is necessary to use \ndifferent generator polynomials and, as a result, different \nencoders, this leads to an increase in hardware resources. \nHowever, the use of an encoder with an adjustable correction \nability (variable generator polynomial) can also satisfy various \nrequirements for correction ability [2]. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R162",
+      "pdf_page": 1,
+      "bbox": [
+        306.59954833984375,
+        620.5252685546875,
+        561.3679809570312,
+        711.590576171875
+      ],
+      "text": "The hardware implementation of the expression (2) is \nperformed using a linear feedback shift register (LFSR), \nshown in Figure 1. During the first k cycles (k-number of \ninformation symbols) of the circuit, the data passes to the \noutput of the circuit unchanged, while simultaneously arriving \nat the input of the LFSR where, taking into account feedback, \nthe residue \n( )\nr x  is calculated. After k cycles in the LFSR \nscheme, the feedback is turned off, and the residual value \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R162",
+      "pdf_page": 2,
+      "bbox": [
+        36.59965515136719,
+        54.591949462890625,
+        291.36572265625,
+        93.47106170654297
+      ],
+      "text": "( )\nr x  is fixed in the shift register. During the next 2t cycles, \nthe value of the residual ( )\nr x  is unloaded to the output of the \ncircuit. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R162",
+      "pdf_page": 2,
+      "bbox": [
+        36.59980010986328,
+        383.16510009765625,
+        291.3929138183594,
+        503.51171875
+      ],
+      "text": "To implement expression (2), the LFSR scheme is used as \nshown in Fig. 1. When the switches P1 and P2 are in position \n1, the LFSR scheme becomes similar to an IIR filter (infinite \nimpulse response), with the difference that the encoder output \ndoes not correspond with the output of the IIR filter. Namely, \nthe output of the LFSR z(x) is from the register, but in the IIR \nfilter with a similar implementation, the data output y(x) is \nderived from the adder. Let us describe mathematically the \noperation of the LFSR scheme, with the position 1 of the \nswitches P1, P2. The output y(x) of the IIR filter can be written \nas follows: \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R162",
+      "pdf_page": 2,
+      "bbox": [
+        306.6000061035156,
+        254.5635223388672,
+        494.470947265625,
+        263.57635498046875
+      ],
+      "text": "Fig. 3. Equivalent LFSR scheme using IIR and FIR filter \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R162",
+      "pdf_page": 2,
+      "bbox": [
+        306.59967041015625,
+        308.6451110839844,
+        561.4301147460938,
+        428.8722229003906
+      ],
+      "text": " \nAfter switching on the switches P1, P2 to position 2, in the \ncircuit in Fig.1, the feedback circuit is disconnected, and zero \nis fed to the circuit input. In the equivalent circuit in Fig.3, the \ninput of the FIR filter (filter with finite impulse response) is \nfed by zero instead of by the output of the IIR filter. Since, in \nthe first k-cycles of the circuit, the output of the encoder by \ndefinition of systematic coding should be given data without \nchange, and in the next 2t cycles the output data are calculated \nby the encoder, you can ignore the adder in scheme Fig.3, add \nthe switch P3 and get the equivalent circuit of the entire \nencoder presented in the Fig.4. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R162",
+      "pdf_page": 2,
+      "bbox": [
+        306.6000061035156,
+        501.4034729003906,
+        513.191650390625,
+        510.41632080078125
+      ],
+      "text": "Fig. 4. Equivalent RS-encoder scheme using IIR and FIR filter \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R162",
+      "pdf_page": 2,
+      "bbox": [
+        306.6007080078125,
+        520.4451904296875,
+        561.429443359375,
+        618.8320922851562
+      ],
+      "text": "That is, in the first k cycles of operation of the circuit, the \nencoder output data are after IIR and FIR  filters connected in \nseries. Since both filters have the same polynomial, the output \ndata will arrive unchanged, which and is required by definition \nof the coder of the systematic RS code. However, during this \nphase, the calculation takes place, and after the k cycles the \nIIR filter is turned off by the switch P3, and only the FIR filter \ncontinues to operate, feeding the values of the check symbols \nto the encoder output. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R162",
+      "pdf_page": 3,
+      "bbox": [
+        36.59947204589844,
+        85.92538452148438,
+        291.3844299316406,
+        195.35211181640625
+      ],
+      "text": "Thus, the IIR and FIR filters can be divided into first-order \nsequentially connected filters, as shown in Figure 5. And since \nsuch a circuit does not have a common feedback circuit from \nthe output to the encoder input, to reduce the critical path \nthrough the series-connected adders , it is possible to pipe the \nscheme with additional registers, for example, pipe1 and \npipe2, and so on, if necessary. In this case, the latency of the \ncircuit is increased by the number of cycles equal to the \nnumber of additional pipe registers, and the speed becomes \nextremely high. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R162",
+      "pdf_page": 3,
+      "bbox": [
+        36.599998474121094,
+        262.3633728027344,
+        259.0339660644531,
+        280.6165771484375
+      ],
+      "text": "Fig. 5. Functional RS-encoder scheme using IIR and FIR filter with \npipelining \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R162",
+      "pdf_page": 3,
+      "bbox": [
+        36.599998474121094,
+        472.2434997558594,
+        281.9159851074219,
+        490.4967041015625
+      ],
+      "text": "Fig. 6. Functional scheme  of the reconfigurable RS-encoder using IIR and \nFIR filter with pipelining \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R162",
+      "pdf_page": 3,
+      "bbox": [
+        36.59954833984375,
+        500.52532958984375,
+        291.3924865722656,
+        631.672607421875
+      ],
+      "text": "The scheme in Figure 6 gives the code the correcting \nability of the maximum possible corrected errors Tmax to 1. It \nis known from expression 6 that in order for the code to \ncorrect t errors, the generating polynomial of degree 2t is \nnecessary. Thus, the reconfigurable encoder scheme is \ndesigned for a polynomial of maximum degree 2Tmax. If it is \nnecessary to encode data with a code with the number of \ncorrected errors less than the maximum Tmax, it is needed to \ndisable certain filters with the help of enabling signals (that is, \nthe part of the multipliers in the polynomial (6) are replaced \nby 1) and the resulting polynomial will result in the required \ndegree, and therefore, with the specified correcting ability. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R162",
+      "pdf_page": 3,
+      "bbox": [
+        306.6000061035156,
+        521.0834350585938,
+        539.5967407226562,
+        548.5769653320312
+      ],
+      "text": "Fig. 7. FPGA resources (number of cells), delay on the critical path \ndepending on the number of correctable errors of the traditional encoder \n(const) and the encoder based on FIR-IIR filters (var) \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R162",
+      "pdf_page": 3,
+      "bbox": [
+        321.0,
+        586.4610595703125,
+        561.4410400390625,
+        673.9072265625
+      ],
+      "text": "• The delay on the critical path of the proposed encoder \ngrows faster than the traditional, depending on the \nnumber of corrected errors. However, the experiment \nwas conducted without the use of pipelining registers. \nObviously, with the addition of at least one pipeline \nregister (Figure 6), the delay will decrease by 2 times, \nand the speed will increase in comparison with the \ntraditional type of the encoder. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R162",
+      "pdf_page": 4,
+      "bbox": [
+        36.59956359863281,
+        237.14096069335938,
+        291.439453125,
+        324.5873107910156
+      ],
+      "text": "When using the device developed by the proposed method, \nto work with flash-memory of various types of more than 3 \nmakes it advantageous for the occupied area. In terms of speed \nwhen adding pipelining registers, there is a gain in comparison \nwith devices of the canonical type, where it is impossible to do \npipelining due to the general feedback [7, 8]. The full design \nflow has been done including full verification and static \nanalysis by means of MatLab and co-simulation approach [9]. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R162",
+      "pdf_page": 4,
+      "bbox": [
+        306.6000061035156,
+        69.28349304199219,
+        560.9085693359375,
+        339.65850830078125
+      ],
+      "text": "[1] Bleykhut R. Theory and practice of error control codes. USA, Addison-\nWesley Publishing Company, 1984, 576 p. \n[2] Yoo H., Lee Y., 7.3 Gb/s Universal BCH Encoder and Decoder for SSD \nControllers, IEEE 978-1-4799-2816-3, 2014. - pp. 37-38. \n[3] Kirillov S.N., Semin D.S. Modified error-correcting encoder on IIR-\nfilter base // Vestnik RGPTU.-2009.-No.2. \n[4] Patent US 8464141 B2 Programmable error correction capability for \nBCH codes. \n[5] T. Zhang, K. K. Parhi On the HighSpeed VLSI Implementation of \nErrorsandErasures Correcting ReedSolomon Decoders , Department of \nElectrical and Computer Engineering, University of Minnesota. \n[6] Poperechny P. S., Petrichkovich J. J., Belyaev A. A. Patent RU № \n2605672, Rossiiskaya Federatsiya, Rekonfiguriruemyj koder Rida-\nSolomona. Patent RU no. 2605672. [Reconfigurable Reed-Solomon \ncoder]; zayavitel’ i patentoobladatel’ OAO NPC «JeLVIS»; zayavl. \n02.12.2016, opubl. 21.07.2015 (In Russian). \n[7] Verner M. Osnovi kodirovaniya. Мoscow.: Technosfera. – 288 pp. \n[8] Morelos-Saragosa R. The art of noise-immune coding. Methods of \nalgorithms, applications. England, Jon Wiley&Sons, 2002, 320 p. \n[9] Andrey A. Belyaev, Pavel Poperechny, Irina Poperechnaya. Method of \nthe accelerated verification of ECC (Error – Correcting Codes) codecs \nby means of Simulink/MatLab packet //  Young Researchers in \nElectrical and Electronic Engineering (EIConRus), 2018 IEEE \nConference of Russian. pp.1352-1355. \n \n \n \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    }
+  ]
+}

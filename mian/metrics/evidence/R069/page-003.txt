@@ -1,0 +1,141 @@
+(b)
+   Sign
+Extension
+Carry
+(a)
+   Sign
+Extension
+Carry
+Signed
+  CSA
+Signed
+  CSA
+Signed
+  CLA
+CSA
+CSA
+CSA
+CSA
+CSA
+CSA
+sum
+carry
+(c)
+p0 p1 p2
+p3 p4 p5 p6 p7
+          0  1  0  0    (+4)
+          1  0  1  0    (-6)
+          0  1  1  1    (+7)
+---------------------------------
+      1  1  0  0  1    (sum)
+      0  1  1  0        (carry)
+      1  1  1  0  1    (-3)
+---------------------------------
+   0  0  1  0  0  0   (sum)
+   1  1  1  0  1       (carry)
+---------------------------------
+1  0  0  0  0  1  0   (R)
+---------------------------------
+Carry=0, therefore Result=R
+             (+ve number)
+             Result=00010
+          1  1  0  0    (-4)
+          1  0  1  0    (-6)
+          0  1  1  1    (+7)
+---------------------------------
+      0  0  0  0  1    (sum)
+      1  1  1  0        (carry)
+      1  1  1  0  1    (-3)
+---------------------------------
+   0  0  0  0  0  0   (sum)
+   1  1  1  0  1       (carry)
+---------------------------------
+   1  1  1  0  1  0   (R)
+---------------------------------
+Carry=1, therefore Result=(~R)+1
+             (-ve number)
+             Result=(~11010)+1=110
+Figure 4.
+Signed carry save addition (a) Example: 4-6+7-3 (b) Example: -4-6+7-3 (c) 8-point carry save reduction tree
+are one bit position right shifted. Therefore, it requires n
+clock cycles to produce the 1D-DHT outputs. The 4-to-16
+decoder is used to obtain the corresponding co-eff from
+look up table. The number of left shifts for co-eff will be
+incremented during each clock cycle. This architecture can
+produce odd output values y1, y3, y5, and y7. Similarly even
+output values y2, y4, y6, and y8 can be obtained by using
+another architecture with (x1 −x2), (x3 −x4), (x5 −x6),
+and (x7−x8). So, eight architectures are required to get all
+the 8 outputs in parallel.
+Since CLAs play a major role than CSAs in critical path,
+the objective of the proposed design is to reduce the number
+of CLAs in critical path and which will reduce the time
+delay. The proposed architecture follows signed carry save
+addition. Figure 4(a) shows the addition of 4, -6, 7, and -3
+using signed carry save addition. Here 6th bit of R will act
+as carry. Since four 3-bit values (Ex: 4, -6, 7, and -3) are
+added, the maximum possible output is 28 (7+7+7+7=28
+which is 11100 in binary). Therefore, maximum possible
+bits of resultant R is 5. So 6th bit of R will be the
+carry. Figure 4(b) shows the addition of -4, -6, 7, and -3
+using signed carry save addition. In signed CSA, negative
+number can be accessed by taking 2’s complement. During
+each addition, sign extension should be considered. The
+carry save adder needs 3 inputs to produce 2 outputs (sum
+and carry). Therefore, M input values can be added with
+O(log2M) carry save stages. The ﬁnal addition can be done
+by using recursive doubling based carry look ahead adder
+(CLA). The ﬁnal carry (Carry) is used to ﬁnd the resultant
+number (Result) is positive or negative. Figure 4(c) shows
+the carry save adder tree structure for 8 inputs (p0, p1, ...p7),
+which follows the Wallace tree multiplier [9] architecture.
+III. THE PROPOSED ARCHITECTURE OF DISCRETE
+HADAMARD TRANSFORM
+The proposed 4-point 1D-DHT architecture is shown in
+Figure 5, where 4 inputs are x0, x1, x2, and x3. Their
+corresponding sign bits are x0s, x1s, x2s, and x3s respec-
+tively. In the ﬁrst stage, inverters and CLAs are used to take
+2’s complement of input values. In the second stage, 2-to-1
+multiplexers are used to select appropriate value from input
+values or 2’s complemented input values. This selection
+will be based on the sign bits of input values. In the third
+stage, the outputs from appropriate 2-to-1 multiplexers are
+added with signed carry save reduction tree. This selection of
+output from particular 2-to-1 multiplexer is based on discrete
+Hadamard co-efﬁcient matrix. For example, 4-point discrete
+Hadamard co-efﬁcients for ﬁrst row are 1, 1, 1, 1 and which
+is shown in equation (3). Therefore z0, z1, z2, and z3 are
+sent to signed carry save reduction tree 1.
+Similarly 4-point discrete Hadamard co-efﬁcients for sec-
+ond row are 1, -1, 1 and -1. Therefore z0, z1r, z2, and z3r
+are sent to signed carry save reduction tree 2. The signed
+carry save addition is explained in Figure 4. In the last
+stage, CLA is used to add sum and carry from carry save
+reduction tree. In the next step, carry1 is used to select
+the proper output (positive or negative). If carry1 = 1,
+then output is negative number otherwise output is positive.
+The carry1 will act as sign of resultant values y0, y1, y2,
+and y3. Table I shows number of n-bit CLA/CSA stages
+in worst path of different N-point 1D-DHT architectures,
+where inputs are considered as n-bits wide. The table clearly
+shows the proposed architectures requires less number of
+CLAs in critical path compared to other existing techniques.
+Figure
+7
+shows
+proposed
+4 × 4-point
+2D-discrete
+Hadamard transform architecture, where the proposed 1D-
+DHT architecture is used. In general, 2D orthogonal discrete
+transform can be found in 2 steps, they are row process
+and column process. Here the input/output signal sample
+values and Hadamard co-efﬁcients are represented as N ×N
+matrices. During the row process, each row of input signal
+matrix is 1D transformed and the results are stored in N ×N
+buffer. After completing all the N rows of input signal
+matrix, transpose matrix of the buffer is taken for column
+127
+140
+142
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 11:06:17 UTC from IEEE Xplore.  Restrictions apply. 

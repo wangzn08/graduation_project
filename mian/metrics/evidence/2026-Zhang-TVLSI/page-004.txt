@@ -1,0 +1,99 @@
+ZHANG et al.: AREA-EFFICIENT HQC ACCELERATOR WITH UNIFIED PARALLEL MODULES
+3835
+TABLE I
+NOVELTY COMPARISON OF HQC HARDWARE ACCELERATORS
+Fig. 1. Top-level system architecture of HQC.
+D. HQC.KEM Versus ML-KEM
+NIST selected HQC as a code-based complement to lattice-
+based ML-KEM, diversifying the hardness assumptions in its
+KEM portfolio. ML-KEM oﬀers compact keys and cipher-
+texts (800–1568 bytes), whereas HQC incurs 3×–10× larger
+messages but avoids NTT-based modular polynomial multipli-
+cation. Its binary polynomial-ring arithmetic and ﬁxed-weight
+sampling rely mainly on cyclic shifts and XOR operations over
+F2, enabling low-area, DSP-free hardware. HQC is therefore
+attractive when implementation cost and cryptographic diver-
+sity outweigh bandwidth. Our accelerator further reduces its
+area overhead, facilitating deployment alongside ML-KEM in
+resource-constrained systems.
+III. HARDWARE DESIGN OVERVIEW
+To achieve an area-eﬃcient HQC accelerator, we jointly
+optimize area and latency. By integrating area-timing co-
+optimization for compact modules, utilization-maximizing
+resource sharing, and a custom dataﬂow scheduler that maxi-
+mizes parallelism and minimizes the critical path, the proposed
+architecture delivers low latency with minimal area overhead.
+Table I highlights our architectural novelty against prior work.
+A. System Architecture of HQC
+To address the inherent challenges of HQC, particularly
+its computationally intensive nature and substantial memory
+requirements, we propose an area-eﬃcient, ﬁxed-bitstream
+HQC accelerator with control-driven mode and security-level
+selection. As illustrated in Fig. 1, the proposed top-level archi-
+tecture comprises three core modules: the control component
+(left), the processing component (center), and the memory
+component (right). By adopting strategies such as a uniﬁed
+modular design and functional partitioning, the architecture
+maximizes hardware resource utilization. Experimental results
+demonstrate that the uniﬁed architecture fully supports all
+three NIST security levels (HQC-1/3/5) while achieving a
+superior ATP compared to existing state-of-the-art designs.
+The control component comprises three global ﬁnite state
+machines (FSMs) to manage concurrent task execution. This
+module eﬃciently schedules the KeyGen, Encaps, and Decaps
+operations to optimize performance. Notably, the novelty of
+the FGOES scheduling is demonstrated here, as detailed in
+Section IV.
+Subsequently, the processing component is partitioned into
+three distinct functional modules.
+1) The PSM (detailed in Section III-B), which supports
+conﬁgurable sampling strategies—speciﬁcally constant-
+time sampling and rejection sampling. It employs a
+dual-channel parallel architecture to accelerate the gen-
+eration of sparse polynomial indices for x, y, r1, e, and
+r2.
+2) The PPAM (detailed in Section III-C), optimized for
+high-throughput execution of critical polynomial oper-
+ations, such as h · y + x and h · r2 + r1.
+3) The uniﬁed PRNG (UPRNG) (detailed in Section III-D),
+which consolidates all requisite random number genera-
+tion and seed expansion functionalities for HQC.KEM,
+including SHA3-256, SHA3-512, and SHAKE256 prim-
+itives.
+Finally, the memory subsystem is organized into three
+logical storage categories interfaced with the arithmetic
+modules.
+To
+minimize
+BRAM
+utilization,
+we
+adopt
+a
+specialized memory-allocation strategy. The ﬁrst category
+uses dedicated address regions to store ﬁxed-length seed
+and auxiliary data. The second employs a single-address,
+dual-sparse-index organization to store the sparse polynomial
+indices required by diﬀerent HQC operations. The third stores
+dense polynomial coeﬃcients generated during polynomial
+computations, including the values used to construct the
+private and public keys. Each storage category may occupy
+multiple physical BRAM primitives according to its capacity
+and access requirements. Compared with the multi-RAM
+architecture in [10], this organization reduces the overall
+BRAM utilization by 35.71%.
+This partitioning strategy is designed to maximize hardware
+resource sharing and computational parallelism. Notably, vec-
+tor sampling and polynomial arithmetic collectively account
+for over 90% of the total execution time [4]. This compu-
+tational bottleneck underscores the critical need for parallel
+architectural design and area-eﬃcient optimization of these
+functional modules. Sections III-B–III-E elaborate on the
+speciﬁc implementation methodologies and hardware opti-
+mization details.
+B. Parallel Sampling Module
+Sampling is one of the key bottlenecks in the operational
+latency of HQC. The speciﬁcation [4] deﬁnes two distinct
+sampling modes: 1) FNB for KeyGen, which eliminates sta-
+tistical bias; and 2) CWW for encapsulation, using a ﬁxed
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 10:32:41 UTC from IEEE Xplore.  Restrictions apply. 

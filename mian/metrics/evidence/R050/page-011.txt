@@ -1,0 +1,89 @@
+THIRUMOORTHI et al.: NOVEL FORMULATIONS OF M-TERM OVERLAP-FREE KARATSUBA BINARY POLYNOMIAL MULTIPLIERS
+1519
+Fig. 11. Comparison charts showing the largest combinational delay path required for existing M-Term KM and proposed OFKM in the Xilinx Spartan 6 FPGA.
+FPGA delay improvements achieved for the most commonly used NIST binary fields are plotted for the M-Term KM and OFKM-based multipliers such as
+(a) five-term (five KM versus five OFKM), (b) six-term (six KM versus six OFKM), (c) seven-term (seven KM versus seven OFKM), and (d) eight-term
+(eight KM versus eight OFKM).
+based multipliers whose reconstructions were characterized in
+Section III.
+The polynomial multiplication C (where C = A × B) and
+two random binary fields (A and B) were generated using
+a Python script. The same binary fields (A and B) were
+fed into the test bench model to generate the multiplication
+(D) using the VHDL multiplier architecture. To assure the
+accuracy of multiplier design, we compared C (product from
+the Python model) and D (product from the VHDL model),
+and we repeated the process with several random binary
+fields.
+B. Digit Parallel Multiplier Implementation
+Partial product of the OFKM is the same as the traditional
+KM whereas the difference lies in the splitting strategy and
+the overlap-free reconstruction. In Fig. 7, the gate-level design
+of five-term OFKM-based multiplier is depicted for operand
+A and B with size n = 10. The design uses 15 recursive
+products and reconstruction, as mentioned in (21), to generate
+the product M with bit length C[19]. This design has three
+parts: 1) input splitting; 2) partial products; and 3) overlap-
+free reconstruction. The largest combinational delay path flows
+from P0 to (C[4]/C[9]/C[14]).
+VI. FPGA IMPLEMENTATION RESULTS
+Similarly, in Fig. 8, six-term OFKM-based multiplier is
+depicted with 21 partial products for n = 12 and OFKM
+reconstruction in (22). The largest combinational delay path
+flows from operands P0 to (C[5]/C[11]/C[17]).
+Seven-term OFKM-based multiplier is demonstrated in
+Fig. 9 and this includes 28 partial products and OFKM recon-
+struction, which is listed as (23). The largest combinational
+delay path flows from operands P0 to (C[6]/C[13]/C[20]).
+Eight-term OFKM-based multiplier is depicted in Fig. 10 and
+this includes 35 partial products and OFKM reconstruction
+which is listed as (24). The largest combinational delay path
+flows from operands P0 to (C[7]/C[15]/C[23]). A red line is
+used in all of Figs. 7–10 to show the largest combinational
+delay path after one XOR gate is removed using the overlap-
+free reconstruction.
+This section discusses the implementation results of the
+proposed method and comparison with other relevant works
+in this field.
+A. Traditional M-Term KM Versus Proposed OFKM
+In Fig. 11, the trends for FPGA combinational delay
+are plotted for all M-term traditional KM and proposed
+OFKM-based multipliers where M = 5–8. Fig. 11 includes
+both traditional KM and OFKM of: 1) five-term; 2) six-term;
+3) seven-term; and 4) eight-term. These trends were observed
+for the previously listed NIST recommended binary fields on
+the Xilinx Spartan 7 series FPGA.
+From Fig. 11, it is evidently visible that the delay require-
+ments for M-term OFKM-based multipliers lies smaller than
+the traditional M-term KM for most of the operand sizes. The
+trend suggests that for lower operand sizes such as 64 and 93,
+both implementations exhibit similar delay. It is also important
+to note that M-term OFKM outperforms the traditional M-term
+for operand sizes greater than 93 bits. For bigger operand sizes,
+it is anticipated that the overlap-free method will continue to
+be more effective than the traditional method. For high operand
+sizes, performance is still trending toward the overlap-free
+method regardless of the recurrence stages used. Similarly,
+the trend for ADP which comprises the LUT and FPGA delay
+is plotted in Fig. 12. Fig. 12 includes the ADP difference
+between traditional KM and OFKM-based multipliers of: 1)
+five-term; 2) six-term; 3) seven-term; and 4) eight-term.
+B. Efficient M-Term OFKM for Common NIST Binary Fields
+The five- to eight-term OFKM-based binary polynomial
+multipliers were implemented on the Spartan-7 FPGA for
+all of the common NIST operand sizes listed in Table VIII.
+For each operand size, the best M-term implementation was
+reported in terms of ADP in Table VIII. For each operand size,
+the proposed OFKM-based multipliers consistently outperform
+the traditional M-term KM-based multipliers in terms of both
+delay and ADP, which further support the improvements of
+the proposed design over the existing traditional KM.
+VII. DISCUSSION
+From Table VIII, the benefits of the proposed M-term
+OFKM-based multipliers over traditional M-term KM are
+evident. The proposed OFKM-based multipliers outperform
+the traditional KM in terms of delay and ADP in every case,
+as expected.
+Furthermore, Table IX shows a comparison of previous
+works to the best proposed KM-based multiplier for the
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 11:05:26 UTC from IEEE Xplore.  Restrictions apply. 

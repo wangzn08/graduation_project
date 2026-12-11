@@ -1,0 +1,157 @@
+TABLE II
+COMPARISON OF LATENCY IN CLOCK CYCLES AND TIME IN
+MICROSECONDS, FREQUENCY AND FPGA RESOURCES OF DIFFERENT
+IMPLEMENTATIONS FOR THE HQC-128 KEYGEN FUNCTION.
+Impl.
+Latency
+Freq.
+Resources
+[Cycles] / [us]
+[MHz]
+LUT
+FF
+BRAM
+HLS [4]
+40427 / 269.5
+150
+11484
+8798
+6
+⊢Poly-Mult.
+⊢21418 / 142.79
+150
+⊢6175
+⊢3701
+0
+HW/SW [5]
+56000 / 560
+100
+8000
+2400
+3
+This work
+6492 / 46
+141
+13834
+6963
+2.5
+⊢R-Module
+⊢4885 / 34.65
+141
+⊢2956
+⊢862
+0
+KYBER [13]
+3800 / 23.75
+160
+7412
+4644
+3
+versions, while increasing the security via constant time imple-
+mentation. The reason for this is that the old algorithm requires
+more random numbers to be sampled with SHAKE due to
+rejections, and that it operates on a non-optimal 24-bit rather
+than 32-bit boundary for its random values, which complicates
+the access pattern for typical 32-bit or 64-bit memories as used
+in [5]. Furthermore, the results in the table show that more than
+one order of magnitude (24×) of latency decrease is achieved
+through our optimizations III-B and III-A over Original Alg..
+B. Key Generation function
+A conclusive evaluation of the optimizations presented in
+this paper requires a view of the entire HQC cryptosystem,
+not just the sampler. Therefore, we included the joint design
+with the R arithmetic module in the implementation of the
+HQC key generation function by [4]. For the integration,
+the sampler module has been further modified to support the
+SHAKE-based seed expansion to sample h. The results of this
+integration are illustrated in Table II. As presented, our R
+module provides a comparable resource efficiency (latency /
+number of resources) like the LEAP multiplier [6]. In addition,
+optimization III-C leads to a notable reduction in the amount
+of memory required, which has previously been shown to
+be the largest area contributor in the Application Specific
+Integrated Circuit (ASIC) implementation of HQC [5]. When
+all optimizations are combined, the HQC key generation
+function is substantially faster than SoA implementations.
+Most importantly, the results show that our optimizations
+significantly reduce the performance gap between code-based
+and lattice-based algorithms, as shown by comparing the
+KYBER512 hardware implementation [13] to our design.
+VI. CONCLUSION
+In this work, we presented to the best of our knowledge
+the first in-depth study on the efficient implementation of the
+new, more secure HQC sampling procedure. We introduced
+novel methodologies to implement the sampling algorithm
+that substantially enhances the efficiency of its hardware
+implementation and reduces the algorithmic complexity from
+O(n2) to O(n). The changes were carefully evaluated not
+to induce any new side channel attack possibilities or to
+comprise the security of the implementation. Our results show
+that these improvements reduce the latency of the sampling
+algorithm by a factor of 24, while the hardware resources
+required remain comparable to those of the original sampling
+algorithm, particularly when implemented jointly with the ring
+arithmetic in HQC. Based on these changes, and the fact
+that HQC was already shown to be the most efficient code-
+based cryptosystem in the NIST process, the performance gap
+between code-based and lattice-based algorithms substantially
+decreases - from a factor of 10.5 to a factor of 1.7 in terms
+of execution time - by integrating our proposals into a SoA
+hardware design of the HQC-128 key generation function. To
+conclude, HQC is a very competitive alternative to KYBER
+in case it turns out to be insecure in the future in terms of
+resource efficiency.
+REFERENCES
+[1] M. Mosca, “Cybersecurity in an Era with Quantum Computers: Will We
+Be Ready?” IEEE Security & Privacy, vol. 16, no. 5, pp. 38–41, 2018.
+[2] National
+Institute
+for
+Standards
+and
+Technology,
+U.S.
+Departement of Commerce, “Post-Quantum Cryptography,” 2023,
+https://csrc.nist.gov/projects/post-quantum-cryptography,
+2023,
+Retrieved 2023-06-07.
+[3] C. A. Melchor, N. Aragon, S. Bettaieb, L. Bidoux, O. Blazy, J.-
+C. Deneuville, P. Gaborit, E. Persichetti, G. Z´emor, and I. Bourges,
+“Hamming Quasi-Cyclic (HQC),” 2021.
+[4] C. Aguilar-Melchor, J.-C. Deneuville, A. Dion, J. Howe, R. Malmain,
+V. Migliore, M. Nawan, and K. Nawaz, “Towards Automating Crypto-
+graphic Hardware Implementations: A Case Study of HQC,” in Code-
+Based Cryptography Workshop.
+Springer, 2022, pp. 62–76.
+[5] M. Sch¨offel, J. Feldmann, and N. Wehn, “Code-based Cryptography in
+IoT: A HW/SW Co-Design of HQC,” in 2022 IEEE 8th World Forum
+on Internet of Things (WF-IoT).
+IEEE, 2022, pp. 1–7.
+[6] Y. Tu, P. He, C¸ . K. Koc¸, and J. Xie, “LEAP: Lightweight and Effi-
+cient Accelerator for Sparse Polynomial Multiplication of HQC,” IEEE
+Transactions on Very Large Scale Integration (VLSI) Systems, 2023.
+[7] M. Krausz, G. Land, J. Richter-Brockmann, and T. G¨uneysu, “A Holistic
+Approach Towards Side-Channel Secure Fixed-Weight Polynomial Sam-
+pling,” in IACR International Conference on Public-Key Cryptography.
+Springer, 2023, pp. 94–124.
+[8] N. Sendrier, “Secure Sampling of Constant-Weight Words–Application
+to BIKE,” Cryptology ePrint Archive, 2021.
+[9] Q. Guo, C. Hlauschek, T. Johansson, N. Lahr, A. Nilsson, and
+R. L. Schr¨oder, “Don’t reject this: Key-recovery timing attacks due to
+rejection-sampling in HQC and BIKE,” IACR Transactions on Crypto-
+graphic Hardware and Embedded Systems, pp. 223–263, 2022.
+[10] National Institute of Standards and Technology, “FIPS PUB 202
+-SHA-3 Standard: Permutation-Based Hash and Extendable-Output
+Functions,”
+https://csrc.nist.gov/Projects/post-quantum-cryptography,
+Retrieved 2022-02-17.
+[11] H. Becker, V. Hwang, M. J. Kannwischer, B.-Y. Yang, and S.-Y. Yang,
+“Neon NTT: Faster Dilithium, Kyber, and Saber on Cortex-A72 and
+Apple M1,” Cryptology ePrint Archive, 2021.
+[12] Bertoni, G. and Daemen, J. and Peeters, M. and Van Assche, G., “Keccak
+in VHDL,” https://keccak.team/hardware.html, 2022, Retrieved 2023-06-
+07.
+[13] Y. Xing and S. Li, “A compact hardware implementation of CCA-
+secure key exchange mechanism CRYSTALS-KYBER on FPGA,” IACR
+Transactions on Cryptographic Hardware and Embedded Systems, pp.
+328–356, 2021.

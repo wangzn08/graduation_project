@@ -1,0 +1,139 @@
+appended by an additional parity check denoted c+ and de-
+fined by 
+provided d , Cz, •••, Ci,^i have been chosen as "parity 
+frequencies." With these parity frequencies the 2f - 1 spectral 
+components of the received word Fi, F2, •• •, F2,^i give enough 
+syndromes to correct t - 1 errors and detect t errors in the 
+irst « - 1 symbols of the received word. If there are t errors 
+detected, then the appended symbol c+ is error-free. Hence, 
+V2, — c+ gives one more valid syndrome and the / errors can 
+be corrected. 
+To enhance our decoder so that it can decode a singly 
+extended Reed-Solomon code only requires a test of the 
+discrepancy for zero at iteration It ~ \ followed by the trivial 
+equation S2, = V2, - i;+ in the frequency domain. It is trivial 
+to include the equivalent of this equation in the time-domain 
+decoder. 
+The decoders also work for nonprimitive Reed-Solomon 
+codes. These are codes whose blocklength is a divisor of 
+q — \. One merely uses an element of order n for oj. For 
+example, 51 divides 255, so one has a nonprimitive Reed-
+Solomon code of blocklength 51 with 8-bit symbols. This 
+could be extended to blocklength 52. 
+One also has the option of using shortened Reed-Solomon 
+codes, that is, codes terminated by fixing some of the infor-
+mation places at zero. The n^ decoder must carry these zero 
+places through the calculation, so the decoding speed is deter-
+mined by the blocklength of the unshortened code. The Int 
+decoder need not process the zero components. Its perform-
+ance is determined by the blocklength of the shortened code. 
+Finally, we mention other variations that might be used. 
+The method of Burton [11] could be incorporated to trade a 
+division for multiplications. If a circuit for dividing by the 
+generator polynomial is available to use without additional 
+cost, then one might wish to divide out the generator poly-
+nomial to change the input vector to length n ~ 2t, thereby 
+obtaining some speed advantage [but at the cost of using the 
+divide by g(x} circuit]. One also can incorporate schemes that 
+kick out after fewer than 2/ iterations if there are fewer than t 
+errors in the received word. Simple logical tests suffice for this 
+test. 
+Summary 
+Typical performance parameters for a universal decoder are 
+given in Table 1. Of course, one might also choose to enlarge 
+these numbers to handle larger codes; the parameters given 
+were chosen to cover most potential apphcations. 
+Table 1 Typical design parameters of the universal decoder. 
+n s 256 bytes 
+9 = 2, 4, 8, 16, 32, 64, 128, 256 
+(1-bit to 8-bit bytes) 
+BCH and Reed-Solomon codes 
+Errors and erasures decoding 
+Decode time (clocks): n^ or 2tn 
+Lc^c delay: 7 gates/clock 
+Table 2 Performance calculations: (a) for the n^ decoder; (b) for the 
+2tn decoder. 
+(a) n^ decoder 
+Symbol 
+field 
+212 
+2« 
+2' 
+2* 
+Block 
+length 
+4096 
+: 
+(b) 2tn decoder 
+Symbol 
+field 
+2.2 
+2* 
+2^ 
+2* 
+Block 
+length 
+4096 
+256 
+52 
+18 
+256 
+52 
+18 
+Decode time 
+pet 
+2t 
+-MX) 
+40 
+10 
+6 
+• symbol* 
+, 
+4095 
+255 
+51 
+17 
+Decode time 
+per symbol* 
+400 
+40 
+10 
+6 
+Bit rale 
+per decoder** 
+87.9 Kbps 
+941.2 Kbps 
+4.7 Mbps 
+14.1 Mbps 
+Bit rate 
+per decoder** 
+899.9 Kbps 
+6.0 Mbps 
+24.0 Mbps 
+40.0 Mbps 
+^ n clock tiines-
+** At a 30-MHz clock. 
+The attraction of the universal decoders is their structural 
+simplicity, which makes it feasible to build the decoder on a 
+single chip, and their versatility, which enables a single chip 
+to handle many applications. Of course, one can always im-
+prove performance for a single application by building a more 
+complex decoder or one that is tailored to the application. 
+Performance calculations for the n^ and 2tn decoders are 
+listed in Table 2. These calculations pertain to a decoder that 
+corrects the worst-case error pattern in every received word. 
+We have not considered alternative configurations whose de-
+coding time varies with the number of errors. 
+References 
+1. 1. S. Reed and G. Solomon, "Polynomial Codes over Certain 
+Finite Fields," J. Soc^ Indust. Appl. Math. 8, 300-304 (1960). 
+2. A. Hocquenghem, "Codes Conecteurs d'Erreure," Chiffres 2, 
+147-156(1959). 
+3. R. C. Bose and D. K. Ray-Chaudhuri, "On a Qass of Error-
+Correcting Binary Group Codes," Info. Control i, 68-79 (1960). 
+4. R. E. Blahut, Theory and Practice of Error Control Codes. Addi-
+son-Wesley Publishing Co., Reading, MA, 1983. 
+157 
+IBM J. RES. DEVELOP. *VOL. 28 %N0. 2 %MARCH 1984 
+RICHARD E. BLAHUT 
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 11:07:39 UTC from IEEE Xplore.  Restrictions apply. 

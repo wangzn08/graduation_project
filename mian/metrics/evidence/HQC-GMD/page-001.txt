@@ -1,0 +1,114 @@
+1
+HQC Post-Quantum Cryptography Decryption with
+Generalized Minimum-Distance Reed-Solomon Decoder
+Jiaxuan Cai, Graduate Student Member, IEEE and Xinmiao Zhang, Fellow, IEEE
+Abstract—Hamming Quasi-Cyclic (HQC) was chosen for the
+latest post-quantum cryptography standardization. A concate-
+nated Reed-Muller (RM) and ReedSolomon (RS) code is decoded
+during the HQC decryption. Soft-decision RS decoders achieve
+better error-correcting performance than hard-decision decoders
+and accordingly shorten the required codeword and key lengths.
+However, the only soft-decision decoder for HQC in prior works
+is an erasure-only decoder, which has limited coding gain.
+This paper analyzes other hardware-friendly soft-decision RS
+decoders and discovers that the generalized minimum-distance
+(GMD) decoder can better utilize the soft information available
+in HQC. Extending the AgrawalVardy bound for the scenario of
+HQC, it was found that the RS codeword length for HQC-128
+can be reduced from 46 to 36. This paper also proposes efﬁcient
+GMD decoder hardware architectures optimized for the short
+and low-rate RS codes used in HQC. The HQC-128 decryption
+utilizing the proposed GMD decoder achieves 20% and 15%
+reductions on the latency and area, respectively, compared to
+the decryption with hard-decision decoders.
+Index Terms—Error-correcting codes, generalized minimum-
+distance decoding, Hamming Quasi-Cyclic, post-quantum cryp-
+tography, Reed-Solomon codes, VLSI architecture.
+I. INTRODUCTION
+The National Institute of Standards and Technology (NIST)
+launched the post-quantum cryptography standardization [1] in
+recent years. After evaluating the candidates in the latest round
+[2]–[8], the Hamming Quasi-Cyclic (HQC) was selected. The
+decryption of HQC ﬁrst carries out a polynomial multiplication
+and a subtraction, and then performs concatenated ReedMuller
+(RM) and ReedSolomon (RS) decoding. The overall HQC
+system implementation has been explored in [9]–[14]. Opti-
+mizations have been carried out on data ﬂow [9] and memory
+[10], [11]. The complexity of polynomial multiplication is
+reduced by exploiting the sparsity of the operands in [12], [13].
+A reconﬁgurable architecture supporting each HQC security
+level is presented in [14]. Nevertheless, hard-decision RS
+decoding is utilized in all of these designs.
+Soft-decision decoding of RS codes can achieve lower
+decoding failure rate (DFR) than hard-decision decoding. Ac-
+cordingly, it allows shorter codewords to be used to achieve the
+required security level and this means shorter key length. The
+only HQC decryption design with soft-decision RS decoding
+was proposed in [15]. The intermediate results of RM decoding
+were used to ﬁnd the least reliable symbols and an erasure-
+only RS decoder is employed. However, this decoding fails
+whenever the erased symbols do not include all the errors,
+and its achievable coding gain is limited.
+This material is based upon work supported by the National Science
+Foundation under Award No. 2052641. The authors are with the department of
+Electrical and Computer Engineering, The Ohio State University, Columbus,
+OH 43210 USA (e-mail: cai.1072@osu.edu; zhang.8952@osu.edu).
+TABLE I
+HQC PARAMETERS [4]
+Security level λ RM codeRM codeword copies mRS code
+n
+128
+(128, 8)
+3
+(46, 16)17669
+192
+(128, 8)
+5
+(56, 24)35851
+256
+(128, 8)
+5
+(90, 32)57637
+For the ﬁrst time, this paper proposes a generalized
+minimum-distance (GMD) RS decoder design for HQC de-
+cryption. It carries out decoding on a number of error-and-
+erasure test vectors, and the erasure-only vector decoded in
+[15] is one of them. Through analyzing the soft information
+available from RM decoding as well as simulations, it was
+discovered that the GMD decoding achieves the lowest DFR
+among soft-decision RS decoders with practical hardware
+complexity in the HQC setting. To derive the minimum
+codeword length needed to achieve the DFR required by the
+HQC, this paper also adapts the Agrawal-Vardy bound [16]
+for the concatenated RM and RS code structure. Last but
+not the least, efﬁcient GMD decoder hardware implementation
+architectures are developed for the short and low-rate RS codes
+used in HQC. For HQC-128, the proposed design reduces the
+codeword length by 22%. The overall HQC-128 decryption
+utilizing the proposed GMD decoder achieves 20% and 15%
+reductions on the latency and area, respectively, compared to
+the decryption utilizing hard-decision decoders.
+The organization of this paper is as follows. Section II
+introduces the background information. Section III presents the
+GMD decoder for HQC and Section IV derives the minimum
+required codeword length. Efﬁcient GMD decoder hardware
+architectures and complexity comparisons are provided in
+Section V. Conclusions follow in Section VI.
+II. BACKGROUND
+A ciphertext or secret key of the HQC public key encryption
+scheme consists of two polynomials in the quotient ring
+R = GF(2)[X]/(Xn −1). Denote the secret key by sk =
+(x, y). The decryption of the ciphertext (u, v) ﬁrst computes
+c′ = v −uy and then carries out RM decoding followed by
+RS decoding on c′. Randomly generated vectors have been
+multiplied and added to the RS and RM encoded message
+polynomial to derive the ciphertext during the encryption. If
+c′ is corrupted by a correctable error vector, then the decoding
+yields the correct message polynomial.
+The length and dimension of a RM (RS) code are denoted
+by (nRM(RS), kRM(RS)). The code parameters for HQC of
+security levels λ=128, 192, and 256 are listed in Table I.
+During encryption, the RM codewords are repeated m times.
+n is set as the smallest prime larger than mnRMnRS to
+avoid algebraic attacks [4]. During decryption, the lowest
+arXiv:2603.20156v1  [cs.CR]  20 Mar 2026

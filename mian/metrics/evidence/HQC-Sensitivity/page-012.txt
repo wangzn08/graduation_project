@@ -1,0 +1,75 @@
+12 Side-Channel Sensitivity Analysis on HQC: Towards a Fully Masked Implementation
+Wrap-up
+The attack presented in [SHR+22], together with our analysis in Appendix B,
+highlights the necessity of protecting the entire Reed-Solomon decoder against side-channel
+attacks. Moreover, numerous state-of-the-art attacks [GLG22a][PRJB][BMG+24] targeting
+the Reed-Muller decoding step demonstrate that this component must also be secured. In
+addition, we have established that all variables and functions involved in HQC (excluding
+public key generation and manipulation) are sensitive (see Figure 2), in the sense that
+knowledge of any one of them could lead to the disclosure of a cryptographic secret. It
+follows that all such elements must be properly protected to ensure the overall security of
+the implementation.
+5
+Implementation details
+5.1
+MIMO-SNI security proof
+To complete our fully masked HQC implementation, we use some generic gadgets (see Ta-
+ble 2) from the state-of-the-art. Some generic gadgets are used as-in for our implementaion,
+while we re-implemented some of them.
+Table 2: Secured gadgets used in our implementation
+Gadget
+Security
+Function
+Sec&
+[CGTV15]
+SNI
+and operator
+SecAdd
+[CGTV15]
+NI
+Addition in Z
+Refresh
+[BCPZ16]
+SNI
+Refresh mask
+ConvertAtoB
+[CGV14]
+NI1
+Convert Arithmetic to Boolean
+ConvertBtoA
+[CGV14]
+NI1
+Convert Boolean to Arithmetic
+Sec=
+[DR24]
+NI
+Verify masked variables equality
+Secif
+[DR24]
+NI
+Conditional branch
+SecSHA-3 [CGL+24][Ger24]
+NI
+Secured SHA-3
+To ensure that the functions we develop satisfy the security requirements of the MIMO-
+SNI model, we must verify specific structural properties on the simplified graph of the
+algorithm, as outlined in Section 2. To facilitate this process, we developed a tool that
+automatically generates a graphical representation of an algorithm where the nodes are
+the elementary operations and the edges represent the data flows. This ad hoc solution is
+built upon a Python parser inspired by whitebox analysis methods. The parser scans a
+pre-compiled C file in order to extract function calls and link their inputs and outputs
+together. It then creates a file containing the graph’s vertexes and edges in dot format, that
+we plot with igraph. Using this tool, we are able to model and analyze any algorithm and
+transform it into a MIMO-SNI gadget. We used this methodology to secure all algorithms
+of HQC (see Table 3). As an example, Figure 7 shows the output of our representation
+tool for the Barrett reduction used in HQC.
+Verifying that the three security conditions are met then reduces to a refresh placement
+problem within the graph of the algorithm.
+In masked implementations, refresh operations are computationally expensive. Our
+tool was specifically developed to help us with their placement. It can verify that the
+three conditions for compliance with the MIMO-SNI model are met. If not, the graphical
+representation allows us to identify the most efficient placement of refresh operations, with
+the dual objective of minimizing their number and ensuring that the required security
+properties are satisfied. As a result, we provide evidence that our masked implementation
+of HQC satisfies the conditions required by the MIMO-SNI security model.
+1We re-implemented these functions from scratch following the NI composition rules.

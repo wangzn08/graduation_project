@@ -1,0 +1,123 @@
+Ras, Loiseau, Carmona, Pontié, Renault, Smith, Valea
+13
+The SBU can be programmed in seven different butterfly configurations: four for
+NTT multiplication (Figure 4), and three for FAFFT multiplication (Figure 5). We select
+butterfly configurations using nine control signals:
+• opmode (sel[8]) changes the operation type depending on which polynomial ring
+we are using;
+• addsub (sel[7]) switches addition and subtraction for NTT butterflies;
+• intt (sel[6]) enables division by 2 in the INTTGS butterfly;
+• pwm (sel[5]) selects different data arrangements for PWM0 and PWM1 in the NTT;
+• sel[4:0] guarantee correct data flow in a given butterfly.
+Table 4 lists the configurations with their control signals and active components.
+Table 4: Configuration signals for programming SuperButterfly
+Function
+sel[8:0]
+COMP1
+COMP2
+COMP3
+COMP4
+NTTCT
+010010011
+✓
+✓
+✓
+INTTGS
+011000100
+✓
+✓
+✓
+PWM0
+000010100
+✓
+✓
+PWM1
+000110000
+✓
+✓
+✓
+MOD_ADD
+000000000
+✓
+FFTLCH
+100011001
+✓
+✓
+✓
+IFFTLCH
+100001101
+✓
+✓
+✓
+PWMLCH
+100010100
+✓
++
++/-
++/-
+x
+0
+1
+0
+1
+0
+1
+0
+1
+0
+1
+(a) Cooley-Tukey NTT butterfly
++
++/-
++/-
+x
+0
+1
+0
+1
+0
+1
+0
+1
+0
+1
+(b) Gentlemen-Sande INTT butterfly
++
++/-
++/-
+x
+0
+1
+0
+1
+0
+1
+0
+1
+0
+1
+(c) PWM0 configuration
++
++/-
++/-
+x
+0
+1
+0
+1
+0
+1
+0
+1
+0
+1
++/-
+SWAP
++
++
++
+-
+(d) PWM1 configuration
+Figure 4: SuperButterfly configuration features for NTT multiplication. CT and GS
+are used for the NTT and INTT, respectively, while PWM0 and PWM1 which are chained
+to compute the 2-way Karatsuba PWM.

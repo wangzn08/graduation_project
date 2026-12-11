@@ -1,0 +1,1432 @@
+[
+  {
+    "evidence_id": "2023-LOCS-P001-B00001",
+    "paper_id": "2023-LOCS",
+    "pdf_page": 1,
+    "bbox": [
+      76.9110107421875,
+      122.19889831542969,
+      535.0916748046875,
+      158.80079650878906
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Pengzhou He, Yazheng Tu, and Jiafeng Xie\nDepartment of Electrical and Computer Engineering, Villanova University, Villanova PA 19087, USA\nEmail: {phe,ytu1,jiafeng.xie}@villanova.edu\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-LOCS.pdf",
+    "source_sha256": "cd24fa232d7e60523117301faa99d7d9138d8df462e91bd6c1d75f5632c60aeb"
+  },
+  {
+    "evidence_id": "2023-LOCS-P001-B00002",
+    "paper_id": "2023-LOCS",
+    "pdf_page": 1,
+    "bbox": [
+      48.964019775390625,
+      195.49012756347656,
+      300.02410888671875,
+      423.63568115234375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Abstract—Post-quantum cryptography (PQC) has drawn sig-\nnificant attention from various communities recently and one\nof the recent advances is the hardware acceleration of PQC\nalgorithms. While Hamming Quasi-Cyclic (HQC) is one of the\nrecently announced National Institute of Standards and Technol-\nogy (NIST) fourth-round PQC standardization candidates, very\nfew related hardware implementation works have been reported,\nparticularly lacking solid works on important components such\nas the sampler. As a fixed-weight sparse vector sampler with\nconstant-time operation is critical to the hardware HQC accel-\nerator, in this paper, we present a novel hardware-implemented\nLOw-latency and ConStant-timing fixed-weight sampler (LOCS).\nIn total, we have proposed three stages of efforts. First of all, a\nnew algorithm for efficient realization of the fixed-weight sparse\nvector generation based on Fisher-Yates shuffle algorithm is\nproposed. Then, we have innovatively designed the algorithm into\na new hardware sampler: LOCS. Finally, we have conducted a\nthorough comparison to showcase the efficiency of the proposed\nsampler, e.g., the proposed LOCS involves 66.7% less latency time\nthan the state-of-the-art design (n = 17, 669) while remaining\nconstant-time operation. To the authors’ best knowledge, this is\nthe first hardware-implemented pure constant-time (no failure\nprobability) fixed-weight sampler for HQC.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-LOCS.pdf",
+    "source_sha256": "cd24fa232d7e60523117301faa99d7d9138d8df462e91bd6c1d75f5632c60aeb"
+  },
+  {
+    "evidence_id": "2023-LOCS-P001-B00003",
+    "paper_id": "2023-LOCS",
+    "pdf_page": 1,
+    "bbox": [
+      48.964012145996094,
+      430.6176452636719,
+      300.0216369628906,
+      718.8521728515625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "I. INTRODUCTION\nAs it has been proven that the traditional cryptosystems\nsuch as RSA and elliptic curve cryptography are vulnerable\nto the attacks launched from mature quantum computers [1],\n[2], the need for Post-Quantum Cryptography (PQC) is at an\nall-time high [1], [3]. The National Institute of Standards and\nTechnology (NIST) started the PQC standardization process\nin 2016 and announced the fourth-round candidates recently.\nHQC, which stands for the Hamming Quasi-Cyclic (HQC),\nwas selected as one of the fourth-round candidates [4], [5].\nHQC is a code-based PQC scheme whose security relies\non decoding small weight vectors of random quasi-cyclic\ncodes [5]. Following the NIST PQC standardization, efficient\nhardware implementations of HQC are seriously needed, e.g.,\non Field-Programmable Gate Array (FPGA) devices.\nExisting Works. Hardware implementation for PQC is one\nof the recent advances in the field [4], [6], [7], [8], [9], [10],\n[11], [12], [13]. So far, however, very few hardware imple-\nmentations of HQC are available. The authors of HQC have\nreleased a high-level synthesized hardware implementation [5].\nAnother recent hardware design for HQC was given in [14].\nExisting Challenges. It is noted that the fixed-weight sparse\nvector generation is one the major operations of HQC (see\nAlgorithm 1 in Section II). Fixed-weight sparse vectors are\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-LOCS.pdf",
+    "source_sha256": "cd24fa232d7e60523117301faa99d7d9138d8df462e91bd6c1d75f5632c60aeb"
+  },
+  {
+    "evidence_id": "2023-LOCS-P001-B00004",
+    "paper_id": "2023-LOCS",
+    "pdf_page": 1,
+    "bbox": [
+      311.97802734375,
+      194.8175811767578,
+      563.0355834960938,
+      407.8951416015625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "involved in many steps of the algorithmic operations of HQC\n(e.g., the sparse polynomial multiplication) and thus the effi-\nciency of the generation of such vectors is critical to the overall\nsuccess of the implemented scheme. So far, however, efficient\nimplementations of the sparse vector generation (especially\nhardware designs) are very rare and the major challenges\ninclude (as seen from the recent work of [14]): (i) there still\nexist situations that the generated indices are duplicated (when\nrandomly sampling the indices for non-zero elements); (ii)\nmeanwhile, the designed hardware structure requires extra pro-\ncedures to check the incidents of the duplication of generated\nindices, which actually makes the whole sampling process a\nnon-constant-timing operation; (iii) it is still time-consuming\nto generate the actual sparse vectors along with the indices of\nthe non-zero elements at the same time.\nTherefore, in this paper, we propose a novel hardware-\nimplemented LOw-latency and ConStant-timing fixed-weight\nsampler (LOCS) for HQC. Key contributions are:\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-LOCS.pdf",
+    "source_sha256": "cd24fa232d7e60523117301faa99d7d9138d8df462e91bd6c1d75f5632c60aeb"
+  },
+  {
+    "evidence_id": "2023-LOCS-P001-B00005",
+    "paper_id": "2023-LOCS",
+    "pdf_page": 1,
+    "bbox": [
+      311.9771423339844,
+      470.26446533203125,
+      563.0390014648438,
+      718.85205078125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "• We have given the final comparison to demonstrate the\nsuperior performance of the proposed sampler.\nNote that this is the first constant-time sampler for HQC (no\nfailure probability), and the proposed sampler generates the\nfixed-weight sparse vectors into two forms, i.e., indices and\nthe actual random binary vectors, for further use/calculation.\nThe rest of the paper is organized as follows. Section II gives\nthe preliminary. Section III presents the proposed algorithm.\nSection IV introduces the proposed structure. The comparison\nand conclusion are given in Sections V and VI, respectively.\nII. PRELIMINARY KNOWLEDGE\nNotations. We define F2 as the binary finite field. Vec-\ntors/polynomials in R = F2[X]/(Xn −1) are represented\nby lower-case bold letters. ω(·) denotes the Hamming weight\nof a vector, i.e., the number of its nonzero coordinates. C[n, k]\ndenotes a linear code with length n and dimension k. Elements\nof C are referred to as codewords [15]. δ is the minimum\nnumber of errors that the decoding algorithm can correct. Also,\nall computations in HQC schemes are made in the ambient\nspace Fn\n2. Interested readers may refer the details of these\nnotations to [5]. Also, in the following of the paper, we use h\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-LOCS.pdf",
+    "source_sha256": "cd24fa232d7e60523117301faa99d7d9138d8df462e91bd6c1d75f5632c60aeb"
+  },
+  {
+    "evidence_id": "2023-LOCS-P002-B00006",
+    "paper_id": "2023-LOCS",
+    "pdf_page": 2,
+    "bbox": [
+      48.9639892578125,
+      51.12388610839844,
+      300.0260925292969,
+      229.15609741210938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "to represented the generated fixed-weight vectors and P[i] to\ndenote the index of the ith non-zero element in the vector.\nHQC. HQC is a Chosen Ciphertext Attack (IND-CCA)\nsecure encryption scheme built on the hardness of a decision\nversion of the Syndrome Decoding on structured codes [5].\nAs HQC uses a decodable code C[n, k] and a random double-\ncirculant [2n, n] code, it features a detailed and precise upper\nbound for the decryption failure probability analysis [5].\nInterested readers can refer to the document of [5] for details.\nAlgorithms. Let G(·), H(·), K(·) denote SHAKE256-512\n(·||G FCT DOMAIN), SHAKE256-512 (·||H FCT DOMAIN) and\nSHAKE256-512 (·||K FCT DOMAIN), respectively. Algorithm\n1 represents the key encapsulation mechanism (KEM) version\nof HQC. For the public key encryption (PKE) version, inter-\nested ones may read [5] for the detailed information.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-LOCS.pdf",
+    "source_sha256": "cd24fa232d7e60523117301faa99d7d9138d8df462e91bd6c1d75f5632c60aeb"
+  },
+  {
+    "evidence_id": "2023-LOCS-P002-B00007",
+    "paper_id": "2023-LOCS",
+    "pdf_page": 2,
+    "bbox": [
+      53.94499969482422,
+      234.7235107421875,
+      174.5028839111328,
+      244.77706909179688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Algorithm 1: HQC.KEM [5]\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-LOCS.pdf",
+    "source_sha256": "cd24fa232d7e60523117301faa99d7d9138d8df462e91bd6c1d75f5632c60aeb"
+  },
+  {
+    "evidence_id": "2023-LOCS-P002-B00008",
+    "paper_id": "2023-LOCS",
+    "pdf_page": 2,
+    "bbox": [
+      58.926998138427734,
+      248.57179260253906,
+      104.00759887695312,
+      260.0440979003906
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Setup(1λ):\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-LOCS.pdf",
+    "source_sha256": "cd24fa232d7e60523117301faa99d7d9138d8df462e91bd6c1d75f5632c60aeb"
+  },
+  {
+    "evidence_id": "2023-LOCS-P002-B00009",
+    "paper_id": "2023-LOCS",
+    "pdf_page": 2,
+    "bbox": [
+      50.45800018310547,
+      261.946533203125,
+      274.77630615234375,
+      307.86505126953125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1 generate and output the global parameters param =\n(n, k, δ, ω, ωr, ωe), k will be the length of the\nsymmetric key being exchanged, typically k = 256;\nKeyGen(param):\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-LOCS.pdf",
+    "source_sha256": "cd24fa232d7e60523117301faa99d7d9138d8df462e91bd6c1d75f5632c60aeb"
+  },
+  {
+    "evidence_id": "2023-LOCS-P002-B00010",
+    "paper_id": "2023-LOCS",
+    "pdf_page": 2,
+    "bbox": [
+      50.457984924316406,
+      307.45037841796875,
+      285.0525817871094,
+      321.5935363769531
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2 samples h ←R, the generator matrix G ∈Fk×n\n2\nof C;\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-LOCS.pdf",
+    "source_sha256": "cd24fa232d7e60523117301faa99d7d9138d8df462e91bd6c1d75f5632c60aeb"
+  },
+  {
+    "evidence_id": "2023-LOCS-P002-B00011",
+    "paper_id": "2023-LOCS",
+    "pdf_page": 2,
+    "bbox": [
+      50.45799255371094,
+      318.1974182128906,
+      250.15159606933594,
+      331.7760314941406
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "3 sk = (x, y) ←R2 such that ω = ω(x) = ω(y);\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-LOCS.pdf",
+    "source_sha256": "cd24fa232d7e60523117301faa99d7d9138d8df462e91bd6c1d75f5632c60aeb"
+  },
+  {
+    "evidence_id": "2023-LOCS-P002-B00012",
+    "paper_id": "2023-LOCS",
+    "pdf_page": 2,
+    "bbox": [
+      50.45799255371094,
+      333.40875244140625,
+      157.25814819335938,
+      343.73101806640625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "4 pk = (h, s = x + h · y);\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-LOCS.pdf",
+    "source_sha256": "cd24fa232d7e60523117301faa99d7d9138d8df462e91bd6c1d75f5632c60aeb"
+  },
+  {
+    "evidence_id": "2023-LOCS-P002-B00013",
+    "paper_id": "2023-LOCS",
+    "pdf_page": 2,
+    "bbox": [
+      50.45799255371094,
+      345.49285888671875,
+      130.87860107421875,
+      367.6409912109375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "5 return (pk, sk);\nEncapsulate(pk):\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-LOCS.pdf",
+    "source_sha256": "cd24fa232d7e60523117301faa99d7d9138d8df462e91bd6c1d75f5632c60aeb"
+  },
+  {
+    "evidence_id": "2023-LOCS-P002-B00014",
+    "paper_id": "2023-LOCS",
+    "pdf_page": 2,
+    "bbox": [
+      50.45799255371094,
+      367.226318359375,
+      138.6385955810547,
+      382.0690002441406
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "6 generate m ←Fk\n2 ;\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-LOCS.pdf",
+    "source_sha256": "cd24fa232d7e60523117301faa99d7d9138d8df462e91bd6c1d75f5632c60aeb"
+  },
+  {
+    "evidence_id": "2023-LOCS-P002-B00015",
+    "paper_id": "2023-LOCS",
+    "pdf_page": 2,
+    "bbox": [
+      50.457984924316406,
+      381.2287292480469,
+      211.22958374023438,
+      391.5509948730469
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "7 derive the randomness θ = ←G(m);\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-LOCS.pdf",
+    "source_sha256": "cd24fa232d7e60523117301faa99d7d9138d8df462e91bd6c1d75f5632c60aeb"
+  },
+  {
+    "evidence_id": "2023-LOCS-P002-B00016",
+    "paper_id": "2023-LOCS",
+    "pdf_page": 2,
+    "bbox": [
+      50.457977294921875,
+      393.54437255859375,
+      216.40260314941406,
+      415.46197509765625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "8 generate the cyphertext\nc ←(u, v) = E.Encrypt(pk, m, θ);\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-LOCS.pdf",
+    "source_sha256": "cd24fa232d7e60523117301faa99d7d9138d8df462e91bd6c1d75f5632c60aeb"
+  },
+  {
+    "evidence_id": "2023-LOCS-P002-B00017",
+    "paper_id": "2023-LOCS",
+    "pdf_page": 2,
+    "bbox": [
+      50.45799255371094,
+      417.0946960449219,
+      227.73658752441406,
+      427.4169616699219
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "9 derive the symmetric key K ←K(m, c);\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-LOCS.pdf",
+    "source_sha256": "cd24fa232d7e60523117301faa99d7d9138d8df462e91bd6c1d75f5632c60aeb"
+  },
+  {
+    "evidence_id": "2023-LOCS-P002-B00018",
+    "paper_id": "2023-LOCS",
+    "pdf_page": 2,
+    "bbox": [
+      46.970977783203125,
+      429.0496826171875,
+      108.18458557128906,
+      439.3719482421875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "10 d ←H(m);\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-LOCS.pdf",
+    "source_sha256": "cd24fa232d7e60523117301faa99d7d9138d8df462e91bd6c1d75f5632c60aeb"
+  },
+  {
+    "evidence_id": "2023-LOCS-P002-B00019",
+    "paper_id": "2023-LOCS",
+    "pdf_page": 2,
+    "bbox": [
+      46.970985412597656,
+      441.27337646484375,
+      150.62258911132812,
+      463.28192138671875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "11 send (c, d);\nDecapsulate(pk, c, d):\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-LOCS.pdf",
+    "source_sha256": "cd24fa232d7e60523117301faa99d7d9138d8df462e91bd6c1d75f5632c60aeb"
+  },
+  {
+    "evidence_id": "2023-LOCS-P002-B00020",
+    "paper_id": "2023-LOCS",
+    "pdf_page": 2,
+    "bbox": [
+      46.970977783203125,
+      461.6593017578125,
+      197.06655883789062,
+      475.2379150390625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "12 decrypt m′ = E.Decrypt(sk, c);\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-LOCS.pdf",
+    "source_sha256": "cd24fa232d7e60523117301faa99d7d9138d8df462e91bd6c1d75f5632c60aeb"
+  },
+  {
+    "evidence_id": "2023-LOCS-P002-B00021",
+    "paper_id": "2023-LOCS",
+    "pdf_page": 2,
+    "bbox": [
+      46.970947265625,
+      473.3837585449219,
+      147.13455200195312,
+      487.1929016113281
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "13 compute θ′ = G(m′);\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-LOCS.pdf",
+    "source_sha256": "cd24fa232d7e60523117301faa99d7d9138d8df462e91bd6c1d75f5632c60aeb"
+  },
+  {
+    "evidence_id": "2023-LOCS-P002-B00022",
+    "paper_id": "2023-LOCS",
+    "pdf_page": 2,
+    "bbox": [
+      46.970947265625,
+      485.21063232421875,
+      277.0015563964844,
+      499.14788818359375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "14 (re-)encrypt m′ to get c′ ←E.Encrypt(pk, m′, θ′);\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-LOCS.pdf",
+    "source_sha256": "cd24fa232d7e60523117301faa99d7d9138d8df462e91bd6c1d75f5632c60aeb"
+  },
+  {
+    "evidence_id": "2023-LOCS-P002-B00023",
+    "paper_id": "2023-LOCS",
+    "pdf_page": 2,
+    "bbox": [
+      46.97096252441406,
+      499.5401916503906,
+      183.0272979736328,
+      511.01708984375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "15 if c ̸= c′, or d ̸= H(m′) then\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-LOCS.pdf",
+    "source_sha256": "cd24fa232d7e60523117301faa99d7d9138d8df462e91bd6c1d75f5632c60aeb"
+  },
+  {
+    "evidence_id": "2023-LOCS-P002-B00024",
+    "paper_id": "2023-LOCS",
+    "pdf_page": 2,
+    "bbox": [
+      47.369998931884766,
+      513.095458984375,
+      97.51173400878906,
+      523.0580444335938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "16\nabort;\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-LOCS.pdf",
+    "source_sha256": "cd24fa232d7e60523117301faa99d7d9138d8df462e91bd6c1d75f5632c60aeb"
+  },
+  {
+    "evidence_id": "2023-LOCS-P002-B00025",
+    "paper_id": "2023-LOCS",
+    "pdf_page": 2,
+    "bbox": [
+      46.97099685668945,
+      524.95947265625,
+      74.41883850097656,
+      534.9220581054688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "17 else\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-LOCS.pdf",
+    "source_sha256": "cd24fa232d7e60523117301faa99d7d9138d8df462e91bd6c1d75f5632c60aeb"
+  },
+  {
+    "evidence_id": "2023-LOCS-P002-B00026",
+    "paper_id": "2023-LOCS",
+    "pdf_page": 2,
+    "bbox": [
+      47.369998931884766,
+      536.6467895507812,
+      227.0205841064453,
+      546.9690551757812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "18\nderive the shared key K ←K(m, c);\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-LOCS.pdf",
+    "source_sha256": "cd24fa232d7e60523117301faa99d7d9138d8df462e91bd6c1d75f5632c60aeb"
+  },
+  {
+    "evidence_id": "2023-LOCS-P002-B00027",
+    "paper_id": "2023-LOCS",
+    "pdf_page": 2,
+    "bbox": [
+      46.970977783203125,
+      548.8704833984375,
+      74.42878723144531,
+      558.8330688476562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "19 end\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-LOCS.pdf",
+    "source_sha256": "cd24fa232d7e60523117301faa99d7d9138d8df462e91bd6c1d75f5632c60aeb"
+  },
+  {
+    "evidence_id": "2023-LOCS-P002-B00028",
+    "paper_id": "2023-LOCS",
+    "pdf_page": 2,
+    "bbox": [
+      48.9640007019043,
+      564.8695068359375,
+      300.0230712890625,
+      718.85205078125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Security. HQC has three security levels, namely hqc-128,\nhqc-192, hqc-256, respectively [5], each with different param-\neter sets. Note the proposed LOCS is applicable to all of them.\nSampling of the fixed-wight vectors As shown in Step 3 of\nAlgorithm 1, two fixed-weight vectors are sampled/generated\nfor further computation. These two vectors have the length of\nn and Hamming weight of ω, which means only ω elements\nin each vector are ‘1’s while all other elements are ‘0’s.\nBesides that, the positions/indices of the non-zero elements are\nrandom. Overall, the process of generating the indices and the\nvectors is defined as the “sampling of fixed-weight vectors”.\nFisher-Yates Shuffle. The Fisher–Yates shuffle is an al-\ngorithm for generating a random permutation of a finite\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-LOCS.pdf",
+    "source_sha256": "cd24fa232d7e60523117301faa99d7d9138d8df462e91bd6c1d75f5632c60aeb"
+  },
+  {
+    "evidence_id": "2023-LOCS-P002-B00029",
+    "paper_id": "2023-LOCS",
+    "pdf_page": 2,
+    "bbox": [
+      311.97802734375,
+      51.35450744628906,
+      563.0355834960938,
+      85.22811889648438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "sequence. It was firstly described in [16] and further developed\ninto a modern version in [17]. This algorithm has been proven\nto be able to produce an unbiased permutation (Algorithm 2).\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-LOCS.pdf",
+    "source_sha256": "cd24fa232d7e60523117301faa99d7d9138d8df462e91bd6c1d75f5632c60aeb"
+  },
+  {
+    "evidence_id": "2023-LOCS-P002-B00030",
+    "paper_id": "2023-LOCS",
+    "pdf_page": 2,
+    "bbox": [
+      316.9590148925781,
+      88.98851776123047,
+      538.1294555664062,
+      110.99710083007812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Algorithm 2: The modern version of the Fisher–Yates\nshuffle\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-LOCS.pdf",
+    "source_sha256": "cd24fa232d7e60523117301faa99d7d9138d8df462e91bd6c1d75f5632c60aeb"
+  },
+  {
+    "evidence_id": "2023-LOCS-P002-B00031",
+    "paper_id": "2023-LOCS",
+    "pdf_page": 2,
+    "bbox": [
+      313.4720153808594,
+      136.28883361816406,
+      411.467529296875,
+      146.52015686035156
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1 for i = 0 to n −2 do\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-LOCS.pdf",
+    "source_sha256": "cd24fa232d7e60523117301faa99d7d9138d8df462e91bd6c1d75f5632c60aeb"
+  },
+  {
+    "evidence_id": "2023-LOCS-P002-B00032",
+    "paper_id": "2023-LOCS",
+    "pdf_page": 2,
+    "bbox": [
+      313.8699951171875,
+      148.24476623535156,
+      507.4186096191406,
+      158.56704711914062
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2\nj ←random integer such that i ≤j ≤n;\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-LOCS.pdf",
+    "source_sha256": "cd24fa232d7e60523117301faa99d7d9138d8df462e91bd6c1d75f5632c60aeb"
+  },
+  {
+    "evidence_id": "2023-LOCS-P002-B00033",
+    "paper_id": "2023-LOCS",
+    "pdf_page": 2,
+    "bbox": [
+      313.8699951171875,
+      160.3289031982422,
+      436.48760986328125,
+      170.52206420898438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "3\nexchange A[i] and A[j];\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-LOCS.pdf",
+    "source_sha256": "cd24fa232d7e60523117301faa99d7d9138d8df462e91bd6c1d75f5632c60aeb"
+  },
+  {
+    "evidence_id": "2023-LOCS-P002-B00034",
+    "paper_id": "2023-LOCS",
+    "pdf_page": 2,
+    "bbox": [
+      313.4720153808594,
+      172.42352294921875,
+      337.44183349609375,
+      182.38612365722656
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "4 end\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-LOCS.pdf",
+    "source_sha256": "cd24fa232d7e60523117301faa99d7d9138d8df462e91bd6c1d75f5632c60aeb"
+  },
+  {
+    "evidence_id": "2023-LOCS-P002-B00035",
+    "paper_id": "2023-LOCS",
+    "pdf_page": 2,
+    "bbox": [
+      311.97802734375,
+      186.3434600830078,
+      563.03564453125,
+      243.05709838867188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "III. THE PROPOSED ALGORITHMIC OPERATION FOR\nFIXED-WEIGHT SPARSE VECTOR GENERATION\nFollowing the Fisher–Yates shuffling algorithm, we propose\nthe constant-time fixed-weight sparse vector generating algo-\nrithm, as described in Algorithm 3.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-LOCS.pdf",
+    "source_sha256": "cd24fa232d7e60523117301faa99d7d9138d8df462e91bd6c1d75f5632c60aeb"
+  },
+  {
+    "evidence_id": "2023-LOCS-P002-B00036",
+    "paper_id": "2023-LOCS",
+    "pdf_page": 2,
+    "bbox": [
+      316.9590148925781,
+      246.8175048828125,
+      538.1297607421875,
+      268.8260803222656
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Algorithm 3: Proposed algorithm for the generating\nof the fixed-weight sparse vector of HQC\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-LOCS.pdf",
+    "source_sha256": "cd24fa232d7e60523117301faa99d7d9138d8df462e91bd6c1d75f5632c60aeb"
+  },
+  {
+    "evidence_id": "2023-LOCS-P002-B00037",
+    "paper_id": "2023-LOCS",
+    "pdf_page": 2,
+    "bbox": [
+      313.47198486328125,
+      308.0087890625,
+      412.0465087890625,
+      318.2400817871094
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1 for i = 0 to ω −1 do\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-LOCS.pdf",
+    "source_sha256": "cd24fa232d7e60523117301faa99d7d9138d8df462e91bd6c1d75f5632c60aeb"
+  },
+  {
+    "evidence_id": "2023-LOCS-P002-B00038",
+    "paper_id": "2023-LOCS",
+    "pdf_page": 2,
+    "bbox": [
+      313.8699951171875,
+      320.0929260253906,
+      373.0245666503906,
+      330.28607177734375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2\nh[i] = 1;\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-LOCS.pdf",
+    "source_sha256": "cd24fa232d7e60523117301faa99d7d9138d8df462e91bd6c1d75f5632c60aeb"
+  },
+  {
+    "evidence_id": "2023-LOCS-P002-B00039",
+    "paper_id": "2023-LOCS",
+    "pdf_page": 2,
+    "bbox": [
+      313.47198486328125,
+      332.1875,
+      337.4418029785156,
+      342.15008544921875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "3 end\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-LOCS.pdf",
+    "source_sha256": "cd24fa232d7e60523117301faa99d7d9138d8df462e91bd6c1d75f5632c60aeb"
+  },
+  {
+    "evidence_id": "2023-LOCS-P002-B00040",
+    "paper_id": "2023-LOCS",
+    "pdf_page": 2,
+    "bbox": [
+      313.47198486328125,
+      343.873779296875,
+      413.0444641113281,
+      354.1050720214844
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "4 for i = ω to n −1 do\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-LOCS.pdf",
+    "source_sha256": "cd24fa232d7e60523117301faa99d7d9138d8df462e91bd6c1d75f5632c60aeb"
+  },
+  {
+    "evidence_id": "2023-LOCS-P002-B00041",
+    "paper_id": "2023-LOCS",
+    "pdf_page": 2,
+    "bbox": [
+      313.8699951171875,
+      355.9579162597656,
+      373.0245666503906,
+      366.15106201171875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "5\nh[i] = 0;\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-LOCS.pdf",
+    "source_sha256": "cd24fa232d7e60523117301faa99d7d9138d8df462e91bd6c1d75f5632c60aeb"
+  },
+  {
+    "evidence_id": "2023-LOCS-P002-B00042",
+    "paper_id": "2023-LOCS",
+    "pdf_page": 2,
+    "bbox": [
+      313.47198486328125,
+      368.0534973144531,
+      370.517578125,
+      390.0620422363281
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "6 end\nSwap Step:\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-LOCS.pdf",
+    "source_sha256": "cd24fa232d7e60523117301faa99d7d9138d8df462e91bd6c1d75f5632c60aeb"
+  },
+  {
+    "evidence_id": "2023-LOCS-P002-B00043",
+    "paper_id": "2023-LOCS",
+    "pdf_page": 2,
+    "bbox": [
+      313.47198486328125,
+      391.69476318359375,
+      412.0465087890625,
+      401.9260559082031
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "7 for i = 0 to ω −1 do\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-LOCS.pdf",
+    "source_sha256": "cd24fa232d7e60523117301faa99d7d9138d8df462e91bd6c1d75f5632c60aeb"
+  },
+  {
+    "evidence_id": "2023-LOCS-P002-B00044",
+    "paper_id": "2023-LOCS",
+    "pdf_page": 2,
+    "bbox": [
+      313.8699951171875,
+      403.6498107910156,
+      508.96759033203125,
+      413.9720764160156
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "8\nj ←random integer such that 0 ≤j ≤n;\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-LOCS.pdf",
+    "source_sha256": "cd24fa232d7e60523117301faa99d7d9138d8df462e91bd6c1d75f5632c60aeb"
+  },
+  {
+    "evidence_id": "2023-LOCS-P002-B00045",
+    "paper_id": "2023-LOCS",
+    "pdf_page": 2,
+    "bbox": [
+      313.8699951171875,
+      415.7339172363281,
+      433.0235595703125,
+      425.92706298828125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "9\nexchange h[i] and h[j];\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-LOCS.pdf",
+    "source_sha256": "cd24fa232d7e60523117301faa99d7d9138d8df462e91bd6c1d75f5632c60aeb"
+  },
+  {
+    "evidence_id": "2023-LOCS-P002-B00046",
+    "paper_id": "2023-LOCS",
+    "pdf_page": 2,
+    "bbox": [
+      309.9849853515625,
+      427.8284912109375,
+      412.99755859375,
+      449.8380432128906
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "10 end\nIndex Marking Step:\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-LOCS.pdf",
+    "source_sha256": "cd24fa232d7e60523117301faa99d7d9138d8df462e91bd6c1d75f5632c60aeb"
+  },
+  {
+    "evidence_id": "2023-LOCS-P002-B00047",
+    "paper_id": "2023-LOCS",
+    "pdf_page": 2,
+    "bbox": [
+      309.9849853515625,
+      451.5998840332031,
+      344.88177490234375,
+      461.5624694824219
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "11 j = 0\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-LOCS.pdf",
+    "source_sha256": "cd24fa232d7e60523117301faa99d7d9138d8df462e91bd6c1d75f5632c60aeb"
+  },
+  {
+    "evidence_id": "2023-LOCS-P002-B00048",
+    "paper_id": "2023-LOCS",
+    "pdf_page": 2,
+    "bbox": [
+      309.9849853515625,
+      463.4257507324219,
+      411.4674987792969,
+      473.65704345703125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "12 for i = 0 to n −1 do\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-LOCS.pdf",
+    "source_sha256": "cd24fa232d7e60523117301faa99d7d9138d8df462e91bd6c1d75f5632c60aeb"
+  },
+  {
+    "evidence_id": "2023-LOCS-P002-B00049",
+    "paper_id": "2023-LOCS",
+    "pdf_page": 2,
+    "bbox": [
+      310.3840026855469,
+      475.5099182128906,
+      402.1353454589844,
+      485.6120910644531
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "13\nif h[i] = 1 then\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-LOCS.pdf",
+    "source_sha256": "cd24fa232d7e60523117301faa99d7d9138d8df462e91bd6c1d75f5632c60aeb"
+  },
+  {
+    "evidence_id": "2023-LOCS-P002-B00050",
+    "paper_id": "2023-LOCS",
+    "pdf_page": 2,
+    "bbox": [
+      310.7820129394531,
+      487.4649353027344,
+      390.09759521484375,
+      497.6580810546875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "14\nP[j] = i;\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-LOCS.pdf",
+    "source_sha256": "cd24fa232d7e60523117301faa99d7d9138d8df462e91bd6c1d75f5632c60aeb"
+  },
+  {
+    "evidence_id": "2023-LOCS-P002-B00051",
+    "paper_id": "2023-LOCS",
+    "pdf_page": 2,
+    "bbox": [
+      310.7820129394531,
+      499.419921875,
+      395.18157958984375,
+      509.6130676269531
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "15\nj = j + 1;\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-LOCS.pdf",
+    "source_sha256": "cd24fa232d7e60523117301faa99d7d9138d8df462e91bd6c1d75f5632c60aeb"
+  },
+  {
+    "evidence_id": "2023-LOCS-P002-B00052",
+    "paper_id": "2023-LOCS",
+    "pdf_page": 2,
+    "bbox": [
+      310.38299560546875,
+      511.5155029296875,
+      352.77484130859375,
+      521.4780883789062
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "16\nelse\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-LOCS.pdf",
+    "source_sha256": "cd24fa232d7e60523117301faa99d7d9138d8df462e91bd6c1d75f5632c60aeb"
+  },
+  {
+    "evidence_id": "2023-LOCS-P002-B00053",
+    "paper_id": "2023-LOCS",
+    "pdf_page": 2,
+    "bbox": [
+      309.9849853515625,
+      523.470458984375,
+      337.4418029785156,
+      533.4330444335938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "17 end\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-LOCS.pdf",
+    "source_sha256": "cd24fa232d7e60523117301faa99d7d9138d8df462e91bd6c1d75f5632c60aeb"
+  },
+  {
+    "evidence_id": "2023-LOCS-P002-B00054",
+    "paper_id": "2023-LOCS",
+    "pdf_page": 2,
+    "bbox": [
+      311.97796630859375,
+      541.7384643554688,
+      563.0364990234375,
+      718.85205078125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "In the existing strategy for generating the fixed-weight\nsparse vector [14], the possible duplication of the generated\nindices for non-zero elements will result in extra time and\nresource usage for re-generating a new index to make sure\nall the indices are distinct (as there will be one non-zero\nelement less in the vector if two generated indices are the\nsame). However, by applying the Fisher–Yates shuffling, our\nproposed algorithm is able to avoid this situation since ω non-\nzero elements are already set in the vector in advance. Also,\nthe random numbers generated will make sure those elements\nare placed in random positions and the exchanging operation\ndoesn’t have an impact on the number of the non-zero elements\n(even if two identical indices are generated).\nExample. To better illustrate how our proposed algorithm\nprevents re-generating extra indices, an example is given here.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-LOCS.pdf",
+    "source_sha256": "cd24fa232d7e60523117301faa99d7d9138d8df462e91bd6c1d75f5632c60aeb"
+  },
+  {
+    "evidence_id": "2023-LOCS-P003-B00055",
+    "paper_id": "2023-LOCS",
+    "pdf_page": 3,
+    "bbox": [
+      64.25863647460938,
+      83.58129119873047,
+      173.09423828125,
+      96.92182922363281
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Bit\nSwapper\n128\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-LOCS.pdf",
+    "source_sha256": "cd24fa232d7e60523117301faa99d7d9138d8df462e91bd6c1d75f5632c60aeb"
+  },
+  {
+    "evidence_id": "2023-LOCS-P003-B00056",
+    "paper_id": "2023-LOCS",
+    "pdf_page": 3,
+    "bbox": [
+      139.80255126953125,
+      92.75928497314453,
+      145.9949188232422,
+      96.92182922363281
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "128\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-LOCS.pdf",
+    "source_sha256": "cd24fa232d7e60523117301faa99d7d9138d8df462e91bd6c1d75f5632c60aeb"
+  },
+  {
+    "evidence_id": "2023-LOCS-P003-B00057",
+    "paper_id": "2023-LOCS",
+    "pdf_page": 3,
+    "bbox": [
+      282.5399169921875,
+      108.56951141357422,
+      288.7322998046875,
+      112.7320556640625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "128\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-LOCS.pdf",
+    "source_sha256": "cd24fa232d7e60523117301faa99d7d9138d8df462e91bd6c1d75f5632c60aeb"
+  },
+  {
+    "evidence_id": "2023-LOCS-P003-B00058",
+    "paper_id": "2023-LOCS",
+    "pdf_page": 3,
+    "bbox": [
+      214.17742919921875,
+      92.75928497314453,
+      220.36976623535156,
+      96.92182922363281
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "128\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-LOCS.pdf",
+    "source_sha256": "cd24fa232d7e60523117301faa99d7d9138d8df462e91bd6c1d75f5632c60aeb"
+  },
+  {
+    "evidence_id": "2023-LOCS-P003-B00059",
+    "paper_id": "2023-LOCS",
+    "pdf_page": 3,
+    "bbox": [
+      190.3507080078125,
+      92.75928497314453,
+      196.54307556152344,
+      96.92182922363281
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "128\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-LOCS.pdf",
+    "source_sha256": "cd24fa232d7e60523117301faa99d7d9138d8df462e91bd6c1d75f5632c60aeb"
+  },
+  {
+    "evidence_id": "2023-LOCS-P003-B00060",
+    "paper_id": "2023-LOCS",
+    "pdf_page": 3,
+    "bbox": [
+      57.84600067138672,
+      137.99549865722656,
+      291.1402282714844,
+      147.95809936523438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 1: The proposed fixed-weight sparse vector sampler.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-LOCS.pdf",
+    "source_sha256": "cd24fa232d7e60523117301faa99d7d9138d8df462e91bd6c1d75f5632c60aeb"
+  },
+  {
+    "evidence_id": "2023-LOCS-P003-B00061",
+    "paper_id": "2023-LOCS",
+    "pdf_page": 3,
+    "bbox": [
+      51.035369873046875,
+      160.42237854003906,
+      131.83425903320312,
+      172.93222045898438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "16\nRAM_N\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-LOCS.pdf",
+    "source_sha256": "cd24fa232d7e60523117301faa99d7d9138d8df462e91bd6c1d75f5632c60aeb"
+  },
+  {
+    "evidence_id": "2023-LOCS-P003-B00062",
+    "paper_id": "2023-LOCS",
+    "pdf_page": 3,
+    "bbox": [
+      219.1453857421875,
+      202.96279907226562,
+      226.89166259765625,
+      208.16989135742188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "128\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-LOCS.pdf",
+    "source_sha256": "cd24fa232d7e60523117301faa99d7d9138d8df462e91bd6c1d75f5632c60aeb"
+  },
+  {
+    "evidence_id": "2023-LOCS-P003-B00063",
+    "paper_id": "2023-LOCS",
+    "pdf_page": 3,
+    "bbox": [
+      157.305419921875,
+      196.83346557617188,
+      180.1087188720703,
+      202.52462768554688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "⌈log2n/128⌉\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-LOCS.pdf",
+    "source_sha256": "cd24fa232d7e60523117301faa99d7d9138d8df462e91bd6c1d75f5632c60aeb"
+  },
+  {
+    "evidence_id": "2023-LOCS-P003-B00064",
+    "paper_id": "2023-LOCS",
+    "pdf_page": 3,
+    "bbox": [
+      149.78433227539062,
+      215.148681640625,
+      172.58763122558594,
+      220.83984375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "⌈log2n/128⌉\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-LOCS.pdf",
+    "source_sha256": "cd24fa232d7e60523117301faa99d7d9138d8df462e91bd6c1d75f5632c60aeb"
+  },
+  {
+    "evidence_id": "2023-LOCS-P003-B00065",
+    "paper_id": "2023-LOCS",
+    "pdf_page": 3,
+    "bbox": [
+      226.38790893554688,
+      241.4735107421875,
+      234.1341552734375,
+      246.68060302734375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "128\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-LOCS.pdf",
+    "source_sha256": "cd24fa232d7e60523117301faa99d7d9138d8df462e91bd6c1d75f5632c60aeb"
+  },
+  {
+    "evidence_id": "2023-LOCS-P003-B00066",
+    "paper_id": "2023-LOCS",
+    "pdf_page": 3,
+    "bbox": [
+      226.5968017578125,
+      183.11550903320312,
+      229.19100952148438,
+      188.32260131835938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "7\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-LOCS.pdf",
+    "source_sha256": "cd24fa232d7e60523117301faa99d7d9138d8df462e91bd6c1d75f5632c60aeb"
+  },
+  {
+    "evidence_id": "2023-LOCS-P003-B00067",
+    "paper_id": "2023-LOCS",
+    "pdf_page": 3,
+    "bbox": [
+      79.30905151367188,
+      156.24400329589844,
+      239.07986450195312,
+      172.37509155273438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "7\nShift \nRegister\n128\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-LOCS.pdf",
+    "source_sha256": "cd24fa232d7e60523117301faa99d7d9138d8df462e91bd6c1d75f5632c60aeb"
+  },
+  {
+    "evidence_id": "2023-LOCS-P003-B00068",
+    "paper_id": "2023-LOCS",
+    "pdf_page": 3,
+    "bbox": [
+      48.9640007019043,
+      247.3684844970703,
+      300.0224914550781,
+      257.3310852050781
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 2: Structure of BS component (interacting with RAM h).\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-LOCS.pdf",
+    "source_sha256": "cd24fa232d7e60523117301faa99d7d9138d8df462e91bd6c1d75f5632c60aeb"
+  },
+  {
+    "evidence_id": "2023-LOCS-P003-B00069",
+    "paper_id": "2023-LOCS",
+    "pdf_page": 3,
+    "bbox": [
+      48.96400451660156,
+      269.0384521484375,
+      300.0233154296875,
+      446.9529113769531
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Suppose index 100 is generated at the second iteration during\nthe swap step, then after executing the exchanging operation,\nh[2]=‘0’ and h[100]= ‘1’. After two iterations, index 100 is\ngenerated again, the two elements, h[4] and h[100] will still\nboth be ‘1’ after the swap operation and this will not reduce\nthe number of ‘1’s in the vector.\nTherefore, by keeping the number of non-zero elements in\nthe vector always equal to ω and thus obviating the probability\nof generating extra indices, the proposed algorithm remains\ntime-constancy even though identical indices are generated.\nAlso, by first generating the vector itself and then marking\nall the indices of non-zero elements rather than generating\nthe indices directly, the proposed algorithm is able to present\nthe generated vectors in both two formats for future use, e.g.,\npolynomial multiplication and outputting the secret key.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-LOCS.pdf",
+    "source_sha256": "cd24fa232d7e60523117301faa99d7d9138d8df462e91bd6c1d75f5632c60aeb"
+  },
+  {
+    "evidence_id": "2023-LOCS-P003-B00070",
+    "paper_id": "2023-LOCS",
+    "pdf_page": 3,
+    "bbox": [
+      48.96400451660156,
+      454.6192932128906,
+      300.023193359375,
+      718.85205078125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "IV. LOCS: PROPOSED SAMPLER ARCHITECTURE\nFollowing the proposed algorithm, we further present the\nhardware-implemented LOCS. The proposed sampler contains\nfour major components, namely Random Number Generating\n(RNG) Component, Bit Swapping (BS) Component, Index\nMarking (IM) Component, and Control Unit (CU), respec-\ntively, as shown in Fig. 1. Note that the data flow is 128-bit\nand can be extended to other bit-lengths (such as 32 or 64-bit).\nRNG component. The RNG component is responsible for\ngenerating random numbers used for deriving the indices\nfor non-zero elements, according to Step 8 of the proposed\nAlgorithm 3. The generation of random numbers is realized\nby executing SHAKE-256 using a Keccak wrapper (including\nthe Keccak core and other sub-components such as output\nbuffer and control unit) to achieve the desired output length\nand format. When executing the SHAKE-256 operation, a 128-\nbit long message segment m is used as the seed to generate\nthe random numbers and then sent into the component along\nwith some other parameters like n and ω corresponding to\ndifferent security levels of HQC. The output will be delivered\nin the length of 128-bit to the memory RAM N, where all the\ngenerated random numbers are stored for further usage.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-LOCS.pdf",
+    "source_sha256": "cd24fa232d7e60523117301faa99d7d9138d8df462e91bd6c1d75f5632c60aeb"
+  },
+  {
+    "evidence_id": "2023-LOCS-P003-B00071",
+    "paper_id": "2023-LOCS",
+    "pdf_page": 3,
+    "bbox": [
+      369.83673095703125,
+      83.87593841552734,
+      426.7718505859375,
+      101.18501281738281
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Bit\nExaminer\n128\n16\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-LOCS.pdf",
+    "source_sha256": "cd24fa232d7e60523117301faa99d7d9138d8df462e91bd6c1d75f5632c60aeb"
+  },
+  {
+    "evidence_id": "2023-LOCS-P003-B00072",
+    "paper_id": "2023-LOCS",
+    "pdf_page": 3,
+    "bbox": [
+      437.8055419921875,
+      83.87593841552734,
+      524.7362670898438,
+      103.78263854980469
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Output\nBuffer\n128\nRAM_P\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-LOCS.pdf",
+    "source_sha256": "cd24fa232d7e60523117301faa99d7d9138d8df462e91bd6c1d75f5632c60aeb"
+  },
+  {
+    "evidence_id": "2023-LOCS-P003-B00073",
+    "paper_id": "2023-LOCS",
+    "pdf_page": 3,
+    "bbox": [
+      345.7840576171875,
+      57.64546203613281,
+      463.1908264160156,
+      67.01541900634766
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "⌈log2n/128⌉\n⌈log2n/128⌉\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-LOCS.pdf",
+    "source_sha256": "cd24fa232d7e60523117301faa99d7d9138d8df462e91bd6c1d75f5632c60aeb"
+  },
+  {
+    "evidence_id": "2023-LOCS-P003-B00074",
+    "paper_id": "2023-LOCS",
+    "pdf_page": 3,
+    "bbox": [
+      534.3776245117188,
+      86.70266723632812,
+      556.6036987304688,
+      101.04055786132812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "128\nP\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-LOCS.pdf",
+    "source_sha256": "cd24fa232d7e60523117301faa99d7d9138d8df462e91bd6c1d75f5632c60aeb"
+  },
+  {
+    "evidence_id": "2023-LOCS-P003-B00075",
+    "paper_id": "2023-LOCS",
+    "pdf_page": 3,
+    "bbox": [
+      311.9779968261719,
+      129.53248596191406,
+      563.0364379882812,
+      139.49508666992188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 3: Structure of IM (interacting with RAM h and RAM P).\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-LOCS.pdf",
+    "source_sha256": "cd24fa232d7e60523117301faa99d7d9138d8df462e91bd6c1d75f5632c60aeb"
+  },
+  {
+    "evidence_id": "2023-LOCS-P003-B00076",
+    "paper_id": "2023-LOCS",
+    "pdf_page": 3,
+    "bbox": [
+      336.47198486328125,
+      322.4114685058594,
+      538.5433349609375,
+      332.37408447265625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 4: The internal structure of the bit examiner.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-LOCS.pdf",
+    "source_sha256": "cd24fa232d7e60523117301faa99d7d9138d8df462e91bd6c1d75f5632c60aeb"
+  },
+  {
+    "evidence_id": "2023-LOCS-P003-B00077",
+    "paper_id": "2023-LOCS",
+    "pdf_page": 3,
+    "bbox": [
+      311.9779968261719,
+      338.2115173339844,
+      563.0400390625,
+      718.85205078125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "BS component. The internal structure of the BS component\nis shown in Fig. 2, which consists of a shift register, a position\ncalculator, a swap executor, and a counter. The BS component\nis used for shuffling the vector by swapping the bits at certain\niterations during the swapping step, as stated in Step 9 of\nAlgorithm 2. When executing the swapping operation, it firstly\nsets up the original vector where the first ω bits are ‘1’s\nand writes it to RAM h. Then, the BS component reads the\ngenerated random numbers from RAM N and calculates the\ncorresponding indices by executing modulo n operation. The\ncalculated indices are then sent to the position calculator to\ndetermine the position in RAM h of the corresponding bit,\nas well as the position of the bit corresponds to the current\niteration (which is determined by the counter). After that, the\nswap executor reads two data segments containing the two bits\nmentioned above from RAM h and swaps those two bits, and\nthen writes them back to RAM h. The vectors are shuffled and\nstored in RAM h after the swapping step is done and then are\ndelivered to the IM component to record the indices of non-\nzero elements that can be accessed for other usage. Note here\nthe random numbers are set as 16-bit long since they cover\nthe range from ‘0’ to the biggest n (all three security levels\nof HQC) so that all the possible indices can be obtained.\nIM component. The internal structure of the IM Component\nis shown in Fig. 3, which consists of a Bit Examiner, a Control\nUnit, and an Output Buffer. After it starts to work, the bit\nexaminer reads a memory chunk from RAM h and determines\nif there exists ‘1’ or not. If there exists one or more ‘1’s, the\nexaminer will output the corresponding index (indices) to the\noutput buffer and then set the bit(s) to 0. If there is no ‘1’ in the\nchunk, the bit examiner will output a signal to the control unit\nto calculate the next address to read. When the output buffer\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-LOCS.pdf",
+    "source_sha256": "cd24fa232d7e60523117301faa99d7d9138d8df462e91bd6c1d75f5632c60aeb"
+  },
+  {
+    "evidence_id": "2023-LOCS-P004-B00078",
+    "paper_id": "2023-LOCS",
+    "pdf_page": 4,
+    "bbox": [
+      57.231998443603516,
+      60.40483856201172,
+      554.7686157226562,
+      193.7376708984375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Design\nn\nω\nLUT\nFF\nSlice\nBRAM\nFmax\nLatency\nDelay1\nFailure Probability.∗\nConstant-Time\nExisting Sampler [14]\n17,669\n75\n240\n111\n-\n2\n226\n709\n3.14\n1.1 × 2−11\nNo\nExisting Sampler [14]\n35,581\n114\n229\n112\n-\n2\n220\n1,840\n8.36\n1.1 × 2−9\nNo\nExisting Sampler [14]\n57,673\n149\n234\n117\n-\n2\n228\n2,106\n9.24\n1.1 × 2−12\nNo\nExisting Sampler [14]\n17,669\n75\n316\n124\n-\n2\n223\n3,649\n16.36\n2.8 × 2−199\nNot Strictly\nExisting Sampler [14]\n35,581\n114\n295\n125\n-\n2\n246\n4,200\n17.80\n1.1 × 2−280\nNot Strictly\nExisting Sampler [14]\n57,673\n149\n314\n192\n-\n2.5\n242\n5,935\n24.52\n4.9 × 2−355\nNot Strictly\nProposed Sampler\n17,669\n75\n1,560\n766\n490\n2\n170\n976\n5.45\nN/A\nStrictly Yes\nProposed Sampler\n35,581\n114\n1,553\n761\n444\n3\n185\n1,636\n6.17\nN/A\nStrictly Yes\nProposed Sampler\n57,673\n149\n1,569\n779\n464\n3\n181\n2,268\n8.69\nN/A\nStrictly Yes\nProposed Sampler2\n17,669\n75\n7,004\n4,176\n2,004\n2\n170\n976\n5.45\nN/A\nStrictly Yes\nProposed Sampler2\n35,581\n114\n6,985\n4,148\n1,979\n3\n185\n1,636\n6.17\nN/A\nStrictly Yes\nProposed Sampler2\n57,673\n149\n7,211\n4,173\n1,985\n3\n181\n2,268\n8.69\nN/A\nStrictly Yes\n",
+    "overlapping_table_regions": [
+      "2023-LOCS-P004-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-LOCS.pdf",
+    "source_sha256": "cd24fa232d7e60523117301faa99d7d9138d8df462e91bd6c1d75f5632c60aeb"
+  },
+  {
+    "evidence_id": "2023-LOCS-P004-B00079",
+    "paper_id": "2023-LOCS",
+    "pdf_page": 4,
+    "bbox": [
+      48.9640007019043,
+      202.2615966796875,
+      546.8386840820312,
+      237.13067626953125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Unit for delay: ns.\nUnit for Fmax: MHz.\n∗: Failure probability: the probability that the Sampler fails to generate the vector in constant time.\n1: Delay is calculated as latency×(1/Fmax), where the latency refers to the computation cycles (Keccak core operation cycles are also included).\n2: The performance listed here includes all the components (Keccack is also included). Note the Keccack core of [18] is used in the proposed sampler.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-LOCS.pdf",
+    "source_sha256": "cd24fa232d7e60523117301faa99d7d9138d8df462e91bd6c1d75f5632c60aeb"
+  },
+  {
+    "evidence_id": "2023-LOCS-P004-B00080",
+    "paper_id": "2023-LOCS",
+    "pdf_page": 4,
+    "bbox": [
+      48.9639892578125,
+      243.9204864501953,
+      300.0224304199219,
+      433.2110290527344
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "is full, the content in the buffer (ideally eight different indices\nfor non-zero elements) will be written to the memory RAM P.\nThe structure determining the indices of ‘1’s is depicted in a\nchain of MUXes, where one of the two inputs is the index\nwhile the other is the output from the MUX below, as shown\nin Fig. 4. When a bit is ‘1’, the corresponding MUX will\nselect its index and outputs it to the MUX above; on the other\nhand, if a bit is ‘0’, the MUX will just propagate the output\ndelivered from the MUX below. Here we have an indicator\nno one (in the actual implementation we set it to a binary\nstring of ‘1’s) to indicate that there is no ‘1’ existing. The\ncontrol unit will be notified when the output of the Mux chain\nis equal to no one and calculates the next memory address\nto read once the indicating signal is received. Note the IM\nexamines all the memory addresses even if all the indices have\nbeen marked in order to achieve a constant-time operation.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-LOCS.pdf",
+    "source_sha256": "cd24fa232d7e60523117301faa99d7d9138d8df462e91bd6c1d75f5632c60aeb"
+  },
+  {
+    "evidence_id": "2023-LOCS-P004-B00081",
+    "paper_id": "2023-LOCS",
+    "pdf_page": 4,
+    "bbox": [
+      48.963958740234375,
+      456.76641845703125,
+      300.0267639160156,
+      718.8519897460938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "In this section, we have implemented the proposed sampler\nof Fig. 1, corresponding to different security levels of HQC,\non the FPGA platform. We have also compared the proposed\nsampler with the existing design to verify its efficiency.\nExperimental Setup. The experimental setup is as fol-\nlows: (i) the proposed design was described in VHDL and\nimplemented on the Artix-7 xc7a200t-3 FPGA through Vivado\n2020.2 (after place & route); (ii) we have obtained its imple-\nmentation performance under three security level parameter\nsets of HQC (n = 17, 669, ω = 75; n = 35, 581, ω = 113;\nand n = 57, 637, ω = 149); (iii) the obtained implementation\nresults, including the number of resource usage (LUTs, FFs,\nand BRAMs), maximum frequency (MHz), latency, delay\ntime, and related failure probability are listed in Table I along\nwith those of the existing one [14]; (iv) as the design of\n[14] only reported the resource usage of the sampler core\n(excluding the Keccak), we similar also listed the related\nperformance for the sake of a fair comparison (nevertheless,\nthe implementation results of our full sampler are also listed).\nImplementation Results and Comparison. As shown in\nTable I, the resource utilization of the proposed sampler\nremains stable for different security levels as the main data\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-LOCS.pdf",
+    "source_sha256": "cd24fa232d7e60523117301faa99d7d9138d8df462e91bd6c1d75f5632c60aeb"
+  },
+  {
+    "evidence_id": "2023-LOCS-P004-B00082",
+    "paper_id": "2023-LOCS",
+    "pdf_page": 4,
+    "bbox": [
+      311.97796630859375,
+      243.92042541503906,
+      563.0404663085938,
+      553.5277709960938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "flow in the sampler is fixed and the major difference between\ndifferent security implementations is the number of iterations.\nOn the other hand, the latency of the proposed design increases\nproportionally to ω because the higher number of non-zero\nelements leads to more iterations when generating the indices\nand swapping the corresponding bits.\nBesides that, it is shown that the proposed sampler has\na much lower latency than the existing design, i.e., 66.7%,\n65.3%, and 64.6% less delay time than the existing design for\nhqc-128, hqc-192, and hqc-256, respectively. As the proposed\nsampler is based on the Fisher-Yates shuffle, it requires more\nresource usage than the existing design of [14]. Nevertheless,\nthe existing one of [14] still suffers the probability that it\ncould not complete the generation in a constant time; while\nthe proposed design eliminates all chances of failure and is a\ncompletely time-constant fixed-weight sparse vector sampler.\nMoreover, the proposed sampler is able to generate two forms\nof vectors, namely indices and vectors, which are stored in the\nmemory for further steps of usage (while the existing design\ndoes not provide that). In conclusion, the proposed sampler is\nmore practical for actual usage than the existing one of [14].\nFuture Work and Discussion. The proposed LOCS, to our\nbest knowledge, is the first real hardware-implemented real\nconstant-timing sampler for HQC (also with low-latency). We\nhope the following works can focus more on the actual hard-\nware acceleration of HQC and related side-channel attacks.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-LOCS.pdf",
+    "source_sha256": "cd24fa232d7e60523117301faa99d7d9138d8df462e91bd6c1d75f5632c60aeb"
+  },
+  {
+    "evidence_id": "2023-LOCS-P004-B00083",
+    "paper_id": "2023-LOCS",
+    "pdf_page": 4,
+    "bbox": [
+      311.9779357910156,
+      683.5282592773438,
+      563.0347900390625,
+      718.851806640625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "VII. ACKNOWLEDGEMENT\nThe work of J. Xie was supported by NIST-60NANB20D20\nand NSF SaTC-2020625.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-LOCS.pdf",
+    "source_sha256": "cd24fa232d7e60523117301faa99d7d9138d8df462e91bd6c1d75f5632c60aeb"
+  },
+  {
+    "evidence_id": "2023-LOCS-P005-B00084",
+    "paper_id": "2023-LOCS",
+    "pdf_page": 5,
+    "bbox": [
+      48.963958740234375,
+      67.66051483154297,
+      300.0261535644531,
+      532.9156494140625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "[1] P. W. Shor, “Algorithms for quantum computation: discrete logarithms\nand factoring,” in Proceedings 35th annual symposium on foundations\nof computer science, pp. 124–134, Ieee, 1994.\n[2] K. Basu and et al., “NIST post-quantum cryptography-a hardware\nevaluation study,” Cryptology ePrint Archive, 2019.\n[3] J. Xie et al., “Special session: The recent advance in hardware imple-\nmentation of post-quantum cryptography,” in IEEE VTS, pp. 1–10, 2020.\n[4] “PQC\nStandardization\nProcess:\nAnnouncing\nFour\nCandidates\nto\nbe\nStandardized,\nPlus\nFourth\nRound\nCandidates.”\nhttps://csrc.nist.gov/News/2022/pqc-candidates-to-be-standardized-\nand-round-4.\n[5] C. A. Melchor et al., “Hamming quasi-cyclic (HQC) (NIST Round 3\nSubmission).” https://pqc-hqc.org/index.html.\n[6] A. Wang, W. Tan, K. K. Parhi, and Y. Lao, “Integral sampler and\npolynomial multiplication architecture for lattice-based cryptography,”\n2022.\n[7] W. Tan, A. Wang, Y. Lao, X. Zhang, and K. Parhi, “Low-latency vlsi\narchitectures for modular polynomial multiplication via fast filtering and\napplications to lattice-based cryptography,” 10 2021.\n[8] J. Xie, P. He, and C.-Y. Lee, “CROP: FPGA implementation of high-\nperformance polynomial multiplication in saber kem based on novel\ncyclic-row oriented processing strategy,” in 2021 IEEE 39th Interna-\ntional Conference on Computer Design (ICCD), pp. 130–137, IEEE,\n2021.\n[9] D.-e.-S. Kundi, Y. Zhang, C. Wang, A. Khalid, M. O’Neill, W. Liu,\net al., “Ultra high-speed polynomial multiplications for lattice-based\ncryptography on FPGAs,” IEEE Transactions on Emerging Topics in\nComputing, no. 01, pp. 1–1, 2022.\n[10] S. Bian, M. Hiromoto, and T. Sato, “Filianore: Better multiplier archi-\ntectures for lwe-based post-quantum key exchange,” in DAC, pp. 1–6,\n2019.\n[11] Y. Zhang, C. Wang, D. E. S. Kundi, A. Khalid, M. O’Neill, and W. Liu,\n“An efficient and parallel r-lwe cryptoprocessor,” IEEE Transactions on\nCircuits and Systems II: Express Briefs, vol. 67, no. 5, pp. 886–890,\n2020.\n[12] P. He and et al., “Fpga implementation of compact hardware accelerators\nfor ring-binary-lwe based post-quantum cryptography,” ACM Transac-\ntions on Reconfigurable Technology and Systems, 2022.\n[13] B. J. Lucas and et al., “Lightweight hardware implementation of binary\nring-lwe pqc accelerator,” IEEE Computer Architecture Letters, vol. 21,\nno. 1, pp. 17–20, 2022.\n[14] S. Deshpande, M. Nawan, K. Nawaz, J. Szefer, and C. Xu, “Towards a\nfast and efficient hardware implementation of HQC,” Cryptology ePrint\nArchive, 2022.\n[15] S. Lin and D. J. Costello, Error control coding, vol. 2. Prentice hall\nNew York, 2001.\n[16] R. A. Fisher and F. Yates, Statistical tables for biological, agricultural\nand medical research. Hafner Publishing Company, 1953.\n[17] R. Durstenfeld, “Algorithm 235: Random permutation,” Commun. ACM,\nvol. 7, p. 420, 1964.\n[18] K.\nTeam.\nKeccak\nin\nVHDL:\nHigh-speed\ncore.\nhttps://keccak.team/hardware.html November.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2023/2023-LOCS.pdf",
+    "source_sha256": "cd24fa232d7e60523117301faa99d7d9138d8df462e91bd6c1d75f5632c60aeb"
+  }
+]

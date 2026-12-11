@@ -1,0 +1,80 @@
+based on the FP2 element in a 2-stage pipeline procedure is
+used in the second. The two methods presented in this article
+offer a safe Keccak-256 design. Current implementations are
+outperformed by the suggested 2-stage pipelined structure with
+the FP2 feature.
+III. IMAGE HASHING IMPLEMENTATION
+This section analyses each feature of the approach that we
+used for the Keccak algorithm. Our tool of choice is Quartus II
+ver. 18.3 Standard Edition (SE) and the Intel DE2-115 FPGA
+board in our experiments.
+A. Microprocessor
+The soft-core Nios II microprocessor is entirely imple-
+mented in the FPGA. It offers ﬂexibility and real-time
+functionality for cost-sensitive. It is rated suitable for the
+majority of embedded applications. Three different Nios II
+microprocessor designs are available: Nios II/economy, Nios
+II/standard, and Nios II/fast. Nios II/economy is reasonable for
+a modest version, and Nios II/standard is geared for enhanced
+performance. The Nios II/fast is designed for maximum perfor-
+mance, which can be changed by using accelerator hardware,
+custom elements, and improved bandwidth switch fabrics.
+We use the NIOS II/fast microprocessor in our research.
+Custom elements, a 6-stage pipeline to obtain the highest
+DMIPS/MHz, an external controller, and necessary hardware
+to enhance arithmetic performance are processed to create its
+main features [6].
+B. Floating Point Hardware 2 (FP2)
+The ﬂoating point element may be dropped if Nios II does
+not utilize ﬂoating point region since it uses more resources
+overall. Our code can be periodically revised to condense or
+eliminate divided methods. We can compute the inverse and
+perform a multiplication operation at the essential speed of
+our code, for example, if our algorithm demands division by
+a particular amount. The implementations of custom elements
+offer negate, absolute, minimum, maximum, and comparisons.
+As it offers a low clock cycle computation, more appropriate
+acceleration, and a smaller footprint device, Intel recommends
+FP2 over the FPH1 legacy. Furthermore, although accurate
+rounding is not an IEEE 754-established rounding mode, the
+FP2 element maintains FPH1 functions and them [7].
+C. Keccak System Core
+FP2 is supported by the Nios II microprocessor. Imple-
+mentations with a meagre cycle count are offered via the
+FP2 element. The basic level of ﬂoating-point custom ele-
+ments consists of functions for subtraction, addition, square
+root integer to ﬂoat conversion, ﬂoat to integer conversion,
+multiplication, and division. Figure
+1 depicts our Keccak-
+256 approach design. Architecture components include a Zero
+State, the bitrate Xor Input, a Control Unit, a Counter, and a
+Keccak Round. The original zero states, which are kept in the
+Zero State component, are appropriate for the ﬁrst iteration of
+the Keccak.
+Any time a multi-block message is handled, the multiplexer
+provides feedback. The bitrate Xor Input component processes
+the output bits of the padding operation from the Input block
+along with the XOR bits of the bitrate status matrix. The
+Control Unit is responsible for controlling, coordinating, and
+transmitting the structure’s data ﬂow. A control signal from
+the Control Unit activates the counter. The Keccak Round
+component is shown in the section that follows.
+Fig. 1. Design Technique for the Keccak-256 System.
+D. The Pipelined Method
+Each of the 24 permutation rounds in the Keccak consists
+of theta, rho, pi, chi, and iota, ﬁve successive phases, signiﬁed
+as θ, ρ, π, χ and ι equally. Keccak uses the state array
+for each step and updates it after performing the relevant
+state operation. The 2-stage pipelined structure of the Keccak
+Round is seen in Figure 2.
+Fig. 2. The Pipelined Method of the Keccak.
+There is a multiplexer 2-to-1 for the feedback at the be-
+ginning of the round. Using the pipelined method, we input
+each register independently. Between 2 areas, the ﬁrst register
+is situated π and χ to cut the essential path’s isolation in
+half. At the conclusion of the round, immediately before the
+feedback unit, the second register is added. The two registers
+are controlled by the clock and reset signals. The Round
+Constant Generator generated the round constants shown in
+Table I that are used in the ι operation.
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 11:04:27 UTC from IEEE Xplore.  Restrictions apply. 

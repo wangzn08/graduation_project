@@ -1,0 +1,170 @@
+implementation achieves approximately a 95% reduction in
+clock cycles for KeyGen, Encaps, and Decaps. This consistent
+enhancement across various operations and security levels
+highlights the efficacy of the optimization techniques integrated
+inside TYRCA. In TYRCA, compared to the original HQC
+implementation, the instruction memory usage is reduced by
+4916 B for HQC-128, 4716 B for HQC-192, and 4852 B for
+HQC-256. The observed reduction in code size is due to the
+replacement of entire code sections with single instructions
+invoking TYRCA operations.
+B. Area Overehead
+Table VI presents the resource utilization on the Kintex-7
+FPGA. Among all the accelerators, the Keccak Unit presents
+the largest area, which was expected due to the additional
+1600-bit register required to store its internal state. TYRCA
+occupies less than 30% of the total SoC area. The R-Unit,
+while occupying less than 10% of the total area, is the one that
+provides the highest performance gain, as shown in Table III.
+TABLE VI: Resource utilization (Kintex-7 FPGA)
+LUT
+Registers
+BRAM
+SoC top-level
+33,701
+21,806
+148
+⋄TYRCA Wrapper
+8,894
+3,710
+0
+• Accelerators
+8,819
+3,547
+0
+◦Keccak
+5,418
+1,628
+0
+◦R-Unit
+905
+255
+0
+◦RS-decoder
+222
+0
+0
+• CV-X-IF Controller
+75
+163
+0
+C. Comparison with related works
+Table VII presents a comparative analysis of resource utilization
+and speed-up percentages between our approach and [6], which
+is the only work that proposes a loosely-coupled approach, pre-
+senting different accelerators for selected HQC sub-functions.
+To enable comprehensive FPGA design comparisons tailored
+for specific targets, we utilize the equivalent slice (eSlice)
+metric. This metric integrates the contribution of lookup tables
+(LUTs), flip-flops (FFs), and block memories (BRAMs). Unlike
+exact slice counts, eSlice provides a standardized benchmark
+across diverse FPGA platforms. In the context of Xilinx 7-
+Series FPGAs, a slice comprises four 6-input LUTs and eight
+FFs. Each BRAM36 can store up to 32 Kib of data, contributing
+to the eSlice count based on its storage capacity converted
+into LUT equivalents. The formulation for eSlices is expressed
+as eSlices = max
+ LUT
+4
++ BRAM × 128, FF
+8
+	
+. This approach
+aligns with the methodology outlined in [5].
+TABLE VII: Resources, speed-up and efficiency comparison
+Ref.
+LUT/FF/
+eSlice
+Speed-up [%]
+Speed-up/
+BRAM
+K/E/D
+eSlices
+[6]
+7920/2370/3
+2364
+99/99.05/97.2
+41.8/41.9/41.1
+round 3
+OURS
+8894/3710/0
+2224
+95.29/95.27/94.6
+42.8/42.8/42.5
+round 4
+OURS
+3464/3168/0
+866
+94.1/93.89/93.63
+108.6/108.4/
+w/o Keccak
+round 4
+108.1
+It is important to note that TYRCA is implementing the
+latest version of HQC. Thus, direct latency and clock cycle
+comparisons are not entirely equitable. To facilitate a fairer
+comparison, we introduce speed-up/eSlices, the ratio of speed-
+up percentages achieved by the two implementations, nor-
+malized by eSlices. This normalization method helps mitigate
+disparities arising from different HQC versions, providing a
+relative measure independent of specific implementation de-
+tails. The higher the speed-up/eSlices ratio, the better it is.
+As demonstrated in Table VII, our results are better than
+those of [6], especially in the case in which Keccak is not
+accelerated. The three values reported in the speed-up and
+speed-up/eSlices columns refer to KeyGen, Encaps, and Decaps
+functions. TYRCA performances and resource occupation are
+also reported without considering the Keccak accelerator, this
+being the accelerator that occupies the largest area, but not the
+one that is providing the highest performance gain. In this case,
+the normalized speed-up is more than doubled.
+VI. CONCLUSIONS
+HQC is an emerging algorithm in the context of PQC, that
+is lacking of efficient hardware implementations. This is even
+more true since the release of the latest version which offers
+fewer opportunities for optimization. We proposed TYRCA,
+a tightly-coupled acceleration solution for RISC-V architec-
+tures based on the CV-X-IF, that offers a seamless integra-
+tion for extending RISC-V ISA. Experimental results confirm
+TYRCA’s effectiveness, achieving an execution time reduction
+of 94% to 96% across HQC-128, HQC-192, and HQC-256.
+This underscores TYRCA’s potential in robust post-quantum
+cryptography, establishing a new standard in HQC hardware
+implementations.
+REFERENCES
+[1] D. Ott, C. Peikert, and et al., “Identifying Research Challenges in Post
+Quantum Cryptography Migration and Cryptographic Agility,” CoRR,
+vol. abs/1909.07353, 2019.
+[2] G. Alagic, D. Apon, and et Al., “Status Report on the Third Round of the
+NIST Post-Quantum Cryptography Standardization Process,” tech. rep.,
+National Institute of Standards and Technology (NIST), July 2022. The
+original report has been updated by an errata update, NIST IR 8413-upd1.
+Planning Note (09/29/2022).
+[3] S. Deshpande, C. Xu, M. Nawan, K. Nawaz, and J. Szefer, “Fast and
+Efficient Hardware Implementation of HQC.” Cryptology ePrint Archive,
+Paper 2022/1183, 2022. https://eprint.iacr.org/2022/1183.
+[4] C. Aguilar-Melchor, J.-C. Deneuville, A. Dion, J. Howe, R. Malmain,
+V. Migliore, M. Nawan, and K. Nawaz, “Towards Automating Crypto-
+graphic Hardware Implementations: A Case Study of HQC,” in Code-
+Based Cryptography Workshop, pp. 62–76, Springer, 2022.
+[5] F. Antognazza, A. Barenghi, G. Pelosi, and R. Susella, “A High Efficiency
+Hardware Design for the Post-Quantum KEM HQC,” in 2024 IEEE
+International Symposium on Hardware Oriented Security and Trust
+(HOST), pp. 431–441, 2024.
+[6] M. Schoffel, J. Feldmann, and N. Wehn, “Code-based Cryptography in
+IoT: A HW/SW Co-Design of HQC,” in 2022 IEEE 8th World Forum on
+Internet of Things (WF-IoT), pp. 1–7, 2022.
+[7] C. Li, S. Song, J. Tian, Z. Wang, and C. K. Koc, “An Efficient
+Hardware Design for Fast Implementation of HQC,” in 2023 IEEE 36th
+International System-on-Chip Conference (SOCC), pp. 1–6, 2023.
+[8] “CV-X-IF eXtension Interface.” https://docs.openhwgroup.org/projects/
+openhw-group-core-v-xif/en/latest/x ext.html. Accessed: April 3, 2024.
+[9] C. A. Melchor, N. Aragon, S. Bettaieb, L. Bidoux, O. Blazy, J.-
+C. Deneuville, P. Gaborit, E. Persichetti, G. Zemor, and I. Bourges,
+“Hamming Quasi-Cyclic (HQC) Fourth Round Version.” Online, 2024.
+Updated version 23/02/2024.
+[10] G. Bertoni, J. Daemen, M. Peeters, G. V. Assche, and V. K. Ronny, “FIPS
+PUB 202 - SHA-3 Standard: Permutation-Based Hash and Extendable-
+Output Functions,” 2015.
+[11] O. Group, CV32E40X User Manual, 2024. Accessed: 2024-06-11.
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 10:43:39 UTC from IEEE Xplore.  Restrictions apply. 

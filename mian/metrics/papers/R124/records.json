@@ -1,0 +1,345 @@
+{
+  "paper": {
+    "paper_id": "R124",
+    "title": "A Systematic Reed-Solomon Encoder with Arbitrary Parity Positions",
+    "source_pdf": "references/RS/R124-2009.pdf",
+    "source_sha256": "f4653e2ce3a25656fef463d9d45a584f1c3aa9d84bfc3c2fc7e45a68e38e4ea9",
+    "pdf_pages": 4,
+    "tables": 0,
+    "rows": 0,
+    "metric_cells": 0,
+    "source_statements": 23,
+    "scanned_pages": [],
+    "bibliography_count": 4,
+    "record_status": "source_statements_available"
+  },
+  "tables": [],
+  "measurements": [],
+  "bibliography": {
+    "1": {
+      "reference_key": "1",
+      "bibliography_text": "ATSC–M/H Standard, Part 2 – RF/Transmission System Characteristics (A/153, Part 2:2009), Advanced Television Systems Committee W.D., Rev. 13, Mar. 2009.",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "2": {
+      "reference_key": "2",
+      "bibliography_text": "R. Horn and C. Johnson, Matrix Analysis. Cambridge Univ. Press, 1985.",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "3": {
+      "reference_key": "3",
+      "bibliography_text": "F. D. Parker, “Inverses of Vandermonde Matrices,” The American Math- ematical Monthly, vol. 71, pp. 410–411, Apr. 1964.",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "4": {
+      "reference_key": "4",
+      "bibliography_text": "R. Chien, “Cyclic Decoding Procedures for Bose–Chaudhuri– Hocquenghem Codes,” IEEE Transactions on Information Theory, vol. 10, no. 4, pp. 357–363, Oct. 1964. This full text paper was peer reviewed at the direction of IEEE Communications Society subject matter experts for publication in the IEEE \"GLOBECOM\" 2009 proceedings. 978-1-4244-4148-8/09/$25.00 ©2009",
+      "matched_archive_ids": [],
+      "match_method": null
+    }
+  },
+  "source_statements": [
+    {
+      "paper_id": "R124",
+      "pdf_page": 1,
+      "bbox": [
+        48.96039962768555,
+        372.482421875,
+        300.0587158203125,
+        705.626953125
+      ],
+      "text": "Reed–Solomon (RS) codes are used for forward error cor-\nrection in a wide range of applications, ranging from storage\nsystems over digital communications to deep-space explo-\nration. In general, in a RS code of length n and dimension\nk, deﬁned over a ﬁnite ﬁeld IF2m, a codeword of length n\nsymbols is encoded from k data symbols, consisting of m\nbits per symbol. Due to the linearity of RS codes, encoding\ncan be done systematically, i.e., a block of 2t = n −k\nparity symbols is simply pre– or appended to the unaltered\nblock of k data symbols. The advantage of this technique is\nthat after error correction, the receiver can easily extract the\ndata symbols from the codeword without any post-processing.\nFurthermore, very efﬁcient hardware implementations using\nbasic shift register circuits are available for such systematic\nReed–Solomon encoders.\nIn the current working draft [1] of the upcoming ATSC\nMobile/Handheld Digital Television Standard (ATSC–M/H),\na systematic t = 10-error-correcting Reed–Solomon code of\nlength n = 207 bytes and dimension k = n −2t = 187\nbytes, deﬁned over the ﬁnite ﬁeld IF256, is intended for forward\nerror correction. Due to backward compatibility requirements\nto already deployed legacy ATSC receivers, a RS encoder\nfor the new ATSC–M/H standard must be able to produce\ndifferent encoding mappings depending on the type of ATSC\ndata to be transmitted. In an ATSC legacy mode, the so-called\nmain service data packets of size k bytes shall be encoded\nto regular systematic Reed–Solomon codewords by adding\n2t = 20 parity bytes to the end of each packet, i.e.,\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R124",
+      "pdf_page": 1,
+      "bbox": [
+        311.9725646972656,
+        213.83106994628906,
+        563.0410766601562,
+        343.7623596191406
+      ],
+      "text": "This can easily be done with regular systematic RS encoders\nin form of simple shift register circuits as depicted in Fig.\n1, which are widely available today. Due to the chosen ﬁeld\nIF256 = IF28 with m = 8, symbols are equal to bytes.\nFor data packets belonging to new ATSC–M/H services, a\nmore advanced transmission system is deﬁned in the ATSC–\nM/H working draft. In particular, a different Reed–Solomon\nencoding is to be performed during the post-processing stage\nof this system. As described in Section 5.3.2.9 and Table A.1\nof [1], the 2t RS parity bytes are supposed to be inserted at\npredeﬁned positions within the codewords, for example\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R124",
+      "pdf_page": 1,
+      "bbox": [
+        311.9710693359375,
+        374.6984558105469,
+        563.0454711914062,
+        600.28173828125
+      ],
+      "text": "In order for these codewords to be correctly decoded by RS\ndecoders in legacy receivers, they must be valid RS codewords\naccording to the original deﬁnition in the ATSC standard.\nGenerating ˜cRS by a simple re-ordering of cRS would produce\nillegal codewords and result in decoding errors at legacy\nreceivers. Hence, a modiﬁed Reed–Solomon encoder must\nbe used to explicitly produce such codewords. Because the\nunaltered data bytes Iℓ, ℓ= 0, . . . , k −1, are still visible\nwithin the codewords ˜cRS, this code can be referred to as a\nsystematic code.\nIn this report, a Reed–Solomon encoder which efﬁciently\nproduces codewords with arbitrary parity positions according\nto any predeﬁned pattern is derived and designed. We start\nwith a general description of systematic Reed–Solomon codes\nin Section 2, followed by the derivation of the parity-check\nmatrix of a systematic RS code with arbitrary parity positions\nin Section 3. In the last Section 4, we ﬁnd an expression to\ncalculate the actual parity symbols and present an efﬁcient\nhardware design of an encoder for such a code.\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R124",
+      "pdf_page": 2,
+      "bbox": [
+        49.333333333333336,
+        85.66666666666667,
+        563.6666666666666,
+        97.0
+      ],
+      "text": "and elements Of finite field Fq, where is the size ln order t0 find an expression for the parity symbols 尸 of",
+      "kind": "source_statement",
+      "status": "ocr_source_statement"
+    },
+    {
+      "paper_id": "R124",
+      "pdf_page": 2,
+      "bbox": [
+        58.666666666666664,
+        109.66666666666667,
+        484.3333333333333,
+        119.0
+      ],
+      "text": "and dlmension the field be defined _ 1 within a codeword, e.g.",
+      "kind": "source_statement",
+      "status": "ocr_source_statement"
+    },
+    {
+      "paper_id": "R124",
+      "pdf_page": 2,
+      "bbox": [
+        49.333333333333336,
+        179.33333333333334,
+        562.6666666666666,
+        189.66666666666666
+      ],
+      "text": "are consecuuve Of the primltive element a of IFq and H = （ 8 ）",
+      "kind": "source_statement",
+      "status": "ocr_source_statement"
+    },
+    {
+      "paper_id": "R124",
+      "pdf_page": 2,
+      "bbox": [
+        312.0,
+        278.0,
+        508.3333333333333,
+        287.3333333333333
+      ],
+      "text": "be expressed in terms Of 7 / and some matrix 月",
+      "kind": "source_statement",
+      "status": "ocr_source_statement"
+    },
+    {
+      "paper_id": "R124",
+      "pdf_page": 2,
+      "bbox": [
+        161.66666666666666,
+        473.6666666666667,
+        563.0,
+        483.3333333333333
+      ],
+      "text": "7 尸 PI （ 4 ） the storage requirement for H on the one hand and the",
+      "kind": "source_statement",
+      "status": "ocr_source_statement"
+    },
+    {
+      "paper_id": "R124",
+      "pdf_page": 2,
+      "bbox": [
+        49.333333333333336,
+        493.3333333333333,
+        300.0,
+        502.6666666666667
+      ],
+      "text": "Combimng Equations （ 2 ） and （ 4 ） a systematic parity-check",
+      "kind": "source_statement",
+      "status": "ocr_source_statement"
+    },
+    {
+      "paper_id": "R124",
+      "pdf_page": 2,
+      "bbox": [
+        312.3333333333333,
+        557.3333333333334,
+        562.6666666666666,
+        566.6666666666666
+      ],
+      "text": "and a Vandermonde vector 丛 consisting Of 2t consecutive",
+      "kind": "source_statement",
+      "status": "ocr_source_statement"
+    },
+    {
+      "paper_id": "R124",
+      "pdf_page": 2,
+      "bbox": [
+        312.3333333333333,
+        631.6666666666666,
+        544.0,
+        641.0
+      ],
+      "text": "Of degree 一 1 and coefficient vector with the element",
+      "kind": "source_statement",
+      "status": "ocr_source_statement"
+    },
+    {
+      "paper_id": "R124",
+      "pdf_page": 2,
+      "bbox": [
+        77.0,
+        637.0,
+        299.6666666666667,
+        647.3333333333334
+      ],
+      "text": "llsys = 月 H, and hence 尸 = BJt 」 （ 6 ）",
+      "kind": "source_statement",
+      "status": "ocr_source_statement"
+    },
+    {
+      "paper_id": "R124",
+      "pdf_page": 2,
+      "bbox": [
+        49.0,
+        692.6666666666666,
+        557.0,
+        702.0
+      ],
+      "text": "Vandermonde matrix is 0f full rank and nonsmgular (see page 201 ）",
+      "kind": "source_statement",
+      "status": "ocr_source_statement"
+    },
+    {
+      "paper_id": "R124",
+      "pdf_page": 2,
+      "bbox": [
+        49.333333333333336,
+        704.6666666666666,
+        299.6666666666667,
+        714.0
+      ],
+      "text": "29 in [ 2 ] ） Consequently, 月 will be nonsingular and its",
+      "kind": "source_statement",
+      "status": "ocr_source_statement"
+    },
+    {
+      "paper_id": "R124",
+      "pdf_page": 3,
+      "bbox": [
+        312.0,
+        223.66666666666666,
+        562.6666666666666,
+        233.0
+      ],
+      "text": "the inner product 0f the 丿 -th row of H and the codeword 0",
+      "kind": "source_statement",
+      "status": "ocr_source_statement"
+    },
+    {
+      "paper_id": "R124",
+      "pdf_page": 3,
+      "bbox": [
+        49.0,
+        566.6666666666666,
+        300.0,
+        576.6666666666666
+      ],
+      "text": "will be called “ ． 0 / oc 0 and the polynomal (@) 讠 0",
+      "kind": "source_statement",
+      "status": "ocr_source_statement"
+    },
+    {
+      "paper_id": "R124",
+      "pdf_page": 4,
+      "bbox": [
+        48.957916259765625,
+        58.40956115722656,
+        300.0178527832031,
+        142.87234497070312
+      ],
+      "text": "In summary, from Eq. (24), the following terms are required\nto calculate the parity symbols Pj:\n1) the data vector \u0010I with zero-padded parity positions ij,\n2) the term (1 −x)−1 for nonzero values of x ∈IFq\\{0},\n3) the term Λ′(x)−1, evaluated at x = αij, j = 0, . . . , 2t−1,\nand\n4) the term Λ(x)x−1, evaluated at x = αℓ, ℓ= 0, . . . , n −1.\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R124",
+      "pdf_page": 4,
+      "bbox": [
+        48.95252990722656,
+        148.2459716796875,
+        300.05487060546875,
+        327.25213623046875
+      ],
+      "text": "The values of the term (1−x)−1, for x ∈IFq, can be computed\nahead of time and stored in a sequence of memory elements,\nfor example a shift register. Because each parity symbol Pj\nevaluates this term at a different element x = αij−ℓ, all\nmemory elements of such a shift register must be accessible\nat all times. Also, due to the arbitrary parity positions ij, the\nsequence\n\u0004\nαij−ℓ\u0005\n, ℓ= 0, . . . , n −1, may take on any of the\nq −1 nonzero values of IFq, thus the shift register must be\nof size q −1. Additionally, the register containing the element\nwith exponent 0, i.e. (1 −α0)−1, must be set to 0 to prevent\nnumerical instability and avoid additional logic switches.\nThe next step is to do an efﬁcient evaluation of the terms\nΛ′(x)−1 at x = αij, j = 0, . . . , 2t −1 and Λ(x)x−1 at x =\nαℓ, ℓ= 0, . . . , n −1. For ﬁnite ﬁelds IFq with the restriction\nof the size q = 2m, a comparison of the expressions for\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R124",
+      "pdf_page": 4,
+      "bbox": [
+        48.959999084472656,
+        409.803955078125,
+        300.0299072265625,
+        457.2301330566406
+      ],
+      "text": "for i = 0, . . . , t −1. Thus, the evaluation of the term Λ′(x)\nis a byproduct of the evaluation of Λ(x)x−1. The value of\nΛ′(x) is then simply inverted to get Λ′(x)−1. A very efﬁcient\narchitecture for simultaneously evaluating Λ′(x) and Λ(x)x−1\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R124",
+      "pdf_page": 4,
+      "bbox": [
+        48.95661926269531,
+        459.21551513671875,
+        300.00616455078125,
+        505.04315185546875
+      ],
+      "text": "is a combined Chien search [4] circuit as shown in Fig. 3.\nIf the memory elements are initialized with the coefﬁcients\nλ0, . . . , λ2t, this circuit will output the values of Λ′(αℓ) and\nΛ(αℓ)α−ℓwith each clock cycle ℓ= 0, . . . , n −1.\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R124",
+      "pdf_page": 4,
+      "bbox": [
+        54.08100128173828,
+        711.5609130859375,
+        291.71514892578125,
+        722.3080444335938
+      ],
+      "text": "Fig. 3.\nChien search circuit simultaneously evaluating Λ′(x) and Λ(x)\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R124",
+      "pdf_page": 4,
+      "bbox": [
+        311.968994140625,
+        129.88844299316406,
+        563.0165405273438,
+        166.64614868164062
+      ],
+      "text": "Input: Data vector \u0010I with zero-padded parity positions ij\nRequired: Values (1−αij−ℓ)−1 for all (ij −ℓ) = 0, . . . , q−2\nRequired: Chien search evaluation for Λ(x)x−1 and Λ′(x)−1\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R124",
+      "pdf_page": 4,
+      "bbox": [
+        311.9791259765625,
+        642.8568115234375,
+        563.0636596679688,
+        722.6544799804688
+      ],
+      "text": "[1] ATSC–M/H Standard, Part 2 – RF/Transmission System Characteristics\n(A/153, Part 2:2009), Advanced Television Systems Committee W.D.,\nRev. 13, Mar. 2009.\n[2] R. Horn and C. Johnson, Matrix Analysis. Cambridge Univ. Press, 1985.\n[3] F. D. Parker, “Inverses of Vandermonde Matrices,” The American Math-\nematical Monthly, vol. 71, pp. 410–411, Apr. 1964.\n[4] R.\nChien,\n“Cyclic\nDecoding\nProcedures\nfor\nBose–Chaudhuri–\nHocquenghem Codes,” IEEE Transactions on Information Theory,\nvol. 10, no. 4, pp. 357–363, Oct. 1964.\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    }
+  ]
+}

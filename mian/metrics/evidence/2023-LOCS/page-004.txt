@@ -1,0 +1,240 @@
+TABLE I: Comparison of the Implementation Results
+Design
+n
+ω
+LUT
+FF
+Slice
+BRAM
+Fmax
+Latency
+Delay1
+Failure Probability.∗
+Constant-Time
+Existing Sampler [14]
+17,669
+75
+240
+111
+-
+2
+226
+709
+3.14
+1.1 × 2−11
+No
+Existing Sampler [14]
+35,581
+114
+229
+112
+-
+2
+220
+1,840
+8.36
+1.1 × 2−9
+No
+Existing Sampler [14]
+57,673
+149
+234
+117
+-
+2
+228
+2,106
+9.24
+1.1 × 2−12
+No
+Existing Sampler [14]
+17,669
+75
+316
+124
+-
+2
+223
+3,649
+16.36
+2.8 × 2−199
+Not Strictly
+Existing Sampler [14]
+35,581
+114
+295
+125
+-
+2
+246
+4,200
+17.80
+1.1 × 2−280
+Not Strictly
+Existing Sampler [14]
+57,673
+149
+314
+192
+-
+2.5
+242
+5,935
+24.52
+4.9 × 2−355
+Not Strictly
+Proposed Sampler
+17,669
+75
+1,560
+766
+490
+2
+170
+976
+5.45
+N/A
+Strictly Yes
+Proposed Sampler
+35,581
+114
+1,553
+761
+444
+3
+185
+1,636
+6.17
+N/A
+Strictly Yes
+Proposed Sampler
+57,673
+149
+1,569
+779
+464
+3
+181
+2,268
+8.69
+N/A
+Strictly Yes
+Proposed Sampler2
+17,669
+75
+7,004
+4,176
+2,004
+2
+170
+976
+5.45
+N/A
+Strictly Yes
+Proposed Sampler2
+35,581
+114
+6,985
+4,148
+1,979
+3
+185
+1,636
+6.17
+N/A
+Strictly Yes
+Proposed Sampler2
+57,673
+149
+7,211
+4,173
+1,985
+3
+181
+2,268
+8.69
+N/A
+Strictly Yes
+Unit for delay: ns.
+Unit for Fmax: MHz.
+∗: Failure probability: the probability that the Sampler fails to generate the vector in constant time.
+1: Delay is calculated as latency×(1/Fmax), where the latency refers to the computation cycles (Keccak core operation cycles are also included).
+2: The performance listed here includes all the components (Keccack is also included). Note the Keccack core of [18] is used in the proposed sampler.
+is full, the content in the buffer (ideally eight different indices
+for non-zero elements) will be written to the memory RAM P.
+The structure determining the indices of ‘1’s is depicted in a
+chain of MUXes, where one of the two inputs is the index
+while the other is the output from the MUX below, as shown
+in Fig. 4. When a bit is ‘1’, the corresponding MUX will
+select its index and outputs it to the MUX above; on the other
+hand, if a bit is ‘0’, the MUX will just propagate the output
+delivered from the MUX below. Here we have an indicator
+no one (in the actual implementation we set it to a binary
+string of ‘1’s) to indicate that there is no ‘1’ existing. The
+control unit will be notified when the output of the Mux chain
+is equal to no one and calculates the next memory address
+to read once the indicating signal is received. Note the IM
+examines all the memory addresses even if all the indices have
+been marked in order to achieve a constant-time operation.
+V. IMPLEMENTATION AND COMPARISON
+In this section, we have implemented the proposed sampler
+of Fig. 1, corresponding to different security levels of HQC,
+on the FPGA platform. We have also compared the proposed
+sampler with the existing design to verify its efficiency.
+Experimental Setup. The experimental setup is as fol-
+lows: (i) the proposed design was described in VHDL and
+implemented on the Artix-7 xc7a200t-3 FPGA through Vivado
+2020.2 (after place & route); (ii) we have obtained its imple-
+mentation performance under three security level parameter
+sets of HQC (n = 17, 669, ω = 75; n = 35, 581, ω = 113;
+and n = 57, 637, ω = 149); (iii) the obtained implementation
+results, including the number of resource usage (LUTs, FFs,
+and BRAMs), maximum frequency (MHz), latency, delay
+time, and related failure probability are listed in Table I along
+with those of the existing one [14]; (iv) as the design of
+[14] only reported the resource usage of the sampler core
+(excluding the Keccak), we similar also listed the related
+performance for the sake of a fair comparison (nevertheless,
+the implementation results of our full sampler are also listed).
+Implementation Results and Comparison. As shown in
+Table I, the resource utilization of the proposed sampler
+remains stable for different security levels as the main data
+flow in the sampler is fixed and the major difference between
+different security implementations is the number of iterations.
+On the other hand, the latency of the proposed design increases
+proportionally to ω because the higher number of non-zero
+elements leads to more iterations when generating the indices
+and swapping the corresponding bits.
+Besides that, it is shown that the proposed sampler has
+a much lower latency than the existing design, i.e., 66.7%,
+65.3%, and 64.6% less delay time than the existing design for
+hqc-128, hqc-192, and hqc-256, respectively. As the proposed
+sampler is based on the Fisher-Yates shuffle, it requires more
+resource usage than the existing design of [14]. Nevertheless,
+the existing one of [14] still suffers the probability that it
+could not complete the generation in a constant time; while
+the proposed design eliminates all chances of failure and is a
+completely time-constant fixed-weight sparse vector sampler.
+Moreover, the proposed sampler is able to generate two forms
+of vectors, namely indices and vectors, which are stored in the
+memory for further steps of usage (while the existing design
+does not provide that). In conclusion, the proposed sampler is
+more practical for actual usage than the existing one of [14].
+Future Work and Discussion. The proposed LOCS, to our
+best knowledge, is the first real hardware-implemented real
+constant-timing sampler for HQC (also with low-latency). We
+hope the following works can focus more on the actual hard-
+ware acceleration of HQC and related side-channel attacks.
+VI. CONCLUSION
+This paper presents a novel hardware-implemented fixed-
+weight sampler for HQC with real constant-time operation
+(first work in the literature). We have presented the pro-
+posed constant-timing algorithmic process based on the Fisher-
+Yates shuffling for vector generation. Then, the details of
+the structure of the hardware sampler based on the proposed
+algorithm are provided. Finally, the implementation results
+of the proposed design and the comparison are presented to
+confirm the efficiency of the proposed design.
+VII. ACKNOWLEDGEMENT
+The work of J. Xie was supported by NIST-60NANB20D20
+and NSF SaTC-2020625.

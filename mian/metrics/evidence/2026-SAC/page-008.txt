@@ -1,0 +1,68 @@
+8
+N. Pandey et al.
+Table 1: Parameter sets for HQC. n is the length of the polynomial. n1 is the length
+of the Reed–Solomon code. n2 is the length of the Reed–Muller code. w is the weight
+of vectors x, y. wr is the weight of vectors r1, r2, e. |ekKEM| = |seed| + ⌈n/8⌉is
+the encapsulation key. |dkKEM| = |ekKEM| + |seed| + ⌈k/8⌉or |dkKEM| = |seed|
+(compressed format) is the decapsulation key. |cKEM| = ⌈n/8⌉+ ⌈(n1n2)/8⌉+ |salt|.
+K is a shared key with size 32 bytes.
+Instance Security
+Parameters
+Key and Ciphertext size†
+n
+n1 n2
+ω
+ωr
+k
+|ekKEM| |dkKEM| |cKEM| |K|
+HQC-1
+NIST-1
+17,669 46 384
+66
+75 128
+2,241
+2,321 32
+4,433 32
+HQC-3
+NIST-3
+35,851 56 640 100 114 192
+4,514
+4,602 32
+8,978 32
+HQC-5
+NIST-5
+57,637 90 640 131 149 256
+7,237
+7,333 32
+14,421 32
+†Key and ciphertext size are given in bytes.
+from their respective seeds prior to encryption and decryption, as shown in Al-
+gorithm 2 and Algorithm 3.
+Our implementation adheres to this latest specification and supports key
+compression. To enable fair comparison with existing works [1,4,6,7,12,19,24]
+that do not support this feature, we report results for both configurations, with
+and without key compression. To the best of our knowledge, our design is the
+first hardware implementation to support the newly introduced key compression
+mechanism.
+3
+Related Work
+Since HQC’s evaluation in the NIST standardization process, several hardware
+implementations [1, 4, 6, 7, 12, 19, 24] have been proposed, spanning high-level
+synthesis (HLS), hardware-software codesign, and fully hand-optimized designs.
+As discussed in Section 2, profiling of the reference software implementation
+reveals that polynomial multiplication constitutes the primary timing bottleneck
+across all three primitives. Consequently, the hardware implementations in the
+literature employ various techniques to address this computational challenge.
+The first hardware implementation was proposed by the authors of HQC
+themselves using an HLS-based approach [1]. Their design combines Karatsuba
+and Toom-Cook methods [9] for polynomial multiplication, achieving speedup
+over the software implementation but at considerable area cost. A subsequent
+HLS implementation by [4] improved upon this work, offering modest gains in
+both timing and area efficiency.
+The first fully hand-optimized implementation was introduced by Deshpande
+et al. [12], who proposed a synthesis-time parameterizable design supporting
+multiple security levels. Their key optimization leverages the observation that
+in all polynomial multiplications across HQC’s primitives, at least one operand
+is a sparse polynomial, enabling an efficient sparse-dense multiplication strat-
+egy. This approach achieved significant speedup over prior HLS implementa-
+tions while substantially reducing area overhead. The authors presented two de-

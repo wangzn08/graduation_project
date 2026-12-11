@@ -1,0 +1,189 @@
+5k
+8k
+11k
+14k
+17k
+20k
+23k
+2
+5
+10
+20
+50
+100
+200
+highest eﬃciency
+HQC-1
+HQC-3
+HQC-5
+LUTs (linear)
+Latency [ms] (log)
+Fig. 5. LUT–latency Pareto fronts for the Alice metric of the different HQC
+security levels.
+TABLE II
+HQC-5 CODE AND DATA MEMORY FOR SELECTED ARCHITECTURAL
+CONFIGURATIONS. EACH ENTRY REPORTS THE MEMORY REQUIRED FOR
+THE RV32I BASELINE WITH THE INDICATED FEATURE ENABLED
+INDIVIDUALLY. # DENOTES THE NUMBER OF BRAM36 EQUIVALENTS.
+Configuration
+ROM [kB]
+RAM [kB]
+Total #
+RV32I
+35.0
+44.0
+26
++ RV32E
+36.4
+44.0
+26
++ C
+29.2
+44.0
+24
++ FIPS 202
+22.0
+44.0
+22
++ RS decoder
+22.5
+44.0
+22
++ R-UNIT
+35.3
+31.2
+22
+All active
+5.9
+30.5
+10
+Add 2 # (P = 32)/4 # (P = {64, 128}) for HQC Accelerators.
+levels. Hence, the same acceleration hierarchy applies across
+all parameter sets. For example, to guarantee an Alice latency
+of at most 20 ms across all three security levels, the R-UNIT,
+RM decoder, Zpqc profile, and FIPS 202 accelerator are
+required. Overall, the explored architecture therefore enables
+application-specific selection across three dimensions: FPGA
+resources, latency, and required security level.
+C. Memory
+Table II shows how the explored configurations affect the
+code (MEM0 in Fig. 1) and data (MEM1 in Fig. 1) memory
+requirements for HQC-5. For code memory, several configu-
+rations provide substantial reductions. In particular, the C ex-
+tension reduces the ROM requirement by approximately 6 kB,
+while the FIPS 202 accelerator reduces it by approximately
+13 kB. Overall, processor code/data memory is reduced from
+26 to 10 BRAM36 blocks, i.e., by more than 50 %; however,
+at the cost of 2 (P = 32) or 4 (P = 64/128) additional
+BRAM36 blocks for the HQC accelerators.
+D. Comparison with SoA
+Table III shows a comparison with SoA FPGA implemen-
+tations of HQC. Design [6] corresponds approximately to one
+point on our Pareto front, but implements an older HQC
+TABLE III
+COMPARISON WITH RELATED HQC FPGA IMPLEMENTATIONS.
+RESOURCES ARE REPORTED AS LUTS/FFS/#, WITH LUTS AND FFS
+GIVEN IN THOUSANDS, AND # DENOTING BRAM36.
+Work
+HQC
+Resources
+Key
+Enc
+Dec
+[kLUT/kFF/#]
+[ms]
+[ms]
+[ms]
+Ours A1
+1
+7/4/26
+14.43
+30.86
+63.82
+HW/SW [7]†
+1
+34/22/148
+20.73
+42.02
+73.97
+HW/SW [8]§
+1
+17.3/8.6/32
+11.44
+21.54
+37.47
+Ours A98
+1
+24.1/11/14
+0.25
+0.49
+1.11
+Ours A1
+5
+7/3/26
+67.90
+154.79
+285.04
+Ours A98
+5
+24.1/11/14
+0.89
+1.78
+3.64
+HW/SW [7]†
+5
+34/22/148
+134.36
+276.46
+433.33
+Older Version
+HW/SW‡ [6]
+1
+14/7/27
+0.56
+1.31
+5.57
+Full HW∗[20]
+1
+15.3/7.3/24
+0.1
+0.2
+0.29
+†: more powerful FPGA (Kintex-7).
+∗: Full-hardware implementation, older version (only HQC-1 counterpart).
+§: Assumed 100 MHz clock; true clock frequency not reported.
+version. Compared to the tightly coupled RISC-V implemen-
+tation [7], all of our configurations require fewer LUTs and
+achieve a lower latency, ranging from 4.8× lower LUT uti-
+lization at 17 % lower latency to 69.6× lower latency at 30 %
+lower LUT utilization (Alice metric). A major reason is likely
+our use of support-form representations and our combination
+of custom instructions with dedicated accelerators, rather than
+the custom Karatsuba-based multiplication instruction used
+in [7]. The full-hardware design [20] lies below the RISC-V
+front in the low latency region; however, it uses an older HQC
+version, supports only one parameter set, and does not provide
+software programmability. With respect to memory resources,
+our implementations require substantially fewer BRAMs than
+all compared prior works despite supporting all HQC pa-
+rameter sets, with the most memory-efficient configuration
+fitting into 14 BRAMs compared to 148 BRAMs in [7],
+corresponding to a 10.6× reduction.
+VI. CONCLUSION
+This work presented, to the best of our knowledge, the
+most comprehensive cross-layer design-space exploration of
+RISC-V-based HQC implementations on FPGA, yielding both
+the smallest and fastest RISC-V-based HQC implementations
+reported to date in terms of FPGA resources and latency. We
+proposed an architecture template that produces densely popu-
+lated LUT–latency Pareto fronts on the Xilinx Artix 7 FPGA,
+enabling fine-grained architecture selection under application-
+specific constraints. Using our evaluation methodology, we
+identified how individual features of this template shape the
+Pareto front and distinguished features with a persistent impact
+across large regions from those that provide only local fine-
+tuning. All investigated architectural features appeared in at
+least one Pareto-optimal configuration, except for the 64-
+bit RISC-V variant. Future work should extend the explored
+processor space, e.g., by including the vector extension, and
+investigate multi-algorithm PQC platforms.

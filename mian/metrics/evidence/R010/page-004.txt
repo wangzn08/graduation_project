@@ -1,0 +1,160 @@
+ 
+ 
+Figure 4. Simulation model for fault attacks 
+ 
+Figure 4 the simulation model. Our KECCAK detection 
+scheme is verified using 16 tests different by the erroneous 
+bits. The random test used arbitrary erroneous bit number fault 
+patterns. Every fault pattern is composed of 2000000 faulty 
+vectors with the vectors length is 64 bits. The errors have been 
+arbitrarily injected. The injected fault locations are randomly 
+selected. 
+TABLE 4. DETECTION CAPABILITY AGAINST FAULT ATTACKS  
+ 
+As shown in table 4, the undetectable faults percentage 
+decreases considerably when the number of erroneous bit 
+augmented. In the random erroneous bit case, the undetectable 
+faults percentage is about 0.005%. This is significant that the 
+detection capability reaches 99,995%. Therefore, our 
+KECCAK detection scheme ensures a fault detection high 
+level to secure KECCAK against fault attacks. 
+VI. 
+FPGA IMPLEMENTATION 
+In this section the VHDL description language has been 
+used for modelling the original KECCAK design and our 
+protected KECCAK design. They are simulated by ModelSim 
+simulator and synthesized using ISE XILINX 14.1. The FPGA 
+platform used is the Virtex-5. 
+Table 5 illustrated the occupied slices number; throughput 
+(gigabits per second), frequency (megahertz), the frequency 
+and throughput degradations and the area overhead, for the 
+protected and the unprotected KECCAK implementation. 
+The KECCAK hash implementation without fault detection 
+scheme requires 1388 occupied slices for 287.4 MHz working 
+frequency. The protected KECCAK requires 68.37% more 
+occupied slices and the working frequency decreased by 
+1.32% compared to the original KECCAK. In addition, the 
+detection scheme causes throughput degradation: about 1.39%. 
+Thus, our proposed KECCAK design realizes a compromise 
+between implementation cost and KECCAK robustness. 
+TABLE 5. KECCAK FPGA HARDWARE IMPLEMENTATION: RESULTS AND 
+COMPARISON 
+ 
+VII. 
+CONCLUSIONS 
+In this work, to improve the KECCAK safety, we proposed 
+a new KECCAK fault detection scheme based on scrambling 
+technique. We discuss the robustness of the proposed 
+KECCAK architecture against fault attacks. We implemented 
+the architectures: the original and the protected KECCAK on 
+FPGA Virtex-5. Compared to the original implementation, our 
+proposed KECCAK achieves 99.995% fault coverage and 
+causes a very little frequency and throughput degradations. 
+REFERENCES 
+[1] 
+Morris J. Dworkin, “Sha-3-standard:-Permutation-based-hash-and-
+extendable-output-functions” 
+Federal 
+Information 
+Processing 
+Standards - (FIPS-202), August 2015. 
+[2] 
+F. Kahri, H. Mestiri, B. Bouallegue and M. Machhout;; “High Speed 
+FPGA Implementation of Cryptographic KECCAK Hash Function 
+Crypto-Processor” in the Journal of Circuits Systems & Computers 
+(JCSC)  Vol.25, No.4, 2016. 
+[3] 
+Bayat-SarmadiSiavash,, Mozaffari-KermaniMehran,, Arash Reyhani-
+Masoleh,,“Efficient and Concurrent Reliable Realization of the Secure 
+Cryptographic 
+SHA 
+3 
+Algorithm”, 
+IEEE 
+Transactions,on, 
+Computer,Aided,Design,of,Integrated,Circuits,and,Systems, 
+Volume. 
+33(7), 2014. 
+[4] 
+Pei LUO,, Yunsi FEI,, Liwei ZHANG,, A. Adam Ding; "Concurrent 
+Error Detection for Reliable SHA-3 Design"; in the Great Lakes 
+Symposium on VLSI edition, pp. 39-44, 2016. 
+[5] 
+Athanasiou George S,, Makkas George-Paris,, Theodoridis Georgios,, 
+“High throughput piplined FPGA implementation of the new SHA-3 
+cryptographic hash algorithm”, the sixth International Symposium 
+CCSP, Athens, 21–23, pp. 538–541, May 2014. 
+[6] 
+B. Guido, D. Joan, P. Michael and V. A. Gilles “The KECCAK SHA-3 
+submission,Submission-to-NIST-(R3)”; csrc.nist.gov/groups/ST/hash. 
+[7] 
+B. Nicholas and S. sankar “Design of FPGA based encryption 
+algorithm using KECCAK hashing functions” in the Int. Journal 
+Engineering Trends Technology, pp. 2438–2441, 2013. 
+[8] 
+J. Yaser, T. Lo’ai, T. Hala and M. Abidalrahman “Hardware 
+performance evaluation of SHA-3 candidate algorithms” in the Journal 
+of Information Security, 2012, pp. 69–76. 
+[9] 
+Pei LUO,, Yunsi FEI,, Liwei ZHANG,, A. Adam Ding; “Differential 
+fault analysis of SHA3-224 and SHA3-256”; in the 13th Workshop 
+FDTC in Cryptography  , 2016. 
+[10] Kerckhof Stéphanie,, Durvaux François,, Veyrat-Charvillon Nicolas,, 
+Regazzoni Francesco,, Meurice de Dormale Guerric,, Standaert 
+François-Xavier,, "Compact FPGA implementations of the SHA-3 
+finalists" in the Smart Card Research and Advanced Applications”; 
+LNCS, Vol. 7079, pp. 217-233, 2011. 
+Fault multiplicity Percentage of the undetected faults
+1 
+0.906%
+2 
+0.323%
+3 
+0.056%
+4 
+0.01% 
+5 
+0.006%
+6 
+0.002%
+7 
+0.0008% 
+8 
+0.0003% 
+9 
+0.0001% 
+10
+0%
+11
+0%
+12
+0 %
+13
+0%
+14
+0%
+15
+0%
+Random
+0.005%
+Design
+Area (Slice)
+(Overhead)
+Frequency (MHz) 
+(Degradation)
+Throu. (Gbps)
+(Degradation)
+Original
+KECCAK
+1388
+287.4 
+11.5
+Protected
+KECCAK
+2337
+(68.37%)
+283.58 
+(1.32%)
+11.34
+(1.39%)
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 11:04:13 UTC from IEEE Xplore.  Restrictions apply. 

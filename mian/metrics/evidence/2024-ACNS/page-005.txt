@@ -1,0 +1,45 @@
+218
+F. Antognazza et al.
+the cocotb framework and the Universal Veriﬁcation Methodology. We realized
+a module unifying the three KEM primitives (key generation, encapsulation,
+decapsulation) to maximize the reuse of the shared modules. In Table 1, we report
+the results of the synthesis using Vivado and targeting the xc7a200tfbg484-3
+Artix-7 FPGA. To fairly compare our results with other works, we use an equiv-
+alent slices (eSlice) synthetic indicator to summarize the use of lookup tables
+(LUT), ﬂip-ﬂops (FF), and block memories (BR) heterogeneous resources of our
+the target. We use the same convention of [6] extracting the resources required
+by the SHAKE256 module and employing the Area×Time (AT) product as eﬃ-
+ciency metric. Our uniﬁed design substantially improves the latency (from 1.56×
+to 2.38×) and eﬃciency (from 1.24× to 1.88×) of the current state-of-the-art,
+while also supporting the more conservative hqc-192 and hqc-256 parameter sets.
+Digital Signal Processing units (DSPs) are not considered in the eSlice and Area-
+Time product ﬁgures; thus, the eﬃciency of solutions in [6] is actually lower.
+Concluding Remarks. Our uniﬁed design is the ﬁrst solution to fully support
+the HQC speciﬁcation and be compatible with all parameter sets and KEM
+primitives. We improve the current state-of-the-art on HQC-128 in terms of
+latency and eﬃciency, while providing original designs and benchmark points
+also for the other security margins mandated by the HQC oﬃcial documentation.
+Acknowledgement. This work was carried out with partial ﬁnancial support of the
+Italian MUR (PRIN 2022 project POst quantum Identiﬁcation and eNcryption primi-
+Tives: dEsign and Realization (POINTER) ID-2022M2JLF2).
+References
+1. Aguilar Melchor, C., et al.: Towards automating cryptographic hardware imple-
+mentations: a case study of HQC. In: Deneuville, J.C. (ed.) CBCrypto 2022. LCNS,
+vol. 13839, pp. 62–76. Springer, Cham (2022). https://doi.org/10.1007/978-3-031-
+29689-5_4
+2. Aguilar Melchor, C., et al.: HQC documentation (2023). http://pqc-hqc.org/doc/
+hqc-speciﬁcation_2023-04-30.pdf
+3. Antognazza, F., Barenghi, A., Pelosi, G., Susella, R.: A ﬂexible ASIC-oriented design
+for a full NTRU accelerator. In: Takahashi, A. (ed.) Proceedings of the 28th Asia
+and South Paciﬁc Design Automation Conference, ASPDAC 2023, Tokyo, Japan,
+16–19 January 2023, pp. 591–597. ACM (2023). https://doi.org/10.1145/3566097.
+3567916
+4. Antognazza, F., Barenghi, A., Pelosi, G., Susella, R.: An eﬃcient uniﬁed architecture
+for polynomial multiplications in lattice-based cryptoschemes. In: Mori, P., Lenzini,
+G., Furnell, S. (eds.) Proceedings of the 9th International Conference on Information
+Systems Security and Privacy, ICISSP 2023, Lisbon, Portugal, 22–24 February 2023,
+pp. 81–88. SciTePress (2023). https://doi.org/10.5220/0011654200003405
+5. Antognazza, F., Barenghi, A., Pelosi, G., Susella, R.: Performance and eﬃciency
+exploration of hardware polynomial multipliers for post-quantum lattice-based cryp-
+tosystems. SN Comput. Sci. 5(212) (2024). https://doi.org/10.1007/s42979-023-
+02547-w

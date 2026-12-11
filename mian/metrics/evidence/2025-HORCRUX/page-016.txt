@@ -1,0 +1,66 @@
+16
+HORCRUX
+operations. In ML-KEM, reductions are also invoked during polynomial compression,
+decompression, and serialization steps, as well as during key generation and encapsulation,
+where modular products must be brought back into canonical form. In ML-DSA, reduction
+routines are used extensively during the matrix expansion, polynomial accumulation, and
+signature verification phases to reduce wide intermediate values back into the valid range
+modulo Q. Despite tighter constraints of our design, we achieve performance improvements
+of up to ×6.53 for ML-KEM and ×1.98 for ML-DSA, as reported in Table 4. These
+results validate the efficiency of our approach in achieving high-performance, low-area
+PQC support while maintaining full RISC-V compliance.
+Sampler.
+The CBD unit is a straightforward implementation of Algorithm 7. [YSZ+24]
+splits input into sub-words, performs additions with multiple CPAs in parallel, and
+computes a −b using dedicated adders per extraction window. They report an acceleration
+rate of 12.5 for CBD2 and of 16.3 for CBD3. In [GLM24], CBD2 and CBD3 sampling
+are accelerated via dedicated Xkyber instructions processing two coefficients in parallel,
+achieving approximately a speed-up factor of ×2.3/×3.6 in cycle count compared to the
+software baseline. [XHY+20], [BUC19], and [MBB+23] integrate coefficient sampling into
+Keccak hardware without isolating or optimizing CBD. Our approach utilizes indexed
+extraction with custom instructions for per-sample processing, resulting in a speed-up
+factor of ×2.11 for η1 and ×1.90 for η2.
+inputB
+inputA
+A1
+REG
+res1
+REG
+REG
+res
+karats-module
+A0
+A1
+REG
+A0
+res0
+Figure 3: Architecture of the HORCRUX binary-field Karatsuba module.
+Galois-Field.
+The high-level datapath of the binary-field Karatsuba-multiplication
+accelerator is shown in Figure 3. The two inputs are passed 32-bit values at a time. A
+single 32×32 multiplier unit (shown in the middle of the figure) implements carry-less
+multiplication, enabling rapid computation of the terms A0B0, A1B1, (A1 ⊕A0)(B1 ⊕B0)
+in hardware with minimal depth. Each part of the raw product is generated in a different
+clock cycle and then sent to the output, 32 bits at a time. Each custom instruction handles
+differently how to feed inputs to the multiplier, gate the reconstruction logic, and strobe
+the stores. From the programmer’s view, the entire 64×64-bit Karatsuba multiplication is
+performed by invoking these four instructions in order.
+As explained in Section 3, we also implement byte-wise multiplication in F28. Each
+instruction extracts a 2-bit slice of the operand and uses bit mask-based logic to select the
+corresponding partial product from a precomputed set. This approach avoids conditional
+branches, employing bitwise masking and XOR operations to combine contributions
+from each candidate. To assess the performance of our Galois-field hardware extensions,
+Table 5: HQC-related F2 arithmetic implementation results on the ZCU-102.
+Scheme
+Baseline
+Optimized
+LUTs/FFs/DSPs/BRAMs
+Clock Cycles
+Clock Cycles
+HQC- Schoolbook-mul
+2,805
+13 [×215]
+932 / 363 / 0 / 0
+HQC- Decoder
+8,559,360
+1,938,886 [×4.4]

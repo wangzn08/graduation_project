@@ -1,0 +1,69 @@
+ 
+Fig. 1.   Flowchart of the Keccak 256 algorithm used by Ethereum. 
+IV. OBTAINED RESULTS 
+A. SW implementation 
+When computing the hash algorithm, the majority of 
+time is spent on Keccak-f. Thus we choose it to be our 
+accelerator. 
+If Keccak is used as SHA-3, the state is 1600 bits 
+which is stored in 25 words of 64 bits each . On 64 bit 
+CPUs, which are in the majority of modern PCs, one 64 
+bit lane can be stored naturally in one register. 
+Generally speaking, Keccak is quite amenable to software 
+implementation. It shares this property with the other SHA 
+hash 
+algorithms. 
+A 
+highly 
+optimized 
+SHA-3 
+implementation on modern Intel Core CPUs can be executed 
+at a rate of about 13 cycles/byte which translates, e.g., to a 
+throughput of approximately 230 MByte/s (or about 1.84 
+Gbit/s) if the processor is clocked at 3 GHz. 
+On 8- bit CPUs, which are very popular in embedded 
+systems, SHA-3 can be implemented at about 1110 
+cycles/byte. Assuming a clock frequency of 10 MHz, this 
+results in a throughput of about 9 kByte/s, or roughly 72 
+kbit/s. 
+For our case, we run our implementation on a 7th Gen 
+Intel Core i7 CPU over clock 3.5 GHz.. 
+In Table 2, we represent the Software implementation on 
+both CPU using native C++ and GPU platform. 
+The GPU implementation time is smaller than the CPU 
+one. It is due to the parallelism obtained via GPU. In this 
+work we use the PC GPU. This GPU has a 1.665 Ghz 
+frequency.  
+TABLE II. SW IMPLEMENTATION 
+ 
+ 
+Software 
+CPU (C++) 
+GPU 
+Execution time (ms) 
+0.021 
+0.0086 
+ 
+In part B, we will implement a HW architecture. This 
+implementation will be simulated using ModelSim SW then 
+we wil implement this IP on Virtex 5 ML 507 FPGA 
+platform. 
+B. HW implementation 
+In this part, we have transformed the code of our 
+implemented PoW into HW architecture. 
+This architecture has been implemented in VHDL. 
+Then we simulated the implemented code using the 
+simulation tool ModelSim. In figure 1, we propose a 
+screenshot of simulation. 
+This figure 2 shows : 
+ 
+the input signal as the third signal ( clearer in the 
+zoomed in figure ) . 
+ 
+The output signal is the last shown signal ( red color ). 
+ 
+We 
+used 
+the 
+Fig.2    Keccak HW simulation 
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 11:04:24 UTC from IEEE Xplore.  Restrictions apply. 

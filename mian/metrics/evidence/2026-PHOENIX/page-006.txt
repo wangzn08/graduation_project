@@ -1,0 +1,70 @@
+6
+PHOENIX: Crypto-Agile Hardware Sharing for ML-KEM and HQC
+2.2
+HQC
+Hamming Quasi-Cyclic (HQC) [AMAB+24] is an IND-CCA2-secure code-based KEM,
+recently selected by NIST as a future standard. HQC uses concatenated Reed–Muller
+(RM) and Reed–Solomon (RS) codes to add errors to guarantee message confidentiality.
+Table 2 shows the parameters sets for the three HQC instances. The parameters n and w
+define a ring
+R := F2[X]/(Xn + 1) ,
+with a special subset Rw = {v ∈R | ω(v) = w} where ω(·) is the Hamming weight.
+Table 2: HQC Parameter Sets
+HQC
+NIST Level
+n1
+n2
+n
+w
+wr = we
+HQC-128
+1
+46
+384
+17,669
+66
+75
+HQC-192
+3
+56
+640
+35,851
+100
+114
+HQC-256
+5
+90
+640
+57,637
+131
+149
+Like ML-KEM, the KEM is constructed in two stages: first defines HQC.PKE, an IND-
+CPA-secure public-key encryption scheme whose security relies on the hardness of the
+Quasi-Cyclic Syndrome Decoding problem (QCSD) [AMAB+24]. The second applies the
+Fujisaki–Okamoto-like Hofheinz–H¨ovelmanns–Kiltz (HHK) transform [HHK17] to HQC.PKE
+to derive the IND-CCA2-secure HQC.KEM.
+HQC.PKE consists of three algorithms: key generation, encryption, and decryption.
+• HQC.PKE.KeyGen: We uniformly sample a vector h from R, and secret vectors x, y
+from Rw. The public key is (h, s := x + h · y), and the private key is (x, y).
+• HQC.PKE.Encrypt: To encrypt a 32-byte message m, we uniformly sample r1, r2 ∈
+Rwr, e ∈Rwe, then compute u = r1 + h · r2 ∈R and v = mG + s · r2 + h ∈R,
+where mG = C.Encode(m) is the encoding of m in the RMRS concatenated code.
+The ciphertext is (u, v).
+• HQC.PKE.Decrypt: To decrypt a ciphertext (u, v) using the private key y, we compute
+m := C.Decode(v −u · y), where C.Decode(·) is the decoding process for the RMRS
+concatenated code.
+Again, the real computational “work” here is in hashing with Keccak for the sampling and
+in the costly multiplications in R (which is what we will accelerate).
+3
+Binary Polynomial Multiplications using FAFFT
+We now present the Frobenius AFFT (FAFFT), a state-of-the-art binary polynomial
+multiplication. We start by reviewing classic FFT multiplication in §3.1, then Cantor
+bases in §3.2. In §3.3 we present the Lin–Chung–Han Additive FFT (AFFT) [CCK+17]
+for binary multiplication, explaining how to improve its efficiency using the Frobenius
+partition technique of [vDHL17, LCK+18], and analyze the efficiency of the resulting
+FAFFT multiplication [CCK+18, CCK21]. Finally, in §3.4 we propose the parameters set
+to properly use this technique in HQC.
+3.1
+Binary Multiplication using Kronecker Segmentation
+We briefly recall the now-standard technique of FFT polynomial multiplication using
+Kronecker segmentation (see [CLRS22, VZGG03] for further detail and background).

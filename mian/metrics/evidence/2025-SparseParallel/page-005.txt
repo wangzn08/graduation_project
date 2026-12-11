@@ -1,0 +1,67 @@
+Jaeho Jeon, Suseong Lee , Myeongjun Kim , Eunyoung Seo , Myunghyun Cho ,
+Seonggyeom Kim , Bo Gyeong Kang and Young-Sik Kim
+5
+• sparse_BRAM: BRAM storing packed sparse indices. Each 32-bit word holds two
+16-bit indices. In the baseline (single) mode, it stores ω words corresponding to all
+nonzero indices. In the parallel mode, dummy insertion increases the total count,
+resulting in about ⌈(ω + 2nd)/2⌉valid words.
+• acc_BRAM: BRAM for the accumulator (size ≈2n bits), organized as Wacc =
+⌈2n/bandwidth⌉words.
+2.2
+HQC Specification
+Recently, NIST has selected HQC KEM as a standard PQC KEM scheme [MAB+18].
+HQC is a code-based public-key encryption (PKE) scheme whose IND-CPA security is
+proven based on the hardness of the syndrome decoding problem on random codes. It can
+be converted into a KEM that satisfies IND-CCA2 security. In this paper, we focus on the
+HQC-PKE procedures (Keygen, Encrypt, Decrypt), which form the hardware core, and
+refer to Appendix C for the KEM details. Table 1 summarizes the HQC core parameters
+used for the sparse polynomial multiplication considered in this paper. The algorithmic
+descriptions follow the official HQC specification [MAB+18].
+Table 1: HQC instances and parameters relevant to sparse–dense multiplications (with
+ωr = ωe)
+Instance
+Security
+n
+ω
+ωr
+HQC-1
+NIST-1
+17 669
+66
+75
+HQC-3
+NIST-3
+35 851
+100
+114
+HQC-5
+NIST-5
+57 637
+131
+149
+HQC Keygen
+The key idea in the Keygen procedure lies in the sampling steps. First,
+SampleFixedWeightVect is executed with the set Rω to generate the vectors x and y of fixed
+Hamming weight ω. These vectors constitute the decryption key dkPKE and represent the
+secret values of the scheme. Since ω is much smaller than the polynomial length n, both
+x and y are sparse. Next, the vector h is sampled uniformly at random from the entire
+space, and thus behaves as a dense polynomial. Finally, the dense vector h is multiplied
+with the sparse vector y, and the result is combined with x to compute s = x ⊕(h · y),
+which forms part of the encryption key ekPKE (see Algorithm 1).
+Algorithm 1 HQC-PKE.Keygen(seedPKE)
+Require: Seed seedPKE
+Ensure: Encryption key ekPKE, decryption key dkPKE
+▷Compute dkPKE and ekPKE seeds
+1: (seedPKE.dk, seedPKE.ek) ←I(seedPKE)
+▷Compute decryption key dkPKE
+2: ctxPKE.dk ←XOF.Init(seedPKE.dk)
+3: (ctxPKE.dk, y) ←SampleFixedWeightVect$(ctxPKE.dk, Rω)
+4: (ctxPKE.dk, x) ←SampleFixedWeightVect$(ctxPKE.dk, Rω)
+5: dkPKE ←seedPKE.dk
+▷Compute encryption key ekPKE
+6: ctxPKE.ek ←XOF.Init(seedPKE.ek)
+7: (ctxPKE.ek, h) ←SampleVect(ctxPKE.ek, R)
+8: s ←x ⊕h · y
+▷dense–sparse multiplication
+9: ekPKE ←(seedPKE.ek, h, s)
+10: return (ekPKE, dkPKE)

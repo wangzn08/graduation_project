@@ -1,0 +1,137 @@
+0
+0.02
+0.04
+0.06
+0.08
+0.1
+10−5
+10−4
+10−3
+10−2
+10−1
+100
+Channel crossover probability
+Frame error rate
+RPA RM(6, 3)
+IPA RM(6, 3)
+RPA RM(7, 3)
+IPA RM(7, 3)
+IPA RM(7, 3) Nmax=20
+Fig. 2. Frame error rate Comparison between RPA and IPA
+for RM(6, 3) and RM(7, 3) codes over BSC channels.
+where the Hadamard matrix H2m is
+H2m =
+
+H2m−1
+H2m−1
+H2m−1
+−H2m−1
+
+and H2 =
+
+1
+1
+1
+−1
+
+.
+(3)
+The architecture of FHT unit is derived from [15]. The Argmax
+unit ﬁnds the index z of the maximum value of l. The output
+of the FOD unit is:
+ˆy = ˆxG(m,1),
+(4)
+where ˆx =
+h
+1−sign(l(z))
+2
+zbin
+i
+with zbin being the binary rep-
+resentation of z, and where G(m,1) is the generator matrix of
+RM(m, 1).
+The aggregation component provides r−1 levels of ag-
+gregation, each of which has
+Qr−2
+i=0 (2m−i−1)
+Qj
+i=1(2(m−r+1)+i−1) AGG units
+in parallel (line 16 of Algorithm 5), where j denotes the cur-
+rent level of aggregation. As Fig. 1 shows, each AGG unit
+consists of 2m−1 RRUMs (the hardware implementation of
+Algorithm 4) and one majority voter to aggregate into a n-bit
+codeword ˆy calculated in line 7 of Algorithm 3. Finally, XOR
+gates are used to ﬂip the desired bits of input vector y in ˆy as
+described in line 7 of Algorithm 3.
+The throughput of the decoder is calculated by:
+Throughput =
+Frequency
+NiterNcycles/iter
+× n,
+(5)
+where Niter
+= Nmax for the minimum throughput and
+Niter = Navg is the average number of iterations for the
+average throughput. Registers are inserted to the architecture
+to reduce the critical path through the proposed decoder. In
+particular, r −1 and 2(r −1) registers are inserted between
+the projection and aggregation levels, respectively. Addition-
+ally, three registers are inserted between the components of
+the FODs, and one register is used to check the termination
+condition. As such, we have Ncycles/iter = 3(r −1) + 4.
+0
+1
+2
+3
+4
+5
+6
+7
+·10−2
+0
+1
+2
+·104
+Channel crossover probability
+Avg. number of order-1 decodings
+RPA RM(6, 3)
+IPA RM(6, 3)
+RPA RM(7, 3)
+IPA RM(7, 3)
+Fig. 3. Comparison of the number of the ﬁrst-order decoding
+between RPA and IPA for RM(6, 3) and RM(7, 3) codes.
+Table 1. Post-PAR results for an RM(6, 3) code on a Xilinx
+Virtex-7 FPGA (xc7vx1140T).
+LUTs
+602, 111/712, 000(84.57%)
+Flip-ﬂops
+65, 699/1, 424, 000(4.6%)
+Clock frequency
+80 MHz
+Min. throughput
+171 Mbps
+Avg. throughput @ FER=10−3
+284 Mbps
+5. RESULTS
+Simulation results for IPA decoding and RPA decoding for the
+RM(6, 3) and RM(7, 3) codes over the BSC channel are shown
+in Fig. 2. We observe that IPA decoding has exactly the same
+frame error rate (FER) as RPA decoding for RM(6, 3), while
+there is a minimal error-correcting performance degradation
+up to 0.005 in terms of channel cross-over probability for
+RM(7, 3). We also increased Nmax to see if this compensates
+the performance degradation of IPA, but we observed that it
+unfortunately does not help.
+Fig. 3 shows the average number of ﬁrst-order decodings
+for IPA and RPA decoding for RM(6, 3) and RM(7, 3) codes
+over the BSC channel. The number of the ﬁrst-order decodings
+is decreased by up to 40% for RM(6, 3) and up to 50% for
+RM(7, 3). Therefore, our proposed IPA decoding provides a
+good trade-off between FER and computations.
+We provide post-PAR results of our IPA decoder architec-
+ture for RM(6, 3) on a Xilinx Virtex-7 FPGA with a frequency
+of 80 MHz in Table 1. The resource utilization is high due
+to the fully parallel nature of the decoder, but the achieved
+decoding throughput is also relatively high. There are no other
+implementations of RPA in the literature, we cannot perform a
+direct comparison.

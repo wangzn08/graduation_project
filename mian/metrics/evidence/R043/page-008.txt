@@ -1,0 +1,66 @@
+Figure 12.
+Multiplication performance for different implementations depending on the number of loop cycles. Measurements were performed on a single
+core of an Intel Core i7 CPU clocked at 2.80 GHz.
+fetches the logarithm tables into the caches.
+B. GPGPU performance
+The polynomial multiplication was implemented with
+the CUDA framework (version 3.2) and executed on a
+NVIDIA GTX580 GPU (Tab. II). Two buffers containing the
+Table II
+FEATURES OF THE NVIDIA GTX 580 GPU [23].
+No. of SMs
+16
+No. of cores
+512
+Processor clock
+1544 MHz
+GDDR5 Memory
+1536 MB
+Memory clock
+2004 MHz
+Peak memory bandwidth
+192.4 GB/s
+Interface
+PCIe 2.0 x16
+multiplication arguments are transferred to the GPU. Every
+individual multiplication is then mapped to one thread and
+executed and the buffer containing the result is transferred
+back. Since divergent execution paths of threads on the same
+multiprocessor lead to strict serialization, the multiplication
+is performed with the full number of loop cycles. Fig. 13
+shows the overall performance (including all communication
+overhead) for up to four overlapping streams depending
+on the block size of the argument and result buffers. As
+expected the cost for setup and transfer of kernel and buffers
+is signiﬁcant, but can be amortized by using large block sizes
+beyond 1MiB. For comparison a table-based implementation
+(log/invlog) with four streams is shown (tables are stored on
+the GPU beforehand).
+VI. RELATED WORK
+The use of GPGPUs for Reed-Solomon coding with a
+log/antilog-based multiplication has been demonstrated by
+Curry et al. [24]. Optimization of Galois ﬁeld arithmetic
+has also been studied by Greenan et al. [25]. The authors
+Figure 13.
+GPGPU implementation of gfmult poly running on a Nvidia
+GTX 580 GPU with page-locked host memory. The product ai · bi = ci
+is calculated by #streams kernels for chunks of blocksize/#streams.
+Throughput is the amount of result data divided by the total time. The total
+time includes the time to transfer buffers a and b to the GPU, the time to
+perform the multiplication on the GPU and the time to transfer buffer c
+back to the host. For comparison the performance of a table-based kernel
+is also shown.
+propose the use of composite ﬁelds where multiplication in
+GF((2r)2) is performed with a series of multiplications in
+GF(2r) (which still use table lookups). They observe a large
+inﬂuence of the cache size and the frequent cache eviction of
+the tables in real application scenarios. Huang and Xu [26]
+show improvements of the table-based multiplications by
+augmentation which even increases the table sizes. A bit-
+matrix representation of the Reed-Solomon generator matrix
+has been proposed by Plank and Xu [27], where multi-
+plication is transformed into a larger sequence of XOR
+operations. However, performance of this scheme decreases
+with increasing n.
+297
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 11:05:13 UTC from IEEE Xplore.  Restrictions apply. 

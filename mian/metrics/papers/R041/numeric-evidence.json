@@ -1,0 +1,737 @@
+[
+  {
+    "evidence_id": "R041-P001-B00001",
+    "paper_id": "R041",
+    "pdf_page": 1,
+    "bbox": [
+      36.839691162109375,
+      54.57571792602539,
+      554.966552734375,
+      710.146728515625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Performance Evaluation of Galois Field Arithmetic \nOperators for Optimizing Reed Solomon Codec \n \nPetrus Mursanto  \nFaculty of Computer Science – University of Indonesia  \nKampus UI, Depok 16424 – Phone: +62-21-7863419 \nEmail: santo@cs.ui.ac.id \n \nAbstract-A series of experiments has been conducted to show \nthat efficiency improvement in Galois Field (GF) operators does \nnot directly correspond to the system performance at application \nlevel. The experiments were motivated by so many research works \nfocusing on performance improvement of GF operators. \nNumerous variants of operators were formed based on various \ncombination of operation types (multiplication, division, inverse, \nsquare), representation basis (Polynomial, Normal, Dual), and \nprocessing types (serial, parallel). Each of the variants has the \nmost efficient form in either time (fastest) or space (smallest \noccupied area) when implemented in FPGA chips. In fact, GF \noperators are not utilized individually, rather integrated one to \nthe others in implementing algorithms, mostly in error correction \ncodes and cryptography applications. The experiments based on \nthe implementation of Reed Solomon Encoder and Decoder \nRS(15,11) 4-bit using VHDL by means of two synthesis tools the \nXilinx ISE 8.2i and the Altium ProChip Designer concludes that \napplication performance mainly depends on the composition and \ndistribution of the operators as well as their interaction and \ninterconnection within the system architecture.  \n \nKeyword: Galois Field, Reed Solomon, VHDL, FPGA. \n \nI. INTRODUCTION  \n \nGalois Field (GF) arithmetic plays an important role in \nmodern communication system, particularly in two important \naspects of information exchange, i.e. security and data \ncorrectness. GF is utilized in cryptography algorithm [1][2] and \nerror correction codes (ECC) [3][4]. Performance of \napplications in these two fields is determined by the efficiency \nof GF arithmetic operators involved in the system [5]. There \nhas been found in the literatures, research efforts in improving \nGF operators’ efficiency, i.e. multiplication [6], division [7] \nand inversion [8]. In fact, GF operators are not performing their \nfunctions individually and independently, rather they are parts \nof a functional integration at the system level. Is operator \nefficiency beneficial to the application level performance? \n \nThis paper reports an experimental result of implementing \nReed Solomon Encoder and Decoder (Codec) RS(15,11) 4-bit \nbased on six variants of GF operator. The purpose of the \nexperiment is to obtain an RS Codec configuration whose \nthroughput is the most optimum. The RS Codec was \nimplemented using VHDL by means of two synthesis tools: the \nXilinx ISE 8.2i and the Altium ProChip Designer.  \n \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R041-2009.pdf",
+    "source_sha256": "88b3b5be7e863c7a63a3b3b69ea8e4a701d5400569700b90a86eb5a6d425d2c2"
+  },
+  {
+    "evidence_id": "R041-P001-B00002",
+    "paper_id": "R041",
+    "pdf_page": 1,
+    "bbox": [
+      303.3600158691406,
+      195.60116577148438,
+      561.0341186523438,
+      413.38787841796875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "II. PREVIOUS RESEARCH  \n \nSimilar to the ordinary algebra, GF algebra has a number of \narithmetic \noperations, \nsuch \nas: \naddition, \nsubtraction, \nmultiplication, division, inversion, square and square root. \nVariants of GF arithmetic operators are characterized by: \n1. operation types: multiplication, division, inversion, square or \nsquare root. \n2. representation basis: standard/polynomial (PB), normal (NB) \nor dual (DB) \n3. processing types: serial or parallel \n \nIn digital circuit, GF addition and subtraction are simply \nimplemented by exclusive-OR logic operation. The advance of \ndigital technology has shifted performance metric from running \ntime of software algorithm [9] to VLSI complexity, i.e. the \nnumber of components and their total delay [6]. \n \nA. Performance Improvement of GF Operators \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R041-2009.pdf",
+    "source_sha256": "88b3b5be7e863c7a63a3b3b69ea8e4a701d5400569700b90a86eb5a6d425d2c2"
+  },
+  {
+    "evidence_id": "R041-P001-B00003",
+    "paper_id": "R041",
+    "pdf_page": 1,
+    "bbox": [
+      303.3599853515625,
+      419.8818054199219,
+      561.0836791992188,
+      706.9091186523438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The first circuit structure of GF arithmetic was proposed by \nBerlekamp in 1982, i.e. polynomial and dual based \nmultiplication [10]. Normal based multiplier was introduced \nfirstly by Massey-Omura in 1986 [11], which is known \nafterward as MO multiplier. In 1988, Mastrovito proposed a \nmore modular multiplier with higher regularity of the structure \nthat suits systolic cells in VLSI [12]. However, speed, size and \nmodularity of Mastrovito's multiplier depend much on the \nirreducible polynomial P(x) used to generate the field elements. \nBy selecting the right P(x), parallel multiplication has at most \n2m2-1 gates and occupies 55% of the space required for \nimplementing Bartee and Schneider's algorithm [9]. In 1991, \nMastrovito's dissertation reported an experimental investigation \non multiplication using more than one representation basis \n[13]. It was concluded that PB multiplier is the most versatile \nform for the most arithmetic computational problems GF(2m) in \nVLSI. In addition, PB solution also posses conversion cost that \ncan compensate the efficiency gained by the other \nrepresentation basis [14] and occupies a half space of the one \nrequired by MO multiplier. Mapping problem for inter-basis \nconversion is the concern of Wu et al. [15] who introduced an \nefficient conversion method from PB to NB specifically for \nsquaring. Furthermore, Sunar et al. proposed conversion \nmatrixes for any form of generator polynomial [16].  \n \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R041-2009.pdf",
+    "source_sha256": "88b3b5be7e863c7a63a3b3b69ea8e4a701d5400569700b90a86eb5a6d425d2c2"
+  },
+  {
+    "evidence_id": "R041-P002-B00004",
+    "paper_id": "R041",
+    "pdf_page": 2,
+    "bbox": [
+      36.84000015258789,
+      54.005340576171875,
+      294.5256042480469,
+      491.26995849609375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Several improvements of multiplication algorithm were also \nreported by Afanasyev [17] and similarly by Hasan et al. [18] \nthat proposed a modification of the architecture by defining the \nirreducible polynomial as all-one polynomial (AOP). By \napplying the AOP, Hasan claimed the complexity of \nmultiplication decreases by 50%. Meanwhile, Lee-Lim also \nreported performance improvement by applying circular dual \nbasis (CDB) [19]. Lee's method is very efficient for trinomial \nwith composite GF((2n)m) where m is primary relative over n, \nor gcd(m,n) = 1. However, defining certain form of irreducible \npolynomial is considered as limitation, inflexible and low \nreusability [20].  \n \nA comprehensive study on GF arithmetic was reported by \nPaar's dissertation [21], in which he proposed a decomposition \nalgorithm from GF(2k) to GF((2n)m) where k = n.m, called \ncomposite field. In addition, Paar also explored inversion after \nthe first algorithm introduced by Itoh-Tsujii in 1988 [22]. \nFurther Paar's research reported composite field multiplication \nand inversion in GF(28) [23]. Composite field implementation \nin FGPA showed component saving by 25% and acceleration \nby 10% [24]. The composite field inversion requires 29% of \nAND and XOR gates compared to the standard one. Rudra [25] \nand Jutla [26] also developed a method for linear \ntransformation of GF binary elements to composite field \nrepresentation.  \n \nCombination of serial and parallel processes were reported \nby Choi et al. [27] who introduced hybrid multiplier by \nforming irreducible polynomial xm + xn + 1 where n ≤ m/2. \nThis hybrid multiplier has flexible structure to compromise \nspace and time complexity and is proven having less \ncomplexity than Wu and Hasan’s multiplier [15]. Several other \nmethods were proposed to support hardware implementation, \nsuch as Huang-Wu [28] that has systolic array architecture \napproach to ease the testing process. \n \nB. RS Codec Implementation \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R041-2009.pdf",
+    "source_sha256": "88b3b5be7e863c7a63a3b3b69ea8e4a701d5400569700b90a86eb5a6d425d2c2"
+  },
+  {
+    "evidence_id": "R041-P002-B00005",
+    "paper_id": "R041",
+    "pdf_page": 2,
+    "bbox": [
+      36.84007263183594,
+      497.64434814453125,
+      294.4942626953125,
+      715.666748046875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "RS Codec algorithm has been discussed extensively in term \nof software algorithm running times. There are two references \nmentioning hardware implementation of RS Codec, they are \n[29] and [30]. However, there is no analytical discussion from \nthose references, but merely on experience sharing with very \nspecific characteristics. Kamran Saleh managed to develop \nRS(15,11) 4-bit that has processing speed  692 Mbps [29]. \nShayan et al. developed RS(16,12) 5-bit for the Advanced \nTrain Control System (ATCS) radio data link [30]. The RS \ndevice has total delay (encode and decode) 1.32ms in 2 MHz \nsystem. \n \nThe available RS Codec applications are merely commercial \nIP Core with specific interface and features, such as [31], [32] \nand [33]. Component compositions, operator types and \nalgorithms involved are kept secret due to its proprietary. \n \n \n \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R041-2009.pdf",
+    "source_sha256": "88b3b5be7e863c7a63a3b3b69ea8e4a701d5400569700b90a86eb5a6d425d2c2"
+  },
+  {
+    "evidence_id": "R041-P002-B00006",
+    "paper_id": "R041",
+    "pdf_page": 2,
+    "bbox": [
+      303.35968017578125,
+      181.5439453125,
+      561.0899047851562,
+      713.8681640625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "• Can performance improvement gained at operator level be \nobtained linearly at the application level? \n• How can GF-based circuit optimization be achieved at \napplication level? \n• Will an application take benefit by employing all best \nvariants of GF operators? \n \nIV. METODOLOGY \n \nA set of experiments was designed to examine whether the \nbest variants of GF operator can be combined to construct the \nmost efficient application. In other words, what configuration \nof GF operator variants can produce an application with the \ngreatest throughput? Arithmetic operator types were taken as \nsuggested by the algorithm of encoder and decoder for \nRS(15,11) 4-bit. The operators were implemented as the most \nefficient variant from each combination of two parameters: \nrepresentation basis (PB, NB or DB) and processing structure \n(parallel or serial). For further reference in the next discussion, \nwe use six variants of operators as shown in Table I. \n \nTABLE I \nGF OPERATOR VARIANTS \n \nVarian \nStructure \nBasis \n1 \nParallel \nPolynomial \n2 \nSerial \n3 \nParallel \nNormal \n4 \nSerial \n5 \nParallel \nDual \n6 \nSerial \n \n \nThe RS Codec is implemented into six versions, each of \nwhich was constructed based on the variants in Table I. They \nwere implemented using structural VHDL and synthesized \nwith Xilinx ISE 8.2i and Altium ProChip Designer. The \nsynthesis process results in maximum combinational path or \ntotal delay that defines the maximum frequency possibly \nsupplied to the system. Hence, the system throughput can be \ncalculated based on data capacity proceeded per time unit, \nexpressed in Mega Byte per second (MBps). Throughput is \nthen used as an indicator of the system performance. An \noptimal configuration is defined as the one having biggest \nthroughput among the six versions of the system. \n \n \n \n",
+    "overlapping_table_regions": [
+      "R041-P002-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R041-2009.pdf",
+    "source_sha256": "88b3b5be7e863c7a63a3b3b69ea8e4a701d5400569700b90a86eb5a6d425d2c2"
+  },
+  {
+    "evidence_id": "R041-P003-B00007",
+    "paper_id": "R041",
+    "pdf_page": 3,
+    "bbox": [
+      36.83985900878906,
+      54.245330810546875,
+      294.5538024902344,
+      179.98919677734375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "V. GF OPERATOR ARCHITECTURES \n \nThis section briefly discusses the six variants of GF operator, \nparticularly the ones widely used in encoding and decoding \nprocess, i.e. the multiplication. Variant 1 of multiplier \nimplements Mastrovito's circuit in [12]. Multiplication is \nproceeding partially in variant 2 by the circuit shown in Fig.1. \nVariant 3 and 4 are realized based on the NB multiplier in [13]. \nMultiplier variant 5 and 6 are implemented using parallel and \nserial structure in [13]. \n \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R041-2009.pdf",
+    "source_sha256": "88b3b5be7e863c7a63a3b3b69ea8e4a701d5400569700b90a86eb5a6d425d2c2"
+  },
+  {
+    "evidence_id": "R041-P003-B00008",
+    "paper_id": "R041",
+    "pdf_page": 3,
+    "bbox": [
+      36.84000015258789,
+      316.0853576660156,
+      294.4892883300781,
+      465.5363464355469
+    ],
+    "source_method": "pdf_text",
+    "text_raw": " \n \nFig. 1. Serial PB Multiplier GF(2m).  \n \nThe implementation of six multiplier variants results in \ndelays shown in Table II. It can be seen that the parallel \nmultiplier in dual basis has the biggest combination delay. The \nbest variant is the one having the smallest delay, i.e. \npolynomial based parallel multiplier or variant 1.  \n \nTABLE II  \nDELAY OF GF(24) MULTIPLIER IN NS \n \nStructure \nTools \nPB \nNB \nDB \n",
+    "overlapping_table_regions": [
+      "R041-P003-T04",
+      "R041-P003-T05"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R041-2009.pdf",
+    "source_sha256": "88b3b5be7e863c7a63a3b3b69ea8e4a701d5400569700b90a86eb5a6d425d2c2"
+  },
+  {
+    "evidence_id": "R041-P003-B00009",
+    "paper_id": "R041",
+    "pdf_page": 3,
+    "bbox": [
+      78.12000274658203,
+      466.23638916015625,
+      261.1108093261719,
+      484.8563232421875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Parallel \nXilinx \n12,69 \n13,49 \n17,61 \nAltium \n11,37 \n11,94 \n14,25 \n",
+    "overlapping_table_regions": [
+      "R041-P003-T04",
+      "R041-P003-T05"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R041-2009.pdf",
+    "source_sha256": "88b3b5be7e863c7a63a3b3b69ea8e4a701d5400569700b90a86eb5a6d425d2c2"
+  },
+  {
+    "evidence_id": "R041-P003-B00010",
+    "paper_id": "R041",
+    "pdf_page": 3,
+    "bbox": [
+      36.840057373046875,
+      485.67608642578125,
+      294.5659484863281,
+      713.268798828125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Serial \nXilinx \n15,96 \n15,18 \n15,31 \nAltium \n15,24 \n16,26 \n15,14 \n \nVI. RS ENCODER \n \nThe Reed Solomon encoder circuit is shown in Fig.2. Based \non the same structure, six versions of RS Encoder were \nimplemented, each of which employs multiplier from the \nvariants in Table I and their performance were compared each \nother. Addition in encoding process can easily be implemented \nusing XOR, bit-serially as well as in parallel. Therefore, \nperformance is totally affected by the delay of each multiplier \ntype in the encoder.  \n \nThe RS(15,11) 4-bit encodes the information of 11 symbols \n@4-bit or in total 44 bits. Number of cycle required for the \nencoding process is 1 cycle initialization plus 11 cycles for \nparallel multiplication. The serial PB and NB require 1 \n(initialization) + 11 × (1 init + 4 bit) = 56 cycles. Specific for \nserial DB, 1 (initialization) + 11 × 4 bit = 45 cycles. Synthesis \n",
+    "overlapping_table_regions": [
+      "R041-P003-T04",
+      "R041-P003-T05"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R041-2009.pdf",
+    "source_sha256": "88b3b5be7e863c7a63a3b3b69ea8e4a701d5400569700b90a86eb5a6d425d2c2"
+  },
+  {
+    "evidence_id": "R041-P003-B00011",
+    "paper_id": "R041",
+    "pdf_page": 3,
+    "bbox": [
+      313.32000732421875,
+      192.48532104492188,
+      549.6900024414062,
+      346.8563232421875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": " \nFig. 2. Block of RS encoding process.  \n \n \nTABLE III \nMINIMUM PERIOD OF RS ENCODER IN NS \n \nTool \nPB \nNB \nDB \nXilinx \n2,50 \n3,80 \n2,76 \nAltium \n2,11 \n3,69 \n2,55 \n \nTABLE IV  \nRS ENCODER THROUGHPUT IN MBPS \n \nStructure \nTools \nPB \nNB \nDB \n",
+    "overlapping_table_regions": [
+      "R041-P003-T01",
+      "R041-P003-T02",
+      "R041-P003-T03"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R041-2009.pdf",
+    "source_sha256": "88b3b5be7e863c7a63a3b3b69ea8e4a701d5400569700b90a86eb5a6d425d2c2"
+  },
+  {
+    "evidence_id": "R041-P003-B00012",
+    "paper_id": "R041",
+    "pdf_page": 3,
+    "bbox": [
+      344.6400146484375,
+      347.556396484375,
+      527.6292724609375,
+      366.17633056640625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Parallel \nXilinx \n36,00 \n33,95 \n26,00 \nAltium \n40,30 \n38,39 \n32,20 \n",
+    "overlapping_table_regions": [
+      "R041-P003-T02",
+      "R041-P003-T03"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R041-2009.pdf",
+    "source_sha256": "88b3b5be7e863c7a63a3b3b69ea8e4a701d5400569700b90a86eb5a6d425d2c2"
+  },
+  {
+    "evidence_id": "R041-P003-B00013",
+    "paper_id": "R041",
+    "pdf_page": 3,
+    "bbox": [
+      303.3592529296875,
+      366.9961853027344,
+      561.0615234375,
+      558.4697265625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Serial \nXilinx \n39,30 \n25,90 \n44,25 \nAltium \n46,52 \n26,60 \n48,00 \n \nIt is shown that RS Encoder has the biggest throughput by \nusing multiplier variant 6, i.e. dual based serial structure. In \nfact Table II shows that the fastest multiplier is performed by \nvariant 1, i.e. polynomial based parallel multiplier.  \n \n \nVII. RS DECODER \n \nThe main function of decoding process is to detect the \nexistence of error and make correction of it (if any). The \nconfiguration of RS(15,11) allows the maximum number of \nerror (t) exists in 2 symbols. The decoding process has main \nprocess as shown in Fig.3. \n \n",
+    "overlapping_table_regions": [
+      "R041-P003-T02",
+      "R041-P003-T03"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R041-2009.pdf",
+    "source_sha256": "88b3b5be7e863c7a63a3b3b69ea8e4a701d5400569700b90a86eb5a6d425d2c2"
+  },
+  {
+    "evidence_id": "R041-P003-B00014",
+    "paper_id": "R041",
+    "pdf_page": 3,
+    "bbox": [
+      399.1195983886719,
+      701.6760864257812,
+      554.1300048828125,
+      717.7761840820312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": " \nFig. 3. RS Decoder.  \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R041-2009.pdf",
+    "source_sha256": "88b3b5be7e863c7a63a3b3b69ea8e4a701d5400569700b90a86eb5a6d425d2c2"
+  },
+  {
+    "evidence_id": "R041-P004-B00015",
+    "paper_id": "R041",
+    "pdf_page": 4,
+    "bbox": [
+      36.84000015258789,
+      117.48434448242188,
+      294.53839111328125,
+      295.4962158203125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Syndrome Calculator is to detect the existence of error in the \ntransmitted codewords. If the values of syndromes are all zero, \nthen r(x) is the codewords c(x) or in other words there is no \nerror. Error produces a set of syndromes with specific pattern. \nNumber of syndrome to be calculated is 2t, hence in RS(15,11) \nthere will be four syndromes (Si). Syndromes are calculated by \nserial entry αi for 1 ≤ i ≤  4 to the received polynomial r(x). \nSince the data is transmitted per symbol, hence the whole data \nshould be received first before computing Si in parallel. The \ndelay and throughput of syndrome calculator for the three \nrepresentation basis are shown in Table V. \n \nTABLE V  \nDELAY AND THROUGHPUT OF FULLY PARALLEL SYNDROME CALCULATOR \n \nTools \nUnit \nPB \nNB \nDB \n",
+    "overlapping_table_regions": [
+      "R041-P004-T03"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R041-2009.pdf",
+    "source_sha256": "88b3b5be7e863c7a63a3b3b69ea8e4a701d5400569700b90a86eb5a6d425d2c2"
+  },
+  {
+    "evidence_id": "R041-P004-B00016",
+    "paper_id": "R041",
+    "pdf_page": 4,
+    "bbox": [
+      74.16000366210938,
+      296.1964111328125,
+      265.78497314453125,
+      314.81634521484375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Xilinx \nDelay (ns) \n15,29 \n16,67 \n15,14 \nThrghpt (MBps) \n32,69 \n29,99 \n32,20 \n",
+    "overlapping_table_regions": [
+      "R041-P004-T03"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R041-2009.pdf",
+    "source_sha256": "88b3b5be7e863c7a63a3b3b69ea8e4a701d5400569700b90a86eb5a6d425d2c2"
+  },
+  {
+    "evidence_id": "R041-P004-B00017",
+    "paper_id": "R041",
+    "pdf_page": 4,
+    "bbox": [
+      36.84000015258789,
+      315.63616943359375,
+      294.4783020019531,
+      431.93634033203125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Altium \nDelay (ns) \n13,70 \n14,75 \n12,25 \nThrghpt (MBps) \n36,50 \n33,90 \n40,80 \n \nSyndrome computation can also be performed sequentially \nas the symbols are transmitted. The result of performance \nmeasurement is shown in Table VI. \n \nTABLE VI  \nTHROUGHPUT SYMBOL-SERIAL SYNDROME CALCULATOR (MBPS) \n \nStructure \nTool \nPB \nNB \nDB \n",
+    "overlapping_table_regions": [
+      "R041-P004-T03",
+      "R041-P004-T04",
+      "R041-P004-T05"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R041-2009.pdf",
+    "source_sha256": "88b3b5be7e863c7a63a3b3b69ea8e4a701d5400569700b90a86eb5a6d425d2c2"
+  },
+  {
+    "evidence_id": "R041-P004-B00018",
+    "paper_id": "R041",
+    "pdf_page": 4,
+    "bbox": [
+      72.12000274658203,
+      432.6361999511719,
+      265.7904968261719,
+      451.25634765625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Parallel \nXilinx \n36,94 \n34,74 \n26,62 \nAltium \n41,23 \n39,26 \n32,89 \n",
+    "overlapping_table_regions": [
+      "R041-P004-T04",
+      "R041-P004-T05"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R041-2009.pdf",
+    "source_sha256": "88b3b5be7e863c7a63a3b3b69ea8e4a701d5400569700b90a86eb5a6d425d2c2"
+  },
+  {
+    "evidence_id": "R041-P004-B00019",
+    "paper_id": "R041",
+    "pdf_page": 4,
+    "bbox": [
+      36.84000015258789,
+      451.9563903808594,
+      265.77117919921875,
+      494.03082275390625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Serial \nXilinx \n40,00 \n26,35 \n45,26 \nAltium \n47,37 \n27,10 \n49,10 \n \nB. Key Equation Solver \n",
+    "overlapping_table_regions": [
+      "R041-P004-T04",
+      "R041-P004-T05"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R041-2009.pdf",
+    "source_sha256": "88b3b5be7e863c7a63a3b3b69ea8e4a701d5400569700b90a86eb5a6d425d2c2"
+  },
+  {
+    "evidence_id": "R041-P004-B00020",
+    "paper_id": "R041",
+    "pdf_page": 4,
+    "bbox": [
+      36.84000015258789,
+      500.5247497558594,
+      294.5022277832031,
+      608.8163452148438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Key Equation Solver (KES) is the most complex module in \nRS decoding process. KES is implemented according \nBerlekamp-Massey algorithm in [34]. The experiment on the \nsix variants of operator within KES circuits results in \nperformance figure shown in Table VII. \n \nTABLE VII  \nKES THROUGHPUT IN MBPS \n \nStructure \nTool \nPB \nNB \nDB \n",
+    "overlapping_table_regions": [
+      "R041-P004-T06"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R041-2009.pdf",
+    "source_sha256": "88b3b5be7e863c7a63a3b3b69ea8e4a701d5400569700b90a86eb5a6d425d2c2"
+  },
+  {
+    "evidence_id": "R041-P004-B00021",
+    "paper_id": "R041",
+    "pdf_page": 4,
+    "bbox": [
+      56.040000915527344,
+      609.5161743164062,
+      252.94602966308594,
+      628.1363525390625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Parallel \nXilinx \n147,75 \n138,95 \n106,49 \nAltium \n164.90 \n160,00 \n131,58 \n",
+    "overlapping_table_regions": [
+      "R041-P004-T06"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R041-2009.pdf",
+    "source_sha256": "88b3b5be7e863c7a63a3b3b69ea8e4a701d5400569700b90a86eb5a6d425d2c2"
+  },
+  {
+    "evidence_id": "R041-P004-B00022",
+    "paper_id": "R041",
+    "pdf_page": 4,
+    "bbox": [
+      36.84000015258789,
+      628.8363647460938,
+      252.94602966308594,
+      682.4305419921875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Serial \nXilinx \n150,00 \n98,80 \n169,71 \nAltium \n177,60 \n101,57 \n184,20 \n \n \nC. Error Locator & Magnitude Polynomial \n",
+    "overlapping_table_regions": [
+      "R041-P004-T06"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R041-2009.pdf",
+    "source_sha256": "88b3b5be7e863c7a63a3b3b69ea8e4a701d5400569700b90a86eb5a6d425d2c2"
+  },
+  {
+    "evidence_id": "R041-P004-B00023",
+    "paper_id": "R041",
+    "pdf_page": 4,
+    "bbox": [
+      36.84000015258789,
+      688.9244384765625,
+      294.5589599609375,
+      711.3504028320312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Error locator and magnitude are calculated by the circuit \ndescribed in [34]. Throughput is calculated with max error of 4 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R041-2009.pdf",
+    "source_sha256": "88b3b5be7e863c7a63a3b3b69ea8e4a701d5400569700b90a86eb5a6d425d2c2"
+  },
+  {
+    "evidence_id": "R041-P004-B00024",
+    "paper_id": "R041",
+    "pdf_page": 4,
+    "bbox": [
+      303.359619140625,
+      54.004302978515625,
+      561.03662109375,
+      140.0963134765625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "and represented by four coefficients of the error locator \npolynomial = 4 × 4 = 16 bit. Table VIII shows the module \nperformance with six variants of multiplier and square. \n \nTABLE VIII  \nERROR LOCATOR & MAGNITUDE POLYNOMIAL \n \nStructure \nTool \nPB \nNB \nDB \n",
+    "overlapping_table_regions": [
+      "R041-P004-T01",
+      "R041-P004-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R041-2009.pdf",
+    "source_sha256": "88b3b5be7e863c7a63a3b3b69ea8e4a701d5400569700b90a86eb5a6d425d2c2"
+  },
+  {
+    "evidence_id": "R041-P004-B00025",
+    "paper_id": "R041",
+    "pdf_page": 4,
+    "bbox": [
+      331.55999755859375,
+      140.6763916015625,
+      528.4668579101562,
+      159.29632568359375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Parallel \nXilinx \n157,60 \n148,20 \n113,58 \nAltium \n175,90 \n174,00 \n140.35 \n",
+    "overlapping_table_regions": [
+      "R041-P004-T01",
+      "R041-P004-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R041-2009.pdf",
+    "source_sha256": "88b3b5be7e863c7a63a3b3b69ea8e4a701d5400569700b90a86eb5a6d425d2c2"
+  },
+  {
+    "evidence_id": "R041-P004-B00026",
+    "paper_id": "R041",
+    "pdf_page": 4,
+    "bbox": [
+      303.3600158691406,
+      160.11639404296875,
+      528.4668579101562,
+      202.1907958984375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Serial \nXilinx \n160,00 \n105,40 \n181,02 \nAltium \n189,50 \n108,34 \n196,50 \n \nD. Error Corrector \n",
+    "overlapping_table_regions": [
+      "R041-P004-T01",
+      "R041-P004-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R041-2009.pdf",
+    "source_sha256": "88b3b5be7e863c7a63a3b3b69ea8e4a701d5400569700b90a86eb5a6d425d2c2"
+  },
+  {
+    "evidence_id": "R041-P004-B00027",
+    "paper_id": "R041",
+    "pdf_page": 4,
+    "bbox": [
+      303.3600158691406,
+      208.56521606445312,
+      563.4844970703125,
+      288.5897216796875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Error correction is conducted by summing (XOR) Error \nMagnitude Polynomial with the received data. Delay for the \nthree representation basis is the delay of XOR gates. In Xilinx: \ndelay = 2,9 ns and throughput = 2,586 GBps, whereas in  \nAltium: delay = 2,7 ns and throughput = 2,778 GBps. \n \nE. Optimal RS Decoder \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R041-2009.pdf",
+    "source_sha256": "88b3b5be7e863c7a63a3b3b69ea8e4a701d5400569700b90a86eb5a6d425d2c2"
+  },
+  {
+    "evidence_id": "R041-P004-B00028",
+    "paper_id": "R041",
+    "pdf_page": 4,
+    "bbox": [
+      327.8399963378906,
+      427.7163391113281,
+      529.52978515625,
+      457.85614013671875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Xilinx \nSerial PB \n40,00 \n2,5 × 75 \nParallel NB \n34,74 \n13,49 × 16 \nSerial DB \n45,26 \n2,76 × 60 \n",
+    "overlapping_table_regions": [
+      "R041-P004-F01",
+      "R041-P004-F02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R041-2009.pdf",
+    "source_sha256": "88b3b5be7e863c7a63a3b3b69ea8e4a701d5400569700b90a86eb5a6d425d2c2"
+  },
+  {
+    "evidence_id": "R041-P004-B00029",
+    "paper_id": "R041",
+    "pdf_page": 4,
+    "bbox": [
+      303.3600158691406,
+      458.55572509765625,
+      561.014404296875,
+      649.1361083984375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Altium \nSerial PB \n47,37 \n2,11 × 75 \nParallel NB \n39,26 \n15,18 × 16 \nSerial DB \n49,10 \n2,55 × 60 \n \n \nTo combine the four modules into one integrated system, \ncycle rate must conform to the slowest component. Hence, the \nbest configurations from each representation basis are shown in \nTable XIII. It is shown that both synthesis tools produce the \nbest RS Decoder which has serial operation and GF element \nrepresentation in dual basis. In fact, Table II shows that the \nbest multiplier is in parallel PB. \n \n \nTABLE X  \nTHE BEST KEY EQUATION SOLVER \n \nTool \nArchitecture \nThrghpt (MBps) \nΔ × clk \n",
+    "overlapping_table_regions": [
+      "R041-P004-F01",
+      "R041-P004-F02",
+      "R041-P004-F03"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R041-2009.pdf",
+    "source_sha256": "88b3b5be7e863c7a63a3b3b69ea8e4a701d5400569700b90a86eb5a6d425d2c2"
+  },
+  {
+    "evidence_id": "R041-P004-B00030",
+    "paper_id": "R041",
+    "pdf_page": 4,
+    "bbox": [
+      327.8399963378906,
+      649.8363037109375,
+      527.4795532226562,
+      679.8561401367188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Xilinx \nSerial PB \n150,00 \n2,5 × 20 \nParallel NB \n138,95 \n13,49 × 4 \nSerial DB \n169,49 \n2,76 × 16 \n",
+    "overlapping_table_regions": [
+      "R041-P004-F03"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R041-2009.pdf",
+    "source_sha256": "88b3b5be7e863c7a63a3b3b69ea8e4a701d5400569700b90a86eb5a6d425d2c2"
+  },
+  {
+    "evidence_id": "R041-P004-B00031",
+    "paper_id": "R041",
+    "pdf_page": 4,
+    "bbox": [
+      326.760009765625,
+      680.6757202148438,
+      527.4795532226562,
+      710.8161010742188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Altium \nSerial PB \n177,60 \n2,11 × 20 \nParallel NB \n157,00 \n11,94 × 4 \nSerial DB \n184,20 \n2,55 × 16 \n",
+    "overlapping_table_regions": [
+      "R041-P004-F03"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R041-2009.pdf",
+    "source_sha256": "88b3b5be7e863c7a63a3b3b69ea8e4a701d5400569700b90a86eb5a6d425d2c2"
+  },
+  {
+    "evidence_id": "R041-P005-B00032",
+    "paper_id": "R041",
+    "pdf_page": 5,
+    "bbox": [
+      61.31999969482422,
+      94.59630584716797,
+      258.07916259765625,
+      124.73615264892578
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Xilinx \nSerial PB \n160 \n2,5 × 5 \nParallel NB \n148,20 \n13,49 × 1 \nSerial DB \n181,02 \n2,76 × 4 \n",
+    "overlapping_table_regions": [
+      "R041-P005-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R041-2009.pdf",
+    "source_sha256": "88b3b5be7e863c7a63a3b3b69ea8e4a701d5400569700b90a86eb5a6d425d2c2"
+  },
+  {
+    "evidence_id": "R041-P005-B00033",
+    "paper_id": "R041",
+    "pdf_page": 5,
+    "bbox": [
+      60.2400016784668,
+      125.43572235107422,
+      258.07916259765625,
+      207.776123046875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Altium \nSerial PB \n189,5 \n2,11 × 5 \nParallel NB \n174 \n11,94 × 1 \nSerial DB \n196,50 \n2,55 × 4 \n \nTABLE XII  \nTHE BEST ERROR CORRECTOR \n \nTool \nBasis \nThrghpt (MBps) \nΔ × clk \n",
+    "overlapping_table_regions": [
+      "R041-P005-T01",
+      "R041-P005-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R041-2009.pdf",
+    "source_sha256": "88b3b5be7e863c7a63a3b3b69ea8e4a701d5400569700b90a86eb5a6d425d2c2"
+  },
+  {
+    "evidence_id": "R041-P005-B00034",
+    "paper_id": "R041",
+    "pdf_page": 5,
+    "bbox": [
+      61.31999969482422,
+      208.5963134765625,
+      254.1298370361328,
+      238.73614501953125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Xilinx \nPB \n2586 \n2,9 × 1 \nNB \n2586 \n2,9 × 1 \nDB \n2586 \n2,9 × 1 \n",
+    "overlapping_table_regions": [
+      "R041-P005-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R041-2009.pdf",
+    "source_sha256": "88b3b5be7e863c7a63a3b3b69ea8e4a701d5400569700b90a86eb5a6d425d2c2"
+  },
+  {
+    "evidence_id": "R041-P005-B00035",
+    "paper_id": "R041",
+    "pdf_page": 5,
+    "bbox": [
+      46.79999923706055,
+      239.43572998046875,
+      272.0261535644531,
+      419.7510681152344
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Altium \nPB \n2778 \n2,7 × 1 \nNB \n2778 \n2,7 × 1 \nDB \n2778 \n2,7 × 1 \n \nTABLE XIII  \nOPTIMAL DECODER \n \nTool \nBasis \nδ/clk \n#cycle \nΔ (ns) \nThrghpt \n(MBps) \nXilinx \nPB \n2,5 \n75+20+5+1 \n252,5 \n29,70 \nNB \n13,49 \n16+4+1+1 \n296,87 \n25,26 \nDB \n2,76 \n60+16+4+1 \n223,72 \n33,52 \nAltium \nPB \n2,11 \n75+20+5+1 \n213,2 \n35,18 \nNB \n11,94 \n16+4+1+1 \n262,68 \n28,55 \nDB \n2,55 \n60+16+4+1 \n206,15 \n36,38 \n \n \nVIII. OPTIMIZATION BY THE SYNTHESIS TOOL \n",
+    "overlapping_table_regions": [
+      "R041-P005-T02",
+      "R041-P005-T03",
+      "R041-P005-T04"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R041-2009.pdf",
+    "source_sha256": "88b3b5be7e863c7a63a3b3b69ea8e4a701d5400569700b90a86eb5a6d425d2c2"
+  },
+  {
+    "evidence_id": "R041-P005-B00036",
+    "paper_id": "R041",
+    "pdf_page": 5,
+    "bbox": [
+      36.839447021484375,
+      425.88543701171875,
+      294.5216064453125,
+      678.470458984375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Experiment result shows that employing the best operators \ndoes not automatically produce the most efficient applications. \nThis phenomenon is shown consistently by Xilinx and Altium \nsynthesis tools. Simple and common logic saying that parallel \nprocess is faster than serial does not hold. This is caused by the \nfact that the synthesis tool does some improvement or limited \noptimization to the VHDL structural design. \n \nMultiplication is obviously the dominant process in RS \nCodec. Examination on the results shows that multiplication \nwith fixed bit operands is optimized by removing unnecessary \ncomponents in the system. For specific configuration of RS \nCodes, P(x) and g(x) are fixed during the system lifecycle. g(x) \nis one of the operand performing as a(x) in Fig.1. Fixed values \nof pi and gi cause the content of block Ei that was originally \nshown as in Fig.4a can be simplified becoming the circuits \nshown in Fig.4b-c-d-e. All combination of ai and pi results in \ninternal block Ei without any AND gate. By omitting AND \ngates, Xilinx saves significantly the delay so that the minimum \nperiod is 2,5 ns. Hence, processing 4 bit requires 10 ns, which \nis smaller than parallel multiplication delay 12,69 ns.  \n \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R041-2009.pdf",
+    "source_sha256": "88b3b5be7e863c7a63a3b3b69ea8e4a701d5400569700b90a86eb5a6d425d2c2"
+  },
+  {
+    "evidence_id": "R041-P005-B00037",
+    "paper_id": "R041",
+    "pdf_page": 5,
+    "bbox": [
+      303.35894775390625,
+      221.16531372070312,
+      561.0452880859375,
+      710.2687377929688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": " \nFig. 4. Internal component of Ei in PB Serial Multiplier.  \n \nIt is examined that optimization was not applied to parallel \nmultiplications although they also have constant operands. It is \ndue to the fact that the tools optimize constant bit only, \nwhereas parallel multiplier signal is implemented as an m-bit \nbus. \n \nDB multiplier is superior over the PB and NB variants in \nterm of fully serial delivery of the product. With constant \nvalues of P(x) and A(x), DB serial multiplier delivers the \nproduct bit by bit as the operand bi enters from MSB to LSB. \nTherefore, variant 6 saves 1 cycle compared to variant 2 and 4 \nthat deliver the product after the whole cycle for m-bit \ncompletes. For that reason, variant 6 based systems can \nproceed addition serially as the product is delivered from index \nm-1 to 0. \n \nWith constant P(x) = x4 + x + 1, optimization steps applied \nto serial DB multiplication is shown by Fig.5. In general this \nfinding supports several statements in the literature that \nmultiplication with constant operands can be more efficient \n[10]. It was examined as well that optimization does not apply \nto serial NB multiplier. In serial NB multiplication, the values \nof both operands change dynamically during the lifecycle of \nthe system due to the rotation of internal registers. \n \nIX. CONCLUSION \n \nThis paper reports that an optimal performance of RS Codec \ndoes not always require the best variants or the most efficient \nGF operators. Combining all operators, each of which is the \nmost efficient variant, is not a simple mechanistic conversion \nprocess. Obtaining synergic efficiency at system level requires \ncareful considerations on several factors such as: the operator \ncomposition and distribution, interaction between them and \ntypes of internal process within the system. In addition, when \nimplemented in FPGA, efficiency improvement is also \ncontributed by the synthesis tool that optimizes serial operators \nwhose operands are constant. This explains why the \nexperimental results show the superiority of serial based \nsystem over parallel ones.  \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R041-2009.pdf",
+    "source_sha256": "88b3b5be7e863c7a63a3b3b69ea8e4a701d5400569700b90a86eb5a6d425d2c2"
+  },
+  {
+    "evidence_id": "R041-P006-B00038",
+    "paper_id": "R041",
+    "pdf_page": 6,
+    "bbox": [
+      36.83988952636719,
+      325.6853332519531,
+      294.52215576171875,
+      693.05810546875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": " \nFig. 5. DB Serial Multiplier a) original   b) optimized with constant P(x).  \n \n \nIt is interesting to examine further the consistency of this \noptimization in other GF based applications, such as \ncryptography and other configurations of RS Codec. \nExplorative experiments are required for real symbol width, m \n= 8 bit such as the one used by NASA RS(255,223) 8-bit [35] \nand Rijndael AES with cipher-key 8-bit [36]. Hypothetical \nprediction suggests that higher performance ratio would be \nobtained by serial variants over the parallel ones. It is because \nof additional combinational path in parallel operators that \nresults in bigger delays. Meanwhile, serial operators require \nonly several additional cycles with constant minimum periods.  \n \nACKNOWLEDGMENT \n \nThis material is based upon work supported by European \nUnion Project VN/Asia-Link/001 (79754). The author would \nlike to thank Prof. R.G. Spallek and Mr. Jörg Schneider for \nproviding tools and facilities in the Professur für VLSI-\nEntwurfssysteme, Diagnostik und Architektur, Technische \nUniversität Dresden, Germany. \n \nREFERENCES  \n \n[1]  vanTilborg, H. (1988) An Introduction to Cryptology, Kluwer Academic \nPublishers. \n[2]  Schneier, B. (1993) Applied Chryptography, Wiley & Sons. \n[3]  B.Wicker, S. (1995) Error Control Systems for Digital Communication \nand Storage, Prentice Hall, Upper Saddle River, New Jersey 07458. \n[4]  Sweeney, P. (2002) Error Control Coding from Theory to Practice, John \nWiley & Sons, Inc., England. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R041-2009.pdf",
+    "source_sha256": "88b3b5be7e863c7a63a3b3b69ea8e4a701d5400569700b90a86eb5a6d425d2c2"
+  },
+  {
+    "evidence_id": "R041-P006-B00039",
+    "paper_id": "R041",
+    "pdf_page": 6,
+    "bbox": [
+      36.839630126953125,
+      53.917537689208984,
+      560.5364379882812,
+      706.7443237304688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "[5]  Lin, S. and Costello, D. J. (1983) Error Control Coding, Prentice Hall, \nEnglewood Cliffs, New Jersey. \n[6]  Wang, C., Truong, T., Shao, H., Deutsch, L., Omura, J., and Reed, I. \nAugust 1985 IEEE Transactions on Computers 34(8), 709–717. \n[7]  Hasan, M., Wang, M., and Bhargava, V. August 1992 IEEE Transactions \non Computers 41(8), 972–980. \n[8]  Zhou, T., Wu, X., Bai, G., and Chen, H. 4 July 2002 Electronics Letters \n38(14), 706–707. \n[9]  Bartee, T. and Schneider, D. March 1963 Information and Computers 6, \n79 – 98. \n[10]  Berlekamp, E. November 1982 IEEE Transactions on Information \nTheory 28, 869 – 874. \n[11]  Massey, J. and Omura, J. Computational method and apparatus for finite \nfield arithmetic Technical report US Patent No. 4,587,627 to OMNET \nAssociation Sunnyvale CA, Washington, D.C. (1986) Patent and \nTrademark Office. \n[12]  Mastrovito, E. D. VLSI designs for computations over finite fields \nGF(2m) Master’s thesis Linkping Studies in Science and Technology \nLinkping, Sweden December 1988 Thesis No: 159. \n[13]  Mastrovito, E. VLSI Architectures for Computations in Galois Fields \nPhD thesis Department of Electrical Engineering, Linkping University, \nSweden (1991). \n[14]  Gollman, D. Algorithmenentwurf in der kryptographie Habil. University \nof Karlsruhe (1990) Preprint. \n[15]  Wu, H., Hasan, M. A., F.Blake, I., and Gao, S. 23 August 2001. \n[16]  Sunar, B., Savas, E., and Koc¸, C¸ . K. November 2003 IEEE \nTransactions on Computers 52(11), 1391–1398. \n[17]  Afanasyev, V. (1990) In Proceedings of II International Workshop on \nAlgebraic and Combinatorial Coding Theory Leningrad, USSA: pp. 6–8. \n[18]  Hasan, M., Wang, M., and Bhargava, V. October 1993 IEEE \nTransactions on Computers 42(10), 1278 – 1280. \n[19]  Lee, C.-H. and Lim, J.-I. A new aspect of dual basis for efficient field \narithmetic Technical report Samsung Advaced Institute of Technology \n(1998). \n[20]  Fenn, T. S., Benaissa, M., and Taylor, D. March 1996 IEEE Transactions \non Computers 45(3), 319 – 327. \n[21]  Paar, C. Efficient VLSI Architectures for Bit-Parallel Computation in \nGalois Fields PhD thesis Institute for Experimental Mathematics, \nUniversity of Essen Essen, Germany June 1994. \n[22]  Itoh, T. and Tsujii, S. (1988) Information and Computing 78, 171–177. \n[23]  Paar, C. and Rosner, M. April 1997 IEEE Symposium on FPGA-Based \nCustom Computing Machines (FCCM) pp. 219–225. \n[24]  Mursanto, P. 29-30 January 2007 In National Conference on Computer \nScience & Information Technology Depok, Fasilkom UI. \n[25]  Rudra, A., Dubey, P. K., Jutla, C. S., Kumar, V., Rao, J., and Rohatgi, P. \n(2001) volume 2162, of Proceedings of the Third International Workshop \non Cryptographic Hardware and Embedded Systems London, UK: \nSpringer-Verlag. pp. 171–184. \n[26]  Jutla, C., Kumar, V., and Rudra, A. On the circuit complexity of \nisomorphic Galois Field transformations Technical Report RC22652 \n(W0211-243) IBM Research Division November 2002. \n[27]  Choi, Y., Chang, K.-Y., Hong, D., and Cho, H. July 8 2004 Electronics \nLetters 40(Issue 14), 852 – 853. \n[28]  Huang, C.-T. and Wu, C.-W. September 2000 IEEE Transactions on \nCircuit and Systems 48(9), 909–918. \n[29]  Saleh, K. Hardware architectures for Reed-Solomon decoders Technical \nreport Amirkabir University of Technology, Iran January 2003. \n[30]  Shayan, Y., Ngoc, T., and Bhargava, V. November 1990 IEEE Transc. on \nVehicular Technology 39(4), 400–409. \n[31]  ASICSws Reed Solomon encoder IP core, http://www.asics.ws/doc/rse \nbrief.pdf Nov 2006. \n[32]  Xilinx, I. Reed-Solomon solutions with Spartan-ii FPGAs Technical \nreport Xilinx, Inc. Feb. 2000 White Paper. \n[33]  Reed Solomon coding Technical report VOCAL Technologies Ltd. 90A \nJohn Muir Drive, Buffalo - New York 14228 (2006). \n[34]  Sarwate, D. and Shanbhag, N. October 2001 IEEE Transactions on VLSI \nSystems 9(5), 641–655. \n[35]  Sklar, \nB. \n(2003) \nDigital \nCommunications \nFundamentals \nand \nApplications, Prentice Hall, Inc., New Jersey 2nd ed. edition. \n[36]  Daemen, J. and Rijmen, V. March 2001 Dr.Dobb’s Journal 26, 137–139. \n \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/POLY_GF/R041-2009.pdf",
+    "source_sha256": "88b3b5be7e863c7a63a3b3b69ea8e4a701d5400569700b90a86eb5a6d425d2c2"
+  }
+]

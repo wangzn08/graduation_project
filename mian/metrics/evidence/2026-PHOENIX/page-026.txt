@@ -1,0 +1,93 @@
+26
+PHOENIX: Crypto-Agile Hardware Sharing for ML-KEM and HQC
+transmission. A better communication interface should further improve the results in
+Table 10.
+6.3
+ML-KEM with PHOENIX
+Table 11 presents our results for Phoenix integration in ML-KEM. In order to compare the
+obtained results, we selected, from the current state-of-the-art, two significant hardware-
+software co-design solutions: [FSS20] and [WZZ+24].
+It is worth pointing out that a direct comparison of cycle counts for the three implemen-
+tations is not fair: each was run on a different architecture and board. In particular, both
+of the other system-on-chip solutions are based on the RISC-V microprocessor architecture;
+there were no public ML-KEM implementations targeting our development board (i.e.,
+based on the ARM architecture). For this reason, Table 11 shows not only raw cycle
+counts, but also the acceleration of each HW-SW solution with respect to its own SW
+baseline. This offers a fairer comparison of the acceleration capability of each solution.
+Table 11: State-of-the-art comparison for NTT acceleration in ML-KEM HW-SW codesign
+implementations. Clock cycles are reported for HW-SW, with speedups over the respective
+SW baselines in italics.
+Device
+KeyGen
+Encaps
+Decaps
+ML-KEM 512
+[FSS20]
+PULPino
+939,932 ×1.21
+1,223,887 ×1.26
+1,051,003 ×1.45
+This Work
+Zybo-Z7-20
+564,189 ×1.14
+570,438 ×1.30
+639,403 ×1.38
+[WZZ+24]
+PolarFire
+326,983 ×1.91
+415,496 ×2.01
+394,661 ×2.42
+ML-KEM 768
+[FSS20]
+PULPino
+1,768,400 ×1.19
+2,138,810 ×1.23
+1,889,930 ×1.36
+This Work
+Zybo-Z7-20
+916,828 ×1.15
+954,992 ×1.25
+1,048,867 ×1.33
+[WZZ+24]
+PolarFire
+536,213 ×1.92
+671,082 ×1.98
+639,024 ×2.32
+ML-KEM 1024
+[FSS20]
+PULPino
+2,856,302 ×1.18
+3,312,957 ×1.21
+2,989,896 ×1.32
+This Work
+Zybo-Z7-20
+1,450,164 ×1.14
+1,492,047 ×1.22
+1,614,779 ×1.28
+[WZZ+24]
+PolarFire
+844,008 ×1.89
+1,015,251 ×1.91
+972,598 ×2.18
+Phoenix accelerates different ML-KEM functions by different factors: Encaps improves
+more than KeyGen, and Decaps improves even more. While the vector-based optimisations
+in §6.1 allow a better acceleration of polynomial multiplication with respect to state-of-
+the-art NTT accelerators, this is not immediately evident from Table 11, due to the higher
+communication latency imposed by the slow bus protocol on our board. Proof of this
+is provided by the slightly greater speedup for Decaps. In particular, the PKE.Decrypt
+function (see 2.1) is essentially one vector-based polynomial multiplication, which is
+precisely the operation targeted by our accelerator, while the PKE.KeyGen and PKE.Encrypt
+functions can be seen as a series of vector-based multiplications with data transfer between
+each. Even considering these limitations, the acceleration offered by Phoenix is similar
+(and even slightly better in some cases) to that of the tightly-coupled3 solution in [FSS20].
+When comparing our proposal to [WZZ+24], we see that Phoenix shows a lower
+acceleration factor. For context, we note that the authors of [WZZ+24] propose assembly-
+based optimizations for the Keccak functions coupled with the NTT hardware acceleration.
+This explains some of the difference with our solution.
+7
+Conclusion and Further works
+In this paper we introduce Phoenix, a crypto-agile loosely-coupled hardware accelerator
+for ML-KEM and HQC, aiming to demonstrate performance improvements and resource
+3Tightly-coupled hardware accelerators operate close to the CPU, thus offering reduced data transfer
+between processor and hardware unit. This allows a high-performance solution, suitable for embedded
+systems with resource contraints, like RISC-V-based designs.

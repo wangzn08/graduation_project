@@ -1,0 +1,168 @@
+TABLE I
+COMPARISON OF STATE-OF-THE-ART SOFT DECODERS FOR THE
+RS(255,239) WITH GAIN > 0.5 dB
+Decoder
+FPGA
+LUTs
+FFs
+TP
+gain over HDD
+(Algorithm)
+[Mbit/s]
+@FER=10−4
+ABP [12]
+Stratix II
+43.7k
+n/a
+4
+0.75 dB
+OSD [14]
+Virtex 5
+13.7k
+41.8k
+805
+0.75 dB
+Chase [13]
+Virtex 5
+117k
+143k
+50
+0.7 dB
+proposed
+Virtex 5
+32.4k
+70.2k
+300
+1.3 dB
+In the Sorting Unit 8 parallel lanes are implemented. The
+parallelism in the Fast Order-2 Reprocessing Unit is chosen to
+be 6. In the design a clock frequency of 110 MHz is achieved.
+The decoder throughput (TP) is dependent on the required
+order of reprocessing. Order-1 and 2 reprocessing is much
+slower than order-0 reprocessing only. In practice order-0
+reprocessing is in most cases sufﬁcient. For a realistic case
+of FER = 10−4 the typical TP is 300 Mbit/s. For lower error
+rates an even higher throughput is obtained.
+The FER of the presented implementation is shown in Fig.
+9. For the RS(255,239) a gain of 1.3 dB over HDD has been
+achieved, which outperforms state-of-the-art decoders by more
+than 0.5 dB.
+Details on the hardware complexity and resource consump-
+tion in terms of FPGA look-up tables (LUTs) and ﬂipﬂops
+(FFs) can be found in Tab. I (BRAMs: 9x18k and 8x36k).
+Compared with [14] it shows the additional effort required
+to achieve the improved FER. However, the presented ar-
+chitecture still outperforms the solution based on the Chase
+algorithm in [13] in both throughput and complexity.
+4.5
+5
+5.5
+6
+6.5
+7
+7.5
+8
+10
+−4
+10
+−3
+10
+−2
+10
+−1
+10
+0
+Eb/N0 / dB
+FER
+RS(255,239), BPSK, AWGN
+Hard Decision Decoder
+Information Set Dec. [14]
+Chase Decoding [13]
+[9],[10],[11]
+this work
+1.3 dB
+Fig. 9.
+FER performance of the proposed soft decoder and other state-of-
+the-art implementations for the RS(255,239) vs hard decision decoding
+V. CONCLUSION
+In this paper we have shown how information set decoding
+can be used to achieve exceptionally a good FER with soft
+decision decoding for RS codes in hardware. Based on the
+improved OSD algorithm we have proposed a new hardware
+architecture. Its actual hardware complexity has been demon-
+strated with a FPGA implementation, featuring an unmatched
+gain of 1.3 dB over HDD with reasonable complexity.
+ACKNOWLEDGMENT
+We gratefully acknowledge ﬁnancial support by the DFG
+(project-ID: KI 1754/1-1).
+REFERENCES
+[1] R. Koetter and A. Vardy, “Algebraic soft-decision decoding of Reed-
+Solomon codes,” IEEE Transactions on Information Theory, vol. 49,
+no. 11, pp. 2809–2825, 2003.
+[2] J. Bellorado and A. Kavcic, “A Low-Complexity Method for Chase-
+Type Decoding of Reed-Solomon Codes,” in Proc. IEEE Int Information
+Theory Symp, 2006, pp. 2037–2041.
+[3] D. Chase, “Class of algorithms for decoding block codes with channel
+measurement information,” IEEE Transactions on Information Theory,
+vol. 18, no. 1, pp. 170–182, 1972.
+[4] J. Jiang and K. R. Narayanan, “Iterative Soft-Input Soft-Output Decod-
+ing of Reed–Solomon Codes by Adapting the Parity-Check Matrix,”
+IEEE Transactions on Information Theory, vol. 52, no. 8, pp. 3746–
+3756, 2006.
+[5] M. El-Khamy and R. J. McEliece, “Iterative algebraic soft-decision list
+decoding of Reed-Solomon codes,” IEEE Journal on Selected Areas in
+Communications, vol. 24, no. 3, pp. 481–490, 2006.
+[6] B. Dorsch, “A decoding algorithm for binary block codes and
+J-ary output channels (Corresp.),” IEEE Transactions on Information
+Theory, vol. 20, no. 3, pp. 391–394, 1974. [Online]. Available:
+http://ieeexplore.ieee.org/stamp/stamp.jsp?arnumber=1055217
+[7] M. P. C. Fossorier and S. Lin, “Soft-decision decoding of linear block
+codes based on ordered statistics,” IEEE Transactions on Information
+Theory, vol. 41, no. 5, pp. 1379–1396, 1995.
+[8] J. Wenyi and M. Fossorier, “Towards Maximum Likelihood Soft Deci-
+sion Decoding of the (255,239) Reed Solomon Code,” IEEE Transac-
+tions on Magnetics, vol. 44, no. 3, pp. 423–428, 2008.
+[9] W. An, “Complete VLSI Implementation of Improved Low Complex-
+ity Chase Reed-Solomon Decoders,” Ph.D. dissertation, Massachusetts
+Institute of Technology, September 2010.
+[10] F. Garca-Herrero, J. Valls, and P. Meher, “High-Speed RS(255,
+239) Decoder Based on LCC Decoding,” Circuits, Systems, and
+Signal Processing, vol. 30, pp. 1643–1669, 2011. [Online]. Available:
+http://dx.doi.org/10.1007/s00034-011-9327-4
+[11] C.-H. Hsu, Y.-M. Lin, H.-C. Chang, and C.-Y. Lee, “A 2.56 Gb/s soft
+RS (255,239) decoder chip for optical communication systems,” in Proc.
+ESSCIRC (ESSCIRC), 2011, pp. 79–82.
+[12] M. Kan, S. Okada, T. Maehara, K. Oguchi, T. Yokokawa, and
+T. Miyauchi, “Hardware implementation of soft-decision decoding for
+Reed-Solomon code,” in Proc. 5th Int Turbo Codes and Related Topics
+Symp, 2008, pp. 73–77.
+[13] R. Heloir, C. Leroux, S. Hemati, M. Arzel, and W. Gross, “Stochastic
+chase decoder for reed-solomon codes,” in New Circuits and Systems
+Conference (NEWCAS), 2012 IEEE 10th International, june 2012, pp.
+5 –8.
+[14] S. Scholl and N. Wehn, “Hardware Implementation of a Reed-Solomon
+Soft Decoder based on Information Set Decoding,” in Proc. Design,
+Automation and Test in Europe DATE ’14, 2014.
+[15] A. Ahmed, R. Koetter, and N. R. Shanbhag, “Performance analysis of the
+adaptive parity check matrix based soft-decision decoding algorithm,” in
+Proc. Conf Signals, Systems and Computers Record of the Thirty-Eighth
+Asilomar Conf, vol. 2, 2004, pp. 1995–1999.
+[16] M. Fossorier and S. Lin, “Reliability-based information set decoding of
+binary linear codes,” in Information Theory, 1998. Proceedings. 1998
+IEEE International Symposium on, 1998.
+[17] S. Lin and D. C. Jr, Error Control Coding 2nd.
+Upper Saddle River,
+New Jersey, USA: Prentice Hall PTR, 2004.
+[18] “Xilinx
+LogiCORE
+IP
+Reed-Solomon
+Decoder,”
+http://www.xilinx.com/products/intellectual-property/DO-DI-RSD.htm,
+March 2013.
+[19] S. Scholl, C. Stumm, and N. Wehn, “Hardware Implementations of
+Gaussian Elimination over GF(2) for Channel Decoding Algorithms,”
+in Proc. IEEE AFRICON 2013, September 2013.
+2014 8th International Symposium on Turbo Codes and Iterative Information Processing (ISTC)
+26
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 11:09:27 UTC from IEEE Xplore.  Restrictions apply. 

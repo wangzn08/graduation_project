@@ -1,0 +1,93 @@
+ 
+Figure 6.  OTN transmission structure. 
+The VHDL description was implemented in a XC5VFX70T 
+Virtex 5 FPGA using the Xilinx ISE version 10.1. Table 1 
+summarizes the logic utilization. 
+ 
+ 
+Figure 7.  Structure of an RS OTN encoder. 
+TABLE I.  
+ENCODING LOGIC UTILIZATION. 
+Blocks 
+Amount Used 
+Combinational ALUT 
+2,592 
+Dedicated Logic Registers 
+2,320 
+Block Memory 
+0 
+ 
+As can be observed, the FPGA does not require a large 
+area. 
+B. Decoder 
+The 
+decoder 
+receives 
+4,080 
+symbols 
+sequentially, 
+corresponding to an OTN frame line. The 4,080 symbols, 
+corresponding to 16 channels, are delivered one byte at a time, 
+as previously shown in Figure 6. 
+Since the system runs at 166 MHz and two symbols arrive 
+at each 8 clock cycles, the FIFO indicated in Figure 3 takes 12 
+µs to load one frame line. The implemented decoder takes a 
+maximum of 10 µs to process the error correction. The timing 
+diagram in Figure 8 represents that situation. 
+ 
+ 
+ 
+Figure 8.  Decoding timing diagram. 
+From the analysis of the timing diagram of Figure 8, it can 
+be observed that a single set of 16 decoders would not be 
+enough to implement the system. The decoder can start its 
+operation only after the FIFO is completely loaded. Therefore, 
+while it processes one line, the other line is being transmitted 
+and consequently must be stored. Another set of 16 decoders is 
+necessary for the second line, requiring a large FPGA area. 
+The proposed solution in this work is the duplication of the 
+Syndrome and the FIFO blocks, while maintaining a single set 
+of the other blocks, as indicated in Figure 9. 
+ 
+ 
+Figure 9.  Modified RS decoder. 
+Initially, each line passes through a Syndrome Calculator 
+and them it is loaded into a FIFO memory. If necessary, each 
+line is processed by the Belerkamp-Massey, Error Locator and 
+Error Evaluator blocks. While the line is being processed, the 
+other memory is loading another incoming line, as can be 
+observed by the timing diagram in Figure 10. 
+ 
+ 
+ 
+Figure 10.  Modified decoding timing diagram. 
+According to the timing diagram, there is a 2 µs safety 
+margin on the system operation. 
+The proposed decoding architecture saves 16 Berlekamp-
+Massey blocks, 16 Error Locator and 16 Error Evaluator 
+blocks. These blocks require large FPGA area, as shown by the 
+summary presented in Table 1. 
+TABLE II.  
+DECODING COMPARISON. 
+Blocks 
+Total Available 
+32 RS 
+16 RS 
+LTUs 
+44,800 
+18,383 
+12,270 
+Registers 
+44,800 
+35,144 
+23,991 
+Block Memory 
+148 
+16 
+16 
+Response Time 
+- 
+5 ns 
+5.1 ns 
+ 
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 11:08:44 UTC from IEEE Xplore.  Restrictions apply. 

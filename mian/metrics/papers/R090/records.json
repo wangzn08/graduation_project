@@ -1,0 +1,114 @@
+{
+  "paper": {
+    "paper_id": "R090",
+    "title": "Inverterless Cauchy Cells for a Systolic Reed-Solomon Encoder",
+    "source_pdf": "references/RS/R090-0.pdf",
+    "source_sha256": "759742e60d55b5aeee848b0c4cd7507cd8ea9454d21ee602cff8f8127c9decf6",
+    "pdf_pages": 1,
+    "tables": 0,
+    "rows": 0,
+    "metric_cells": 0,
+    "source_statements": 6,
+    "scanned_pages": [],
+    "bibliography_count": 2,
+    "record_status": "source_statements_available"
+  },
+  "tables": [],
+  "measurements": [],
+  "bibliography": {
+    "l": {
+      "reference_key": "l",
+      "bibliography_text": "E. R. Berlekamp, McGraw-Hill, 1968. Algebraic Coding Theory. New York:",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "2": {
+      "reference_key": "2",
+      "bibliography_text": "G. Seroussi, “A systolic Reed-Solomon encoder,” IEEE Trans. [31 M. A. Hasan and V. K. Bhargava, “Bit-serial systolic divider and multiplier for GF(2“),” IEEE Trans. Comput., pp. 972- 980, Aug. 1992. Inform. Theory, vol. IT-37, pp. 1217-1220, July 1991. yj = an-l-k-j , 0 5 j 2 T - 1 , 91",
+      "matched_archive_ids": [
+        "R110"
+      ],
+      "match_method": "normalized_title_substring"
+    }
+  },
+  "source_statements": [
+    {
+      "paper_id": "R090",
+      "pdf_page": 1,
+      "bbox": [
+        62.90025329589844,
+        285.5752258300781,
+        307.7749938964844,
+        580.1701049804688
+      ],
+      "text": "Consider an (n, k )  Reed-Solomon (RS) code of length n = q - 1 \nand redundancy r = n - IC over the finite field GF(q). The usual \nimplementation of the RS encoder consists of an T stage feedback \nshift register [1]. In some very high speed applications, the presence \nof the accompanying global feedback path restricts the speed of the \nencoder. \nRecently, Seroussi has proposed an architecture for the RS en- \ncoder [a]. Unlike the usual implementation of the RS encoder, \nSeroussi’s architecture does not require any global feedback path. \nFurthermore, the architecture is of systolic type and has modular a \nstructure- it consists of one pre-processing cell and T Cauchy cells \n[2]. This modularity feature of the encoder makes it suitable for \nhardware implementation. \nThe circuit complexity of Seroussi’s RS encoder depends essen- \ntially on the Cauchy cells. Each Cauchy cell computes one parity \nsymbol for the RS code and contains one parallel type divider for \nthe finite field GF(q). Unfortunately, the realization of a divider is \nmuch more complicated than that of a multiplier 131. Let M de- \nnote the circuit complexity of a parallel type multiplier of GF(q), \nwhere q = pm, p is prime and m is a nonzero positive integer. Then \nthe circuit complexity of a modular parallel divider is, in general, \nO(mM) and that of Seroussi’s RS encoder is O(rmM). \nIn this paper, we extent Seroussi’s work. It is shown here that \nthe Cauchy cell can be implemented without any divider. \nThe \nproposed Cauchy cell also has a shorter logic path and yields an \nRS encoder which has a circuit complexity O(rM). \nLet cy, \ncy’, \n...,cy’-’ \nbe the roots of the RS code where (Y is \na primitive element of GF(q). In systematic form, the generator \nmatrix of the RS code can be written as \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R090",
+      "pdf_page": 1,
+      "bbox": [
+        62.59947204589844,
+        606.7316284179688,
+        302.24761962890625,
+        637.0543212890625
+      ],
+      "text": "where I is the k x IC identity matrix and A is a k x T matrix where \nthe matrix elements belong to GF(q). A is called a Cauchy matrix \nand its elements are given as follows [2]: \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R090",
+      "pdf_page": 1,
+      "bbox": [
+        327.09991455078125,
+        345.78021240234375,
+        571.6771850585938,
+        387.6777038574219
+      ],
+      "text": "Consider the codeword (do, d l ,  ..., dk-1, PO, PI, ..., p?-~), \nwhere d; (i = 0, 1, . . I ,  IC - 1) and p; (i = 0, 1, . . . , r - 1) are the \ndata and parity symbols, respectively. For 0 5 i 5 IC - I, 0 5 j 5 \nr - 1, let \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R090",
+      "pdf_page": 1,
+      "bbox": [
+        327.79998779296875,
+        426.085205078125,
+        526.5513305664062,
+        436.0404968261719
+      ],
+      "text": "with Boj = 1 and Ro,j = 0. Then it can be shown that \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R090",
+      "pdf_page": 1,
+      "bbox": [
+        328.1000061035156,
+        456.40771484375,
+        570.9960327148438,
+        572.05419921875
+      ],
+      "text": "As the computation of R;+l,j (0 5 i 5 k - 1, 0 5 j 5 T - 1) \nrequires only multiplication and addition operations, the Cauchy \ncells, each of which computes one parity symbol, can be designed \nwithout any divider/inverter. \nThe computation of diu; in (3) is done in the pre-processing cell \nof the RS encoder, and one Cauchy cell can recursively compute \none parity symbol with two multiplications and two additions in \neach time step. However, the multiplications can be performed in \nparallel resulting in a logic path consisting of one multiplier and two \nadders. This logic path is shorter than that of [2] which consists of \none divider and two adders. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R090",
+      "pdf_page": 1,
+      "bbox": [
+        331.2003479003906,
+        659.6533813476562,
+        569.4974365234375,
+        689.454345703125
+      ],
+      "text": "[31 M. A. Hasan and V. K. Bhargava, “Bit-serial systolic divider \nand multiplier for GF(2“),” IEEE Trans. Comput., pp. 972- \n980, Aug. 1992. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+Alessandra Dolmeta, Valeria Piscopo et al.
+19
+Table 8: Resource utilization of HORCRUX modules (ZCU102 running @ 15 MHz).
+Component
+LUTs
+Registers
+⋄X-HEEP
+33,642
+27,314
+◦RISC-V core
+6,452
+2,165
+⋄HORCRUX
+2,820
+395
+◦id_stage
+124
+103
+◦horcrux-core
+2,693
+287
+□Keccak
+478
+0
+□Modular Reduction
+615
+0
+□Polynomial Coefficient Compression
+680
+0
+□Sampler
+28
+0
+□HQC-related F2 arithmetic (Karatsuba multiplier and decoder)
+787
+287
+◦commit_stage
+3
+0
+lack full support for all the standardized PQC algorithms. Among them, only the work
+presented in [LKK23] implements all the round-4 finalist algorithms of the NIST PQC
+standardization process. However, that design is implemented in a 28nm CMOS technology,
+hence a direct comparison with our FPGA-based architecture is less meaningful. Notably,
+[LKK23] is reported to have a significantly larger area compared to [FSS20], [NDMZ+21],
+and [KA20], which are already larger tightly-coupled accelerators than HORCRUX.
+The same applies to [GLM24]. Regarding [2], [3], [4], and [9] in Table 9 (respectively,
+[AMI+23], [DDMV+25], [FSS20], and [YSZ+24]), all these works exhibit a significantly
+higher area than HORCRUX. [AMI+23] achieves similar speedups to ours but with a
+larger hardware footprint. [DDMV+25] uses nearly 4× more area, yet only accelerates
+HQC and shows comparable speedups to ours. [FSS20] consumes more than 8× the
+area, providing a speedup of only 4× in key generation, while the encapsulation and
+decapsulation performances are close to ours. [YSZ+24] offers higher speedups, but the
+area is roughly 6× that of HORCRUX and supports only the CRYSTALS family of
+algorithms.
+Conversely, the works referenced as [1], [5], [6], [7], and [8] - [AEL+20],
+[LQYW24], [LVC24], [MBB+23], and [NDMZ+21] - report lower area footprints than
+HORCRUX, but they support only one or two algorithms, and therefore lack generality.
+Also, [JDH+25] focuses solely on software optimization and is thus not directly comparable
+to our hardware-oriented implementation. Although the design is tailored for these four
+schemes, results demonstrate that significant gains are achievable with minimal area impact
+while maintaining architectural flexibility for future extensions.
+6
+Discussion and Future Works
+While the architecture presented in this work is a prototype specifically optimized for the
+four selected NIST PQC algorithms (ML-KEM, ML-DSA, SLH-DSA, and HQC), crypto
+agility has been a guiding principle throughout the design. As highlighted in NIST’s recent
+guidance [Nat25a], crypto agility is the ability to efficiently support and switch between
+multiple cryptographic schemes using shared hardware resources. Ensuring this property
+is essential to maintain long-term resilience as cryptographic landscapes evolve.
+Although HORCRUX is tailored to specific algorithms, it remains flexible. The
+pipeline uses fixed decode and commit logic, so adding an instruction only requires (i)
+declaring it in the decoder package and (ii) instantiating its logic module. No edits are
+needed to the id-stage, commit-stage. Moreover, several modules already exhibit strong
+cryptographic agility. The Keccak accelerator implements the core permutation. It
+is reusable across many PQC schemes and directly supports standard Keccak-based
+primitives (SHA3/SHAKE and SP 800-185 variants like cSHAKE and KMAC), as well as
+the new signature on-ramps, underscoring its wide applicability. The modular reduction
+unit, although tuned for ML-KEM and ML-DSA, supports a wide range of power-of-two
+shifted inputs and can be easily adapted to new pseudo-Mersenne primes with minimal

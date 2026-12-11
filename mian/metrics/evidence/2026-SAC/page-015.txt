@@ -1,0 +1,112 @@
+Performance Analysis of Parameterizable HQC Hardware Architecture
+15
+Table 4: Comparison of Area and Timing for the poly_mult module for
+HQC-1. All our experiments are performed targeting the Artix 7 board with
+xc7a200tfbv484-3 FPGA chip. Note for calculating area overhead, we have used
+eSlices = max{LUT/4 + 128 ∗BRAM + 100 ∗DSP, FF/8}
+Design
+W
+Area
+Time
+AT
+LUT
+FF
+BRAM
+eSlices
+Fmax(MHz)
+Cycles
+[12]
+128
+1,439
+496
+4
+760
+238
+9,374
+29
+Ours
+1,865
+482
+0
+467
+211
+9,579
+21
+[12]
+256
+5,234
+628
+7.5
+2,058
+192
+4,855
+52
+Ours
+2,316
+861
+0
+579
+210
+4,956
+13
+[12]
+512
+11,457
+894
+14.5
+4,314
+179
+2,527
+61
+Ours
+3,052
+1618
+0
+763
+211
+2,611
+9
+[12]
+1024
+25,235
+1,936
+28.5
+9,158
+150
+1,397
+85
+Ours
+4,579
+3,146
+0
+1,145
+206
+1,472
+8
+(greater than 200 MHz) due to the pipelining step, resolving the critical path
+issue. Similarly, we achieve a marginal increase in the area overhead (captured in
+eSlice count) compared to [12]. This is explained by the huge cost of bit-by-bit
+comparisons and the usage of BRAMs. Thus, pipelining helps us with resolving
+the timing violations, enabling us to achieve one of the best area-delay products
+among existing designs.
+4.2
+Fixed Weight Vector Generator
+The fixed-weight vector generator produces a uniformly random n-bit vector
+with a specified Hamming weight w. The original algorithm proposed in [1] ex-
+hibited non-constant-time behavior during rejection sampling, specifically in the
+threshold check and duplicate detection steps. This vulnerability was exploited
+in a timing attack against the HQC software reference implementation [16]. To
+address this issue, the HQC authors adopted the Constant-Weight Word (CWW)
+generation method, originally proposed by Sendrier [26], as a fourth-round rec-
+ommendation [2]. The CWW approach ensures constant-time execution at the
+cost of introducing a small, negligible bias in the output distribution.
+A hardware implementation of the CWW method was presented in [12]. How-
+ever, the authors reported that CWW was slower compared to the non-constant-
+time fixed-weight vector generator from [1]. We observed that this performance
+degradation stems from the default duplicate detection strategy specified in the
+CWW algorithm [15, Section 3.2], which forms the primary timing bottleneck.
+In this work, we present an optimized CWW implementation that achieves
+a significant speedup compared to [12]. This improvement is realized through a
+redesigned duplicate detection and replacement module. Specifically, we employ
+a one-pass traversal technique that trades off space for speed for our duplicate
+detection approach that identifies duplicates in O(n) complexity [11]. Since n is

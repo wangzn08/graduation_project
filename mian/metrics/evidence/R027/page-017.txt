@@ -1,0 +1,135 @@
+Sensors 2025, 25, 1678
+17 of 20
+The highest entropy is achieved at 20 °C across all sampling frequencies. The H_min
+varies by approximately 10−3, demonstrating the resilience of the TRNG to temperature
+fluctuations. A similar trend can be observed with voltage supply variations, with a mild
+increase in the range of variation. In both cases, by decreasing the sampling frequency,
+slightly better results of entropy are achieved. Nevertheless, the TRNG can be flexibly
+employed at different sampling frequencies and operating conditions without significant
+entropy losses.
+6.3. FPGA Results and Comparison
+Table 8 compares recent RO-based TRNGs. For a fair comparison, our results do not
+include the Keccak block (in this case, the total area is 4657 LUTs and 2555 FFs). Furthermore,
+as in most works, the power results are not mentioned; Table 8 does not comprise this
+metric. It is still worth addressing the fact that our implementation presents a dynamic
+power consumption of 0.023 W (0.547 W if also considering the Keccak accelerator).
+Table 8. Comparison of different TRNG implementations.
+Ref.
+FPGA
+Device
+Area
+Thr.
+[MBps]
+Freq.
+[MHz]
+Entropy
+Rate
+[Bits/Cycle]
+Thr./LUTs
+Entr.Rate/LUTs
+Min-Entropy
+LUTs
+FFs
+NIST
+BSI
+[17]
+Stratix IV
+288
+190
+400
+100
+4.00
+1.39
+0.0139
+0.995
+-
+[23]
+Spartan 6
+0.76
+50
+0.0152
+-
+0.9998
+4 †
+3 †
+0.19 †
+0.0038 †
+[30]
+Spartan 3A
+528
+177
+6
+24
+0.25
+0.011
+0.0005
+-
+0.9993
+[5]
+Artix 7
+275.8
+275.8
+1.00
+0.9973
+-
+24 †
+33 †
+11.49 †
+0.0417 †
+[22]
+Artix 7
+1.91
+-
+-
+-
+-
+0.9993
+40 ‡
+29 ‡
+0.048 ‡
+[37]
+Spartan 6
+1.15
+100
+0.0115
+0.910
+-
+16 ‡
+11 ‡
+0.072 ‡
+0.0007 ‡
+OURS
+Artix 7
+98
+194
+150
+150
+1.00
+1.53
+0.0102
+0.9982
+0.9998
+24 †
+33 †
+6.25 †
+0.0417 †
+† only noise source area .
+‡ noise source + control logic area
+P. Nannipieri et al. [17] implement a TRNG based on Fibonacci–Galois Ring Oscillators
+(FiGaRO). At the cost of four parallel FiGaRO stages, the throughput of 4 bits/cycle is
+achieved. Della Sala et al. [23] present a high-entropy Latched Ring Oscillator (LRO)
+noise source, characterized by its compact area, though with limited throughput. In [30],
+programmable delay inverters are exploited to tune each RO’s period accurately. The
+solution allows excellent control of the entropy level of the noise source but results in
+extensive area requirements. The Von Neumann post-processing reduces the throughput
+of the system. Z. Lu et al. [5] propose a low-power, low-area design with four parallel
+ROs and a multiphase sampler. However, some testing methods do not meet NIST or BSI
+standards, and there is no mention of the control circuitry or the health tests. In [22], a
+configurable TERO-based TRNG achieves up to 2 Mbps, with entropy and area following
+the state-of-the-art. No information on the used operating frequency is provided. Mentens
+et al. [37] introduce an architecture based on edge sampling, similar to what is done in [5],
+with the most significant strength being the low area occupation.
+As shown in the comparison table, our design achieves higher entropy than all other
+references, except [23]. Moreover, it is the only design validated by both the NIST and BSI
+test suites, underscoring the thoroughness of its evaluation. Although the design in [23]
+provides the same min-entropy per bit and occupies a smaller area, it achieves significantly

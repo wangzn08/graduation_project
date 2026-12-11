@@ -1,0 +1,149 @@
+CELL 2 
+Fig.  2b. A  Systolic  Array  to  Expand/Multiply 
+a 
+Polynomial 
+Note that  such  circuit 
+can  be used  to  multiply 
+the  erasure  polynomial  by  other  polynomials. 
+For 
+example,  the  Forney  syndrome  polynomial 
+T(Z) = 
+S(Z)A(Z) 
+can  be  obtained  by  letting 
+Qo(Z> = S(Z). 
+Similarly,  the  errata  locator  polynomial 
+P(2) = 
+i(Z)A(Z) 
+can  be  computed  by  letting 
+Qo(2) = X(Z>. 
+Therefore  in  the  RS  decoder  design,  two 
+of the 
+polymonial expansion/multiplication circuits,  as 
+shown in Figure 1, are  needed  to  expand  the  erasure 
+locator  polynomial  and  to  simultaneously  multiply 
+by  another  polynomial,  either 
+S(Z) or X ( Z > .  
+A  NEW  ARCHITECTURE 
+TO PERFORM  THE  MODIFIED 
+EUCLIDEAN  ALGORITHM 
+A systolic  array  was  designed 
+in \21 to  compute 
+the  error  locator  polynomial  by 
+a modified  Euclid- 
+ean  algorithm. The array  required  2t  cells,  twice 
+the  number  of  correctable  errors.  It  is  capable 
+of performing  the  modified  Euclidean  algorithm 
+continuously. 
+In the  modified  Euclidean  algorithm  only  one 
+syndrome  polynomial  is  computed  in  the  time  inter- 
+val  of  one  code  word.  As a  consequence,  for  the 
+original  architecture  in  [2] 
+a pipeline RS decoder 
+is  not as efficient  as  it  might 
+be. A substantial 
+portion  of  the  systolic  array  is  always  idling. 
+This fact makes  possible  a  more  efficient  design 
+with  fewer  cells  and 
+no loss  in  the  throughput 
+rate. 
+For the  (N, I) RS code the  length of the  syndrome 
+polynomial  is  N-I. The maximum  length  of  the 
+resultant  Forney  syndrome  polynomial  is  also 
+N-I. 
+Imagine now that a  single  cell  is  used  recursively 
+to  perform  the  successive  steps  of  the  modified 
+Euclidean  algorithm  instead  of  pipelining  data  to 
+the  next  cell. Then it  would  take  N-I  recursions 
+to complete  the  algorithm, 
+where each  recursion 
+requires  only  N-I  symbol  times. Therefore, using 
+a  single  cell,  recursively,  requires  only  a  total 
+of (N-I)2 symbol  time  to  complete  the  modified 
+form  of  Euclidean  algorithm.  Since 
+a  syndrome 
+polynomial  needs  to  arrive  every  N  symbol  times, 
+cells  are  needed  to  process  successive 
+syndrome  polynomials  at  a  full  pipeline  throughput 
+rate. 
+Fig. 3  shows  the  new  alternate  architecture 
+design. The input  multiplexer  directs  the  syndrome 
+polynomials  to  different  cells.  Each  processor 
+cell  is  almost  identical  to  the  cell  presented 
+in 
+[ 2 ] ,  except  that  it  is  used  to  process  data 
+recursively. 
+41. 
+w 
+CELL n 
+Fig. 3. 
+The  New  Architecture 
+to  Perform  the 
+Modified Form of  Euclid's  Algorithm 
+The primary  difference  in  the  new  cell  structure 
+from  the  architecture  developed  previously 
+[ Z ]  are- 
+presented  in  the  following.  Since  division  is 
+avoided  in  the  modified  form  of  Euclid's  algorithm, 
+a scale  factor  appears  at  the  output.  Although 
+such a scale  factor,  call  it 
+K, is  irrelevant  to 
+the  problem  of  finding  roots  of  the  error  locator 
+polynomial h(Z),  it 
+must  be  removed  from 
+the 
+errata  evaluator  polynomial A(Z). 
+In order  to 
+effectively  utilize  the  processor  cell  given 
+in 
+[2],  the  factor K which  appears  at  the  output  of 
+each  cell  is  calculated  independently  of  the  cell 
+computation. This is  accomplished  by  using a 
+multiplier,  operating  recursively,  to  accumulate 
+the  product of all  the  nonzero  leading  coefficients 
+of  the  divisor  polynomials. Then an inverse  com- 
+putation  circuit  and 
+a  multiplier  after  the  demul- 
+tiplexer  is  used  to  remove  the  unwanted  scalar 
+K 
+from KA(2). 
+This  computational  process  is 
+illustrated  in  Fig.  3. 
+The  architecture  of  the  new  basic  cell  is  given 
+in  Fig. 4 .  Compared  with  the  previous  systolic 
+array  design  121,  the  present  scheme  for  multi- 
+plexing  the  recursive  cell  computations  signifi- 
+cantly  reduces  the  number  of  cells  and  as 
+a 
+consequence  the  number 
+of circuits. Table 1 shows 
+that  the  cell  reduction  is  greater  for  high  rate 
+codes. 
+Table 1. The  Comparison  of  the  Number  of  Cells 
+Required in the  Modified  Euclid's 
+Algorithm  Computation 
+Full 
+Multiplexing on 
+RS Code 
+ 
+Systolic 
+ 
+Array 
+ 
+Recursive 
+ 
+Cells 
+(15, 9) 
+6 
+(31, 15) 
+16 
+(255, 223) 
+32 
+A  POLYNOMIAL  EVALUATION  PIPELINE 
+Polynomials  need  to  be  evaluated  not  only  in  the 
+Chien  search  process,  but  also  when  the  errata 
+magnitudes  are  computed. In RS  decoding, one 
+needs  to  evaluate  the  polynomial, 
+5. 3 
+ICASSP 86, TOKYO 
+2153 
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 11:06:53 UTC from IEEE Xplore.  Restrictions apply. 

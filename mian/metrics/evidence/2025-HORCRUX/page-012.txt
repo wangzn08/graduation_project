@@ -1,0 +1,106 @@
+12
+HORCRUX
+Algorithm 9: HORCRUX’s gf-carryless
+Input
+: Bytes a, b ∈F28 (8-bit, 8-bit)
+Output : P = a · b, split as (PL, PH) (16-bit)
+1
+g0 ←gf_carryless_mul_1(a, b);
+2
+g1 ←gf_carryless_mul_2(a, b);
+3
+g2 ←gf_carryless_mul_3(a, b);
+4
+g3 ←gf_carryless_mul_4(a, b);
+5
+PL ←g0 ⊕(g1 ≪2) ⊕(g2 ≪4) ⊕(g3 ≪6);
+6
+PH ←(g1 ≫6) ⊕(g2 ≫4) ⊕(g3 ≫2);
+7
+if b[7] = 1 then
+8
+PL ←PL ⊕(a ≪7);
+9
+PH ←PH ⊕(a ≫1);
+Table 2: List of HORCRUX custom instructions grouped by class.
+Class
+Instruction
+Type
+Description
+KECCAK
+rol32_h
+R4
+Performs a left rotation by a variable offset
+rol32_l
+R4
+(as explained in Algorithm 1)
+bcop32
+R4
+Computes A = B ⊕(¬C ∧D)
+COMPRESS
+compress1
+R
+compress2
+R
+Compress polynomial coefficient in ML-KEM
+compress3
+R
+(Algorithm 2)
+compress4
+R
+REDUCTION
+KEM-fast-reduce
+R
+Reduction for ML-KEM (Algorithm 3)
+KEM-reduce16
+R
+Reduction for ML-KEM (Algorithm 4)
+DSA-fast-reduce
+R
+Reduction for ML-DSA (Algorithm 5)
+DSA-reduce32
+R
+Reduction for ML-DSA (Algorithm 6)
+CBD
+cbd3_1, cbd3_2, cbd3_3, cbd3_4
+R
+Computes CBD operations using bitwise
+cbd2_1, cbd2_2, cbd2_3, cbd2_4
+R
+shifts and masks on input
+cbd2_5, cbd2_6, cbd2_7, cbd2_8
+(Algorithm 7)
+rej_uniform
+R
+Accelerate modular rejection sampling
+GF
+karats_1, karats_2
+R
+Compute 32-bit chunks of 64×64
+karats_3, karats_4
+Karatsuba product (Algorithm 8)
+gf_carryless_mul_1, gf_carryless_mul_2
+R
+Compute partials of carry-less
+gf_carryless_mul_3, gf_carryless_mul_4
+F28 byte multiplication (Algorithm 9)
+The hardware modules associated with the custom instructions in Table 2 are instanti-
+ated within a unified and modular framework that facilitates their integration into the
+core. In the following, we describe how these modules are organized and interconnected,
+outlining the architectural principles and implementation choices that enable low-latency
+execution and efficient hardware utilization. To validate the approach, HORCRUX has
+been integrated into X-HEEP (eXtendable Heterogeneous Energy-Efficient Platform), an
+open-source RISC-V microcontroller described in System Verilog [MSM+24]. The complete
+system is shown in Figure 1, and all the code is publicly available on our GitHub.3
+All input and output signals of HORCRUX are handled by the Core-V eXtension
+Interface (CV-X-IF) [Ope24a]. The CV-X-IF, developed by the OpenHW Group, enables
+seamless connectivity to the CPU core without modifying its pipeline or toolchain. It sup-
+ports efficient offloading of custom instructions to external accelerators through structured
+signals that coordinate instruction dispatch and result write-back. Originally introduced
+in the CV32E40X core [Ope24b], CV-X-IF has since been adopted by the CV32E40PX vari-
+ant [EE24], where a dispatcher routes essential control and data signals to the interface.
+The internal structure of HORCRUX is depicted in Figure 2. It essentially consists
+of three modules: the decoding block (id-stage), the accelerators in HORCRUX-core, and
+the commit block (commit-stage). Generally, each module receives its inputs through
+the xif-issue-if package, from which two key signals are extracted: the source register
+3GitHub Repository: https://github.com/vlsi-lab/HORCRUX

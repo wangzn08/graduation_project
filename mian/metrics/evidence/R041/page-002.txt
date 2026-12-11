@@ -1,0 +1,127 @@
+Several improvements of multiplication algorithm were also 
+reported by Afanasyev [17] and similarly by Hasan et al. [18] 
+that proposed a modification of the architecture by defining the 
+irreducible polynomial as all-one polynomial (AOP). By 
+applying the AOP, Hasan claimed the complexity of 
+multiplication decreases by 50%. Meanwhile, Lee-Lim also 
+reported performance improvement by applying circular dual 
+basis (CDB) [19]. Lee's method is very efficient for trinomial 
+with composite GF((2n)m) where m is primary relative over n, 
+or gcd(m,n) = 1. However, defining certain form of irreducible 
+polynomial is considered as limitation, inflexible and low 
+reusability [20].  
+ 
+A comprehensive study on GF arithmetic was reported by 
+Paar's dissertation [21], in which he proposed a decomposition 
+algorithm from GF(2k) to GF((2n)m) where k = n.m, called 
+composite field. In addition, Paar also explored inversion after 
+the first algorithm introduced by Itoh-Tsujii in 1988 [22]. 
+Further Paar's research reported composite field multiplication 
+and inversion in GF(28) [23]. Composite field implementation 
+in FGPA showed component saving by 25% and acceleration 
+by 10% [24]. The composite field inversion requires 29% of 
+AND and XOR gates compared to the standard one. Rudra [25] 
+and Jutla [26] also developed a method for linear 
+transformation of GF binary elements to composite field 
+representation.  
+ 
+Combination of serial and parallel processes were reported 
+by Choi et al. [27] who introduced hybrid multiplier by 
+forming irreducible polynomial xm + xn + 1 where n ≤ m/2. 
+This hybrid multiplier has flexible structure to compromise 
+space and time complexity and is proven having less 
+complexity than Wu and Hasan’s multiplier [15]. Several other 
+methods were proposed to support hardware implementation, 
+such as Huang-Wu [28] that has systolic array architecture 
+approach to ease the testing process. 
+ 
+B. RS Codec Implementation 
+RS Codec algorithm has been discussed extensively in term 
+of software algorithm running times. There are two references 
+mentioning hardware implementation of RS Codec, they are 
+[29] and [30]. However, there is no analytical discussion from 
+those references, but merely on experience sharing with very 
+specific characteristics. Kamran Saleh managed to develop 
+RS(15,11) 4-bit that has processing speed  692 Mbps [29]. 
+Shayan et al. developed RS(16,12) 5-bit for the Advanced 
+Train Control System (ATCS) radio data link [30]. The RS 
+device has total delay (encode and decode) 1.32ms in 2 MHz 
+system. 
+ 
+The available RS Codec applications are merely commercial 
+IP Core with specific interface and features, such as [31], [32] 
+and [33]. Component compositions, operator types and 
+algorithms involved are kept secret due to its proprietary. 
+ 
+ 
+ 
+III. MOTIVATION 
+Previous research focused on efficiency improvement of GF 
+operators to obtain better performance in term of speed or 
+occupied space when implemented in digital circuits. However, 
+literatures on GF-based implementation at system level are 
+merely experience sharing with specific features without any 
+analysis on the consequences of GF operator variants involved 
+in the system. Based on the available literatures, the 
+experiments were designed to answer the following research 
+questions: 
+• Can performance improvement gained at operator level be 
+obtained linearly at the application level? 
+• How can GF-based circuit optimization be achieved at 
+application level? 
+• Will an application take benefit by employing all best 
+variants of GF operators? 
+ 
+IV. METODOLOGY 
+ 
+A set of experiments was designed to examine whether the 
+best variants of GF operator can be combined to construct the 
+most efficient application. In other words, what configuration 
+of GF operator variants can produce an application with the 
+greatest throughput? Arithmetic operator types were taken as 
+suggested by the algorithm of encoder and decoder for 
+RS(15,11) 4-bit. The operators were implemented as the most 
+efficient variant from each combination of two parameters: 
+representation basis (PB, NB or DB) and processing structure 
+(parallel or serial). For further reference in the next discussion, 
+we use six variants of operators as shown in Table I. 
+ 
+TABLE I 
+GF OPERATOR VARIANTS 
+ 
+Varian 
+Structure 
+Basis 
+1 
+Parallel 
+Polynomial 
+2 
+Serial 
+3 
+Parallel 
+Normal 
+4 
+Serial 
+5 
+Parallel 
+Dual 
+6 
+Serial 
+ 
+ 
+The RS Codec is implemented into six versions, each of 
+which was constructed based on the variants in Table I. They 
+were implemented using structural VHDL and synthesized 
+with Xilinx ISE 8.2i and Altium ProChip Designer. The 
+synthesis process results in maximum combinational path or 
+total delay that defines the maximum frequency possibly 
+supplied to the system. Hence, the system throughput can be 
+calculated based on data capacity proceeded per time unit, 
+expressed in Mega Byte per second (MBps). Throughput is 
+then used as an indicator of the system performance. An 
+optimal configuration is defined as the one having biggest 
+throughput among the six versions of the system. 
+ 
+ 
+ 
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 11:05:11 UTC from IEEE Xplore.  Restrictions apply. 

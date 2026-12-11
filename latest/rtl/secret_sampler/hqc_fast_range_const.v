@@ -1,3 +1,7 @@
+// hqc_fast_range_const.v
+// 作用：独立固定工作量采样实验使用。将随机字按当前索引对应的范围映射为采样候选值。
+// 迭代：v5.1 源快照 b10fdf6，经 sv2v v0.0.13 转换。 原 SV 文件最近变更 b0f7dbb。
+
 (* use_dsp = "no" *) module hqc_fast_range_const (
 	clk,
 	rst_n,

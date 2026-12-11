@@ -1,0 +1,1060 @@
+[
+  {
+    "evidence_id": "R117-P001-B00001",
+    "paper_id": "R117",
+    "pdf_page": 1,
+    "bbox": [
+      43.02000045776367,
+      28.47638511657715,
+      557.1243286132812,
+      37.779701232910156
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "388\nIEEE JOURNAL OF SOLID-STATE CIRCUITS, VOL. 34, NO. 3, MARCH 1999\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R117-1999.pdf",
+    "source_sha256": "3b7339bca4e9b1e4b480c61ac71f79260c5f25c36731affbb2d3e5c3b84c2ca0"
+  },
+  {
+    "evidence_id": "R117-P001-B00002",
+    "paper_id": "R117",
+    "pdf_page": 1,
+    "bbox": [
+      43.02082824707031,
+      160.49948120117188,
+      294.1136779785156,
+      322.3805236816406
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Abstract— A\nvery-large-scale\nintegration\narchitecture\nfor\nReed–Solomon (RS) decoding is presented that is scalable with\nrespect to the throughput rate. This architecture enables given\nsystem speciﬁcations to be matched efﬁciently independent of a\nparticular technology. The scalability is achieved by applying\na systematic time-sharing technique. Based on this technique,\nnew regular, multiplexed architectures have been derived for\nsolving the key equation and performing ﬁnite ﬁeld divisions.\nIn addition to the ﬂexibility, this approach leads to a small\nsilicon area in comparison with several decoder implementations\npublished in the past. The efﬁciency of the proposed architecture\nresults from a ﬁne granular pipeline scheme throughout each\nof the RS decoder components and a small overhead for the\ncontrol circuitry. Implementation examples show that due to\nthe pipeline strategy, data rates up to 1.28 Gbit/s are reached\nin a 0.5-\u0016m CMOS technology.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R117-1999.pdf",
+    "source_sha256": "3b7339bca4e9b1e4b480c61ac71f79260c5f25c36731affbb2d3e5c3b84c2ca0"
+  },
+  {
+    "evidence_id": "R117-P001-B00003",
+    "paper_id": "R117",
+    "pdf_page": 1,
+    "bbox": [
+      43.0120849609375,
+      354.6689758300781,
+      294.1368103027344,
+      682.7802734375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "I. INTRODUCTION\nC\nHANNEL coding leads to an improved quality of data\ntransmission in digital communication systems. At the\ncost of an increased bandwidth, it enables the signiﬁcant\nreduction of either the probability of bit errors or the required\nsignal-to-noise ratio. Most commonly, a concatenation of\nReed–Solomon (RS) and convolutional codes is used for error\ncorrection ([1]).\nWith the advances in very-large-scale integration (VLSI)\ntechnology, commercial interest in integrating RS decoders\nin high-volume applications is steadily increasing. For exam-\nple, it is highly desirable to have an efﬁcient and scalable\nRS decoder architecture that covers different requirements\naccording to the digital video broadcast (DVB) standard for\nterrestrial, satellite, or cable transmission. Furthermore, this\narchitecture should be suitable for requirements concerning\nfast asynchronous transfer mode (ATM) network applications\nwith data rates as speciﬁed by the synchronous digital hierar-\nchy standard. While data rates according to DVB applications\nbelow 80 Mbit/s vary depending on the channel bandwidth and\nthe modulation scheme, the data rates for fast ATM networks\nare speciﬁed by 155 Mbit/s, 622 Mbit/s, or even higher.\nAn\nRS code is deﬁned over the ﬁnite ﬁeld\nEach code block of length\nincludes\nparity\nsymbols. The decoding process uses this parity information to\nidentify and correct up to\nerrors that are introduced during\ndata transmission or to mark the code block as uncorrectable.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R117-1999.pdf",
+    "source_sha256": "3b7339bca4e9b1e4b480c61ac71f79260c5f25c36731affbb2d3e5c3b84c2ca0"
+  },
+  {
+    "evidence_id": "R117-P001-B00004",
+    "paper_id": "R117",
+    "pdf_page": 1,
+    "bbox": [
+      43.02043533325195,
+      694.1475830078125,
+      294.06903076171875,
+      731.7189331054688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Manuscript received August 12, 1998; revised October 22, 1998.\nThe author is with the Department of Electrical Engineering and Computer\nSystems, University of Technology, Aachen 52062 Germany.\nPublisher Item Identiﬁer S 0018-9200(99)01645-5.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R117-1999.pdf",
+    "source_sha256": "3b7339bca4e9b1e4b480c61ac71f79260c5f25c36731affbb2d3e5c3b84c2ca0"
+  },
+  {
+    "evidence_id": "R117-P001-B00005",
+    "paper_id": "R117",
+    "pdf_page": 1,
+    "bbox": [
+      306.05120849609375,
+      159.3689422607422,
+      557.1478271484375,
+      698.7420043945312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The ﬁnite ﬁeld arithmetic and the RS coding theory are\nbeyond the scope of this paper. For a detailed introduction\nto this subject, please refer to [2]. This paper is focused on\nthe challenge to ﬁnd a scalable RS decoder architecture that\nprovides an efﬁcient tradeoff between throughput rate and\nsilicon area in order to cover a broad range of application\nrequirements.\nA time-domain decoder architecture essentially consists\nof three components (e.g., [3]). In the ﬁrst component, a\nsyndrome polynomial is computed, which is used in the\nsecond component for solving the key equation. In the third\ncomponent, the location and magnitude of a given error\nare calculated according to the Chien Search and Forney\nalgorithm. Additionally, a buffer DRAM is used in order to\ndelay the received symbols according to the latency of these\ncomponents.\nThe efﬁciency of the new time-domain decoder architecture\npresented in this paper results from a two-step optimiza-\ntion strategy. In the ﬁrst step, pipelined architectures are\nderived for performing the elementary operations of ﬁnite\nﬁeld multiplication and division. For a certain circuit concept\nin a given technology, the efﬁciencies of these architectures\nare optimized for a dedicated level of pipelining that leads\nto a throughput rate of\nTypically, the symbol rate\nis signiﬁcantly smaller than\nThus, in the second step,\nthe application of a time-sharing technique that has been\nsuccessfully applied to several ﬁnite impulse response ﬁlter\napplications [4] allows a signiﬁcant reduction of the number\nof either ﬁnite ﬁeld multipliers (FFM’s) or processing elements\nat bit level according to the maximum reachable time-sharing\nfactor of\n.1 This time-sharing technique enables\nat the level of the signal ﬂow graph (SFG) description the\nsystematic realization of desired features at the circuit and the\nlayout level like, e.g., a desired degree of pipelining.\nResulting from this optimization strategy, a generic archi-\ntecture is proposed here, suited for an automated, datapath\ngenerator-aided [5] design of RS decoders that are parame-\nterizable concerning the code length, the underlying\n,\nand the error-correction capability. The architecture is scalable\nrelative to the throughput and allows a maximum data rate of\n1.28 Gbit/s in a 0.5- m CMOS technology. This architecture\nis part of a growing library of generic architectures for the ef-\nﬁcient implementation of building blocks for high-throughput\ndigital signal processing with full custom performance at a\nsmall design effort [5]. Based on an existing library of full-\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R117-1999.pdf",
+    "source_sha256": "3b7339bca4e9b1e4b480c61ac71f79260c5f25c36731affbb2d3e5c3b84c2ca0"
+  },
+  {
+    "evidence_id": "R117-P001-B00006",
+    "paper_id": "R117",
+    "pdf_page": 1,
+    "bbox": [
+      314.0400085449219,
+      720.3651733398438,
+      520.7987670898438,
+      734.602294921875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1d e; b c denote the ceiling and the ﬂoor function, respectively.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R117-1999.pdf",
+    "source_sha256": "3b7339bca4e9b1e4b480c61ac71f79260c5f25c36731affbb2d3e5c3b84c2ca0"
+  },
+  {
+    "evidence_id": "R117-P001-B00007",
+    "paper_id": "R117",
+    "pdf_page": 1,
+    "bbox": [
+      240.84170532226562,
+      738.84716796875,
+      359.3260192871094,
+      749.5747680664062
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "0018–9200/99$10.00 1999 IEEE\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R117-1999.pdf",
+    "source_sha256": "3b7339bca4e9b1e4b480c61ac71f79260c5f25c36731affbb2d3e5c3b84c2ca0"
+  },
+  {
+    "evidence_id": "R117-P002-B00008",
+    "paper_id": "R117",
+    "pdf_page": 2,
+    "bbox": [
+      43.02000045776367,
+      28.47638511657715,
+      557.1314086914062,
+      37.779701232910156
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "WILHELM: SCALABLE VLSI ARCHITECTURE FOR RS DECODERS\n389\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R117-1999.pdf",
+    "source_sha256": "3b7339bca4e9b1e4b480c61ac71f79260c5f25c36731affbb2d3e5c3b84c2ca0"
+  },
+  {
+    "evidence_id": "R117-P002-B00009",
+    "paper_id": "R117",
+    "pdf_page": 2,
+    "bbox": [
+      43.02000045776367,
+      253.6439971923828,
+      240.17747497558594,
+      264.61956787109375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 1.\nTwo rows of a pipelined GF (23) multiplier array.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R117-1999.pdf",
+    "source_sha256": "3b7339bca4e9b1e4b480c61ac71f79260c5f25c36731affbb2d3e5c3b84c2ca0"
+  },
+  {
+    "evidence_id": "R117-P002-B00010",
+    "paper_id": "R117",
+    "pdf_page": 2,
+    "bbox": [
+      43.011810302734375,
+      474.9089660644531,
+      294.1239929199219,
+      751.183349609375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "A multiplication over\nof two elements\nand\nwith binary coefﬁcients\nand\nfrom\nis performed modulo\nwhere\ndenotes the primitive polynomial of the\nThe\nmost regular FFM architecture requires one leaf cell with\ntwo NAND and two XOR gates (e.g., [6]). For a given\nusually the modulo correction is considered by a hard-wired\nimplementation of the coefﬁcients from\nFig. 1 shows the\nﬁrst two rows of a 3\n3 array multiplier for\nwith\nincluding latches in order to show the\npipeline scheme proposed here. The latches are controlled by\nthe complementary two-phase clock signals\nand\nAn implementation of the FFM for the most commonly\nused\nwith\nreaches a\nthroughput rate of 1.28 Gbit/s under worst case conditions in a\n0.5- m CMOS technology. This high throughput rate results\nfrom high-speed XOR functions based on transmission gates\n[7] and from the proposed ﬁne granular pipeline scheme. Due\nto the precalculated partial product (see [8]) in particular, the\nbroadcast line connected to the partial product gates does not\ncontribute to the time-critical path. Large time-sharing factors\nfor the decoder components can thereby be achieved, leading\nto compact layouts.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R117-1999.pdf",
+    "source_sha256": "3b7339bca4e9b1e4b480c61ac71f79260c5f25c36731affbb2d3e5c3b84c2ca0"
+  },
+  {
+    "evidence_id": "R117-P002-B00011",
+    "paper_id": "R117",
+    "pdf_page": 2,
+    "bbox": [
+      306.05999755859375,
+      302.3639831542969,
+      546.4835205078125,
+      313.3995666503906
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 2.\nSFG for the inversion over GF(23) with local control circuitry.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R117-1999.pdf",
+    "source_sha256": "3b7339bca4e9b1e4b480c61ac71f79260c5f25c36731affbb2d3e5c3b84c2ca0"
+  },
+  {
+    "evidence_id": "R117-P002-B00012",
+    "paper_id": "R117",
+    "pdf_page": 2,
+    "bbox": [
+      306.05157470703125,
+      343.38970947265625,
+      557.14599609375,
+      751.1820068359375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "A ﬁnite ﬁeld division (FFD) can be decomposed into an\ninversion (FFI) and a multiplication. Efﬁcient FFI architectures\nare based on the Euclidean algorithm (EA).\nThe method presented in [9] allows the mapping of the\nEA on a regular array of\nstages. The main idea is to\nsubdivide each iteration step into four different tasks and to\ndetermine the task assigned to a dedicated row dynamically\nvia a control node in each row. By exploiting the fact that\nnot every task can be succeeded by any other task, a more\nadequate state-coding of the different tasks leads to circuit\nsimpliﬁcations in the control nodes. Slight modiﬁcations at\nthe algorithmic level lead to an SFG with diagonal edges of\nuniform direction. This uniform direction is mandatory for\nderiving an efﬁcient multiplexed architecture for large time-\nsharing factors\nFig. 2 illustrates the resulting\narray-structured SFG for computing the inverse\nof\nin\n, where\nare the coefﬁcients of the primitive\npolynomial. The least signiﬁcant coefﬁcient of\nresults\nat the output\nof the processing element in the\nth column\nfrom the right of the last row.\nA signiﬁcant reduction of the transistor complexity is\nachieved by eliminating the local control circuitry generating\nthe signals\nand\nfor the detection of the end of an\niteration step. Instead, the control nodes are extended by\na circuit that optionally performs an incrementation or a\ndecrementation for a word length of\nbit. One\nstage of the improved and pipelined architecture is depicted\nin Fig. 3 for\nBased on this pipeline scheme, a bit-\nparallel implementation with\nthat contains\nstages reaches a throughput rate of 1.28 Gbit/s in a 0.5- m\nCMOS technology.\nThe application of the mapping technique as described in\n[4], for example, leads to the architecture shown in Fig. 4\nfor\n(160 Mbit/s). This multiplexed architecture\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R117-1999.pdf",
+    "source_sha256": "3b7339bca4e9b1e4b480c61ac71f79260c5f25c36731affbb2d3e5c3b84c2ca0"
+  },
+  {
+    "evidence_id": "R117-P003-B00013",
+    "paper_id": "R117",
+    "pdf_page": 3,
+    "bbox": [
+      43.02000045776367,
+      28.47638511657715,
+      557.1243286132812,
+      37.779701232910156
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "390\nIEEE JOURNAL OF SOLID-STATE CIRCUITS, VOL. 34, NO. 3, MARCH 1999\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R117-1999.pdf",
+    "source_sha256": "3b7339bca4e9b1e4b480c61ac71f79260c5f25c36731affbb2d3e5c3b84c2ca0"
+  },
+  {
+    "evidence_id": "R117-P003-B00014",
+    "paper_id": "R117",
+    "pdf_page": 3,
+    "bbox": [
+      43.02000045776367,
+      271.64398193359375,
+      294.0722351074219,
+      291.6195068359375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 3.\nOne stage of a pipelined FFI architecture for GF(23) without local\ncontrol circuitry.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R117-1999.pdf",
+    "source_sha256": "3b7339bca4e9b1e4b480c61ac71f79260c5f25c36731affbb2d3e5c3b84c2ca0"
+  },
+  {
+    "evidence_id": "R117-P003-B00015",
+    "paper_id": "R117",
+    "pdf_page": 3,
+    "bbox": [
+      43.02000045776367,
+      455.7076110839844,
+      248.4864959716797,
+      466.3395690917969
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 4.\nMultiplexed FFI architecture for m = 8 and N = 8.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R117-1999.pdf",
+    "source_sha256": "3b7339bca4e9b1e4b480c61ac71f79260c5f25c36731affbb2d3e5c3b84c2ca0"
+  },
+  {
+    "evidence_id": "R117-P003-B00016",
+    "paper_id": "R117",
+    "pdf_page": 3,
+    "bbox": [
+      43.02000045776367,
+      483.4889831542969,
+      294.1374816894531,
+      751.1886596679688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "is composed of a pipelined core region with\nstages. Multiplexers and data-select latches are placed at the\nboundary.\nThe ﬁrst row of the SFG for the FFI algorithm can be\neliminated by shifting the input signal one column to the left.\nFor example, time-sharing factors of\n(640 Mbit/s),\n(430 Mbit/s),\n(320 Mbit/s), and\n(260 Mbit/s) lead to similar architectures with eight, ﬁve,\nfour, and three stages, respectively. Apart from the number\nof stages within the datapath, these architectures differ only\nin the latency and the time partition for data selection at the\noutput.\nThus, based on two leaf cells for multiplexing and data\nselection, three leaf cells for the control circuit, and one leaf\ncell for the datapath, throughput rate can be efﬁciently traded\nfor silicon area.\nIn Fig. 5, implementations for several time-sharing factors\nare shown in order to demonstrate the scalability of this\narchitecture.\nSome bit-parallel and several bit-serial FFI architectures\nbased on the EA have been presented in the past. For a fast\npipelined bit-parallel division and a slow multiplexed inversion\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R117-1999.pdf",
+    "source_sha256": "3b7339bca4e9b1e4b480c61ac71f79260c5f25c36731affbb2d3e5c3b84c2ca0"
+  },
+  {
+    "evidence_id": "R117-P003-B00017",
+    "paper_id": "R117",
+    "pdf_page": 3,
+    "bbox": [
+      306.05999755859375,
+      181.7639923095703,
+      498.76849365234375,
+      192.73956298828125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 5.\nLayout examples for the inversion over GF(28).\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R117-1999.pdf",
+    "source_sha256": "3b7339bca4e9b1e4b480c61ac71f79260c5f25c36731affbb2d3e5c3b84c2ca0"
+  },
+  {
+    "evidence_id": "R117-P003-B00018",
+    "paper_id": "R117",
+    "pdf_page": 3,
+    "bbox": [
+      306.05157470703125,
+      208.44895935058594,
+      557.1451416015625,
+      460.84002685546875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "time-shared by\nthe gate complexities required by the\nproposed architecture and those architectures presented in [10]\nand [11] are listed in Table I. As the silicon areas were not\ngiven for the implementations presented in [10] and [11], only\na comparison by gate complexities is possible. Regarding the\ntable entries, it becomes obvious that the architecture proposed\nhere yields the lowest gate complexities.\nIn order also to cover time-sharing factors larger than\nas\nthey will be reached for typical DVB requirements, in general\na two-dimensional assignment of nodes in the SFG for the FFI\nto processing elements is necessary. The subsequent vertical\nand horizontal mapping steps can be performed systematically\nfollowing the rules for efﬁcient multiplexed architectures given\nin [4].\nBesides architectures based on the EA, most commonly an\n-bit ROM lookup table is used to perform the FFI requiring a\ntransistor complexity of\nA ROM-based architecture\nwith pipelined address decoding for fast read access requires a\nsmaller amount of silicon area only for the highest throughput\nrates. Thus, assuming\na ROM-based architecture will\nbe preferred for applications with\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R117-1999.pdf",
+    "source_sha256": "3b7339bca4e9b1e4b480c61ac71f79260c5f25c36731affbb2d3e5c3b84c2ca0"
+  },
+  {
+    "evidence_id": "R117-P003-B00019",
+    "paper_id": "R117",
+    "pdf_page": 3,
+    "bbox": [
+      424.9200134277344,
+      563.5889892578125,
+      557.1369018554688,
+      576.879638671875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "with\n(1)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R117-1999.pdf",
+    "source_sha256": "3b7339bca4e9b1e4b480c61ac71f79260c5f25c36731affbb2d3e5c3b84c2ca0"
+  },
+  {
+    "evidence_id": "R117-P003-B00020",
+    "paper_id": "R117",
+    "pdf_page": 3,
+    "bbox": [
+      545.52001953125,
+      658.8089599609375,
+      557.1369018554688,
+      672.099609375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "(2)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R117-1999.pdf",
+    "source_sha256": "3b7339bca4e9b1e4b480c61ac71f79260c5f25c36731affbb2d3e5c3b84c2ca0"
+  },
+  {
+    "evidence_id": "R117-P003-B00021",
+    "paper_id": "R117",
+    "pdf_page": 3,
+    "bbox": [
+      306.05133056640625,
+      678.1289672851562,
+      557.132080078125,
+      751.1809692382812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "By delaying the ﬁrst product term\nby one symbol\ncycle before adding the next received symbol\n, a second\nproduct term can be built from the resulting sum, and so\nforth. Thus,\nsimple recursive multiply-accumulate circuits\n(MAC’s), as shown in Fig. 6(a), render it possible to compute\nthe syndromes within\nsymbol periods (e.g., [12]). Assuming\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R117-1999.pdf",
+    "source_sha256": "3b7339bca4e9b1e4b480c61ac71f79260c5f25c36731affbb2d3e5c3b84c2ca0"
+  },
+  {
+    "evidence_id": "R117-P004-B00022",
+    "paper_id": "R117",
+    "pdf_page": 4,
+    "bbox": [
+      43.02000045776367,
+      28.47638511657715,
+      557.1314086914062,
+      37.779701232910156
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "WILHELM: SCALABLE VLSI ARCHITECTURE FOR RS DECODERS\n391\n",
+    "overlapping_table_regions": [
+      "R117-P004-F01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R117-1999.pdf",
+    "source_sha256": "3b7339bca4e9b1e4b480c61ac71f79260c5f25c36731affbb2d3e5c3b84c2ca0"
+  },
+  {
+    "evidence_id": "R117-P004-B00023",
+    "paper_id": "R117",
+    "pdf_page": 4,
+    "bbox": [
+      43.02036666870117,
+      322.3272399902344,
+      294.0895080566406,
+      341.9595642089844
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 6.\nSyndrome computation by (a) 2t MAC’s and (b) one multiplexed\nMAC for N = 2t.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R117-1999.pdf",
+    "source_sha256": "3b7339bca4e9b1e4b480c61ac71f79260c5f25c36731affbb2d3e5c3b84c2ca0"
+  },
+  {
+    "evidence_id": "R117-P004-B00024",
+    "paper_id": "R117",
+    "pdf_page": 4,
+    "bbox": [
+      43.01581573486328,
+      371.0489807128906,
+      294.13616943359375,
+      456.10064697265625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "MAC’s with\nregisters [see Fig. 6(b)]. In the time-\nshared architecture,\nregisters remain outside each\npipelined multiplier core after cut-set transformations in order\nto realize the pipeline scheme as described in Section II.\nIf\nis smaller than the required number of pipeline\nregisters, a parallelization has to be accomplished ﬁrst by\nmodifying the Horner scheme, e.g., for\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R117-1999.pdf",
+    "source_sha256": "3b7339bca4e9b1e4b480c61ac71f79260c5f25c36731affbb2d3e5c3b84c2ca0"
+  },
+  {
+    "evidence_id": "R117-P004-B00025",
+    "paper_id": "R117",
+    "pdf_page": 4,
+    "bbox": [
+      282.4800109863281,
+      478.0289611816406,
+      294.0968933105469,
+      491.319580078125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "(3)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R117-1999.pdf",
+    "source_sha256": "3b7339bca4e9b1e4b480c61ac71f79260c5f25c36731affbb2d3e5c3b84c2ca0"
+  },
+  {
+    "evidence_id": "R117-P004-B00026",
+    "paper_id": "R117",
+    "pdf_page": 4,
+    "bbox": [
+      43.01544189453125,
+      594.428955078125,
+      294.1131286621094,
+      751.1802978515625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "modules, each containing a MAC and a look-ahead\ncomponent, to a common modiﬁed module in the multiplexed\narchitecture leads to the required number of pipeline registers\nfor each multiplier. Fig. 7 shows the resulting architecture for\nthe example of\nand\nThe look-ahead component required to compute\nis highlighted in this ﬁgure. Alternate sampling and different\ndelaying of the data\nin both paths of this component lead\nto the correct input sequence\nfor the MAC component, thus\ncomputing eight DFT coefﬁcients.\nFig. 8 shows a timing diagram for the signals\nand\nwithin this look-ahead component. As can be seen from\nFig. 7, the ﬁrst symbol\nis fed directly to the FFM’s of\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R117-1999.pdf",
+    "source_sha256": "3b7339bca4e9b1e4b480c61ac71f79260c5f25c36731affbb2d3e5c3b84c2ca0"
+  },
+  {
+    "evidence_id": "R117-P004-B00027",
+    "paper_id": "R117",
+    "pdf_page": 4,
+    "bbox": [
+      306.05999755859375,
+      435.78759765625,
+      490.0464782714844,
+      446.4195556640625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 7.\nSyndrome computation for t = 8 and N = 4.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R117-1999.pdf",
+    "source_sha256": "3b7339bca4e9b1e4b480c61ac71f79260c5f25c36731affbb2d3e5c3b84c2ca0"
+  },
+  {
+    "evidence_id": "R117-P004-B00028",
+    "paper_id": "R117",
+    "pdf_page": 4,
+    "bbox": [
+      306.05999755859375,
+      560.28759765625,
+      554.3065185546875,
+      570.9205932617188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 8.\nTiming diagram of a look-ahead component for t = 8 and N = 4.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R117-1999.pdf",
+    "source_sha256": "3b7339bca4e9b1e4b480c61ac71f79260c5f25c36731affbb2d3e5c3b84c2ca0"
+  },
+  {
+    "evidence_id": "R117-P004-B00029",
+    "paper_id": "R117",
+    "pdf_page": 4,
+    "bbox": [
+      306.0517272949219,
+      588.0689697265625,
+      557.1163940429688,
+      673.0609741210938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "both MAC’s via an additional multiplexer in order to enable an\nalternated distribution of\ninto both paths of each look-ahead\ncomponent.\nIn this example, eight constant factors\nor\nare re-\nspectively fed to the\nFFM’s. These factors are\ncyclically read from 8-byte ROM’s, which are controlled by a\npointer signal realized as a 1-bit shift register.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R117-1999.pdf",
+    "source_sha256": "3b7339bca4e9b1e4b480c61ac71f79260c5f25c36731affbb2d3e5c3b84c2ca0"
+  },
+  {
+    "evidence_id": "R117-P005-B00030",
+    "paper_id": "R117",
+    "pdf_page": 5,
+    "bbox": [
+      43.02000045776367,
+      28.47638511657715,
+      557.1243286132812,
+      37.779701232910156
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "392\nIEEE JOURNAL OF SOLID-STATE CIRCUITS, VOL. 34, NO. 3, MARCH 1999\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R117-1999.pdf",
+    "source_sha256": "3b7339bca4e9b1e4b480c61ac71f79260c5f25c36731affbb2d3e5c3b84c2ca0"
+  },
+  {
+    "evidence_id": "R117-P005-B00031",
+    "paper_id": "R117",
+    "pdf_page": 5,
+    "bbox": [
+      43.02223205566406,
+      227.3040313720703,
+      422.0001525878906,
+      238.279541015625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 9.\nExample from GF (23) for solving the key equation. (a) Euclidean algorithm. (b) Computation scheme.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R117-1999.pdf",
+    "source_sha256": "3b7339bca4e9b1e4b480c61ac71f79260c5f25c36731affbb2d3e5c3b84c2ca0"
+  },
+  {
+    "evidence_id": "R117-P005-B00032",
+    "paper_id": "R117",
+    "pdf_page": 5,
+    "bbox": [
+      43.015655517578125,
+      255.4889373779297,
+      294.0753479003906,
+      280.7202453613281
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "locations. In addition to\n, the solution of the key equation\n(4) yields the error-magnitude polynomial\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R117-1999.pdf",
+    "source_sha256": "3b7339bca4e9b1e4b480c61ac71f79260c5f25c36731affbb2d3e5c3b84c2ca0"
+  },
+  {
+    "evidence_id": "R117-P005-B00033",
+    "paper_id": "R117",
+    "pdf_page": 5,
+    "bbox": [
+      282.4800109863281,
+      286.9889831542969,
+      294.0968933105469,
+      300.27960205078125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "(4)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R117-1999.pdf",
+    "source_sha256": "3b7339bca4e9b1e4b480c61ac71f79260c5f25c36731affbb2d3e5c3b84c2ca0"
+  },
+  {
+    "evidence_id": "R117-P005-B00034",
+    "paper_id": "R117",
+    "pdf_page": 5,
+    "bbox": [
+      43.019012451171875,
+      546.6089477539062,
+      294.13348388671875,
+      607.7196044921875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Before describing the details of the architecture, the\nexecution steps required for solving the key equation based\non the EA will be illustrated for the simple example of a\n(7, 3) RS code over\nThe assumed error pattern of\nleads to the syndrome polynomial\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R117-1999.pdf",
+    "source_sha256": "3b7339bca4e9b1e4b480c61ac71f79260c5f25c36731affbb2d3e5c3b84c2ca0"
+  },
+  {
+    "evidence_id": "R117-P005-B00035",
+    "paper_id": "R117",
+    "pdf_page": 5,
+    "bbox": [
+      43.01133728027344,
+      606.3689575195312,
+      294.12933349609375,
+      751.1802978515625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "since\nFig. 9(a) shows both iteration steps. Herein, each dividend is\nmultiplied deg\ntimes with the leading coefﬁcient of\nthe divisor in order to avoid ﬁnite ﬁeld inversions.\nSince addition and subtraction over ﬁnite ﬁelds are identical,\nthe recursion schemes for\nand\nare of the same\nform. Therefore, this algorithm can be mapped on\noper-\nations applied to two polynomials\nand\nwith\norders\nIn the ﬁrst row of the example in Fig. 9(b), these\npolynomials are initialized with\nand\nAccording to the degrees\nof the quotients\nand\ntwo computation steps\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R117-1999.pdf",
+    "source_sha256": "3b7339bca4e9b1e4b480c61ac71f79260c5f25c36731affbb2d3e5c3b84c2ca0"
+  },
+  {
+    "evidence_id": "R117-P005-B00036",
+    "paper_id": "R117",
+    "pdf_page": 5,
+    "bbox": [
+      306.05157470703125,
+      339.9089660644531,
+      557.1517944335938,
+      751.1810913085938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The algorithm described above can be mapped to a regular\nSFG composed of a\ncore region and one column of\nboundary cells. One processing element (PE) of the core region\ncontains two multipliers, one adder, and three multiplexers in\norder to enable the exchange of the components of\nand\nThe exchange operations for the ﬁrst column in\nFig. 9(b) can be performed in the boundary cells. A signal\nthat controls the exchange operation is also generated in these\nboundary cells in the same way as for the FFI. Additionally,\na signal\nhas to be generated in order to check whether the\nleading coefﬁcient of\nis equal to zero.\nFed by the\nsyndromes, within this SFG the required\nvalues are processed in parallel. As the syndrome polynomial\nis updated every\nth symbol period, a time-sharing factor of\nis achievable for this component. Performing vertical\nmapping ﬁrst and horizontal mapping afterwards, the sched-\nuling can be systematically derived according to [4]. Thus,\nthe complete core is mapped to\nmultiplexed core\nmodules. Assuming\nand\nthe resulting\narchitecture shown in Fig. 10 contains one multiplexed core\nmodule for\nand two modules for\nAgain, a ﬁne granular pipeline architecture for high through-\nput rates is achieved by distributing the registers\nin\nFig. 10(c) over the datapath. The architecture of the PE\ndepends on\nonly. The number of additional registers outside\nthe PE’s resulting from the time-sharing approach has to\nbe adapted according to\nand\nThe registers in the\nmultiplexed core modules are necessary in order to store the\npartial results of modules from different columns in the initial\nSFG. The registers in the feedback path of the control module\nhave been replaced by a single register. This optimization\nis applicable if the signal that controls the exchange of the\nleading coefﬁcients for the control module is reset one clock\ncycle after being updated.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R117-1999.pdf",
+    "source_sha256": "3b7339bca4e9b1e4b480c61ac71f79260c5f25c36731affbb2d3e5c3b84c2ca0"
+  },
+  {
+    "evidence_id": "R117-P006-B00037",
+    "paper_id": "R117",
+    "pdf_page": 6,
+    "bbox": [
+      43.02000045776367,
+      28.47638511657715,
+      557.1314086914062,
+      37.779701232910156
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "WILHELM: SCALABLE VLSI ARCHITECTURE FOR RS DECODERS\n393\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R117-1999.pdf",
+    "source_sha256": "3b7339bca4e9b1e4b480c61ac71f79260c5f25c36731affbb2d3e5c3b84c2ca0"
+  },
+  {
+    "evidence_id": "R117-P006-B00038",
+    "paper_id": "R117",
+    "pdf_page": 6,
+    "bbox": [
+      43.02210998535156,
+      443.5248107910156,
+      557.0718994140625,
+      454.1595764160156
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 10.\nBlock diagrams of the component for solving the key equation for t = 8 and (a) N \u0015 2, (b) N = 1 with (c) the architecture of one processing element.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R117-1999.pdf",
+    "source_sha256": "3b7339bca4e9b1e4b480c61ac71f79260c5f25c36731affbb2d3e5c3b84c2ca0"
+  },
+  {
+    "evidence_id": "R117-P006-B00039",
+    "paper_id": "R117",
+    "pdf_page": 6,
+    "bbox": [
+      282.4800109863281,
+      654.9089965820312,
+      294.0968933105469,
+      668.1996459960938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "(5)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R117-1999.pdf",
+    "source_sha256": "3b7339bca4e9b1e4b480c61ac71f79260c5f25c36731affbb2d3e5c3b84c2ca0"
+  },
+  {
+    "evidence_id": "R117-P006-B00040",
+    "paper_id": "R117",
+    "pdf_page": 6,
+    "bbox": [
+      545.52001953125,
+      591.6690063476562,
+      557.1369018554688,
+      604.9596557617188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "(6)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R117-1999.pdf",
+    "source_sha256": "3b7339bca4e9b1e4b480c61ac71f79260c5f25c36731affbb2d3e5c3b84c2ca0"
+  },
+  {
+    "evidence_id": "R117-P006-B00041",
+    "paper_id": "R117",
+    "pdf_page": 6,
+    "bbox": [
+      306.05133056640625,
+      615.3699340820312,
+      557.131591796875,
+      664.6604614257812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The ﬁrst received symbol in an RS decoder represents the\nhighest degree coefﬁcient\nof\nThe coefﬁcients of\nthe IDFT are evaluated in the same order by calculating each\nelement\nfrom (6) recursively\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R117-1999.pdf",
+    "source_sha256": "3b7339bca4e9b1e4b480c61ac71f79260c5f25c36731affbb2d3e5c3b84c2ca0"
+  },
+  {
+    "evidence_id": "R117-P006-B00042",
+    "paper_id": "R117",
+    "pdf_page": 6,
+    "bbox": [
+      545.52001953125,
+      697.8689575195312,
+      557.1369018554688,
+      711.1596069335938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "(7)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R117-1999.pdf",
+    "source_sha256": "3b7339bca4e9b1e4b480c61ac71f79260c5f25c36731affbb2d3e5c3b84c2ca0"
+  },
+  {
+    "evidence_id": "R117-P006-B00043",
+    "paper_id": "R117",
+    "pdf_page": 6,
+    "bbox": [
+      306.05133056640625,
+      713.8889770507812,
+      557.1351928710938,
+      751.1804809570312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "According to (7),\nis calculated for one time partition by\nthe multiplication of the value obtained for the previous time\npartition with a constant factor\nThis recursion scheme can\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R117-1999.pdf",
+    "source_sha256": "3b7339bca4e9b1e4b480c61ac71f79260c5f25c36731affbb2d3e5c3b84c2ca0"
+  },
+  {
+    "evidence_id": "R117-P007-B00044",
+    "paper_id": "R117",
+    "pdf_page": 7,
+    "bbox": [
+      43.02000045776367,
+      28.47638511657715,
+      557.1243286132812,
+      37.779701232910156
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "394\nIEEE JOURNAL OF SOLID-STATE CIRCUITS, VOL. 34, NO. 3, MARCH 1999\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R117-1999.pdf",
+    "source_sha256": "3b7339bca4e9b1e4b480c61ac71f79260c5f25c36731affbb2d3e5c3b84c2ca0"
+  },
+  {
+    "evidence_id": "R117-P007-B00045",
+    "paper_id": "R117",
+    "pdf_page": 7,
+    "bbox": [
+      43.02000045776367,
+      301.0876159667969,
+      364.0674133300781,
+      311.7195739746094
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 11.\nBlock diagram and timing diagrams of a partial IDFT component for two examples.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R117-1999.pdf",
+    "source_sha256": "3b7339bca4e9b1e4b480c61ac71f79260c5f25c36731affbb2d3e5c3b84c2ca0"
+  },
+  {
+    "evidence_id": "R117-P007-B00046",
+    "paper_id": "R117",
+    "pdf_page": 7,
+    "bbox": [
+      43.01210021972656,
+      325.9289855957031,
+      294.14068603515625,
+      685.8995971679688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "be implemented on a module that contains a multiplier with its\noutput fed back to the input via a register and a multiplexer.\nAssuming a time-sharing factor of\nmodules are\nassigned to a common multiplexed module with\nregisters\nin the feedback path, which sufﬁce to realize the required\npipeline scheme for the multiplier. In the resulting architecture,\ndifferent parts of the IDFT sum are calculated by\nmultiplexed components. The ﬁnal addition of the outputs of\nthese partial IDFT components leads to one IDFT coefﬁcient\nper sample period.\nIn Fig. 11, the architecture of a partial IDFT component is\ndepicted, and the timing behavior of the circuit is illustrated for\ntwo examples. Assuming\nthe recursive computation\nof four elements of the IDFT sum is executed in part A. The\nelements belonging to the same partial sum appear alternately\nat the output\nof part A and are accumulated in part B. Except\nfor a latency of eight clock cycles, the partial IDFT sum can\nbe correctly sampled at the output of the component.\nTo avoid that the time-critical path of the architecture is\ndetermined by the feedback path and the multiplexer, the ﬁrst\nmultiplier stage has been replaced by a stage simply composed\nof partial product gates.\nWith decreasing\n, the number of registers in part A\nmust not be reduced below the required minimum number\nof four pipeline registers. Therefore, the recursion scheme for\ncomputing the IDFT has to be modiﬁed if\nFor example,\nin the case of\ntwo independent recursions can be\nperformed in two components instead of one for calculating\none element\nfor the odd and for the even indexes\nseparately\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R117-1999.pdf",
+    "source_sha256": "3b7339bca4e9b1e4b480c61ac71f79260c5f25c36731affbb2d3e5c3b84c2ca0"
+  },
+  {
+    "evidence_id": "R117-P007-B00047",
+    "paper_id": "R117",
+    "pdf_page": 7,
+    "bbox": [
+      282.4800109863281,
+      737.8889770507812,
+      294.0968933105469,
+      751.1796264648438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "(8)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R117-1999.pdf",
+    "source_sha256": "3b7339bca4e9b1e4b480c61ac71f79260c5f25c36731affbb2d3e5c3b84c2ca0"
+  },
+  {
+    "evidence_id": "R117-P007-B00048",
+    "paper_id": "R117",
+    "pdf_page": 7,
+    "bbox": [
+      306.05157470703125,
+      325.9139404296875,
+      557.1368408203125,
+      506.5613098144531
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Due to this parallelization,\ninstead of\ncomponents are\nagain assigned to\ncommon multiplexed components\naccording to the time-sharing factor of\nIn the ﬁrst\ncomputation step of the IDFT, the coefﬁcients are initially\nmultiplied with factors\nIn the following computation\nsteps, cyclic multiplications with factors\nare performed.\nThe timing diagrams in Fig. 11 illustrate the calculation of a\npartial IDFT for both examples.\nAs an example, Fig. 12 illustrates the complete architecture\nfor the Chien search and Forney algorithm for\nand the\ntime-sharing factor of\nInput and output signals of the\nIDFT components and the FFD component change every\nth\nclock cycle. Therefore, a register outside these components in\nFig. 12 represents a delay of one symbol period instead of\none clock period.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R117-1999.pdf",
+    "source_sha256": "3b7339bca4e9b1e4b480c61ac71f79260c5f25c36731affbb2d3e5c3b84c2ca0"
+  },
+  {
+    "evidence_id": "R117-P007-B00049",
+    "paper_id": "R117",
+    "pdf_page": 7,
+    "bbox": [
+      306.0576477050781,
+      551.0489501953125,
+      557.1279296875,
+      624.1002807617188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Without changing the parity symbols, the correction capabil-\nity of an RS code can be extended by marking the locations of\nerasures detected in other parts of the system. The correction\nof an erasure requires one instead of two parity symbols. In\naddition to\ntwo polynomials have to be generated from\nthe set of the erasure locations\n(e.g., [3])\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R117-1999.pdf",
+    "source_sha256": "3b7339bca4e9b1e4b480c61ac71f79260c5f25c36731affbb2d3e5c3b84c2ca0"
+  },
+  {
+    "evidence_id": "R117-P007-B00050",
+    "paper_id": "R117",
+    "pdf_page": 7,
+    "bbox": [
+      545.52001953125,
+      641.1690063476562,
+      557.1369018554688,
+      654.4596557617188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "(9)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R117-1999.pdf",
+    "source_sha256": "3b7339bca4e9b1e4b480c61ac71f79260c5f25c36731affbb2d3e5c3b84c2ca0"
+  },
+  {
+    "evidence_id": "R117-P007-B00051",
+    "paper_id": "R117",
+    "pdf_page": 7,
+    "bbox": [
+      540.5399780273438,
+      666.968994140625,
+      557.1383666992188,
+      680.2596435546875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "(10)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R117-1999.pdf",
+    "source_sha256": "3b7339bca4e9b1e4b480c61ac71f79260c5f25c36731affbb2d3e5c3b84c2ca0"
+  },
+  {
+    "evidence_id": "R117-P007-B00052",
+    "paper_id": "R117",
+    "pdf_page": 7,
+    "bbox": [
+      306.05181884765625,
+      690.0701904296875,
+      557.1495971679688,
+      751.1832275390625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "These polynomials can be computed successively in a lin-\near feedback shift register, which can also optionally be\nused for systematically encoding the information symbols\n[13]. By applying the time-sharing technique as indicated\nin the previous sections, these operations are performed in\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R117-1999.pdf",
+    "source_sha256": "3b7339bca4e9b1e4b480c61ac71f79260c5f25c36731affbb2d3e5c3b84c2ca0"
+  },
+  {
+    "evidence_id": "R117-P008-B00053",
+    "paper_id": "R117",
+    "pdf_page": 8,
+    "bbox": [
+      43.02000045776367,
+      28.47638511657715,
+      557.1314086914062,
+      37.779701232910156
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "WILHELM: SCALABLE VLSI ARCHITECTURE FOR RS DECODERS\n395\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R117-1999.pdf",
+    "source_sha256": "3b7339bca4e9b1e4b480c61ac71f79260c5f25c36731affbb2d3e5c3b84c2ca0"
+  },
+  {
+    "evidence_id": "R117-P008-B00054",
+    "paper_id": "R117",
+    "pdf_page": 8,
+    "bbox": [
+      43.02000045776367,
+      322.98760986328125,
+      294.1706848144531,
+      342.5595703125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 12.\nBlock diagram of the Chien search and Forney component for t = 8\nand N = 4.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R117-1999.pdf",
+    "source_sha256": "3b7339bca4e9b1e4b480c61ac71f79260c5f25c36731affbb2d3e5c3b84c2ca0"
+  },
+  {
+    "evidence_id": "R117-P008-B00055",
+    "paper_id": "R117",
+    "pdf_page": 8,
+    "bbox": [
+      43.01237487792969,
+      510.72894287109375,
+      294.13446044921875,
+      751.1802978515625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The RS decoder depicted in Fig. 13(a) is time-shared by\na factor of\nThe silicon area amounts to 0.78 mm\nThis implementation matches typical throughput requirements,\ne.g., for digital VCR’s [13] or broadband ISDN via satellite\ntransponders.\nAssuming\nFig. 13(b) shows the relative silicon areas\nof decoder implementations for various sample-rate require-\nments. The implementation examples belonging to this ﬁgure\ndemonstrate the scalability of the RS decoder architecture.\nFor several decoder parameters, the proposed architecture\nhas been compared with realizations published in the past.\nThe silicon areas of the reference examples collected in\nTable II were scaled quadratically and the data rates\nlinearly\nto a 0.5- m technology in order to allow an appropriate\ncomparison.\nFor\nMbit/s and\ndue to the reachable\ntime-sharing factor of\n, the proposed decoder archi-\ntecture requires 10 FFM’s and can be implemented on 1.1\nmm\nof silicon with 49 000 transistors. In order to support\nerasure corrections and to allow encoding like the realization\n",
+    "overlapping_table_regions": [
+      "R117-P008-F01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R117-1999.pdf",
+    "source_sha256": "3b7339bca4e9b1e4b480c61ac71f79260c5f25c36731affbb2d3e5c3b84c2ca0"
+  },
+  {
+    "evidence_id": "R117-P008-B00056",
+    "paper_id": "R117",
+    "pdf_page": 8,
+    "bbox": [
+      306.06103515625,
+      320.843994140625,
+      557.123046875,
+      349.8195495605469
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 13.\nRS-decoder implementations for t = 8 in GF (28). (a) Layout\nexample for N = 8. (b) Relative silicon area versus relative throughput rate\n(1/N).\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R117-1999.pdf",
+    "source_sha256": "3b7339bca4e9b1e4b480c61ac71f79260c5f25c36731affbb2d3e5c3b84c2ca0"
+  },
+  {
+    "evidence_id": "R117-P008-B00057",
+    "paper_id": "R117",
+    "pdf_page": 8,
+    "bbox": [
+      306.06085205078125,
+      364.5074768066406,
+      557.114990234375,
+      384.1395568847656
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "TABLE II\nCOMPARISON WITH DECODER REALIZATIONS (SCALED TO A 0.5-\u0016m TECHNOLOGY)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R117-1999.pdf",
+    "source_sha256": "3b7339bca4e9b1e4b480c61ac71f79260c5f25c36731affbb2d3e5c3b84c2ca0"
+  },
+  {
+    "evidence_id": "R117-P008-B00058",
+    "paper_id": "R117",
+    "pdf_page": 8,
+    "bbox": [
+      306.05999755859375,
+      520.5689697265625,
+      557.1080322265625,
+      593.6237182617188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "presented in [14], the required silicon area and transistor\ncomplexity increases to the values given in Table II for the\nﬁrst example.\nIn addition to the scalability, Table II shows the small\nsilicon areas of the proposed RS decoders even for the\nrequirements of fast ATM network applications.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R117-1999.pdf",
+    "source_sha256": "3b7339bca4e9b1e4b480c61ac71f79260c5f25c36731affbb2d3e5c3b84c2ca0"
+  },
+  {
+    "evidence_id": "R117-P009-B00059",
+    "paper_id": "R117",
+    "pdf_page": 9,
+    "bbox": [
+      43.02000045776367,
+      28.47638511657715,
+      557.1243286132812,
+      37.779701232910156
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "396\nIEEE JOURNAL OF SOLID-STATE CIRCUITS, VOL. 34, NO. 3, MARCH 1999\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R117-1999.pdf",
+    "source_sha256": "3b7339bca4e9b1e4b480c61ac71f79260c5f25c36731affbb2d3e5c3b84c2ca0"
+  },
+  {
+    "evidence_id": "R117-P009-B00060",
+    "paper_id": "R117",
+    "pdf_page": 9,
+    "bbox": [
+      47.70100021362305,
+      150.72727966308594,
+      294.1229553222656,
+      345.44305419921875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "[1] D. Luthi, A. Mogre, N. Ben-Efraim, and A. Gupta, “A single-chip\nconcatenated FEC decoder,” in Proc. IEEE Custom Integrated Circuits\nConf., 1995, pp. 285–288.\n[2] S. B. Wicker, Error Control Systems for Digital Communication and\nStorage.\nEnglewood Cliffs, NJ: Prentice-Hall, 1995.\n[3] H. M. Shao and I. Reed, “On the VLSI design of a pipeline Reed-\nSolomon decoder using systolic arrays,’ IEEE Trans. Comput., vol. 37,\npp. 1273–1280, Oct. 1988.\n[4] W. Wilhelm and T. Noll, “A new mapping technique for automated\ndesign of highly efﬁcient multiplexed FIR digital ﬁlters,” in Proc. IEEE\nInt. Symp. Circuits and Systems, vol. 4, June 1997, pp. 2252–2256.\n[5] M. Gansen, F. Richter, O. Weiss, and T. Noll, “A datapath generator for\nfull-custom macros of iterative logic arrays,” in Proc. IEEE ASSAP‘97,\n1997, pp. 438–447.\n[6] J.-Y. Chang and C. Shung, “A high speed Reed Solomon codec chip\nusing lookforward architecture,” in Proc. IEEE APCCAS‘94, Dec. 1994,\npp. 212–217.\n[7] J.-M. Wang, S.-C. Fang, and W.-S. Feng, “New efﬁcient designs for\nXOR and XNOR functions on the transistor level,” IEEE J. Solid-State\nCircuits, vol. 29, pp. 780–786, July 1994.\n[8] T. Noll, “Carry-save architectures for high-speed digital signal process-\ning,” J. VLSI Signal Process., vol. 3, pp. 121–140, 1991.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R117-1999.pdf",
+    "source_sha256": "3b7339bca4e9b1e4b480c61ac71f79260c5f25c36731affbb2d3e5c3b84c2ca0"
+  },
+  {
+    "evidence_id": "R117-P009-B00061",
+    "paper_id": "R117",
+    "pdf_page": 9,
+    "bbox": [
+      306.718017578125,
+      56.58555603027344,
+      557.1141357421875,
+      216.6226806640625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "[9] Y.-J. Jeong and W. Burleson, “VLSI array synthesis for polynomial\nGCD computation and application to ﬁnite ﬁeld division,” IEEE Trans.\nCircuits Syst., vol. 41, pp. 891–896, Dec. 1994.\n[10] J. Guo and C. Wang, “Systolic array implementation of Euclid’s\nalgorithm for inversion and division in GF (2m);” in Proc. IEEE\nISCAS‘96, vol. 2, 1996, pp. 481–484.\n[11] H. Brunner, A. Curiger, and M. Hofstetter, “On computing multiplicative\ninverses in GF(2m),” IEEE Trans. Comput., vol. 42, pp. 1010–1015,\nAug. 1993.\n[12] P. Tong, “A 40-MHz encoder-decoder chip generated by a Reed-\nSolomon code compiler,” in Proc. IEEE Custom Integrated Circuits\nConf., May 1990, pp. 13.5.1–13.5.4.\n[13] S. Kwon, and H. Shin, “An area-efﬁcient VLSI architecture of a Reed-\nSolomon decoder/encoder for digital VCR’s,” IEEE Trans. Consumer\nElectron., pp. 1019–1027, Nov. 1997.\n[14] S. Whitaker, J. Canaris, and K. Cameron, “Reed Solomon VLSI codec\nfor advanced television,” IEEE Trans. Circuits Syst. Video Technol., vol.\n1, pp. 230–236, June 1991.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R117-1999.pdf",
+    "source_sha256": "3b7339bca4e9b1e4b480c61ac71f79260c5f25c36731affbb2d3e5c3b84c2ca0"
+  },
+  {
+    "evidence_id": "R117-P009-B00062",
+    "paper_id": "R117",
+    "pdf_page": 9,
+    "bbox": [
+      389.760009765625,
+      245.16758728027344,
+      557.1243286132812,
+      345.4405212402344
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Wolfgang Wilhelm was born in Cologne, Germany,\non August 15, 1966. He received the diploma degree\nin electrical engineering from the University of\nTechnology, Aachen, Germany, in 1992, where he\ncurrently is pursuing the Ph.D. degree in electrical\nengineering.\nSince 1992, he has been with the Department\nof Electrical Engineering and Computer Systems,\nUniversity of Technology. His research interests\ninclude LSI circuit design of optimized building\nblocks for high-throughput digital signal processing.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RS/R117-1999.pdf",
+    "source_sha256": "3b7339bca4e9b1e4b480c61ac71f79260c5f25c36731affbb2d3e5c3b84c2ca0"
+  }
+]

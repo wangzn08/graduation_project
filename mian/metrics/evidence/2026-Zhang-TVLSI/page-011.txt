@@ -1,0 +1,67 @@
+3842
+IEEE TRANSACTIONS ON VERY LARGE SCALE INTEGRATION (VLSI) SYSTEMS, VOL. 34, NO. 12, DECEMBER 2026
+TABLE III
+POLYNOMIAL ARITHMETIC MODULE RESOURCE UTILIZATION
+The deﬁnitions of the core polynomial arithmetic operations
+in the 2019 NIST PQC Round 3 speciﬁcation remain identical
+to those in the 2025 speciﬁcation [4]. However, the 2025
+version introduces additional hash operations (i.e., SHA3-256
+and SHA3-512), thereby increasing the total cycle count of
+the overall HQC execution. Therefore, module-level metric
+comparisons between this work and prior designs remain
+strictly valid. Furthermore, the system-level ATP improvement
+reported herein represents a conservative estimate relative to
+a hypothetical implementation of our design based on the
+2019 speciﬁcation. In addition, we adopt the EqS metric [10]
+for uniﬁed normalization, which comprehensively accounts for
+variations in the LUT ratio and BRAM conﬁgurations across
+diﬀerent FPGA architectures.
+Furthermore, to ensure design portability, we conducted an
+ASIC synthesis evaluation.
+B. Sampling Performance Comparison
+Table II compares the resource utilization and performance
+of the proposed PSM with those of prior standalone sampling
+modules across all three HQC security levels. The proposed
+uniﬁed PSM achieves the lowest ATP among all evaluated
+designs at every security level, while uniquely supporting both
+CWW and FNB sampling modes within a single compact
+module.
+In terms of the ATP, the proposed PSM achieves values
+of 721.16, 1427.60, and 2354.80 for HQC-1, HQC-3, and
+HQC-5,
+respectively.
+These
+results
+correspond
+to
+ATP
+improvement factors ranging from 4.63× to 16.90× for
+HQC-1, 3.29× to 22.38× for HQC-3, and 3.47× to 22.44×
+for HQC-5 over prior standalone sampling modules. This
+ATP advantage is most pronounced over designs employing
+DSP-based modular reduction [8](I) (up to 22.44×) and those
+featuring heavily pipelined architectures [11] (up to 11.35×).
+Such comparisons conﬁrm that the proposed compact, DSP-
+free, and uniﬁed architecture is particularly well-suited for
+area-constrained PQC deployments.
+It is worth noting that [16] requires slightly fewer cycles
+than the proposed PSM for HQC-1 (851 versus 931 cycles) by
+employing an early-termination duplicate-detection strategy,
+for which the duplicate-check latency may depend on the
+position at which a duplicate is detected. On the contrary,
+the proposed PSM completes the full duplicate scan in every
+CWW iteration. For ﬁxed public parameters, this removes
+early-termination-dependent cycle-count variation from the
+CWW duplicate-check control path. The resulting 9.4% cycle
+overhead therefore represents the cost of eliminating this
+speciﬁc source of control-ﬂow-dependent timing variation.
+This observation does not establish general resistance to timing
+or other side-channel attacks.
+C. Polynomial Arithmetic Performance Comparison
+As shown in Table III, the proposed PPAM achieves the
+lowest ATP among all evaluated designs across the three HQC
+security levels. In particular, on the Artix-7 platform, the ATPs
+of prior Artix-7 implementations are 1.36×–4.36× higher than
+that of the proposed PPAM. Furthermore, even when compared
+with UltraScale+-based designs [14] that beneﬁt from an
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 10:32:41 UTC from IEEE Xplore.  Restrictions apply. 

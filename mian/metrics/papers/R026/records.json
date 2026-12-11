@@ -1,0 +1,4390 @@
+{
+  "paper": {
+    "paper_id": "R026",
+    "title": "Efficient Hardware Architecture for SHA3 Hash Function Implementation in CRYSTALS-Kyber Encryption",
+    "source_pdf": "references/HASH/R026-2025.pdf",
+    "source_sha256": "705af66849acf660cd353a4596363b8e74780bf008bba2e25efeb30d55eea794",
+    "pdf_pages": 5,
+    "tables": 7,
+    "rows": 43,
+    "metric_cells": 88,
+    "source_statements": 37,
+    "scanned_pages": [],
+    "bibliography_count": 14,
+    "record_status": "source_rows_available"
+  },
+  "tables": [
+    {
+      "table_id": "R026-P002-F01",
+      "paper_id": "R026",
+      "pdf_page": 2,
+      "caption_raw": "TABLE I",
+      "table_number_raw": "I",
+      "bbox": [
+        302.6600036621094,
+        229.53529357910156,
+        570.3200073242188,
+        359.59532165527344
+      ],
+      "image": "papers/R026/R026-P002-F01.png",
+      "columns": [
+        {
+          "column": 1,
+          "header_raw": "",
+          "metric": null,
+          "unit": null,
+          "x_range": [
+            302.6600036621094,
+            336.9710006713867
+          ],
+          "assignment_status": "geometric_header_assignment"
+        },
+        {
+          "column": 2,
+          "header_raw": "CONFIGURATION SHA-3 Function H(pk) H(c)",
+          "metric": null,
+          "unit": null,
+          "x_range": [
+            336.9710006713867,
+            394.7445983886719
+          ],
+          "assignment_status": "geometric_header_assignment"
+        },
+        {
+          "column": 3,
+          "header_raw": "MAPPING OF SHA-3 MODES MODE",
+          "metric": null,
+          "unit": null,
+          "x_range": [
+            394.7445983886719,
+            470.92072677612305
+          ],
+          "assignment_status": "geometric_header_assignment"
+        },
+        {
+          "column": 4,
+          "header_raw": "AND FUNCTIONS FUNC r",
+          "metric": null,
+          "unit": null,
+          "x_range": [
+            470.92072677612305,
+            517.5039710998535
+          ],
+          "assignment_status": "geometric_header_assignment"
+        },
+        {
+          "column": 5,
+          "header_raw": "r/64",
+          "metric": null,
+          "unit": null,
+          "x_range": [
+            517.5039710998535,
+            570.3200073242188
+          ],
+          "assignment_status": "geometric_header_assignment"
+        }
+      ],
+      "rows": [
+        {
+          "record_id": "R026-P002-F01-R001",
+          "raw_text": "SHA3 256 01 – 1088 17",
+          "cells": [
+            "SHA3",
+            "256",
+            "01",
+            "– 1088",
+            "17"
+          ],
+          "context_rows_before": [],
+          "reference_keys": [],
+          "result_origin": "unspecified",
+          "bbox": [
+            321.9599914550781,
+            274.78076171875,
+            534.9381713867188,
+            285.5298156738281
+          ],
+          "paper_id": "R026",
+          "table_id": "R026-P002-F01",
+          "pdf_page": 2,
+          "table_number_raw": "I",
+          "source_method": "pdf_text",
+          "source_value_status": "verbatim_pdf_text",
+          "bibliography": []
+        },
+        {
+          "record_id": "R026-P002-F01-R002",
+          "raw_text": "SHA3 512 G(m∥h) 00 – 576 9",
+          "cells": [
+            "SHA3",
+            "512 G(m∥h)",
+            "00",
+            "– 576",
+            "9"
+          ],
+          "context_rows_before": [
+            "H(m)",
+            "G(d)",
+            "G(m∥H(pk))"
+          ],
+          "reference_keys": [],
+          "result_origin": "unspecified",
+          "bbox": [
+            321.9599914550781,
+            309.1607666015625,
+            532.8914794921875,
+            324.2112121582031
+          ],
+          "paper_id": "R026",
+          "table_id": "R026-P002-F01",
+          "pdf_page": 2,
+          "table_number_raw": "I",
+          "source_method": "pdf_text",
+          "source_value_status": "verbatim_pdf_text",
+          "bibliography": []
+        },
+        {
+          "record_id": "R026-P002-F01-R003",
+          "raw_text": "SHAKE-128 XOF 10 – 1344 21",
+          "cells": [
+            "",
+            "SHAKE-128 XOF",
+            "10",
+            "– 1344",
+            "21"
+          ],
+          "context_rows_before": [
+            "H(m)",
+            "G(d)",
+            "G(m∥H(pk))"
+          ],
+          "reference_keys": [],
+          "result_origin": "unspecified",
+          "bbox": [
+            319.20001220703125,
+            323.80078125,
+            534.931884765625,
+            334.5498352050781
+          ],
+          "paper_id": "R026",
+          "table_id": "R026-P002-F01",
+          "pdf_page": 2,
+          "table_number_raw": "I",
+          "source_method": "pdf_text",
+          "source_value_status": "verbatim_pdf_text",
+          "bibliography": []
+        },
+        {
+          "record_id": "R026-P002-F01-R004",
+          "raw_text": "SHAKE- 256 KDF 11 01 1088 17",
+          "cells": [
+            "SHAKE-",
+            "256 KDF",
+            "11",
+            "01 1088",
+            "17"
+          ],
+          "context_rows_before": [
+            "H(m)",
+            "G(d)",
+            "G(m∥H(pk))",
+            "PRF 00"
+          ],
+          "reference_keys": [],
+          "result_origin": "unspecified",
+          "bbox": [
+            318.29998779296875,
+            342.2207946777344,
+            534.93505859375,
+            355.3698425292969
+          ],
+          "paper_id": "R026",
+          "table_id": "R026-P002-F01",
+          "pdf_page": 2,
+          "table_number_raw": "I",
+          "source_method": "pdf_text",
+          "source_value_status": "verbatim_pdf_text",
+          "bibliography": []
+        }
+      ],
+      "source_method": "pdf_text",
+      "source_pdf": "references/HASH/R026-2025.pdf",
+      "source_sha256": "705af66849acf660cd353a4596363b8e74780bf008bba2e25efeb30d55eea794",
+      "region_method": "caption_numeric_run",
+      "status": "raw_rows_transcribed; column_semantics_pending"
+    },
+    {
+      "table_id": "R026-P003-T01",
+      "paper_id": "R026",
+      "pdf_page": 3,
+      "caption_raw": "TABLE II",
+      "table_number_raw": "II",
+      "bbox": [
+        122.86000061035156,
+        63.658935546875,
+        295.3999938964844,
+        251.96002197265625
+      ],
+      "image": "papers/R026/R026-P003-T01.png",
+      "columns": [
+        {
+          "column": 1,
+          "header_raw": "原始符号或文字行",
+          "metric": null,
+          "unit": null,
+          "x_range": [
+            122.86000061035156,
+            295.3999938964844
+          ],
+          "assignment_status": "symbolic_or_text_row"
+        }
+      ],
+      "rows": [
+        {
+          "record_id": "R026-P003-T01-R001",
+          "raw_text": "cessingonebyte.",
+          "cells": [
+            "cessingonebyte."
+          ],
+          "context_rows_before": [],
+          "reference_keys": [],
+          "result_origin": "unspecified",
+          "bbox": [
+            123.52666727701823,
+            66.99226888020833,
+            187.19333394368488,
+            75.658935546875
+          ],
+          "paper_id": "R026",
+          "table_id": "R026-P003-T01",
+          "pdf_page": 3,
+          "table_number_raw": "II",
+          "source_method": "ocr",
+          "source_value_status": "ocr_requires_review",
+          "bibliography": []
+        },
+        {
+          "record_id": "R026-P003-T01-R002",
+          "raw_text": "TABLE IⅡI",
+          "cells": [
+            "TABLE IⅡI"
+          ],
+          "context_rows_before": [],
+          "reference_keys": [],
+          "result_origin": "unspecified",
+          "bbox": [
+            150.1933339436849,
+            82.658935546875,
+            184.86000061035156,
+            90.658935546875
+          ],
+          "paper_id": "R026",
+          "table_id": "R026-P003-T01",
+          "pdf_page": 3,
+          "table_number_raw": "II",
+          "source_method": "ocr",
+          "source_value_status": "ocr_requires_review",
+          "bibliography": []
+        },
+        {
+          "record_id": "R026-P003-T01-R003",
+          "raw_text": "RT DESCRIPTION OF THEPROPOSEDSHA-3CORE",
+          "cells": [
+            "RT DESCRIPTION OF THEPROPOSEDSHA-3CORE"
+          ],
+          "context_rows_before": [],
+          "reference_keys": [],
+          "result_origin": "unspecified",
+          "bbox": [
+            122.86000061035156,
+            91.99226888020833,
+            287.19333394368493,
+            100.32560221354166
+          ],
+          "paper_id": "R026",
+          "table_id": "R026-P003-T01",
+          "pdf_page": 3,
+          "table_number_raw": "II",
+          "source_method": "ocr",
+          "source_value_status": "ocr_requires_review",
+          "bibliography": []
+        },
+        {
+          "record_id": "R026-P003-T01-R004",
+          "raw_text": "Description",
+          "cells": [
+            "Description"
+          ],
+          "context_rows_before": [],
+          "reference_keys": [],
+          "result_origin": "unspecified",
+          "bbox": [
+            130.1933339436849,
+            106.99226888020834,
+            168.52666727701822,
+            115.658935546875
+          ],
+          "paper_id": "R026",
+          "table_id": "R026-P003-T01",
+          "pdf_page": 3,
+          "table_number_raw": "II",
+          "source_method": "ocr",
+          "source_value_status": "ocr_requires_review",
+          "bibliography": []
+        },
+        {
+          "record_id": "R026-P003-T01-R005",
+          "raw_text": "Clock",
+          "cells": [
+            "Clock"
+          ],
+          "context_rows_before": [],
+          "reference_keys": [],
+          "result_origin": "unspecified",
+          "bbox": [
+            129.86000061035156,
+            117.658935546875,
+            149.86000061035156,
+            125.99226888020834
+          ],
+          "paper_id": "R026",
+          "table_id": "R026-P003-T01",
+          "pdf_page": 3,
+          "table_number_raw": "II",
+          "source_method": "ocr",
+          "source_value_status": "ocr_requires_review",
+          "bibliography": []
+        },
+        {
+          "record_id": "R026-P003-T01-R006",
+          "raw_text": "Asynchronous reset",
+          "cells": [
+            "Asynchronous reset"
+          ],
+          "context_rows_before": [],
+          "reference_keys": [],
+          "result_origin": "unspecified",
+          "bbox": [
+            129.86000061035156,
+            127.32560221354166,
+            192.86000061035156,
+            136.658935546875
+          ],
+          "paper_id": "R026",
+          "table_id": "R026-P003-T01",
+          "pdf_page": 3,
+          "table_number_raw": "II",
+          "source_method": "ocr",
+          "source_value_status": "ocr_requires_review",
+          "bibliography": []
+        },
+        {
+          "record_id": "R026-P003-T01-R007",
+          "raw_text": "Input data",
+          "cells": [
+            "Input data"
+          ],
+          "context_rows_before": [],
+          "reference_keys": [],
+          "result_origin": "unspecified",
+          "bbox": [
+            130.1933339436849,
+            137.658935546875,
+            163.52666727701822,
+            146.99226888020831
+          ],
+          "paper_id": "R026",
+          "table_id": "R026-P003-T01",
+          "pdf_page": 3,
+          "table_number_raw": "II",
+          "source_method": "ocr",
+          "source_value_status": "ocr_requires_review",
+          "bibliography": []
+        },
+        {
+          "record_id": "R026-P003-T01-R008",
+          "raw_text": "Input valid",
+          "cells": [
+            "Input valid"
+          ],
+          "context_rows_before": [],
+          "reference_keys": [],
+          "result_origin": "unspecified",
+          "bbox": [
+            130.52666727701822,
+            148.32560221354169,
+            165.86000061035156,
+            156.99226888020831
+          ],
+          "paper_id": "R026",
+          "table_id": "R026-P003-T01",
+          "pdf_page": 3,
+          "table_number_raw": "II",
+          "source_method": "ocr",
+          "source_value_status": "ocr_requires_review",
+          "bibliography": []
+        },
+        {
+          "record_id": "R026-P003-T01-R009",
+          "raw_text": "Number of valid bytes in the last input data",
+          "cells": [
+            "Number of valid bytes in the last input data"
+          ],
+          "context_rows_before": [],
+          "reference_keys": [],
+          "result_origin": "unspecified",
+          "bbox": [
+            129.86000061035156,
+            157.99226888020831,
+            268.5266672770182,
+            167.32560221354169
+          ],
+          "paper_id": "R026",
+          "table_id": "R026-P003-T01",
+          "pdf_page": 3,
+          "table_number_raw": "II",
+          "source_method": "ocr",
+          "source_value_status": "ocr_requires_review",
+          "bibliography": []
+        },
+        {
+          "record_id": "R026-P003-T01-R010",
+          "raw_text": "Last input",
+          "cells": [
+            "Last input"
+          ],
+          "context_rows_before": [],
+          "reference_keys": [],
+          "result_origin": "unspecified",
+          "bbox": [
+            129.86000061035156,
+            168.32560221354169,
+            163.52666727701822,
+            177.658935546875
+          ],
+          "paper_id": "R026",
+          "table_id": "R026-P003-T01",
+          "pdf_page": 3,
+          "table_number_raw": "II",
+          "source_method": "ocr",
+          "source_value_status": "ocr_requires_review",
+          "bibliography": []
+        },
+        {
+          "record_id": "R026-P003-T01-R011",
+          "raw_text": "SHA-3 mode",
+          "cells": [
+            "SHA-3 mode"
+          ],
+          "context_rows_before": [],
+          "reference_keys": [],
+          "result_origin": "unspecified",
+          "bbox": [
+            129.86000061035156,
+            178.658935546875,
+            172.86000061035156,
+            187.32560221354169
+          ],
+          "paper_id": "R026",
+          "table_id": "R026-P003-T01",
+          "pdf_page": 3,
+          "table_number_raw": "II",
+          "source_method": "ocr",
+          "source_value_status": "ocr_requires_review",
+          "bibliography": []
+        },
+        {
+          "record_id": "R026-P003-T01-R012",
+          "raw_text": "Function mode",
+          "cells": [
+            "Function mode"
+          ],
+          "context_rows_before": [],
+          "reference_keys": [],
+          "result_origin": "unspecified",
+          "bbox": [
+            129.86000061035156,
+            189.32560221354169,
+            177.52666727701822,
+            197.32560221354166
+          ],
+          "paper_id": "R026",
+          "table_id": "R026-P003-T01",
+          "pdf_page": 3,
+          "table_number_raw": "II",
+          "source_method": "ocr",
+          "source_value_status": "ocr_requires_review",
+          "bibliography": []
+        },
+        {
+          "record_id": "R026-P003-T01-R013",
+          "raw_text": "CRYSTALS-KYBERk",
+          "cells": [
+            "CRYSTALS-KYBERk"
+          ],
+          "context_rows_before": [],
+          "reference_keys": [],
+          "result_origin": "unspecified",
+          "bbox": [
+            130.1933339436849,
+            199.658935546875,
+            203.52666727701825,
+            206.99226888020834
+          ],
+          "paper_id": "R026",
+          "table_id": "R026-P003-T01",
+          "pdf_page": 3,
+          "table_number_raw": "II",
+          "source_method": "ocr",
+          "source_value_status": "ocr_requires_review",
+          "bibliography": []
+        },
+        {
+          "record_id": "R026-P003-T01-R014",
+          "raw_text": "Buffer is full ornot",
+          "cells": [
+            "Buffer is full ornot"
+          ],
+          "context_rows_before": [],
+          "reference_keys": [],
+          "result_origin": "unspecified",
+          "bbox": [
+            130.1933339436849,
+            209.658935546875,
+            193.52666727701825,
+            217.32560221354166
+          ],
+          "paper_id": "R026",
+          "table_id": "R026-P003-T01",
+          "pdf_page": 3,
+          "table_number_raw": "II",
+          "source_method": "ocr",
+          "source_value_status": "ocr_requires_review",
+          "bibliography": []
+        },
+        {
+          "record_id": "R026-P003-T01-R015",
+          "raw_text": "Out data",
+          "cells": [
+            "Out data"
+          ],
+          "context_rows_before": [],
+          "reference_keys": [],
+          "result_origin": "unspecified",
+          "bbox": [
+            129.52666727701822,
+            219.658935546875,
+            158.52666727701822,
+            228.32560221354166
+          ],
+          "paper_id": "R026",
+          "table_id": "R026-P003-T01",
+          "pdf_page": 3,
+          "table_number_raw": "II",
+          "source_method": "ocr",
+          "source_value_status": "ocr_requires_review",
+          "bibliography": []
+        },
+        {
+          "record_id": "R026-P003-T01-R016",
+          "raw_text": "Output valid",
+          "cells": [
+            "Output valid"
+          ],
+          "context_rows_before": [],
+          "reference_keys": [],
+          "result_origin": "unspecified",
+          "bbox": [
+            130.1933339436849,
+            229.99226888020834,
+            170.52666727701822,
+            238.99226888020834
+          ],
+          "paper_id": "R026",
+          "table_id": "R026-P003-T01",
+          "pdf_page": 3,
+          "table_number_raw": "II",
+          "source_method": "ocr",
+          "source_value_status": "ocr_requires_review",
+          "bibliography": []
+        },
+        {
+          "record_id": "R026-P003-T01-R017",
+          "raw_text": "When set to 1, the system is ready to receive data",
+          "cells": [
+            "When set to 1, the system is ready to receive data"
+          ],
+          "context_rows_before": [],
+          "reference_keys": [],
+          "result_origin": "unspecified",
+          "bbox": [
+            130.1933339436849,
+            240.32560221354166,
+            288.19333394368493,
+            248.99226888020834
+          ],
+          "paper_id": "R026",
+          "table_id": "R026-P003-T01",
+          "pdf_page": 3,
+          "table_number_raw": "II",
+          "source_method": "ocr",
+          "source_value_status": "ocr_requires_review",
+          "bibliography": []
+        }
+      ],
+      "source_method": "ocr",
+      "source_pdf": "references/HASH/R026-2025.pdf",
+      "source_sha256": "705af66849acf660cd353a4596363b8e74780bf008bba2e25efeb30d55eea794",
+      "region_method": "horizontal_rules",
+      "status": "raw_rows_transcribed; column_semantics_pending"
+    },
+    {
+      "table_id": "R026-P003-F01",
+      "paper_id": "R026",
+      "pdf_page": 3,
+      "caption_raw": "TABLE III",
+      "table_number_raw": "III",
+      "bbox": [
+        25.0,
+        158.67123413085938,
+        292.6600036621094,
+        255.67123413085938
+      ],
+      "image": "papers/R026/R026-P003-F01.png",
+      "columns": [
+        {
+          "column": 1,
+          "header_raw": "val bytelen last MODE FUNC K buffer full out data out ready",
+          "metric": null,
+          "unit": null,
+          "x_range": [
+            25.0,
+            85.21124839782715
+          ],
+          "assignment_status": "geometric_header_assignment"
+        },
+        {
+          "column": 2,
+          "header_raw": "3 1 Last 2 2 2 1 Buffer 64 Out 1 Output",
+          "metric": null,
+          "unit": null,
+          "x_range": [
+            85.21124839782715,
+            141.13125228881836
+          ],
+          "assignment_status": "geometric_header_assignment"
+        },
+        {
+          "column": 3,
+          "header_raw": "Number of valid bytes in the last input data input SHA-3 mode Function mode CRYSTALS-KYBER k is full or not data valid",
+          "metric": null,
+          "unit": null,
+          "x_range": [
+            141.13125228881836,
+            292.6600036621094
+          ],
+          "assignment_status": "geometric_header_assignment"
+        }
+      ],
+      "rows": [
+        {
+          "record_id": "R026-P003-F01-R001",
+          "raw_text": "hash ready 1 When set to 1, the system is ready to receive data",
+          "cells": [
+            "hash ready",
+            "1 When",
+            "set to 1, the system is ready to receive data"
+          ],
+          "context_rows_before": [],
+          "reference_keys": [],
+          "result_origin": "unspecified",
+          "bbox": [
+            51.36000061035156,
+            238.61997985839844,
+            287.0699768066406,
+            248.7224884033203
+          ],
+          "paper_id": "R026",
+          "table_id": "R026-P003-F01",
+          "pdf_page": 3,
+          "table_number_raw": "III",
+          "source_method": "pdf_text",
+          "source_value_status": "verbatim_pdf_text",
+          "bibliography": []
+        }
+      ],
+      "source_method": "pdf_text",
+      "source_pdf": "references/HASH/R026-2025.pdf",
+      "source_sha256": "705af66849acf660cd353a4596363b8e74780bf008bba2e25efeb30d55eea794",
+      "region_method": "caption_numeric_run",
+      "status": "raw_rows_transcribed; column_semantics_pending"
+    },
+    {
+      "table_id": "R026-P004-F03",
+      "paper_id": "R026",
+      "pdf_page": 4,
+      "caption_raw": "TABLE VI",
+      "table_number_raw": "VI",
+      "bbox": [
+        302.6600036621094,
+        166.7574234008789,
+        570.3200073242188,
+        335.1573791503906
+      ],
+      "image": "papers/R026/R026-P004-F03.png",
+      "columns": [
+        {
+          "column": 1,
+          "header_raw": "CRYSTALS-KYBER computation time. HARDWARE References",
+          "metric": "time",
+          "unit": null,
+          "x_range": [
+            302.6600036621094,
+            385.99366760253906
+          ],
+          "assignment_status": "geometric_header_assignment"
+        },
+        {
+          "column": 2,
+          "header_raw": "flow and TABLE COMPARISON OF SHA-3 [12]",
+          "metric": null,
+          "unit": null,
+          "x_range": [
+            385.99366760253906,
+            437.20489501953125
+          ],
+          "assignment_status": "geometric_header_assignment"
+        },
+        {
+          "column": 3,
+          "header_raw": "improve VI SHA-3 CORE core [10]",
+          "metric": null,
+          "unit": null,
+          "x_range": [
+            437.20489501953125,
+            478.51475524902344
+          ],
+          "assignment_status": "geometric_header_assignment"
+        },
+        {
+          "column": 4,
+          "header_raw": "the overall DESIGNS This work",
+          "metric": null,
+          "unit": null,
+          "x_range": [
+            478.51475524902344,
+            570.3200073242188
+          ],
+          "assignment_status": "geometric_header_assignment"
+        }
+      ],
+      "rows": [
+        {
+          "record_id": "R026-P004-F03-R001",
+          "raw_text": "Tech(nm) 65 65 40",
+          "cells": [
+            "Tech(nm)",
+            "65",
+            "65",
+            "40"
+          ],
+          "context_rows_before": [],
+          "reference_keys": [],
+          "result_origin": "unspecified",
+          "bbox": [
+            323.94000244140625,
+            246.0192108154297,
+            501.9297790527344,
+            257.85455322265625
+          ],
+          "paper_id": "R026",
+          "table_id": "R026-P004-F03",
+          "pdf_page": 4,
+          "table_number_raw": "VI",
+          "source_method": "pdf_text",
+          "source_value_status": "verbatim_pdf_text",
+          "bibliography": []
+        },
+        {
+          "record_id": "R026-P004-F03-R002",
+          "raw_text": "Freq(MHz) 312.5 400 400",
+          "cells": [
+            "Freq(MHz)",
+            "312.5",
+            "400",
+            "400"
+          ],
+          "context_rows_before": [],
+          "reference_keys": [],
+          "result_origin": "unspecified",
+          "bbox": [
+            323.94000244140625,
+            257.7191467285156,
+            506.3692321777344,
+            269.5545654296875
+          ],
+          "paper_id": "R026",
+          "table_id": "R026-P004-F03",
+          "pdf_page": 4,
+          "table_number_raw": "VI",
+          "source_method": "pdf_text",
+          "source_value_status": "verbatim_pdf_text",
+          "bibliography": []
+        },
+        {
+          "record_id": "R026-P004-F03-R003",
+          "raw_text": "Area(𝛍𝛍𝒎𝒎𝟐𝟐) 340048 130069 59167",
+          "cells": [
+            "Area(𝛍𝛍𝒎𝒎𝟐𝟐)",
+            "340048",
+            "130069",
+            "59167"
+          ],
+          "context_rows_before": [],
+          "reference_keys": [],
+          "result_origin": "unspecified",
+          "bbox": [
+            323.94000244140625,
+            269.5991516113281,
+            515.3098754882812,
+            281.85455322265625
+          ],
+          "paper_id": "R026",
+          "table_id": "R026-P004-F03",
+          "pdf_page": 4,
+          "table_number_raw": "VI",
+          "source_method": "pdf_text",
+          "source_value_status": "verbatim_pdf_text",
+          "bibliography": []
+        },
+        {
+          "record_id": "R026-P004-F03-R004",
+          "raw_text": "Area(GEs) – 67.7K 65.2K",
+          "cells": [
+            "Area(GEs)",
+            "–",
+            "67.7K",
+            "65.2K"
+          ],
+          "context_rows_before": [],
+          "reference_keys": [],
+          "result_origin": "unspecified",
+          "bbox": [
+            323.94000244140625,
+            281.5991516113281,
+            515.0469970703125,
+            293.43450927734375
+          ],
+          "paper_id": "R026",
+          "table_id": "R026-P004-F03",
+          "pdf_page": 4,
+          "table_number_raw": "VI",
+          "source_method": "pdf_text",
+          "source_value_status": "verbatim_pdf_text",
+          "bibliography": []
+        },
+        {
+          "record_id": "R026-P004-F03-R005",
+          "raw_text": "Round 24 24 24",
+          "cells": [
+            "Round",
+            "24",
+            "24",
+            "24"
+          ],
+          "context_rows_before": [],
+          "reference_keys": [],
+          "result_origin": "unspecified",
+          "bbox": [
+            323.94000244140625,
+            293.5391540527344,
+            501.9297790527344,
+            305.37451171875
+          ],
+          "paper_id": "R026",
+          "table_id": "R026-P004-F03",
+          "pdf_page": 4,
+          "table_number_raw": "VI",
+          "source_method": "pdf_text",
+          "source_value_status": "verbatim_pdf_text",
+          "bibliography": []
+        },
+        {
+          "record_id": "R026-P004-F03-R006",
+          "raw_text": "k 3 3 2,3,4",
+          "cells": [
+            "k",
+            "3",
+            "3",
+            "2,3,4"
+          ],
+          "context_rows_before": [
+            "Rejection Sampling X X X"
+          ],
+          "reference_keys": [],
+          "result_origin": "unspecified",
+          "bbox": [
+            323.94000244140625,
+            317.4191589355469,
+            510.8694763183594,
+            329.2545166015625
+          ],
+          "paper_id": "R026",
+          "table_id": "R026-P004-F03",
+          "pdf_page": 4,
+          "table_number_raw": "VI",
+          "source_method": "pdf_text",
+          "source_value_status": "verbatim_pdf_text",
+          "bibliography": []
+        }
+      ],
+      "source_method": "pdf_text",
+      "source_pdf": "references/HASH/R026-2025.pdf",
+      "source_sha256": "705af66849acf660cd353a4596363b8e74780bf008bba2e25efeb30d55eea794",
+      "region_method": "caption_numeric_run",
+      "status": "raw_rows_transcribed; column_semantics_pending"
+    },
+    {
+      "table_id": "R026-P004-F04",
+      "paper_id": "R026",
+      "pdf_page": 4,
+      "caption_raw": "TABLE VII",
+      "table_number_raw": "VII",
+      "bbox": [
+        302.6600036621094,
+        166.7574234008789,
+        570.3200073242188,
+        335.1573791503906
+      ],
+      "image": "papers/R026/R026-P004-F04.png",
+      "columns": [
+        {
+          "column": 1,
+          "header_raw": "CRYSTALS-KYBER computation time. HARDWARE References",
+          "metric": "time",
+          "unit": null,
+          "x_range": [
+            302.6600036621094,
+            385.99366760253906
+          ],
+          "assignment_status": "geometric_header_assignment"
+        },
+        {
+          "column": 2,
+          "header_raw": "flow and TABLE COMPARISON OF SHA-3 [12]",
+          "metric": null,
+          "unit": null,
+          "x_range": [
+            385.99366760253906,
+            437.20489501953125
+          ],
+          "assignment_status": "geometric_header_assignment"
+        },
+        {
+          "column": 3,
+          "header_raw": "improve VI SHA-3 CORE core [10]",
+          "metric": null,
+          "unit": null,
+          "x_range": [
+            437.20489501953125,
+            478.51475524902344
+          ],
+          "assignment_status": "geometric_header_assignment"
+        },
+        {
+          "column": 4,
+          "header_raw": "the overall DESIGNS This work",
+          "metric": null,
+          "unit": null,
+          "x_range": [
+            478.51475524902344,
+            570.3200073242188
+          ],
+          "assignment_status": "geometric_header_assignment"
+        }
+      ],
+      "rows": [
+        {
+          "record_id": "R026-P004-F04-R001",
+          "raw_text": "Tech(nm) 65 65 40",
+          "cells": [
+            "Tech(nm)",
+            "65",
+            "65",
+            "40"
+          ],
+          "context_rows_before": [],
+          "reference_keys": [],
+          "result_origin": "unspecified",
+          "bbox": [
+            323.94000244140625,
+            246.0192108154297,
+            501.9297790527344,
+            257.85455322265625
+          ],
+          "paper_id": "R026",
+          "table_id": "R026-P004-F04",
+          "pdf_page": 4,
+          "table_number_raw": "VII",
+          "source_method": "pdf_text",
+          "source_value_status": "verbatim_pdf_text",
+          "bibliography": []
+        },
+        {
+          "record_id": "R026-P004-F04-R002",
+          "raw_text": "Freq(MHz) 312.5 400 400",
+          "cells": [
+            "Freq(MHz)",
+            "312.5",
+            "400",
+            "400"
+          ],
+          "context_rows_before": [],
+          "reference_keys": [],
+          "result_origin": "unspecified",
+          "bbox": [
+            323.94000244140625,
+            257.7191467285156,
+            506.3692321777344,
+            269.5545654296875
+          ],
+          "paper_id": "R026",
+          "table_id": "R026-P004-F04",
+          "pdf_page": 4,
+          "table_number_raw": "VII",
+          "source_method": "pdf_text",
+          "source_value_status": "verbatim_pdf_text",
+          "bibliography": []
+        },
+        {
+          "record_id": "R026-P004-F04-R003",
+          "raw_text": "Area(𝛍𝛍𝒎𝒎𝟐𝟐) 340048 130069 59167",
+          "cells": [
+            "Area(𝛍𝛍𝒎𝒎𝟐𝟐)",
+            "340048",
+            "130069",
+            "59167"
+          ],
+          "context_rows_before": [],
+          "reference_keys": [],
+          "result_origin": "unspecified",
+          "bbox": [
+            323.94000244140625,
+            269.5991516113281,
+            515.3098754882812,
+            281.85455322265625
+          ],
+          "paper_id": "R026",
+          "table_id": "R026-P004-F04",
+          "pdf_page": 4,
+          "table_number_raw": "VII",
+          "source_method": "pdf_text",
+          "source_value_status": "verbatim_pdf_text",
+          "bibliography": []
+        },
+        {
+          "record_id": "R026-P004-F04-R004",
+          "raw_text": "Area(GEs) – 67.7K 65.2K",
+          "cells": [
+            "Area(GEs)",
+            "–",
+            "67.7K",
+            "65.2K"
+          ],
+          "context_rows_before": [],
+          "reference_keys": [],
+          "result_origin": "unspecified",
+          "bbox": [
+            323.94000244140625,
+            281.5991516113281,
+            515.0469970703125,
+            293.43450927734375
+          ],
+          "paper_id": "R026",
+          "table_id": "R026-P004-F04",
+          "pdf_page": 4,
+          "table_number_raw": "VII",
+          "source_method": "pdf_text",
+          "source_value_status": "verbatim_pdf_text",
+          "bibliography": []
+        },
+        {
+          "record_id": "R026-P004-F04-R005",
+          "raw_text": "Round 24 24 24",
+          "cells": [
+            "Round",
+            "24",
+            "24",
+            "24"
+          ],
+          "context_rows_before": [],
+          "reference_keys": [],
+          "result_origin": "unspecified",
+          "bbox": [
+            323.94000244140625,
+            293.5391540527344,
+            501.9297790527344,
+            305.37451171875
+          ],
+          "paper_id": "R026",
+          "table_id": "R026-P004-F04",
+          "pdf_page": 4,
+          "table_number_raw": "VII",
+          "source_method": "pdf_text",
+          "source_value_status": "verbatim_pdf_text",
+          "bibliography": []
+        },
+        {
+          "record_id": "R026-P004-F04-R006",
+          "raw_text": "k 3 3 2,3,4",
+          "cells": [
+            "k",
+            "3",
+            "3",
+            "2,3,4"
+          ],
+          "context_rows_before": [
+            "Rejection Sampling X X X"
+          ],
+          "reference_keys": [],
+          "result_origin": "unspecified",
+          "bbox": [
+            323.94000244140625,
+            317.4191589355469,
+            510.8694763183594,
+            329.2545166015625
+          ],
+          "paper_id": "R026",
+          "table_id": "R026-P004-F04",
+          "pdf_page": 4,
+          "table_number_raw": "VII",
+          "source_method": "pdf_text",
+          "source_value_status": "verbatim_pdf_text",
+          "bibliography": []
+        }
+      ],
+      "source_method": "pdf_text",
+      "source_pdf": "references/HASH/R026-2025.pdf",
+      "source_sha256": "705af66849acf660cd353a4596363b8e74780bf008bba2e25efeb30d55eea794",
+      "region_method": "caption_numeric_run",
+      "status": "raw_rows_transcribed; column_semantics_pending"
+    },
+    {
+      "table_id": "R026-P004-F01",
+      "paper_id": "R026",
+      "pdf_page": 4,
+      "caption_raw": "TABLE IV",
+      "table_number_raw": "IV",
+      "bbox": [
+        25.0,
+        331.6973876953125,
+        292.6600036621094,
+        472.3173828125
+      ],
+      "image": "papers/R026/R026-P004-F01.png",
+      "columns": [
+        {
+          "column": 1,
+          "header_raw": "in SHA-3. COMPARISON OF References",
+          "metric": null,
+          "unit": null,
+          "x_range": [
+            25.0,
+            113.55107116699219
+          ],
+          "assignment_status": "geometric_header_assignment"
+        },
+        {
+          "column": 2,
+          "header_raw": "TABLE REJECTION Rejection Tech(nm)",
+          "metric": null,
+          "unit": null,
+          "x_range": [
+            113.55107116699219,
+            168.94321823120117
+          ],
+          "assignment_status": "geometric_header_assignment"
+        },
+        {
+          "column": 3,
+          "header_raw": "IV SAMPLING UNIT Sampling (q=3329) Freq(MHz)",
+          "metric": "frequency",
+          "unit": "MHz",
+          "x_range": [
+            168.94321823120117,
+            215.08807373046875
+          ],
+          "assignment_status": "geometric_header_assignment"
+        },
+        {
+          "column": 4,
+          "header_raw": "IMPLEMENTATIONS Area(GEs)",
+          "metric": "area",
+          "unit": null,
+          "x_range": [
+            215.08807373046875,
+            292.6600036621094
+          ],
+          "assignment_status": "geometric_header_assignment"
+        }
+      ],
+      "rows": [
+        {
+          "record_id": "R026-P004-F01-R001",
+          "raw_text": "[11]* 28 300 325K",
+          "cells": [
+            "[11]*",
+            "28",
+            "300",
+            "325K"
+          ],
+          "context_rows_before": [],
+          "reference_keys": [
+            "11"
+          ],
+          "result_origin": "cited",
+          "bbox": [
+            78.4800033569336,
+            410.8228454589844,
+            248.13023376464844,
+            422.6145324707031
+          ],
+          "paper_id": "R026",
+          "table_id": "R026-P004-F01",
+          "pdf_page": 4,
+          "table_number_raw": "IV",
+          "source_method": "pdf_text",
+          "source_value_status": "verbatim_pdf_text",
+          "bibliography": [
+            {
+              "reference_key": "11",
+              "bibliography_text": "G. Xin, J. Han, T. Yin, Y. Zhou, J. Yang, X. Cheng, and X. Zeng, “VPQC: A Domain-Specific Vector Processor for Post-Quantum Cryptography Based on RISC-V Architecture,” IEEE Trans. Circuits Syst. Regul. Pap., vol. 67, no. 8, pp. 2672–2684, Aug. 2020.",
+              "matched_archive_ids": [],
+              "match_method": null
+            }
+          ]
+        },
+        {
+          "record_id": "R026-P004-F01-R002",
+          "raw_text": "[12] 65 200 13K",
+          "cells": [
+            "[12]",
+            "65",
+            "200",
+            "13K"
+          ],
+          "context_rows_before": [],
+          "reference_keys": [
+            "12"
+          ],
+          "result_origin": "cited",
+          "bbox": [
+            78.4800033569336,
+            425.3428649902344,
+            246.03431701660156,
+            437.1345520019531
+          ],
+          "paper_id": "R026",
+          "table_id": "R026-P004-F01",
+          "pdf_page": 4,
+          "table_number_raw": "IV",
+          "source_method": "pdf_text",
+          "source_value_status": "verbatim_pdf_text",
+          "bibliography": [
+            {
+              "reference_key": "12",
+              "bibliography_text": "M. Bisheh-Niasar, R. Azarderakhsh, and M. Mozaffari- Kermani, “Instruction-Set Accelerated Implementation of CRYSTALS-Kyber,” IEEE Trans. Circuits Syst. Regul. Pap., vol. 68, no. 11, pp. 4648–4659, Nov. 2021.",
+              "matched_archive_ids": [],
+              "match_method": null
+            }
+          ]
+        },
+        {
+          "record_id": "R026-P004-F01-R003",
+          "raw_text": "[13] 65 50 4.19K",
+          "cells": [
+            "[13]",
+            "65",
+            "50",
+            "4.19K"
+          ],
+          "context_rows_before": [],
+          "reference_keys": [
+            "13"
+          ],
+          "result_origin": "cited",
+          "bbox": [
+            78.4800033569336,
+            439.9228515625,
+            249.21652221679688,
+            451.71453857421875
+          ],
+          "paper_id": "R026",
+          "table_id": "R026-P004-F01",
+          "pdf_page": 4,
+          "table_number_raw": "IV",
+          "source_method": "pdf_text",
+          "source_value_status": "verbatim_pdf_text",
+          "bibliography": [
+            {
+              "reference_key": "13",
+              "bibliography_text": "Y. Wang, H. Zhang, Y. Zhang, H. Wei, P. Wang, T. Yuan, and C. Wang, “High-Performance Rejection Sampling Hardware Circuit Design for Kyber,” in 2023 IEEE 15th International Conference on ASIC (ASICON), Nanjing, China, 2023, pp. 1–4.",
+              "matched_archive_ids": [],
+              "match_method": null
+            }
+          ]
+        },
+        {
+          "record_id": "R026-P004-F01-R004",
+          "raw_text": "This work 40 400 10.4K",
+          "cells": [
+            "This work",
+            "40",
+            "400",
+            "10.4K"
+          ],
+          "context_rows_before": [],
+          "reference_keys": [],
+          "result_origin": "own",
+          "bbox": [
+            78.4800033569336,
+            454.4428405761719,
+            249.19947814941406,
+            466.2345275878906
+          ],
+          "paper_id": "R026",
+          "table_id": "R026-P004-F01",
+          "pdf_page": 4,
+          "table_number_raw": "IV",
+          "source_method": "pdf_text",
+          "source_value_status": "verbatim_pdf_text",
+          "bibliography": []
+        }
+      ],
+      "source_method": "pdf_text",
+      "source_pdf": "references/HASH/R026-2025.pdf",
+      "source_sha256": "705af66849acf660cd353a4596363b8e74780bf008bba2e25efeb30d55eea794",
+      "region_method": "caption_numeric_run",
+      "status": "raw_rows_transcribed; column_semantics_pending"
+    },
+    {
+      "table_id": "R026-P004-F02",
+      "paper_id": "R026",
+      "pdf_page": 4,
+      "caption_raw": "TABLE V",
+      "table_number_raw": "V",
+      "bbox": [
+        25.0,
+        553.33740234375,
+        292.6600036621094,
+        702.597412109375
+      ],
+      "image": "papers/R026/R026-P004-F02.png",
+      "columns": [
+        {
+          "column": 1,
+          "header_raw": "optimization. COMPARISON References",
+          "metric": null,
+          "unit": null,
+          "x_range": [
+            25.0,
+            94.78500366210938
+          ],
+          "assignment_status": "geometric_header_assignment"
+        },
+        {
+          "column": 2,
+          "header_raw": "OF KECCAK-f Tech(nm)",
+          "metric": null,
+          "unit": null,
+          "x_range": [
+            94.78500366210938,
+            146.7150001525879
+          ],
+          "assignment_status": "geometric_header_assignment"
+        },
+        {
+          "column": 3,
+          "header_raw": "TABLE V [1600] Keccak-f [1600] Freq(MHz)",
+          "metric": "frequency",
+          "unit": "MHz",
+          "x_range": [
+            146.7150001525879,
+            198.4728546142578
+          ],
+          "assignment_status": "geometric_header_assignment"
+        },
+        {
+          "column": 4,
+          "header_raw": "HARDWARE Area(GEs)",
+          "metric": "area",
+          "unit": null,
+          "x_range": [
+            198.4728546142578,
+            247.23786544799805
+          ],
+          "assignment_status": "geometric_header_assignment"
+        },
+        {
+          "column": 5,
+          "header_raw": "IMPLEMENTATIONS Round",
+          "metric": null,
+          "unit": null,
+          "x_range": [
+            247.23786544799805,
+            292.6600036621094
+          ],
+          "assignment_status": "geometric_header_assignment"
+        }
+      ],
+      "rows": [
+        {
+          "record_id": "R026-P004-F02-R001",
+          "raw_text": "[11] 28 300 26K 24",
+          "cells": [
+            "[11]",
+            "28",
+            "300",
+            "26K",
+            "24"
+          ],
+          "context_rows_before": [],
+          "reference_keys": [
+            "11"
+          ],
+          "result_origin": "cited",
+          "bbox": [
+            52.20000076293945,
+            632.4628295898438,
+            273.84002685546875,
+            644.2545166015625
+          ],
+          "paper_id": "R026",
+          "table_id": "R026-P004-F02",
+          "pdf_page": 4,
+          "table_number_raw": "V",
+          "source_method": "pdf_text",
+          "source_value_status": "verbatim_pdf_text",
+          "bibliography": [
+            {
+              "reference_key": "11",
+              "bibliography_text": "G. Xin, J. Han, T. Yin, Y. Zhou, J. Yang, X. Cheng, and X. Zeng, “VPQC: A Domain-Specific Vector Processor for Post-Quantum Cryptography Based on RISC-V Architecture,” IEEE Trans. Circuits Syst. Regul. Pap., vol. 67, no. 8, pp. 2672–2684, Aug. 2020.",
+              "matched_archive_ids": [],
+              "match_method": null
+            }
+          ]
+        },
+        {
+          "record_id": "R026-P004-F02-R002",
+          "raw_text": "[12] 65 200 24K 24",
+          "cells": [
+            "[12]",
+            "65",
+            "200",
+            "24K",
+            "24"
+          ],
+          "context_rows_before": [],
+          "reference_keys": [
+            "12"
+          ],
+          "result_origin": "cited",
+          "bbox": [
+            52.20000076293945,
+            645.4228515625,
+            273.84002685546875,
+            657.2145385742188
+          ],
+          "paper_id": "R026",
+          "table_id": "R026-P004-F02",
+          "pdf_page": 4,
+          "table_number_raw": "V",
+          "source_method": "pdf_text",
+          "source_value_status": "verbatim_pdf_text",
+          "bibliography": [
+            {
+              "reference_key": "12",
+              "bibliography_text": "M. Bisheh-Niasar, R. Azarderakhsh, and M. Mozaffari- Kermani, “Instruction-Set Accelerated Implementation of CRYSTALS-Kyber,” IEEE Trans. Circuits Syst. Regul. Pap., vol. 68, no. 11, pp. 4648–4659, Nov. 2021.",
+              "matched_archive_ids": [],
+              "match_method": null
+            }
+          ]
+        },
+        {
+          "record_id": "R026-P004-F02-R003",
+          "raw_text": "[14] 40 72 34.5K 24",
+          "cells": [
+            "[14]",
+            "40",
+            "72",
+            "34.5K",
+            "24"
+          ],
+          "context_rows_before": [],
+          "reference_keys": [
+            "14"
+          ],
+          "result_origin": "cited",
+          "bbox": [
+            52.20000076293945,
+            658.44287109375,
+            273.84002685546875,
+            670.2345581054688
+          ],
+          "paper_id": "R026",
+          "table_id": "R026-P004-F02",
+          "pdf_page": 4,
+          "table_number_raw": "V",
+          "source_method": "pdf_text",
+          "source_value_status": "verbatim_pdf_text",
+          "bibliography": [
+            {
+              "reference_key": "14",
+              "bibliography_text": "U. Banerjee, T. S. Ukyab, and A. P. Chandrakasan, “Sapphire: A Configurable Lattice Crypto-Processor (Extended Version).” 979-8-3315-8907-3/25/$31.00 ©2025 IEEE",
+              "matched_archive_ids": [],
+              "match_method": null
+            }
+          ]
+        },
+        {
+          "record_id": "R026-P004-F02-R004",
+          "raw_text": "This work 40 400 22.5K 24",
+          "cells": [
+            "This work",
+            "40",
+            "400",
+            "22.5K",
+            "24"
+          ],
+          "context_rows_before": [],
+          "reference_keys": [],
+          "result_origin": "own",
+          "bbox": [
+            52.20000076293945,
+            671.5228881835938,
+            273.84002685546875,
+            683.3145751953125
+          ],
+          "paper_id": "R026",
+          "table_id": "R026-P004-F02",
+          "pdf_page": 4,
+          "table_number_raw": "V",
+          "source_method": "pdf_text",
+          "source_value_status": "verbatim_pdf_text",
+          "bibliography": []
+        },
+        {
+          "record_id": "R026-P004-F02-R005",
+          "raw_text": "This work 40 400 47K 12",
+          "cells": [
+            "This work",
+            "40",
+            "400",
+            "47K",
+            "12"
+          ],
+          "context_rows_before": [],
+          "reference_keys": [],
+          "result_origin": "own",
+          "bbox": [
+            52.20000076293945,
+            684.7228393554688,
+            273.84002685546875,
+            696.5145263671875
+          ],
+          "paper_id": "R026",
+          "table_id": "R026-P004-F02",
+          "pdf_page": 4,
+          "table_number_raw": "V",
+          "source_method": "pdf_text",
+          "source_value_status": "verbatim_pdf_text",
+          "bibliography": []
+        }
+      ],
+      "source_method": "pdf_text",
+      "source_pdf": "references/HASH/R026-2025.pdf",
+      "source_sha256": "705af66849acf660cd353a4596363b8e74780bf008bba2e25efeb30d55eea794",
+      "region_method": "caption_numeric_run",
+      "status": "raw_rows_transcribed; column_semantics_pending"
+    }
+  ],
+  "measurements": [
+    {
+      "record_id": "R026-P002-F01-R001",
+      "column": 2,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "256",
+      "cell_raw": "256",
+      "value": 256.0,
+      "suffix_raw": null,
+      "bbox": [
+        345.72442626953125,
+        274.78076171875,
+        357.75823974609375,
+        285.5298156738281
+      ],
+      "header_raw": "CONFIGURATION SHA-3 Function H(pk) H(c)",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R026",
+      "table_id": "R026-P002-F01",
+      "pdf_page": 2,
+      "source_method": "pdf_text",
+      "pdf_sha256": "705af66849acf660cd353a4596363b8e74780bf008bba2e25efeb30d55eea794"
+    },
+    {
+      "record_id": "R026-P002-F01-R001",
+      "column": 3,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "01",
+      "cell_raw": "01",
+      "value": 1.0,
+      "suffix_raw": null,
+      "bbox": [
+        433.74383544921875,
+        274.78076171875,
+        441.7557373046875,
+        285.5298156738281
+      ],
+      "header_raw": "MAPPING OF SHA-3 MODES MODE",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R026",
+      "table_id": "R026-P002-F01",
+      "pdf_page": 2,
+      "source_method": "pdf_text",
+      "pdf_sha256": "705af66849acf660cd353a4596363b8e74780bf008bba2e25efeb30d55eea794"
+    },
+    {
+      "record_id": "R026-P002-F01-R001",
+      "column": 4,
+      "token_index": 1,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "1088",
+      "cell_raw": "– 1088",
+      "value": 1088.0,
+      "suffix_raw": null,
+      "bbox": [
+        496.0835876464844,
+        274.78076171875,
+        512.1393432617188,
+        285.5298156738281
+      ],
+      "header_raw": "AND FUNCTIONS FUNC r",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R026",
+      "table_id": "R026-P002-F01",
+      "pdf_page": 2,
+      "source_method": "pdf_text",
+      "pdf_sha256": "705af66849acf660cd353a4596363b8e74780bf008bba2e25efeb30d55eea794"
+    },
+    {
+      "record_id": "R026-P002-F01-R001",
+      "column": 5,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "17",
+      "cell_raw": "17",
+      "value": 17.0,
+      "suffix_raw": null,
+      "bbox": [
+        526.92626953125,
+        274.78076171875,
+        534.9381713867188,
+        285.5298156738281
+      ],
+      "header_raw": "r/64",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R026",
+      "table_id": "R026-P002-F01",
+      "pdf_page": 2,
+      "source_method": "pdf_text",
+      "pdf_sha256": "705af66849acf660cd353a4596363b8e74780bf008bba2e25efeb30d55eea794"
+    },
+    {
+      "record_id": "R026-P002-F01-R002",
+      "column": 2,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "512",
+      "cell_raw": "512 G(m∥h)",
+      "value": 512.0,
+      "suffix_raw": null,
+      "bbox": [
+        345.72442626953125,
+        309.1607666015625,
+        357.75823974609375,
+        319.9098205566406
+      ],
+      "header_raw": "CONFIGURATION SHA-3 Function H(pk) H(c)",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R026",
+      "table_id": "R026-P002-F01",
+      "pdf_page": 2,
+      "source_method": "pdf_text",
+      "pdf_sha256": "705af66849acf660cd353a4596363b8e74780bf008bba2e25efeb30d55eea794"
+    },
+    {
+      "record_id": "R026-P002-F01-R002",
+      "column": 3,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "00",
+      "cell_raw": "00",
+      "value": 0.0,
+      "suffix_raw": null,
+      "bbox": [
+        433.739990234375,
+        309.1607666015625,
+        441.75189208984375,
+        319.9098205566406
+      ],
+      "header_raw": "MAPPING OF SHA-3 MODES MODE",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R026",
+      "table_id": "R026-P002-F01",
+      "pdf_page": 2,
+      "source_method": "pdf_text",
+      "pdf_sha256": "705af66849acf660cd353a4596363b8e74780bf008bba2e25efeb30d55eea794"
+    },
+    {
+      "record_id": "R026-P002-F01-R002",
+      "column": 4,
+      "token_index": 1,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "576",
+      "cell_raw": "– 576",
+      "value": 576.0,
+      "suffix_raw": null,
+      "bbox": [
+        498.0588073730469,
+        309.1607666015625,
+        510.0926208496094,
+        319.9098205566406
+      ],
+      "header_raw": "AND FUNCTIONS FUNC r",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R026",
+      "table_id": "R026-P002-F01",
+      "pdf_page": 2,
+      "source_method": "pdf_text",
+      "pdf_sha256": "705af66849acf660cd353a4596363b8e74780bf008bba2e25efeb30d55eea794"
+    },
+    {
+      "record_id": "R026-P002-F01-R002",
+      "column": 5,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "9",
+      "cell_raw": "9",
+      "value": 9.0,
+      "suffix_raw": null,
+      "bbox": [
+        528.9014892578125,
+        309.1607666015625,
+        532.8914794921875,
+        319.9098205566406
+      ],
+      "header_raw": "r/64",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R026",
+      "table_id": "R026-P002-F01",
+      "pdf_page": 2,
+      "source_method": "pdf_text",
+      "pdf_sha256": "705af66849acf660cd353a4596363b8e74780bf008bba2e25efeb30d55eea794"
+    },
+    {
+      "record_id": "R026-P002-F01-R003",
+      "column": 3,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "10",
+      "cell_raw": "10",
+      "value": 10.0,
+      "suffix_raw": null,
+      "bbox": [
+        433.739990234375,
+        323.80078125,
+        441.75189208984375,
+        334.5498352050781
+      ],
+      "header_raw": "MAPPING OF SHA-3 MODES MODE",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R026",
+      "table_id": "R026-P002-F01",
+      "pdf_page": 2,
+      "source_method": "pdf_text",
+      "pdf_sha256": "705af66849acf660cd353a4596363b8e74780bf008bba2e25efeb30d55eea794"
+    },
+    {
+      "record_id": "R026-P002-F01-R003",
+      "column": 4,
+      "token_index": 1,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "1344",
+      "cell_raw": "– 1344",
+      "value": 1344.0,
+      "suffix_raw": null,
+      "bbox": [
+        496.0799865722656,
+        323.80078125,
+        512.1357421875,
+        334.5498352050781
+      ],
+      "header_raw": "AND FUNCTIONS FUNC r",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R026",
+      "table_id": "R026-P002-F01",
+      "pdf_page": 2,
+      "source_method": "pdf_text",
+      "pdf_sha256": "705af66849acf660cd353a4596363b8e74780bf008bba2e25efeb30d55eea794"
+    },
+    {
+      "record_id": "R026-P002-F01-R003",
+      "column": 5,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "21",
+      "cell_raw": "21",
+      "value": 21.0,
+      "suffix_raw": null,
+      "bbox": [
+        526.9199829101562,
+        323.80078125,
+        534.931884765625,
+        334.5498352050781
+      ],
+      "header_raw": "r/64",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R026",
+      "table_id": "R026-P002-F01",
+      "pdf_page": 2,
+      "source_method": "pdf_text",
+      "pdf_sha256": "705af66849acf660cd353a4596363b8e74780bf008bba2e25efeb30d55eea794"
+    },
+    {
+      "record_id": "R026-P002-F01-R004",
+      "column": 2,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "256",
+      "cell_raw": "256 KDF",
+      "value": 256.0,
+      "suffix_raw": null,
+      "bbox": [
+        349.3741149902344,
+        342.2207946777344,
+        361.4079284667969,
+        352.9698486328125
+      ],
+      "header_raw": "CONFIGURATION SHA-3 Function H(pk) H(c)",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R026",
+      "table_id": "R026-P002-F01",
+      "pdf_page": 2,
+      "source_method": "pdf_text",
+      "pdf_sha256": "705af66849acf660cd353a4596363b8e74780bf008bba2e25efeb30d55eea794"
+    },
+    {
+      "record_id": "R026-P002-F01-R004",
+      "column": 3,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "11",
+      "cell_raw": "11",
+      "value": 11.0,
+      "suffix_raw": null,
+      "bbox": [
+        433.7461853027344,
+        342.28265380859375,
+        441.7580871582031,
+        353.0317077636719
+      ],
+      "header_raw": "MAPPING OF SHA-3 MODES MODE",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R026",
+      "table_id": "R026-P002-F01",
+      "pdf_page": 2,
+      "source_method": "pdf_text",
+      "pdf_sha256": "705af66849acf660cd353a4596363b8e74780bf008bba2e25efeb30d55eea794"
+    },
+    {
+      "record_id": "R026-P002-F01-R004",
+      "column": 4,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "01",
+      "cell_raw": "01 1088",
+      "value": 1.0,
+      "suffix_raw": null,
+      "bbox": [
+        469.1400146484375,
+        344.62078857421875,
+        477.15191650390625,
+        355.3698425292969
+      ],
+      "header_raw": "AND FUNCTIONS FUNC r",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R026",
+      "table_id": "R026-P002-F01",
+      "pdf_page": 2,
+      "source_method": "pdf_text",
+      "pdf_sha256": "705af66849acf660cd353a4596363b8e74780bf008bba2e25efeb30d55eea794"
+    },
+    {
+      "record_id": "R026-P002-F01-R004",
+      "column": 4,
+      "token_index": 1,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "1088",
+      "cell_raw": "01 1088",
+      "value": 1088.0,
+      "suffix_raw": null,
+      "bbox": [
+        496.0804748535156,
+        342.28265380859375,
+        512.13623046875,
+        353.0317077636719
+      ],
+      "header_raw": "AND FUNCTIONS FUNC r",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R026",
+      "table_id": "R026-P002-F01",
+      "pdf_page": 2,
+      "source_method": "pdf_text",
+      "pdf_sha256": "705af66849acf660cd353a4596363b8e74780bf008bba2e25efeb30d55eea794"
+    },
+    {
+      "record_id": "R026-P002-F01-R004",
+      "column": 5,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "17",
+      "cell_raw": "17",
+      "value": 17.0,
+      "suffix_raw": null,
+      "bbox": [
+        526.9231567382812,
+        342.28265380859375,
+        534.93505859375,
+        353.0317077636719
+      ],
+      "header_raw": "r/64",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R026",
+      "table_id": "R026-P002-F01",
+      "pdf_page": 2,
+      "source_method": "pdf_text",
+      "pdf_sha256": "705af66849acf660cd353a4596363b8e74780bf008bba2e25efeb30d55eea794"
+    },
+    {
+      "record_id": "R026-P003-F01-R001",
+      "column": 2,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "1",
+      "cell_raw": "1 When",
+      "value": 1.0,
+      "suffix_raw": null,
+      "bbox": [
+        106.73999786376953,
+        238.61997985839844,
+        110.48999786376953,
+        248.7224884033203
+      ],
+      "header_raw": "3 1 Last 2 2 2 1 Buffer 64 Out 1 Output",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R026",
+      "table_id": "R026-P003-F01",
+      "pdf_page": 3,
+      "source_method": "pdf_text",
+      "pdf_sha256": "705af66849acf660cd353a4596363b8e74780bf008bba2e25efeb30d55eea794"
+    },
+    {
+      "record_id": "R026-P003-F01-R001",
+      "column": 3,
+      "token_index": 2,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "1,",
+      "cell_raw": "set to 1, the system is ready to receive data",
+      "value": 1.0,
+      "suffix_raw": null,
+      "bbox": [
+        170.82000732421875,
+        238.61997985839844,
+        176.47500610351562,
+        248.7224884033203
+      ],
+      "header_raw": "Number of valid bytes in the last input data input SHA-3 mode Function mode CRYSTALS-KYBER k is full or not data valid",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R026",
+      "table_id": "R026-P003-F01",
+      "pdf_page": 3,
+      "source_method": "pdf_text",
+      "pdf_sha256": "705af66849acf660cd353a4596363b8e74780bf008bba2e25efeb30d55eea794"
+    },
+    {
+      "record_id": "R026-P004-F03-R001",
+      "column": 2,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "65",
+      "cell_raw": "65",
+      "value": 65.0,
+      "suffix_raw": null,
+      "bbox": [
+        412.67999267578125,
+        246.0192108154297,
+        421.52978515625,
+        257.4956359863281
+      ],
+      "header_raw": "flow and TABLE COMPARISON OF SHA-3 [12]",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R026",
+      "table_id": "R026-P004-F03",
+      "pdf_page": 4,
+      "source_method": "pdf_text",
+      "pdf_sha256": "705af66849acf660cd353a4596363b8e74780bf008bba2e25efeb30d55eea794"
+    },
+    {
+      "record_id": "R026-P004-F03-R001",
+      "column": 3,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "65",
+      "cell_raw": "65",
+      "value": 65.0,
+      "suffix_raw": null,
+      "bbox": [
+        452.8800048828125,
+        246.0192108154297,
+        461.72979736328125,
+        257.4956359863281
+      ],
+      "header_raw": "improve VI SHA-3 CORE core [10]",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R026",
+      "table_id": "R026-P004-F03",
+      "pdf_page": 4,
+      "source_method": "pdf_text",
+      "pdf_sha256": "705af66849acf660cd353a4596363b8e74780bf008bba2e25efeb30d55eea794"
+    },
+    {
+      "record_id": "R026-P004-F03-R001",
+      "column": 4,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "40",
+      "cell_raw": "40",
+      "value": 40.0,
+      "suffix_raw": null,
+      "bbox": [
+        493.0799865722656,
+        246.0192108154297,
+        501.9297790527344,
+        257.4956359863281
+      ],
+      "header_raw": "the overall DESIGNS This work",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R026",
+      "table_id": "R026-P004-F03",
+      "pdf_page": 4,
+      "source_method": "pdf_text",
+      "pdf_sha256": "705af66849acf660cd353a4596363b8e74780bf008bba2e25efeb30d55eea794"
+    },
+    {
+      "record_id": "R026-P004-F03-R002",
+      "column": 2,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "312.5",
+      "cell_raw": "312.5",
+      "value": 312.5,
+      "suffix_raw": null,
+      "bbox": [
+        412.67999267578125,
+        257.7191467285156,
+        432.6892395019531,
+        269.1955871582031
+      ],
+      "header_raw": "flow and TABLE COMPARISON OF SHA-3 [12]",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R026",
+      "table_id": "R026-P004-F03",
+      "pdf_page": 4,
+      "source_method": "pdf_text",
+      "pdf_sha256": "705af66849acf660cd353a4596363b8e74780bf008bba2e25efeb30d55eea794"
+    },
+    {
+      "record_id": "R026-P004-F03-R002",
+      "column": 3,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "400",
+      "cell_raw": "400",
+      "value": 400.0,
+      "suffix_raw": null,
+      "bbox": [
+        452.8800048828125,
+        257.7191467285156,
+        466.16925048828125,
+        269.1955871582031
+      ],
+      "header_raw": "improve VI SHA-3 CORE core [10]",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R026",
+      "table_id": "R026-P004-F03",
+      "pdf_page": 4,
+      "source_method": "pdf_text",
+      "pdf_sha256": "705af66849acf660cd353a4596363b8e74780bf008bba2e25efeb30d55eea794"
+    },
+    {
+      "record_id": "R026-P004-F03-R002",
+      "column": 4,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "400",
+      "cell_raw": "400",
+      "value": 400.0,
+      "suffix_raw": null,
+      "bbox": [
+        493.0799865722656,
+        257.7191467285156,
+        506.3692321777344,
+        269.1955871582031
+      ],
+      "header_raw": "the overall DESIGNS This work",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R026",
+      "table_id": "R026-P004-F03",
+      "pdf_page": 4,
+      "source_method": "pdf_text",
+      "pdf_sha256": "705af66849acf660cd353a4596363b8e74780bf008bba2e25efeb30d55eea794"
+    },
+    {
+      "record_id": "R026-P004-F03-R003",
+      "column": 1,
+      "token_index": null,
+      "metric": "time",
+      "unit": null,
+      "operation": null,
+      "value_raw": "Area(𝛍𝛍𝒎𝒎𝟐𝟐)",
+      "cell_raw": "Area(𝛍𝛍𝒎𝒎𝟐𝟐)",
+      "value": null,
+      "suffix_raw": null,
+      "bbox": [
+        323.94000244140625,
+        270.0628662109375,
+        366.6366882324219,
+        281.85455322265625
+      ],
+      "header_raw": "CRYSTALS-KYBER computation time. HARDWARE References",
+      "metric_assignment_status": "symbolic_missing_or_unparsed_value",
+      "paper_id": "R026",
+      "table_id": "R026-P004-F03",
+      "pdf_page": 4,
+      "source_method": "pdf_text",
+      "pdf_sha256": "705af66849acf660cd353a4596363b8e74780bf008bba2e25efeb30d55eea794"
+    },
+    {
+      "record_id": "R026-P004-F03-R003",
+      "column": 2,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "340048",
+      "cell_raw": "340048",
+      "value": 340048.0,
+      "suffix_raw": null,
+      "bbox": [
+        412.67999267578125,
+        269.5991516113281,
+        439.3493347167969,
+        281.0755920410156
+      ],
+      "header_raw": "flow and TABLE COMPARISON OF SHA-3 [12]",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R026",
+      "table_id": "R026-P004-F03",
+      "pdf_page": 4,
+      "source_method": "pdf_text",
+      "pdf_sha256": "705af66849acf660cd353a4596363b8e74780bf008bba2e25efeb30d55eea794"
+    },
+    {
+      "record_id": "R026-P004-F03-R003",
+      "column": 3,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "130069",
+      "cell_raw": "130069",
+      "value": 130069.0,
+      "suffix_raw": null,
+      "bbox": [
+        452.8800048828125,
+        269.5991516113281,
+        479.5493469238281,
+        281.0755920410156
+      ],
+      "header_raw": "improve VI SHA-3 CORE core [10]",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R026",
+      "table_id": "R026-P004-F03",
+      "pdf_page": 4,
+      "source_method": "pdf_text",
+      "pdf_sha256": "705af66849acf660cd353a4596363b8e74780bf008bba2e25efeb30d55eea794"
+    },
+    {
+      "record_id": "R026-P004-F03-R003",
+      "column": 4,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "59167",
+      "cell_raw": "59167",
+      "value": 59167.0,
+      "suffix_raw": null,
+      "bbox": [
+        493.0799865722656,
+        269.5991516113281,
+        515.3098754882812,
+        281.0755920410156
+      ],
+      "header_raw": "the overall DESIGNS This work",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R026",
+      "table_id": "R026-P004-F03",
+      "pdf_page": 4,
+      "source_method": "pdf_text",
+      "pdf_sha256": "705af66849acf660cd353a4596363b8e74780bf008bba2e25efeb30d55eea794"
+    },
+    {
+      "record_id": "R026-P004-F03-R004",
+      "column": 3,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "67.7K",
+      "cell_raw": "67.7K",
+      "value": 67.7,
+      "suffix_raw": "K",
+      "bbox": [
+        452.8800048828125,
+        281.5991516113281,
+        474.8470458984375,
+        293.0755920410156
+      ],
+      "header_raw": "improve VI SHA-3 CORE core [10]",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R026",
+      "table_id": "R026-P004-F03",
+      "pdf_page": 4,
+      "source_method": "pdf_text",
+      "pdf_sha256": "705af66849acf660cd353a4596363b8e74780bf008bba2e25efeb30d55eea794"
+    },
+    {
+      "record_id": "R026-P004-F03-R004",
+      "column": 4,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "65.2K",
+      "cell_raw": "65.2K",
+      "value": 65.2,
+      "suffix_raw": "K",
+      "bbox": [
+        493.0799865722656,
+        281.5991516113281,
+        515.0469970703125,
+        293.0755920410156
+      ],
+      "header_raw": "the overall DESIGNS This work",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R026",
+      "table_id": "R026-P004-F03",
+      "pdf_page": 4,
+      "source_method": "pdf_text",
+      "pdf_sha256": "705af66849acf660cd353a4596363b8e74780bf008bba2e25efeb30d55eea794"
+    },
+    {
+      "record_id": "R026-P004-F03-R005",
+      "column": 2,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "24",
+      "cell_raw": "24",
+      "value": 24.0,
+      "suffix_raw": null,
+      "bbox": [
+        412.67999267578125,
+        293.5391540527344,
+        421.52978515625,
+        305.0155944824219
+      ],
+      "header_raw": "flow and TABLE COMPARISON OF SHA-3 [12]",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R026",
+      "table_id": "R026-P004-F03",
+      "pdf_page": 4,
+      "source_method": "pdf_text",
+      "pdf_sha256": "705af66849acf660cd353a4596363b8e74780bf008bba2e25efeb30d55eea794"
+    },
+    {
+      "record_id": "R026-P004-F03-R005",
+      "column": 3,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "24",
+      "cell_raw": "24",
+      "value": 24.0,
+      "suffix_raw": null,
+      "bbox": [
+        452.8800048828125,
+        293.5391540527344,
+        461.72979736328125,
+        305.0155944824219
+      ],
+      "header_raw": "improve VI SHA-3 CORE core [10]",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R026",
+      "table_id": "R026-P004-F03",
+      "pdf_page": 4,
+      "source_method": "pdf_text",
+      "pdf_sha256": "705af66849acf660cd353a4596363b8e74780bf008bba2e25efeb30d55eea794"
+    },
+    {
+      "record_id": "R026-P004-F03-R005",
+      "column": 4,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "24",
+      "cell_raw": "24",
+      "value": 24.0,
+      "suffix_raw": null,
+      "bbox": [
+        493.0799865722656,
+        293.5391540527344,
+        501.9297790527344,
+        305.0155944824219
+      ],
+      "header_raw": "the overall DESIGNS This work",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R026",
+      "table_id": "R026-P004-F03",
+      "pdf_page": 4,
+      "source_method": "pdf_text",
+      "pdf_sha256": "705af66849acf660cd353a4596363b8e74780bf008bba2e25efeb30d55eea794"
+    },
+    {
+      "record_id": "R026-P004-F03-R006",
+      "column": 1,
+      "token_index": null,
+      "metric": "time",
+      "unit": null,
+      "operation": null,
+      "value_raw": "k",
+      "cell_raw": "k",
+      "value": null,
+      "suffix_raw": null,
+      "bbox": [
+        323.94000244140625,
+        317.46282958984375,
+        328.91009521484375,
+        329.2545166015625
+      ],
+      "header_raw": "CRYSTALS-KYBER computation time. HARDWARE References",
+      "metric_assignment_status": "symbolic_missing_or_unparsed_value",
+      "paper_id": "R026",
+      "table_id": "R026-P004-F03",
+      "pdf_page": 4,
+      "source_method": "pdf_text",
+      "pdf_sha256": "705af66849acf660cd353a4596363b8e74780bf008bba2e25efeb30d55eea794"
+    },
+    {
+      "record_id": "R026-P004-F03-R006",
+      "column": 2,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "3",
+      "cell_raw": "3",
+      "value": 3.0,
+      "suffix_raw": null,
+      "bbox": [
+        412.67999267578125,
+        317.4191589355469,
+        417.0894470214844,
+        328.8955993652344
+      ],
+      "header_raw": "flow and TABLE COMPARISON OF SHA-3 [12]",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R026",
+      "table_id": "R026-P004-F03",
+      "pdf_page": 4,
+      "source_method": "pdf_text",
+      "pdf_sha256": "705af66849acf660cd353a4596363b8e74780bf008bba2e25efeb30d55eea794"
+    },
+    {
+      "record_id": "R026-P004-F03-R006",
+      "column": 3,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "3",
+      "cell_raw": "3",
+      "value": 3.0,
+      "suffix_raw": null,
+      "bbox": [
+        452.8800048828125,
+        317.4191589355469,
+        457.2894592285156,
+        328.8955993652344
+      ],
+      "header_raw": "improve VI SHA-3 CORE core [10]",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R026",
+      "table_id": "R026-P004-F03",
+      "pdf_page": 4,
+      "source_method": "pdf_text",
+      "pdf_sha256": "705af66849acf660cd353a4596363b8e74780bf008bba2e25efeb30d55eea794"
+    },
+    {
+      "record_id": "R026-P004-F03-R006",
+      "column": 4,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "2,3,4",
+      "cell_raw": "2,3,4",
+      "value": 234.0,
+      "suffix_raw": null,
+      "bbox": [
+        493.0799865722656,
+        317.4191589355469,
+        510.8694763183594,
+        328.8955993652344
+      ],
+      "header_raw": "the overall DESIGNS This work",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R026",
+      "table_id": "R026-P004-F03",
+      "pdf_page": 4,
+      "source_method": "pdf_text",
+      "pdf_sha256": "705af66849acf660cd353a4596363b8e74780bf008bba2e25efeb30d55eea794"
+    },
+    {
+      "record_id": "R026-P004-F04-R001",
+      "column": 2,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "65",
+      "cell_raw": "65",
+      "value": 65.0,
+      "suffix_raw": null,
+      "bbox": [
+        412.67999267578125,
+        246.0192108154297,
+        421.52978515625,
+        257.4956359863281
+      ],
+      "header_raw": "flow and TABLE COMPARISON OF SHA-3 [12]",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R026",
+      "table_id": "R026-P004-F04",
+      "pdf_page": 4,
+      "source_method": "pdf_text",
+      "pdf_sha256": "705af66849acf660cd353a4596363b8e74780bf008bba2e25efeb30d55eea794"
+    },
+    {
+      "record_id": "R026-P004-F04-R001",
+      "column": 3,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "65",
+      "cell_raw": "65",
+      "value": 65.0,
+      "suffix_raw": null,
+      "bbox": [
+        452.8800048828125,
+        246.0192108154297,
+        461.72979736328125,
+        257.4956359863281
+      ],
+      "header_raw": "improve VI SHA-3 CORE core [10]",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R026",
+      "table_id": "R026-P004-F04",
+      "pdf_page": 4,
+      "source_method": "pdf_text",
+      "pdf_sha256": "705af66849acf660cd353a4596363b8e74780bf008bba2e25efeb30d55eea794"
+    },
+    {
+      "record_id": "R026-P004-F04-R001",
+      "column": 4,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "40",
+      "cell_raw": "40",
+      "value": 40.0,
+      "suffix_raw": null,
+      "bbox": [
+        493.0799865722656,
+        246.0192108154297,
+        501.9297790527344,
+        257.4956359863281
+      ],
+      "header_raw": "the overall DESIGNS This work",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R026",
+      "table_id": "R026-P004-F04",
+      "pdf_page": 4,
+      "source_method": "pdf_text",
+      "pdf_sha256": "705af66849acf660cd353a4596363b8e74780bf008bba2e25efeb30d55eea794"
+    },
+    {
+      "record_id": "R026-P004-F04-R002",
+      "column": 2,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "312.5",
+      "cell_raw": "312.5",
+      "value": 312.5,
+      "suffix_raw": null,
+      "bbox": [
+        412.67999267578125,
+        257.7191467285156,
+        432.6892395019531,
+        269.1955871582031
+      ],
+      "header_raw": "flow and TABLE COMPARISON OF SHA-3 [12]",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R026",
+      "table_id": "R026-P004-F04",
+      "pdf_page": 4,
+      "source_method": "pdf_text",
+      "pdf_sha256": "705af66849acf660cd353a4596363b8e74780bf008bba2e25efeb30d55eea794"
+    },
+    {
+      "record_id": "R026-P004-F04-R002",
+      "column": 3,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "400",
+      "cell_raw": "400",
+      "value": 400.0,
+      "suffix_raw": null,
+      "bbox": [
+        452.8800048828125,
+        257.7191467285156,
+        466.16925048828125,
+        269.1955871582031
+      ],
+      "header_raw": "improve VI SHA-3 CORE core [10]",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R026",
+      "table_id": "R026-P004-F04",
+      "pdf_page": 4,
+      "source_method": "pdf_text",
+      "pdf_sha256": "705af66849acf660cd353a4596363b8e74780bf008bba2e25efeb30d55eea794"
+    },
+    {
+      "record_id": "R026-P004-F04-R002",
+      "column": 4,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "400",
+      "cell_raw": "400",
+      "value": 400.0,
+      "suffix_raw": null,
+      "bbox": [
+        493.0799865722656,
+        257.7191467285156,
+        506.3692321777344,
+        269.1955871582031
+      ],
+      "header_raw": "the overall DESIGNS This work",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R026",
+      "table_id": "R026-P004-F04",
+      "pdf_page": 4,
+      "source_method": "pdf_text",
+      "pdf_sha256": "705af66849acf660cd353a4596363b8e74780bf008bba2e25efeb30d55eea794"
+    },
+    {
+      "record_id": "R026-P004-F04-R003",
+      "column": 1,
+      "token_index": null,
+      "metric": "time",
+      "unit": null,
+      "operation": null,
+      "value_raw": "Area(𝛍𝛍𝒎𝒎𝟐𝟐)",
+      "cell_raw": "Area(𝛍𝛍𝒎𝒎𝟐𝟐)",
+      "value": null,
+      "suffix_raw": null,
+      "bbox": [
+        323.94000244140625,
+        270.0628662109375,
+        366.6366882324219,
+        281.85455322265625
+      ],
+      "header_raw": "CRYSTALS-KYBER computation time. HARDWARE References",
+      "metric_assignment_status": "symbolic_missing_or_unparsed_value",
+      "paper_id": "R026",
+      "table_id": "R026-P004-F04",
+      "pdf_page": 4,
+      "source_method": "pdf_text",
+      "pdf_sha256": "705af66849acf660cd353a4596363b8e74780bf008bba2e25efeb30d55eea794"
+    },
+    {
+      "record_id": "R026-P004-F04-R003",
+      "column": 2,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "340048",
+      "cell_raw": "340048",
+      "value": 340048.0,
+      "suffix_raw": null,
+      "bbox": [
+        412.67999267578125,
+        269.5991516113281,
+        439.3493347167969,
+        281.0755920410156
+      ],
+      "header_raw": "flow and TABLE COMPARISON OF SHA-3 [12]",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R026",
+      "table_id": "R026-P004-F04",
+      "pdf_page": 4,
+      "source_method": "pdf_text",
+      "pdf_sha256": "705af66849acf660cd353a4596363b8e74780bf008bba2e25efeb30d55eea794"
+    },
+    {
+      "record_id": "R026-P004-F04-R003",
+      "column": 3,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "130069",
+      "cell_raw": "130069",
+      "value": 130069.0,
+      "suffix_raw": null,
+      "bbox": [
+        452.8800048828125,
+        269.5991516113281,
+        479.5493469238281,
+        281.0755920410156
+      ],
+      "header_raw": "improve VI SHA-3 CORE core [10]",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R026",
+      "table_id": "R026-P004-F04",
+      "pdf_page": 4,
+      "source_method": "pdf_text",
+      "pdf_sha256": "705af66849acf660cd353a4596363b8e74780bf008bba2e25efeb30d55eea794"
+    },
+    {
+      "record_id": "R026-P004-F04-R003",
+      "column": 4,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "59167",
+      "cell_raw": "59167",
+      "value": 59167.0,
+      "suffix_raw": null,
+      "bbox": [
+        493.0799865722656,
+        269.5991516113281,
+        515.3098754882812,
+        281.0755920410156
+      ],
+      "header_raw": "the overall DESIGNS This work",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R026",
+      "table_id": "R026-P004-F04",
+      "pdf_page": 4,
+      "source_method": "pdf_text",
+      "pdf_sha256": "705af66849acf660cd353a4596363b8e74780bf008bba2e25efeb30d55eea794"
+    },
+    {
+      "record_id": "R026-P004-F04-R004",
+      "column": 3,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "67.7K",
+      "cell_raw": "67.7K",
+      "value": 67.7,
+      "suffix_raw": "K",
+      "bbox": [
+        452.8800048828125,
+        281.5991516113281,
+        474.8470458984375,
+        293.0755920410156
+      ],
+      "header_raw": "improve VI SHA-3 CORE core [10]",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R026",
+      "table_id": "R026-P004-F04",
+      "pdf_page": 4,
+      "source_method": "pdf_text",
+      "pdf_sha256": "705af66849acf660cd353a4596363b8e74780bf008bba2e25efeb30d55eea794"
+    },
+    {
+      "record_id": "R026-P004-F04-R004",
+      "column": 4,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "65.2K",
+      "cell_raw": "65.2K",
+      "value": 65.2,
+      "suffix_raw": "K",
+      "bbox": [
+        493.0799865722656,
+        281.5991516113281,
+        515.0469970703125,
+        293.0755920410156
+      ],
+      "header_raw": "the overall DESIGNS This work",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R026",
+      "table_id": "R026-P004-F04",
+      "pdf_page": 4,
+      "source_method": "pdf_text",
+      "pdf_sha256": "705af66849acf660cd353a4596363b8e74780bf008bba2e25efeb30d55eea794"
+    },
+    {
+      "record_id": "R026-P004-F04-R005",
+      "column": 2,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "24",
+      "cell_raw": "24",
+      "value": 24.0,
+      "suffix_raw": null,
+      "bbox": [
+        412.67999267578125,
+        293.5391540527344,
+        421.52978515625,
+        305.0155944824219
+      ],
+      "header_raw": "flow and TABLE COMPARISON OF SHA-3 [12]",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R026",
+      "table_id": "R026-P004-F04",
+      "pdf_page": 4,
+      "source_method": "pdf_text",
+      "pdf_sha256": "705af66849acf660cd353a4596363b8e74780bf008bba2e25efeb30d55eea794"
+    },
+    {
+      "record_id": "R026-P004-F04-R005",
+      "column": 3,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "24",
+      "cell_raw": "24",
+      "value": 24.0,
+      "suffix_raw": null,
+      "bbox": [
+        452.8800048828125,
+        293.5391540527344,
+        461.72979736328125,
+        305.0155944824219
+      ],
+      "header_raw": "improve VI SHA-3 CORE core [10]",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R026",
+      "table_id": "R026-P004-F04",
+      "pdf_page": 4,
+      "source_method": "pdf_text",
+      "pdf_sha256": "705af66849acf660cd353a4596363b8e74780bf008bba2e25efeb30d55eea794"
+    },
+    {
+      "record_id": "R026-P004-F04-R005",
+      "column": 4,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "24",
+      "cell_raw": "24",
+      "value": 24.0,
+      "suffix_raw": null,
+      "bbox": [
+        493.0799865722656,
+        293.5391540527344,
+        501.9297790527344,
+        305.0155944824219
+      ],
+      "header_raw": "the overall DESIGNS This work",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R026",
+      "table_id": "R026-P004-F04",
+      "pdf_page": 4,
+      "source_method": "pdf_text",
+      "pdf_sha256": "705af66849acf660cd353a4596363b8e74780bf008bba2e25efeb30d55eea794"
+    },
+    {
+      "record_id": "R026-P004-F04-R006",
+      "column": 1,
+      "token_index": null,
+      "metric": "time",
+      "unit": null,
+      "operation": null,
+      "value_raw": "k",
+      "cell_raw": "k",
+      "value": null,
+      "suffix_raw": null,
+      "bbox": [
+        323.94000244140625,
+        317.46282958984375,
+        328.91009521484375,
+        329.2545166015625
+      ],
+      "header_raw": "CRYSTALS-KYBER computation time. HARDWARE References",
+      "metric_assignment_status": "symbolic_missing_or_unparsed_value",
+      "paper_id": "R026",
+      "table_id": "R026-P004-F04",
+      "pdf_page": 4,
+      "source_method": "pdf_text",
+      "pdf_sha256": "705af66849acf660cd353a4596363b8e74780bf008bba2e25efeb30d55eea794"
+    },
+    {
+      "record_id": "R026-P004-F04-R006",
+      "column": 2,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "3",
+      "cell_raw": "3",
+      "value": 3.0,
+      "suffix_raw": null,
+      "bbox": [
+        412.67999267578125,
+        317.4191589355469,
+        417.0894470214844,
+        328.8955993652344
+      ],
+      "header_raw": "flow and TABLE COMPARISON OF SHA-3 [12]",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R026",
+      "table_id": "R026-P004-F04",
+      "pdf_page": 4,
+      "source_method": "pdf_text",
+      "pdf_sha256": "705af66849acf660cd353a4596363b8e74780bf008bba2e25efeb30d55eea794"
+    },
+    {
+      "record_id": "R026-P004-F04-R006",
+      "column": 3,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "3",
+      "cell_raw": "3",
+      "value": 3.0,
+      "suffix_raw": null,
+      "bbox": [
+        452.8800048828125,
+        317.4191589355469,
+        457.2894592285156,
+        328.8955993652344
+      ],
+      "header_raw": "improve VI SHA-3 CORE core [10]",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R026",
+      "table_id": "R026-P004-F04",
+      "pdf_page": 4,
+      "source_method": "pdf_text",
+      "pdf_sha256": "705af66849acf660cd353a4596363b8e74780bf008bba2e25efeb30d55eea794"
+    },
+    {
+      "record_id": "R026-P004-F04-R006",
+      "column": 4,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "2,3,4",
+      "cell_raw": "2,3,4",
+      "value": 234.0,
+      "suffix_raw": null,
+      "bbox": [
+        493.0799865722656,
+        317.4191589355469,
+        510.8694763183594,
+        328.8955993652344
+      ],
+      "header_raw": "the overall DESIGNS This work",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R026",
+      "table_id": "R026-P004-F04",
+      "pdf_page": 4,
+      "source_method": "pdf_text",
+      "pdf_sha256": "705af66849acf660cd353a4596363b8e74780bf008bba2e25efeb30d55eea794"
+    },
+    {
+      "record_id": "R026-P004-F01-R001",
+      "column": 2,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "28",
+      "cell_raw": "28",
+      "value": 28.0,
+      "suffix_raw": null,
+      "bbox": [
+        142.1414337158203,
+        410.95916748046875,
+        150.6614227294922,
+        422.43560791015625
+      ],
+      "header_raw": "TABLE REJECTION Rejection Tech(nm)",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R026",
+      "table_id": "R026-P004-F01",
+      "pdf_page": 4,
+      "source_method": "pdf_text",
+      "pdf_sha256": "705af66849acf660cd353a4596363b8e74780bf008bba2e25efeb30d55eea794"
+    },
+    {
+      "record_id": "R026-P004-F01-R001",
+      "column": 3,
+      "token_index": 0,
+      "metric": "frequency",
+      "unit": "MHz",
+      "operation": null,
+      "value_raw": "300",
+      "cell_raw": "300",
+      "value": 300.0,
+      "suffix_raw": null,
+      "bbox": [
+        185.09927368164062,
+        410.95916748046875,
+        197.87925720214844,
+        422.43560791015625
+      ],
+      "header_raw": "IV SAMPLING UNIT Sampling (q=3329) Freq(MHz)",
+      "metric_assignment_status": "header_alignment_requires_review",
+      "paper_id": "R026",
+      "table_id": "R026-P004-F01",
+      "pdf_page": 4,
+      "source_method": "pdf_text",
+      "pdf_sha256": "705af66849acf660cd353a4596363b8e74780bf008bba2e25efeb30d55eea794"
+    },
+    {
+      "record_id": "R026-P004-F01-R001",
+      "column": 4,
+      "token_index": 0,
+      "metric": "area",
+      "unit": null,
+      "operation": null,
+      "value_raw": "325K",
+      "cell_raw": "325K",
+      "value": 325.0,
+      "suffix_raw": "K",
+      "bbox": [
+        229.1988067626953,
+        410.95916748046875,
+        248.13023376464844,
+        422.43560791015625
+      ],
+      "header_raw": "IMPLEMENTATIONS Area(GEs)",
+      "metric_assignment_status": "header_alignment_requires_review",
+      "paper_id": "R026",
+      "table_id": "R026-P004-F01",
+      "pdf_page": 4,
+      "source_method": "pdf_text",
+      "pdf_sha256": "705af66849acf660cd353a4596363b8e74780bf008bba2e25efeb30d55eea794"
+    },
+    {
+      "record_id": "R026-P004-F01-R002",
+      "column": 2,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "65",
+      "cell_raw": "65",
+      "value": 65.0,
+      "suffix_raw": null,
+      "bbox": [
+        142.1414337158203,
+        425.47918701171875,
+        150.6614227294922,
+        436.95562744140625
+      ],
+      "header_raw": "TABLE REJECTION Rejection Tech(nm)",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R026",
+      "table_id": "R026-P004-F01",
+      "pdf_page": 4,
+      "source_method": "pdf_text",
+      "pdf_sha256": "705af66849acf660cd353a4596363b8e74780bf008bba2e25efeb30d55eea794"
+    },
+    {
+      "record_id": "R026-P004-F01-R002",
+      "column": 3,
+      "token_index": 0,
+      "metric": "frequency",
+      "unit": "MHz",
+      "operation": null,
+      "value_raw": "200",
+      "cell_raw": "200",
+      "value": 200.0,
+      "suffix_raw": null,
+      "bbox": [
+        185.09927368164062,
+        425.47918701171875,
+        197.87925720214844,
+        436.95562744140625
+      ],
+      "header_raw": "IV SAMPLING UNIT Sampling (q=3329) Freq(MHz)",
+      "metric_assignment_status": "header_alignment_requires_review",
+      "paper_id": "R026",
+      "table_id": "R026-P004-F01",
+      "pdf_page": 4,
+      "source_method": "pdf_text",
+      "pdf_sha256": "705af66849acf660cd353a4596363b8e74780bf008bba2e25efeb30d55eea794"
+    },
+    {
+      "record_id": "R026-P004-F01-R002",
+      "column": 4,
+      "token_index": 0,
+      "metric": "area",
+      "unit": null,
+      "operation": null,
+      "value_raw": "13K",
+      "cell_raw": "13K",
+      "value": 13.0,
+      "suffix_raw": "K",
+      "bbox": [
+        231.36288452148438,
+        425.47918701171875,
+        246.03431701660156,
+        436.95562744140625
+      ],
+      "header_raw": "IMPLEMENTATIONS Area(GEs)",
+      "metric_assignment_status": "header_alignment_requires_review",
+      "paper_id": "R026",
+      "table_id": "R026-P004-F01",
+      "pdf_page": 4,
+      "source_method": "pdf_text",
+      "pdf_sha256": "705af66849acf660cd353a4596363b8e74780bf008bba2e25efeb30d55eea794"
+    },
+    {
+      "record_id": "R026-P004-F01-R003",
+      "column": 2,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "65",
+      "cell_raw": "65",
+      "value": 65.0,
+      "suffix_raw": null,
+      "bbox": [
+        142.1414337158203,
+        440.0591735839844,
+        150.6614227294922,
+        451.5356140136719
+      ],
+      "header_raw": "TABLE REJECTION Rejection Tech(nm)",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R026",
+      "table_id": "R026-P004-F01",
+      "pdf_page": 4,
+      "source_method": "pdf_text",
+      "pdf_sha256": "705af66849acf660cd353a4596363b8e74780bf008bba2e25efeb30d55eea794"
+    },
+    {
+      "record_id": "R026-P004-F01-R003",
+      "column": 3,
+      "token_index": 0,
+      "metric": "frequency",
+      "unit": "MHz",
+      "operation": null,
+      "value_raw": "50",
+      "cell_raw": "50",
+      "value": 50.0,
+      "suffix_raw": null,
+      "bbox": [
+        187.20372009277344,
+        440.0591735839844,
+        195.7237091064453,
+        451.5356140136719
+      ],
+      "header_raw": "IV SAMPLING UNIT Sampling (q=3329) Freq(MHz)",
+      "metric_assignment_status": "header_alignment_requires_review",
+      "paper_id": "R026",
+      "table_id": "R026-P004-F01",
+      "pdf_page": 4,
+      "source_method": "pdf_text",
+      "pdf_sha256": "705af66849acf660cd353a4596363b8e74780bf008bba2e25efeb30d55eea794"
+    },
+    {
+      "record_id": "R026-P004-F01-R003",
+      "column": 4,
+      "token_index": 0,
+      "metric": "area",
+      "unit": null,
+      "operation": null,
+      "value_raw": "4.19K",
+      "cell_raw": "4.19K",
+      "value": 4.19,
+      "suffix_raw": "K",
+      "bbox": [
+        228.18492126464844,
+        440.0591735839844,
+        249.21652221679688,
+        451.5356140136719
+      ],
+      "header_raw": "IMPLEMENTATIONS Area(GEs)",
+      "metric_assignment_status": "header_alignment_requires_review",
+      "paper_id": "R026",
+      "table_id": "R026-P004-F01",
+      "pdf_page": 4,
+      "source_method": "pdf_text",
+      "pdf_sha256": "705af66849acf660cd353a4596363b8e74780bf008bba2e25efeb30d55eea794"
+    },
+    {
+      "record_id": "R026-P004-F01-R004",
+      "column": 2,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "40",
+      "cell_raw": "40",
+      "value": 40.0,
+      "suffix_raw": null,
+      "bbox": [
+        142.13291931152344,
+        454.57916259765625,
+        150.6529083251953,
+        466.05560302734375
+      ],
+      "header_raw": "TABLE REJECTION Rejection Tech(nm)",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R026",
+      "table_id": "R026-P004-F01",
+      "pdf_page": 4,
+      "source_method": "pdf_text",
+      "pdf_sha256": "705af66849acf660cd353a4596363b8e74780bf008bba2e25efeb30d55eea794"
+    },
+    {
+      "record_id": "R026-P004-F01-R004",
+      "column": 3,
+      "token_index": 0,
+      "metric": "frequency",
+      "unit": "MHz",
+      "operation": null,
+      "value_raw": "400",
+      "cell_raw": "400",
+      "value": 400.0,
+      "suffix_raw": null,
+      "bbox": [
+        185.09075927734375,
+        454.57916259765625,
+        197.87074279785156,
+        466.05560302734375
+      ],
+      "header_raw": "IV SAMPLING UNIT Sampling (q=3329) Freq(MHz)",
+      "metric_assignment_status": "header_alignment_requires_review",
+      "paper_id": "R026",
+      "table_id": "R026-P004-F01",
+      "pdf_page": 4,
+      "source_method": "pdf_text",
+      "pdf_sha256": "705af66849acf660cd353a4596363b8e74780bf008bba2e25efeb30d55eea794"
+    },
+    {
+      "record_id": "R026-P004-F01-R004",
+      "column": 4,
+      "token_index": 0,
+      "metric": "area",
+      "unit": null,
+      "operation": null,
+      "value_raw": "10.4K",
+      "cell_raw": "10.4K",
+      "value": 10.4,
+      "suffix_raw": "K",
+      "bbox": [
+        228.16787719726562,
+        454.57916259765625,
+        249.19947814941406,
+        466.05560302734375
+      ],
+      "header_raw": "IMPLEMENTATIONS Area(GEs)",
+      "metric_assignment_status": "header_alignment_requires_review",
+      "paper_id": "R026",
+      "table_id": "R026-P004-F01",
+      "pdf_page": 4,
+      "source_method": "pdf_text",
+      "pdf_sha256": "705af66849acf660cd353a4596363b8e74780bf008bba2e25efeb30d55eea794"
+    },
+    {
+      "record_id": "R026-P004-F02-R001",
+      "column": 2,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "28",
+      "cell_raw": "28",
+      "value": 28.0,
+      "suffix_raw": null,
+      "bbox": [
+        117.12000274658203,
+        632.5991821289062,
+        125.64000701904297,
+        644.0756225585938
+      ],
+      "header_raw": "OF KECCAK-f Tech(nm)",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R026",
+      "table_id": "R026-P004-F02",
+      "pdf_page": 4,
+      "source_method": "pdf_text",
+      "pdf_sha256": "705af66849acf660cd353a4596363b8e74780bf008bba2e25efeb30d55eea794"
+    },
+    {
+      "record_id": "R026-P004-F02-R001",
+      "column": 3,
+      "token_index": 0,
+      "metric": "frequency",
+      "unit": "MHz",
+      "operation": null,
+      "value_raw": "300",
+      "cell_raw": "300",
+      "value": 300.0,
+      "suffix_raw": null,
+      "bbox": [
+        165.66000366210938,
+        632.5991821289062,
+        178.4399871826172,
+        644.0756225585938
+      ],
+      "header_raw": "TABLE V [1600] Keccak-f [1600] Freq(MHz)",
+      "metric_assignment_status": "header_alignment_requires_review",
+      "paper_id": "R026",
+      "table_id": "R026-P004-F02",
+      "pdf_page": 4,
+      "source_method": "pdf_text",
+      "pdf_sha256": "705af66849acf660cd353a4596363b8e74780bf008bba2e25efeb30d55eea794"
+    },
+    {
+      "record_id": "R026-P004-F02-R001",
+      "column": 4,
+      "token_index": 0,
+      "metric": "area",
+      "unit": null,
+      "operation": null,
+      "value_raw": "26K",
+      "cell_raw": "26K",
+      "value": 26.0,
+      "suffix_raw": "K",
+      "bbox": [
+        217.55999755859375,
+        632.5991821289062,
+        232.23143005371094,
+        644.0756225585938
+      ],
+      "header_raw": "HARDWARE Area(GEs)",
+      "metric_assignment_status": "header_alignment_requires_review",
+      "paper_id": "R026",
+      "table_id": "R026-P004-F02",
+      "pdf_page": 4,
+      "source_method": "pdf_text",
+      "pdf_sha256": "705af66849acf660cd353a4596363b8e74780bf008bba2e25efeb30d55eea794"
+    },
+    {
+      "record_id": "R026-P004-F02-R001",
+      "column": 5,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "24",
+      "cell_raw": "24",
+      "value": 24.0,
+      "suffix_raw": null,
+      "bbox": [
+        265.32000732421875,
+        632.5991821289062,
+        273.84002685546875,
+        644.0756225585938
+      ],
+      "header_raw": "IMPLEMENTATIONS Round",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R026",
+      "table_id": "R026-P004-F02",
+      "pdf_page": 4,
+      "source_method": "pdf_text",
+      "pdf_sha256": "705af66849acf660cd353a4596363b8e74780bf008bba2e25efeb30d55eea794"
+    },
+    {
+      "record_id": "R026-P004-F02-R002",
+      "column": 2,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "65",
+      "cell_raw": "65",
+      "value": 65.0,
+      "suffix_raw": null,
+      "bbox": [
+        117.12000274658203,
+        645.5592041015625,
+        125.64000701904297,
+        657.03564453125
+      ],
+      "header_raw": "OF KECCAK-f Tech(nm)",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R026",
+      "table_id": "R026-P004-F02",
+      "pdf_page": 4,
+      "source_method": "pdf_text",
+      "pdf_sha256": "705af66849acf660cd353a4596363b8e74780bf008bba2e25efeb30d55eea794"
+    },
+    {
+      "record_id": "R026-P004-F02-R002",
+      "column": 3,
+      "token_index": 0,
+      "metric": "frequency",
+      "unit": "MHz",
+      "operation": null,
+      "value_raw": "200",
+      "cell_raw": "200",
+      "value": 200.0,
+      "suffix_raw": null,
+      "bbox": [
+        165.66000366210938,
+        645.5592041015625,
+        178.4399871826172,
+        657.03564453125
+      ],
+      "header_raw": "TABLE V [1600] Keccak-f [1600] Freq(MHz)",
+      "metric_assignment_status": "header_alignment_requires_review",
+      "paper_id": "R026",
+      "table_id": "R026-P004-F02",
+      "pdf_page": 4,
+      "source_method": "pdf_text",
+      "pdf_sha256": "705af66849acf660cd353a4596363b8e74780bf008bba2e25efeb30d55eea794"
+    },
+    {
+      "record_id": "R026-P004-F02-R002",
+      "column": 4,
+      "token_index": 0,
+      "metric": "area",
+      "unit": null,
+      "operation": null,
+      "value_raw": "24K",
+      "cell_raw": "24K",
+      "value": 24.0,
+      "suffix_raw": "K",
+      "bbox": [
+        217.55999755859375,
+        645.5592041015625,
+        232.23143005371094,
+        657.03564453125
+      ],
+      "header_raw": "HARDWARE Area(GEs)",
+      "metric_assignment_status": "header_alignment_requires_review",
+      "paper_id": "R026",
+      "table_id": "R026-P004-F02",
+      "pdf_page": 4,
+      "source_method": "pdf_text",
+      "pdf_sha256": "705af66849acf660cd353a4596363b8e74780bf008bba2e25efeb30d55eea794"
+    },
+    {
+      "record_id": "R026-P004-F02-R002",
+      "column": 5,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "24",
+      "cell_raw": "24",
+      "value": 24.0,
+      "suffix_raw": null,
+      "bbox": [
+        265.32000732421875,
+        645.5592041015625,
+        273.84002685546875,
+        657.03564453125
+      ],
+      "header_raw": "IMPLEMENTATIONS Round",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R026",
+      "table_id": "R026-P004-F02",
+      "pdf_page": 4,
+      "source_method": "pdf_text",
+      "pdf_sha256": "705af66849acf660cd353a4596363b8e74780bf008bba2e25efeb30d55eea794"
+    },
+    {
+      "record_id": "R026-P004-F02-R003",
+      "column": 2,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "40",
+      "cell_raw": "40",
+      "value": 40.0,
+      "suffix_raw": null,
+      "bbox": [
+        117.12000274658203,
+        658.5792236328125,
+        125.64000701904297,
+        670.0556640625
+      ],
+      "header_raw": "OF KECCAK-f Tech(nm)",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R026",
+      "table_id": "R026-P004-F02",
+      "pdf_page": 4,
+      "source_method": "pdf_text",
+      "pdf_sha256": "705af66849acf660cd353a4596363b8e74780bf008bba2e25efeb30d55eea794"
+    },
+    {
+      "record_id": "R026-P004-F02-R003",
+      "column": 3,
+      "token_index": 0,
+      "metric": "frequency",
+      "unit": "MHz",
+      "operation": null,
+      "value_raw": "72",
+      "cell_raw": "72",
+      "value": 72.0,
+      "suffix_raw": null,
+      "bbox": [
+        167.75999450683594,
+        658.5792236328125,
+        176.2799835205078,
+        670.0556640625
+      ],
+      "header_raw": "TABLE V [1600] Keccak-f [1600] Freq(MHz)",
+      "metric_assignment_status": "header_alignment_requires_review",
+      "paper_id": "R026",
+      "table_id": "R026-P004-F02",
+      "pdf_page": 4,
+      "source_method": "pdf_text",
+      "pdf_sha256": "705af66849acf660cd353a4596363b8e74780bf008bba2e25efeb30d55eea794"
+    },
+    {
+      "record_id": "R026-P004-F02-R003",
+      "column": 4,
+      "token_index": 0,
+      "metric": "area",
+      "unit": null,
+      "operation": null,
+      "value_raw": "34.5K",
+      "cell_raw": "34.5K",
+      "value": 34.5,
+      "suffix_raw": "K",
+      "bbox": [
+        214.3800048828125,
+        658.5792236328125,
+        235.41160583496094,
+        670.0556640625
+      ],
+      "header_raw": "HARDWARE Area(GEs)",
+      "metric_assignment_status": "header_alignment_requires_review",
+      "paper_id": "R026",
+      "table_id": "R026-P004-F02",
+      "pdf_page": 4,
+      "source_method": "pdf_text",
+      "pdf_sha256": "705af66849acf660cd353a4596363b8e74780bf008bba2e25efeb30d55eea794"
+    },
+    {
+      "record_id": "R026-P004-F02-R003",
+      "column": 5,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "24",
+      "cell_raw": "24",
+      "value": 24.0,
+      "suffix_raw": null,
+      "bbox": [
+        265.32000732421875,
+        658.5792236328125,
+        273.84002685546875,
+        670.0556640625
+      ],
+      "header_raw": "IMPLEMENTATIONS Round",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R026",
+      "table_id": "R026-P004-F02",
+      "pdf_page": 4,
+      "source_method": "pdf_text",
+      "pdf_sha256": "705af66849acf660cd353a4596363b8e74780bf008bba2e25efeb30d55eea794"
+    },
+    {
+      "record_id": "R026-P004-F02-R004",
+      "column": 2,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "40",
+      "cell_raw": "40",
+      "value": 40.0,
+      "suffix_raw": null,
+      "bbox": [
+        117.12000274658203,
+        671.6592407226562,
+        125.64000701904297,
+        683.1356811523438
+      ],
+      "header_raw": "OF KECCAK-f Tech(nm)",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R026",
+      "table_id": "R026-P004-F02",
+      "pdf_page": 4,
+      "source_method": "pdf_text",
+      "pdf_sha256": "705af66849acf660cd353a4596363b8e74780bf008bba2e25efeb30d55eea794"
+    },
+    {
+      "record_id": "R026-P004-F02-R004",
+      "column": 3,
+      "token_index": 0,
+      "metric": "frequency",
+      "unit": "MHz",
+      "operation": null,
+      "value_raw": "400",
+      "cell_raw": "400",
+      "value": 400.0,
+      "suffix_raw": null,
+      "bbox": [
+        165.66000366210938,
+        671.6592407226562,
+        178.4399871826172,
+        683.1356811523438
+      ],
+      "header_raw": "TABLE V [1600] Keccak-f [1600] Freq(MHz)",
+      "metric_assignment_status": "header_alignment_requires_review",
+      "paper_id": "R026",
+      "table_id": "R026-P004-F02",
+      "pdf_page": 4,
+      "source_method": "pdf_text",
+      "pdf_sha256": "705af66849acf660cd353a4596363b8e74780bf008bba2e25efeb30d55eea794"
+    },
+    {
+      "record_id": "R026-P004-F02-R004",
+      "column": 4,
+      "token_index": 0,
+      "metric": "area",
+      "unit": null,
+      "operation": null,
+      "value_raw": "22.5K",
+      "cell_raw": "22.5K",
+      "value": 22.5,
+      "suffix_raw": "K",
+      "bbox": [
+        214.3800048828125,
+        671.6592407226562,
+        235.41160583496094,
+        683.1356811523438
+      ],
+      "header_raw": "HARDWARE Area(GEs)",
+      "metric_assignment_status": "header_alignment_requires_review",
+      "paper_id": "R026",
+      "table_id": "R026-P004-F02",
+      "pdf_page": 4,
+      "source_method": "pdf_text",
+      "pdf_sha256": "705af66849acf660cd353a4596363b8e74780bf008bba2e25efeb30d55eea794"
+    },
+    {
+      "record_id": "R026-P004-F02-R004",
+      "column": 5,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "24",
+      "cell_raw": "24",
+      "value": 24.0,
+      "suffix_raw": null,
+      "bbox": [
+        265.32000732421875,
+        671.6592407226562,
+        273.84002685546875,
+        683.1356811523438
+      ],
+      "header_raw": "IMPLEMENTATIONS Round",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R026",
+      "table_id": "R026-P004-F02",
+      "pdf_page": 4,
+      "source_method": "pdf_text",
+      "pdf_sha256": "705af66849acf660cd353a4596363b8e74780bf008bba2e25efeb30d55eea794"
+    },
+    {
+      "record_id": "R026-P004-F02-R005",
+      "column": 2,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "40",
+      "cell_raw": "40",
+      "value": 40.0,
+      "suffix_raw": null,
+      "bbox": [
+        117.12000274658203,
+        684.8591918945312,
+        125.64000701904297,
+        696.3356323242188
+      ],
+      "header_raw": "OF KECCAK-f Tech(nm)",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R026",
+      "table_id": "R026-P004-F02",
+      "pdf_page": 4,
+      "source_method": "pdf_text",
+      "pdf_sha256": "705af66849acf660cd353a4596363b8e74780bf008bba2e25efeb30d55eea794"
+    },
+    {
+      "record_id": "R026-P004-F02-R005",
+      "column": 3,
+      "token_index": 0,
+      "metric": "frequency",
+      "unit": "MHz",
+      "operation": null,
+      "value_raw": "400",
+      "cell_raw": "400",
+      "value": 400.0,
+      "suffix_raw": null,
+      "bbox": [
+        165.66000366210938,
+        684.8591918945312,
+        178.4399871826172,
+        696.3356323242188
+      ],
+      "header_raw": "TABLE V [1600] Keccak-f [1600] Freq(MHz)",
+      "metric_assignment_status": "header_alignment_requires_review",
+      "paper_id": "R026",
+      "table_id": "R026-P004-F02",
+      "pdf_page": 4,
+      "source_method": "pdf_text",
+      "pdf_sha256": "705af66849acf660cd353a4596363b8e74780bf008bba2e25efeb30d55eea794"
+    },
+    {
+      "record_id": "R026-P004-F02-R005",
+      "column": 4,
+      "token_index": 0,
+      "metric": "area",
+      "unit": null,
+      "operation": null,
+      "value_raw": "47K",
+      "cell_raw": "47K",
+      "value": 47.0,
+      "suffix_raw": "K",
+      "bbox": [
+        217.55999755859375,
+        684.8591918945312,
+        232.23143005371094,
+        696.3356323242188
+      ],
+      "header_raw": "HARDWARE Area(GEs)",
+      "metric_assignment_status": "header_alignment_requires_review",
+      "paper_id": "R026",
+      "table_id": "R026-P004-F02",
+      "pdf_page": 4,
+      "source_method": "pdf_text",
+      "pdf_sha256": "705af66849acf660cd353a4596363b8e74780bf008bba2e25efeb30d55eea794"
+    },
+    {
+      "record_id": "R026-P004-F02-R005",
+      "column": 5,
+      "token_index": 0,
+      "metric": "reported_column",
+      "unit": null,
+      "operation": null,
+      "value_raw": "12",
+      "cell_raw": "12",
+      "value": 12.0,
+      "suffix_raw": null,
+      "bbox": [
+        265.32000732421875,
+        684.8591918945312,
+        273.84002685546875,
+        696.3356323242188
+      ],
+      "header_raw": "IMPLEMENTATIONS Round",
+      "metric_assignment_status": "raw_column_only",
+      "paper_id": "R026",
+      "table_id": "R026-P004-F02",
+      "pdf_page": 4,
+      "source_method": "pdf_text",
+      "pdf_sha256": "705af66849acf660cd353a4596363b8e74780bf008bba2e25efeb30d55eea794"
+    }
+  ],
+  "bibliography": {
+    "1": {
+      "reference_key": "1",
+      "bibliography_text": "R. Avanzi, J. Bos, L. Ducas, E. Kiltz, T. Lepoint, V. Lyubashevsky, J. M. Schanck, P. Schwabe, G. Seiler, and D. 979-8-3315-8907-3/25/$31.00 ©2025 IEEE Stehlé, “Algorithm Speciﬁcations And Supporting Documentation.”",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "2": {
+      "reference_key": "2",
+      "bibliography_text": "M. J. Dworkin, “SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions,” National Institute of Standards and Technology, NIST FIPS 202, Jul. 2015.",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "3": {
+      "reference_key": "3",
+      "bibliography_text": "A. Sideris, T. Sanida, and M. Dasygenis, “Hardware acceleration design of the SHA-3 for high throughput and low area on FPGA,” J. Cryptogr. Eng., Aug. 2023.",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "4": {
+      "reference_key": "4",
+      "bibliography_text": "F. Kahri, H. Mestiri, B. Bouallegue, and M. Machhout, “High Speed FPGA Implementation of Cryptographic KECCAK Hash Function Crypto-Processor,” J. Circuits Syst. Comput., vol. 25, no. 04, p. 1650026, Apr. 2016.",
+      "matched_archive_ids": [
+        "R008"
+      ],
+      "match_method": "normalized_title_substring"
+    },
+    "5": {
+      "reference_key": "5",
+      "bibliography_text": "A. Sideris, T. Sanida, and M. Dasygenis, “A Novel Hardware Architecture for Enhancing the Keccak Hash Function in FPGA Devices,” Information, vol. 14, no. 9, p. 475, Aug. 2023.",
+      "matched_archive_ids": [
+        "R023"
+      ],
+      "match_method": "normalized_title_substring"
+    },
+    "6": {
+      "reference_key": "6",
+      "bibliography_text": "S. E. Moumni, M. Fettach, and A. Tragha, “High frequency implementation of cryptographic hash function Keccak-512 on FPGA devices.”",
+      "matched_archive_ids": [
+        "R012"
+      ],
+      "match_method": "normalized_title_substring"
+    },
+    "7": {
+      "reference_key": "7",
+      "bibliography_text": "A. Arshad, D.-S. Kundi, and A. Aziz, “Compact implementation of SHA3-512 on FPGA,” in 2014 Conference on Information Assurance and Cyber Security (CIACS), Rawalpindi, Pakistan, 2014, pp. 29–33.",
+      "matched_archive_ids": [
+        "R005"
+      ],
+      "match_method": "normalized_title_substring"
+    },
+    "8": {
+      "reference_key": "8",
+      "bibliography_text": "M. M. Sravani and S. A. Durai, “On Efficiency Enhancement of SHA-3 for FPGA-Based Multimodal Biometric Authentication,” IEEE Trans. Very Large Scale Integr. VLSI Syst., vol. 30, no. 4, pp. 488–501, Apr. 2022.",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "9": {
+      "reference_key": "9",
+      "bibliography_text": "A. Dolmeta, M. Martina, and G. Masera, “Hardware architecture for CRYSTALS-Kyber post-quantum cryptographic SHA-3 primitives,” in 2023 18th Conference on Ph.D Research in Microelectronics and Electronics (PRIME), Valencia, Spain, 2023, pp. 209–212.",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "10": {
+      "reference_key": "10",
+      "bibliography_text": "M. M. Hoang and T. Hoang, “Advancing Cryptographic Security: A Study on SHA-3 Implementation within CRYSTAL-KYBER Key-Encapsulation Mechanism Hardware,” in 2024 Tenth International Conference on Communications and Electronics (ICCE), Danang, Vietnam, 2024, pp. 131–136.",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "11": {
+      "reference_key": "11",
+      "bibliography_text": "G. Xin, J. Han, T. Yin, Y. Zhou, J. Yang, X. Cheng, and X. Zeng, “VPQC: A Domain-Specific Vector Processor for Post-Quantum Cryptography Based on RISC-V Architecture,” IEEE Trans. Circuits Syst. Regul. Pap., vol. 67, no. 8, pp. 2672–2684, Aug. 2020.",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "12": {
+      "reference_key": "12",
+      "bibliography_text": "M. Bisheh-Niasar, R. Azarderakhsh, and M. Mozaffari- Kermani, “Instruction-Set Accelerated Implementation of CRYSTALS-Kyber,” IEEE Trans. Circuits Syst. Regul. Pap., vol. 68, no. 11, pp. 4648–4659, Nov. 2021.",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "13": {
+      "reference_key": "13",
+      "bibliography_text": "Y. Wang, H. Zhang, Y. Zhang, H. Wei, P. Wang, T. Yuan, and C. Wang, “High-Performance Rejection Sampling Hardware Circuit Design for Kyber,” in 2023 IEEE 15th International Conference on ASIC (ASICON), Nanjing, China, 2023, pp. 1–4.",
+      "matched_archive_ids": [],
+      "match_method": null
+    },
+    "14": {
+      "reference_key": "14",
+      "bibliography_text": "U. Banerjee, T. S. Ukyab, and A. P. Chandrakasan, “Sapphire: A Configurable Lattice Crypto-Processor (Extended Version).” 979-8-3315-8907-3/25/$31.00 ©2025 IEEE",
+      "matched_archive_ids": [],
+      "match_method": null
+    }
+  },
+  "source_statements": [
+    {
+      "paper_id": "R026",
+      "pdf_page": 1,
+      "bbox": [
+        45.36600112915039,
+        201.03839111328125,
+        290.9508056640625,
+        384.5369873046875
+      ],
+      "text": "Abstract—As quantum computing advances rapidly, post- \nquantum cryptography (PQC) has gained significant attention. \nAmong the proposed schemes, the lattice-based CRYSTALS- \nKYBER algorithm has been selected by NIST in 2022 as the \nstandard key encapsulation mechanism scheme. In CRYSTALS- \nKYBER, the SHA-3 hash function, particularly the Keccak \npermutation core, dominates both computational complexity \nand execution time. To improve efficiency, this paper proposes a \nSHA-3 hardware architecture customized for CRYSTALS-\nKYBER, supporting multiple security levels and integrating a \nrejection sampling mechanism to meet the functional \nrequirements of the Scalable Output Function (XOF). \nImplemented in Verilog RTL and synthesized using a TSMC 40 \nnm process technology, the proposed architecture achieves a \nfrequency of 400 MHz. The experimental results demonstrate \nthat the design achieves an optimal balance between area and \nperformance, with a reduced gate equivalent (GE) count \ncompared to existing works. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R026",
+      "pdf_page": 1,
+      "bbox": [
+        45.3615608215332,
+        435.0189208984375,
+        293.6322326660156,
+        520.0586547851562
+      ],
+      "text": "In 2012, the National Institute of Standards and \nTechnology (NIST) began a public evaluation to standardize \npost- quantum public-key encryption algorithms. Lattice-\nbased algorithms gradually became the leading candidates due  \nto  their strong security and performance. In 2022, NIST \nselected CRYSTALS-KYBER as the first standardized post-\nquantum key encapsulation mechanism scheme. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R026",
+      "pdf_page": 1,
+      "bbox": [
+        45.35226058959961,
+        524.8958129882812,
+        295.84124755859375,
+        718.4000854492188
+      ],
+      "text": "Reference [1] describes the architecture of CRYSTALS- \nKYBER as part of the third round submission to the NIST \nstandardization process. CRYSTALS-KYBER supports three \nsecurity levels: Kyber-512, Kyber-768, and Kyber-1024. The \nprimary difference among these levels is the choice of the \nparameter k, which directly affects the number of required \npolynomial vectors. These security levels are based on the \npolynomial ring  𝑅𝑅𝑅𝑅 =  𝑍𝑍𝑍𝑍 [𝑋𝑋] / (𝑋𝑋𝑛𝑛+ 1) , where in \nCRYSTALS- KYBER, q = 3329 and n =  256.  The  functions  \nPRF,  XOF, H, G, and KDF used in CRYSTALS-KYBER are \ninstantiated according to the FIPS-202 [2] SHA-3 standard. In \nthe CRYSTALS-KYBER scheme, Keccak is the most time- \nconsuming part due to its use of the SHA-3 hash function. To \nimprove performance, a dedicated SHA-3 hardware design \nhas been developed for use in the CRYSTALS-KYBER   \nsystem. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R026",
+      "pdf_page": 1,
+      "bbox": [
+        45.34223937988281,
+        722.0673828125,
+        291.1539611816406,
+        768.3297119140625
+      ],
+      "text": "The primary objective of this work is to design a SHA-3 \nhardware circuit tailored specifically to the requirements of \nCRYSTALS-KYBER, aiming to enhance the computational \nefficiency in hardware implementations and address the \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R026",
+      "pdf_page": 1,
+      "bbox": [
+        320.0400085449219,
+        237.56301879882812,
+        546.57421875,
+        298.9364929199219
+      ],
+      "text": "CRYSTALS-KYBER on SHA-3 primitives and \nimplemented support for Kyber-512, Kyber-768, and \nKyber-1024, corresponding to different security \nlevels. \n2. Introduced a rejection sampling technique compliant \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R026",
+      "pdf_page": 1,
+      "bbox": [
+        320.0400085449219,
+        344.9630126953125,
+        546.5820922851562,
+        382.45648193359375
+      ],
+      "text": "Keccak \nimplementation \nto \nenhance \ncircuit \nperformance. \n4. Optimized the circuit area by reducing the round \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R026",
+      "pdf_page": 1,
+      "bbox": [
+        306.65838623046875,
+        380.7230224609375,
+        546.5772705078125,
+        444.9875183105469
+      ],
+      "text": "constant size from 64-bits to 7-bits. \nThis paper aims to enhance the hardware performance of \nCRYSTALS-KYBER by improving the efficiency of SHA-\n3, which constitutes a critical component of the system in \nterms of execution time and resource  utilization. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R026",
+      "pdf_page": 1,
+      "bbox": [
+        306.630126953125,
+        547.215576171875,
+        546.59912109375,
+        715.8020629882812
+      ],
+      "text": "Over the years, numerous studies have focused on the \nhardware design of the SHA-3 algorithm, aiming to enhance \nits throughput and reduce hardware area. For example,  in \n[3], researchers proposed a high-throughput and low-area \nSHA-3 design. In addition, related works such  as [4] and [5] \nconcentrate on improving the processing speed of SHA-3 \nthrough high-performance pipeline architectures. Studies [6] \nand [7] implemented circuit design architectures for \nSHA3-512. Reference [8] explored hardware acceleration of \nSHA-3 on FPGA platforms and proposed several methods to \nenhance the computational efficiency of SHA3-512 in \nmultimodal biometric authentication applications, including \na Synchronized Padder Block and a pipelined Dual-f \narchitecture to improve SHA-3 performance on FPGA. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R026",
+      "pdf_page": 1,
+      "bbox": [
+        11.0,
+        264.6401672363281,
+        19.0,
+        781.9199829101562
+      ],
+      "text": "2025 IEEE Asia Pacific Conference on Circuits and Systems (APCCAS) | 979-8-3315-8907-3/25/$31.00 ©2025 IEEE | DOI: 10.1109/APCCAS67402.2025.11377382\n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R026",
+      "pdf_page": 2,
+      "bbox": [
+        45.36000061035156,
+        52.759193420410156,
+        291.170654296875,
+        78.19998168945312
+      ],
+      "text": "mains the development of standalone SHA-3 implementations \naimed at achieving faster computation and higher   efficiency. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R026",
+      "pdf_page": 2,
+      "bbox": [
+        45.359519958496094,
+        82.63883209228516,
+        296.0804443359375,
+        203.78750610351562
+      ],
+      "text": "Reference [9] presents a SHA-3 hardware architecture de- \nsigned for Kyber-768, where each module employs a finite \nstate machine with datapath (FSMD) structure. The required \nmode information is stored in separate ROMs, and the control \nsignals are managed by a dedicated controller. Implemented \nusing Synopsys 65 nm technology, the design achieved a   \nfrequency of 312.5 MHz and an area of 340,048 µ𝑚𝑚2 .  \nHowever, this architecture lacks flexibility in its padding \nmechanism, making it difficult to adapt to varying input   \nlengths. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R026",
+      "pdf_page": 2,
+      "bbox": [
+        45.339481353759766,
+        208.22634887695312,
+        291.1757507324219,
+        293.5999450683594
+      ],
+      "text": "Similarly, [10] also presented a SHA-3 hardware design \nfor Kyber-768, employing a divider-based architecture to \nallow the padding mechanism to dynamically accommodate \ndifferent input lengths. This design, implemented using \nSynopsys 65 nm technology, achieved a frequency of 400 \nMHz, an area of 130,069 µ𝑚𝑚2, and 67.7 kGE (where GE \nrepresents the size  of a standard NAND gate). \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R026",
+      "pdf_page": 2,
+      "bbox": [
+        45.35232162475586,
+        297.9786682128906,
+        293.61785888671875,
+        430.82763671875
+      ],
+      "text": "However, neither of these works includes an architecture  \nfor rejection sampling. In the cryptographic operations of \nCRYSTALS-KYBER, the sampling mechanism is crucial for \nensuring both security and computational efficiency. \nEspecially in the computation of the Module-LWE (Learning \nWith Errors) problem, the quality of random sampling directly \nimpacts the system’s security and resistance to attacks. \nTherefore, our work further integrates Rejection Sampling \ninto the SHA-3 hardware architecture to enhance the overall \nperformance \nof \nCRYSTALS-KYBER \nin \nhardware  \nimplementations. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R026",
+      "pdf_page": 2,
+      "bbox": [
+        45.344818115234375,
+        452.9605407714844,
+        296.0743103027344,
+        609.663330078125
+      ],
+      "text": "SHA-3 is a secure hash algorithm based on the Keccak \nalgorithm. Keccak utilizes a sponge function. Fig. 1 presents \nthe structure of the sponge function, which constitutes the  \ncore computational framework in SHA-3. After the input \nmessage is processed with the appropriate suffix and padding, \nit undergoes a bitwise XOR operation with the r-bit input \nblocks. The result is then concatenated with the c-bit and \npassed through the permutation function f. The output is \nsubsequently truncated to obtain the desired number of bits.   \nIf the required output length is not met, the permutation \nfunction f is reapplied, and the output is truncated again. This \nprocess is repeated until the output length satisfies the specified \nrequirement. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R026",
+      "pdf_page": 2,
+      "bbox": [
+        45.363059997558594,
+        721.0402221679688,
+        287.69580078125,
+        770.3085327148438
+      ],
+      "text": "This section introduces the SHA-3 scheme  proposed  in  \nthis paper, which is specifically  designed  and  constructed \nfor CRYSTALS-KYBER, as shown in TABLE I. ”FUNC” \nrepresents the functions in CRYSTALS-KYBER that utilize \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R026",
+      "pdf_page": 2,
+      "bbox": [
+        306.6600036621094,
+        219.28076171875,
+        535.2000122070312,
+        247.88246154785156
+      ],
+      "text": "TABLE I \nCONFIGURATION MAPPING OF  SHA-3 MODES AND   FUNCTIONS \n \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R026",
+      "pdf_page": 2,
+      "bbox": [
+        306.6499938964844,
+        372.9837951660156,
+        546.5890502929688,
+        493.9151916503906
+      ],
+      "text": "The proposed circuit architecture is shown in Fig. 2, \nwhich consists of two main modules: Data Process and SHA-\n3 Permutation. TABLE II describes the external input and \noutput ports of the proposed hardware design. The Data \nProcess module is responsible for handling the input string. \nThe input string is provided in 64-bit segments, which are \ncollected and padded by the Data Process module before \nbeing passed to the SHA-3 Permutation module. The SHA-\n3 Permutation module performs the Keccak computation \nalong with Rejection Sampling on the padded data. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R026",
+      "pdf_page": 2,
+      "bbox": [
+        306.6412048339844,
+        683.8418579101562,
+        552.4658813476562,
+        763.7713012695312
+      ],
+      "text": "The padding logic fills input messages that do not reach \nthe full r-bit length to ensure alignment with the SHA-3 \nspecification. The proposed architecture supports dynamic \npadding by appending 64-bit segments per cycle until a \ncomplete r-bit block is formed. As shown in Table III, the \nval_bytelen signal indicates the number of valid bytes in \nthe final input data. Fig. 3 illustrates the padding mechanism \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R026",
+      "pdf_page": 3,
+      "bbox": [
+        45.34626007080078,
+        265.8836975097656,
+        291.1819152832031,
+        368.06512451171875
+      ],
+      "text": "Based on the selected pad_mode, each multiplexer \nselects the proper padding value and uses   the control signals \npad_head and pad_byte to identify whether the byte \ncorresponds to the start of the padding or a zero-filled \nsegment. A logic low indicates the required padding header \nspecified by SHA-3 (such as 0x06 or 0x1F), while one \nindicates an 8-bit zero. Additionally, a final padding bit with \nthe value one is appended at the end of the message to comply \nwith the hash or SHAKE block termination rule. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R026",
+      "pdf_page": 3,
+      "bbox": [
+        45.35723876953125,
+        526.5255737304688,
+        293.6227722167969,
+        623.5090942382812
+      ],
+      "text": "Keccak is the core computation unit of the SHA-3 \nalgorithm. It corresponds to the function f in the sponge \nfunction shown in Fig. 1 and operates on a 1600-bit state. This \nstate is composed of an r-bit message portion and a c-bit \ncapacity portion. In SHA-3, the Keccak-f function performs \npermutations through five sequential steps: θ, ρ, π, χ, and ι, \nrepeated over 24 rounds to ensure mixing, diffusion, and  \nnonlinearity. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R026",
+      "pdf_page": 3,
+      "bbox": [
+        45.36725997924805,
+        730.693115234375,
+        293.6206970214844,
+        766.0335693359375
+      ],
+      "text": "To  optimize storage and logic complexity in the Iota step  \nof SHA-3, the 64-bit round constants (RCs) are compressed \ninto 7-bit representations by leveraging the observation that \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R026",
+      "pdf_page": 3,
+      "bbox": [
+        306.6588134765625,
+        52.399208068847656,
+        552.4594116210938,
+        87.73971557617188
+      ],
+      "text": "only bit positions 0, 1, 3, 7, 15, 31, and 63 are ever set.  This \napproach reduces memory usage and minimizes XOR \noperations without affecting functional correctness. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R026",
+      "pdf_page": 3,
+      "bbox": [
+        306.6528625488281,
+        508.2227478027344,
+        552.4915771484375,
+        629.1541137695312
+      ],
+      "text": "In the CRYSTALS-KYBER encryption scheme, rejection \nsampling is employed during the generation of matrix A, \nwhose elements are uniformly distributed random coefficients \nover a finite field. Since the CRYSTALS-KYBER \nspecification requires that each coefficient be a 12-bit integer \nstrictly less than where q = 3329, the design extracts 12-bit \nsegments from the SHAKE128 output and evaluates them \nthrough the lower3329 module. Valid values are retained, \nwhile those that do not satisfy the condition are discarded, and \nthe system proceeds to evaluate the next candidate. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R026",
+      "pdf_page": 3,
+      "bbox": [
+        306.654052734375,
+        633.494873046875,
+        554.8611450195312,
+        766.3399047851562
+      ],
+      "text": "In conventional designs, if the result obtained from the \nhash operation does not fall within the valid range less \nthan the prime q, the central processor must issue additional \ncomputation requests to the IP and re-execute the hash  \nfunction until the returned result satisfies the algorithmic \nrequirements. This repeated interaction leads to significant \noverhead due to frequent interruptions and data transfers. In \nour proposed design, such overhead is completely eliminated \nby integrating the rejection sampling mechanism directly into \nthe SHA-3 hardware architecture, thereby enhancing the \noverall performance in hardware implementations. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R026",
+      "pdf_page": 4,
+      "bbox": [
+        45.35927963256836,
+        68.2400894165039,
+        296.0852355957031,
+        236.84365844726562
+      ],
+      "text": "In this section,  we  compare  the  implementation  results  \nof the proposed design with related works reported in the  open \nliterature. The proposed architecture is implemented in \nVerilog RTL and synthesized using Synopsys Design \nCompiler with TSMC 40nm process technology. Due to \ndifferences in technology nodes, design scopes, and \noptimization objectives among studies, achieving a fully fair \nand representative comparison is inherently challenging. To \nprovide a meaningful and informative comparison, we \ncompare the implemented components of the proposed design \nwith available ASIC synthesis results from the literature. The \ncomparison covers key metrics such as the rejection sampling \nunit, the Keccak-f [1600] core, and the overall SHA-3 core   \narchitecture. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R026",
+      "pdf_page": 4,
+      "bbox": [
+        45.36000061035156,
+        241.28256225585938,
+        291.1744079589844,
+        350.2438049316406
+      ],
+      "text": "As shown in Table IV, the comparison of the proposed \nRejection Sampling module with those reported in previous \nworks demonstrates that our design achieves a smaller gate \nequivalent (GE) count than those presented in [11] and [12]. \nAlthough the area reported in [13] is smaller than ours, it \nshould be noted that the implementation in [13] focuses solely \non the comparison logic for values less than q and does not \nincorporate the signal control logic related to the Keccak core \nin SHA-3. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R026",
+      "pdf_page": 4,
+      "bbox": [
+        45.35123825073242,
+        502.1029968261719,
+        291.1568603515625,
+        570.2088623046875
+      ],
+      "text": "In the Keccak-f implementation results shown in Table V, \nour design achieves the best area and frequency performance \namong the listed works. This is primarily due to the adoption \nof a 7-bit round constant representation, which effectively \nreduces hardware resource usage and leads to area \noptimization. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R026",
+      "pdf_page": 4,
+      "bbox": [
+        45.31991958618164,
+        713.6591796875,
+        294.4241638183594,
+        762.9837646484375
+      ],
+      "text": "The ASIC implementation results based on the TSMC \n40nm process are summarized in Table VI. Compared to [9] \nand [10], our design achieves a smaller gate equivalent (GE) \ncount. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R026",
+      "pdf_page": 4,
+      "bbox": [
+        306.5613708496094,
+        52.766212463378906,
+        548.9171142578125,
+        186.06228637695312
+      ],
+      "text": " \nMoreover, while the implementations in [9] and [10] \nonly support the Kyber-768 security level (parameter k=3),  \nthe proposed design in this work is applicable to Kyber-512, \nKyber-768, and Kyber-1024. In addition, as shown in the \nTable VII, we also implemented versions that include \nrejection sampling and reduced the number of Keccak-f \nrounds reduced from 24 to 12. Although these configurations \nresult in area increases of 28.53% and 65.6%, respectively, \nthey significantly enhance the completeness of the \nCRYSTALS-KYBER flow and improve the overall \ncomputation time. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R026",
+      "pdf_page": 4,
+      "bbox": [
+        306.6600036621094,
+        221.40284729003906,
+        534.6900024414062,
+        342.6161193847656
+      ],
+      "text": "SHA-3 core \nReferences \n[12] \n[10] \nThis work \nTech(nm) \n65 \n65 \n40 \nFreq(MHz) \n312.5 \n400 \n400 \nArea(𝛍𝛍𝒎𝒎𝟐𝟐) \n340048 \n130069 \n59167 \nArea(GEs) \n– \n67.7K \n65.2K \nRound \n24 \n24 \n24 \nRejection Sampling \nX \nX \nX \nk \n3 \n3 \n2,3,4 \n \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R026",
+      "pdf_page": 4,
+      "bbox": [
+        321.05999755859375,
+        402.3028564453125,
+        528.27001953125,
+        414.09454345703125
+      ],
+      "text": "Freq(MHz) \n500 \n400 \n400 \n400 \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R026",
+      "pdf_page": 4,
+      "bbox": [
+        321.05999755859375,
+        415.7591857910156,
+        536.7899780273438,
+        428.0145263671875
+      ],
+      "text": "Area(𝛍𝛍𝒎𝒎𝟐𝟐) \n60396 \n59167 \n76080 \n98420 \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R026",
+      "pdf_page": 4,
+      "bbox": [
+        321.05999755859375,
+        429.4228515625,
+        534.4500122070312,
+        441.21453857421875
+      ],
+      "text": "Area(GEs) \n66.5K \n65.2K \n83.8K \n108K \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R026",
+      "pdf_page": 4,
+      "bbox": [
+        306.6496887207031,
+        518.720458984375,
+        546.5284423828125,
+        616.064697265625
+      ],
+      "text": "This paper presents a high-performance SHA-3 \nhardware core that supports SHA-3 primitives as well as \nKyber-512, Kyber-768, and Kyber-1024, with integrated \nrejection sampling functionality. In future work, we will \nimplement the   full CRYSTALS-KYBER algorithm and \nfurther optimize the SHA-3 primitives to meet growing \nsecurity and efficiency requirements in applications such as \nIoT. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R026",
+      "pdf_page": 4,
+      "bbox": [
+        306.6423645019531,
+        642.0201416015625,
+        552.49658203125,
+        703.2837524414062
+      ],
+      "text": "This work was supported in part by the Industrial \nTechnology Research Institute, Taiwan, and in part by the \nNational Science and Technology Council, Taiwan, under \ngrant numbers 112-2221-E-033-050-MY3 and 114-2640-E-\n008-001. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R026",
+      "pdf_page": 4,
+      "bbox": [
+        306.6557312011719,
+        725.1802368164062,
+        552.4623413085938,
+        750.2001342773438
+      ],
+      "text": "[1] R. Avanzi, J. Bos, L. Ducas, E. Kiltz, T. Lepoint, V. \nLyubashevsky, J. M. Schanck, P. Schwabe, G. Seiler, and D. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R026",
+      "pdf_page": 5,
+      "bbox": [
+        45.36000061035156,
+        52.759193420410156,
+        295.6275634765625,
+        698.8788452148438
+      ],
+      "text": "Stehlé, \n“Algorithm \nSpeciﬁcations \nAnd \nSupporting \nDocumentation.” \n[2] M. J. Dworkin, “SHA-3 Standard: Permutation-Based \nHash and Extendable-Output Functions,” National Institute \nof Standards and Technology, NIST FIPS 202, Jul. 2015. \n[3] A. Sideris, T. Sanida, and M. Dasygenis, “Hardware \nacceleration design of the SHA-3 for high throughput and low \narea on FPGA,” J. Cryptogr. Eng., Aug. 2023. \n[4] F. Kahri, H. Mestiri, B. Bouallegue, and M. Machhout, \n“High Speed FPGA Implementation of Cryptographic \nKECCAK Hash Function Crypto-Processor,” J. Circuits Syst. \nComput., vol. 25, no. 04, p. 1650026, Apr. 2016. \n[5] A. Sideris, T. Sanida, and M. Dasygenis, “A Novel \nHardware Architecture for Enhancing the Keccak Hash \nFunction in FPGA Devices,” Information, vol. 14, no. 9, p. \n475, Aug. 2023. \n[6] S. E. Moumni, M. Fettach, and A. Tragha, “High \nfrequency implementation of cryptographic hash function \nKeccak-512 on FPGA devices.” \n[7] A. Arshad, D.-S. Kundi, and A. Aziz, “Compact \nimplementation of SHA3-512 on FPGA,” in 2014 \nConference on Information Assurance and Cyber Security \n(CIACS), Rawalpindi, Pakistan, 2014, pp. 29–33. \n[8] M. M. Sravani and S. A. Durai, “On Efficiency \nEnhancement of SHA-3 for FPGA-Based Multimodal \nBiometric Authentication,” IEEE Trans. Very Large Scale \nIntegr. VLSI Syst., vol. 30, no. 4, pp. 488–501, Apr. 2022. \n[9] A. Dolmeta, M. Martina, and G. Masera, “Hardware \narchitecture \nfor \nCRYSTALS-Kyber \npost-quantum \ncryptographic SHA-3 primitives,” in 2023 18th Conference \non Ph.D Research in Microelectronics and Electronics \n(PRIME), Valencia, Spain, 2023, pp. 209–212. \n[10] M. M. Hoang and T. Hoang, “Advancing Cryptographic \nSecurity: A Study on SHA-3 Implementation within \nCRYSTAL-KYBER \nKey-Encapsulation \nMechanism \nHardware,” in 2024 Tenth International Conference on \nCommunications and Electronics (ICCE), Danang, Vietnam, \n2024, pp. 131–136. \n[11] G. Xin, J. Han, T. Yin, Y. Zhou, J. Yang, X. Cheng, and \nX. Zeng, “VPQC: A Domain-Specific Vector Processor for \nPost-Quantum Cryptography Based on RISC-V Architecture,” \nIEEE Trans. Circuits Syst. Regul. Pap., vol. 67, no. 8, pp. \n2672–2684, Aug. 2020. \n[12] M. Bisheh-Niasar, R. Azarderakhsh, and M. Mozaffari-\nKermani, “Instruction-Set Accelerated Implementation of \nCRYSTALS-Kyber,” IEEE Trans. Circuits Syst. Regul. Pap., \nvol. 68, no. 11, pp. 4648–4659, Nov. 2021. \n[13] Y. Wang, H. Zhang, Y. Zhang, H. Wei, P. Wang, T. \nYuan, and C. Wang, “High-Performance Rejection Sampling \nHardware Circuit Design for Kyber,” in 2023 IEEE 15th \nInternational Conference on ASIC (ASICON), Nanjing, \nChina, 2023, pp. 1–4. \n[14] U. Banerjee, T. S. Ukyab, and A. P. Chandrakasan, \n“Sapphire: \nA \nConfigurable \nLattice \nCrypto-Processor \n(Extended Version).” \n \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    }
+  ]
+}

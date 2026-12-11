@@ -1,0 +1,53 @@
+16
+Sparse Secrets, Dense Problems
+5.4
+Generalization to Higher Orders
+Most modules described in the previous sections can be trivially generalized to higher
+orders, including the hash module, decoder, comparator, and all conversions. The main
+challenge lies in the generalization of the sampling procedures to higher order. An issue
+that affects both samplers is the carry in arithmetic shares, which is a simple Boolean
+value with two shares, but can take a range of possible values with more shares, making
+both the identification and the correction of the error e more complex. In addition, with
+d + 1 shares, the sum of all individually reduced shares in SampleFixedWeightVect$ would
+only be guaranteed to be smaller than (d + 1) · n, requiring a more complex final reduction.
+6
+Evaluation
+In this section, we evaluate our masked multiplication on its own (Section 6.2), followed
+by the full HQC designs (Section 6.3) and our side-channel evaluation (Section 6.4).
+6.1
+Experimental Setup
+RTL generation and synthesis.
+Since our configurable hardware designs are integrated
+into the HADES framework [BLH+25], we utilize its DSE capabilities to identify the
+best-performing designs, for example regarding the multiplication parallelism, according to
+specific performance metrics, i.e., area (A), critical path (C), latency (L), and randomness
+(R), as well as derived product metrics like the Area-Critical Path-Latency Product (ACLP).
+As the latency of the multiplication is probabilistic due to the rejection sampling of
+s(1)
+A , we report average-case latencies for all modules. Application-Specific Integrated
+Circuit (ASIC) area metrics are generated using Synopsys Design Compiler S-2021.06-SP4
+for the full HQC designs and using yosys 0.69 for the standalone multiplication modules,
+both targeting the NanGate45 open cell library. The resulting area numbers exclude
+RAM blocks as the memory demand is instead reported separately. To generate Field-
+Programmable Gate Array (FPGA) metrics, we use Vivado 2024.2 and report post-route
+resource utilization and the highest fmax at which timing-driven place-and-route closes.
+Measurement setup.
+We perform all TVLA measurements on a ChipWhisperer CW305
+target board containing an Artix-7 100T FPGA, clocked at 5 MHz by an external Rigol
+DG4102 waveform generator, with VCCINT driven directly by a lab power supply. Power
+consumption of the device is measured over the integrated 100 mΩshunt resistor using
+a LeCroy WavePro 254HD-MS oscilloscope with 12-bit quantization, which is phase-
+synchronized with the target clock. We use a sampling rate of 250 MS/s, i.e., 50 samples per
+cycle, and capture an FSM trace of the target design via the integrated logic analyzer. Mask-
+ing randomness is produced via an unrolled Trivium instance with runtime-configurable
+output gating for setup validation measurements, during which the Pseudorandom Number
+Generator (PRNG) keeps running to ensure an identical noise level across measurements.
+6.2
+Performance Evaluation of the Masked Multiplication
+The left part of Table 2 reports area and latency for different parallelism values of our
+multiplication, instantiated for HQC-1. As expected, the latency decreases with increasing
+parallelism, going from 19.05 kcycles at C = 1 to 1.55 kcycles for C = 16, while area only
+grows by a factor of less than 6 since only additional read branches need to be added in
+terms of logic. However, for larger C, the required copies of vdense lead to impractical
+memory demands. For HQC-3 and HQC-5, the area at C = 1 stays at about 25 kGE while
+the latency increases to 57.2 and 119.5 kcycles, respectively. Hiding increases the latency by

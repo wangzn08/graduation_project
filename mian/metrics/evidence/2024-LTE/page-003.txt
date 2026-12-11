@@ -1,0 +1,106 @@
+IEEE COMPUTER ARCHITECTURE LETTERS, VOL. 23, NO. 2, JULY-DECEMBER 2024
+189
+Fig. 3.
+Reed-Muller encoder. MASK: function that ﬁlls a 32-bit chunk with a
+certain bit; msg: input encoded message.
+the i-th bit of the message. Note the input of the Reed-Muller
+encoder is the output of the Reed-Solomon encoder (msg is the
+input encoded message). It takes the Reed-Muller encoder one
+cycle to encode one byte of the incoming Reed-Solomon code
+and n1 cycles to encode all the messages.
+Control Unit: This unit generates all the control signals, which
+include the circular shift signal of the shift registers of the
+encoder, the signals that ﬂag the completion of the two encoding
+processes, and the write-enable signal for the memory. This
+control unit also produces the write address for the memory
+to store the ﬁnal codeword in the memory.
+Memory Usage: Since we only store one copy of the codeword
+regardless of the multiplicity, the memory usage remains the
+same for all three security levels of HQC.
+Features: The unique features of the LTE encoder include: (i)
+it executes both encoding processes in parallel to achieve a low
+latency; (ii) its Galois ﬁeld multipliers have been simpliﬁed and
+optimized to reduce the overall delay; (iii) linear feedback shift
+register is used in the Reed-Solomon encoder to optimize the
+data-ﬂow. Intermediate values are stored and replaced in each
+round, which leads to low register usage.
+IV. GALOIS FIELD MULTIPLIERS
+During the Reed-Solomon encoding process, all the compu-
+tations are executed in F2m with m = 8. This Galois ﬁeld is
+constructed by the primitive polynomial f(x) = 1 + x2 + x3 +
+x4 + x8. Let a and b be two polynomials in F2m, with a =
+a0 + a1x + · · · + a7x7 and b = b0 + b1x + · · · + b7x7, where
+ai, bi ∈{0, 1} ∀i ∈[0, 7]. The product of a and b can be
+calculated straightforwardly by the conventional schoolbook
+method (over F2m) since the polynomial multiplication can be
+transformed into a matrix-vector multiplication as:
+a · b mod f(x) ≡rot [a] · [b] ,
+(1)
+where rot[a] is a 8 × 8 binary matrix derived from coefﬁcients
+of a and [b] = [b0 · · · b7]T is a binary column vector.
+Since all the bit-wise multiplications/additions are performed
+in F2 (‘0’/‘1’), they can be implemented with simple AND
+and XOR operations on binary coefﬁcients. Also, the Ga-
+lois ﬁeld multiplications are performed between a gate value
+and coefﬁcients of the generator polynomial. The gate value
+depends on the input message and the codeword obtained from
+the previous stage of encoding, while the coefﬁcients of the
+generator polynomials are pre-deﬁned constant values [3]. Thus,
+we can simplify the polynomial multiplication by substituting
+the coefﬁcients of a for the calculation of the matrix rot[a] in
+(1). As m is a small value, traditional approaches to speeding up
+this operation by fast algorithms like Karatsuba are inefﬁcient.
+In this paper, we adopted two methods to implement the Galois
+ﬁeld multipliers: i) column-based schoolbook method; ii) global
+optimization-based multiplication proposed in [13].
+Column-based Schoolbook Method: This method reads the
+column of the rot[a], rot[a]i at one time to calculate rot[a]i · bi,
+and then accumulates the results to obtain the ﬁnal answer. One
+multiplication will take 8 cycles to complete. The theoretical
+total resource usage would be 8 AND gates for the binary
+multiplication, 8 XOR gates for the addition, and 8 1-bit registers
+for the accumulation. However, we can further optimize the mul-
+tiplier by connecting the coefﬁcients of rot[a] to the ENABLE
+of the registers and inputting the coefﬁcients of b directly to the
+XOR gates. When the coefﬁcients are 1, the accumulation will be
+executed, which means bi will be XORed and accumulated with
+the ﬁnal output, while the accumulation with bi will be omitted
+when the coefﬁcients are 0. This optimization will eliminate the
+AND gates required for the multiplication, bringing down the
+resource usage to 8 1-bit registers and 8 XOR gates per Galois
+multiplier and increasing the working frequency by shortening
+the critical path.
+Global Optimization Method: We followed the method pro-
+posed in [13] to implement the second architecture of the Galois
+multiplier. This method transforms all the involved multipli-
+cations into linear combinations of the input bits. Since 0’s
+in rot[a] do not contribute to the ﬁnal product, and all the
+bit-wise executions are in binary, one row in the ﬁnal result
+could be simpliﬁed to at most 7 XOR executions of the input
+bits (b0 + b1 + · · · + b7). Furthermore, different bits of rot[a]
+may share a common signal, which can be one bit of the
+input or a logic combination of several input bits. Thus, we
+can further optimize our Galois ﬁeld multipliers by ﬁnding the
+shared signals ﬁrst to produce the common partial sums and
+then reuse the partial sums to reduce the number of XOR gates.
+This method not only reduces the latency by allowing the Galois
+multipliers to complete the multiplication in one cycle but also
+reduces the delay further by shortening the critical path.
+V. IMPLEMENTATION AND COMPARISON
+We have implemented the proposed HQC encoder of Fig. 1
+using the column-based schoolbook multiplication (Arch. I) and
+globally optimized Galois multiplication (Arch. II) for three
+security levels of HQC on FPGA. The two encoder architectures
+are coded in VHDL and veriﬁed by Modelsim before they are
+implemented on the Artix-7 xc7a200t-3 FPGA through Vivado
+2020.2. The hardware implementation results and performance
+metrics are shown in Table I.
+As shown in Table I, for both Arch. I and Arch. II, LUT
+and FF usages of the LTE encoder increase with higher security
+levels due to longer codewords. Also, the latency extends as
+morebytesaregeneratedbytheReed-SolomonandReed-Muller
+encoders since the LTE encoder processes one byte at a time.
+For hqc-128 and hqc-256, Arch. I uses less LUTs than Arch.
+II because its Galois multipliers only use 1-bit registers and
+XOR gates, while Arch. II has more XOR gates. Arch. I also
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 10:43:37 UTC from IEEE Xplore.  Restrictions apply. 

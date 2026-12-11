@@ -1,0 +1,142 @@
+(IJACSA) International Journal of Advanced Computer Science and Applications, 
+Vol. 8, No. 5, 2017 
+238 | P a g e  
+www.ijacsa.thesai.org 
+correspond to higher values of c and r respectively. The hash 
+procedure is as follow: first, to get a fixed size message, the 
+input message is padded. Then, five internals steps are applied 
+for each round. Finally, the squeezing phase occurs. The 
+sponge function is composed of two phases: Absorbing and 
+squeezing phases. Figure 1 shows the Sponge Function. 
+ 
+Fig. 1. Sponge Function 
+The state is composed of an array of 5×5 lanes. w is a 
+length of lane, when w {1, 2, 4, 8, 16, 32, 64}, and (b = 25w). 
+The sponge construction is applied to KECCAK-f, so we 
+applied the padding to the message input for obtaining the 
+KECCAK-f [r,c]. With c is capacity and r is bitrate. All the 
+operations on the indices are done modulo 5. A signify the 
+complete permutation state array, and A[x,y] show a particular 
+lane in that state. The intermediate variables are B[x,y], C[x] 
+and D[x]. RC[i] present the round constants. While the 
+constants R[x,y] are the rotation offsets. The binary cyclic shift 
+operation is indicated by Rot (w,r). The bit is shifted by 
+position i to position i + r (modulo the lane size). The constants 
+R[x,y] are the cyclic shift offsets and are specified in Table 1. 
+TABLE I.  
+CONSTANTS R[X,Y] OF KECCAK ALGORITHM 
+ 
+X=3 
+X=4 
+X=0 
+X=1 
+X=2 
+Y=2 
+25 
+39 
+3 
+10 
+43 
+Y=1 
+55 
+20 
+36 
+44 
+6 
+Y=0 
+28 
+27 
+0 
+1 
+62 
+Y=4 
+56 
+14 
+18 
+2 
+61 
+Y=3 
+21 
+8 
+41 
+45 
+15 
+Table 2 shows the constants rounds RC[i]. These values are 
+specified in hexadecimal notation for lane size 64. The hash 
+function KECCAK-f consists of 24 rounds, there are identical. 
+The process for each round has had five steps: Theta (),     
+Rho (ρ), Pi (π), Chi (χ) and Iota (). They feature simple logical 
+operations and permutations of the state bits. Should be noted 
+that the initial state is all zero and in each round, the introduced 
+data is mixed with the current state. 
+TABLE II.  
+VALUE OF RC[I] CONSTANT 
+RC[0]   0x0000000000000001 
+RC[12]   0x000000008000808B 
+RC[1]   0x0000000000008082 
+RC[13]   0x800000000000008B 
+RC[2]   0x800000000000808A 
+RC[14]   0x8000000000008089 
+RC[3]   0x8000000080008000 
+RC[15]   0x8000000000008002 
+RC[4]   0x000000000000808B 
+RC[16]   0x800000000000808B 
+RC[5]   0x0000000080000001 
+RC[17]   0x8000000000000080 
+RC[6]   0x8000000080008081 
+RC[18]   0x000000000000800A 
+RC[7]   0x8000000000008081 
+RC[19]   0x800000008000000A 
+RC[8]   0x000000000000008A 
+RC[20]   0x8000000080008081 
+RC[9]   0x0000000000000088 
+RC[21]   0x8000000000008080 
+RC[10]   0x0000000000008082 
+RC[22]   0x0000000080000001 
+RC[11]   0x000000080000000A 
+RC[23]   0x8000000800008008 
+ step: 
+C[x]=A[x,0]
+A[x,1]
+A[x,2]
+A[x,3]
+A[x,4]
+D[x]=C[x-1]
+rot(C[x+1],1)
+A[x,y]=A[x,y]
+D[x]
+
+
+
+
+
+
+      (1) 
+ and  steps: 
+B[y,2 x+3 y]=rot(A[x,y],r[x,y])                                      (2) 
+ step: 
+A[x,y]=B[x,y]
+((notB[x+1,y]) and B[x+2,y])
+
+         
+(3) 
+1 Step: 
+A[0,0]=A[0,0]
+RC
+
+                                                        (4) 
+B. Fault Injection Attacks 
+Among the techniques that can break the cryptographic 
+algorithms, we find the fault injection attacks. This technique is 
+to inject one or several faults during the hash process and to 
+use the erroneous output to extract the secret information. 
+III. 
+KECCAK IMPLEMENTATION 
+A. Implementation details of KECCAK 
+Figure 2 shows the block diagram of proposed KECCAK 
+architecture. This architecture takes 1600-bit for the inputs 
+data. Then it performs the padding operation and the hash 
+process. The output data is 512-bit. 
+The architecture of KECCAK consists of four modules: (1) 
+the Input/Output Interface, (2) the Control Unit, (3) the Padder 
+Unit, and (4) the KECCAK Round. 

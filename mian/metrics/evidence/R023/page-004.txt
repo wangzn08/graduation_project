@@ -1,0 +1,76 @@
+Information 2023, 14, 475
+4 of 15
+of 9.38 Gbps. Furthermore, the efﬁciency of this design was measured and found to be
+8.17 Mbps/Slice. In [31], the authors suggested a new approach for implementing the
+Keccak method with an output size of 512 bits. The authors evaluated the performance of
+the presented design on the Virtex-5 FPGA device. In this implementation, for an output
+size of 512 bits, the Virtex-5 FPGA needed 2326 slices and operated at a clock frequency
+of 306 MHz. This design earned a throughput score of 5.56 Gbps and an efﬁciency score
+of 2.40 Mbps/Slice. The study [32] presented a new design for implementing the Keccak
+design with an output size of 512 bits. In this implementation, the Virtex-5 FPGA required
+1163 slices and operated at a clock frequency of 273 MHz. This design earned a throughput
+score of 7.80 Gbps. Also, the efﬁciency score of this design reached 6.06 Mbps/Slice.
+Table 1 includes the Keccak algorithm with recently published methods. Most previ-
+ous works on the Keccak algorithm have primarily focused on utilizing the classic 64-bit
+RC generator. However, this work aims to improve upon these existing approaches by
+introducing an optimized RC generator that signiﬁcantly reduces its size. The primary
+objective of this study is to compare the performance metrics, speciﬁcally the efﬁciency
+and the throughput, with the enhanced RC generator integrated into the Keccak algorithm.
+By reducing the size of the RC generator, the proposed optimization technique aims to
+achieve superior performance results compared to previous investigations. The ﬁndings
+of this study demonstrate that the proposed optimization technique surpasses the perfor-
+mance measures achieved by previous approaches. The results of this study suggest that
+the optimized RC generator can serve as a promising strategy for FPGA boards.
+Table 1. Outline in the recent publications for the Keccak algorithm.
+Study
+Output Size
+RC Generator
+FPGA
+[26]
+512
+64
+Virtex-5
+[27]
+512
+64
+Virtex-7
+[28]
+512
+64
+Virtex-5 and Virtex-6
+[29]
+512
+64
+Virtex-5, Virtex-6, and Virtex-7
+[30]
+512
+64
+Virtex-5, and Virtex-6
+[31]
+512
+64
+Virtex-5
+[32]
+512
+64
+Virtex-5
+3. Keccak Outline
+In the context of the NIST hash function competition [33], the SHA-3 family of crypto-
+graphic hash functions was developed. It was developed as an alternative to the SHA-2
+family, which is commonly used, to provide enhanced security together with enhanced
+performance features. The Keccak family has a total of four different hash functions, which
+are referred to as Keccak-224, Keccak-256, Keccak-384, and Keccak-512, respectively. These
+functions are all supported by the same fundamental framework, which is referred to as the
+sponge construction [34]. The sponge construction is a ﬂexible framework that enables the
+production of hash values of varying lengths. It is ideal for a wide variety of applications
+because of these features. The key concept behind the sponge construction is the use of
+a state represented as a two-dimensional array of bits. The state is divided into bitrate
+(r) and capacity (c). The input message is processed in blocks of size r, and the internal
+state is updated accordingly. The capacity serves as a buffer to introduce non-linearity and
+enhance the security properties of the algorithm.
+As shown in Figure 1, the Keccak hash functions operate in two main phases: the
+absorbing and squeezing phases. The input message is absorbed into the state using the
+sponge construction in the absorbing phase. This phase prepares the input data by applying
+the f function, which incorporates bitwise operations, modular addition, and rotation
+operations to introduce diffusion and confusion. In the squeezing phase, the desired hash
+output is obtained by repeatedly squeezing blocks of data from the state.

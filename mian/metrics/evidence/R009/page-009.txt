@@ -1,0 +1,100 @@
+A High Speed KECCAK Coprocessor for Partitioned NSP Architecture
+515
+The four master keys are stored in the four consecutive addresses of
+Master Key Memory (MKM). The MKM is an isolated memory space
+placed inside the conﬁdential area of NSP. The PE has an access in the
+address line of MKM but the proposed partitions ensure that no physical
+data line is established between the processor area and the conﬁdential area,
+which enforces a prevention from all processor related attacks. DPC is a
+custom IP connected as slave component of PE through AXI bus. The PE
+has an access into 8-bit slave register of DPC named as DPC SREG(7:0).
+The least three signiﬁcant bit of DPC SREG(2:0) are connected with Mas-
+ter Key Memory (MKM). The MKM(2) is 1 for memory writing opera-
+tion and 0 for memory reading operation. MKM(1:0) decides the address
+of four keys such as 00 for client write MAC key, 01 for client write key,
+10 for server write MAC key, and 11 for server write key. DPC SREG(3),
+DPC SREG(4) and DPC SREG(5) are connected to the enable line of RSA
+block, SHA block and AES block respectively. DPC SREG(6) connected with
+the selecting input of MUX hash to decide whether the hash value will be stored
+into master key memory for master key gen process or into shared memory for
+Hash process. The DPC SREG(7) is connected with the selecting input of
+MUX en to decide whether data input of encryption block comes from RNG
+block for pre masterkey gen process or from shared memory for encryption
+process. In Table 1 the DMA addresses and the value of DPC SREG(7:0)
+are shown for 4 diﬀerent operations such as Pre master key Generation,
+Master Key Generation, Encryption and Hash.
+Table 1. DMA addresses & control signals
+Proc name
+DMA
+DMA
+MUX en MUX hash RSA en SHA en AES en MKM
+TxAddr
+RxAddr
+w¯r:ad(1:0)
+Pre master key
+gen
+×
+Pre master 1
+0
+1
+0
+0
+× × ×
+Master key gen
+Pre master ×
+×
+1
+1
+0
+0
+1 0 0
+(cl wr mac key,
+Pre master ×
+×
+1
+1
+0
+0
+1 0 1
+ser wr mac key,
+Pre master ×
+×
+1
+1
+0
+0
+1 1 0
+cl wr key
+ser write key)
+Pre master ×
+×
+1
+1
+0
+0
+1 1 1
+Encryption
+Plain text
+Cipher text 0
+0
+0
+0
+1
+0 0 0
+Hash
+Plain text
+Hash text
+0
+0
+1
+0
+0
+0 1 0
+5
+Implementation and Results
+The proposed KECCEAK architectures are implemented in Artix-7 (XC7A100T,
+CSG324) FPGA platform using Vivado 2015.2 design Suite. The folded archi-
+tecture achieves 16.49 Gbps throughput which becomes almost double for LU2
+architecture. The Folded and LU2 KECCAK achieves better throughput than
+[1–11,13]. Table 2 shows, the two stages pipeline adopted in PP2-LU2 archi-
+tecture achieved better throughput than fastest KECCAK till date proposed in

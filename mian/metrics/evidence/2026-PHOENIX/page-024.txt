@@ -1,0 +1,63 @@
+24
+PHOENIX: Crypto-Agile Hardware Sharing for ML-KEM and HQC
+FFTLCH and an offload to reduce the latency of the entire polynomial multiplication, but
+these two operations must be performed separately between the memory-up (MU) and
+memory-down (MD) blocks in order to be parallelized. To do this, we offload the first
+polynomial A into MU, perform FFTLCH on A and, at the same time, we offload the second
+polynomial B into MD. After the second FFTLCH operation on B, PWMLCH is done and the
+result, stored in MU, is interpolated back with IFFTLCH. Finally, the output is transferred
+from MU to the processor’s main memory, where it is decoded and converted back to the
+original polynomial basis.
+Integration in ML-KEM is different, for two reasons: first, keys are stored in the NTT
+domain, and second, we must multiply matrices and vectors of polynomials. This does
+not favour a monolithic hardware-based operation integration, so the overall acceleration
+factor is heavily influenced by continuous interoperability and data exchange between
+hardware and software. We mitigate this with vector operations for Phoenix in §6.1.1.
+(For HQC, we optimise at the level of data representation instead, without adding new
+hardware operations to Phoenix.)
+6.1.1
+Array-Array Polynomial Multiplication in ML-KEM
+Given two k-vectors ˆa0 = (ˆa00, . . . , ˆa0k−1) and y = (y0, . . . , yk−1) of polynomials, with the
+elements of ˆa0 in the NTT-domain (and k depending on the ML-KEM security level), we
+can compute t0 = a0 · y as
+t0 = NTT−1(ˆa0 · ˆy)
+(10)
+which first computes the polynomial vector ˆy = NTT(y), then the scalar product ˆt0 = ˆa0·ˆy
+using PWM, before interpolating it back in the original polynomial domain to get the
+result t0. In fact, this scalar product is the sum of all the PWM operations between
+corresponding elements of the input vectors:
+ˆt0 = ˆa0 · ˆy =
+Xk−1
+i=0 ˆa0i ×P W M ˆyi
+(11)
+This sum corresponds to the accumulation phase of all the temporary PWM results.
+In a traditional NTT integration approach, the accumulation phase is performed in
+software with PWM in hardware.
+In this scenario, an NTT accelerator receives the
+polynomial pair to be multiplied and stores back the result, with this process repeated k
+times.
+We can do better in Phoenix by exploiting the large available amount of memory
+(imposed by the long polynomials in HQC) to perform polynomial vector multiplication.
+To this end, we add three further operations in the Control Unit of our accelerator: kNTT,
+kPWM and kACCUMULATE, together with some support functions at the hardware-software
+interface level to read and write data structures such as polynomials and polynomial
+vectors. The opcodes for these “vector” operations appeared in Table 6 above.
+Given two polynomial vectors already offloaded in the Phoenix memories, we can
+use these vector instructions to compute entirely in hardware at each ML-KEM security
+level (equation (11)).
+For example, given a matrix ˆA and a polynomial k-vector ˆy,
+the matrix-vector product t = ˆAy can be computed using k vector-vector polynomial
+multiplications:
+ˆt = ˆAˆy =
+k−1
+X
+j=0
+k−1
+X
+i=0
+ˆaji ×P W M ˆyi .
+6.1.2
+Alternative data representation for HQC
+We can optimize the use of AFFT in HQC by changing the data representation of the
+private and public keys to the FAFFT domain.
+(This is compatible with any HQC

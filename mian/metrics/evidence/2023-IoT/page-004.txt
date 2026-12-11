@@ -1,0 +1,148 @@
+TABLE I
+TOTAL CYCLE COUNT AND SHARE OF IMPORTANT FUNCTIONS OF THE NIST C REFERENCE IMPLEMENTATION ON THE RISC-V, N.A. (NOT
+APPLICABLE) REFERS TO FUNCTIONS WHICH ARE NOT USED IN THIS STEP.
+Function
+Keygen Cycles
+Encaps Cycles
+Decaps Cycles
+Total
+5609k
+13850k
+19903k
+Arithmetic in R
+1540k (27.46%)
+3448k (24.9%)
+4989k (25.1%)
+- Vect Mul
+1528k
+3413k
+4942k
+- Vect Add
+12k
+35k
+47k
+SHAKE
+1854k (33.05%)
+5007k (36.15%)
+5414k (27.2%)
+- Keccak State Permute
+1744k
+4626k
+5005k
+- Keccak Inc Squeeze
+103k
+131k
+154k
+- Keccak Inc Absorb
+7k
+250k
+255k
+RS-RM Code
+n.A.
+26k (0.18%)
+1440k (7.24%)
+- RS-Encode
+n.A.
+26k
+26k
+- RS-Decode
+n.A.
+n.A.
+56k
+- RM-Decode
+n.A.
+n.A.
+1358k
+Sampling
+81k (1.44%)
+155k (1.1%)
+236k (1.18%)
+Memory-Operation
+2071k (36.92%)
+5068k (36.59%)
+7175k (36.05%)
+- memcpy
+2045k
+5021k
+7092k
+- memset
+26k
+47k
+83k
+Rest
+63k (1.12%)
+146k (2.17%)
+649k (3.26%)
+- unsigned division
+49k
+100k
+151k
+- gf mul
+n.A.
+20k
+162k
+Keccak’s permutation function in (2) is the computational
+core of the sponge construction in SHA3 and consists of
+bitwise AND, XOR, and rotate operations on the 25 lanes
+of 64 bits each. The major bottleneck in this permutation is
+the interdependence of the intermediate results which causes
+the contents of the processor registers to be swapped with the
+main memory multiple times during the execution of one of
+the 24 rounds.
+The large overhead of the memory operations in (3) is driven
+by two reasons. First, the RISC-V core supports only one
+outstanding memory read or write access at a time. It waits
+for a slave response before continuing the program execution.
+Second, the reference implementation is not optimized for
+low memory usage, e.g., it often stores multiple copies of
+temporary results, initializes a larger number of arrays, or
+copies parts of arrays to different memory locations.
+TABLE II
+STACK MEMORY AND CODE-SIZE OF THE NIST C REFERENCE
+IMPLEMENTATION OF HQC-128 ON OUR RISC-V CORE.
+Keygen
+Encaps
+Decaps
+Code Size
+10.798 KB
+17.015 KB
+22.378 KB
+Stack Memory
+53.018 KB
+68.714 KB
+77.762 KB
+C. Software Optimization
+In multiple functions, the reference implementation uses
+non-optimal data-types which increases the number of required
+memory accesses and processor instructions. An example of
+this is the comparisons in Step 16 of Fig. 1, which are
+performed on a byte boundary rather than a processor word
+boundary. The memory footprint and computation time was
+further improved by removing redundant arrays which often
+get initialized with zeroes or are the target of memcpy
+operations. The operations are performed with pointers in-
+stead. For the remaining memory operations, the time required
+for memcpy and for array initialization via memset were
+accelerated by using the DMA controller of the platform.
+D. Instruction Set Extension
+The bottleneck of RS-Encoding and -Decoding is caused
+by the multiplication in F28. This operation has only three
+operands, including the generator polynomial, and one return
+value with the size of one byte each. A F28-Unit is added to
+the RISC-V core which is able to perform the operation shown
+in Equation 1, where a = (a15, · · · , a0) and b = (b7, · · · , b0)
+are the input operands, and d = (d14, · · · , d0) is the output.
+This unit is made accessible via both an R-type and an I-type
+custom instruction, where register rs1 is used as operand a,
+register rs2 respectively the immediate value imm is used as
+operand b, and the output d is stored in register rd.
+(a15 · x7 + · · · + a8 · x0) · (b7 · x7 + · · · + b0 · x0)
++(a7 · x7 + · · · + a0 · x0) ⇒(d14 · x14 + · · · + d0 · x0) (1)
+Using these custom instructions, a multiplication in F28 is
+performed within four clock cycles.
+E. Loosely-Coupled Accelerators
+Fig. 4 shows the block diagram of the loosely-coupled
+HQC accelerators. To enable parallel calculations between
+the processor and the accelerator, the accelerator has both
+an AXI slave and an AXI master interface and fetches its
+calculation inputs (e.g. the polynomials) from the processor’s

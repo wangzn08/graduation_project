@@ -1,0 +1,69 @@
+20
+Racing BIKE: Improved Polynomial Multiplication and Inversion in Hardware
+where rbin = r −2 and Lschool =
+ r
+b
+
+· (
+ r
+b
+
++ 3) + 1. Note, Equation 4 describes just an
+approximation of the required clock cycles since the implementation from [RBMG21] is
+highly optimized to the use-case of BIKE. However, compared to the dominant term
+ 2·r−1
+s
+
+·
+ r
+b
+
+from Equation 3, our inversion module has an extra parameter s, allowing to
+achieve more optimized conﬁgurations.
+In Table 4, we present results for the light-weight (s = 1) and high-speed (s = b)
+conﬁguration as well as the design with the best area-time product. For comparison
+with the area cost, we report a conﬁguration targeting the number of clock cycles of the
+approach from [RBMG21]. While ﬁnishing the inversion with the same amount of clock
+cycles, Table 4 shows that the inversion module based on the extGCD achieves a smaller
+footprint. This implies that the extGCD implementation results in a better area-time
+product. We note that the inversion based on Fermat’s little theorem always requires a
+dense polynomial multiplier, which increases the area cost notably. For the design with
+the best area-time product, our approach consumes roughly twice the amount of logic but
+ﬁnishes the inversion with only one sixth clock cycles setting b = 32.
+While writing this article, Deshpande et al. [DdPM+21] presented a hardware imple-
+mentation of Bernstein and Yang’s inversion algorithm for computing the modular inverse
+for integers. Their implementation targets integer sizes of 255 bits to 2 048 bits which
+requires units for integer additions with carry logic. Since we compute the inverse of bit
+polynomials of at least 12 323 bits and perform carry-less additions, i.e., the XOR operation,
+the two implementations target diﬀerent applications, and a comparison of performance
+numbers would be misleading.
+Additionally, referring to the sequential design of [DdPM+21], they always compute
+the control bits for only one divstep and update the integers with one divstep. This
+corresponds to the conﬁguration of s = 1 in our design introduced in Section 3.4. Hence,
+our inversion module provides more conﬁgurations allowing to ﬁnely adapt to various
+circumstances.
+4.4
+Key Generation
+We report implementation results for stand-alone key generation modules in Table 5 and
+compare them to the key generation module from [RBMG21]. We evaluate our designs
+only on the key generation because the polynomial inversion module is used solely in this
+KEM operation. Because our design is based on the extGCD instead on Fermat’s little
+theorem, we do not install a dense polynomial multiplier that is required for the inversion
+with Fermat’s little theorem. Instead, we use a sparse multiplier which is far more eﬃcient
+(in both area and latency) than the dense multiplier in the key generation (cf. Table 3).
+Although the module of key generation consists of various components, including the
+PRNG based on SHAKE256, the main operations occur in the inversion module and the
+multiplier.
+As described before, both designs perfectly scale with the bandwidth parameter b while
+the inversion module provides an additional conﬁguration via the step size s. Nevertheless,
+for each b ∈B, we only pick two conﬁgurations for the inversion: (1) setting s = b which
+results in the fastest conﬁgurations we can achieve, and (2) instantiating the inversion
+module with the lowest AT product determined in Section 4.3.
+The fastest key generation, that we can implement with our approaches, is obtained
+for b = s = 128. The key generation only takes 484 µs but requires over 25 000 slices. The
+maximum frequencies for the designs with b = 128 are slightly higher than for b = 64
+because the parameter d is decreased to d = 1. We decided to synthesize these designs
+for d = 1 since otherwise the critical path for the computation of the control bits would
+drastically increase. Note, the results for b = 64 and b = 128 for the designs adjusted to
+the best AT product achieves roughly the same performance because b is doubled while s
+is halved. Therefore, the design for b = 64 is more eﬃcient due to the lower footprint.

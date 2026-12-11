@@ -1,0 +1,76 @@
+10
+N. Pandey et al.
+Table 2: A brief comparison of key architectural features for our proposed de-
+signs against the related works. HW: Hardware; HW-SW: Hardware-Software
+Codesign, HLS: High-Level Synthesis.
+Design
+Method
+Multiplier
+Type
+Parametric
+BRAM-
+optimised
+Max Data Width
+Supported
+[4]
+HLS
+HLS-generated
+No
+No
+64
+[12]
+HW
+Sparse-Dense
+No
+No
+128
+[24]
+HW-SW
+Sparse-Dense
+No
+No
+64
+[7]
+SW
+Sparse-Dense
+No
+No
+128
+[23]
+HW-SW
+FAFFT/NTT
+No
+No
+32
+Ours
+HW
+Sparse-Dense
+Yes
+Yes
+Flexible
+utilization that typically accompanies larger values of W, thereby maintaining
+manageable area overhead.
+While our architecture supports arbitrary datapath widths, we evaluate con-
+figurations with W = 128, 256, 512, and 1024 in this work. To ensure a fair
+comparison with prior implementations, we construct analogous design variants.
+First, in Tables 7 to 9, we compare standalone modules for key generation, encap-
+sulation, and decapsulation against designs that similarly provide independent
+primitives. Subsequently, in Table 10, we compare our unified design, which in-
+tegrates all primitives and shares common modules across operations, against
+comparable unified implementations from the literature. In both cases, several
+of our W configurations achieve superior performance in terms of timing, area
+(logic and memory resources), and Area-Time Product.
+Our work moves beyond fixed-objective designs by introducing a unified ar-
+chitecture with a synthesis-time configurable performance parameter W. This
+parameterizability enables a single hardware design to address diverse deploy-
+ment scenarios, ranging from ultra-compact implementations targeting mini-
+mal resource utilization to high-throughput configurations optimized for perfor-
+mance.
+4
+Proposed Hardware Accelerator for HQC
+In the following subsections, we present a detailed description of our hardware
+design for different modules in HQC. Specifically, we focus on the optimizations
+incorporated in the polynomial multiplier, fixed weight vector generator and
+the modules for encryption and decryption. We integrate these to improve the
+overall performance of the Keygen, Encapsulation, and Decapsulation modules
+while allowing parametrized HQC operation.

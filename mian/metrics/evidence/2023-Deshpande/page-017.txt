@@ -1,0 +1,145 @@
+Table 11: encap module area and timing information, data based on synthesis results
+for Artix 7 board with xc7a200t-3 FPGA chip.
+Resources†
+Design
+Logic
+Memory
+F
+Cycles
+Time T x A
+(SLICES) (LUT) (DSP)
+(FF)
+(BR) (MHz)
+(cyc.)
+(ms)
+our encap module with encrypt
+hqc128
+1,400
+4,145
+4
+2,128
+13
+179
+33,438
+0.19
+262
+hqc192
+1,445
+4,278
+5
+2,412
+15
+182
+90,346
+0.50
+716
+hqc256
+1,625
+4,809
+5
+3,041
+15
+182
+177,154
+0.97
+1,582
+our encap module with parallel encrypt
+hqc128
+1,969
+5,828
+4
+2,531
+15
+179
+22,423
+0.13
+247
+hqc192
+2,174
+6,434
+5
+2,821
+17
+196
+57,314
+0.29
+636
+hqc256
+2,330
+6,898
+5
+3,417
+17
+196
+108,527
+0.55
+1,292
+hqc128 perf HLS∗[2]
+5,500
+16,000
+0
+13,000
+5
+151
+89,000
+0.59
+3,245
+hqc128 comp. HLS∗[2]
+2,100
+6,400
+0
+4,100
+5
+127
+1,500,000 12.00 25,200
+hqc128 optimized HLS∗[3]
+5,575
+16,487
+0
+13,390
+10
+152
+89,110
+0.59
+3,289
+hqc128 pure HLS∗[3]
+9,955
+29,496
+0
+26,333
+11
+148
+89,131
+0.59
+5,873
+† = Given resources does not include the area for SHAKE256 module, ∗= Target FGPA is Artix-7 xc7a100t-1
+HASH processor module in parallel to encrypt module to generate d. After the
+encryption of m we then use the HASH processor to compute K(m, c) to gen-
+erate the shared secret K. Our design is constant-time since all the underlying
+modules are constant-time and the control logic from the encap module does
+not depend on any secret input. Table 11 shows the results for the encap mod-
+ule with our encrypt and parallel encrypt. The area results do not include
+the SHAKE256 module because it is shared among all other primitives. We note
+that our hqc128 encap with parallel encrypt design runs at least 4.5× faster
+than existing hardware designs from the literature while using 64% lesser FPGA
+footprint. Hence, achieving the best Time-Area product. We highlight that this
+improvement comes mainly from our optimized encode, and poly mult hard-
+ware designs discussed in Section 2.2, and Section 2.1 respectively.
+2.6
+Decapsulation Module
+The decapsulate operation (shown in Algorithm 6) takes secret key (x, y), public
+key (h, s), ciphertext (c = (u, v)), d as an input and generates shared secret
+(K). Figure 9b shows hardware design the decap module. We use our decrypt
+module (described in Section 2.3) to decrypt the input ciphertext using secret key
+(y) and generate the m′. We then use encap module to perform re-encryption of
+m′ and generate u′, v′ and d′. We then pause the encap module to verify the u′,
+v′ and d′ against u, v and d. After the verification we set a signal (optional port
+mprime fail) if the verification fails. Irrespective of verification result we still
+continue with the generation of the shared secret K to maintain the constant-
+time behavior. Table 12 shows the results for the decap module using encrypt
+and parallel
+encrypt (for performing the rencryption). The area results do
+not include the SHAKE256 module because it is shared among all the primitives.
+When we compare our hqc128 decap with parallel encrypt design with the
+existing designs from literature, we note that our design runs at least 5.7× faster
+17

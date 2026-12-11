@@ -1,0 +1,79 @@
+B. ModiJi’ed Euclid’s algorithm 
+The hardware implementation of the modified Euclid’s aigo- 
+rithm is based on the work of [6], 
+with a pipeline structure. 
+Poiynomkds are sent serialiy to a Processing Element (PE). 
+‘The degree of the coefficient is implicitly given by its time of 
+arrha1 (from highest KJ iowest cw,%eietit). For example, rnul . 
+tipiication of equation ( ~ ~ 1 0  
+with (I -F x . a’> is performed 
+with the operator of Fig. 3, 
+Fig. 3. Pipeline mu!tip!icatior! 
+Table 2 shows &e data going though paths (i), (m), (d) and 
+(0) of figure 3. The input (i) is the concatenation of polyno- 
+mid ( h o [ X ] ,  IcnOijCl) (see Tabie I j, from the highest coeffi- 
+cient of Rn”[X] to the lowest coefficient of ho[m. 
+Those two 
+putynomiats -rue rtiultiplied by CL’ in (m), liie output of the 
+mullipiies, and are delayed by 1 cycle in (d). the output of the 
+register D. That mans that data in (m) are miitipkd by X mI- 
+ative to data in (d). Thus, data in the output (0) are the sum of 
+the data going through (d) and (m). namely h r r r [ ,  and 
+Rq[Xl. 
+Table 2: Sequence of computation - 
+In this table, the light grey is used for the coefficient of 9, 
+whiie dark grey are for the coefficients of X‘$ and above, i.e. 
+dummy coefficients since operations are modulo p. 
+The PE of the Euclid algorithm described in [6] has been 
+niodilfed slightly to perform dso iterations of type a. A design 
+of this RS decoder using VHDL synthesis gives an additional 
+hardware cost of 20%, including control processes and man- 
+agement of the polynomial degree. 
+v. CONCLUSION 
+In this paper, we have presented the basics of an adaptive 
+Reed-Soilomon decoder architecture. We have modified the 
+classical decoder architecture to allow the correction of any 
+set of n errors. 0 erasures, while keepins c = I- - (U +2b! con- 
+trol symbols. The decoding strategy combined with the a pos- 
+teriori evaluation of the decoding result gives significant 
+improvement on the erasure&error correction and control 
+check capabilities of the code. It allows to emulate a decoding 
+process with a total amount of “virtual” redundant symbols r‘ 
+greater than I: 
+The additional hardware cost for the decoding process (Le., 
+Euclid‘s algorithm) is 20%. The hardware cost of the “decod- 
+ing strategy” and “final decision” depend on the type of reIi- 
+ability of the received syinbols (from 8 simple scalar to a 
+complete matrix of pairwise probabilities) and the require- 
+ment of rile application. 
+This type Of decoding can be very useful to iiilpiove the effec- 
+tive transmission rate of an ARQ protocol trarisrnission (a 
+wireless local area network for exmipfe), since part of lhe 
+transmission errors are directly and reliability correc.ted. 
+REFERENCES 
+[I] K. Suiighoon, S. Hyunchul, “An area-effichit VLSl architecture 
+of a Reed-Solomon decoder/encoder for digitai VCRs”. IEEE 
+Trans. un Consumer Eiezlronics, voi, 43, n”4, Nov. 1997, pp. 
+{Z] A.J. McAaley, “Re’\e:lable 
+broadbasd comniunication using a burst 
+erasure comcting code”, Coniputer Conimunication Revicw, 
+vol. 20,n04, 
+Sep. 1990, pp. 297-306. 
+[3] Moon-Ha-Lee, Seung-Bne-Choi, Jin-Su-Chang, “A high speed 
+Reed-Solomon decoder”, IEEE Trans. on Consumer Elcctronics, 
+[4] 0. 
+Kyutaeg, S. Wonyong, “An efficient Reed-Solomon decoder 
+VLSl with erasure correction”, 1997 IEEE Workshop on Signal 
+Processing Systems, SiPS’97, pp.193-201. 
+[5] R.J. McEliece, ‘The theory of information and coding: a mathe- 
+matical framework for communication”, Reading, MUS.: Addi- 
+son-Wesley Pub. Co., Sene “Encyclopedjti of mniliernaiics arid 
+its applications”, 1977 
+IS] M. Shao, T.K. Trumg, “A ‘lLS1 design OT a pipelhe Reed- 
+Soloilion decoder”, IEEE Trms. on Compilkrs, vol C-34, 
+n*5, 
+10 19-27. 
+vol. 41, NOV. 1995, pp. 1142-9. 
+May 19R5, pp. 393-403. 
+239 
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 11:07:19 UTC from IEEE Xplore.  Restrictions apply. 

@@ -1,0 +1,522 @@
+{
+  "paper": {
+    "paper_id": "R115",
+    "title": "Architecture for a low complexity rate-adaptive Reed-Solomon encoder",
+    "source_pdf": "references/RS/R115-1995.pdf",
+    "source_sha256": "33bc02217f5528abf8a3e615ecb987b0238ef0da501e69a4d6f1043f8343f987",
+    "pdf_pages": 5,
+    "tables": 0,
+    "rows": 0,
+    "metric_cells": 0,
+    "source_statements": 38,
+    "scanned_pages": [],
+    "bibliography_count": 1,
+    "record_status": "source_statements_available"
+  },
+  "tables": [],
+  "measurements": [],
+  "bibliography": {
+    "1": {
+      "reference_key": "1",
+      "bibliography_text": "3. Hsu, LS. Reed, T.K. Truong, K. Wang, C.S. Yeh, and L.J. Deutsch, “The VLSI implementation of a Reed-Solomon encoder using Ber- lekamp’s bit-serial multiplier algorithm,” IEEE Trans. Computers, vol. 33, pp. 96911, Oct. 1984. N. Zierler and J. Brilluart, ‘*On primitive trinomials (mod 2);’ Inform. and Contr., vol. 13, pp. 541-554, 1968. Zndex Terms-Parallel algorithms, parallel minimal norm method, tridiagonal linear system, row-oriented ortbogonalizntion, structural orthogonality. Manuscript received July 31, 1992; revised Nov. 20, 1994. E. Dekker is with the Faculty of Applied Physics, Technical University of Delft, Lorentzweg 1.2628 CY Delft, The Netherlands. L. Dekker is with the Faculty of Technical Mathemtics and Compuer Sci- ence, Technical University of Delft, Mekelweg 4, 2628 CD Delft, The Nether- 1and.S. IEEECS Log Number C95058. 0018-9340/95$04.00 Q 1995 IEEE",
+      "matched_archive_ids": [],
+      "match_method": null
+    }
+  },
+  "source_statements": [
+    {
+      "paper_id": "R115",
+      "pdf_page": 1,
+      "bbox": [
+        104.4000015258789,
+        109.22581481933594,
+        308.545654296875,
+        246.01734924316406
+      ],
+      "text": "[I41 G.S. Taylor, ”Compatible hardware for division and square root,” Proc. \nFifh IEEE Computer Arithmetic Symp., pp. 127-134. 1981. \n[ 151 G.S. Taylor, “Radix-I6 SRT dividers with overlapped quotient selection \nstages,” Prac. Seventh IEEE Computer Arithmetic Symp., pp. 64-73, \n1985. \n[I61 T.D. Tocher, ’Techniques of multiplication and division for automatic \nbinary computers.” Quarter 1. Mech. App. Math., vol. 2, pt. 3, pp. 364- \n384,1958. \n[I71 T.E. Williams and M.A. Horowitz, “SRT division diagrams and their \nusage in custom integrated circuit design for division:’ Stanford Univ., \nTechnical Report CSL-TR-87-326,1986. \n[I81 T.E. Williams and M.A. Horowitz, “A zero-overhead self-timed 160-11s \n54-b CMOS divider,” IEEE J. Solid-State Circuits, vol. 26, pp. 1,651- \n1,661, 1991. \n[I91 D. Zuras and W. McAllister, “Balanced delay trees and combinatorial \ndivision in VLSL” IEEE J. Solid-State Circuits, vol. 21, pp. 814-819. \n1986. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R115",
+      "pdf_page": 1,
+      "bbox": [
+        315.6000061035156,
+        250.03875732421875,
+        521.2799682617188,
+        331.2392272949219
+      ],
+      "text": "A Reed-Solomon (RS) code is a multiple-error-correcting code. It \nis also a maximum distance code: No code having the same block \nlength and code rate can have a larger minimum distance than an RS \ncode [2]. The multiple-error-correcting capability of RS codes has \nbeen used in many practical applications. Examples of important \npractical applications include magnetic and optical storage systems, \nspace and mobile communications, etc. \nAn (n, k) RS code with symbols from a finite field consists of k \ndata symbols and n - k parity symbols, and can correct a maximum of \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R115",
+      "pdf_page": 1,
+      "bbox": [
+        315.79931640625,
+        434.86944580078125,
+        521.8738403320312,
+        604.36083984375
+      ],
+      "text": "In (l), yis a primitive nth root of unity in GF(2”’) and b is an integer \nconstant. \nThe calculation of the parity symbols requires multiplications in the \nfield GF(2’”). The complexity of an RS encoder depends mainly on the \nassociated multiplication circuitry. A parallel-type multiplier usually \nrequires O(m*) two-input AND gates and XOR gates; however, the \ncircuit complexity of a bit-serial multiplier is only O(m) [3], [4], [5]. \nUsing Berlekamp’s bit serial multiplication algorithm an RS encoder \nhas been developed by Hsu et al. [6]. The encoder results in RS codes \nwith a fixed error correcting capability. A designer usually considers the \nworst possible channel condition to determine this capability. However, \nin many applications the channel remains in its worst state for only a \nsmall fraction of the total time of use. Thus it is advantageous to have \nan option to vary the number of redundant symbols. \nIn this article, we present a rate-adaptive RS encoder using a tri- \nangular basis multiplication algorithm. The encoder can provide code \nrates from unity to a minimum value determined by the associated \nhardware circuitry. The encoder is of low circuit complexity and \nsuitable for VLSI implementation. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R115",
+      "pdf_page": 1,
+      "bbox": [
+        321.3996887207031,
+        617.52587890625,
+        519.8135986328125,
+        633.0177001953125
+      ],
+      "text": "Manuscript received Feb. IO, 1993; revised Mar. 21. 1994. \nM.A. Hasan is with the Department of Electrical and Computer Engineer- \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R115",
+      "pdf_page": 2,
+      "bbox": [
+        104.5999984741211,
+        115.19152069091797,
+        520.7825927734375,
+        150.91761779785156
+      ],
+      "text": "The organization of this article is as follows. In Section 11, we \nB. Multiplication in GF(2'\") \nconsider &ngular basis and multiplication in GF(2'\"). In Section 111, \nPRoPosrrroN \nu, \nE GF(2m) and \nbe an \nmatrix with \na scheme for forming generator polynomials of RS codes is given and \na structure for a rate-adaptive RS encoder is presented. Finally, in \nand \n*Ow vectors U B 3  G B ,  \n\"') e:-'. Then \nis a \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R115",
+      "pdf_page": 2,
+      "bbox": [
+        117.5,
+        166.82615661621094,
+        520.6629638671875,
+        188.61231994628906
+      ],
+      "text": "Again, the calculation of the Hankel matrix constants can be im- \n'I' \nBAS'S AND MULTIPL'CATIoN \nplemented using an m stage LFSR initially loaded with L, since \nIN GF(2\") \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R115",
+      "pdf_page": 2,
+      "bbox": [
+        105.09974670410156,
+        229.2479248046875,
+        308.5614318847656,
+        276.24951171875
+      ],
+      "text": "over GF(2) so that GF(2'\") = GF(2)[x]/f(x). Then GF(2\") can be \nviewed as a vector space of dimension m over GF(2) and any ordered \nbasis A = (A\", AI, ..., A,I) \nis a vector A over GF(2\"') (or an m X m \nmatrix over GF(2) if each Ai is a column vector). B =AM is the vec- \ntor of another basis B iff the basis transformation matrix M is an \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R115",
+      "pdf_page": 2,
+      "bbox": [
+        105.4000015258789,
+        392.0844421386719,
+        176.1949920654297,
+        407.117919921875
+      ],
+      "text": "k-1 \nwith ho = 1 and hk = \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R115",
+      "pdf_page": 2,
+      "bbox": [
+        105.09907531738281,
+        573.355712890625,
+        308.82342529296875,
+        603.8495483398438
+      ],
+      "text": "where a satisfiesf(a) = 0. Then, field element representation with \nrespect to the corresponding triangular basis has the feature: \n- \na', = \ntj+z,..., ti+,) \nwith to = 1, tI = ... = tmI = 0, and \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R115",
+      "pdf_page": 2,
+      "bbox": [
+        316.30010986328125,
+        232.32615661621094,
+        520.5738525390625,
+        258.31787109375
+      ],
+      "text": "Given \nand b, \nthe product uv can be computed using the follow- \ning steps which apply triangular basis and require O(m2) arithmetic \noperations over the prime field GF(2). \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R115",
+      "pdf_page": 2,
+      "bbox": [
+        316.29998779296875,
+        302.8695373535156,
+        521.1393432617188,
+        342.4443359375
+      ],
+      "text": "EXAMPLE 1. Letf(x) be 1 + x' + x4, & = (I, 1, 1, 1) and a = (0, 1, 1, \n1). Then ?is= (1,0, I, 0) which is the 0th row of the corresponding \nHankel matrix U. Using (6), L14 = 1, Us = 1, and C/a = 0. Then \n= kB)' \n= (1,0,0, 0)' and a back transformation using (4) \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R115",
+      "pdf_page": 2,
+      "bbox": [
+        316.10003662109375,
+        355.8227233886719,
+        520.6244506835938,
+        478.6895446777344
+      ],
+      "text": "Note that 4 \nis required at Step 1 and a at Step 3. This feature \nmay reduce hardware cost in applications where several (say, s) mul- \ntiplications are to be performed simultaneously with one factor com- \nmon to all the multiplications; because s of each of Steps 3 and 4, but \nonly one of each of Steps 1 and 2 are to be implemented. Further- \nmore, at the output of Step 3 each product is available with respect to \nB. If these s products are to be added to obtain a single result, the \naddition operation can be performed with respect to B at Step 3 and \nthen the resultant sum can be transformed to the A basis coordinates \nat Step 4. Consequently, the total number of Step 4 reduces from s to \n1. This idea can be applied to develop area efficient architecture for \nVLSI design of RS encoder. \nC. Triangular and Dual Bases \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R115",
+      "pdf_page": 2,
+      "bbox": [
+        316.2998046875,
+        481.1262512207031,
+        520.5816650390625,
+        507.40435791015625
+      ],
+      "text": "The following theorem gives a condition under which the canonical \nand its triangular bases are dual to each other. The concept of dual basis \nhas been efficiently used to obtain finite field multipliers [3]. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R115",
+      "pdf_page": 2,
+      "bbox": [
+        316.29998779296875,
+        510.6806335449219,
+        519.9296264648438,
+        528.4259643554688
+      ],
+      "text": "THEOREM 1. Let A be the canonical basis, and B, its triangular basis \nas defined above. Then A and B are dual bases iff m is even and \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R115",
+      "pdf_page": 2,
+      "bbox": [
+        325.1000061035156,
+        653.1315307617188,
+        521.1959228515625,
+        673.0607299804688
+      ],
+      "text": "m T r ( 4  = O  means m iseven. Tr(2) =Tr(a) = OforO < I <  m - 2 \ngives hz+lm = 0 form < 2t c 2m-2, and h, \n= b= 1 which lead to (7). \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R115",
+      "pdf_page": 3,
+      "bbox": [
+        104.19999694824219,
+        111.88584899902344,
+        309.5506591796875,
+        174.2592010498047
+      ],
+      "text": "Examples of irreducible polynomials, for which the canonical and \nitstriangularbasesaredual,are 1 +x+x4, 1 +x+x6, 1 + x + 1 + x 6  \n+ g6, etc. To obtain a low complexity basis transformation circuitry, \nif an irreducible trinomial is chosen then the type of trinomial which \nresults such canonical and triangular bases is 1 + x + 1. \nThis type of \nirreducible trinomial does exist for certain m [7] and the correspond- \ning triangular basis is (a-l, a*’, aW3, \n.. ., I). \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R115",
+      "pdf_page": 3,
+      "bbox": [
+        104.59962463378906,
+        207.5319366455078,
+        308.5400085449219,
+        394.577392578125
+      ],
+      "text": "A rate-adaptive RS encoder can be seen as a fixed-rate RS encoder \ncapable of changing generator polynomials to provide variable re- \ndundancy in codewords. A structure for obtaining different generator \npolynomials will be discussed in the next subsection. Here we con- \nsider a fixed-rate RS encoder which supports pipeline and bit-serial \noperations. Fig. 1 shows such an encoder using the triangular basis \nmultiplication algorithm. More on its structure, complexity, and \ncomparison can be found in [I]. As an informal description of how it \nworks, note that the data sequence (Do, \nD,, ..., Dk-1) is shifted bit- \nby-bit into the encoder circuit and simultanwusly into the communi- \ncation channel with the switches SI and S2 at position P1. The in- \ncoming bit stream is first buffered into the m - 1 stage shift register \nbefore a block of m bits is loaded into the LFSR. The loading opera- \ntion corresponds to the formation of the 0th row of the Hankel matrix \nin the multiplication algorithm. The other rows are generated by the \nLFSR in the subsequent clock cycles. Module M, (0 S i S 2t - 1) \nperforms an inner product of two input vectors to implement Step 3 \nof the algorithm. As soon as the complete data sequence has entered \nthe encoder, both switches are placed at position P2. Over the next \n2cm clock cycles, the parity check symbols are transmitted by shifting \nthe contents of the registers. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R115",
+      "pdf_page": 3,
+      "bbox": [
+        104.89991760253906,
+        643.3201904296875,
+        308.1543273925781,
+        663.3792724609375
+      ],
+      "text": "Denote r, E (0, 1, 2. ..., r )  and C(i, x) as the redundancy and \ngenerator polynomial of the codeword @(i \n= 0, 1, . . .). Let the en- \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R115",
+      "pdf_page": 3,
+      "bbox": [
+        315.3999938964844,
+        138.438720703125,
+        519.7000122070312,
+        158.7991943359375
+      ],
+      "text": "clock cycles and mn > T;+l- F;+l 2 w;+l. The value of w;+l depends on \nhow the encoder forms G(i + 1, x). The latter, in this article, is \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R115",
+      "pdf_page": 3,
+      "bbox": [
+        315.5997619628906,
+        229.6012420654297,
+        519.7277221679688,
+        247.27735900878906
+      ],
+      "text": "For the sake of simplicity we take b = 1 and y= a in (I), where a is a \nroot \nof \nthe \npolynomial \ndefining \nthe \nfield. \nBecause \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R115",
+      "pdf_page": 3,
+      "bbox": [
+        315.799560546875,
+        428.0052490234375,
+        521.3475952148438,
+        493.7688293457031
+      ],
+      "text": "Equations (10) and (11) give a sequential scheme to obtain C(i + 1, x). \nWhen Ai-;= I ,  the coefficients of G(Z + 1, x) are obtained using only the \ncoefficients of G(i, x). On the other hand, when Ari = -1, the coeffi- \ncients of G(i + 1, x) are obtained using the next higher order coefficients \nof both G(i + 1, x) and G(i, x). Whether Ari = 1 or -1, a maximum of \none finite field multiplication and one addition is involved in obtaining \na coefficient of G(i + 1, I). \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R115",
+      "pdf_page": 3,
+      "bbox": [
+        315.7997131347656,
+        507.42926025390625,
+        519.9276123046875,
+        544.87744140625
+      ],
+      "text": "A structure for obtaining C(i + I, x) is shown in Fig. 2. It is di- \nvided into three main units-Root Generation Unit, Coefficient Up- \ndating Unit, and Coefficient Waiting Unit which are briefly described \nbelow. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R115",
+      "pdf_page": 4,
+      "bbox": [
+        112.0,
+        206.04840087890625,
+        307.36865234375,
+        233.22052001953125
+      ],
+      "text": "If Ari = 0, the LFSR is not clocked. Also if Ari > 0 (respectively \nAri< 0) the LFSR is clocked at F,,, [respectively m(r + 1) cycles \nafter F,+l]. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R115",
+      "pdf_page": 4,
+      "bbox": [
+        103.69947052001953,
+        456.98577880859375,
+        307.3460388183594,
+        520.8228759765625
+      ],
+      "text": "COEFFICIENT \nUPDATING UNIT. Depending on the position of the \nswitch, this unit performs the multiplication and addition opera- \ntions of (10) and (11) in bit-serial fashion. It consists of an adder \nand one pipeline bit-serial triangular basis multiplier with a la- \nrency of m clock cycles. The inputs to the multiplier are the ca- \nnonical basis coordinates of the generator polynomial coefficients \nand g y  generated by the Root Generation Unit. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R115",
+      "pdf_page": 4,
+      "bbox": [
+        111.99998474121094,
+        554.0909423828125,
+        307.438720703125,
+        564.8141479492188
+      ],
+      "text": "coordinates of Cq - j ( i )  for j = 0, 1, . . ., ri and I = 0, 1.2, . . .. Regis- \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R115",
+      "pdf_page": 4,
+      "bbox": [
+        111.99934387207031,
+        567.990966796875,
+        307.25732421875,
+        642.177490234375
+      ],
+      "text": "ters &, RI, . . ., R, and the Coefficient Updating Unit form a unidi- \nrectional ring. To obtain C(i + 1, x), the register contents are circu- \nlated once along the ring in a bit-serial manner starting one clock \ncycle after Fi+,. The circulation takes m(r + 1) clock cycles. The \nnew coefficients wait in this unit until a next update is required \n(the earliest update can strut at Fi+* if Ari+l # 0), and prior to the \ntime instant Ti+' the outputs of Ro, RI, ..., R,-, are down loaded to \nthe buffers which hold the generator polynomial coefficients. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R115",
+      "pdf_page": 4,
+      "bbox": [
+        314.3999938964844,
+        106.34845733642578,
+        518.760498046875,
+        135.14456176757812
+      ],
+      "text": "MODE 1. (Ari > 0) At the instant Fi+l, the switch is placed at position \nP3 and the output of the Root Generation Unit is updated from \naq to a++\" \n= aq .a which is done in one clock cycle. From the \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R115",
+      "pdf_page": 4,
+      "bbox": [
+        322.9996337890625,
+        136.14894104003906,
+        517.6542358398438,
+        156.69891357421875
+      ],
+      "text": "next cycle, the contents of the coefficient registers b, \nRI, ..., R, \nare shifted m(r+ 1) times to obtain G(i+l, x )  = (x+a';\")C(i, x ) .  \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R115",
+      "pdf_page": 4,
+      "bbox": [
+        314.3999938964844,
+        161.1072998046875,
+        518.464111328125,
+        178.48533630371094
+      ],
+      "text": "output of the Root Generation Unit is left unchanged. \nMODE 2. (Ari = 0) The coefficient registers are not shifted and the \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R115",
+      "pdf_page": 4,
+      "bbox": [
+        314.6000061035156,
+        182.8959503173828,
+        523.1084594726562,
+        212.07704162597656
+      ],
+      "text": "MODE 3.(Ari < 0) At the instant F,,,, the switch is placed at position \nP4. From the next cycle, the contents of the coefficient registers \naresbiftedm(r+ 1)times toobtain G(i+l,x)=(x+a';)-'G(i,x). \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R115",
+      "pdf_page": 4,
+      "bbox": [
+        314.20001220703125,
+        238.22915649414062,
+        518.354248046875,
+        264.77734375
+      ],
+      "text": "Among the three modes, Mode 3 requires the maximum number of \nclock cycles for its execution and determines wi+l which is \nm ( r + l ) + l f o r z = O , l , . . .  . \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R115",
+      "pdf_page": 4,
+      "bbox": [
+        314.398681640625,
+        281.2400207519531,
+        519.9354248046875,
+        334.577392578125
+      ],
+      "text": "Although only b i t m =  \n1 has been considered so far, the structure \ncan also be used for higher values of IArJ -, \nin which case if Ar, is \ngreater (resp. less) than zero, then the structure of Fig. 2 operates in \nMode 1 (resp. Mode 3) for Ari times, and witl = (m(r + 1) + l)lArilmw \nBecause of the constraint from pipeline operation, the value of lAril,- \nis, however, bounded as follows: \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R115",
+      "pdf_page": 4,
+      "bbox": [
+        314.3995666503906,
+        368.48565673828125,
+        518.6488647460938,
+        441.2775573730469
+      ],
+      "text": "Given that the redundancy in a codeword does not need to be more \nthan r, (1 2) enables the encoder to addremove the required number \nof redundant symbols without sacrificing its pipeline operation. \nInstead of the structure presented bere, a straightforward approach \nto obtain the coefficients of all possible generator polynomials' \nwould be to store them in a ROM and down load the appropriate \ncoefficients into the buffers holding the generator polynomial coeffi- \ncients. This approach requires a total ROM size of about +mr2 bits. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R115",
+      "pdf_page": 4,
+      "bbox": [
+        314.3990173339844,
+        445.18548583984375,
+        518.8614501953125,
+        516.6989135742188
+      ],
+      "text": "On the other hand, the structure presented here mainly requires \nm(r + 5) - 2 flip flops, m + 4(Wf- 2) two-input XOR gates, and m \ntwo-input AND gates. Since m is usually less than 10 and the circuit \ncomplexity of the proposed structure is only linearly proportional to \nr, for applications where the value of r is even moderately large (say \nIO), the use of the structure for the generator polynomial formation, \nin conjunction with the fixed-rate RS encoder as shown in Fig. I, \nwould result in an area efficient rate-adaptive RS encoder. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R115",
+      "pdf_page": 4,
+      "bbox": [
+        314.39923095703125,
+        539.2855224609375,
+        519.2781982421875,
+        645.07763671875
+      ],
+      "text": "In this article, a triangular basis has been considered. Transforma- \ntions from a primal basis to its triangular basis and vise versa can be \nimplemented using shift registers. A class of irreducible polynomials \nhas been given, for which the canonical and its triangular bases are \ndual. A structure for rate-adaptive RS encoding over GF(2'\") is pre- \nsented. The structure can be easily extended for RS codes with differ- \nent values of m and f. Also, if a different primitive polynomial is \nchosen to define the field GF(2\"), then the proposed structure can be \nreadily modified to incorporate this change without any pre-algebraic \nmanipulation. Moreover, the encoder is of low circuit complexity; \nthus it is well suited for use in applications where silicon area is a \nprime concem such as satellites and pocket size wireless terminals. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R115",
+      "pdf_page": 4,
+      "bbox": [
+        320.6000061035156,
+        655.8389282226562,
+        483.8990173339844,
+        664.908935546875
+      ],
+      "text": "1. For a fixed pair of h and yin (I) there are r + I generator polynomials \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R115",
+      "pdf_page": 5,
+      "bbox": [
+        121.900390625,
+        213.6858367919922,
+        311.6379089355469,
+        351.1092224121094
+      ],
+      "text": "M.A. Hasan and V.K. Bhargava, “A VU1 architecture for a low com- \nplexity rate-adaptive Reed-Solomon encoder,” Proc. 16th Bienniul \nSymp. Communications, Kingston, Ontario, pp. 331-334, May 1992. \nR. Lid1 and H. Niederreiter, Introduction to Finite Fields and Their \nApplications. Cambridge: Cambridge Univ. Press, 1986. \nE.R. Berlekamp, “Bit-serial Reed-Solomon encoder,” IEEE Trans. \nInformation Theory, vol. 28. pp, 869-874, Nov. 1982. \nM.Z. Wang and I.F. Blake, “Bit serial multiplication in finite fields.” \nSlAM J. Disc. Math., vol. 3, pp. 140-148, Feb. 1990. \nM.A. Hasan and V.K. Bhargava, “Division and bit-serial multiplication \nover GF(q”),” IEEE Proc. Part E, vol. 139, pp. 230-236, May 1992. \n1.3. Hsu, LS. Reed, T.K. Truong, K. Wang, C.S. Yeh, and L.J. Deutsch, \n“The VLSI implementation of a Reed-Solomon encoder using Ber- \nlekamp’s bit-serial multiplier algorithm,” IEEE Trans. Computers, \nvol. 33, pp. 96911, Oct. 1984. \nN. Zierler and J. Brilluart, ‘*On primitive trinomials (mod 2);’ Inform. \nand Contr., vol. 13, pp. 541-554, 1968. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    },
+    {
+      "paper_id": "R115",
+      "pdf_page": 5,
+      "bbox": [
+        317.9991455078125,
+        609.3858642578125,
+        523.0604858398438,
+        659.8776245117188
+      ],
+      "text": "Manuscript received July 31, 1992; revised Nov. 20, 1994. \nE. Dekker is with the Faculty of Applied Physics, Technical University \nof Delft, Lorentzweg 1.2628 CY Delft, The Netherlands. \nL. Dekker is with the Faculty of Technical Mathemtics and Compuer Sci- \nence, Technical University of Delft, Mekelweg 4, 2628 CD Delft, The Nether- \n1and.S. \nIEEECS Log Number C95058. \n",
+      "kind": "source_statement",
+      "status": "verbatim_pdf_text"
+    }
+  ]
+}

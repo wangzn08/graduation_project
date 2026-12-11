@@ -1,0 +1,128 @@
+Fig. 1.
+RS Decoder Flow
+where b is an initial number and α is a element of the ﬁeld.
+B. Decoding
+The data received, r(x), may be corrupted by the channel
+noise during the transmission and can be represented as
+r(x) = c(x) + e(x),
+(3)
+where e(x) represents the error pattern. The RS decoder
+attempts to correct the errors by means of polynomial op-
+erations [7]. The Syndrome Calculator is the ﬁrst block as
+shown in Fig. 1. It evaluates if data correction processing
+is necessary, by checking whether the data received contains
+errors (e(x) ̸= 0).
+The 2t syndrome values, Si, are calculated by evaluating
+the received polynomial r(x) at all the roots of the generator
+polynomial, αi. The syndrome values are used to calculate
+the Error Locator Polynomial, σ(x), as indicated by the ﬂow
+diagram of Fig. 1. The equation of the calculate of the
+syndrome values can be written as [8]
+Si = r(αi) =
+n−1
+
+j=0
+rj(αi)j
+1 ≤i ≤2t.
+(4)
+The Syndrome polynomial can be expressed by
+S(x) =
+2t−1
+
+i=0
+Si+1xi.
+(5)
+Assuming that the data received has ν errors at the locations
+xj1, xj2, ..., xjν. So the Error polynomial, e(x), can be written
+as
+e(x) = ej1xj1 + ej2xj2 + ... + ejνxjν.
+(6)
+To correct the corrupted codeword each value of error ejl
+and its location xjl where l = 1, 2, ..., ν, must be determined.
+If S(x) ̸= 0, it means that de data received contains errors.
+Therefore it is necessary to ﬁnd the error locations. We have
+used the PGZ algorithm to obtain the error locator polynomial,
+σ(x), that includes two main steps. Solving Newton Identity
+is the ﬁrst step [8]:
+⎡
+⎢⎢⎢⎣
+S2
+S3
+...
+St+1
+S3
+S4
+...
+St+2
+...
+...
+...
+...
+St+1
+St+2
+...
+S2t
+⎤
+⎥⎥⎥⎦
+⎡
+⎢⎢⎢⎣
+σt−1
+σt−2
+...
+σ0
+⎤
+⎥⎥⎥⎦=
+⎡
+⎢⎢⎢⎣
+−S1
+−S2
+...
+−St
+⎤
+⎥⎥⎥⎦. (7)
+Then it is used syndrome values to ﬁnd the σ values in Eq.
+(7). The Error Locator Polynomial is deﬁned as
+σ(x) = σ0 + σ1x + ... + σt−1xt−1 + xt.
+(8)
+The second step is to solve the Key equation
+σ(x)S(x) = −ω(x) + μx2t,
+(9)
+where the Error value polynomial is deﬁned as
+ω(x) = ω0 + ω1x + ... + ωt−1xt−1.
+(10)
+In order to avoid malfunction of the PGZ algorithm, it was
+implemented the technique presented in [10]. After forming
+the error locator polynomial of Eq. (8) and the error value
+polynomial of Eq. (10)it is used the Chien’s search and the
+Forney’s method to form the error polynomial of Eq. (6). By
+using Eq. (3), the correct codeword can be obtained from
+U(x) = r(x) + e(x) = c(x).
+(11)
+The described algorithm was implemented in software using
+a simple soft-core processor (PicoBlaze) to reduce size and
+power consumption, as it will be presented next.
+III. SOFT-CORE IMPLEMENTATION
+A soft-core processor is a microprocessor fully described in
+Hardware Description Language - HDL, and can be synthe-
+sized in programmable devices, such as Field-Programmable
+Gate Array - FPGA. A soft-core processor implemented in
+FPGA is ﬂexible because its parameters can be changed at
+any time by reprogramming the device [11].
+The PicoBlaze is a cost-free 8-bit microcontroller architec-
+ture. It was chosen to implement the RS coding proposed in
+this paper due to its small size: approximately 130 slices (2%)
+of a Spartan-3E XC3S500E, where each slice is comprised of
+two Look-Up Tables - LUT and two D Flip-Flops. It runs
+at 113.666 MHz or 56.833 Million Instructions per Second -
+MIPS [12].
+It was implemented the algorithm described in Section II,
+but the amount of elements needed depends on its variables
+n and k. Since the PicoBlaze is a small microcontroller, the
+memory available to store of these elements is limited to 64
+locations, thus reducing the number of possible implementa-
+tions. According to Table I, the maximum value for n is 15,
+since any higher value requires more memory than available
+by the PicoBlaze. It was used the rate k/n, presented in the
+590
+2011 International Symposium on Integrated Circuits
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 11:08:57 UTC from IEEE Xplore.  Restrictions apply. 

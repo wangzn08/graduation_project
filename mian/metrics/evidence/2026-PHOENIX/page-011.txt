@@ -1,0 +1,101 @@
+Ras, Loiseau, Carmona, Pontié, Renault, Smith, Valea
+11
+Algorithm 1: FAFFT-based Polynomial Multiplication
+Input: n: Maximum length of the output polynomial.
+1 Procedure FAFFT(f(x) ∈F2[x]<d, Σ)
+2
+(f0, . . . , fn−1) ∈Fn
+2 ←BasisCvt(f(x))
+3
+(f ′
+0, . . . , f ′
+np−1) ∈Fnp
+2m ←Encode((f0, f1, . . . , fn−1), Σ)
+4
+( ˆf0, . . . , ˆfnp−1) ∈Fnp
+2m ←FFTLCH((f ′
+0, . . . , f ′
+np−1), Σ)
+5
+return ( ˆf0, . . . , ˆfnp−1)
+6 Procedure FAFFT−1( ˆf(x) ∈Fnp
+2m, Σ)
+7
+(f ′
+0, . . . , f ′
+np−1) ∈Fnp
+2m ←IFFTLCH(( ˆf0, . . . , ˆfnp−1), Σ)
+8
+(f0, . . . , fn−1) ∈Fn
+2 ←Decode((f ′
+0, f ′
+1, . . . , f ′
+n−1), Σ)
+9
+f(x) ∈F2[x]<n ←iBasisCvt(f0, f1, . . . , fn−1)
+10
+return f(x)
+11 Procedure BitPolyMult(a(x), b(x) ∈F2[x]<d)
+12
+(ˆa0, . . . , ˆanp−1) ∈Fnp
+2m ←FAFFT(a(x), Σ)
+13
+(ˆb0, . . . ,ˆbnp−1) ∈Fnp
+2m ←FAFFT(b(x), Σ)
+14
+(ˆc0, . . . , ˆcnp−1) ∈Fnp
+2m ←(ˆa0 · ˆb0, . . . , ˆanp−1 · ˆbnp−1) // PWM
+15
+c(x) ∈F2[x]<n ←FAFFT−1((ˆc0, . . . , ˆcnp−1), Σ)
+16
+return c(x)
+novelpoly basis. Then we apply Encode to virtually execute the first ℓm layers of FFTLCH.
+The resulting polynomials a′(X), b′(X) ∈Fnp
+2m[x] are represented with np coefficients in
+F2m[x]. The remaining ℓnp butterfly layers are processed by performing an usual size-np
+FFTLCH process with the evaluation-point set Σ. This yields ˆa(X) and ˆb(X) ∈Fnp
+2m[x]. To
+finalize the polynomial multiplication we first perform a linear point-wise multiplication,
+PWMLCH, which amounts to ℓnp multiplications in F2m[x]; then we interpolate and convert
+back, using IFFTLCH, Decode, and iBasisCvt to get the final result.
+Table 3 lists the parameters we used to apply Algorithm 1 in HQC. The extension field
+used throughout is F232 = F2[x]/(g(x)), where g(x) = x32 + x22 + x2 + x + 1.
+Table 3: FAFFT parameter for all HQC levels. Here nHQC is the n-parameter from the
+HQC specification, and n denotes the next power of 2.
+nHQC
+n
+m
+np
+lnp
+Σ
+HQC-128
+17,669
+65536
+32
+2048
+11
+β27 + V11
+HQC-192
+35,851
+131072
+32
+4096
+12
+β28 + V12
+HQC-256
+57,637
+131072
+32
+4096
+12
+β28 + V12
+4
+Polynomial multiplication sharing strategy
+We now define our hardware-based sharing strategy for FFT-based polynomial multiplica-
+tion in ML-KEM and HQC. As we saw above, these polynomial multiplications follow the
+same operational approach and data handling scheme, but there are critical differences
+in the butterfly structures: first, the rings Rq (for ML-KEM) and F2m (for HQC) have
+completely different arithmetic operations, and second, each butterfly has a different order
+of dependence of operations. Our goal is to perform all of these different butterflies (and
+ultimately, both polynomial multiplications) using a single configurable agile hardware
+design.

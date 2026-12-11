@@ -1,0 +1,89 @@
+12
+Peter Pessl and Michael Hutter
+Table 3. Comparison of 1 600-bit Keccak, SHA-1, and SHA-256 implementations
+Techn.
+Area
+Power
+Cycles/
+Throughput
+[nm]
+[GEs] [µW/MHz]a
+Blockb @1MHz [kbps]
+Ours, Version 1
+130
+5 522
+12.5
+22 570
+44.3
+Ours, Version 2
+130
+5 898
+13.7
+15 427
+64.8
+Keccak team [10]c
+130
+9 300
+N/A
+5 160
+210.9
+Kavun et al. [27]
+130
+20 790
+44.9
+1 200
+906.6
+SHA-1 [32]
+130
+5 527
+23.2
+344
+1 488.0
+SHA-1 [14]
+350
+8 120
+-
+1 274
+401.8
+SHA-256 [30]
+250
+8 588
+-
+490
+1 044.0
+SHA-256 [14]
+350
+10 868
+-
+1 128
+454.0
+a Power values of designs using diﬀerent process technologies are omitted
+b Blocksizes: 1 600-bit Keccak: 1 088 bits [9], SHA-1 & SHA-256: 512 bits
+c The Keccak implementation of [10] is based on a 64-bit memory interface. The co-
+processor requires 5 kGEs and an external memory of 3 520 bits is required (9.3 kGEs
+in total). It does not feature sponge and padding functionality.
+Comparison with Related Work. We compare our solutions with the two
+most relevant publications of low-resource full-state Keccak implementations.
+It shows that our work requires signiﬁcantly less area, i.e., 41 % compared to the
+implementation of [10] (note that the authors estimated the total size of their
+low-area design to 9.3 kGEs including an external 64-bit memory). Our design
+is also more compact than the work of E. B. Kavun and T. Yalcin [27] (about a
+factor of 4). We also compare our designs with the smallest SHA-1 and SHA-2
+implementations from [32] and [30]. It shows that our design has about the same
+size as SHA-1 and needs about 36 % less area than SHA-2. The power values
+of our design are also compelling requiring less than 15 µW per MHz (including
+memory), this is 72 % less than [27].
+5.1
+Results for an 800-Bit State
+We also adapted our design for use with an 800-bit state. As a result, the size
+of the core could be decreased by roughly 300 GEs (mainly due to the use of
+smaller registers, cf. Section 4.3). In fact, 2 611 GEs are needed for our low-area
+version (Version 1) and 2 837 GEs are needed for the higher-throughput variant
+(Version 2). In addition to these savings, the RAM size requirements are halved.
+The 8-bit RAM macro for the low-area version needs 2 016 GEs and the 16-bit
+RAM macro needs 2 108 GEs. Thus, our designs require 4 627 GEs and 4 945
+GEs in total, respectively.
+Regarding power consumption, the smaller state versions need slightly less
+power, i.e., 12.4 and 13.1 µW per MHz. The cycle count for both versions drops
+by more than 50 %. 10 712 clock cycles are needed for Version 1 and 7 464 clock
+cycles are required for Version 2. The throughput, however, suﬀers due to the

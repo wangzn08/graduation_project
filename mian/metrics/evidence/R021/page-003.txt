@@ -1,0 +1,90 @@
+A. Sideris et al., Acceleration of Image Processing with SHA-3
+flexibility for real-time and cost-sensitive functionality [26].
+Nios II is offered in three different configurations: fast,
+standard and economy. The Nios fast is optimized for the
+most high performance; this performance can be modified
+using patronage instructions, hardware accelerators, and
+the highest bandwidth switch fabric. The Nios standard
+is used for increased performance, and Nios economy is
+appropriate for mediocre performance [27].
+Table 1: FPGA Specifications
+Parameters
+Values
+FPGA id
+10AX115N2F45E1SG
+Board
+Terasic Intel Arria® 10 GX FPGA
+System Clock Frequency
+50MHz Oscillator
+Memory
+SO-DIMM 2400 MHz SDRAM 2x4GB DDR4
+Figure 1: Nios® II processor family Fast (/f core): Six-stage pipeline
+optimized for highest performance, optional memory management unit
+(MMU), or memory protection unit (MPU) [27].
+In our experimentations, we utilised the processor NIOS
+II/f, as shown in Figure 1. Its main characteristics are oper-
+ation with a 6-stage pipeline to gain the external interrupt
+controller, custom instructions, highest DMIPS/MHz and
+optional hardware multiply to improve arithmetic perfor-
+mance [28, 29].
+3.2. Nios II Custom Instruction Implementation
+Custom instructions provide us with the capability to feet
+the Nios II processor to complete the requirements of an
+application. A custom instruction logic block interfaces
+with the Nios II processor through 3 ports: dataa, datab, and
+result. The custom instruction obtains input on its dataa
+port and datab ports and drives the final results to its result
+port. A conduit interface to external logic provides a custom
+interface to method resources exceeding the Nios II pro-
+cessor. A custom combination statement complements its
+logical function in a single clock cycle. Custom multi-cycle
+instructions require two or more time cycles to operate. An
+extended custom instruction allows the implementation of
+several different operations. An Internal register file allows
+to access the Nios II for input or output or both [30].
+Figure 2 shows a block graph with all ports of a Nios II
+custom instruction.
+3.3. Floating Point Hardware 2 (FPH-2)
+We may choose to avoid the floating-point divider because
+it takes more resources than other instructions. If Nios II
+does not employ floating-point division, we may choose to
+do so. We can rearrange our code in some cases to reduce
+or even eliminate separated processes.
+Figure 2: Custom Instruction types with all ports of the Nios II processor.
+Table 2: FPH-2 operations implemented
+Floating Point Hardware 2 custom instruction
+Multi-Cycle Custom Instruction
+Combinatorial Custom Instruction
+add
+multiply
+subtract
+divide
+square root
+convert
+minimum
+maximum
+absolute
+compare
+negate
+Minimum, maximum, negate, absolute, and compar-
+isons are all provided via the special instruction implemen-
+tations. FPH-2 is preferred over FPH-1 legacy because it has
+a lower clock cycle count, better acceleration, and a smaller
+area. In addition, the FPH-2 component helps with FPH-1
+procedures and rounding accuracy, which is not an IEEE
+754-defined rounding mode [30]. The floating functions
+performed by each custom orders are listed in Table 2.
+3.4. System Design of the SHA3-256 Core
+FPH-2 is supported by the Nios II architecture. Low cycle
+count implementations are possible with the FPH-2 com-
+ponent. Addition, subtraction, square root integer to float
+conversion, multiplication, float to integer conversion, and
+division are the most common floating point custom in-
+structions. The SHA3-256 proposed system is depicted in
+Figure 3. The Xor Input bitrate, Zero State, Control Unit,
+Counter and Keccak Round are built into the structure. The
+initial zero status is retained in the zero status component
+of the first iteration of SHA-3.
+www.jenrs.com
+Journal of Engineering Research and Sciences, 1(7): 20-28, 2022
+22

@@ -1,0 +1,125 @@
+Dense Polynomial
+Sparse Polynomial
+coord0
+coord1
+coordw-1
+. . .
+. . .
+word0
+0
+63
+word1
+64
+127
+wordN
+17664
+17228
+. . .
+word0
+coord0
+coord0+63
+wordN
+coord0
++ 17664
+coord0
++17228
+. . .
+word0
+coord1
+coord1+63
+wordN
+coord1
++ 17664
+coord1
++17228
+. . .
+word0
+coordw-1
+Coordw-1+63
+wordN
+coordw-1
++ 17664
+coordw-1
++17228
+. . .
+XOR
+XOR
+XOR
+Intermediate Result
+Fig. 3. Working principle of the polynomial multiplication in R with n = 17669 and 64-bit memory words.
+main memory via the master interface, according to the
+processor command which was previously received via the
+slave interface. Due to the data dependencies between the steps
+in the HQC-KEM, and based on the previous observation that
+the bottleneck in the HQC is driven by memory accesses, we
+decided that enabling parallel read/read or read/write accesses
+is more beneﬁcial than running the dedicated compute units
+in parallel. Therefore, only two SRAMs are used and shared
+between the compute units, and only one of the compute units
+is processing at the same time. The access to the SRAMs and
+the operation mode of the compute units are managed by one
+control unit.
+AXI4-Lite Interconnect
+HQC Control Unit
+SRAM0
+(288 x
+64 Bit)
+SRAM1
+(566 x
+64 Bit)
+R-Unit
+Sampling-Unit
+RM-Decoder
+Keccak-IP
+AXI-Slave
+AXI-Master
+Fig. 4. HQC hardware accelerator.
+The R-Unit implements the addition, multiplication and
+reduction of the polynomials in R. Fig. 3 shows the working
+principle of the polynomial multiplication. The values of
+the sparse polynomial contain the locations of its non-zero
+coordinates. In our implementation, we iterate through the
+multiplication by a word-by-word shift of the dense polyno-
+mial by the coordinates given in the sparse polynomial.
+After the shift, the interim result is XOR-ed with the word
+that is currently stored at the respective location in memory
+and the carry out with respect to the word alignment of the
+memory is calculated. The R-Unit is designed such that only
+two cycles are necessary for calculating a resulting word. In
+the ﬁrst cycle the address of the dense polynomial and the
+intermediate polynomial are calculated and read based on the
+coordinate, while in the second cycle the new value and the
+carry-out are calculated and written to memory.
+The Sampling-Unit combines the sponge functions squeeze
+and absorb of the incremental version of SHAKE, the permu-
+tation function of Keccak and the rejection-based sampling,
+during which SHAKE functions are used as extendable output
+functions (XOF). For the permutation function, a highspeed
+open-source implementation by the original authors of Kec-
+cak was used, which executes the permutation in 24 clock
+cycles [13].
+As shown in Table I, the vast majority of decoding time
+is spent on the RM-Codes, which employs a Maximum
+Likelihood (ML) algorithm based on the Hadamard Transform
+and a subsequent peak-search for the highest value in the
+transformed codeword. Because HQC uses duplicated RM
+codes, the decoding algorithm must be preceded by another
+transformation function [4]. This transform requires many
+single-bit operations, and thus, the implementation in soft-
+ware is not efﬁcient. Therefore, we adapted the transform
+and the subsequent decoding steps to an efﬁcient hardware-
+implementation.
+V. RESULTS AND COMPARISON
+The IoT-PS presented was implemented in a 22 nm FD-SOI
+technology from GlobalFoundries under worst case Process,
+Voltage and Temperature (PVT) conditions (125 °C, 0.72 V for
+timing; 25 °C, 0.8 V for power). Synthesis is performed with
+the Synopsys DesignCompiler, Place&Route is carried out
+with the Synopsys IC-Compiler. The SRAMs were generated
+by the INVECAS Memory Compiler. Power numbers are
+calculated with back-annotated wiring data. The layout of
+ASIC IP core presented in this work can be seen in Figure 5
+has a size of 0.12 mm2 with an aspect ratio of 1.77 and a
+maximum frequency of 700 MHz. The IoT-PS presented was
+also implemented on a Xilinx Artix xc7a100tcsg324-3 using
+Xilinx Vivado for a better comparison to existing work.

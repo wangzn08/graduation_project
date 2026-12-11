@@ -8,12 +8,12 @@ module tb_hqc51_keygen;
 
     import hqc_kem_pkg::*;
     logic clk = 0, rst_n = 0, start = 0;
-    always #4 clk = ~clk;
+    always #(6.667/2) clk = ~clk;
     logic [255:0] seed, seed_ek, seed_dk;
     logic [9:0] rd_addr = '1;
     wire [63:0] rd_data;
     wire rd_valid, busy, done;
-    hqc_kem_top #(.P(2), .OMEGA(67), .OMEGA_R(76), .OMEGA_E(76), .MAX_W(76)) dut (
+    hqc_kem_top dut (
         .clk, .rst_n, .start, .mode(KEYGEN), .seed,
         .seed_ek_in('0), .m_in('0), .salt_in('0), .seed_dk_in('0), .sigma_in('0),
         .key_data('0), .key_valid(1'b0), .key_ready(), .key_last(1'b0),

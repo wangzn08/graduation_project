@@ -1,0 +1,166 @@
+customized instructions are introduced, to perform part of
+the processing in hardware. In this way, we can avoid
+useless intermediate results, by performing multiple oper-
+ations in a single clock cycle. One of these new instruc-
+tions is the trailing zero function, which counts the
+number of trailing zero bits in a 16-bit integer using loop
+and bitwise operations. It iterates through each bit, adding
+to the count if the bit is zero and updating a mask to stop
+counting once a non-zero bit is encountered. It is used
+multiple times inside the polynomial reduction function.
+Thanks to the ISA extension, a single custom instruction
+is sufficient, being both input and output on 16 bits.
+• GF-carryless. This function performs carry-less multipli-
+cations of two 8-bit polynomials storing the result in a
+16-bit polynomial. This multiplication is similar to binary
+polynomial multiplication but without carrying over when
+bits exceed 1. The original function uses precomputed val-
+ues and bitwise operations to achieve this efficiently. The
+new function is optimized using four custom instructions
+to perform carry-less multiplication directly on TYRCA,
+which enhances efficiency and speed. Leveraging specific
+instructions for this task eliminates the need for loops and
+manual bitwise operations present in the original software.
+The function computes intermediate results and updates
+the lower and higher parts of the result more efficiently.
+Keccak. The Keccak algorithm presents a different scenario.
+Operating on 1600-bit data, this accelerator requires numerous
+load and store instructions to fill its internal register. However,
+the overhead from the load/store process with the CV-X-IF
+is less than the overhead that would result from attaching
+the Keccak accelerator as a loosely coupled accelerator to
+the bus. Since the area requirements for both approaches are
+approximately the same, we have shown that the CV-X-IF has
+significant potential for multi-cycle operations as well. The
+Keccak accelerator features a 1600-bit state and performs 24
+rounds of permutation. The Keccak algorithm processes data
+through a series of compression rounds, each consisting of five
+distinct steps: θ, ρ, π, χ, and ι [10]. The main challenge with
+this accelerator lies in the size of the state, which exceeds the
+capacity of the CPU’s register file. To address this, Keccak is
+the only TYRCA accelerator equipped with a dedicated register.
+This 1600-bit register allows the entire permutation state to be
+stored, processed, and returned to the core efficiently. Three
+custom instructions have been introduced to facilitate this: a
+specialized load operation to upload the state matrix into the
+Keccak register 64 bits at a time; a start instruction to initiate
+the 24-round process; and a tailored store operation to save
+the result back to the core’s register file 32 bits at a time.
+TABLE III: Performance improvement of TYRCA operations
+Function
+SW [cc]
+TYRCA [cc]
+Calls
+Speed-up (%)
+Karatsuba
+6,072
+52
+59,142
+99.14
+GF-carryless
+300
+56
+4,998
+81.33
+GF-reduce
+1,660
+145
+5,589
+91.27
+Keccak-f
+26,825
+2,538
+143
+90.54
+Table III compares the different functions described in sub-
+section IV-B, comparing the original clock cycles to the one
+TABLE IV: TYRCA custom instructions
+Type
+Instruction
+R-type
+“.insn r 0x3b, 0xα, 0xβ, rd, rs1, rs2”
+R4-type
+“.insn r 0x4b, 0xα, 0xγ, rd, rs1, rs2, rs3”
+obtained with TYRCA. The Calls column indicates how many
+times each function is invoked in HQC-128.
+C. Integration
+Inline assembly in C is employed to leverage the specialized
+capabilities of TYRCA efficiently. The inline assembly allows
+assembly language instructions to be embedded directly within
+C code. In our implementation, custom instructions are defined
+using the .insn directive within the inline assembly block.
+This directive facilitates the creation of new instructions that
+interact with the tightly-coupled accelerators. By specifying
+the opcode, function codes, and operands, these instructions
+execute specialized operations directly on TYRCA. According
+to the RISC-V base opcode map [13], there is a limited set of
+available opcodes. For introducing new R- and R4-type instruc-
+tions, we have chosen two free opcodes and used funct3 (α),
+funct7 (β) and funct2 (γ) fields to differentiate between
+various functions, as these fields allow the encoding of specific
+parameters required for the distinct operations (see Table IV).
+R-type instructions exploit two source registers, while R4
+instructions exploit three source registers. The use of inline
+assembly ensures that input and output operands are correctly
+mapped to the C variables, allowing seamless integration with
+the rest of the program.
+V. RESULTS
+TYRCA is implemented at the RTL using SystemVerilog and
+deployed on the Xilinx Kintex-7 FPGA, specifically on the
+Digilent Genesys 2 board. Synthesis and Place&Route are
+performed using Xilinx Vivado. When synthesized standalone,
+TYRCA achieves a maximum operating frequency of 150 MHz
+on the same FPGA.
+A. Performance and Code Size
+Table V reports the execution time of the original HQC imple-
+mentation [9] compared to the optimized TYRCA implemen-
+tation. The code was compiled with optimization level 2 (-O2)
+and ran on FPGA. The results in square brackets represent the
+gain in percentage with respect to the software implementation.
+TABLE V: Execution time (in kcycles) and performance gain
+(round 4 - 2024)
+Version
+Level
+KeyGen
+Encaps
+Decaps
+SW [9]
+HQC-128
+66,026.999
+133,331.422
+208,550.842
+HQC-192
+195,307.650
+392,977.384
+600,490.993
+HQC-256
+357,245.410
+719,137.771
+1,106,009.231
+TYRCA
+HQC-128
+3,108.737
+6,302.661
+11,095.034
+[-95.29%]
+[-95.27%]
+[-94.68%]
+HQC-192
+10,847.998
+22,578.534
+34,895.339
+[-95.22%]
+[-95.27%]
+[-94.97%]
+HQC-256
+20,153.688
+41,469.541
+64,999.457
+[-95.06%]
+[-95.13%]
+[-94.82%]
+The results in Table V illustrate a substantial decrease
+in clock cycles with the optimized TYRCA implementation
+compared to the original SW implementation. Across all secu-
+rity levels—HQC-128, HQC-192, and HQC-256—the TYRCA
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 10:43:39 UTC from IEEE Xplore.  Restrictions apply. 

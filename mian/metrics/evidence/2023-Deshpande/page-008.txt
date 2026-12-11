@@ -1,0 +1,213 @@
+Table 3: Time and area information of our poly mult module for different HQC para-
+mater sizes with different performance parameter (BW) sizes, data based on synthesis
+results for Artix 7 board with xc7a200t-3 FPGA chip.
+Resources
+Input
+Length+
+W ∗
+sparse
+Logic
+Memory
+F
+Cycles
+Time
+T x A
+(bits)
+(SLICES) (LUT) (DSP) (FF) (BR) (MHz)
+(cyc.)
+(us)
+Our poly mult module (BW = 32)
+17,669 (hqc128)
+66
+139
+412
+0
+189
+1
+287
+36,698
+0.13
+18
+35,851 (hqc192)
+100
+131
+387
+0
+193
+2
+257
+112,402
+0.44
+57
+57,637 (hqc256)
+131
+134
+397
+0
+199
+2
+267
+236,457
+0.89
+119
+Our poly mult module (BW = 64)
+17,669 (hqc128)
+66
+209
+620
+0
+245
+2
+270
+18,482
+0.07
+14
+35,851 (hqc192)
+100
+219
+649
+0
+249
+2
+286
+56,402
+0.20
+43
+57,637 (hqc256)
+131
+218
+644
+0
+223
+2
+283
+118,426
+0.42
+91
+Our poly mult module (BW = 128)
+17,669 (hqc128)
+66
+486
+1,439
+0
+496
+4
+238
+9,374
+0.04
+19
+35,851 (hqc192)
+100
+488
+1,445
+0
+500
+4
+240
+28,402
+0.12
+58
+57,637 (hqc256)
+131
+489
+1,448
+0
+474
+4
+245
+59,476
+0.24
+119
++ Length of the non-sparse polynomial, ∗= Weight of the sparse polynomial input
+Table 4: Polynomial addition modules (xor based adder and loc based adder with
+datapath width 128-bits) area and timing information, data based on synthesis results
+for Artix 7 board with xc7a200t-3 FPGA chip.
+Resources
+Input Length
+Logic
+Memory
+F
+Cycles Time T x A
+(bits)
+(SLICES) (LUT) (DSP) (FF) (BR) (MHz)
+(cyc.)
+(us)
+xor based adder (BW = 128)
+17,669
+74
+143
+0
+159
+0
+330
+142
+0.43
+31
+35,851
+73
+142
+0
+161
+0
+318
+284
+0.89
+65
+57,637
+73
+142
+0
+161
+0
+311
+455
+1.46
+106
+loc based adder (BW = 128)
+17,669
+86
+160
+0
+174
+0
+316
+69
+0.22
+18
+35,851
+88
+161
+0
+174
+0
+300
+103
+0.34
+30
+57,637
+92
+161
+0
+175
+0
+300
+134
+0.45
+41
+The location based adder is an optimized adder designed to perform addi-
+tion when one of the input is a sparse vector. This module is mainly designed to
+perform operations x+h·y from Algorithm 2 and r1+h·r2 and s·r2+e from Al-
+gorithm 3. In these operations the values of x, r1, and e are sparse, fixed-weight
+vectors so the addition is optimized by only flipping the bits of the other input
+in the position of one. The location based adder module takes location of ones
+from the sparse vector as input and computes the address to load out the part of
+non-sparse polynomial from the block RAM and flips the bit on the appropriate
+location and writes it back to the same location. The process is repeated until
+all locations with ones are covered. Since there are a fixed, and known number of
+ones in the fixed-weight vector, there is a fixed number of operations and timing
+does not reveal any sensitive information. Results of our polynomial addition
+location based adder module for one performance parameter (width = 128)
+are shown in Table 4.
+Fixed-Weight Vector Generator The fixed-weight vector generator func-
+tion generates a uniformly random n-bit fixed-weight vector of a specified input
+8

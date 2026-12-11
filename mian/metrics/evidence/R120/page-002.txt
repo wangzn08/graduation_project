@@ -1,0 +1,132 @@
+Table I. 15s! 
+Power 
+Representation 
+0 
+1 
+a 
+a' 
+a' 
+a4 
+a5 
+a6 
+a7 
+as 
+a' 
+a'' 
+a' I 
+aI2 
+aI3 
+a14 
+ibols in GF(24)field 
+Polynomial 
+Representation 
+1 
+a 
++az 
++a3 
+1 
++a3 
+1 +a 
++a3 
+I 
++U +a2 
++a3 
+1 +a +a2' 
++a +a2 
++cl3 
+1 
++a2 
++U 
+' +a3 
+1 
++a2 
++a3 
+1 +a 
++a +az 
++a2 
++U' 
+4 tuple or binary 
+Representation 
+' 0000 
+1000 
+0100 
+0010 
+0001 
+1001 
+1101 
+1111 
+' 
+1110 
+0111 
+1010 
+0101 
+101 1 
+I100 
+001 1 
+olio 
+Note that each element is the previous multiplied by a. By 
+setting p(a)=O, then'a4= 1 + a' (substituting a into the 
+polynomial p(X)). 
+Thus in the above table a' is substituted with 1 + a', then 
+U S = ( 1 + Q 3 U ,  
+= a + a4=1+a+pr3 
+= a+ 2 + a4=1+at+d+cr3 
+= C L  + d + d + a4 
+= l i - a + a 2  
+a6=a a' 
+a 7 = a a 6  
+and so on. The RS encoder is easy the bit. 
+The encoder acts to divide the polynomial represented by 
+the k message symbols d(x) by the RS generator 
+polynomial g(x). This generator polynomial is not the same 
+as the Galois Field generator polynomial, but is derived 
+from it. 
+x(n-k)*d(x)/g(4 = q(x) + r(X)/P(X) 
+The term x(n-k) is a constant power. of x, which is 
+simply a shift upwards n-k places of all the polynomial 
+coefficients in d(x). It happens as part of the shifting 
+process in the architecture below. The remainder after the 
+division r(x) becomes the parity. By concatenating the 
+parity symbols on to the end of the k message symbols, an n 
+coefficient polynomial is created which is exactly divisible 
+Feedback 
+- 
+I 
+Input symbols 
+select input or 
+parity symbols 
+m bi; resister 
+Q 
+. @ Galois multiply 
+@) Galois addition 
+Fig.2 RS(n, k) encoder circuit. 
+The encoder shown in Fig. 2 is a 2t tap shift register, 
+where each register is m bits wide[6]. The multiplier 
+coefficients go to g(2t-1) are coefficients of the RS 
+generator polynomial. The coefficients are fixed, which can 
+be used to simplify the multipliers if required. The first step 
+in decoding the received symbols is to determine the data 
+syndrome. 
+In this paper, for 
+finding Erasure values, syndrome 
+calculator shown in Fig.3 is used[4]. 
+' ' 
+General Rs decoder design method is not covered in this 
+Papem]. 
+Received data @ 
+Syndrome Si 
+__c 
+U 
+Fig.3 Syndrome calculator of RS codec. 
+3. New Reed Solomon Encoder Design 
+When we design a Reed Solomon Encoder, normally 
+we use the 
+Encoder 
+shown 'in 
+Fig.2.But VLSI 
+WW of this method is very complex, because there 
+are separate RS Encoder and Decoder 'md Encoder 
+itself is not so simple in HW 
+wise also. 
+- 382 - 
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 11:08:23 UTC from IEEE Xplore.  Restrictions apply. 

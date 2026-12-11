@@ -1,0 +1,1155 @@
+[
+  {
+    "evidence_id": "HQC-GMD-P001-B00001",
+    "paper_id": "HQC-GMD",
+    "pdf_page": 1,
+    "bbox": [
+      559.5490112304688,
+      25.956661224365234,
+      563.035888671875,
+      32.93046188354492
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HQC/HQC-GMD.pdf",
+    "source_sha256": "7cb6195924ff596a34b4a63bf827658d6f3cc5f581997bbb93674a2b5e0e3f9c"
+  },
+  {
+    "evidence_id": "HQC-GMD-P001-B00002",
+    "paper_id": "HQC-GMD",
+    "pdf_page": 1,
+    "bbox": [
+      48.96400451660156,
+      165.19190979003906,
+      300.03216552734375,
+      353.5384216308594
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Abstract—Hamming Quasi-Cyclic (HQC) was chosen for the\nlatest post-quantum cryptography standardization. A concate-\nnated Reed-Muller (RM) and ReedSolomon (RS) code is decoded\nduring the HQC decryption. Soft-decision RS decoders achieve\nbetter error-correcting performance than hard-decision decoders\nand accordingly shorten the required codeword and key lengths.\nHowever, the only soft-decision decoder for HQC in prior works\nis an erasure-only decoder, which has limited coding gain.\nThis paper analyzes other hardware-friendly soft-decision RS\ndecoders and discovers that the generalized minimum-distance\n(GMD) decoder can better utilize the soft information available\nin HQC. Extending the AgrawalVardy bound for the scenario of\nHQC, it was found that the RS codeword length for HQC-128\ncan be reduced from 46 to 36. This paper also proposes efﬁcient\nGMD decoder hardware architectures optimized for the short\nand low-rate RS codes used in HQC. The HQC-128 decryption\nutilizing the proposed GMD decoder achieves 20% and 15%\nreductions on the latency and area, respectively, compared to\nthe decryption with hard-decision decoders.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HQC/HQC-GMD.pdf",
+    "source_sha256": "7cb6195924ff596a34b4a63bf827658d6f3cc5f581997bbb93674a2b5e0e3f9c"
+  },
+  {
+    "evidence_id": "HQC-GMD-P001-B00003",
+    "paper_id": "HQC-GMD",
+    "pdf_page": 1,
+    "bbox": [
+      48.9640007019043,
+      403.8285217285156,
+      300.0318908691406,
+      703.4381103515625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "I. INTRODUCTION\nThe National Institute of Standards and Technology (NIST)\nlaunched the post-quantum cryptography standardization [1] in\nrecent years. After evaluating the candidates in the latest round\n[2]–[8], the Hamming Quasi-Cyclic (HQC) was selected. The\ndecryption of HQC ﬁrst carries out a polynomial multiplication\nand a subtraction, and then performs concatenated ReedMuller\n(RM) and ReedSolomon (RS) decoding. The overall HQC\nsystem implementation has been explored in [9]–[14]. Opti-\nmizations have been carried out on data ﬂow [9] and memory\n[10], [11]. The complexity of polynomial multiplication is\nreduced by exploiting the sparsity of the operands in [12], [13].\nA reconﬁgurable architecture supporting each HQC security\nlevel is presented in [14]. Nevertheless, hard-decision RS\ndecoding is utilized in all of these designs.\nSoft-decision decoding of RS codes can achieve lower\ndecoding failure rate (DFR) than hard-decision decoding. Ac-\ncordingly, it allows shorter codewords to be used to achieve the\nrequired security level and this means shorter key length. The\nonly HQC decryption design with soft-decision RS decoding\nwas proposed in [15]. The intermediate results of RM decoding\nwere used to ﬁnd the least reliable symbols and an erasure-\nonly RS decoder is employed. However, this decoding fails\nwhenever the erased symbols do not include all the errors,\nand its achievable coding gain is limited.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HQC/HQC-GMD.pdf",
+    "source_sha256": "7cb6195924ff596a34b4a63bf827658d6f3cc5f581997bbb93674a2b5e0e3f9c"
+  },
+  {
+    "evidence_id": "HQC-GMD-P001-B00004",
+    "paper_id": "HQC-GMD",
+    "pdf_page": 1,
+    "bbox": [
+      48.9640007019043,
+      713.0245971679688,
+      300.0300598144531,
+      747.8946533203125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "This material is based upon work supported by the National Science\nFoundation under Award No. 2052641. The authors are with the department of\nElectrical and Computer Engineering, The Ohio State University, Columbus,\nOH 43210 USA (e-mail: cai.1072@osu.edu; zhang.8952@osu.edu).\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HQC/HQC-GMD.pdf",
+    "source_sha256": "7cb6195924ff596a34b4a63bf827658d6f3cc5f581997bbb93674a2b5e0e3f9c"
+  },
+  {
+    "evidence_id": "HQC-GMD-P001-B00005",
+    "paper_id": "HQC-GMD",
+    "pdf_page": 1,
+    "bbox": [
+      331.322998046875,
+      166.0765838623047,
+      536.291748046875,
+      194.5826873779297
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "TABLE I\nHQC PARAMETERS [4]\nSecurity level λ RM codeRM codeword copies mRS code\nn\n",
+    "overlapping_table_regions": [
+      "HQC-GMD-P001-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HQC/HQC-GMD.pdf",
+    "source_sha256": "7cb6195924ff596a34b4a63bf827658d6f3cc5f581997bbb93674a2b5e0e3f9c"
+  },
+  {
+    "evidence_id": "HQC-GMD-P001-B00006",
+    "paper_id": "HQC-GMD",
+    "pdf_page": 1,
+    "bbox": [
+      351.4750061035156,
+      199.08511352539062,
+      543.6902465820312,
+      227.75868225097656
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "128\n(128, 8)\n3\n(46, 16)17669\n192\n(128, 8)\n5\n(56, 24)35851\n256\n(128, 8)\n5\n(90, 32)57637\n",
+    "overlapping_table_regions": [
+      "HQC-GMD-P001-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HQC/HQC-GMD.pdf",
+    "source_sha256": "7cb6195924ff596a34b4a63bf827658d6f3cc5f581997bbb93674a2b5e0e3f9c"
+  },
+  {
+    "evidence_id": "HQC-GMD-P001-B00007",
+    "paper_id": "HQC-GMD",
+    "pdf_page": 1,
+    "bbox": [
+      311.9779968261719,
+      233.27450561523438,
+      563.04541015625,
+      530.0789184570312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "For the ﬁrst time, this paper proposes a generalized\nminimum-distance (GMD) RS decoder design for HQC de-\ncryption. It carries out decoding on a number of error-and-\nerasure test vectors, and the erasure-only vector decoded in\n[15] is one of them. Through analyzing the soft information\navailable from RM decoding as well as simulations, it was\ndiscovered that the GMD decoding achieves the lowest DFR\namong soft-decision RS decoders with practical hardware\ncomplexity in the HQC setting. To derive the minimum\ncodeword length needed to achieve the DFR required by the\nHQC, this paper also adapts the Agrawal-Vardy bound [16]\nfor the concatenated RM and RS code structure. Last but\nnot the least, efﬁcient GMD decoder hardware implementation\narchitectures are developed for the short and low-rate RS codes\nused in HQC. For HQC-128, the proposed design reduces the\ncodeword length by 22%. The overall HQC-128 decryption\nutilizing the proposed GMD decoder achieves 20% and 15%\nreductions on the latency and area, respectively, compared to\nthe decryption utilizing hard-decision decoders.\nThe organization of this paper is as follows. Section II\nintroduces the background information. Section III presents the\nGMD decoder for HQC and Section IV derives the minimum\nrequired codeword length. Efﬁcient GMD decoder hardware\narchitectures and complexity comparisons are provided in\nSection V. Conclusions follow in Section VI.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HQC/HQC-GMD.pdf",
+    "source_sha256": "7cb6195924ff596a34b4a63bf827658d6f3cc5f581997bbb93674a2b5e0e3f9c"
+  },
+  {
+    "evidence_id": "HQC-GMD-P001-B00008",
+    "paper_id": "HQC-GMD",
+    "pdf_page": 1,
+    "bbox": [
+      311.97796630859375,
+      559.1663208007812,
+      563.0453491210938,
+      748.375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "A ciphertext or secret key of the HQC public key encryption\nscheme consists of two polynomials in the quotient ring\nR = GF(2)[X]/(Xn −1). Denote the secret key by sk =\n(x, y). The decryption of the ciphertext (u, v) ﬁrst computes\nc′ = v −uy and then carries out RM decoding followed by\nRS decoding on c′. Randomly generated vectors have been\nmultiplied and added to the RS and RM encoded message\npolynomial to derive the ciphertext during the encryption. If\nc′ is corrupted by a correctable error vector, then the decoding\nyields the correct message polynomial.\nThe length and dimension of a RM (RS) code are denoted\nby (nRM(RS), kRM(RS)). The code parameters for HQC of\nsecurity levels λ=128, 192, and 256 are listed in Table I.\nDuring encryption, the RM codewords are repeated m times.\nn is set as the smallest prime larger than mnRMnRS to\navoid algebraic attacks [4]. During decryption, the lowest\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HQC/HQC-GMD.pdf",
+    "source_sha256": "7cb6195924ff596a34b4a63bf827658d6f3cc5f581997bbb93674a2b5e0e3f9c"
+  },
+  {
+    "evidence_id": "HQC-GMD-P001-B00009",
+    "paper_id": "HQC-GMD",
+    "pdf_page": 1,
+    "bbox": [
+      10.940000534057617,
+      220.46002197265625,
+      37.619998931884766,
+      571.5399780273438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "arXiv:2603.20156v1  [cs.CR]  20 Mar 2026\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HQC/HQC-GMD.pdf",
+    "source_sha256": "7cb6195924ff596a34b4a63bf827658d6f3cc5f581997bbb93674a2b5e0e3f9c"
+  },
+  {
+    "evidence_id": "HQC-GMD-P002-B00010",
+    "paper_id": "HQC-GMD",
+    "pdf_page": 2,
+    "bbox": [
+      559.5490112304688,
+      25.956661224365234,
+      563.035888671875,
+      32.93046188354492
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HQC/HQC-GMD.pdf",
+    "source_sha256": "7cb6195924ff596a34b4a63bf827658d6f3cc5f581997bbb93674a2b5e0e3f9c"
+  },
+  {
+    "evidence_id": "HQC-GMD-P002-B00011",
+    "paper_id": "HQC-GMD",
+    "pdf_page": 2,
+    "bbox": [
+      48.963958740234375,
+      53.35249328613281,
+      300.0329895019531,
+      535.4869384765625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "mnRMnRS bits of c′ are ﬁrst partitioned into nRS segments,\neach of length mnRM-bit. The mnRM bits are further divided\ninto m groups. The ‘1’ and ‘0’ in each group are mapped to\n+1 and -1, respectively, and the values in the m groups are\nadded up component-wise to generate the inputs to the RM\ndecoder. Each RM decoding outputs a kRM-bit value, which\nis interpreted as one symbol over ﬁnite ﬁeld GF(2kRM ). After\nall nRS RM decoding is ﬁnished, the resulting nRS symbols\nform the input vector over GF(2kRM ) for the RS decoder,\nwhose output symbols are converted to binary format as the\ndecrypted message.\nFor the RM code, efﬁcient decoding can be achieved by\na fast Hadamard transform (FHT)-based algorithm [17]. It\ncalculates a set of 2kRM −1 = nRM integer values, each\nrepresenting the correlation between the received vector and\na valid RM codeword. Then, the kRM-bit decoding output\nis the concatenation of the sign bit and index of the entry\nwith the largest magnitude. The conventional hard-decision\nRS decoding can correct t = (nRS −kRS)/2 errors, and\nit is composed of three major steps: syndrome computation,\nkey equation solver (KES) for obtaining the error locator and\nevaluator polynomials, and Chien search for identifying the\nerror locations and computing the magnitudes. The syndrome\ncomputation and Chien search are implementable by constant\nﬁnite ﬁeld multipliers and adders [15]. The most efﬁcient KES\narchitecture is the enhanced parallel inversionless Berlekamp-\nMassey (ePIBM) architecture [18]. For an (nRS, kRS) RS\ncode, a parallel ePIBM architecture consists of 2t+1 identical\nprocessing elements and has a latency of 2t clock cycles.\nFor HQC of security level λ, the product of the DFRs of\nRM and RS decoding must not exceed 2−λ to avoid attacks\nthat exploit decoding failures [4]. kRS is set to λ/kRM. To\nreduce the key size of HQC, 2n, the RS code with the smallest\nnRS achieving the DFR requirement should be utilized. The\nparameters listed in Table I are decided based on hard-decision\nRS decoding. On the other hand, the magnitudes of the integers\ncomputed by the FHT serve as metrics of reliability. They\ncan be utilized to carry out soft-decision RS decoding, which\nachieves better error-correcting performance and hence needs\nsmaller nRS to reach the same DFR as hard-decision decoding.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HQC/HQC-GMD.pdf",
+    "source_sha256": "7cb6195924ff596a34b4a63bf827658d6f3cc5f581997bbb93674a2b5e0e3f9c"
+  },
+  {
+    "evidence_id": "HQC-GMD-P002-B00012",
+    "paper_id": "HQC-GMD",
+    "pdf_page": 2,
+    "bbox": [
+      48.963966369628906,
+      570.6343383789062,
+      300.03143310546875,
+      749.6435546875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "This section investigates hardware-friendly soft-decision RS\ndecoding algorithms, including erasure-only, Chase, and GMD\ndecoding, for HQC decryption to reduce the RS codeword\nlength. Different from those in conventional communication\nsystems, the soft inputs to the RS decoder are generated\nfrom RM decoding in HQC. From analyses and conﬁrmed by\nsimulations, it will be shown that the GMD decoding achieves\nthe lowest DFR in this scenario.\nThe FHT for RM decoding computes a set of 2kRM −1 =\nnRM integers. As mentioned previously, the sign and index of\nthe integer with the largest magnitude form an input symbol\nto the RS decoder. This largest magnitude, denoted by max1,\ncan be utilized as the reliability of the symbol. Erasure-only\ndecoding is exploited in [15]. An (nRS, kRS) RS code can\ncorrect up to nRS −kRS = 2t erasures and the design in\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HQC/HQC-GMD.pdf",
+    "source_sha256": "7cb6195924ff596a34b4a63bf827658d6f3cc5f581997bbb93674a2b5e0e3f9c"
+  },
+  {
+    "evidence_id": "HQC-GMD-P002-B00013",
+    "paper_id": "HQC-GMD",
+    "pdf_page": 2,
+    "bbox": [
+      368.80645751953125,
+      211.85296630859375,
+      517.4884643554688,
+      231.53265380859375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "20\n25\n30\n35\n40\n45\nReed-Solomon codeword length nRS\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HQC/HQC-GMD.pdf",
+    "source_sha256": "7cb6195924ff596a34b4a63bf827658d6f3cc5f581997bbb93674a2b5e0e3f9c"
+  },
+  {
+    "evidence_id": "HQC-GMD-P002-B00014",
+    "paper_id": "HQC-GMD",
+    "pdf_page": 2,
+    "bbox": [
+      338.6125793457031,
+      189.16798400878906,
+      353.15631103515625,
+      198.6563262939453
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "10-40\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HQC/HQC-GMD.pdf",
+    "source_sha256": "7cb6195924ff596a34b4a63bf827658d6f3cc5f581997bbb93674a2b5e0e3f9c"
+  },
+  {
+    "evidence_id": "HQC-GMD-P002-B00015",
+    "paper_id": "HQC-GMD",
+    "pdf_page": 2,
+    "bbox": [
+      338.6125793457031,
+      158.1999053955078,
+      353.15631103515625,
+      167.68824768066406
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "10-30\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HQC/HQC-GMD.pdf",
+    "source_sha256": "7cb6195924ff596a34b4a63bf827658d6f3cc5f581997bbb93674a2b5e0e3f9c"
+  },
+  {
+    "evidence_id": "HQC-GMD-P002-B00016",
+    "paper_id": "HQC-GMD",
+    "pdf_page": 2,
+    "bbox": [
+      338.6125793457031,
+      126.87989807128906,
+      353.15631103515625,
+      136.36825561523438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "10-20\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HQC/HQC-GMD.pdf",
+    "source_sha256": "7cb6195924ff596a34b4a63bf827658d6f3cc5f581997bbb93674a2b5e0e3f9c"
+  },
+  {
+    "evidence_id": "HQC-GMD-P002-B00017",
+    "paper_id": "HQC-GMD",
+    "pdf_page": 2,
+    "bbox": [
+      338.6125793457031,
+      95.91183471679688,
+      353.15631103515625,
+      105.40018463134766
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "10-10\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HQC/HQC-GMD.pdf",
+    "source_sha256": "7cb6195924ff596a34b4a63bf827658d6f3cc5f581997bbb93674a2b5e0e3f9c"
+  },
+  {
+    "evidence_id": "HQC-GMD-P002-B00018",
+    "paper_id": "HQC-GMD",
+    "pdf_page": 2,
+    "bbox": [
+      343.539306640625,
+      65.295654296875,
+      353.3927917480469,
+      74.78401947021484
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "100\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HQC/HQC-GMD.pdf",
+    "source_sha256": "7cb6195924ff596a34b4a63bf827658d6f3cc5f581997bbb93674a2b5e0e3f9c"
+  },
+  {
+    "evidence_id": "HQC-GMD-P002-B00019",
+    "paper_id": "HQC-GMD",
+    "pdf_page": 2,
+    "bbox": [
+      461.7335510253906,
+      128.97816467285156,
+      507.765625,
+      136.016357421875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "18\n19\n20\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HQC/HQC-GMD.pdf",
+    "source_sha256": "7cb6195924ff596a34b4a63bf827658d6f3cc5f581997bbb93674a2b5e0e3f9c"
+  },
+  {
+    "evidence_id": "HQC-GMD-P002-B00020",
+    "paper_id": "HQC-GMD",
+    "pdf_page": 2,
+    "bbox": [
+      439.2588195800781,
+      84.65071105957031,
+      450.9872741699219,
+      94.1390609741211
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "10-5\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HQC/HQC-GMD.pdf",
+    "source_sha256": "7cb6195924ff596a34b4a63bf827658d6f3cc5f581997bbb93674a2b5e0e3f9c"
+  },
+  {
+    "evidence_id": "HQC-GMD-P002-B00021",
+    "paper_id": "HQC-GMD",
+    "pdf_page": 2,
+    "bbox": [
+      311.9779968261719,
+      238.17311096191406,
+      563.035400390625,
+      255.2896728515625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 1. DFRs of the concatenated RM (128, 8) and RS (nRS, 16) code for\nHQC-128.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HQC/HQC-GMD.pdf",
+    "source_sha256": "7cb6195924ff596a34b4a63bf827658d6f3cc5f581997bbb93674a2b5e0e3f9c"
+  },
+  {
+    "evidence_id": "HQC-GMD-P002-B00022",
+    "paper_id": "HQC-GMD",
+    "pdf_page": 2,
+    "bbox": [
+      311.9779052734375,
+      264.07391357421875,
+      563.0369262695312,
+      681.115966796875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "[15] sets the 2t symbols with the smallest max1 as erasures.\nIt succeeds only when the erasure set covers all the errors.\nHence, its achievable coding gain over hard-decision decoding\nis limited as shown by the simulation and extrapolation results\nin Fig. 1. For HQC with λ = 128, it reduces the required RS\ncodeword length from 46 to 40.\nThe Chase decoding [19] tries the two most likely symbols\nfor each of the η least reliable code positions. In total, it carries\nout 2η decoding trials. To reduce the complexity, a small η\nis typically used. Similar to that in erasure-only decoding,\nthe η least reliable positions can be decided based on the\nmax1 values. From RM decoding, the best possible guess of\nthe second most likely symbol is the one corresponding to\nthe integer with the second largest magnitude among all the\nnRM integers computed, denoted as max2. However, from\nsimulations over 109 RM decoding samples, it was found that\nthe correct symbol does not correspond to either max1 or\nmax2 with a probability of 2.39× 10−4. The Chase decoding\nmay correct more errors than hard-decision decoding only\nwhen the second most likely symbols in some of the η least\nreliable positions are actual correct symbols. As a result, the\nChase decoding with η = 3 has even higher DFR than erasure-\nonly decoding as shown in Fig. 1.\nTo further reduce the DFR, this paper proposes to use\nthe GMD decoding [20], which carries out t + 1 decoding\ntrials. In the i-th trial (0 ≤i ≤t), the 2i symbols with the\nsmallest max1 values are assigned as erasures. The erasure-\nonly decoding is the last decoding trial in the GMD decoding.\nThe decoding trial with 2i erasures can correct t−i extra errors\noutside of the erasure set. If some errors fail to be included\nin the erasure set, they can still potentially be corrected in\nsuch error-and-erasure decoding. As shown in the simulation\nresults in Fig. 1, the GMD decoding achieves noticeable DFR\nreduction compared to the Chase and erasure-only decoding\nfor HQC even for the short (18, 16) and (20, 16) RS codes.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HQC/HQC-GMD.pdf",
+    "source_sha256": "7cb6195924ff596a34b4a63bf827658d6f3cc5f581997bbb93674a2b5e0e3f9c"
+  },
+  {
+    "evidence_id": "HQC-GMD-P002-B00023",
+    "paper_id": "HQC-GMD",
+    "pdf_page": 2,
+    "bbox": [
+      311.97796630859375,
+      710.8864135742188,
+      563.036376953125,
+      748.375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Simulations for reaching the target DFR of 2−λ required\nby HQC cannot be completed in reasonable time. This section\nderives an upper bound of the DFR of the proposed GMD\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HQC/HQC-GMD.pdf",
+    "source_sha256": "7cb6195924ff596a34b4a63bf827658d6f3cc5f581997bbb93674a2b5e0e3f9c"
+  },
+  {
+    "evidence_id": "HQC-GMD-P003-B00024",
+    "paper_id": "HQC-GMD",
+    "pdf_page": 3,
+    "bbox": [
+      559.5490112304688,
+      25.956661224365234,
+      563.035888671875,
+      32.93046188354492
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "3\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HQC/HQC-GMD.pdf",
+    "source_sha256": "7cb6195924ff596a34b4a63bf827658d6f3cc5f581997bbb93674a2b5e0e3f9c"
+  },
+  {
+    "evidence_id": "HQC-GMD-P003-B00025",
+    "paper_id": "HQC-GMD",
+    "pdf_page": 3,
+    "bbox": [
+      48.9639892578125,
+      56.967491149902344,
+      300.0314636230469,
+      163.0475616455078
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "decoding for HQC in order to determine the minimum RS\ncodeword length that achieves the target DFR. The derivation\nincorporates the concatenated RM and RS structure of HQC\ninto the probabilistic analyses of the AgrawalVardy bound\n[16], which is tighter than the bound from [20].\nLet Pr(Fi) denote the probability that the i-th decoding\ntrial with 2i erasures in GMD fails (0 ≤i ≤t). The overall\nGMD decoding fails only if all trials fail, and its probability\nis Pr(FGMD) = Q\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HQC/HQC-GMD.pdf",
+    "source_sha256": "7cb6195924ff596a34b4a63bf827658d6f3cc5f581997bbb93674a2b5e0e3f9c"
+  },
+  {
+    "evidence_id": "HQC-GMD-P003-B00026",
+    "paper_id": "HQC-GMD",
+    "pdf_page": 3,
+    "bbox": [
+      48.96399688720703,
+      152.05992126464844,
+      300.0326843261719,
+      317.84912109375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "0≤i≤t Pr(Fi). Since each Pr(Fi) < 1,\nPr(FGMD) < mini Pr(Fi). Let Ei be the number of errors\noutside of the erasure set in the i-th decoding trial. Then\nPr(Fi) = Pr(Ei > t−i). In [16], it was assumed that the soft\ninputs to the GMD decoder are independent and identically\ndistributed (i.i.d.). Hence, Ei follows a binomial distribution,\nwhich is approximated as B(nRSqi, ϵi). Here, qi denotes the\nprobability that a decoder input symbol is outside of the\nerasure set and ϵi is the probability that a symbol outside of the\nerasure set is erroneous in the i-th decoding trial. Formulas for\ncomputing qi and ϵi are given in [16] for the case that the RS\ndecoder inputs come from AWGN channel. Since Ei follows\nbinomial distribution, the Chernoff bound in Kullback-Leibler\ndivergence form [21] can be applied to derive\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HQC/HQC-GMD.pdf",
+    "source_sha256": "7cb6195924ff596a34b4a63bf827658d6f3cc5f581997bbb93674a2b5e0e3f9c"
+  },
+  {
+    "evidence_id": "HQC-GMD-P003-B00027",
+    "paper_id": "HQC-GMD",
+    "pdf_page": 3,
+    "bbox": [
+      243.97901916503906,
+      315.8258972167969,
+      300.02239990234375,
+      340.2450866699219
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "\u0013\u0013\n,\n(1)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HQC/HQC-GMD.pdf",
+    "source_sha256": "7cb6195924ff596a34b4a63bf827658d6f3cc5f581997bbb93674a2b5e0e3f9c"
+  },
+  {
+    "evidence_id": "HQC-GMD-P003-B00028",
+    "paper_id": "HQC-GMD",
+    "pdf_page": 3,
+    "bbox": [
+      145.91299438476562,
+      352.0159606933594,
+      224.98306274414062,
+      367.1305236816406
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "y + (1 −x) ln 1−x\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HQC/HQC-GMD.pdf",
+    "source_sha256": "7cb6195924ff596a34b4a63bf827658d6f3cc5f581997bbb93674a2b5e0e3f9c"
+  },
+  {
+    "evidence_id": "HQC-GMD-P003-B00029",
+    "paper_id": "HQC-GMD",
+    "pdf_page": 3,
+    "bbox": [
+      48.96400451660156,
+      353.9574890136719,
+      300.03155517578125,
+      590.9288940429688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1−y is the Kullback–\nLeibler divergence. An upper bound of the GMD decoding\nfailure is the minimum of the values in (1) over 0 ≤i ≤t.\nIn the HQC scenario, the soft inputs of RS decoder come\nfrom RM decoding. Although the inputs are discrete instead of\ncontinuous values as in the case of AWGN channel, they are\nalso i.i.d. Hence, the upper bound in (1) still applies. However,\nthe formulas for qi and ϵi presented in [16] for AWGN can\nnot be used. It is difﬁcult to develop closed-form formulas for\nqi and ϵi from RM decoding results. Instead, these values can\nbe derived from simulations over a large number of samples,\nsuch as 109. Plugging them into (1), the upper bounds of the\nDFRs for GMD decoding of different codeword lengths can be\nderived. The DFR upper bounds of HQC-128 with RS codes\nwith different nRS but the same kRS = 16 are plotted in Fig.\n1. It can be observed that nRS = 36 is sufﬁcient to reach a\nDFR below 2−128 when GMD decoding is employed. As a\nresult, n is reduced from 17669 as listed in Table I to 13829,\nwhich is the smallest prime larger than mnRMnRS = 13824.\nThis leads to a key length reduction of 1-13829/17669=22%.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HQC/HQC-GMD.pdf",
+    "source_sha256": "7cb6195924ff596a34b4a63bf827658d6f3cc5f581997bbb93674a2b5e0e3f9c"
+  },
+  {
+    "evidence_id": "HQC-GMD-P003-B00030",
+    "paper_id": "HQC-GMD",
+    "pdf_page": 3,
+    "bbox": [
+      48.964046478271484,
+      618.9993286132812,
+      300.0315246582031,
+      748.375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "This section proposes efﬁcient hardware architectures for\nGMD RS decoding optimized for the short and low-rate\ncodes used in HQC. The hardware complexity is analyzed\nand compared with those of prior designs using erasure-only\ndecoding [15] and hard-decision decoding [12], [13].\nIn HQC decryption, c′ = v −uy is ﬁrst computed. The\npolynomial multiplication can be implemented using the shift-\nand-add architectures proposed in [12], [13]. Then, the lowest\nmnRM · nRS coefﬁcients of c′ are split into nRS segments\nof m groups, each of which has nRM bits. These bits are\nmapped to +1 or -1 and the values from the m groups are\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HQC/HQC-GMD.pdf",
+    "source_sha256": "7cb6195924ff596a34b4a63bf827658d6f3cc5f581997bbb93674a2b5e0e3f9c"
+  },
+  {
+    "evidence_id": "HQC-GMD-P003-B00031",
+    "paper_id": "HQC-GMD",
+    "pdf_page": 3,
+    "bbox": [
+      430.116455078125,
+      91.46473693847656,
+      474.72161865234375,
+      101.95066833496094
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "α0,α1,…,α2t-1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HQC/HQC-GMD.pdf",
+    "source_sha256": "7cb6195924ff596a34b4a63bf827658d6f3cc5f581997bbb93674a2b5e0e3f9c"
+  },
+  {
+    "evidence_id": "HQC-GMD-P003-B00032",
+    "paper_id": "HQC-GMD",
+    "pdf_page": 3,
+    "bbox": [
+      311.976806640625,
+      108.75757598876953,
+      563.0463256835938,
+      610.1099243164062
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 2. Block diagram of the one-pass GMD RS decoder.\nadded up component wise to generate nRM integers, which\nform the inputs to the RM decoder. In the RM decoding,\nthe inputs ﬁrst go through FHT, which computes a vector of\nnRM integers. The FHT can be implemented using the iterative\nbutterﬂy architecture in [22], which has log2 nRM stages of\nnRM adders. Then a binary tree ﬁnds the max1 value in the\nFHT output vector and its index, which is concatenated with\nthe sign bit of max1 to form the RM decoder output symbol.\nOne RM decoder is employed in our design. It carries out nRS\nRM decoding one after another. The max1 value of each RM\ndecoding is sent to a sorter that orders the 2t smallest values.\nThe sorter can be implemented using the insertion machine in\n[23] with 2t cells, each consisting of a register, a multiplexer,\nand a comparator. Since each RM decoding takes multiple\nclock cycles, the folding technique can be applied to reduce\nthe sorter area.\nThe vector of nRS RM output symbols, denoted by r =\n[rnRS−1, · · · , r1, r0], along with the ordered list of the 2t\nleast reliable symbols, denoted by α0, α1, · · · , α2t−1, are the\ninputs to the GMD decoder, whose block diagram is shown in\nFig. 2. First, error-only decoding is carried out on r. Deﬁne\nr(X) = rnRS−1XrRS−1 + · · · + r1X + r0. The syndrome\ncomputation is to compute Sj = r(αj) (1 ≤j ≤2t), where α\nis a primitive element of GF(2kRM ). Applying the Horner’s\nrule, each syndrome can be computed by a feedback loop\nconsisting of a constant multiplier, an adder, and a register.\n2t units of such feedback loops compute all the syndromes\nin nRS clock cycles. Then the ePIBM architecture [18] can\nbe utilized to compute the error locator polynomial Λ(X)\nand its auxiliary polynomial B(X). The fully parallel ePIBM\narchitecture consists of 2t + 1 processing elements, each of\nwhich has two multipliers, one adder, two multiplexers, and\ntwo registers. It can complete the KES step in 2t clock cycles.\nSimilarly, the folding technique can be adopted to reduce the\narea at the cost of increasing the latency. The polynomial\nselection block in Fig. 2 carries out Chien search on Λ(X),\nwhich is implemented by an array of constant multipliers\n[24]. If its root number equals its degree, then the error-only\ndecoding is considered successful. If Λ(α−l) = 0, then rl is\nerroneous, and the error magnitude is computed by using the\nHoriguchiKötter formula [18] as\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HQC/HQC-GMD.pdf",
+    "source_sha256": "7cb6195924ff596a34b4a63bf827658d6f3cc5f581997bbb93674a2b5e0e3f9c"
+  },
+  {
+    "evidence_id": "HQC-GMD-P003-B00033",
+    "paper_id": "HQC-GMD",
+    "pdf_page": 3,
+    "bbox": [
+      364.7778015136719,
+      613.1627807617188,
+      563.0362548828125,
+      626.5263061523438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "el = γΛ0α−l·2t/B(α−l)Λodd(α−l),\n(2)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HQC/HQC-GMD.pdf",
+    "source_sha256": "7cb6195924ff596a34b4a63bf827658d6f3cc5f581997bbb93674a2b5e0e3f9c"
+  },
+  {
+    "evidence_id": "HQC-GMD-P003-B00034",
+    "paper_id": "HQC-GMD",
+    "pdf_page": 3,
+    "bbox": [
+      311.97686767578125,
+      630.2167358398438,
+      563.0444946289062,
+      748.375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "where γ is a value from the last iteration of the ePIBM\nalgorithm and Λ0 is the constant coefﬁcient of Λ(X). B(α−l)\ncan also be computed by the Chien search architecture.\nInstead of carrying out the KES for each error-and-erasure\nvector separately, the algorithms in [24]–[26] can be adopted\nto derive the locator and auxiliary polynomials of each test\nvector in one run. The one-pass GMD scheme in [24] employs\nthe interpolation-based RS decoding. Although it achieves\nsigniﬁcant savings over the Kötter’s one-pass GMD [25]\nfor high-rate RS codes, it would involve three instead of\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HQC/HQC-GMD.pdf",
+    "source_sha256": "7cb6195924ff596a34b4a63bf827658d6f3cc5f581997bbb93674a2b5e0e3f9c"
+  },
+  {
+    "evidence_id": "HQC-GMD-P004-B00035",
+    "paper_id": "HQC-GMD",
+    "pdf_page": 4,
+    "bbox": [
+      559.5490112304688,
+      25.956661224365234,
+      563.035888671875,
+      32.93046188354492
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "4\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HQC/HQC-GMD.pdf",
+    "source_sha256": "7cb6195924ff596a34b4a63bf827658d6f3cc5f581997bbb93674a2b5e0e3f9c"
+  },
+  {
+    "evidence_id": "HQC-GMD-P004-B00036",
+    "paper_id": "HQC-GMD",
+    "pdf_page": 4,
+    "bbox": [
+      48.9640007019043,
+      54.58259963989258,
+      300.0228271484375,
+      64.62909698486328
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Algorithm 1 One-Pass GMD Erasure Addition Algorithm [26]\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HQC/HQC-GMD.pdf",
+    "source_sha256": "7cb6195924ff596a34b4a63bf827658d6f3cc5f581997bbb93674a2b5e0e3f9c"
+  },
+  {
+    "evidence_id": "HQC-GMD-P004-B00037",
+    "paper_id": "HQC-GMD",
+    "pdf_page": 4,
+    "bbox": [
+      50.733001708984375,
+      68.4844741821289,
+      283.9986267089844,
+      219.30789184570312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1: Input: Λ(X), B(X), (α0, α1, . . . , α2t−1).\n2: Initialization: Λ(0)(X) ←Λ(X),\nB(0)(X) ←XB(X).\n3: for i = 0, . . . , 2t −1 do\n4:\nPolynomial evaluation:\n5:\nΛi ←Λ(i)(α−1\ni\n),\nBi ←B(i)(α−1\ni\n)\n6:\nPolynomial updating:\n7:\nif Λi = 0 ∨\n(\nΛi ̸= 0 ∧Bi ̸= 0 ∧L(i)\nΛ ≥L(i)\nB\n)\n:\n8:\nΛ(i+1)(X) ←Bi · Λ(i)(X) −Λi · B(i)(X)\n9:\nB(i+1)(X) ←(X −α−1\ni\n) B(i)(X)\n10:\nL(i+1)\nΛ\n←L(i)\nΛ , L(i+1)\nB\n←L(i)\nB + 1\n11:\nelse if Bi = 0 ∨(Λi ̸= 0 ∧Bi ̸= 0 ∧L(i)\nΛ < L(i)\nB ):\n12:\nΛ(i+1)(X) ←(X −α−1\ni\n) Λ(i)(X)\n13:\nB(i+1)(X) ←Bi · XΛ(i)(X) −α−1\ni\nΛi · B(i)(X)\n14:\nL(i+1)\nΛ\n←L(i)\nΛ + 1, L(i+1)\nB\n←L(i)\nB\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HQC/HQC-GMD.pdf",
+    "source_sha256": "7cb6195924ff596a34b4a63bf827658d6f3cc5f581997bbb93674a2b5e0e3f9c"
+  },
+  {
+    "evidence_id": "HQC-GMD-P004-B00038",
+    "paper_id": "HQC-GMD",
+    "pdf_page": 4,
+    "bbox": [
+      238.653076171875,
+      287.3295593261719,
+      243.83551025390625,
+      294.2301940917969
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "-1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HQC/HQC-GMD.pdf",
+    "source_sha256": "7cb6195924ff596a34b4a63bf827658d6f3cc5f581997bbb93674a2b5e0e3f9c"
+  },
+  {
+    "evidence_id": "HQC-GMD-P004-B00039",
+    "paper_id": "HQC-GMD",
+    "pdf_page": 4,
+    "bbox": [
+      107.84599304199219,
+      227.1332550048828,
+      113.01615905761719,
+      234.0157928466797
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "-1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HQC/HQC-GMD.pdf",
+    "source_sha256": "7cb6195924ff596a34b4a63bf827658d6f3cc5f581997bbb93674a2b5e0e3f9c"
+  },
+  {
+    "evidence_id": "HQC-GMD-P004-B00040",
+    "paper_id": "HQC-GMD",
+    "pdf_page": 4,
+    "bbox": [
+      107.84599304199219,
+      227.1332550048828,
+      113.01615905761719,
+      234.0157928466797
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "-1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HQC/HQC-GMD.pdf",
+    "source_sha256": "7cb6195924ff596a34b4a63bf827658d6f3cc5f581997bbb93674a2b5e0e3f9c"
+  },
+  {
+    "evidence_id": "HQC-GMD-P004-B00041",
+    "paper_id": "HQC-GMD",
+    "pdf_page": 4,
+    "bbox": [
+      107.84599304199219,
+      276.79290771484375,
+      113.02433776855469,
+      283.69354248046875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "-1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HQC/HQC-GMD.pdf",
+    "source_sha256": "7cb6195924ff596a34b4a63bf827658d6f3cc5f581997bbb93674a2b5e0e3f9c"
+  },
+  {
+    "evidence_id": "HQC-GMD-P004-B00042",
+    "paper_id": "HQC-GMD",
+    "pdf_page": 4,
+    "bbox": [
+      107.84599304199219,
+      276.79290771484375,
+      113.02433776855469,
+      283.69354248046875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "-1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HQC/HQC-GMD.pdf",
+    "source_sha256": "7cb6195924ff596a34b4a63bf827658d6f3cc5f581997bbb93674a2b5e0e3f9c"
+  },
+  {
+    "evidence_id": "HQC-GMD-P004-B00043",
+    "paper_id": "HQC-GMD",
+    "pdf_page": 4,
+    "bbox": [
+      69.67513275146484,
+      272.9150390625,
+      100.92730712890625,
+      279.75152587890625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2t\n0\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HQC/HQC-GMD.pdf",
+    "source_sha256": "7cb6195924ff596a34b4a63bf827658d6f3cc5f581997bbb93674a2b5e0e3f9c"
+  },
+  {
+    "evidence_id": "HQC-GMD-P004-B00044",
+    "paper_id": "HQC-GMD",
+    "pdf_page": 4,
+    "bbox": [
+      70.01871490478516,
+      322.42425537109375,
+      101.1072769165039,
+      329.244384765625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2t\n0\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HQC/HQC-GMD.pdf",
+    "source_sha256": "7cb6195924ff596a34b4a63bf827658d6f3cc5f581997bbb93674a2b5e0e3f9c"
+  },
+  {
+    "evidence_id": "HQC-GMD-P004-B00045",
+    "paper_id": "HQC-GMD",
+    "pdf_page": 4,
+    "bbox": [
+      253.18051147460938,
+      226.70794677734375,
+      281.3096618652344,
+      236.97723388671875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "𝓑(i+1)(X)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HQC/HQC-GMD.pdf",
+    "source_sha256": "7cb6195924ff596a34b4a63bf827658d6f3cc5f581997bbb93674a2b5e0e3f9c"
+  },
+  {
+    "evidence_id": "HQC-GMD-P004-B00046",
+    "paper_id": "HQC-GMD",
+    "pdf_page": 4,
+    "bbox": [
+      249.63558959960938,
+      315.3383483886719,
+      277.6361389160156,
+      325.54437255859375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Λ(i+1)(X)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HQC/HQC-GMD.pdf",
+    "source_sha256": "7cb6195924ff596a34b4a63bf827658d6f3cc5f581997bbb93674a2b5e0e3f9c"
+  },
+  {
+    "evidence_id": "HQC-GMD-P004-B00047",
+    "paper_id": "HQC-GMD",
+    "pdf_page": 4,
+    "bbox": [
+      48.9640007019043,
+      344.6485595703125,
+      300.03253173828125,
+      748.3750610351562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 3. Implementation architectures for GMD erasure addition: (a) polyno-\nmial evaluation, (b) polynomial updating.\ntwo bivariate polynomials and require an extra complicated\nfactorization step for the low-rate codes utilized in HQC. Both\nthe Kötter’s [25] and Wu’s [26] schemes start from the error-\nonly decoding and the ePIBM architecture can be utilized.\nCompared to Kötter’s design, Wu’s one-pass GMD procedure\nhas the advantage that it can start directly from the ePIBM\nresults instead of requiring another polynomial multiplication\nstep. This algorithm is listed in Algorithm 1. Here, Λ(i+1)(X)\nand B(i+1)(X) denote the updated polynomials in the i-th\niteration, and they are initialized as Λ(0)(X) = Λ(X) and\nB(0)(X) = XB(X), respectively. L(i)\nΛ\nand L(i)\nB\ndenote the\nlengths of Λ(i)(X) and B(i)(X), respectively.\nFor the ﬁrst time, efﬁcient implementation architectures are\nproposed in this paper for Algorithm 1 as shown in Fig. 3.\nFirst, Λi and Bi can be computed by using two multiplier-\nadder feedback loops as shown in Fig. 3(a) according to the\nHorner’s rule in 2t+1 clock cycles. The polynomial updating\nin rows 8-9 and 12-13 of Algorithm 1 can be implemented\nby the serial architecture in Fig. 3(b) starting from the most\nsigniﬁcant coefﬁcients. Line 9 and 12 can share the multiplier,\nadder, and register on the bottom of Fig. 3(b) to implement the\nmultiplication with (X −α−1\ni ). The adder and two multipliers\nin the left part of Fig. 3(b) compute Λ(i+1)(X) in Line 8.\nThe intermediate results, BiΛ(i)(X) and ΛiB(i)(X), can be re-\nused for computing B(i+1)(X) in Line 13. The multiplication\nof α−1\ni\nwith ΛiB(i)(X) in this line would lead to one extra\nmultiplier in the critical path. To solve this issue, this line can\nbe scaled by αi to become B(i+1)(X) ←αi ·Bi ·XΛ(i)(X)−\nΛi·B(i)(X). The multiplication of BiΛ(i)(X) by X means that\na delay element is added after BiΛ(i)(X). This delay separates\nthe multiplication of αi from the data path. Because of this\nscaling, B(i+1)(X) and Λ(i+1)(X) may have different scaling\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HQC/HQC-GMD.pdf",
+    "source_sha256": "7cb6195924ff596a34b4a63bf827658d6f3cc5f581997bbb93674a2b5e0e3f9c"
+  },
+  {
+    "evidence_id": "HQC-GMD-P004-B00048",
+    "paper_id": "HQC-GMD",
+    "pdf_page": 4,
+    "bbox": [
+      318.49468994140625,
+      66.01227569580078,
+      336.8047790527344,
+      73.62086486816406
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "eval. 1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HQC/HQC-GMD.pdf",
+    "source_sha256": "7cb6195924ff596a34b4a63bf827658d6f3cc5f581997bbb93674a2b5e0e3f9c"
+  },
+  {
+    "evidence_id": "HQC-GMD-P004-B00049",
+    "paper_id": "HQC-GMD",
+    "pdf_page": 4,
+    "bbox": [
+      326.108642578125,
+      107.51188659667969,
+      356.5636291503906,
+      115.12047576904297
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Poly. sel. 0\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HQC/HQC-GMD.pdf",
+    "source_sha256": "7cb6195924ff596a34b4a63bf827658d6f3cc5f581997bbb93674a2b5e0e3f9c"
+  },
+  {
+    "evidence_id": "HQC-GMD-P004-B00050",
+    "paper_id": "HQC-GMD",
+    "pdf_page": 4,
+    "bbox": [
+      314.8866271972656,
+      54.937156677246094,
+      339.94073486328125,
+      61.63313293457031
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "⌈(2t+1)/Le⌉\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HQC/HQC-GMD.pdf",
+    "source_sha256": "7cb6195924ff596a34b4a63bf827658d6f3cc5f581997bbb93674a2b5e0e3f9c"
+  },
+  {
+    "evidence_id": "HQC-GMD-P004-B00051",
+    "paper_id": "HQC-GMD",
+    "pdf_page": 4,
+    "bbox": [
+      341.80303955078125,
+      75.72161102294922,
+      372.63446044921875,
+      82.42981719970703
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "⌈(2t+1)/Le⌉+ξ\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HQC/HQC-GMD.pdf",
+    "source_sha256": "7cb6195924ff596a34b4a63bf827658d6f3cc5f581997bbb93674a2b5e0e3f9c"
+  },
+  {
+    "evidence_id": "HQC-GMD-P004-B00052",
+    "paper_id": "HQC-GMD",
+    "pdf_page": 4,
+    "bbox": [
+      348.07257080078125,
+      66.01227569580078,
+      366.43768310546875,
+      73.62086486816406
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "eval. 2\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HQC/HQC-GMD.pdf",
+    "source_sha256": "7cb6195924ff596a34b4a63bf827658d6f3cc5f581997bbb93674a2b5e0e3f9c"
+  },
+  {
+    "evidence_id": "HQC-GMD-P004-B00053",
+    "paper_id": "HQC-GMD",
+    "pdf_page": 4,
+    "bbox": [
+      348.42926025390625,
+      86.7689437866211,
+      396.45794677734375,
+      94.37753295898438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "upd. 1\nupd. 2\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HQC/HQC-GMD.pdf",
+    "source_sha256": "7cb6195924ff596a34b4a63bf827658d6f3cc5f581997bbb93674a2b5e0e3f9c"
+  },
+  {
+    "evidence_id": "HQC-GMD-P004-B00054",
+    "paper_id": "HQC-GMD",
+    "pdf_page": 4,
+    "bbox": [
+      378.73199462890625,
+      66.01227569580078,
+      397.0420837402344,
+      73.62086486816406
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "eval. 3\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HQC/HQC-GMD.pdf",
+    "source_sha256": "7cb6195924ff596a34b4a63bf827658d6f3cc5f581997bbb93674a2b5e0e3f9c"
+  },
+  {
+    "evidence_id": "HQC-GMD-P004-B00055",
+    "paper_id": "HQC-GMD",
+    "pdf_page": 4,
+    "bbox": [
+      410.17681884765625,
+      86.7689437866211,
+      427.3254089355469,
+      94.37753295898438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "upd. 3\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HQC/HQC-GMD.pdf",
+    "source_sha256": "7cb6195924ff596a34b4a63bf827658d6f3cc5f581997bbb93674a2b5e0e3f9c"
+  },
+  {
+    "evidence_id": "HQC-GMD-P004-B00056",
+    "paper_id": "HQC-GMD",
+    "pdf_page": 4,
+    "bbox": [
+      415.7329406738281,
+      107.51188659667969,
+      446.1878967285156,
+      115.12047576904297
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Poly. sel. 1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HQC/HQC-GMD.pdf",
+    "source_sha256": "7cb6195924ff596a34b4a63bf827658d6f3cc5f581997bbb93674a2b5e0e3f9c"
+  },
+  {
+    "evidence_id": "HQC-GMD-P004-B00057",
+    "paper_id": "HQC-GMD",
+    "pdf_page": 4,
+    "bbox": [
+      416.310302734375,
+      66.01227569580078,
+      442.2344055175781,
+      73.62086486816406
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "eval. 2t-1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HQC/HQC-GMD.pdf",
+    "source_sha256": "7cb6195924ff596a34b4a63bf827658d6f3cc5f581997bbb93674a2b5e0e3f9c"
+  },
+  {
+    "evidence_id": "HQC-GMD-P004-B00058",
+    "paper_id": "HQC-GMD",
+    "pdf_page": 4,
+    "bbox": [
+      447.53216552734375,
+      86.7689437866211,
+      500.3216552734375,
+      94.37753295898438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "upd. 2t-1\nupd. 2t\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HQC/HQC-GMD.pdf",
+    "source_sha256": "7cb6195924ff596a34b4a63bf827658d6f3cc5f581997bbb93674a2b5e0e3f9c"
+  },
+  {
+    "evidence_id": "HQC-GMD-P004-B00059",
+    "paper_id": "HQC-GMD",
+    "pdf_page": 4,
+    "bbox": [
+      449.607177734375,
+      66.01227569580078,
+      469.8280029296875,
+      73.62086486816406
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "eval. 2t\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HQC/HQC-GMD.pdf",
+    "source_sha256": "7cb6195924ff596a34b4a63bf827658d6f3cc5f581997bbb93674a2b5e0e3f9c"
+  },
+  {
+    "evidence_id": "HQC-GMD-P004-B00060",
+    "paper_id": "HQC-GMD",
+    "pdf_page": 4,
+    "bbox": [
+      311.97796630859375,
+      130.1705780029297,
+      563.0454711914062,
+      748.3750610351562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 4.\nComputation scheduling of the proposed erasure addition and\npolynomial selection.\nfactors. This can be compensated by modifying the Horiguchi-\nKötter formula for error/erasure magnitude computation.\nThe scheduling of the computations in the erasure addition\nand polynomial selection is shown in Fig. 4. The degree of\nB(X) from the ePIBM algorithm for error-only decoding\ncan be as high as 2t. Hence, each iteration of Algorithm\n1 needs to process polynomails with degree up to 2t. In\nan Le-parallel design, the polynomial evaluation for each\niteration takes ⌈(2t + 1)/Le⌉clock cycles. The polynomial\nupdating units have ξ = 2 pipelining stages. Hence, it takes\n⌈(2t + 1)/Le⌉+ ξ clock cycles to ﬁnish in an Le-parallel\ndesign. However, both the polynomial evaluation and updating\nprocess the coefﬁcients in the order of the most signiﬁcant to\nthe least signiﬁcant. Hence, the polynomial evaluation for the\nnext iteration of Algorithm 1 can start after the ﬁrst pair of\ncoefﬁcients are updated in the current iteration.\nIn Fig. 4, the polynomial selection for vector 0 is for\nthe error-only decoding. For the one-pass GMD process,\npolynomial selection is carried out on Λ(X) to count its root\nnumber once after every two erasure addition iterations. To\nmatch the speed of the erasure addition, the Chien search needs\nto be completed in 2(⌈(2t + 1)/Le⌉+ ξ) clock cycles and its\nparallelism, Lc, can be set accordingly. The Λ(X) whose root\nnumber equals its degree is considered to be the correct error-\nand-erasure locator polynomial. The coefﬁcients of Λ(X) are\nsplit into the even and odd parts. The nRS outputs of the\nChien search on the odd parts are stored to be utilized in\nthe error/erasure magnitude computation using the Horiguchi-\nKötter formula. The B(α−l) in this formula can be computed\nby reusing the Chien search engine.\nThe parallel processing/folding factors of different blocks\ncan be adjusted to trade off area and latency. Finite ﬁeld\nmultipliers are expensive hardware units. Each multiplier over\nGF(28) needs the area of 100 XOR gates to implement [24].\nThe parallel ePIBM architecture requires 2(2t+1) multipliers\nand has a short latency of 2t clock cycles. On the other\nhand, the serial erasure addition architecture in Fig. 3 has\nlong latency and requires a small number of multipliers. The\noverall HQC decryption latency can be effectively reduced\nby applying folding to the ePIBM architecture and using the\nsaved multipliers to achieve parallel implementation of erasure\naddition. For HQC-128, it is found that using a folding factor\nof 3 on the ePIBM architecture and parallel-processing factor\nof Le = 6 on the erasure addition leads to the best tradeoff.\nFrom Le = 6, choosing Lc = 3 for the Chien search avoids\ndata buildup. Table II lists the hardware requirement and\nlatency of each module in the proposed GMD RS decoder.\nThe HQC-128 decryption with the proposed GMD de-\ncoder, prior erasure-only decoder [15], and prior hard-decision\ndecoder [12], [13] are synthesized using GlobalFoundries\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HQC/HQC-GMD.pdf",
+    "source_sha256": "7cb6195924ff596a34b4a63bf827658d6f3cc5f581997bbb93674a2b5e0e3f9c"
+  },
+  {
+    "evidence_id": "HQC-GMD-P005-B00061",
+    "paper_id": "HQC-GMD",
+    "pdf_page": 5,
+    "bbox": [
+      559.5490112304688,
+      25.956661224365234,
+      563.035888671875,
+      32.93046188354492
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "5\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HQC/HQC-GMD.pdf",
+    "source_sha256": "7cb6195924ff596a34b4a63bf827658d6f3cc5f581997bbb93674a2b5e0e3f9c"
+  },
+  {
+    "evidence_id": "HQC-GMD-P005-B00062",
+    "paper_id": "HQC-GMD",
+    "pdf_page": 5,
+    "bbox": [
+      58.900001525878906,
+      58.47957992553711,
+      290.0862731933594,
+      84.38267517089844
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "TABLE II\nHARDWARE REQUIREMENT AND LATENCY OF THE PROPOSED GMD\nDECODER FOR RS(36, 16) CODE OVER GF(28)\n",
+    "overlapping_table_regions": [
+      "HQC-GMD-P005-F01",
+      "HQC-GMD-P005-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HQC/HQC-GMD.pdf",
+    "source_sha256": "7cb6195924ff596a34b4a63bf827658d6f3cc5f581997bbb93674a2b5e0e3f9c"
+  },
+  {
+    "evidence_id": "HQC-GMD-P005-B00063",
+    "paper_id": "HQC-GMD",
+    "pdf_page": 5,
+    "bbox": [
+      49.742000579833984,
+      87.5705795288086,
+      298.24810791015625,
+      163.08767700195312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "General Adder Inverter Constant\nMux Register\nLatency\nmultiplier\nmultiplier (8-bit) (8-bit)\n(# of clks)\nSyn. comp.\n0\n20\n0\n20\n0\n20\n36\nKES\n14\n7\n0\n0\n28\n56\n60\nErasure add.\n36\n30\n0\n0\n18\n20\n124\nPoly. sel.\n0\n63\n0\n60\n20\n56\n12\nMag. comp.\n5\n0\n1\n0\n21\n1\n36\nTotal\n55\n120\n1\n80\n87\n153\n268\n",
+    "overlapping_table_regions": [
+      "HQC-GMD-P005-F01",
+      "HQC-GMD-P005-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HQC/HQC-GMD.pdf",
+    "source_sha256": "7cb6195924ff596a34b4a63bf827658d6f3cc5f581997bbb93674a2b5e0e3f9c"
+  },
+  {
+    "evidence_id": "HQC-GMD-P005-B00064",
+    "paper_id": "HQC-GMD",
+    "pdf_page": 5,
+    "bbox": [
+      49.16300964355469,
+      177.18458557128906,
+      299.8264465332031,
+      203.08767700195312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "TABLE III\nAREA AND LATENCY COMPARISON FOR HQC-128 DECRYPTION USING\nGLOBALFOUNDRIES 22FDX PROCESS WITH 320 ps TIMING CONSTRAINT\n",
+    "overlapping_table_regions": [
+      "HQC-GMD-P005-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HQC/HQC-GMD.pdf",
+    "source_sha256": "7cb6195924ff596a34b4a63bf827658d6f3cc5f581997bbb93674a2b5e0e3f9c"
+  },
+  {
+    "evidence_id": "HQC-GMD-P005-B00065",
+    "paper_id": "HQC-GMD",
+    "pdf_page": 5,
+    "bbox": [
+      50.59400177001953,
+      205.83358764648438,
+      293.41058349609375,
+      313.419677734375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Proposed GMD\nErasure-only\nHard-decision\n[15]\n[12], [13]\nRS code used\n(36, 16)\n(40, 16)\n(46, 16)\nKey len. (bits)\n13829\n15361\n17669\n(normalized)\n(0.78)\n(0.87)\n(1)\nTotal memory (bits)\n28828\n31900\n36574\nLogic area (µm2)\n6908\n6412\n6523\nTotal area (# of XOR)\n39190\n41518\n46359\n(normalized)\n(0.85)\n(0.90)\n(1)\nLatency (# of clks)\n8265\n9005\n10309\n(normalized)\n(0.80)\n(0.87)\n(1)\n",
+    "overlapping_table_regions": [
+      "HQC-GMD-P005-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HQC/HQC-GMD.pdf",
+    "source_sha256": "7cb6195924ff596a34b4a63bf827658d6f3cc5f581997bbb93674a2b5e0e3f9c"
+  },
+  {
+    "evidence_id": "HQC-GMD-P005-B00066",
+    "paper_id": "HQC-GMD",
+    "pdf_page": 5,
+    "bbox": [
+      48.9640007019043,
+      322.19293212890625,
+      300.0315246582031,
+      607.6538696289062
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "22FDX process under the timing constraint of 320 ps, which\nis the tightest timing constraint without increasing the area\nsubstantially. The results are listed in Table III. The polynomial\noperations adopt the designs from [12], [13] and their memory\nrequirements are also included in the table. In the 22FDX\nprocess, one XOR gate has an area of 0.67 µm2. Assuming\none memory bit occupies the same area as one XOR gate\n[24], the total areas of the three designs in terms of equivalent\nXOR gates are listed in Table III. It can be observed that\nthe HQC decryption with the proposed GMD decoder has a\nmuch smaller memory size and overall area compared to prior\ndesigns because of the shorter codeword length, despite that\nthe GMD decoder is more complicated. For the overall HQC-\n128 decryption, our new design reduces the area and latency\nby 15% and 20%, respectively, compared to the designs in\n[12], [13] with hard-decision RS decoder.\nFor HQC-192 and 256, the codewords are duplicated by 5\ninstead of 3 times to form ciphertexts. Hence, a reduction on\nRS codeword length leads to more signiﬁcant reduction on the\nciphertext length. Since the polynomial operations dominate\nthe overall latency and area of the decryption and they reduce\nalmost linearly with shorter ciphertext length, our proposed\nscheme will lead to more substantial savings in the cases of\nHQC-192 and 256.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HQC/HQC-GMD.pdf",
+    "source_sha256": "7cb6195924ff596a34b4a63bf827658d6f3cc5f581997bbb93674a2b5e0e3f9c"
+  },
+  {
+    "evidence_id": "HQC-GMD-P005-B00067",
+    "paper_id": "HQC-GMD",
+    "pdf_page": 5,
+    "bbox": [
+      311.9779968261719,
+      73.19284057617188,
+      563.0445556640625,
+      735.7896728515625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "[1] NIST. Post-Quantum Cryptography. NIST. Accessed: Dec. 2025. [On-\nline]. Available: https://csrc.nist.gov/projects/post-quantum-cryptography\n[2] R. Misoczki et al., “MDPC-McEliece: new McEliece variants from\nmoderate density parity-check codes,” Proc. IEEE Intl. Symp. on Inf.\nTheory, pp. 2069-2073, Oct. 2013.\n[3] N. Aragon et al., BIKE: Bit Flipping Key Encapsulation, Round\n4\nSubmission.\nNIST.\nAccessed:\nDec.\n2025.\n[Online].\nAvailable:\nhttps://bikesuite.org\n[4] P. Gaborit et al., Hamming Quasi-Cyclic (HQC). NIST. Accessed: Dec.\n2025. [Online]. Available: https://pqc-hqc.org\n[5] J. Cai and X. Zhang, “Low-complexity parallel Min-sum medium-\ndensity parity-check decoder for McEliece cryptosystem,” IEEE Trans.\non Circuits and Syst.-I, vol. 70, no.12, pp. 5328-5338, Oct. 2023.\n[6] J. Cai and X. Zhang, “Low-latency parallel row-layered Min-sum MDPC\ndecoder for McEliece cryptosystem,” Proc. IEEE Workshop on Signal\nProcessing Syst., pp. 147-152, Nov. 2024.\n[7] J. Cai and X. Zhang, “Efﬁcient layered new bit-ﬂipping QC-MDPC\ndecoder for BIKE post-quantum cryptography,” Proc. IEEE Intl. Symp.\non Circuits and Syst., pp. 1-5, May 2025.\n[8] J. Cai and X. Zhang, “Low-latency parallel row-layered Min-sum de-\ncoders with scheduling optimization for MDPC code-based post-quantum\ncryptography,” Springer Journ. of Signal Processing Syst., vol. 97, no.1,\npp. 257268, Sep. 2025.\n[9] S. Deshpande, M. Nawan, K. Nawaz, J. Szefer, and C. Xu, “Fast and\nefﬁcient hardware implementation of HQC,” IACR Cryptol. ePrint Arch.,\nvol. 2022, no. 1, pp. 1183-1212, Sep. 2023.\n[10] B.\nDong,\nH.\nFeng,\nand\nQ.\nWang,\n“OptHQC:\noptimize\nHQC\nfor\nhigh-performance\npost-quantum\ncryptography,”\narXiv\npreprint\narXiv:2512.12904, Dec. 2025.\n[11] R. Aissaoui , J.-C. Deneuville, C. Guerber, and A. Pirovano, “A\nperformant quantum-resistant KEM for constrained hardware: optimized\nHQC,” Proc. Intl. Conf. on Sec. and Crypto., pp. 668-673. Sep. 2024.\n[12] C. Li, S. Song, J. Tian, Z. Wang, and C. K. Koc, “An efﬁcient hardware\ndesign for fast implementation of HQC,” Proc. IEEE Intl. Syst.-on-Chip\nConf., pp. 1-6, Sep. 2023.\n[13] F. Antognazza, A. Barenghi, G. Pelosi, and R. Susella, “A high efﬁciency\nhardware design for the post-quantum KEM HQC,” Proc. IEEE Intl.\nSymp. on Hardware Oriented Sec. and Trust, pp. 1-11, May 2024.\n[14] F. Antognazza, A. Barenghi, and G. Pelosi, “An efﬁcient and uniﬁed\nRTL accelerator design for HQC-128, HQC-192, and HQC-256,” IEEE\nTrans. on Computers, vol. 74, no. 7, pp. 2306-2320, Jul. 2025.\n[15] J. Cai and X. Zhang, “HQC post-quantum cryptography decryption with\nsoft-decision Reed-Solomon decoder,” Proc. IEEE Intl. Symp. on Circuits\nand Syst., pp. 1-5, May 2026.\n[16] D. Agrawal and A. Vardy, “Generalized minimum distance decoding in\nEuclidean space: performance analysis,” IEEE Trans. on Inf. Theory, vol.\n46, no. 1, pp. 60-83, Jan. 2000.\n[17] Y. Beery and J. Snyders, “Optimal soft decision block decoders based\non fast Hadamard transform,” IEEE Trans. on Inf. Theory, vol. 32, no. 3,\npp. 355364, May 1986.\n[18] Y. Wu, “New scalable decoder architectures for Reed-Solomon codes,”\nIEEE Trans. on Comms., vol. 63, no. 8, pp. 27412761, Jun. 2015.\n[19] D. Chase, “A class of algorithms for decoding block codes with channel\nmeasurement information,” IEEE Trans. on Inf. Theory, vol. 18, no. 1,\npp. 170182, Jan. 1972.\n[20] G. D. Forney, “Generalized minimum distance decoding,” IEEE Trans.\non Inf. Theory, vol. 12, no. 2, pp. 125-131, Apr. 1966.\n[21] W. Hoeffding, “Probability inequalities for sums of bounded random\nvariables,” Journ. Am. Sta. Assc., vol. 58, no. 301, pp. 1330, Mar. 1963.\n[22] M. Hashemipour-Nazari et al., “Hardware implementation of iterative\nprojection-aggregation decoding of Reed-Muller codes,” Proc. IEEE Intl.\nConf. on Acoust., Spch. and Signal Processing, pp. 82938297, Jun. 2021.\n[23] C.-Y. Lee and J.-M. Tsai, “A shift register architecture for high-speed\ndata sorting,” Journ. VLSI Signal Processing, vol. 11, no.1, pp. 273280,\nDec. 1995.\n[24] J. Zhu and X. Zhang, “Efﬁcient generalized minimum-distance decoders\nof Reed-Solomon codes,” Springer Journ. of Signal Processing Syst., vol.\n66, no.1, pp. 245257, Jun. 2011.\n[25] R. Kötter, “Fast generalized minimum-distance decoding of algebraic-\ngeometry and Reed-Solomon codes,” IEEE Trans. on Inf. Theory, vol.\n42, no. 3, pp. 721-737, May 1996.\n[26] Y. Wu, “Fast Chase decoding algorithms and architectures for Reed-\nSolomon codes,” IEEE Trans. on Inf. Theory, vol. 58, no. 1, pp. 109-129,\nJan. 2012.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HQC/HQC-GMD.pdf",
+    "source_sha256": "7cb6195924ff596a34b4a63bf827658d6f3cc5f581997bbb93674a2b5e0e3f9c"
+  }
+]

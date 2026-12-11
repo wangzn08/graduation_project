@@ -1,0 +1,120 @@
+TABLE I
+RATES OF CODES FOR VARIOUS RS CODES (MINIMUM MEMORY =
+2 ∗2m + n
+Minimum Memory
+Rate of the code
+RS(7, 3)
+23
+0.4
+RS(7, 5)
+23
+0.7
+RS(15, 7)
+47
+0.5
+RS(15, 9)
+47
+0.6
+RS(15, 11)
+47
+0.7
+RS(15, 13)
+47
+0.9
+RS(31, 23)
+95
+0.7
+third column of Table I, as a comparison between the available
+codes. It was chosen the value 0.7, so that both RS(7, 5) and
+RS(15, 11) can be implemented and compared. They have
+the same area and the same rate of code, changing only the
+number of clock cycles.
+By using the available tools, both codes were simulated
+and the approximate numbers of clock cycles are shown in
+the Table II. This table shows that at the same code rate and
+same area, the number of clock cycles is much lower for the
+RS(7, 5).
+TABLE II
+APPROXIMATE CLOCK CYCLES
+RS(7, 5)
+RS(15, 11)
+Encoding
+1080
+3420
+Decoding
+2380
+13450
+Total
+3460
+16870
+Table III shows the decoding process latency for both codes.
+The latency of the second implementation is almost six times
+the latency of the ﬁrst one.
+TABLE III
+RS(7, 5) AND RS(15, 11) COMPARISON
+RS(7, 5)
+RS(15, 11)
+Latency
+21μs
+118.3μs
+Rate
+0.714
+0.733
+IV. RS CODING GAIN
+The RS symbol-error decoding probability, PE, in terms of
+the channel symbol-error probability, p, can be described using
+the discrete probability distribution called Bernoulli trial and
+can be described as [3]
+PE ≈
+1
+2m −1
+2m−1
+
+j=t+1
+j
+
+ 2m −1
+j
+
+pj(1 −p)2m−1−j. (12)
+The bit-error probability PB can be up bounded by the
+symbol-error probability for speciﬁc modulation types. For
+Multiple Frequency-Shift Keying - MFSK modulation with
+M = 2m, the relationship between PB and PE is [13]
+PB
+PE
+= 2m−1
+2m −1.
+(13)
+Figure 2 shows PB versus Eb/N0 for both uncoded and
+coded system using a speciﬁc modulation over an Additive
+White Gaussian Noise - AWGN channel.
+Fig. 2.
+BER versus Eb/N0 performance of RS(7, 5) and RS(15, 11), t-
+error correcting RS coding systems with speciﬁc modulation over an AWGN
+channel
+The coding gain of the RS code is usually calculated by
+setting the desired BER of both uncoded and coded systems
+for a speciﬁc modulation and then measuring the difference
+between their Signal-to-Noise Ratios - SNR [7]. For the two
+applications mentioned above was chosen two values of BER,
+10−3 and 10−7. It was chosen BER equals 10−3 for a channel
+coding WSN of a remote patient monitoring [7]. This high
+value considers a very noisy channel. It was also chosen BER
+equals 10−7 for an implantable medical device using a Binary
+Phase Shift Keying- BPSK modulation [6]. Table IV shows
+their gains, by observing the values of Fig. 2.
+TABLE IV
+GAINS USING RS CODES AT BER = 10−3 AND BER = 10−7
+BER
+10−3
+10−7
+RS(7, 5)
+1.5484[dB]
+2.4919[dB]
+RS(15, 11)
+1.8750[dB]
+3.5444[dB]
+2011 International Symposium on Integrated Circuits
+591
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 11:08:57 UTC from IEEE Xplore.  Restrictions apply. 

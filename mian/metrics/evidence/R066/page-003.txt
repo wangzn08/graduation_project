@@ -1,0 +1,240 @@
+
+
+
+	
+
+	
+
+	
+		
+	
+
+
+
+	
+
+
+
+
+	
+
+)
+33
+!"# %
+%!"# %
++
++	
++
++
+-
+-
+-	
+-
+5
+5
+5	
+5
+Fig. 2. ”Multiply & Add Array” for 8-point DCT/IDCT (The left shows a
+4 × 4 multiplier array while the right shows 4 adder trees.)
+
+
+
+
+
+
+
+	
+
+
+
+
+
+
+
+	
+,  &
+#()(
+
+!6
+"3
++( 
+233
+!6
+"3
++(  !"#
+Fig. 3. Reusing Transpose Memory based on Registers (The basic unit is a
+4 × 4 memory register array. The basic line is a 4 × 16 bits bus.)
+fed to the adder tree to derive Y0. For IDCT processing, the inputs
+Xi are broadcasted horizontally, and the column-wise products are
+used to generate Yi. Consequently, all multipliers and adder trees
+can be shared by DCT RN/2 and IDCT RT
+N/2 operations, with the
+additional N 2/4 multiplexers. Table.I presents the detailed hardware
+saving performance of our MAA design.
+TABLE I
+HARDWARE SAVING IN MAA
+Hardware Saved
+Additional Cost
+Matrix
+Multiplier Saved
+Adder Saved(at least)
+Multiplexer cost
+R4/2
+(20bit × 7bit) × 4
+(27bit) × 2
+(27bit) × 4
+R8/2
+(19bit × 7bit) × 16
+(26bit) × 12
+(26bit) × 16
+R16/2
+(18bit × 7bit) × 64
+(25bit) × 56
+(25bit) × 64
+R32/2
+(17bit × 7bit) × 256
+(24bit) × 240
+(24bit) × 256
+Our 1D transform structure can process one 32/16/8/4 point DCT
+or IDCT with 3-cycles latency. When executing the N-point DCT
+, input the N integers to ports f00, f01, · · · , fN on left side, and
+it takes 3 cycles to get the output at ports F00, F01, · · · , FN on
+the right side. While for the N-point IDCT, we use the reverse
+processing order, i.e., Permutation, MMA, and Butterﬂy operations.
+In consequence, with the additional multiplexers, the DCT and
+the IDCT operations can share the same arithmetic components
+completely.
+/07 " 3
+/'07 1 3
+
+	
+	
+
+
+		
+
+
+	
+
+	
+
+
+
+	
+	
+ 	 
+
+
+		
+
+
+	
+	
+
+
+
+	
+	
+
+
+	
+
+ 	 
+
+
+
+		
+
+
+	
+	
+
+
+
+	
+	
+
+	
+
+㵭 㵭 㵭	 㵭
+㵭
+㵭
+㵭	
+㵭
+
+		
+
+
+	
+
+	
+
+
+
+	
+	
+
+
+	
+
+
+ 	 
+Fig. 4. 4 × 4 Transpose Memory based on SRAM (Each column is a 4 × 16
+bits SRAM. Yij is a coefﬁcient of current block. Yj0 denotes the ﬁrst column
+coefﬁcients of the current block. Y ′
+0j represents the ﬁrst row coefﬁcients of
+the next block.)
+C. Registers/SRAM based Transpose Memory Architectures
+Aiming to get the high throughput, we propose two transpose
+memory solutions. The ﬁrst one is based on registers, which is more
+power efﬁcient by using clock gating. The second implementation
+is based on dual-port on-chip SRAM, which has the advantage
+in area saving. The block diagram of the register based design is
+showed in Fig.3. Eight input buses are dispatched from top, and
+each line indicates four 16-bit input data. left is 8 output bus, each
+represent 4 16-bit outputs. The basic registers array unit deals with
+4 × 4 transposition. The registered data in transpose memory are
+conﬁgured to shift in horizon or vertical. These two conﬁgurations
+are interchanged with each other. When data are fed in from the
+top, the shift direction is downward. The other case is that the
+inputs are dispatched from right, and leads to the leftward shift
+direction. There is one row or column inputs in each cycle. Fulﬁlling
+the N × N memory array needs N cycles. Outputting these data
+consumes another N cycles, in which the data of the following block
+can be fed in simultaneously. In detail, when N × N data is input
+horizontally and N ×N registers array fulﬁlled, the data starts to shift
+out vertically, so the transposition is realized. During the vertical
+outputting, the N registers in the most right column get idle, so
+that next input could be shifted in column by column. When vertical
+inputting is done, the shifting direction is changed back to horizontal.
+In this design, the registers are reused. 4 × 4 DCT/IDCT only
+uses the top-left unit, 8 × 8 DCT/IDCT uses the top-left 2 × 2 units,
+16 × 16 DCT/IDCT uses the top-left 4 × 4 units, while 32 × 32
+DCT/IDCT uses all the 8 × 8 units. 4 × 4 Hadamard transforms use
+the top 8×1 units, each implements a 4×4 transposition, while 8×8
+Hadamard transforms use the top 2 × 2 × 4 units, each 2 × 2 units
+are conﬁgured to implement a 8 × 8 transposition. Another critical
+target is to decrease the power dissipation. Clock gating technique is
+adopted, so that the clock signal to idle registers is disabled to reduce
+the power of clock tree. Experiments reveal that the register based
+design is more power efﬁcient than the SRAM based counterpart.
+In contrast, the dual-port SRAM based transpose memory pos-
+sesses the advantage in terms of area. The transpose memory is
+composed of 32 blocks of dual-port SRAM, and each one has 32 16-
+bit entries. The linear shift/rotating data mapping scheme is applied
+to guarantee that any row or column data can be accessed in one
+cycle. The example for 4 × 4 transposition, which works in column
+and row modes in turn, is illustrated as Fig.4. The column mode
+mapping algorithm is expressed as (12a), and the mapping of row
+mode is written as (12a).
+ x = (i + j)%N,
+y = i;
+(12a)
+x = (i + j)%N,
+y = j;
+(12b)
+When the transpose memory is full of the coefﬁcients belonging
+to the same 4 × 4 block, the work mode begin to interchange. For
+example, Fig. 4(a) describes the scene of changing from column mode
+679
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 11:06:06 UTC from IEEE Xplore.  Restrictions apply. 

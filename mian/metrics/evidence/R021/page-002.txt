@@ -1,0 +1,120 @@
+A. Sideris et al., Acceleration of Image Processing with SHA-3
+2. Related work
+From the literature review, we selected similar works for
+comparison. We chose the specific articles because they
+are up to date state of the art designs using the SHA-3
+algorithm. The objective of all these models is to enhance
+performance while at the same period trying to decrease
+power consumption and area on the FPGA board.
+An efficient and secured image encryption algorithm is
+proposed in [6], jointly using the SHA-3 hash function with
+two-dimensional Arnold chaotic maps. In the permutation
+step, a conventional encryption technique is described with
+four random shuffling rules to avoid time consumption in
+the pixel position index sorting phase. Numerical findings
+reveal that the proposed encryption technique may improve
+security and speed up the implementation of digital picture
+transmission.
+On work [7], the authors focus on 256 × 256 grayscale
+image encryption. The implementation was done using
+VHDL. The results show that the proposed architecture for
+the SHA3-256 algorithm achieved a throughput of 35.593
+Gbps, maximum frequency of 458 MHz, area (slices) 2.984
+and efficiency of 11.92 Mbps/Slices.
+The authors in [8] suggest a new implementation with
+a chaotic encryption algorithm for images in dual chaotic
+maps. The SHA-3 and an auto updating system calculate the
+hash values to construct a Logistic map’s control parameter
+and initial condition. Behind that, all the permutations are
+executed for rows and columns in an image to exchange
+pixels. As an effect, the presented algorithm can oppose
+known-plaintext attacks efficiently.
+On work [9], the authors focus on all candidates in the
+SHA-3 competition in terms of their effectiveness in the area
+(slices). Their research was conducted with the Virtex-5
+and Virtex-6 FPGA devices. The implementation was done
+using VHDL. Their architecture for the SHA3-256 algo-
+rithm achieved better results with the Virtex-6 device with
+a throughput of 1.071 Gbps, maximum frequency of 197
+MHz, area (slices) 397 and efficiency of 2.69 Mbps/Slices.
+The authors in [10] focus on all candidates in the SHA-
+3 finalists in the FPGA. The main goal of the research is
+to analyze the performance of all candidates in terms of
+throughput and area. In their work, they used a Virtex 5
+and Virtex 6 from Xilinx and Stratix III and Stratix IV from
+Intel and the implementation was done using VHDL. The re-
+sults show that the proposed architecture for the SHA3-256
+(Keccak) algorithm achieves better results with the Virtex-6
+device. They achieved a throughput of 16.236 Gbps, area
+(slices) 1.446 and efficiency of 11.23 Mbps/Slices.
+In [11], the authors work on the assessment of all SHA-3
+finalists in FPGA devices. The primary goal of their work
+is to compare all candidates with the evaluation criteria
+of throughput, clock frequency and area. Their research
+was conducted with Virtex-5, 6 and 7 FPGA devices. The
+implementation was done using VHDL. The results show
+that the proposed design for the SHA-3 algorithm achieves
+better results with the Virtex-5 device in clock frequency,
+region and performance than other candidates.
+The authors in [12] deal with the performance imple-
+mentation of all SHA-3 finalists in the FPGA. The main
+goal of the research is to provide a fair and comprehensive
+evaluation of all candidates in terms of throughput and area.
+Their work used a Xilinx Virtex-5 and Virtex-6 device, and
+the implementation was done using VHDL. Their architec-
+ture for the SHA3-256 (Keccak) algorithm with the Virtex-6
+device achieved a throughput of 12.817 Gbps and efficiency
+of 10.08 Mbps/Slices, a maximum frequency of 282.7 MHz
+and an area (slices) of 1.272.
+In [13], the authors investigated the calculatedly effi-
+ciency of all SHA-3 finalists in FPGA devices. The primary
+purpose of this study is to compare the efficacy of this de-
+sign in terms of fragmented functions per unit area. The
+work was done using a Virtex-5 FPGA chip with VHDL
+as the implementation language. The suggested design
+for the SHA3-256 (Keccak) algorithm requires 1.117 slices
+(area), reaches a maximum frequency of 189 MHz, and
+has a throughput of 6.263 Gbps and an efficiency of 3.17
+Mbps/Slices, according to the results.
+The authors in [14] deal with the effective implemen-
+tation of all SHA-3 finalists in the FPGA. The main goal
+of the research is to provide a basic comparison between
+all candidates in terms of clock frequency, throughput and
+area. They used a Xilinx FPGA device in their work, and
+the implementation was done using VHDL. Their architec-
+ture for the SHA3-256 algorithm achieved a throughput of
+11.9 Gbps, a maximum frequency of 215 MHz, and an area
+(slices) of 4.745.
+On work [15], the authors suggested a pipelining archi-
+tecture for the SHA-3 algorithm in order to raise its efficiency
+and throughput of them. The proposed architectures were
+implemented in FPGA Virtex-2, Spartan-3 and Virtex-4 us-
+ing Verilog. According to the experimental findings, the
+suggested designs provide excellent performance with the
+Virtex-4 device in terms of total area, maximum frequency,
+throughput, and throughput/area.
+All of these documents and many more [16]–[25], have
+as their main goal the increase of its throughput and effi-
+ciency metrics in the SHA3 (Keccak) algorithm. However,
+improved architecture is always needed to enhance through-
+put and efficiency. Compared to previous works, we de-
+signed and implemented two designs of the SHA3, using
+the Nios II/f processor. Our first design applies a two-stage
+pipeline architecture. The second concerns a method based
+on the FPH-2 part in a two-stage pipeline design. The two
+approaches we suggest in this paper deliver a secure SHA3
+with 256bits hashing implementation. The proposed design
+with the FPH-2 component and the two-stage pipelined
+architecture outperforms existing implementations.
+3. Implementation for Image Hashing
+This section analyses all the design components we have im-
+plemented for the SHA3-256 (Keccak). In our experiments,
+we have used the Standard Edition (SE) Quartus II ver. 18.3
+and the DE5a-Net board. Table 1 displays the specifications
+of the Terasic DE5a-Net board.
+3.1. Nios II - Soft-Core Embedded Processor
+The Nios II is wholly implemented in the FPGA. It is consid-
+ered suitable for most embedded applications and provides
+www.jenrs.com
+Journal of Engineering Research and Sciences, 1(7): 20-28, 2022
+21

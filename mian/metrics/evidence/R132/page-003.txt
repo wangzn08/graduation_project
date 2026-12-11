@@ -1,0 +1,122 @@
+1826
+IEICE TRANS. INF. & SYST., VOL.E93–D, NO.7 JULY 2010
+where p(k) ≥0. Thus, Ω(b)(x) consists of p(k) consecutive
+zero coeﬃcients, starting from the constant term, at the be-
+ginning of the k-th iteration. The p(k) terms can be treated
+as redundant information, which can be removed with no
+information loss. The degree of ˜Λ(b)(x) is no more than t
+during each iteration because it is a non-decreasing value
+and is equal to t at the end of 2t iterations [5]. This implies
+that p(k) ≥k −t; therefore, we can derive the following
+equation:
+deg( ˜Ω(b)(x)) = deg(Ω(b)(x)) −p(k) ≤3t −1 −k.
+(12)
+Note the value of p(2t) is equal to t. Knowing that there are
+p(k) consecutive zero coeﬃcients, we deﬁne a new poly-
+nomial ˆΩ(*)(x) as the concatenation of the two polynomials
+Ω(*)(x) and Λ(*)(x):
+ˆΩ(*)(x) = Ω(*)(x) · xt+1 + Λ(*)(x)
+(13)
+The notation ˆΩ(*)(x) is used to represent ˆΩ(a)(x) or ˆΩ(b)(x)
+when appropriate. According to (12), one can show that the
+useful information of Ω(b)(x) and Λ(b)(x), i.e, ˜Ω(b)(x) and
+˜Λ(b)(x), respectively, does not overlap during iterations. In
+other words, the coeﬃcients of Ω(b)(x) overwritten by those
+of Λ(b)(x) in the reformulated algorithm are the redundant
+zero coeﬃcients mentioned above. Therefore, the concate-
+nated polynomial ˆΩ(x) is enough to ﬁnd the error locator
+and error evaluator polynomials. From (13), the degrees of
+ˆΩ(a)(x) and ˆΩ(b)(x) are 3t + 1 and 3t, respectively, because
+deg(Ω(a)(x)) = 2t and deg(Ω(b)(x)) = 2t −1.
+Since the syndrome polynomial S (x) is available be-
+fore performing the ME-T algorithm, we can use the com-
+puted results of the ﬁrst iteration as its initial settings to save
+one iteration. This implies that the total number of iterations
+required to solve the key equation can be reduced from 2t to
+2t −1. The beneﬁt of reducing the number of iterations by
+one is described later in the performance evaluation. Using
+the deﬁned concatenated polynomial ˆΩ(x) together with the
+initial settings, the reformulated ME-T algorithm, denoted
+as the ME-R algorithm, is proposed below:
+(R.1) Initialization:
+ˆΩ(a)(x) =
+
+x3t+1,
+if s2t−1 = 0
+xt+2S (x) + x,
+if s2t−1  0 ,
+ˆΩ(b)(x) = [xt+2S (x) + x] mod x3t+1,
+(14)
+k = 1, l =
+
+0,
+if s2t−1 = 0
+1,
+if s2t−1  0 .
+(R.2) Polynomial Updates:
+ˆΩ(b)(x) = x ˆΩ(b)(x);
+(15)
+u = ˆΩ(b)
+3t+1, v = ˆΩ(a)
+3t+1;
+(16)
+ˆΩ(c)(x) = u ˆΩ(a)(x) + v ˆΩ(b)(x);
+(17)
+If u  0 and 2l ≤k, then
+ˆΩ(a)(x) = ˆΩ(b)(x), l = k + 1 −l;
+(18)
+ˆΩ(b)(x) = ˆΩ(c)(x);
+(19)
+(R.3) k = k + 1. If k ≤2t −1, then go to (R.2).
+Table 1
+Example for showing iterations of the ME-R algorithm.
+(R.4) Output: ˆΩ(b)
+i , for t ≤i ≤3t.
+Note that the symbol s2t−1 is the leading coeﬃcient of
+the syndrome polynomial S (x), and that the initial settings
+in (14) can be easily obtained in the hardware implementa-
+tion. At the end of the ME-R algorithm, the coeﬃcients of
+the output ˆΩ(b)
+i
+for t ≤i ≤2t and 2t+1 ≤i ≤3t, respectively,
+represent the desired error locator and error evaluator poly-
+nomials, which are the same as the useful information of
+Λ(b)(x) and Ω(b)(x) derived from the ME-T algorithm. Com-
+pared to the original ME-T algorithm, the presented ME-R
+algorithm signiﬁcantly reduces the corresponding hardware
+requirement without degrading the operation speed, as de-
+scribed later. Moreover, a simple example is given below to
+demonstrate the proposed ME-R algorithm.
+Example: Consider a 2-error-correcting RS(7,3) code over
+GF(23), which is constructed by the primitive polynomial
+x3 + x + 1 with a primitive element α. Let the generator
+polynomial and the transmitted information polynomial be
+G(x) = x4 + α3x3 + x2 + αx + α and D(x) = α2x2 + α5x + α2,
+respectively.
+According to the systematic encoding, the
+corresponding codeword C(x) can be derived as C(x) =
+α2x6 + α5x5 + α2x4 + α3x3 + α5x2. Assume the error poly-
+nomial is E(x) = α5x5 + αx3, the received word can be ex-
+pressed as R(x) = C(x) + E(x) = α2x6 + α2x4 + x3 + α5x2.
+Then, we can calculate the syndrome polynomial S (x) =
+α3x3 + α4x2 + α3x + α6. Table 1 shows the initial conditions
+and the computed values in each iteration of the proposed
+ME-R algorithm. In this table, we use the n-tuple repre-
+sentation to denote a polynomial with degree n −1. For
+instance, (α4, α3, α6, 0, 0, 1, 0) represents the coeﬃcients of
+ˆΩ(b)(x) scanning from the high-order term. After 3 itera-
+tions, i.e., k = 4, the error locator polynomial and the error
+evaluator polynomial are computed as α4x2 + α5x + α3 and
+α3x + α2, respectively. Finally, we can ﬁnd the error lo-
+cations α3 and α5 by the Chien search and use the Forney
+algorithm to obtain the corresponding error values α and α5,
+respectively.
+3.
+Proposed High-Speed, Low-Complexity Architec-
+ture
+Since the degree of the deﬁned polynomial ˆΩ(x) is restricted
+to 3t + 1 in the ME-R algorithm, the corresponding archi-
+tecture can be constructed using 3t + 2 basic cells together
+with a simple control circuit. Note that the design based on
+the original ME-T algorithm takes 4t + 2 cells [7]. The de-
+veloped architecture inherits the high-speed feature of the

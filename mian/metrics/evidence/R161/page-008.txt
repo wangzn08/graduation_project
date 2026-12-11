@@ -1,0 +1,93 @@
+2960
+IEICE TRANS. INF. & SYST., VOL.E100–D, NO.12 DECEMBER 2017
+Fig. 8
+Pipelined architecture of time domain decoder applied DMR (a)
+and TMR (b).
+eﬃciency of the sequential architecture of the time do-
+main Reed Solomon decoder is shown in Table 2.
+Simplicity of hardware architecture: Because the algo-
+rithm can be implemented by the repeated application
+of a single operation, it is easy to implement on hard-
+ware.
+Especially, the devices with regular structure
+such as FPGA and GPGPU [18] is suitable for the im-
+plementation.
+Ease to apply techniques for dependable design:
+Because hardware architecture consisits of simple con-
+troller and simple and regular Processing Modules, it
+is easy to apply fault tolerant techniques such as dual
+modular redundancy (DMR), or triple modular redun-
+dancy (TMR) [19]. Especially, it is good point for the
+implementation using SRAM-based FPGA, which is
+vulnerble to soft error occuring during normal opera-
+tion [16]. Figure 8 depicts the pipelined architecture of
+the time domain Reed Solomon Decoder applied DMR
+and TMR. The above statements are added to page 4,
+right, 3rd line of the revised manuscript, too.
+5.
+Conclusion
+This paper has analyzed the time domain Reed Solomon
+Decoder with FPGA implementation. Data throughput and
+area is carefully evaluated compared with typical frequency
+domain Reed Solomon Decoder. In this analysis, three hard-
+ware architecture to enhance the data throughput, namely,
+the pipelined architecture, the parallel architecture, and the
+truncated arrays, have been evaluated, too.
+The evalua-
+tion reveals that the number of the consumed resources of
+RS (255, 239) is about 20% smaller than those of the fre-
+quency domain decoder although data throughput is less
+than 10% of the frequency domain decoder. The number
+of the consumed resources of the pipelined architecture is
+28% smaller than that of the parallel architecture when data
+throughput is same. It is because the pipeline architecture
+requires less extra logics than the parallel architecture. To
+get higher data throughput, the pipelined architecture is bet-
+ter than the parallel architecture from the viewpoint of con-
+sumed resources.
+References
+[1] R.E. Blahut, “A universal reed-solomon decoder,” IBM Journal of
+Research and Development, vol.28, no.2, pp.150–158, March 1984.
+[2] S. Choomchuay and B. Arambepola, “Time domain algorithms
+and architechures for reed-solomn decoding,” IEE Proceedings-I,
+vol.140, no.3, pp.150–158, June 1984.
+[3] R. Koetter and A. Vardy, “Algebraic soft-decision decoding of
+reed-solomon codes,” IEEE Trans. Inf. Theory, vol.49, no.11,
+pp.2809–2825, Nov. 2003.
+[4] J.S. Yedidia, W.T. Freeman, and Y. Weiss, “Constructing free-
+energy approximations and generalized belief propagation algo-
+rithms,” IEEE Transactions on Information Theory, vol.51, no.7,
+pp.2282–2312, 2005.
+[5] J. Jiang and K.R. Narayanan, “Iterative soft decoding of reed
+solomon codes,” IEEE Commun. Lett., vol.8, no.4, pp.244–246,
+May 2004.
+[6] J. Hagenauer, E. Oﬀer, and L. Papke, “Iterative decoding of binary
+block and convolutional codes,” IEEE Trans. Inf. Theory, vol.42,
+no.2, pp.429–445, March 1996.
+[7] R. Lucas, M. Bossert, and M. Breitbach, “On iterative soft-decision
+decoding of linear binary block codes and product codes,” IEEE J.
+Sel. Areas Commun., vol.16, no.2, pp.276–296, Feb. 1998.
+[8] J. Bellorado, A. Kavcic, M. Marrow, and L. Ping, “Low-complexity
+soft-decoding algorithms for reed–solomon codes—part II: Soft-
+input soft-output iterative decoding,” IEEE Trans. Inf. Theory,
+vol.56, no.3, pp.960–967, March 2010.
+[9] S.D. Mhaske, U. Ghodeswar, and G.G. Sarate, “Design of area eﬃ-
+cient reed solomon decoder,” IEEE 2nd International Conference on
+Devices, Circuits and Systems (ICDCS’14), pp.1–4, March 2014.
+[10] P. Dayal and R.K. Patial, “Implementation of reed-solomon codec
+for IEEE 802.16 network using VHDL code,” IEEE International
+Conference on Reliability Optimization and Information Technol-
+ogy (ICROIT’14), pp.452–455, Feb. 2014.
+[11] P. Jiang, B. Gao, Z. Xiao, L. Su, and D. Jin, “Multigigabit rs-cc de-
+coder for 60-GHz systems,” IEEE International Conference on Com-
+putational Problem-Solving (ICCP’13), pp.207–210, Oct. 2013.
+[12] P. Jiang, B. Gao, Z. Xiao, L. Su, and D. Jin, “Multigigabit rs-cc de-
+coder for 60-GHz systems,” IEEE International Conference on Com-
+putational Problem-Solving (ICCP’13), pp.207–210, Oct. 2013.
+[13] P. Parvathi and P.R. Rasad, “FPGA based design and implemen-
+tation of reed-solomon encoder & decoder for error detection
+and correction,” IEEE Conference on Power, Control, Commu-
+nication and Computational Technologies for Sustainable Growth
+(PCCCTSG’15), pp.261–266, Dec. 2015.
+[14] T.C. Barbosa, R.L. More, T.C. Pereira, and L.H.C. Ferreira, “FPGA
+implementation of a reed-solomon codec for otn g.709 standard

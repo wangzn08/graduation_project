@@ -1,0 +1,1255 @@
+[
+  {
+    "evidence_id": "R016-P001-B00001",
+    "paper_id": "R016",
+    "pdf_page": 1,
+    "bbox": [
+      81.35430145263672,
+      136.31707763671875,
+      343.813232421875,
+      167.48338317871094
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Faculty of Electronics, Wrocław University of Science and Technology,\nJaniszewskiego St. 11/17, 50-372 Wrocław, Poland\njaroslaw.sugier@pwr.edu.pl\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R016-2020.pdf",
+    "source_sha256": "3e1996d562b64e75e64e2cf3c896ff5496ac3ff8728de7710706b95c9e84fc87"
+  },
+  {
+    "evidence_id": "R016-P001-B00002",
+    "paper_id": "R016",
+    "pdf_page": 1,
+    "bbox": [
+      69.5614013671875,
+      192.24343872070312,
+      355.6357116699219,
+      365.6752624511719
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Abstract. The KECCAK permutation function constitutes the essential part of the\ncomputations in the SHA-3 (Secure Hash Algorithm-3) standard. Its fast\nimplementation in hardware is crucial for efﬁcient operation of many contem-\nporary ICT systems which commonly apply hashing e.g. in data storage and\ntransmission or in security protection. This paper analyzes potential improve-\nments in computation speed of the function if its hardware implementation uses\na pipelined organization where the single KECCAK round is divided into two or\nthree pipeline stages. The discussion starts with examination of various options\nfor such pipelining and then the proposed architectures are implemented in\na Spartan-7 FPGA device from Xilinx. Estimations of their maximum fre-\nquencies of operation illustrate speed gains (in terms of total throughput) which\ncan be accomplished by the increased parallelization achieved through ﬁne-\ngrained pipelining. The results indicate that after careful tuning of the overall\ncontrol framework the complete module calculating the 1600-bit permutation\ncan operate at frequencies exceeding 500 MHz even in a device from this\neconomy-grade FPGA family.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R016-2020.pdf",
+    "source_sha256": "3e1996d562b64e75e64e2cf3c896ff5496ac3ff8728de7710706b95c9e84fc87"
+  },
+  {
+    "evidence_id": "R016-P001-B00003",
+    "paper_id": "R016",
+    "pdf_page": 1,
+    "bbox": [
+      69.56106567382812,
+      375.7759704589844,
+      298.8499755859375,
+      398.7315368652344
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Keywords: Cryptographic hash function \u0001 SHA-3 \u0001 Hardware\nimplementation \u0001 Pipelining\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R016-2020.pdf",
+    "source_sha256": "3e1996d562b64e75e64e2cf3c896ff5496ac3ff8728de7710706b95c9e84fc87"
+  },
+  {
+    "evidence_id": "R016-P001-B00004",
+    "paper_id": "R016",
+    "pdf_page": 1,
+    "bbox": [
+      39.685001373291016,
+      420.526611328125,
+      120.68318176269531,
+      432.4817199707031
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1\nIntroduction\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R016-2020.pdf",
+    "source_sha256": "3e1996d562b64e75e64e2cf3c896ff5496ac3ff8728de7710706b95c9e84fc87"
+  },
+  {
+    "evidence_id": "R016-P001-B00005",
+    "paper_id": "R016",
+    "pdf_page": 1,
+    "bbox": [
+      39.685001373291016,
+      446.0398254394531,
+      385.4878845214844,
+      599.4351196289062
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The cryptographic hash algorithms for computer applications have been developed\nsince 1990s but new research activities intensiﬁed in the new century with novel\nadvances in cryptanalysis. Probably the most signiﬁcant progress in this area was made\nas a result of a contest for the new SHA-3 algorithm which was announced by the U.S.\nNational Institute of Standards and Technology in 2007. Its idea was to utilize positive\nmomentum created in cryptographer’s society by a successful competition for the AES\nblock cipher (ﬁnalized in 2001) when the new block cipher was selected in an open and\nintensive debate of expert researchers and practitioners from all over the world. In an\nanalogous manner, a public discussion of the SHA-3 competition ended with selection\nof the KECCAK algorithm for the new hash standard. This paper explores possible\nhardware implementations of the KECCAK permutation function in a Field Pro-\ngrammable Gate Array (FPGA) for a speciﬁc architecture option: when the single\ncipher round is divided into multiple pipeline stages.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R016-2020.pdf",
+    "source_sha256": "3e1996d562b64e75e64e2cf3c896ff5496ac3ff8728de7710706b95c9e84fc87"
+  },
+  {
+    "evidence_id": "R016-P001-B00006",
+    "paper_id": "R016",
+    "pdf_page": 1,
+    "bbox": [
+      39.684173583984375,
+      616.1107788085938,
+      345.3768310546875,
+      654.8045654296875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "© The Editor(s) (if applicable) and The Author(s), under exclusive license\nto Springer Nature Switzerland AG 2020\nW. Zamojski et al. (Eds.): DepCoS-RELCOMEX 2020, AISC 1173, pp. 606–615, 2020.\nhttps://doi.org/10.1007/978-3-030-48256-5_59\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R016-2020.pdf",
+    "source_sha256": "3e1996d562b64e75e64e2cf3c896ff5496ac3ff8728de7710706b95c9e84fc87"
+  },
+  {
+    "evidence_id": "R016-P002-B00007",
+    "paper_id": "R016",
+    "pdf_page": 2,
+    "bbox": [
+      53.85820007324219,
+      58.9334831237793,
+      234.04873657226562,
+      68.89608001708984
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1.1\nMotivation and Scope of This Work\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R016-2020.pdf",
+    "source_sha256": "3e1996d562b64e75e64e2cf3c896ff5496ac3ff8728de7710706b95c9e84fc87"
+  },
+  {
+    "evidence_id": "R016-P002-B00008",
+    "paper_id": "R016",
+    "pdf_page": 2,
+    "bbox": [
+      53.85801696777344,
+      77.46656799316406,
+      399.67681884765625,
+      566.0428466796875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "KECCAK’S high cryptographic strength and resistance to attacks is achieved thanks to its\ninvolved and massive computational scheme which transforms a bulky 1600-bit state\ndata – hence its efﬁcient implementation is a task which requires careful consideration.\nIn hardware architectures pipelining is a classic method of achieving high data\nthroughput and this direction was considered from the very beginnings as one of the\nevident options in implementation of this cipher.\nThe particular topic of this paper – intra-round pipelining, i.e. an organization\nwhere the single cipher round is split into multiple stages which allows to process\nmultiple sets of data in parallel – was e.g. examined in [9] where all the 4 elementary\nKeccak transformations were implemented as separate stages. As not all of them are\nequally complex, in order to balance the load the h transformation was split into two\nstages but authors do not present details of the split and of the ﬁnal organization neither\ndiscuss viability of other options – apart from reporting maximum operational fre-\nquency of their circuit in a Virtex-5 FPGA chip. A solution where the entire round is\ndivided into two pipeline stages with registers between p and v transformations was\nproposed in [1] where it was veriﬁed across Virtex-5, 6 and 7 devices. In [7] authors\npresented an implementation with two computational cores operating in a sequence\nwhere each core computed half of the round iterations – which facilitates processing of\nmulti-block messages – and this was also only tested in different Virtex chips. In all\nthese papers (and numerous other ones about FPGA implementations of various\ncryptographic algorithms, e.g. in [4–6]) the problem of optimization was perceived as\na task of ﬁnding only the best (with regard to the criteria adopted by the authors) design\nwhich operates by some margin faster than competition, without presentation of other\nfeasible choices.\nMore comprehensive discussion including additional, probably relatively close\nalternatives would enable taking an informed decision about choosing maybe some\nsub-optimal solution but a preferable one for a reason other than raw performance. This\ncan be especially signiﬁcant in FPGA practice where the cryptographic unit must co-\nexist with other parts of the system realized in the same chip and with the same\nimplementation process so that its optimization cannot govern the overall implemen-\ntation course. In this context, the character of this work is somewhat different and the\nattention is more broadly put on examination of how the idea of intra-round pipelining\nworks in the case of this particular algorithm including evaluation of beneﬁts and costs\nof various design alternatives. The study comprises a total of 15 analyzed designs and\nthey all were veriﬁed by implementation in a Spartan-7 FPGA device from Xilinx.\nThe paper is organized as follows. The next section analyzes operations of the\nKECCAK round in order to identify viable pipelining options and introduces speciﬁc\ncases proposed in this work. The third section reports the implementation results and\ndiscusses optimizations in the overall control scheme which were necessary to keep its\nspeed up with the fast pipeline stages. Section 4 evaluates the numerical results and is\nfollowed by conclusions.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R016-2020.pdf",
+    "source_sha256": "3e1996d562b64e75e64e2cf3c896ff5496ac3ff8728de7710706b95c9e84fc87"
+  },
+  {
+    "evidence_id": "R016-P002-B00009",
+    "paper_id": "R016",
+    "pdf_page": 2,
+    "bbox": [
+      165.31649780273438,
+      33.90138626098633,
+      399.6981506347656,
+      42.86768341064453
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Intra-round Pipelining of KECCAK Permutation Function\n607\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R016-2020.pdf",
+    "source_sha256": "3e1996d562b64e75e64e2cf3c896ff5496ac3ff8728de7710706b95c9e84fc87"
+  },
+  {
+    "evidence_id": "R016-P003-B00010",
+    "paper_id": "R016",
+    "pdf_page": 3,
+    "bbox": [
+      39.685001373291016,
+      58.82590866088867,
+      343.61712646484375,
+      84.72784423828125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2\nHardware Implementation of the Permutation Function\nwith Intra-round Pipelining\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R016-2020.pdf",
+    "source_sha256": "3e1996d562b64e75e64e2cf3c896ff5496ac3ff8728de7710706b95c9e84fc87"
+  },
+  {
+    "evidence_id": "R016-P003-B00011",
+    "paper_id": "R016",
+    "pdf_page": 3,
+    "bbox": [
+      39.685001373291016,
+      98.16487121582031,
+      275.2687683105469,
+      108.1274642944336
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2.1\nImplementing the KECCAK Function in Hardware\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R016-2020.pdf",
+    "source_sha256": "3e1996d562b64e75e64e2cf3c896ff5496ac3ff8728de7710706b95c9e84fc87"
+  },
+  {
+    "evidence_id": "R016-P003-B00012",
+    "paper_id": "R016",
+    "pdf_page": 3,
+    "bbox": [
+      39.6845703125,
+      116.75416564941406,
+      385.51715087890625,
+      390.1242980957031
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The algorithm was deﬁned in [2] as a family of seven different size variants: with\nparameter l = 0…6, each variant operated on words of bit length w = 2l (w = 1…64)\ncalled lanes. A 5 \u0003 5 array of lanes formed a state A; its total bit size was thus given as\nb = 25 ∙w = 25…1600. The last parameter derived from l was a number of rounds in\nthe permutation function: nr = 12 + 2 l = 12 … 24. The SHA-3 standard [8] employs\nthe largest 1600 bit version where l = 6, w = 64, b = 1600 and nr = 24. This variant is\nthe sole interest of our work.\nThe overall hashing scheme in KECCAK is based on a simple but effective concept of\na cryptographic sponge ([3]) which operates by repeated application of the permutation\nfunction KECCAK-f() iteratively to consecutive chunks of the input stream or recursively\nto the state itself – during, respectively, actual hashing (so called absorbing phase) or\ngeneration of the output (squeezing phase). With straightforward implementation of the\nsponge scheme, the challenge of realization of the whole algorithm consists entirely in\nefﬁcient implementation of the permutation function.\nThe function is computed by application of the round transformation nr times to the\n1600-bit state which at ﬁrst is initialized directly with the input bits. Operation of\na single round is a sequence of 5 elementary transformations of the state: h, q, p, v and i.\nEvery transformation takes as its input the state produced by the preceding one.\nFigure 1 presents different hardware organizations of the complete permutation\nmodule which are considered in this paper. After common taxonomy of various\narchitectural options available for any round-based cipher which is used e.g. in [5] or\n[6] we will use notation XnPm to describe an architecture with a cascade of n round\ninstances which are split into m pipeline stages.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R016-2020.pdf",
+    "source_sha256": "3e1996d562b64e75e64e2cf3c896ff5496ac3ff8728de7710706b95c9e84fc87"
+  },
+  {
+    "evidence_id": "R016-P003-B00013",
+    "paper_id": "R016",
+    "pdf_page": 3,
+    "bbox": [
+      39.6866455078125,
+      555.5692138671875,
+      385.49481201171875,
+      601.4197387695312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "As the starting point in preparation of the pipelined designs (and as a reference\nsolution used for their evaluation) the standard iterative case X1 was used where the\nstate A is repeatedly processed by the only round instance nr times (in nr clock cycles)\nwithout pipelining. Such an implementation of the KECCAK permutation was already\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R016-2020.pdf",
+    "source_sha256": "3e1996d562b64e75e64e2cf3c896ff5496ac3ff8728de7710706b95c9e84fc87"
+  },
+  {
+    "evidence_id": "R016-P003-B00014",
+    "paper_id": "R016",
+    "pdf_page": 3,
+    "bbox": [
+      69.76100158691406,
+      409.9256591796875,
+      294.988525390625,
+      418.759521484375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "X1: \nX1P2: \nX1P3: \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R016-2020.pdf",
+    "source_sha256": "3e1996d562b64e75e64e2cf3c896ff5496ac3ff8728de7710706b95c9e84fc87"
+  },
+  {
+    "evidence_id": "R016-P003-B00015",
+    "paper_id": "R016",
+    "pdf_page": 3,
+    "bbox": [
+      353.3938903808594,
+      484.3634033203125,
+      369.1253356933594,
+      491.254150390625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1600b\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R016-2020.pdf",
+    "source_sha256": "3e1996d562b64e75e64e2cf3c896ff5496ac3ff8728de7710706b95c9e84fc87"
+  },
+  {
+    "evidence_id": "R016-P003-B00016",
+    "paper_id": "R016",
+    "pdf_page": 3,
+    "bbox": [
+      39.685001373291016,
+      515.5068969726562,
+      385.48291015625,
+      535.4722900390625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 1. Implementations of the complete permutation function considered in this paper, from left\nto right: iterative one and with round divided into two or three pipeline stages.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R016-2020.pdf",
+    "source_sha256": "3e1996d562b64e75e64e2cf3c896ff5496ac3ff8728de7710706b95c9e84fc87"
+  },
+  {
+    "evidence_id": "R016-P003-B00017",
+    "paper_id": "R016",
+    "pdf_page": 3,
+    "bbox": [
+      39.685001373291016,
+      33.89925003051758,
+      104.09979248046875,
+      42.86554718017578
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "608\nJ. Sugier\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R016-2020.pdf",
+    "source_sha256": "3e1996d562b64e75e64e2cf3c896ff5496ac3ff8728de7710706b95c9e84fc87"
+  },
+  {
+    "evidence_id": "R016-P004-B00018",
+    "paper_id": "R016",
+    "pdf_page": 4,
+    "bbox": [
+      53.857177734375,
+      58.997413635253906,
+      399.6630554199219,
+      116.75164031982422
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "examined in our previous works in [10] and [11] where it was used as a reference for\ncomparison with loop unrolled cases (Xn where n > 1) optionally with extra-round\npipelining (n \u0004 m). The two remaining organizations shown in Fig. 1 were created\nfrom the X1 case by application of intra-round pipelining and they constitute the actual\nsubject of the study in this work.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R016-2020.pdf",
+    "source_sha256": "3e1996d562b64e75e64e2cf3c896ff5496ac3ff8728de7710706b95c9e84fc87"
+  },
+  {
+    "evidence_id": "R016-P004-B00019",
+    "paper_id": "R016",
+    "pdf_page": 4,
+    "bbox": [
+      53.857177734375,
+      134.10731506347656,
+      262.6553039550781,
+      144.06991577148438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2.2\nOrganization of the Intra-round Pipelining\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R016-2020.pdf",
+    "source_sha256": "3e1996d562b64e75e64e2cf3c896ff5496ac3ff8728de7710706b95c9e84fc87"
+  },
+  {
+    "evidence_id": "R016-P004-B00020",
+    "paper_id": "R016",
+    "pdf_page": 4,
+    "bbox": [
+      53.857177734375,
+      153.0503692626953,
+      399.6549987792969,
+      186.93716430664062
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Decision how to split the round logic into two or three pipeline stages depends on its\ninternal structure in hardware. When analyzed form the point of view of data propa-\ngation in a digital circuit, the round code [8] can be visualized as in Fig. 2.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R016-2020.pdf",
+    "source_sha256": "3e1996d562b64e75e64e2cf3c896ff5496ac3ff8728de7710706b95c9e84fc87"
+  },
+  {
+    "evidence_id": "R016-P004-B00021",
+    "paper_id": "R016",
+    "pdf_page": 4,
+    "bbox": [
+      53.85943603515625,
+      380.7276306152344,
+      399.6842346191406,
+      605.8963623046875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Every elementary transformation in KECCAK can be seen as a block of hardware\n(logic gates) which alters value of the A vector. Most of the transformations involve\nXOR gates; only the v step uses also NOT and AND operators but still it can be\nexpressed with a relatively simple equation where each new state bit depends on three\nold ones. The data ﬂow is strictly linear with the only minor aberrance in the h step:\nﬁrst an auxiliary signal C and then D need to be computed from A and only afterwards\nthe state is bitwise xor’ed with D. It should be noted that from the point of view of\na hardware implementation the q and p transformations are empty because they only\nre-order bits in the state vector. In software such re-ordering can be quite time con-\nsuming (loading the word to a CPU register, performing the rotation, saving the result)\nbut in a digital circuit such re-ordering is implemented entirely in routing of the state\nvector when it is transmitted from h to v logic. Nevertheless, because the A vector is\n1600 bit wide, in FPGA devices such re-routing can lead to complicated and lengthy –\ni.e. slow – propagation paths. Their successful implementation heavily depends on\nefﬁcient optimizations performed by both placement and routing tools.\nThe ﬁgure also shows locations of registers introduced to create pipeline stages in\nthe tested architectures. Most of them appear exactly at transformation boundaries with\nthe only exception of h: its operation is expressed by a 3-level function so the D signal\n(at 2/3 of h) was also considered as a candidate location. Moreover, in this particular\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R016-2020.pdf",
+    "source_sha256": "3e1996d562b64e75e64e2cf3c896ff5496ac3ff8728de7710706b95c9e84fc87"
+  },
+  {
+    "evidence_id": "R016-P004-B00022",
+    "paper_id": "R016",
+    "pdf_page": 4,
+    "bbox": [
+      103.38604736328125,
+      290.0276794433594,
+      160.3240966796875,
+      328.80877685546875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1600b (5x5 x 64b)\n320b (5 x 64b)\n64b\npipeline registers\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R016-2020.pdf",
+    "source_sha256": "3e1996d562b64e75e64e2cf3c896ff5496ac3ff8728de7710706b95c9e84fc87"
+  },
+  {
+    "evidence_id": "R016-P004-B00023",
+    "paper_id": "R016",
+    "pdf_page": 4,
+    "bbox": [
+      53.85820007324219,
+      340.66595458984375,
+      399.680419921875,
+      360.6313781738281
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 2. Structure of internal data processing inside the round; markers identify locations of the\npipeline registers tested in this paper.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R016-2020.pdf",
+    "source_sha256": "3e1996d562b64e75e64e2cf3c896ff5496ac3ff8728de7710706b95c9e84fc87"
+  },
+  {
+    "evidence_id": "R016-P004-B00024",
+    "paper_id": "R016",
+    "pdf_page": 4,
+    "bbox": [
+      165.3164825439453,
+      33.90034866333008,
+      399.6981506347656,
+      42.86768341064453
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Intra-round Pipelining of KECCAK Permutation Function\n609\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R016-2020.pdf",
+    "source_sha256": "3e1996d562b64e75e64e2cf3c896ff5496ac3ff8728de7710706b95c9e84fc87"
+  },
+  {
+    "evidence_id": "R016-P005-B00025",
+    "paper_id": "R016",
+    "pdf_page": 5,
+    "bbox": [
+      40.76197814941406,
+      100.42677307128906,
+      385.45501708984375,
+      146.68524169921875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "• X1P2 (two pipeline stages, one intra-round register) – three variants with the round\nsplit at D, h or p locations;\n• X1P3 (three pipeline stages, two intra-round registers) – also three variants with\nregisters at h and p, h and v, or D and p.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R016-2020.pdf",
+    "source_sha256": "3e1996d562b64e75e64e2cf3c896ff5496ac3ff8728de7710706b95c9e84fc87"
+  },
+  {
+    "evidence_id": "R016-P005-B00026",
+    "paper_id": "R016",
+    "pdf_page": 5,
+    "bbox": [
+      39.68499755859375,
+      154.6373748779297,
+      385.5038146972656,
+      212.91639709472656
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Placement of the pipeline registers will be denoted with lower indices in the\narchitecture symbol, e.g. X1P2D or X1P3hp. The q & p logic is actually empty so these\ntransformations were not treated as a candidate for a separate stage but their allocation\nto either one or another stage could make a difference – thus the option X1P2h should\nbe considered different than X1P2p, for example.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R016-2020.pdf",
+    "source_sha256": "3e1996d562b64e75e64e2cf3c896ff5496ac3ff8728de7710706b95c9e84fc87"
+  },
+  {
+    "evidence_id": "R016-P005-B00027",
+    "paper_id": "R016",
+    "pdf_page": 5,
+    "bbox": [
+      39.685001373291016,
+      234.4605255126953,
+      177.7424774169922,
+      246.41561889648438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "3\nImplementation Results\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R016-2020.pdf",
+    "source_sha256": "3e1996d562b64e75e64e2cf3c896ff5496ac3ff8728de7710706b95c9e84fc87"
+  },
+  {
+    "evidence_id": "R016-P005-B00028",
+    "paper_id": "R016",
+    "pdf_page": 5,
+    "bbox": [
+      39.685001373291016,
+      259.85308837890625,
+      187.4990692138672,
+      269.8157043457031
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "3.1\nApplication of the Pipelining\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R016-2020.pdf",
+    "source_sha256": "3e1996d562b64e75e64e2cf3c896ff5496ac3ff8728de7710706b95c9e84fc87"
+  },
+  {
+    "evidence_id": "R016-P005-B00029",
+    "paper_id": "R016",
+    "pdf_page": 5,
+    "bbox": [
+      39.6846923828125,
+      278.8519287109375,
+      385.49945068359375,
+      599.6614990234375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "All the six pipelined architectures were implemented in a Spartan-7 xc7s50fgga484-2\ndevice from Xilinx using the Xilinx Synthesis Tool (XST) and the latest Vivado 2019.2\nsoftware suite. The module of the permutation function was extended with basic serial-\nto-parallel input/output logic so that the design was completely functional. Table 1 lists\nparameters of the implementations with the X1 case added for reference. The group of\nthe ﬁrst four columns describe performance that was determined by the longest\npropagation path: minimum clock period which leads to the maximum operating fre-\nquency, location of the critical path (components it runs from : to), percentage of its\ndelay generated by logic resources (i.e. excluding routing) and number of logic levels\ni.e. the function generators. All these parameters were reported by the implementation\ntools for the ﬁnal, completely routed design. Additionally, in column 3 some particular\ncomponents of the overall control infrastructure are introduced as sources/destinations\nof the critical paths: CR is a round counter (mod 24) which holds current number of\niteration and E is a general enable (active) ﬂag controlling globally operation of all\nmayor elements. The last three columns give sizes of the designs in, respectively,\nslices, LUTs (logic generators) and registers of the FPGA array.\nIn the ideal case, in any X1Pm architecture the Tclk period should be reduced\napproximately to 1/m of the value of the X1 case (ignoring in this crude approximation\ndelays of the register ﬂipﬂops – this will be considered in the next section). It is clearly\nseen that the actual Tclk values are far from this reduction and, to make the situation\neven worse, all the P3 cases are actually slower than any of the P2 one – which\nindicates some serious implementation problems caused by an increased total number\nof individual paths to be routed in P3 organizations vs in P2 ones. The reason is\nindicated in the column giving the location of the critical path: only in the X1 case it\nruns as expected through the round logic (from and to register A located at the round\nentrance; compare Fig. 1) while in the P2 & P3 cases the limits come from the control\ninfrastructure: the round counter or the global active ﬂag rather than from the in-round\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R016-2020.pdf",
+    "source_sha256": "3e1996d562b64e75e64e2cf3c896ff5496ac3ff8728de7710706b95c9e84fc87"
+  },
+  {
+    "evidence_id": "R016-P005-B00030",
+    "paper_id": "R016",
+    "pdf_page": 5,
+    "bbox": [
+      39.685001373291016,
+      33.90138626098633,
+      104.09979248046875,
+      42.86768341064453
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "610\nJ. Sugier\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R016-2020.pdf",
+    "source_sha256": "3e1996d562b64e75e64e2cf3c896ff5496ac3ff8728de7710706b95c9e84fc87"
+  },
+  {
+    "evidence_id": "R016-P006-B00031",
+    "paper_id": "R016",
+    "pdf_page": 6,
+    "bbox": [
+      53.857200622558594,
+      237.29652404785156,
+      399.6609802246094,
+      271.1833190917969
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "propagation. This shows that analogously to a situation when very fast DES crackers\nwere developed in [12] the high reductions in propagation delays of the pipelined round\nlogic made the overall control setup too slow.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R016-2020.pdf",
+    "source_sha256": "3e1996d562b64e75e64e2cf3c896ff5496ac3ff8728de7710706b95c9e84fc87"
+  },
+  {
+    "evidence_id": "R016-P006-B00032",
+    "paper_id": "R016",
+    "pdf_page": 6,
+    "bbox": [
+      53.857200622558594,
+      288.482177734375,
+      242.066650390625,
+      298.4447937011719
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "3.2\nOptimizations in the Iteration Scheme\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R016-2020.pdf",
+    "source_sha256": "3e1996d562b64e75e64e2cf3c896ff5496ac3ff8728de7710706b95c9e84fc87"
+  },
+  {
+    "evidence_id": "R016-P006-B00033",
+    "paper_id": "R016",
+    "pdf_page": 6,
+    "bbox": [
+      53.857177734375,
+      307.0714416503906,
+      399.68157958984375,
+      604.9379272460938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "To remedy this problem two modiﬁcations in the overall X1 control scheme were\nintroduced. The ﬁrst one addressed problem of slow interpretation of the CR state: it\nwas identiﬁed that excessive delay was generated by a comparator signaling maximum\nvalue CR = 23 used to stop the loop, so it was replaced with a new dedicated ﬂipﬂop\n(denoted here as F23) which was set by a rising clock edge with a condition CR = 22.\nIn this way operation of the comparator was moved to the preceding clock period. Such\na modiﬁcation will be marked with a subscript X1a. Results after its application to the\nthree X1P2z cases are shown in Table 2.\nThe presented performance parameters indeed conﬁrm that the comparator was no\nlonger generating the longest propagation but – while the best X1aP2h case started to\noperate 13% faster than before – the critical delay still was not caused by the round\nlogic. Another bottleneck exposed this time was the global enable ﬂipﬂop E used to\ncontrol operation of all mayor components of the X1 infrastructure. Such a ﬂipﬂop was\na simple and convenient method for overall control of the design and was successfully\nused up to this point (including all our previous KECCAK implementations in [10] and\n[11]) but now it could not keep up with the high speed of the intra-pipelined rounds. To\nremove it an entirely different control framework was applied: in place of a global ﬂag\nonly one Clock Enable input was used which did not enter any other logic other than\nCE inputs at the registers so that it could be implemented in one control set. The\ndesigns with this second modiﬁcation (added to the ﬁrst one) are denoted with a\nsubscript X1b. The modiﬁcation changed mode of module operation (continuous enable\ninstead of a start pulse) but, as the results in Table 2 reveal in the column Src:Dst,\nﬁnally the designs were limited by the propagation of round logic i.e. by organization\nof the pipeline. This modiﬁcation reduced the clock period by another 13% compared\nto the X1aP2 cases to the total of 34% vs the unoptimized X1P2 organizations.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R016-2020.pdf",
+    "source_sha256": "3e1996d562b64e75e64e2cf3c896ff5496ac3ff8728de7710706b95c9e84fc87"
+  },
+  {
+    "evidence_id": "R016-P006-B00034",
+    "paper_id": "R016",
+    "pdf_page": 6,
+    "bbox": [
+      104.54170227050781,
+      58.647762298583984,
+      348.9532165527344,
+      67.98267364501953
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Table 1. Parameters of the ﬁrst X1P2 and X1P3 implementations.\n",
+    "overlapping_table_regions": [
+      "R016-P006-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R016-2020.pdf",
+    "source_sha256": "3e1996d562b64e75e64e2cf3c896ff5496ac3ff8728de7710706b95c9e84fc87"
+  },
+  {
+    "evidence_id": "R016-P006-B00035",
+    "paper_id": "R016",
+    "pdf_page": 6,
+    "bbox": [
+      53.85820007324219,
+      112.30805969238281,
+      394.0043640136719,
+      209.0347137451172
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "X1\n3,67 A:A\n19%\n3\n1332 16,3% 5080 15,6% 4806 7,4%\nX1P2D\n2,86 CR:A\n28%\n3\n1412 17,3% 4628 14,2% 6739 10,3%\nX1P2h\n2,87 CR:A\n22%\n2\n1573 19,3% 5460 16,7% 6418 9,8%\nX1P2p\n2,84 CR:A\n24%\n3\n1574 19,3% 5459 16,7% 6416 9,8%\nX1P3hp\n3,17 CR:A\n19%\n2\n1762 21,6% 5464 16,8% 8028 12,3%\nX1P3hv\n3,15 CR:A\n19%\n2\n1677 20,6% 5604 17,2% 8034 12,3%\nX1P3Dp\n3,11 E:A\n25%\n3\n1608 19,7% 5460 16,7% 8353 12,8%\n(a) CR – 4-bit round counter (0…23); E – global enable (active) signal\n",
+    "overlapping_table_regions": [
+      "R016-P006-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R016-2020.pdf",
+    "source_sha256": "3e1996d562b64e75e64e2cf3c896ff5496ac3ff8728de7710706b95c9e84fc87"
+  },
+  {
+    "evidence_id": "R016-P006-B00036",
+    "paper_id": "R016",
+    "pdf_page": 6,
+    "bbox": [
+      165.31607055664062,
+      33.90047073364258,
+      399.6981506347656,
+      42.86768341064453
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Intra-round Pipelining of KECCAK Permutation Function\n611\n",
+    "overlapping_table_regions": [
+      "R016-P006-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R016-2020.pdf",
+    "source_sha256": "3e1996d562b64e75e64e2cf3c896ff5496ac3ff8728de7710706b95c9e84fc87"
+  },
+  {
+    "evidence_id": "R016-P007-B00037",
+    "paper_id": "R016",
+    "pdf_page": 7,
+    "bbox": [
+      39.68487548828125,
+      270.0523376464844,
+      385.4873962402344,
+      304.34881591796875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The X1P3zz organizations were also implemented with this modiﬁcation and in the\nfurther discussion only results received on the X1b platform (the last 6 rows in Table 2)\nwill be considered as the representative applications of the pipelined architectures.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R016-2020.pdf",
+    "source_sha256": "3e1996d562b64e75e64e2cf3c896ff5496ac3ff8728de7710706b95c9e84fc87"
+  },
+  {
+    "evidence_id": "R016-P007-B00038",
+    "paper_id": "R016",
+    "pdf_page": 7,
+    "bbox": [
+      39.685001373291016,
+      326.3597106933594,
+      185.9627685546875,
+      338.3148193359375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "4\nEvaluation of the Results\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R016-2020.pdf",
+    "source_sha256": "3e1996d562b64e75e64e2cf3c896ff5496ac3ff8728de7710706b95c9e84fc87"
+  },
+  {
+    "evidence_id": "R016-P007-B00039",
+    "paper_id": "R016",
+    "pdf_page": 7,
+    "bbox": [
+      39.68499755859375,
+      351.4633483886719,
+      385.5047607421875,
+      553.11669921875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The two basic speed and size attributes of all 6 pipelined architectures – the maximum\nfrequency of operation and the number of occupied slices in the FPGA array – are\nshown in Fig. 3. In all types of architectures considered here (X1, X1P2 and X1P3) the\noperational frequency is proportional by the same factor to the data throughput\nexpressed e.g. in permutations per second so the shape of the left chart can serve also\nfor comparison according to this criterion.\nAmong the P2 cases, the fastest design was the one with the furthest pipeline\nregister i.e. located at the p output but the second fastest – with stage boundary at h –\nwas slower only by 4% (2.25 vs 2.16 ns). Both designs occupied very similar number\nof slices and were by *10% larger than the X1bP2D case but this increase was\ncompensated by better speed. In the P3 architectures, the verdict is unquestionable: the\nwinner is the X1bP3Dp variant which offers clearly the best speed and good size.\nOverall, adding the pipeline to the pure iterative X1 case did not signiﬁcantly\nincrease size of the implementations: if subtract 2 \u0003 1600 input/output storage ﬂipﬂops\nfrom the number of registers in Tables 1 and 2, their increases (by 2 or 3 times)\ncorrespond closely to the new pipeline ﬂipﬂops yet such large growth is not seen in\nslice occupancy. This conﬁrms that pipelining was very well absorbed by the slices\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R016-2020.pdf",
+    "source_sha256": "3e1996d562b64e75e64e2cf3c896ff5496ac3ff8728de7710706b95c9e84fc87"
+  },
+  {
+    "evidence_id": "R016-P007-B00040",
+    "paper_id": "R016",
+    "pdf_page": 7,
+    "bbox": [
+      52.49760055541992,
+      58.95883560180664,
+      372.6375732421875,
+      67.98267364501953
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Table 2. The pipelined architectures after optimizations in the overall control circuitry.\n",
+    "overlapping_table_regions": [
+      "R016-P007-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R016-2020.pdf",
+    "source_sha256": "3e1996d562b64e75e64e2cf3c896ff5496ac3ff8728de7710706b95c9e84fc87"
+  },
+  {
+    "evidence_id": "R016-P007-B00041",
+    "paper_id": "R016",
+    "pdf_page": 7,
+    "bbox": [
+      39.4015998840332,
+      112.30781555175781,
+      379.8311767578125,
+      244.86460876464844
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "X1aP2D\n2,64 F23:A\n19%\n1\n1388 17,0% 4641 14,2% 6740 10,3%\nX1aP2h\n2,49 E:A\n24%\n2\n1517 18,6% 5140 15,8% 6418 9,8%\nX1aP2p\n2,54 E:A\n21%\n1\n1611 19,8% 5139 15,8% 6417 9,8%\nX1bP2D\n2,36 D:A\n28%\n2\n1432 17,6% 4643 14,2% 6737 10,3%\nX1bP2h\n2,25 F23:A\n25%\n1\n1570 19,3% 5071 15,6% 6415 9,8%\nX1bP2p\n(b)\n2,16 A:p\n28%\n2\n1582 19,4% 5074 15,6% 6420 9,8%\nX1bP3hp\n2,10 A:h\n29%\n2\n1627 20,0% 5077 15,6% 8019 12,3%\nX1bP3hv\n2,24 A:h\n28%\n2\n1809 22,2% 5904 18,1% 8019 12,3%\nX1bP3Dp\n(b)\n1,93 CR:F23\n36%\n2\n1671 20,5% 5460 16,7% 8336 12,8%\n(a) F23 – dedicated ﬂipﬂop signaling condition CR = 23\n(b) The best case of all two- or three-stage pipelines\n",
+    "overlapping_table_regions": [
+      "R016-P007-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R016-2020.pdf",
+    "source_sha256": "3e1996d562b64e75e64e2cf3c896ff5496ac3ff8728de7710706b95c9e84fc87"
+  },
+  {
+    "evidence_id": "R016-P007-B00042",
+    "paper_id": "R016",
+    "pdf_page": 7,
+    "bbox": [
+      39.68510818481445,
+      33.90102005004883,
+      104.09989929199219,
+      42.86731719970703
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "612\nJ. Sugier\n",
+    "overlapping_table_regions": [
+      "R016-P007-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R016-2020.pdf",
+    "source_sha256": "3e1996d562b64e75e64e2cf3c896ff5496ac3ff8728de7710706b95c9e84fc87"
+  },
+  {
+    "evidence_id": "R016-P008-B00043",
+    "paper_id": "R016",
+    "pdf_page": 8,
+    "bbox": [
+      185.5547637939453,
+      321.92633056640625,
+      399.66607666015625,
+      333.3629455566406
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Tclk ¼ tCQ þ tP þ tSU\nð1Þ\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R016-2020.pdf",
+    "source_sha256": "3e1996d562b64e75e64e2cf3c896ff5496ac3ff8728de7710706b95c9e84fc87"
+  },
+  {
+    "evidence_id": "R016-P008-B00044",
+    "paper_id": "R016",
+    "pdf_page": 8,
+    "bbox": [
+      87.70526123046875,
+      372.4397277832031,
+      399.66607666015625,
+      394.4502868652344
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Tclk X1Pm ¼ tCQ þ tP\n\u0001\u0001\n\u0001\u0001\nX1=m þ tSU ¼ tCQ þ TclkjX1\u0005tCQ\u0005tSU\nð\nÞ =m þ tSU\nð2Þ\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R016-2020.pdf",
+    "source_sha256": "3e1996d562b64e75e64e2cf3c896ff5496ac3ff8728de7710706b95c9e84fc87"
+  },
+  {
+    "evidence_id": "R016-P008-B00045",
+    "paper_id": "R016",
+    "pdf_page": 8,
+    "bbox": [
+      53.857635498046875,
+      406.0713195800781,
+      399.6886291503906,
+      595.4091186523438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Actual values of Tclk can be compared to these estimations and such results are in\nthe left chart of Fig. 4. They indicate that the best effect of the two-stage pipelining is\nactually very close to the theoretical optimum with its clock slower by only 5%. The\nresult of the three-stage pipelining is somewhat worse but still not so distant (+27%).\nThese effects should be considered very good especially in such a complex and\nstructurally involved circuit as the KECCAK core. It was proved in our other studies [10,\n11] that especially cryptographic algorithms – with their dense, complicated and pur-\nposely awkward propagation paths – can use capacities of FPGA arrays up to the\nlimits, in particular saturating their routing resources. No signs of such saturation are\nseen in case of these pipelined designs on the Spartan-7 platform.\nNevertheless, it should be noted that the ﬁnal raw speed of the modules is not high\nenough to keep the latency – the calculation time for one set of input data – on the same\nlevel as in the X1 architecture. In any m-stage pipeline the data must go through\nm times more steps so keeping latency down is possible only if the clock period is\ndivided exactly by the m factor. This can be easier to reach (or to approach) in a design\nwith longer propagation paths but when they are – as in our case – single nanoseconds\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R016-2020.pdf",
+    "source_sha256": "3e1996d562b64e75e64e2cf3c896ff5496ac3ff8728de7710706b95c9e84fc87"
+  },
+  {
+    "evidence_id": "R016-P008-B00046",
+    "paper_id": "R016",
+    "pdf_page": 8,
+    "bbox": [
+      65.46640014648438,
+      119.85040283203125,
+      76.06021881103516,
+      126.83380126953125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "272\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R016-2020.pdf",
+    "source_sha256": "3e1996d562b64e75e64e2cf3c896ff5496ac3ff8728de7710706b95c9e84fc87"
+  },
+  {
+    "evidence_id": "R016-P008-B00047",
+    "paper_id": "R016",
+    "pdf_page": 8,
+    "bbox": [
+      99.85964965820312,
+      85.91107177734375,
+      196.4261016845703,
+      101.41351318359375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "424\n444\n462\n475\n446\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R016-2020.pdf",
+    "source_sha256": "3e1996d562b64e75e64e2cf3c896ff5496ac3ff8728de7710706b95c9e84fc87"
+  },
+  {
+    "evidence_id": "R016-P008-B00048",
+    "paper_id": "R016",
+    "pdf_page": 8,
+    "bbox": [
+      203.02542114257812,
+      78.57147216796875,
+      213.61923217773438,
+      85.55487060546875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "519\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R016-2020.pdf",
+    "source_sha256": "3e1996d562b64e75e64e2cf3c896ff5496ac3ff8728de7710706b95c9e84fc87"
+  },
+  {
+    "evidence_id": "R016-P008-B00049",
+    "paper_id": "R016",
+    "pdf_page": 8,
+    "bbox": [
+      65.84774780273438,
+      60.050838470458984,
+      198.44534301757812,
+      77.72171783447266
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Frequency [MHz]\nX1                      X1P2                             X1P3\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R016-2020.pdf",
+    "source_sha256": "3e1996d562b64e75e64e2cf3c896ff5496ac3ff8728de7710706b95c9e84fc87"
+  },
+  {
+    "evidence_id": "R016-P008-B00050",
+    "paper_id": "R016",
+    "pdf_page": 8,
+    "bbox": [
+      238.2895050048828,
+      74.549072265625,
+      389.1721496582031,
+      105.4715576171875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1332\n1432\n1570 1582\n1627\n1809\n1671\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R016-2020.pdf",
+    "source_sha256": "3e1996d562b64e75e64e2cf3c896ff5496ac3ff8728de7710706b95c9e84fc87"
+  },
+  {
+    "evidence_id": "R016-P008-B00051",
+    "paper_id": "R016",
+    "pdf_page": 8,
+    "bbox": [
+      239.51583862304688,
+      60.055843353271484,
+      372.5116882324219,
+      77.72672271728516
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Size in slices                      X1P3\nX1                      X1P2\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R016-2020.pdf",
+    "source_sha256": "3e1996d562b64e75e64e2cf3c896ff5496ac3ff8728de7710706b95c9e84fc87"
+  },
+  {
+    "evidence_id": "R016-P008-B00052",
+    "paper_id": "R016",
+    "pdf_page": 8,
+    "bbox": [
+      86.11650085449219,
+      187.14157104492188,
+      367.3266296386719,
+      196.16542053222656
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 3. Speed and size of the pipelined designs vs the basic X1 architecture.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R016-2020.pdf",
+    "source_sha256": "3e1996d562b64e75e64e2cf3c896ff5496ac3ff8728de7710706b95c9e84fc87"
+  },
+  {
+    "evidence_id": "R016-P008-B00053",
+    "paper_id": "R016",
+    "pdf_page": 8,
+    "bbox": [
+      165.3167266845703,
+      33.90047073364258,
+      399.6981506347656,
+      42.86768341064453
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Intra-round Pipelining of KECCAK Permutation Function\n613\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R016-2020.pdf",
+    "source_sha256": "3e1996d562b64e75e64e2cf3c896ff5496ac3ff8728de7710706b95c9e84fc87"
+  },
+  {
+    "evidence_id": "R016-P009-B00054",
+    "paper_id": "R016",
+    "pdf_page": 9,
+    "bbox": [
+      39.685001373291016,
+      220.67283630371094,
+      385.4723815917969,
+      266.87451171875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "long and comprise only one or two levels of logic then the tCQ + tSU component in\nEq. (2) is relatively too high. As a result, actual latencies in the pipelined designs (as\nshown in the right chart of Fig. 4) are longer by 18% vs the X1 architecture in the best\nP2 case and by 57% in the P3 one – so this slowdown is inevitable.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R016-2020.pdf",
+    "source_sha256": "3e1996d562b64e75e64e2cf3c896ff5496ac3ff8728de7710706b95c9e84fc87"
+  },
+  {
+    "evidence_id": "R016-P009-B00055",
+    "paper_id": "R016",
+    "pdf_page": 9,
+    "bbox": [
+      39.685001373291016,
+      288.8857116699219,
+      117.5748519897461,
+      300.8408203125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "5\nConclusions\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R016-2020.pdf",
+    "source_sha256": "3e1996d562b64e75e64e2cf3c896ff5496ac3ff8728de7710706b95c9e84fc87"
+  },
+  {
+    "evidence_id": "R016-P009-B00056",
+    "paper_id": "R016",
+    "pdf_page": 9,
+    "bbox": [
+      39.68499755859375,
+      314.0460510253906,
+      385.504150390625,
+      515.6983642578125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The paper presented studies on efﬁciency of intra-round pipelining applied to FPGA\nimplementations of the KECCAK permutation function. Starting from the standard iter-\native organization with one cipher round instantiated in hardware 6 candidate designs\nwith two and three pipeline stages were proposed after analysis of the round logic. Very\nhigh speed of operation of the stages forced additional optimizations in the iteration\ncontrol logic after which the complete permutation modules could reach frequencies of\n462 MHz (two stages) and 519 MHz (three stages) in a Spartan-7 FPGA device from\nXilinx. These frequencies correspond to effective speed of, respectively, 19.3 and 21.6\nmillion permutations per second which translates to hashing throughput of e.g. 22.2\nand 24.9 Tbps in the SHA3-224 standard. Compared to the ordinary iterative case the\npipelining increased the throughput by 70% (2 stages) or 91% (3 stages) although at the\ncost of latencies extended by 18% and 57%.\nThe results prove also good implementation efﬁciency of the pipelined architectures\nin the target FPGA family especially regarding the speed of the two-stage cases where\nthe results deviate within single percents from theoretically best achievable values.\nImplementation tools were also effective with regard to design sizes which in terms of\nslice utilization increased acceptably by 19% and 25%.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R016-2020.pdf",
+    "source_sha256": "3e1996d562b64e75e64e2cf3c896ff5496ac3ff8728de7710706b95c9e84fc87"
+  },
+  {
+    "evidence_id": "R016-P009-B00057",
+    "paper_id": "R016",
+    "pdf_page": 9,
+    "bbox": [
+      44.277198791503906,
+      561.0321044921875,
+      385.51312255859375,
+      602.879638671875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1. Athanasiou, G.S., Makkas, G., Theodoridis, G.: High throughput pipelined FPGA\nimplementation of the new SHA-3 cryptographic hash algorithm. In: 2014 6th International\nSymposium on Communications, Control and Signal Processing (ISCCSP), Athens,\npp. 538–541 (2014)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R016-2020.pdf",
+    "source_sha256": "3e1996d562b64e75e64e2cf3c896ff5496ac3ff8728de7710706b95c9e84fc87"
+  },
+  {
+    "evidence_id": "R016-P009-B00058",
+    "paper_id": "R016",
+    "pdf_page": 9,
+    "bbox": [
+      51.226600646972656,
+      140.28292846679688,
+      107.65351867675781,
+      154.395751953125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "115%\n109% 105%\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R016-2020.pdf",
+    "source_sha256": "3e1996d562b64e75e64e2cf3c896ff5496ac3ff8728de7710706b95c9e84fc87"
+  },
+  {
+    "evidence_id": "R016-P009-B00059",
+    "paper_id": "R016",
+    "pdf_page": 9,
+    "bbox": [
+      132.88772583007812,
+      99.85543060302734,
+      148.48060607910156,
+      106.80413055419922
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "139%\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R016-2020.pdf",
+    "source_sha256": "3e1996d562b64e75e64e2cf3c896ff5496ac3ff8728de7710706b95c9e84fc87"
+  },
+  {
+    "evidence_id": "R016-P009-B00060",
+    "paper_id": "R016",
+    "pdf_page": 9,
+    "bbox": [
+      153.30369567871094,
+      84.4293441772461,
+      168.89657592773438,
+      91.37804412841797
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "148%\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R016-2020.pdf",
+    "source_sha256": "3e1996d562b64e75e64e2cf3c896ff5496ac3ff8728de7710706b95c9e84fc87"
+  },
+  {
+    "evidence_id": "R016-P009-B00061",
+    "paper_id": "R016",
+    "pdf_page": 9,
+    "bbox": [
+      173.71897888183594,
+      119.6175765991211,
+      189.31185913085938,
+      126.56627655029297
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "127%\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R016-2020.pdf",
+    "source_sha256": "3e1996d562b64e75e64e2cf3c896ff5496ac3ff8728de7710706b95c9e84fc87"
+  },
+  {
+    "evidence_id": "R016-P009-B00062",
+    "paper_id": "R016",
+    "pdf_page": 9,
+    "bbox": [
+      69.52256774902344,
+      60.04866409301758,
+      168.17884826660156,
+      77.63085174560547
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Tclk vs expected best\nX1P2                                     X1P3\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R016-2020.pdf",
+    "source_sha256": "3e1996d562b64e75e64e2cf3c896ff5496ac3ff8728de7710706b95c9e84fc87"
+  },
+  {
+    "evidence_id": "R016-P009-B00063",
+    "paper_id": "R016",
+    "pdf_page": 9,
+    "bbox": [
+      223.59249877929688,
+      120.7780990600586,
+      230.6245880126953,
+      127.72679901123047
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "88\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R016-2020.pdf",
+    "source_sha256": "3e1996d562b64e75e64e2cf3c896ff5496ac3ff8728de7710706b95c9e84fc87"
+  },
+  {
+    "evidence_id": "R016-P009-B00064",
+    "paper_id": "R016",
+    "pdf_page": 9,
+    "bbox": [
+      257.7175598144531,
+      108.3114242553711,
+      304.10009765625,
+      119.88866424560547
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "113\n108\n104\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R016-2020.pdf",
+    "source_sha256": "3e1996d562b64e75e64e2cf3c896ff5496ac3ff8728de7710706b95c9e84fc87"
+  },
+  {
+    "evidence_id": "R016-P009-B00065",
+    "paper_id": "R016",
+    "pdf_page": 9,
+    "bbox": [
+      329.4058837890625,
+      84.1646957397461,
+      357.86773681640625,
+      96.11022186279297
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "151\n161\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R016-2020.pdf",
+    "source_sha256": "3e1996d562b64e75e64e2cf3c896ff5496ac3ff8728de7710706b95c9e84fc87"
+  },
+  {
+    "evidence_id": "R016-P009-B00066",
+    "paper_id": "R016",
+    "pdf_page": 9,
+    "bbox": [
+      365.24725341796875,
+      95.5605697631836,
+      375.7884216308594,
+      102.50926971435547
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "139\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R016-2020.pdf",
+    "source_sha256": "3e1996d562b64e75e64e2cf3c896ff5496ac3ff8728de7710706b95c9e84fc87"
+  },
+  {
+    "evidence_id": "R016-P009-B00067",
+    "paper_id": "R016",
+    "pdf_page": 9,
+    "bbox": [
+      223.32794189453125,
+      60.04878616333008,
+      358.79150390625,
+      77.63097381591797
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Latency [ns]\nX1                      X1P2                               X1P3\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R016-2020.pdf",
+    "source_sha256": "3e1996d562b64e75e64e2cf3c896ff5496ac3ff8728de7710706b95c9e84fc87"
+  },
+  {
+    "evidence_id": "R016-P009-B00068",
+    "paper_id": "R016",
+    "pdf_page": 9,
+    "bbox": [
+      39.685001373291016,
+      186.63134765625,
+      385.51434326171875,
+      206.6536102294922
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 4. Actual values of the clock periods expressed as percentages of the theoretical best values\n(left) and latencies of calculation in the KECCAK modules (right).\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R016-2020.pdf",
+    "source_sha256": "3e1996d562b64e75e64e2cf3c896ff5496ac3ff8728de7710706b95c9e84fc87"
+  },
+  {
+    "evidence_id": "R016-P009-B00069",
+    "paper_id": "R016",
+    "pdf_page": 9,
+    "bbox": [
+      39.684478759765625,
+      33.90083694458008,
+      104.09927368164062,
+      42.86713409423828
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "614\nJ. Sugier\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R016-2020.pdf",
+    "source_sha256": "3e1996d562b64e75e64e2cf3c896ff5496ac3ff8728de7710706b95c9e84fc87"
+  },
+  {
+    "evidence_id": "R016-P010-B00070",
+    "paper_id": "R016",
+    "pdf_page": 10,
+    "bbox": [
+      58.450401306152344,
+      58.647762298583984,
+      399.6488952636719,
+      67.98267364501953
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2. Bertoni, G., Daemen, J., Peeters, M., Van Assche, G.: The KECCAK reference. PDF ﬁle.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R016-2020.pdf",
+    "source_sha256": "3e1996d562b64e75e64e2cf3c896ff5496ac3ff8728de7710706b95c9e84fc87"
+  },
+  {
+    "evidence_id": "R016-P010-B00071",
+    "paper_id": "R016",
+    "pdf_page": 10,
+    "bbox": [
+      58.44890594482422,
+      70.01441955566406,
+      399.6762390136719,
+      89.92292022705078
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "http://keccak.noekeon.org. Accessed March 2020\n3. Bertoni, G., Daemen, J., Peeters, M., Van Assche G.: The KECCAK sponge function family.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R016-2020.pdf",
+    "source_sha256": "3e1996d562b64e75e64e2cf3c896ff5496ac3ff8728de7710706b95c9e84fc87"
+  },
+  {
+    "evidence_id": "R016-P010-B00072",
+    "paper_id": "R016",
+    "pdf_page": 10,
+    "bbox": [
+      53.970184326171875,
+      91.89820861816406,
+      399.70086669921875,
+      407.74188232421875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "http://keccak.noekeon.org. Accessed March 2020\n4. Gaj, K., Homsirikamol, E., Rogawski, M., Shahid, R., Sharif, M.U.: Comprehensive\nevaluation of high-speed and medium-speed implementations of ﬁve SHA-3 ﬁnalists using\nXilinx and Altera FPGAs. In: The Third SHA-3 Candidate Conference. Available: IACR\nCryptology ePrint Archive, 2012, p. 368 (2012)\n5. Gaj, K., Kaps, J.P., Amirineni, V., Rogawski, M., Homsirikamol, E., Brewster B.Y.:\nATHENa – automated tool for hardware EvaluatioN: toward fair and comprehensive\nbenchmarking of cryptographic hardware using FPGAs. In: 20th International Conference\non Field Programmable Logic and Applications, Milano, Italy (2010)\n6. George Mason University: ATHENa - Automated Tools for Hardware EvaluatioN. http://\ncryptography.gmu.edu/athena. Accessed March 2020\n7. Ioannou, L., Michail, H.E., Voyiatzis, A. G.: High performance pipelined FPGA\nimplementation of the SHA-3 hash algorithm. In: 4th Mediterranean Conference on\nEmbedded Computing (MECO), Budva, pp. 68–71 (2015)\n8. National Institute of Standards and Technology: SHA-3 Standard: Permutation-Based Hash\nand\nExtendable-Output\nFunctions.\nhttp://dx.doi.org/10.6028/NIST.FIPS.202.\nAccessed\nMarch 2020\n9. Pereira, F., Ordonez, E., Sakai, I., Souza, A.: Exploiting parallelism on KECCAK: FPGA and\nGPU comparison. Parallel Cloud Comput. 2(1), 1–6 (2013)\n10. Sugier, J.: Efﬁciency of Spartan-7 FPGA devices in implementation of contemporary\ncryptographic algorithms. J. Pol. Saf. Reliab. Assoc. 9(3), 75–84 (2018)\n11. Sugier, J.: Low cost FPGA devices in high speed implementations of KECCAK-f hash\nalgorithm. In: Zamojski, W., Mazurkiewicz, J., Sugier, J., Walkowiak, T., Kacprzyk,\nJ. (eds.) Proceedings of the Ninth International Conference on Dependability and Complex\nSystems DepCoS-RELCOMEX. Advances in Intelligent Systems and Computing, Brunów,\nPoland, 30 June–4 July 2014, vol. 286. Springer, Cham (2014)\n12. Sugier, J.: Optimizing the pipelined DES cracker implemented in contemporary popular-\ngrade FPGA devices. In: Kabashkin, I., et al. (eds.): RelStat 2019, LNNS 117 (to be\npublished)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R016-2020.pdf",
+    "source_sha256": "3e1996d562b64e75e64e2cf3c896ff5496ac3ff8728de7710706b95c9e84fc87"
+  },
+  {
+    "evidence_id": "R016-P010-B00073",
+    "paper_id": "R016",
+    "pdf_page": 10,
+    "bbox": [
+      165.31680297851562,
+      33.89827346801758,
+      399.6981506347656,
+      42.86768341064453
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Intra-round Pipelining of KECCAK Permutation Function\n615\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/HASH/R016-2020.pdf",
+    "source_sha256": "3e1996d562b64e75e64e2cf3c896ff5496ac3ff8728de7710706b95c9e84fc87"
+  }
+]

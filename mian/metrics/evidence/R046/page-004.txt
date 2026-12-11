@@ -1,0 +1,165 @@
+TABLE I: Implementations results compared to FFT implementation from [1], where (A) refers to the polynomial multiplication
+and (B) the relinearization/key switching.
+Our design
+FFT [1]
+Setup (n, log2 q)
+(2560, 125)
+(4096, 125)
+Hardware Karatsuba recursions
+3
+4
+5
+ALM
+29,718
+62,202
+124,978
+69,058
+Registers
+76,730
+155,299
+309,416
+144,747
+Embedded memory
+4,131
+12,638
+101,380
+8,031,568
+DSPs
+100
+200
+400
+144
+fmax
+334 MHz
+330 MHz
+321 MHz
+100 MHz
+(A)
+Software pre-computation
+531 µs
+385 µs
+270 µs
+Hardware accelerator
+583.2 µs
+388.8 µs
+259.2 µs
+Software post-computation
+1.35 ms
+931 µs
+710 µs
+Total
+2.46 ms
+1.704 ms
+1.24 ms
+1.96 ms
+(B)
+Software pre-computation
+343 µs
+212 µs
+135 µs
+Hardware accelerator
+583.2 µs
+388.8 µs
+259.2 µs
+Software post-computation
+1.35 ms
+931 µs
+710 µs
+Total
+2.28 ms
+1.53 ms
+1.104 ms
+4.79 ms
+balanced
+design
+with
+4
+recursions
+in
+hardware,
+FFT
+and
+Karatsuba
+have
+equivalent
+resources
+consumption,
+but Karatsuba becomes much more faster, even for the
+polynomial multiplication. The relinearization/key switching
+step is 3 times faster and polynomial multiplication 10%
+faster. For the performance-oriented design with 5 recursions
+in hardware, area consumption of Karatsuba is twice larger
+than FFT, but the computation time is further improved. The
+realinearization/key switching becomes 4 times faster than the
+FFT solution, and the polynomial multiplication 40% faster.
+V. CONCLUSION
+In this paper, we demonstrate that for homomorphic encryp-
+tion with multiplicative depth up to 4, Karatsuba algorithm
+can be a good alternative to FFT/NTT. The study provides
+3 architectures for speeding up degree 2560 polynomials
+multiplication and the relinearization/key switching with co-
+efﬁcients up to 135 bits, with a software/hardware co-design
+approach. Proposed architectures perform respectively 3, 4 and
+5 Karatsuba pre- and post-recursions, plus the sub-polynomials
+multiplication.
+For the ﬁrst design with 3 recursions, the accelerator can per-
+form a polynomial multiplication in 2.46 ms and a relineariza-
+tion/key switching in 2.28 ms, which is already competitive
+compared to FFT/NTT implementation in [1] due to the poor
+ﬂexibility to efﬁciently perform the relinearization/key switch-
+ing. Remaining Karatsuba implementations keep reducing the
+computational time, at a cost of doubling hardware resources
+between each additional recursion. For 5 recursions in hard-
+ware, the polynomial multiplication is performed in 1.24 ms
+and the relinearization/key switching in 2.34 ms, which halves
+computation times compared to the ﬁrst Karatsuba design.
+Future work will consist on developing a complete demonstra-
+tor using the provided Karatsuba implementation.
+ACKNOWLEDGMENT
+This study has been partially funded by the french Direction
+G´en´erale de l’Armement (DGA).
+REFERENCES
+[1] T. P¨oppelmann, M. Naehrig, A. Putnam, and A. Macias, “Accelerating
+homomorphic evaluation on reconﬁgurable hardware,” in Proc. of Cryp-
+tographic Hardware and Embedded Systems – CHES 2015.
+Springer,
+pp. 143–163.
+[2] M. van Dijk, C. Gentry, S. Halevi, and V. Vaikuntanathan, “Fully
+homomorphic encryption over the integers,” in Proc. of Advances in
+Cryptology – EUROCRYPT 2010.
+Springer, pp. 24–43.
+[3] J.-S. Coron, T. Lepoint, and M. Tibouchi, “Scale-invariant fully homo-
+morphic encryption over the integers,” in Proc. of Public-Key Cryptog-
+raphy – PKC 2014.
+Springer, pp. 311–328.
+[4] J. W. Bos, K. Lauter, J. Loftus, and M. Naehrig, “Improved security
+for a ring-based fully homomorphic encryption scheme,” in Proc. of
+Cryptography and Coding: 14th IMA International Conference – IMACC
+2013.
+Springer, pp. 45–64.
+[5] Y. Dor¨oz and B. Sunar, “Flattening ntru for evaluation key free ho-
+momorphic encryption,” Cryptology ePrint Archive, Report 2016/315,
+2016.
+[6] Z. Brakerski, C. Gentry, and V. Vaikuntanathan, “(leveled) fully ho-
+momorphic encryption without bootstrapping,” in Proc. of the 3rd
+Innovations in Theoretical Computer Science Conference – ITCS 2012,
+pp. 309–325.
+[7] Z. Brakerski, “Fully homomorphic encryption without modulus switch-
+ing from classical gapsvp,” in Proc. of Advances in Cryptology –
+CRYPTO 2012.
+[8] J. Fan and F. Vercauteren, “Somewhat Practical Fully Homomorphic
+Encryption,” Cryptology ePrint Archive, Report 2012/144, 2012.
+[9] C. Gentry, A. Sahai, and B. Waters, “Homomorphic encryption
+from learning with errors: Conceptually-simpler, asymptotically-faster,
+attribute-based,” in Proc. of Advances in Cryptology – CRYPTO 2013,
+pp. 75–92.
+[10] Z. Brakerski and V. Vaikuntanathan, “Lattice-based fhe as secure as pke,”
+in Proc. of the 5th Conference on Innovations in Theoretical Computer
+Science – ITCS 2014.
+ACM, pp. 1–12.
+[11] A. Khedr, G. Gulak, and V. Vaikuntanathan, “Shield: Scalable homo-
+morphic implementation of encrypted data-classiﬁers,” Accepted to IEEE
+Transactions on Computers, 2015.
+[12] J. Pollard, “The Fast Fourier Transform in a Finite Field,” in Mathemat-
+ics of Computation, 1971, vol. 25, no. 90, pp. 365–374.
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 11:05:18 UTC from IEEE Xplore.  Restrictions apply. 

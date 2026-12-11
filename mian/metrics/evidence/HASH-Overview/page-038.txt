@@ -1,0 +1,73 @@
+Kђѐѐюј implementation overview
+4. Hardware
+Nb
+MHz
+2
+4
+8
+16
+32
+333
+3.79
+2.43
+1.42
+0.77
+0.40
+500
+5.68
+3.65
+1.16
+1.16
+0.60
+625
+7.11
+4.57
+2.66
+1.45
+0.76
+Table 4.3: Throughput (Gbit/s) of Kђѐѐюј[r = 1024, c = 576] as a function of the clock fre-
+quency and the number of blocks Nb
+Architecture
+Size
+Throughput
+(at 500MHz)
+High-speed core
+48.0 KGE
+21.3 Gbit/s
+Mid-range core with Nb = 2
+28.3 KGE
+5.7 Gbit/s
+Mid-range core with Nb = 4
+22.3 KGE
+3.6 Gbit/s
+Table 4.4:
+Comparison of the mid-range core and of the high-speed core for
+Kђѐѐюј[r = 1024, c = 576] at 500MHz.
+negligible. As expected, the increase of the parameter Nb allows to reduce the silicon area,
+but also increase the latency for computing the permutation. Overall seems like the most
+interesting values of Nb are 2 and 4 when looking at the ﬁgure of merit throughput per area
+(see also Figure 4.4 for a comparison with the high-speed core). In all the conﬁgurations,
+there is a ﬁxed cost in term of area for the storing of the state and the logic associated with
+the register block. The scaling of the area aﬀecs only the area of the computational part for
+χ and θ.
+4.5
+Low-area coprocessor
+A diﬀerent approach can be taken in the design of the hardware accelerator: the core can
+use the system memory instead of having all the storage capabilities internally. The state of
+Kђѐѐюј will be stored in memory and the coprocessor is equipped with registers for storing
+only temporary variables.
+This kind of coprocessor is suitable for smart cards or wireless sensor networks where
+area is particularly important since it determines the cost of the device and there is no rich
+operating system allowing to run diﬀerent processes in parallel.
+The architecture is depicted in ﬁgure 4.6 where memory buﬀer labeled with A is reserved
+for the state, and B is reserved for temporary values. For the width of the data bus for per-
+forming memory access diﬀerent values can be taken. We consider it equal to the lane size
+as a ﬁrst assumption, and discuss later the implications if a smaller width is taken.
+Internally the coprocessor is divided in two parts, a ﬁnite state machine (FSM) and a
+data path. The data path is equipped with 3 registers for storing temporary values. The FSM
+computes the address to be read and set the control signals of the data path. The round is
+computed in diﬀerent phases.
+• In a ﬁrst phase the sheet parities are computed, and the 5 lanes of the parity are stored
+in a dedicated area of the memory.
+• The second phase computes θ, ρ and π. One-by-one the lanes of the state are read
+38 / 59

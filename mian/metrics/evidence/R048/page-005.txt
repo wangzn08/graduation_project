@@ -1,0 +1,96 @@
+THIRUMOORTHI et al.: OPTIMIZED M-TERM KARATSUBA-LIKE BINARY POLYNOMIAL MULTIPLIER
+607
+Fig. 1.
+Proposed methodology to achieve efﬁcient multiplier using M-term
+Karatsuba-like and SBM. ADP: area–delay product.
+Compared to the school book, M-term Karatsuba has a
+disadvantage of higher time complexity due to the larger
+number of the recursive product. However, it is considerably
+more efﬁcient because of the lower area–delay product (ADP).
+A methodology to achieve an efﬁcient composite ﬁnite ﬁeld
+multiplier is given in Fig. 1. This method utilizes the M-term
+Karatsuba-like multiplier at the upper bound and SBM at
+the lower bound of recurrent stages. It reduces the higher
+time complexity of the M-term Karatsuba-like multiplier and
+optimizes higher combinational delay.
+The implementation of this methodology was handled in
+two phases.
+1) Phase A: The M-term Karatsuba-like multiplier for
+operand size of “n” was implemented for M = 2, 3,
+4, 5, 6, and 7. Based on the ADP, an efﬁcient M-term
+multiplier was selected.
+2) Phase B: A composite multiplier for the operand size of
+“n” was constructed for different levels of 1, 2, and 3.
+The composite M-term multiplier with a minimum ADP
+was adopted as the most efﬁcient multiplier.
+The same procedure was used to ﬁnd the most efﬁcient
+multiplier for various operand sizes from n = 8 to 750,
+including some of the operand sizes recommended by the
+National Institute Standards and Technology (NIST), such as
+GF(2233), GF(2283), and GF(2409).
+A. Efﬁcient M-term Karatsuba-Like Functions
+First, hardware description language (HDL) codes were
+developed for each multiplier according to the recursive prod-
+ucts and reconstruction functions represented in Table I. A set
+of python frameworks for each split function was created
+where the frameworks automate the generation of the VHDL
+codes for operand size n for all the M-term Karatsuba-like
+functions. Thereafter, HDL codes were synthesized on Xilinx
+Artix 7 FPGA (XC7A35TIC) device. To measure the delay, the
+input/output (i/o) buffer was neglected during the experimental
+study. This FPGA family contains six input LUTs as building
+blocks.
+The data reported in this section are only for implementation
+on Xilinx Artix 7 FPGA. It is worth mentioning that these
+results could change according to FPGA device or synthesis
+tools since each tool has a set of setting, which can optimize
+results for the area, speed, power, and other criteria. Besides,
+different vendors have various algorithms for optimization
+with different boundary conditions.
+The total number of LUTs, combinational delay, and
+ADP for hardware implementation of M-term Karatsuba-
+like multiplier for different operand sizes are presented in
+Figs. 3–5(a)–(f). It needs to be acknowledged that the imple-
+mentation results presented in this section do not include the
+delay and area for modular reduction operation. The reduction
+module adds a constant value of delay and later would be
+added to construct a ﬁnite ﬁeld multiplier.
+The two-term function has been employed at all the last
+recurrent stages to reduce the zero paddings on some split
+functions. For example, if the operand size is 2, and if it needs
+to be reduced by a seven-term Karatsuba-like, there is a need to
+pad ﬁve zeros with the given operand, and hence, it increases
+the computing complexities.
+1) Area Complexity Comparison: In Fig. 2, the trend vari-
+ations of area complexity, such as LUTs and theoretical gates
+to implement the all M-term Karatsuba-like multipliers, are
+illustrated. LUT complexities are recorded from the circuit
+implemented on the Xilinx Artix 7 FPGA, whereas the gate
+complexities were evaluated using Table II.
+From Fig. 2, it is visible that the number of gates and
+LUT utilizations increase when the operand size increases.
+Our implementation results conﬁrm that the area complexity
+mainly depends on the number of recursive products and
+recurrent stages (Rec) used to break down the given operands.
+It is worth noting that the area required to compute the two-
+term Karatsuba-like multiplier is smaller than the seven-term
+Karatsuba-like for the given operand size. This is because
+the two-term uses only three recursive products, whereas the
+seven-term uses 22 recursive products.
+The area complexity of other M-term Karatsuba-like lies
+between two-term and seven-term, and it mainly depends on
+the number of recurrent stages for the operand size. From
+Table III, it is evident that there is a hike in LUT utilization
+whenever there is an increase in the number of recurrent
+stages (Rec). For example, for M = 2, the difference in LUT
+consumption is not huge between n = 232 and 282 since
+it requires eight recurrent stages to compute the product.
+However, when the operand size increased to 409, there is
+a 185% increase in LUT since it requires nine recurrent steps.
+As the operand size grows, the same trend was experienced
+up to the operand size n = 750.
+2) Time Complexity Comparison: In Fig. 3, the trend for
+time complexity, such as combinational delay and the the-
+oretical gate path for all M-term Karatsuba-like multipliers,
+is plotted. Delay complexities are also recorded on the Xilinx
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 11:05:21 UTC from IEEE Xplore.  Restrictions apply. 

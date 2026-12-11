@@ -1,0 +1,234 @@
+Table 15: Comparison of the time and area of state-of-the-art hardware implementa-
+tions of other (NIST PQC competition) round 4 KEM candidates.
+Resources
+Design
+Logic
+Memory
+F
+Encap
+Decap
+KeyGen
+(SLICES) (LUT) (DSP)
+(FF)
+(BR) (MHz) (Mcyc.) (ms) (Mcyc.) (ms) (Mcyc.) (ms)
+Security Level 1 — Classical 128-bit Security
+HQC – Our Work, HDL design, Artix 7 (xc7a200t)
+BAL
+4,560
+13,481
+8
+6,897
+22
+164
+0.03
+0.20
+0.05
+0.29
+0.02
+0.10
+HS
+5,133
+15,195
+8
+7,293
+24
+178
+0.02
+0.13
+0.04
+0.21
+0.02
+0.09
+BIKE – [20], HDL design, Artix 7 (xc7a35t)
+LW
+4,078
+12,868
+7
+5,354
+17.0
+121
+0.20
+1.2
+1.62
+13.3
+2.67
+21.9
+HS
+15,187
+52,967
+13
+7,035
+49.0
+96
+0.01
+0.1
+0.19
+1.9
+0.26
+2.7
+BIKE – [19], HDL design, Artix 7 (xc7a200t)
+LW
+3,777
+12,319
+7
+3,896
+9.0
+121
+0.05
+0.4
+0.84
+6.89
+0.46
+3.8
+T O
+5,617
+19,607
+9
+5,008
+17.0
+100
+0.03
+0.3
+0.42
+4.2
+0.18
+1.9
+HS
+7,332
+25,549
+13
+5,462
+34.0
+113
+0.01
+0.1
+0.21
+1.9
+0.19
+1.7
+Classic McEliece – [8], HDL design, Artix 7 (xc7a200t)
+LW
+—
+23,890
+5
+45,658 138.5
+112
+0.13
+1.1
+0.17
+1.5
+8.88
+79.2
+HS
+—
+40,018
+4
+61,881 177.5
+113
+0.03
+0.3
+0.10
+0.9
+0.97
+8.6
+SIKE – [17], HDL design, Artix 7 (xc7a100t)
+LW
+3,415
+—
+57
+7,202
+21
+145
+—
+25.6
+—
+27.2
+—
+15.1
+HS
+7,408
+—
+162
+11,661
+37
+109
+—
+15.3
+—
+16.3
+—
+9.1
+Kyber – [16], HDL design, (xc7a35t-2)
+CB
+—
+5,269
+2
+2,422
+6
+—
+0.67
+2.67
+0.73
+2.93
+0.69
+2.75
+RB
+—
+7,151
+2
+2,422
+5
+—
+0.03
+0.10
+0.03
+0.12
+0.04
+0.15
+Kyber – [9], HDL design, (xc7a200t)
+HS
+—
+9,457
+4
+8,543
+4.5
+220
+0.003
+0.01
+0.004
+0.02
+0.002
+0.01
+Kyber – [26], HDL design, (xc7a12t-1)
+BAL
+2,126
+7,412
+2
+4,644
+3
+161
+0.005
+0.23
+0.006
+0.04
+0.003
+0.02
+CB = CoProcessorBased, RB = RoundBased, LW =LightWeight, HS=HighSpeed, T O=TradeOff, BAL=Balanced,
+FF = flip-flop, F = Fmax, BR = BRAM
+that the probability of non-constant time behavior for FNB can be 2−200 or even
+smaller. To compute the failure probability (given in Table 5) for each parameter
+set, we take into account both threshold check failure and duplicate detection
+probabilities for the respective parameter sets.
+Appendix 1.C
+Comparison to Hardware Designs for
+Other Round 4 Algorithms
+We also provide Table 15 where we tabulate latest hardware implementations of
+all other post-quantum cryptographic algorithm hardware implementations from
+the fourth round of NIST’s standardization process, plus the to-be standardized
+Kyber algorithm. We focus on comparison of the hardware designs for lowest
+level of security, Level 1, as all publications give clear time and area numbers.
+Majority of related work provides hardware designs for more than the lowest
+security level, but the timing and area numbers are not clearly broken down in
+the respective publications, so we focus only on comparing among the lowest
+security level designs.
+27

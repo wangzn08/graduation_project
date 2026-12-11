@@ -1,0 +1,199 @@
+to row mode. Left graph shows the coefﬁcients (Yij) of one block
+occupy the whole memory. After reading the ﬁrst column of Yij,
+the ﬁrst row coefﬁcients (Y ′
+0j) of the following block will occupy
+the empty entries. It takes four cycles to fetch all Yij, and then the
+transpose memory transfers to row-wise work mode, as shown by
+Fig. 4(b).The data storage and access methods of N × N SRAM
+based transpose memory can be traced by analogy. It can be observed
+that all DCT/IDCT/Hadamard transforms can share the 32 dual-port
+32 × 16-bit SRAM blocks. As compared with the register based
+design, SRAM has the advantage in frequency and area. However,
+our experiments reveal that the register based design is more power
+saving when applying the clock-gating technique.
+III. EXPERIMENTAL RESULTS
+In this Section, the detailed power and hardware analysis of the
+implementations of our two proposals are illustrated in Table II.
+Thereafter, the comparisons with the previous work are presented
+in Table III. Finally, the advantages and application of the proposed
+design are discussed.
+TABLE II
+STRUCTURE DETAILS OF PROPOSED ARCHITECTURE
+Designs
+Proposed 1
+Proposed 2
+XXXXXXX
+X
+Component
+Feature
+Hardware Cost
+Power
+Hardware Cost
+Power
+(k gates)
+(mW)
+(k gates)
+(mW)
+2× 1D DCT&IDCT
+2× 117.7
+33.9
+2× 117.7
+33.9
+Hadamard SA(T)D
+34.3
+2.64
+34.3
+2.64
+Register Transpose
+126.0
+25.2
+-
+-
+SRAM Transpose
+-
+-
+108.1
+51.4
+Total
+403.5
+61.5
+383.1
+89.4
+SRAM is converted from bits to gates to evaluate the hardware cost.
+The designs are described with Verilog HDL and synthesized with
+Design Compiler using Milkway library of TSMC90nm technology.
+All primary components, including transpose memory, DCT/IDCT,
+and Hadamard transform with its SA(T)D accumulation, are listed
+in Table II with their hardware cost and power dissipation statistics.
+The maximum work frequency is 311MHz. The critical delay path
+lies on the 16-operand adder trees of R32/2 in DCT/IDCT engine. It
+can be observed that, as compared with the register based transpose
+memory, the SRAM based implementation saved 17.9k gates area,
+however, it consumed 26.2mW more power at 300MHz.
+The comparisons in terms of hardware cost, power consumption
+and throughputs of the proposed architectures and the previous work
+are exhibited in Table III. Our proposals possess the following merits.
+First, the proposed design can cope with VBS DCT, IDCT and
+Hadamard transforms, which can be used in both encoding and
+decoding applications. Second, because of the proposed DCT/IDCT
+hardware reusing scheme, the hardware utilization is improved. The
+value of Design Efﬁciency (DE is deﬁned in[4]) of our design is
+raised by 501% as compared with [4]. Finally, as the high throughput
+transpose memory is applied, our design is fully pipelined, and
+the processing latency is reduced from 256-cycles to 38-cycles, as
+compared with the literature [4]. One proposed transform engine can
+support the 4:2:0 format 4096 × 2048@30fps video decoding at the
+working frequency of 47 MHz. In contrast, the previous work requires
+191MHz clock speed. When facing the encoding applications, our
+designs working with 311MHz clock-speed can support the real-time
+processing of 4:2:0 format 1920 × 1080@20fps video sequences.
+IV. CONCLUSION
+In this paper, a full pipeline varialbe block-size 2D DCT/IDCT and
+Hadamard transform engine is proposed with the efﬁcient hardware
+TABLE III
+HARDWARE COMPARISONS WITH PREVIOUS WORK
+Design
+Proposed 1
+Proposed 2
+Shen [4]
+Process(nm)
+90
+130
+Max Speed (MHz)
+311
+350
+Hardware
+Gates(k)
+412.3
+320.0
+218.4
+Cost
+SRAM(bit)
+0
+16384
+21504
+Power (mW)
+30.5
+35.4
+not given
+Normalized Design Efﬁciency
+6.01
+6.33
+1
+Throughput(M)
+IDCT
+32 × 32
+9.72
+1.37
+16 × 16
+19.4
+5.47
+8 × 8
+38.9
+21.9
+4 × 4
+77.8
+87.5
+DCT
+all blocks
+same with IDCT
+not supported
+Hadamard
+8 × 8
+155.1
+not supported
+4 × 4
+622.2
+not supported
+Normalized Design Efﬁciency is deﬁned in [4], there the DE is slightly
+amended to remove process impact. Throughput there refers to that how
+many blocks’ computations are done per second.
+utilization. By optimizing algorithm, we make the integer DCT and
+IDCT operations share the same hardwares resources. Compared to
+the previous work supporting DCT and IDCT separately, this sharing
+design saves 33.7% gate account. Two transpose memory module
+designs based on registers and SRAM are proposed, which possess
+the advantages in terms of power and area, respectively. Parallel
+Hadamard transform and SA(T)D calculation in our design share
+the transpose memory with DCT/IDCT. To further improve hard-
+ware efﬁciency, we apply the reusing methodology to all proposed
+components, making the smaller point transforms fully embedded
+in the larger ones. The proposed architecture supports the real-time
+encoding of 4:2:0 format 1920 × 1080@20fps video sequence with
+311MHz clock speed, or the real-time decoding of 4:2:0 format
+7680 × 4320@30fps video sequence with 47MHz clock speed.
+REFERENCES
+[1] K. McCann et al., “Samsung’s response to the call for proposals on
+video compression technology,” Dresden, DE, 2010, JCTVC-A124.
+[2] K. McCann, B. Bross, S. Sekiguchi, and W. Han, “High Efﬁciency Video
+Coding (HEVC) Test Model 2 (HM 2) Encoder Description,” Doc. JCT-
+VC-E602, Geneva, March, vol. 20, 2010.
+[3] W. Chen, C. Smith, and S. Fralick, “A fast computational algorithm for
+the discrete cosine transform,” Communications, IEEE Transactions on,
+vol. 25, no. 9, pp. 1004–1009, 1977.
+[4] S. Shen, W. Shen, Y. Fan, and X. Zeng, “A Uniﬁed 4/8/16/32-Point
+Integer IDCT Architecture for Multiple Video Coding Standards,” in
+Multimedia and Expo (ICME), 2012 IEEE International Conference on.
+IEEE, 2012, pp. 788–793.
+[5] K. Wang, J. Chen, W. Cao, Y. Wang, L. Wang, and J. Tong, “A
+reconﬁgurable multi-transform VLSI architecture supporting video codec
+design,” Circuits and Systems II: Express Briefs, IEEE Transactions on,
+vol. 58, no. 7, pp. 432–436, 2011.
+[6] A. Ahmed, M. Awais, M. Maurizio, and G. Masera, “VLSI implementa-
+tion of 16-point DCT for H. 265/HEVC using walsh hadamard transform
+and lifting scheme,” in Multitopic Conference (INMIC), 2011 IEEE 14th
+International.
+IEEE, 2011, pp. 144–148.
+[7] Z.-Y. Liu et al., “HDTV1080p H.264/AVC Encoder Chip Design and
+Performance Analysis,” IEEE J. Solid-State Circuits, vol. 44, no. 2, pp.
+594–608, Feb. 2009.
+[8] A. K. Jain, “Samsung’s response to the call for proposals on video
+compression technology,” Dresden, DE, 2010, JCTVC-A124.
+[9] Z. Liu, J. Zhou, D. Wang, and T. Ikenaga, “Register Length Analysis
+and VLSI Optimization of VBS Hadamard Transform in H. 264/AVC,”
+Circuits and Systems for Video Technology, IEEE Transactions on,
+vol. 21, no. 5, pp. 601–610, 2011.
+[10] N. Ahmed, T. Natarajan, and K. Rao, “Discrete cosine transform,”
+Computers, IEEE Transactions on, vol. 100, no. 1, pp. 90–93, 1974.
+680
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 11:06:06 UTC from IEEE Xplore.  Restrictions apply. 

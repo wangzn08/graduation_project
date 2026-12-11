@@ -1,0 +1,74 @@
+and (ii) when dµ ̸= 0, updates the locator by σ(x) ←σ(x) ⊕γ xmb(x), where γ = dµ · d−1
+ρ
+and dρ is the
+discrepancy recorded at the last length change. Whenever the length-change condition 2 deg σ ≤µ holds,
+the algorithm promotes the saved locator to the auxiliary polynomial b(x), resets the shift counter m,
+and updates the tracked degrees.
+Unlike the Reed-Muller stages and the syndrome and root-search kernels, the Berlekamp–Massey
+recurrence is inherently sequential: the discrepancy at iteration µ depends on the locator coefficients
+produced by the preceding iterations, and the locator and auxiliary polynomials are short—at most
+δ + 1 = 16 coefficients for HQC-128. Vectorizing this recurrence across HVX lanes therefore yields little
+benefit while complicating the control flow. We accordingly keep the error-locator stage scalar and instead
+accelerate its dominant cost—finite-field multiplication—using the table-driven logarithm/antilogarithm
+method of Section 3.3.1. Each locator update and each discrepancy term is a single F28 product reduced
+to two logarithm lookups, one modular addition, and one antilogarithm lookup; the outer recurrence
+runs the full 2δ = 30 iterations, while the inner discrepancy and update loops range only over the active
+coefficients up to the current locator degree. With table-driven arithmetic, this stage drops from 119,595
+to 6,581 Pcycles per decode (Table 4)—about 16% of the optimized HQC-128 decode—without any HVX
+vectorization. The full procedure is given in Algorithm 6.
+3.4
+Extension to HQC-192 and HQC-256
+Tweak
+HQC-128
+HQC-192
+HQC-256
+Reed-Muller multiplicity
+3
+5
+5
+RS Code Length
+46
+56
+90
+Error Capacity
+15
+16
+29
+Chien HVX vectors
+1
+1
+2
+Table 2: Extension to HQC-192 and HQC-256
+Although the implementation discussion above mainly focuses on the HQC-128 parameter set, the same
+optimization strategy extends naturally to HQC-192 and HQC-256.
+The three HQC variants differ
+primarily in the number of Reed–Muller repetitions, Reed–Solomon code dimensions, and the resulting
+decoding workload.
+For HQC-192 and HQC-256, the Reed–Muller aggregation stage generalizes directly from multiplicity
+3 to multiplicity 5. Instead of summing three duplicated Reed-Muller blocks before the Hadamard trans-
+form, the decoder accumulates five repeated blocks using the same lane-wise HVX addition operations.
+Since the Reed-Muller block size remains fixed at 128 bits, the Hadamard stages and peak-selection
+procedure remain unchanged; only the number of vector accumulation steps increases.
+The Reed–Solomon decoding stage also scales naturally to the larger parameter sets. In particular,
+HQC-256 increases the shortened Reed–Solomon support size to 90, which exceeds the 64 halfword
+lanes of a single HVX vector.
+We therefore extend the shortened-support Chien search to a multi-
+vector accumulation scheme: the 90 support points are partitioned across two HVX vector accumulators,
+each holding 64 halfword lanes (with 38 padding lanes in the second). For each locator coefficient σj,
+the scalar-by-vector multiplication is performed independently on each accumulator and combined via
+lane-wise XOR; the final scan over the first 90 lanes returns the located-error mask. The same packed-
+vector accumulation strategy extends to two parallel accumulators for HQC-256. The same multi-vector
+accumulation idea is also used when packed evaluations exceed one HVX vector.
+Finally, all finite-field lookup tables, alpha-power tables, shortened-support vectors, and generator-
+polynomial coefficients are precomputed at compile time (alpha tables, generator polynomials) or ini-
+tialized once at first use (transposed power tables for the HVX paths). This allows the same decoding
+kernels to operate across HQC-128, HQC-192, and HQC-256 without modifying the underlying vectorized
+arithmetic routines.
+Security scope.
+This work targets the performance and energy efficiency of HQC decoding on NPU-
+integrated Qualcomm platforms, and the evaluated backend is not constant-time. Two sources of secret-
+dependent behavior are present. First, following the table-driven Reed–Solomon optimization of OptHQC
+[10], our finite-field arithmetic (Section 3.3.1) replaces multiplications with logarithm/antilogarithm
+lookups, which use operand-dependent table indices. Second, the error-locator computation (Algorithm
+6) is a branchy Berlekamp–Massey recurrence whose control flow and inner-loop bounds depend on the
+10

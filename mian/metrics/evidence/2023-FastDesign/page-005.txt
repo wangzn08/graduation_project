@@ -1,0 +1,295 @@
+TABLE I
+IMPLEMENTATION RESULTS AND COMPARISON
+Design
+LUT
+DSP
+FF1
+BR2
+F3
+Cycles
+Times4
+ADP
+Polynomial Multiplication
+2239
+0
+612
+4
+198
+10921
+55.16
+123k
+[6]
+1834
+0
+573
+4
+228
+18765
+82.30
+150k
+Key Generation
+2813
+0
+1318
+10
+172
+16188
+94.12
+264k
+[6]
+2350
+0
+1106
+9.5
+164
+23480
+140
+336k
+Encryption
+2716
+0
+1894
+13
+192
+24016
+125
+339k
+[6]
+2245
+0
+1667
+13
+245
+44982
+183
+411k
+Decryption
+6641
+0
+5466
+13
+187
+14769
+78.97
+524k
+[6]
+5747
+0
+4801
+12.5
+204
+24889
+120
+701k
+1 : FF=ﬂip-ﬂop.
+2 : BR=BRAM.
+3 : Unit for F (frequency) : Mhz.
+4 : Unit for Times : µs.
+TABLE II
+COMPARISON OF THE TIME AND LOGIC RESOURCES FOR OUR HQC ARCHITECTURE WITH THE RELATED WORKS
+Scheme
+LUT
+DSP
+FF
+BR
+F
+Encap
+Decap
+KeyGen
+Mcyc.
+ms
+Mcyc.
+ms
+Mcyc.
+ms
+HQC-128 (this work)
+19794
+0
+11079
+68
+178
+0.02
+0.11
+0.04
+0.22
+0.07
+0.38
+Classic McEliece [14]
+40018
+4
+61881
+178
+113
+0.97
+8.60
+0.03
+0.30
+0.10
+0.90
+BIKE [15]
+52967
+13
+7035
+49
+96
+0.26
+2.60
+0.01
+0.10
+0.19
+1.90
+HQC-128-RTL [6]
+16956
+0
+9837
+66
+204
+0.03
+0.12
+0.06
+0.30
+0.08
+0.43
+HQC-128-HLS [7]
+20169
+0
+16374
+25
+148
+0.04
+0.27
+0.09
+0.59
+0.19
+1.27
+S0
+S0
+PE0
+S0
+S0
+PE0
+S1
+S1
+PE1
+S1
+S1
+PE1
+S2t-1
+0
+PE2t-1
+S2t-1
+0
+PE2t-1
+1
+1
+PE2t
+1
+1
+PE2t
+St
+St
+PEt
+St
+St
+PEt
+Controller
+...
+...
+...
+...
+...
+...
+...
+...
+...
+...
+...
+0
+0
+𝛾(𝑟) 
+Λ(𝑟) 
+S0
+S0
+PE0
+S1
+S1
+PE1
+S2t-1
+0
+PE2t-1
+1
+1
+PE2t
+St
+St
+PEt
+Controller
+...
+...
+...
+...
+...
+...
+...
+...
+0
+0
+𝛾(𝑟) 
+Λ(𝑟) 
+D
+1
+0
+0
+1
+0
+1
+D
+Λ0 
+𝛾(𝑟) 
+𝐵(𝑟) 
+Λ(𝑟) 
+Λ(𝑟−1) 
+0
+𝐵(𝑟-1) 
+(a)
+(b)
+Fig. 4. ePIBM architecture for KES. (a) overall architecture; (b)
+architecture for PE
+IV. IMPLEMENTATION RESULTS AND
+COMPARISON
+In this seciton, the designed hardware architec-
+ture is coded with Verilog HDL and implemented
+on Artix 7 board with xc7a200t-3 FPGA chip.
+We compared our proposed architecture with [6]
+ﬁrstly. The results of the Polynomial multiplication,
+Key generation, Encryption and Decryption mod-
+ules are exhibited in Table I. Since we refer to the
+D
+Inverter
+Inverter
+Λ𝑒𝑣𝑒𝑛(𝑋) 
+= 0? 
+𝑧𝑖 
+𝑧−1 
+Λ𝑜𝑑𝑑(𝑋) 
+𝐵(𝑋) 
+Λ0 
+γ 
+Fig. 5. CSEE architecture.
+SHAKE256 module in [6], it will not be repeated
+here.
+Note that the SHAKE256 module is shared
+among all primitives, so it is not included in Table
+I. We consider the ADP as the criterion for compar-
+ison. Apparently, our proposed architecture has the
+lower area-time complexities than that in [6] based
+on the same memory block size and on the same
+FPGA device for the HQC-128 version. It can be
+seen in Table I that the proposed architecture has at
+least 18% less ADP than that in [6]. The degree of
+improvement increases to 21% in Key Generation
+and 17% in Encryption. As for Decryption, not
+only we save more clock cycles by the proposed
+Polynomial multiplication, but also choose the most
+efﬁcient decoding algorithms for two decoders. The
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 10:43:39 UTC from IEEE Xplore.  Restrictions apply. 

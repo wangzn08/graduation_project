@@ -1,0 +1,137 @@
+Table 5: Constant Weight Word (CWW) and Fast Non-Biased (FNB) fixed-weight
+vector module area and timing information, data based on synthesis results for Artix
+7 board with xc7a200t-3 FPGA chip. For FNB design (discussed in Appendix 1.B),
+the wr parameter is derived from Table 14. The CWW design is fully constant-time so
+no ACCEPTABLE REJECTIONS parameter is required.
+Resources
+Design
+Weight
+Logic
+Memory
+F
+Cycles Time T x A
+Failure+
+(wr)
+(SLICES) (LUT) (DSP) (FF) (BR) (MHz)
+(cyc.)
+(us)
+Prob.
+Constant Weight Word (CWW)
+hqc128
+75
+67
+201
+4
+229
+1.0
+201
+3,062
+15.23
+1,020
+0
+hqc192
+114
+71
+211
+5
+245
+1.0
+200
+6,817
+34.09
+2,420
+0
+hqc256
+149
+72
+216
+5
+248
+1.0
+204
+11,487
+56.31
+4,054
+0
+Fast and Non-Biased Design with ACCEPTABLE REJECTIONS = wr (discussed in Appendix 1.B)
+hqc128
+75
+106
+316
+0
+124
+2.0
+223
+1,479
+6.63
+702
+2.8 × 2−199
+hqc192
+114
+100
+295
+0
+125
+2.0
+236
+2,226
+9.43
+1,075
+1.1 × 2−280
+hqc256
+149
+107
+314
+0
+192
+2.5
+242
+3,248
+13.42
+1,435
+4.9 × 2−355
++ = Probability of our design failing to behave constant-time.
+Algorithm 1 Constant Weight Word Fixed Weight Vector Generation
+Input: N, w, seed
+Output: w distinct elements in range 0 to N −1
+1: rand bits ←prng(input = seed, output size = 32 × w)
+2: for i ←w −1 to 0 do
+3:
+pos[i] = i + (rand bits[32 + 32 ∗i −1 : 32 ∗i])%(N −i)
+4: end for
+5: for j ←w −1 to 0 do
+6:
+duplicate found ←0
+7:
+for k ←j + 1 to w −1 do
+8:
+if pos[j] == pos[k] then
+9:
+duplicate found ←1
+10:
+end if
+11:
+end for
+12:
+if duplicate found == 1 then
+13:
+pos[j] = j
+14:
+end if
+15: end for
+16: return pos
+from the HQC authors ([2]). It was introduced as a fix for the non-constant
+time behavior of the earlier fixed-weight algorithm (given in [1]) at the cost
+of small bias. The CWW was originally proposed by Sendrier in (Algorithm
+5 of [24]). Shown in Algorithm 1, we rewrite the CWW fixed-weight vector
+generation algorithm as implemented in our hardware design. The CWW fixed-
+weight algorithm first generates 32 × w random bits. These random bits are
+arranged into 32-bit integer array with indices 0 to w −1. Each 32-bit integer
+from the array is then modulo-reduced to N - ARRAY INDEX, and the reduced
+number is then added with the ARRAY INDEX. After the reduction, a compare and
+swap is performed, as shown in steps 5-14 of Algorithm 1. This compare and swap
+step ensures no duplicate elements exist in the final fixed-weight vector.
+Our hardware design uses the SHAKE256 module (described in Section 2.1)
+as the PRNG. The 32-bit interface from our SHAKE256 module helps us avoid the
+32-bit arrangement of random bits (given in steps 2-4 of Algorithm 1). We design
+10

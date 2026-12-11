@@ -1,0 +1,167 @@
+JOURNAL OF LATEX CLASS FILES, VOL. 14, NO. 8, AUGUST 2021
+3
+B = (b1∥b0) = (b3∥b2∥b1∥b0). Applying the first layer of 2-
+way Karatsuba, the 32-bit product C is computed using three
+16-bit intermediate products (T0, T1, T2):
+C = T2232 ⊕(T2 ⊕T1 ⊕T0)216 ⊕T0,
+(1)
+where T0 = a0 · b0, T2 = a1 · b1, T1 = (a1 ⊕a0) · (b1 ⊕b0).
+Recons
+Recons
+Recons
+Red
+Red
+Red
+Red
+Recons
+16
+32
+8
+8
+32
+64
+CLMUL
+CLMUL
+CLMUL
+CLMUL
+CLMUL
+Fig. 2.
+Proposed Unified 32-bit Carryless Multiplier (Among nine CLMUL
+units, yellow-colored four are used for four multiplication in F28)
+Each 16-bit multiplication (Tk) is again decomposed into
+8-bit operations using a second layer of Karatsuba. The terms
+T0 and T2 are expanded as:
+T0 = (a1b1)216 ⊕(a10b10 ⊕a1b1 ⊕a0b0)28 ⊕(a0b0), (2a)
+T2 = (a3b3)216 ⊕(a32b32 ⊕a3b3 ⊕a2b2)28 ⊕(a2b2). (2b)
+Similarly, the middle term T1 is computed using recursive
+terms t0, t1, t2:
+T1 = (t2)216 ⊕(t2 ⊕t1 ⊕t0)28 ⊕(t0),
+(3)
+where the auxiliary 8-bit terms and products are defined as:
+t0 = (a20) · (b20),
+t1 = (a3210 · b3210),
+t2 = a31 · b31
+aij = ai ⊕aj, bij = bi ⊕bj, a3210 = ⊕3
+i=0ai, b3210 = ⊕3
+i=0bi
+The proposed unified multiplier requires nine 8-bit by 8-
+bit carryless multiplication units CLMUL; among them, four
+CLMUL units (blue-colored a0 ·b0 and a1 ·b1 in T0, and a2 ·b2
+and a3 · b3 in T2) are reused to compute four simultaneous
+multiplications over F28. The detailed structure is given in
+Fig. 2. In the figure, Recons is the Karatsuba reconstruction
+unit and Red is the reduction unit which reduces the result
+of multiplication in F28. Since the irreducible polynomial
+used in F28 is f(X) = X8 + X4 + X3 + X2 + 1, we
+optimize its hardware logic by using its special structure. In
+the case of 64-bit by 64-bit carryless multiplications (e.g.,
+Karat1/2/3), the unified multiplier outputs a 64-bit result.
+For multiplications over F28, the operands a0–a3 and b0–b3
+are first loaded into the multiplier via the PACK instruction in
+Fig. 1. The multiplier then computes the four products a0b0,
+a1b1, a2b2, and a3b3, reduces them using the Red unit, and
+packs the reduced results into a single 32-bit return value.
+3) Keccak Operation: Since the Keccak permutation op-
+erates on a 1600-bit state, it cannot be kept in 32×32-
+bit registers in the Ibex core. Therefore, our accelera-
+tor offers dedicated 1600-bit state registers. As shown in
+TABLE III
+PERFORMANCE IMPROVEMENT WITH PROPOSED ACCELERATORS
+(PARENTHESES DENOTE THE EXECUTION TIME AND SPEEDUP WHEN
+GF_MUL IS EXECUTED FOUR TIMES)
+Function
+SW (cc)
+ISE-based (cc)
+Improvements
+MULT_64
+2,444
+31
+×78.84
+GF_MUL
+179 (716)
+24 (24)
+×7.46 (×29.83)
+Keccak-f
+25,447
+245
+×103.87
+93
+47
+24
+12
+6
+3
+2
+0.15
+0.2
+0.25
+0.3
+148245
+143742
+HQC-128
+187
+94
+47
+24
+12
+6
+3
+2
+0.4
+0.6
+0.8
+1
+459886
+447517
+HQC-192
+Cycles (×106)
+301
+151
+76
+38
+19
+10
+5
+3
+2
+1
+1.5
+2
+2.5
+967927
+1054133
+HQC-256
+Karatsuba Threshold (Number of 64-bit word)
+Fig. 3. Computation time as a function of the Karatsuba threshold. The red
+and blue circles denote the optimal and sub-optimal thresholds, respectively.
+Fig. 1, its finite state machine consists of four states (KEC-
+CAK IDLE, KECCAK LOAD, KECCAK PERM, and KEC-
+CAK STORE) each corresponding to a dedicated instruction.
+KECCAK_IDLE resets the internal state. The input is then
+loaded by issuing KECCAK_LOAD 25 times, where each
+invocation transfers 64-bit (two 32-bit source registers) into
+the state registers. The 24-round permutation is executed by
+invoking KECCAK_PERM 24 times (one round per instruction),
+and the final 1600-bit state is exported back to the register file
+via 50 KECCAK_STORE instructions.
+Table III compares the (64-bit by 64-bit carryless multi-
+plication (MULT_64), F28 multiplication (GF_MUL), and the
+Keccak permutation) through the proposed accelerators with
+baseline C implementations and reports substantial speedups.
+The latency of GF_MUL includes both the 8-bit by 8-bit
+carryless multiplication and the F28 reduction.
+B. Software Optimization Techniques
+From a SW perspective, we apply a hybrid of TC3 and
+KA2 to the ref version of HQC 3, which originally relied
+solely on KA for computing PM. Furthermore, we accelerate
+PM using the proposed carryless multiplication instruction by
+minimizing memory-access operations.
+1) Finding an Optimal Threshold in Karatsuba: To op-
+timize PM, we apply TC3 at the top level and then apply
+recursive KA2 in the subsequent levels. To achieve optimal
+performance with recursive KA2, it is necessary to identify
+a threshold at which the recursion should stop and switch to
+the schoolbook method. For HQC-128/192/256, n = 17, 669,
+3Actually, we evaluated the performance of the HQC implementation after
+applying the TC3 + KA2 and the TC4 + KA2 combinations, respectively, and
+confirmed that the former achieves better performance on the Ibex core.

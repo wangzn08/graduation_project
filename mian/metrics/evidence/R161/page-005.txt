@@ -1,0 +1,297 @@
+KATO and CHOOMCHUAY: AN ANALYSIS OF TIME DOMAIN REED SOLOMON DECODER WITH FPGA IMPLEMENTATION
+2957
+4.
+Evaluation
+Performance of time domain Reed Solomon decoder is ana-
+lyzed compared with frequency domain Reed Solomon de-
+coder on FPGA. The performance of Reed Solomon de-
+coder depends on the number of the information symbols
+per block size. Section 4.1 evaluates the sequential archi-
+tecture. Sections 4.2, 4.3, and 4.4 analyze the performance
+of the pipeline architecture, the parallel architecture, and the
+truncated arrays, respectively. In this evaluation, the block
+size N is ﬁxed to 255. The bit width of an information sym-
+bol n is 8 bit. Each hardware architecture of the time domain
+Reed Solomon decoder is described by VHDL. QuartusII
+13.1 Web Edition and ModelSim-Altera 10.1d are used for
+the implementation. The target devices are CycloneIII, and
+CycloneIVGX. The clock frequency of CycloneIII and Cy-
+cloneIVGX are 50MHz and 100 MHz, respectively. Altera
+Reed-Solomon II IP Core [17] is used as the frequency do-
+main Reed Solomon Decoder for this evaluation. Here, the
+two parameters for the evaluation, the ratio of data through-
+put RTH and the ratio of consumed resources RN, are deﬁned
+as follows.
+RTH = THT
+THF
+,
+(5)
+where THT and THF are data throughput of the evaluated
+time and frequency domain Reed Solomon decoder, respec-
+tively.
+RN = NT
+NF
+,
+(6)
+where NT and NF are the number of logic elements used
+for the syntheses of the time and frequency domain Reed
+Solomon decoder, respectively.
+RTH indicates the ratio of the data throughput of the
+frequency domain decoder against the time domain decoder.
+4.1
+Sequential Architecture
+This section evaluates the basic sequential architecture. In
+this evaluation, the block size is ﬁxed to 255. First, the
+data throughput and the number of consumed resources, is
+evaluated when the size of information symbols k = 249,
+243, 239, 233, and 223. Data throughput is calculated from
+the Eq. (2). The number of consumed resources is obtained
+from the synthesis result.
+Table 1 shows the evaluation result. As size of infor-
+mation symbol increases, data throughput increases. The
+column CIII is the results of Cyclone III. The column CIV
+is the results of Cyclone IV. According to the result, data
+throughput of time domain decoder is lower than that of
+frequency domain decoder. The frequency domain decoder
+does require no iteration of calculation. On the other hand
+the time domain decoder requires 2t iterations. Therefore as
+the size of information symbols decreases the data through-
+put becomes lower. The value of RTH is 0.08 when k=243.
+Table 1
+Data throughput of sequential architecture of time domain Reed
+Solomon Decoder (Mbit/s).
+N
+k
+freq domain
+time domain
+RTH
+CIII
+CIV
+CIII
+CIV
+CIII
+CIV
+255
+249
+390.6
+781.2
+64.6
+129.2
+0.17
+0.17
+255
+243
+381.2
+762.4
+31.5
+63.0
+0.08
+0.08
+255
+239
+374.9
+748.8
+23.2
+46.5
+0.06
+0.06
+255
+233
+365.5
+731.0
+16.5
+33.0
+0.05
+0.05
+255
+223
+349.8
+699.6
+10.8
+21.7
+0.03
+0.03
+Table 2
+Resources used for synthesizes of frequency and time domain
+decoder (N = 255).
+k
+res
+freq domain
+time domain
+RN
+CIII
+CIV
+CIII
+CIV
+CIII
+CIV
+lelm
+1,585
+1,585
+1,742
+2,471
+1.10
+1.56
+249
+comb
+1,478
+1,478
+1,697
+1,687
+-
+-
+reg
+645
+645
+96
+852
+-
+-
+mem
+5,120
+5,120
+795
+120
+-
+-
+lelm
+2,218
+2,218
+1,742
+2,471
+0.65
+0.94
+243
+comb
+2,083
+2,083
+1,697
+1,687
+-
+-
+reg
+945
+945
+96
+852
+-
+-
+mem
+5,120
+5,120
+795
+120
+-
+-
+lelm
+2,664
+2,623
+1,742
+2,471
+0.65
+0.94
+239
+comb
+2,509
+2,508
+1,697
+1,687
+-
+-
+reg
+1,148
+1,138
+96
+852
+-
+-
+mem
+5.120
+5,120
+795
+120
+-
+-
+lelm
+3,312
+3,312
+1,742
+2,471
+0.52
+0.75
+233
+comb
+3,133
+3,133
+1,697
+1,687
+-
+-
+reg
+1,437
+1,437
+96
+852
+-
+-
+mem
+5,120
+5,120
+795
+120
+-
+-
+lelm
+4,383
+4,342
+1,742
+2,471
+0.39
+0.57
+223
+comb
+4,160
+4,160
+1,697
+1,687
+-
+-
+reg
+1,928
+1,918
+96
+852
+-
+-
+mem
+5,120
+5,120
+795
+120
+-
+-
+It indicates that data throughput of time domain decoder is
+less than 10%. The results of Cyclone IV is twice of those
+of Cyclone III. It is because the clock frequency of Cyclone
+IV is twice of that of Cyclone III.
+Table 2 shows the evaluation result of the number of
+the consumed resources for the implementation. The rows,
+lelm, comb, reg, and mem, are the number of used logic ele-
+ments, combinational functions, logic registers and memory
+bits, respectively. The number of the used logic elements of
+the frequency domain decoder increases as the size of infor-
+mation symbols increases. It indicates that larger amount of
+resources are required as t increases. On the other hand, the
+number of the logic elements of the time domain decoder is
+constant. It is because the time domain decoding uses the
+common processing modules even when t is changed. The
+value RN is larger than 1 when k=249, which means that the
+area of the time domain decoder requires larger resources
+than the frequency decoder.
+In case of Cyclone III, RN is smaller than 1 when k is
+smaller than 243. It indicates that the area of processing
+module is lower than that of frequency domain decoder. In
+case of Cyclone III, the area of the time domain decoder is
+65% of that of frequency decoder when k = 239. In case
+of Cyclone IV, the number of the used logic elements of the
+time domain decoder is 94% of that of frequency decoder

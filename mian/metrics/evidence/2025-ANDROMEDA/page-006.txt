@@ -1,0 +1,120 @@
+x
+0
+1
+0
+1
+0
+1
+Fig. 1: The configurable Carry-Free Butterfly hardware unit
+x
+(a) FFT LCH butterfly
+x
+(b) IFFT LCH butterfly
+x
+(c) PWM butterfly
+Fig. 2: Carry-Free Butterfly configuration features for FAFFT
+multiplication. Note that PWM requires only a carryless mod-
+ular multiplication.
+B. ANDROMEDA Design Rationale
+To efficiently accelerate FAFFT-based polynomial multipli-
+cation in HQC, we leverage the Carry-Free Butterfly unit to
+perform the FFTLCH, PWM, and IFFTLCH operations within
+a dedicated hardware accelerator, ANDROMEDA, shown in
+Figure 3. Our proposal is currently the first proposal for
+hardware implementation of the FAFFT-based multiplication.
+ANDROMEDA performs operations in-place, i.e., the mem-
+ory addresses used to read coefficients are also used to write
+the corresponding results from the Carry-Free Butterfly units.
+Components: ANDROMEDA relies on four internal blocks:
+• Butterfly element contains two Carry-Free Butter-
+fly units, CFB0 and CFB1, which work independently.
+They receive a unique control signal to properly configure
+them as in Figure 2.
+• Memories store both input polynomials and constant
+values. The polynomial memories are split into two sets,
+BRAM0−3 and BRAM4−7, which accomodate the two
+polynomials for the targeted operations.
+• Address generation calculates the memory in-
+dexes of the coefficients consumed by CFB0 and CFB1.
+Its Coeffs-indexes submodule stores index pairs.
+The bank-decoder then determines the corresponding
+BANK DECODER
+CONTROL UNIT
+CFB 0
+BUTTERFLY
+ELEMENTS
+ADRESSES 
+GENERATION
+CONSTANTS
+ROM 
+1
+ROM 
+2
+ROM 
+3
+ROM 
+0
+CFB 1
+Andromeda
+data
+address
+MEMORY
+BRAM 
+1
+BRAM 
+0
+BRAM 
+3
+BRAM 
+2
+BRAM 
+5
+BRAM 
+4
+BRAM 
+7
+BRAM 
+6
+INDEX
+CFB 0
+INDEX
+CFB 1
+COEFFS INDEXES
+Fig. 3: ANDROMEDA hardware and its internal components
+memory addresses and selects the appropriate coefficient
+instances for processing.
+• Control unit orchestrate everything, sending control
+signals to the previous blocks and managing the different
+polynomial sizes for different HQC security levels.
+Memories and memory access: The use of two Carry-Free
+Butterfly units requires reading four polynomial coefficients
+simultaneously for processing. Since these coefficients are
+distributed across multiple BRAMs, an inefficient selection
+of coefficient pairs may lead to performance overhead due
+to potential memory address conflicts. To prevent this, we
+adopt the conflict-free memory addressing strategy described
+in [20], organizing the input polynomials according to this
+method. While this approach necessitates a more complex
+bank decoder, it significantly enhances performance by en-
+suring conflict-free memory accesses and eliminating data
+dependencies. The two input polynomials are stored in 8 Dual-
+Port BRAMs, split into two groups of four, one for each
+polynomial. Each BRAM has 1024 32-bit data words to handle
+the maximum polynomial size.
+Constants generation: We employ the Four Russian method,
+as explained in Section II-C, by distributing the required
+constant values across four separate ROMs, each containing 16
+entries of 32-bit values. This approach enables the constants
+to be computed on-the-fly by reading the four necessary values
+in parallel and summing them.
+C. Performance results
+We implemented Carry-Free Butterfly and ANDROMEDA
+using SystemVerilog Hardware Description Language (HDL).
+We simulated, synthetized and implemented them using Vi-
+vado 2019.1 design suite on a Xilinx FPGA Artix-7, embedded
+on a Zybo Z7-20 Diligent board xc7z020clg400-1 [21].
+The critical path delay of ANDROMEDA, imposed by the
+Carry-Free Butterfly unit, is 8ns; this corresponds to the
+maximum frequency of 125MHz.
+Table IV presents the execution time (in clock cycles)
+of a single FAFFT polynomial multiplication, showing the

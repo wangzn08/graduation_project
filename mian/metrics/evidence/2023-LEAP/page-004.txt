@@ -1,0 +1,103 @@
+IEEE TRANSACTIONS ON VERY LARGE SCALE INTEGRATION (VLSI) SYSTEMS, VOL. 31, NO. 6, JUNE 2023
+895
+TABLE I
+IMPLEMENTATION RESULTS FOR THE PROPOSED LEAP
+Generator generates an Nmem-bit calculation segment based on the
+count from the Control Unit, the remainder of index/Nmem, and the
+data segments from two registers. The generated calculation segment
+and the data read from memory are written to the two Nmem-bit
+registers, which can be used in the next cycle when a new calculation
+segment is generated.
+The XOR gates perform the XOR operation of the calculation
+segment and the data read from the other memory, that is, Nmem
+XOR gates in parallel to perform Nmem bit-wise additions that Nmem
+results of sum-of-product can be calculated and updated to the
+memory at one cycle.
+LEAP is compatible with all commonly used memories by simply
+adjusting the number of XORs and the register length (and Control
+Unit). The RAMs used for G and D are single-port, while the one
+storing the accumulated values is dual-port.
+V. LEAP (COMPLEXITY AND COMPARISON)
+A. Complexity Analysis
+The complexities of the Index Marker are: one ⌈log2n⌉× n bit
+circular shift register and one ⌈log2n⌉counter. The Index Marker
+needs n cycles to examine G and records the indices of the nonzero
+coefficients.
+The complexities of the proposed LEAP are listed below: the
+Control Unit requires a ⌈log2n⌉-bit counter and a ⌈log2n/Nmem⌉-bit
+counter; the Execution Unit requires two Nmem-bit registers and
+Nmem XOR gates. The latency is ⌈(n/Nmem +1)⌉×ω (or ωr) cycles.
+B. Implementation
+The experimental setup is as follows: 1) the proposed LEAP
+was coded in VHDL and tested using Modelsim, then implemented
+using Xilinx Vivado 2020.2; 2) the accelerator was coded in a
+generic format that different parameter sets of HQC (n, ω, and ωr)
+can be set during the implementation process; 3) different memory
+block lengths were also chosen, that is, Nmem = 32, 64, and
+128, respectively (these are the regular memory processing bits, the
+implemented results help us to have a comprehensive understanding
+of the complexity of the proposed design); and 4) the accelerator was
+implemented on the Artix-7 xc7a200t-3 FPGA. The obtained results
+are listed in Table I, including the number of LUTs, FFs, CLBs, and
+required BRAM tiles.
+C. Performance Discussion
+The area usage of LEAP grows with the length of the memory
+block (see Table I). This is because the registers storing the unem-
+ployed coefficients (during the formation of the calculation segment)
+possess the same length as the memory blocks and become larger
+as the length of memory blocks increases. Also, the involved XORs
+increase linearly with the length of the memory blocks. Besides,
+the number of memory blocks involved decreases as Nmem becomes
+larger. Finally, it is worth mentioning that the slight differences in
+CLB usage between two cases (same n and Nmem, but different ω)
+are due to the parameter changes in the Control Unit and related
+place and route efficiency on the FPGA.
+The latency is inversely proportional to the length of memory
+blocks, while the maximum frequency for the proposed accelerator
+overall remains high (delay time decreases as the Nmem increases
+while proportionally changes to ω and n). Following Table I, one
+can choose the desired LEAP with a proper Nmem based on the
+potential application requirements.
+D. Comparison
+We have also listed the results of the state-of-the-art work in
+Table II for comparison, based on the same memory block size, the
+same ω, and the same FPGA device. Note that the existing report
+of [7] does not give the CLB usage and hence we just use the LUT
+to obtain the equivalent LUT (ELUT) to calculate area-delay product
+(ADP) (following the strategy in [9] that one BRAM (8 k) is equal
+to 70 CLBs and one CLB contains four LUTs). It is shown that the
+proposed design has better overall area-time complexities than the
+existing one. For the security levels of hqc-128, hqc-192, and hqc-
+256, the proposed LEAP has 23.46%, 31.03%, and 24.72% less ADP
+than the one of [7], respectively.
+E. Extension to the Sparse Polynomial Multiplier in BIKE and
+Comparison
+BIKE is another NIST fourth-round PQC standardization candi-
+date [3], [12], which also involves a sparse polynomial multiplier with
+different parameter settings. We have extended the proposed design
+to the sparse polynomial multiplier in BIKE [12] and implemented
+it on the Artix-7 xc7a200t-3 FPGA and compared the performance
+with [10], [11] (on the same FPGA). We have followed the com-
+parison strategy of Table III; both area reduction and time reduction
+are considered comprehensively to reach the final conclusion: the
+proposed one has better area–time complexities than the existing
+ones given in [10] and [11] (note that as both the proposed and
+the existing designs have reported the CLB usage, we just follow the
+strategy of [9] to convert the overall resource usage into equivalent
+CLB (ECLB) usage). For instance, for n = 12, 323 and ω = 134,
+the proposed design has 35.92% more CLBs than [10] but with 50%
+reduction in BRAM usage (the ECLB of the proposed design is
+smaller than [10]). Meanwhile, as LEAP has 14.03% less latency
+time than [10], the ADP of LEAP is 16.44% less than [10]. A similar
+situation applies to the comparison with [11]: 84.18% less ADP
+than [11].
+F. Discussion and Future Works
+The proposed accelerator is lightweight overall as it contains
+relatively small resource usage. Meanwhile, the proposed LEAP has
+a low latency time and hence is also feasible for high-performance
+applications.
+While the major focus of this work is to develop an efficient poly-
+nomial multiplier accelerator for HQC, future works may focus on
+the construction of an HQC accelerator, further complexity reduction,
+and side-channel attacks.
+Authorized licensed use limited to: Univ of Calif Santa Barbara. Downloaded on October 25,2023 at 18:53:52 UTC from IEEE Xplore.  Restrictions apply. 

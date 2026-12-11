@@ -1,0 +1,2699 @@
+[
+  {
+    "evidence_id": "R065-P001-B00001",
+    "paper_id": "R065",
+    "pdf_page": 1,
+    "bbox": [
+      50.400001525878906,
+      50.850345611572266,
+      500.42236328125,
+      93.6720199584961
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "A Novel VLSI Architecture for Walsh-Hadamard Transform    \n \nSudip Ghosh1, Somsubhra Talapatra2, Santi P Maity3, Hafizur Rahaman4 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P001-B00002",
+    "paper_id": "R065",
+    "pdf_page": 1,
+    "bbox": [
+      50.400001525878906,
+      97.23638153076172,
+      538.966552734375,
+      179.2320098876953
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1,2School of VLSI Technology, Bengal Engineering and Science University, \nShibpur, Howrah-711103, West Bengal, India. \n3,4 Department of Information Technology, Bengal Engineering and Science University, \n Shibpur, Howrah-711103, West Bengal, India. \nE-mail: sudip_etc@yahoo.co.in, s_talapatra@rediffmail.com, santipmaity@it.becs.ac.in,  rahaman_h@it.becs.ac.in \n \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P001-B00003",
+    "paper_id": "R065",
+    "pdf_page": 1,
+    "bbox": [
+      50.400001525878906,
+      185.04336547851562,
+      297.0873107910156,
+      393.41278076171875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Abstract \nIn this paper, a novel VLSI architecture for one dimensional \nWalsh-Hadamard transform (WHT) is proposed. The core of \nthe architecture is the HVMA (Hadamard Vector Merging \nAdder) that adds the products of input data words and \ntransform (Hadamard) matrix elements in parallel using a \n(4:2) compressor based carry-save tree structure. The core \nalso exploits the Hadamard matrix’s property of equal \ndistribution of +1 and -1 in all rows and columns, except for \nthe first row and the first column.The VLSI implementation \nof the architecture for transforming an (8×8) image block \nusing Field Programmable Gate Array (FPGA) results in \nclock frequency of 101 MHz, and power consumption of \n424 mW. The energy consumption, calculated as power-\nlatency product, is 678.4 nJ, which is 20.6% lower than the \nexisting architecture with the minimum value reported in the \nliterature. The throughput for a (8×8) block is 633.66ns \nwhich is 46.9% lower than the fastest architecture. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P001-B00004",
+    "paper_id": "R065",
+    "pdf_page": 1,
+    "bbox": [
+      50.400001525878906,
+      444.72528076171875,
+      297.09722900390625,
+      734.7110595703125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1. Introduction \n \nDiscrete Walsh-Hadamard belongs to the family of \northogonal transform and is being used widely in several \nimage and signal processing applications, namely satellite \nradar altimetry, speech processing, error correction, code \ndivision multiple access, digital watermarking to the typical \nnewer applications like gate in quantum information \nprocessing  and quantum cryptography [1]. Real integer \nvalued kernel, symmetric matrix with orthogonal rows and \ncolumns and ascending sequency analogous to Fourier \ntransform \nmakes \nit \nattractive \nin \nseveral \ndiverse \napplications[8][9][10]. Real time implementation of these \napplications  demands development of efficient hardware \nimplementation and quite a large number of architectures for \nFast Walsh Hadamard Transform have also been proposed \nin the literature [2] [3] [5] [7]. \n In [2], authors proposed a systolic architecture (SA) \nbased on Baugh-Wooley multiplication (BWM) algorithm \nfor 1D Fast WHT. The time-complexity and the area of the \nstructure are  n(N + 1)T and 2N, respectively, where T is the \nclock cycle fixed by the total gate delay of the BWM \nmultiplier. In [3], the same principle is extended from [2] \nand the architecture has been parallelized and pipelined in \norder to achieve high throughput rates. Its time complexity \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P001-B00005",
+    "paper_id": "R065",
+    "pdf_page": 1,
+    "bbox": [
+      317.506591796875,
+      178.30633544921875,
+      564.2269897460938,
+      503.4626770019531
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "and area complexity are O (2(W+1)) and O (2N/2), \nrespectively. The work reported in [5] is an extension of [4]. \nHere the authors proposed a radix-2 fast algorithm for \nSCHT (Sequency-ordered complex Hadamard Transform) \nbased on decimation-in-sequency (DIS) decomposition \nmethod. This architecture achieves a full hardware \nutilization \nand \nrequires \nonly \nlog2 \nN \nmodified \nadder/subtracters and 2(N-1) complex data stores for an N-\npoint SCHT. The existing architectures suffer from high \nvalues of power-latency product which shows the energy \nconsumption is more and is not suitable for energy efficient \ndesign intended for real time applications. \nWalsh-Hadamard matrix has 50% elements +1 and 50% \nelements -1, in all rows (columns) except the first row \n(column) with all elements +1. This property, we call here, \nas ‘balanced property’. However, none of the above \nmentioned architectures exploit ‘balanced property’ of \nWalsh-Hadamard matrix which has been utilized here to \ndesign an energy efficient architecture. This ‘balanced \nproperty’ and the parallel addition of products/vectors using \n(4:2) compressor trees, called here as Hadamard vector \nmerging adder (HVMA)  significantly reduces power-\nlatency product with respect to the other existing works.  \n  \nThe rest of the paper is organized as follows. \nSection 2 discusses briefly the proposed algorithm for \nHVMA architecture. Section 3 presents datapath and \ncontroller. Experimental results are reported in section 4 \nwhile conclusion is drawn in section 5. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P001-B00006",
+    "paper_id": "R065",
+    "pdf_page": 1,
+    "bbox": [
+      317.5177307128906,
+      527.645263671875,
+      564.1422119140625,
+      736.0936889648438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2. Proposed Algorithm for HVMA Architecture \n \nThe schematic of Fig.1 represents the proposed algorithm, \nwhere the width of the input pixel is 8 bits  and is \nrepresented in signed 2’s complement form. Bit ‘0’ to bit ‘6’ \nrepresent the magnitude and 7th bit represents the sign bit. \nThe symbols (P0-P7) represent 11 bits sign extended 2’s \ncomplement \nrepresentation \nof \ninput \npixel \nafter \nmultiplication with the elements of Walsh-Hadamard (WH) \nmatrix. In our architecture, the WH matrix elements are \nstored in a ROM (Read Only Memory) named as Hrom. \nHrom (i, j)  is the elements of  WH matrix of  ith  row and jth \ncolumn, where i , j = 0,1,2,3,4,5,6,7. In Hrom(i,j) , ‘-1’ is \nrepresented by ‘1’ and ‘+1’ is represented by ‘0’. Since we \nare adding 8 pixels, each one with 8 bits resolution, the \ntransformed data corresponds to resolution of 11 bits. To \naccomplish this, the sign bit of P0 to P7 is extended upto \n10th bit position. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P001-B00007",
+    "paper_id": "R065",
+    "pdf_page": 1,
+    "bbox": [
+      51.97669982910156,
+      742.6797485351562,
+      570.458740234375,
+      755.8145141601562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "978-1-4244-7808-8/10/$26.00 ©2010 IEEE                              146                 2nd Asia Symposium on Quality Electronic Design  \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P002-B00008",
+    "paper_id": "R065",
+    "pdf_page": 2,
+    "bbox": [
+      50.400001525878906,
+      729.770263671875,
+      317.4082336425781,
+      755.5919799804688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Ghosh, A Novel VLSI Architecture for ...                              147  \n \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P002-B00009",
+    "paper_id": "R065",
+    "pdf_page": 2,
+    "bbox": [
+      50.39581298828125,
+      50.525665283203125,
+      299.4597473144531,
+      464.099609375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "We are extending the sign bit using string of 1s and S*(i,j) \nas shown in Fig. 1. S*(i,j) represents the output of X-NOR \noperation between Hrom (i, j) and  x(j,i)(7)  as shown in Fig. \n2. For negative value of pixel (results from multiplication of \npixel value and Hadamard matrix), x(j,i)(7) = ‘1’, otherwise  \nx(j,i)(7) = ‘0’. When x(j,i)(7) = ‘1’, the 1’s complement is \nachieved in hardware by passing this value through an \ninverter as shown in Fig. 2. To obtain 2’s complement, we \nadd S= ‘1’ in the LSB and also add S*(i,j)= ‘0’ at the 8th bit \nposition. The value of X is either ‘0’ or ‘1’. Table I shows \nthe truth table for  S and S*. Fig. 3 shows the \ninterconnection of ‘W’ numbers  of  4:2 compressor cells in \na 4:2 compressor block. Fig. 4 shows a single 4:2 \ncompressor cell.To reduce the computational complexity we \ncan precompute the sum of all strings of 1s and  S \nseparately. Table I shows that ‘S’=1 when the elements of \nWH matrix is (-1) during multiplication of single row of \nWH matrix with input column vector. In 0th row of WH \nmatrix, all are positive terms, so sum of all ‘S’ = 0. In rows \n1-7, 50% terms are (+1) and 50% terms are (-1), so sum of \nall ‘S’=4. \nThe total number of strings of 1’s in Fig. 1 (as shown \nwithin dotted rectangular box) is 8. Addition of these, results \na value of ‘11100000000000’. Since the width of the final \nresult will be 11 bits, we can discard the bits above 10th bit \nposition. Hence, the value for the sum of strings of 1s \nbecomes ‘00000000000’. On the other hand, sum of all ‘S’ \nis ‘00000000Z00’. Here Z= ‘0’,for row 0 and Z= ‘1’ for \nrows 1-7. So, adding both the values of sum of strings of 1s \nand sum of all S, we get the compensating value of \n“00000000Z00” which is added in the STAGE -4 of this \nalgorithm.The datapath and controller of the design is \nbriefly  \ndiscussed in the next section. \n \nTable I: Truth table for S, S* \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P002-B00010",
+    "paper_id": "R065",
+    "pdf_page": 2,
+    "bbox": [
+      50.400001525878906,
+      614.283203125,
+      297.012451171875,
+      720.3697509765625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "3. Datapath and Controller  \n \nTop level block diagram of  Fast WHT  architecture for \n(8x8) image matrix block is shown in Fig. 5. It consists of a \ncontroller, Hrom (8x8) and datapath. Detailed architecture \nof the data path is shown in Fig.6. The following signals that \nare used in the data path are mentioned below with their \nfunctionality:- \ni) CPU i/f – CPU interface. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P002-B00011",
+    "paper_id": "R065",
+    "pdf_page": 2,
+    "bbox": [
+      331.197265625,
+      50.669281005859375,
+      527.7496948242188,
+      186.73272705078125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "ii) hromaddr – Address of Hrom. \niii) rdstrb – ‘strobe’ to read input  memory.  \niv) rdaddr –   address for input  memory read. \nv) wrstrb – ‘strobe’ to write output memory. \nvi) wraddr - address for output memory write.    \nvii) dinaddr – address for Front Register set. \nviii) dinload-  load signal for Front Register.  \nix) i0 – determines the row of Hadamard matrix. \nx) shadowld – load signal for Shadow Register. \nxi) datain – input data bus. \nxii) dataout – output data bus. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P002-B00012",
+    "paper_id": "R065",
+    "pdf_page": 2,
+    "bbox": [
+      317.51495361328125,
+      193.32333374023438,
+      569.1483764648438,
+      716.744384765625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "4. Experimental Results  \n \nThis section presents experimental results of synthesis under \nthe following constraints and conditions: \n \nClass of Device: Virtex2, Device:2v1000-6fg456;  \nVoltage for synthesis & Post P&R STA: 1.5 V;  \nTemp.: 250 C;  \nIO type: LVCMOS (2.5 V);  \nCurrent driving capacity: 12 mA; \nThe programming language used is VHDL and the FPGA is \nXilinx based. The simulation is done in Modelsim.  \n  \nTable II compares the device utilization of different \narchitectures which are heterogeneous in terms of their \ninput-output configurations and their computing processes. \nSynthesis results show that proposed architecture occupies   \n59.68% fewer Slice flip flops, 39.51% fewer  occupied \nslices and 44.47% fewer  4-input LUTs  than [2]. When \ncompared with [5], the proposed architecture occupies 20% \nfewer number of occupied slice and 30.8% fewer slice flip \nflops but the number of 4-input LUTs is increased by 4.7% . \nTo compare the computing speed of these architectures, the \nthroughput is defined as the time interval for computing \ntransform of a (8×8) matrix of bytes starting from the \napplication of the first byte till the output of the complete \nsixty fourth transformed word, as shown in Table III. The \nFPGA implementation of the architecture, for N=8, results \nin clock frequency of 101 MHz, power consumption of 424 \nmW. The energy consumption, calculated as power-latency \nproduct, is 678.4 nJ, which is 20.6% lower than the \narchitecture [5] having the minimum value reported so far. \nThe throughput for a (8×8) block is 633.66ns which is \n46.9% lower than the fastest architecture [5]. \nThe power is calculated with SDF (standard delay \nformat) annotated to design netlist at 40 MHz for simulation \nof input (8x8) image matrix block with 8 bits per pixel. The \npower latency product is calculated as (power × cycle \nlatency × clock period) for the proposed and the reference \narchitectures in Table III. Due to high power consumption, \nthe maximum operating frequency is less than the maximum \nachievable frequency but at any operating frequency subject \nto the   constraint of maximum frequencies of [2],[3],[5] and \nproposed, the energy consumption is the least.  \n \n \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P002-B00013",
+    "paper_id": "R065",
+    "pdf_page": 2,
+    "bbox": [
+      50.400001525878906,
+      474.2776794433594,
+      267.6962890625,
+      492.2953186035156
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "x(i,j)(7) \nHrom (i,j) \nString \nof ‘X’ \nS \nS* \n",
+    "overlapping_table_regions": [
+      "R065-P002-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P002-B00014",
+    "paper_id": "R065",
+    "pdf_page": 2,
+    "bbox": [
+      64.44000244140625,
+      504.15625,
+      265.5204162597656,
+      513.0565185546875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "0 \n0 \nas it is \n0 \n1 \n",
+    "overlapping_table_regions": [
+      "R065-P002-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P002-B00015",
+    "paper_id": "R065",
+    "pdf_page": 2,
+    "bbox": [
+      64.44000244140625,
+      521.0770874023438,
+      265.52685546875,
+      539.21533203125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "0 \n1 \n1’s \ncomplement \n1 \n0 \n",
+    "overlapping_table_regions": [
+      "R065-P002-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P002-B00016",
+    "paper_id": "R065",
+    "pdf_page": 2,
+    "bbox": [
+      64.44000244140625,
+      547.9562377929688,
+      265.5204162597656,
+      556.8565063476562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1 \n0 \nas it is \n0 \n0 \n",
+    "overlapping_table_regions": [
+      "R065-P002-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P002-B00017",
+    "paper_id": "R065",
+    "pdf_page": 2,
+    "bbox": [
+      64.44000244140625,
+      565.4769897460938,
+      265.52685546875,
+      583.615234375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1 \n1 \n1’s \ncomplement \n1 \n1 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P003-B00018",
+    "paper_id": "R065",
+    "pdf_page": 3,
+    "bbox": [
+      50.400001525878906,
+      729.770263671875,
+      319.9251403808594,
+      755.5919799804688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Ghosh, A Novel VLSI Architecture for ...                               148  \n \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P003-B00019",
+    "paper_id": "R065",
+    "pdf_page": 3,
+    "bbox": [
+      50.40240478515625,
+      202.81411743164062,
+      299.4342956542969,
+      284.7749938964844
+    ],
+    "source_method": "pdf_text",
+    "text_raw": " \nIn Table II and III the results for [2],[3],[5] are the  \nreimplementation results by us. \n \nTable III: comparison of implementation result for \ndifferent architectures. \n \n",
+    "overlapping_table_regions": [
+      "R065-P003-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P003-B00020",
+    "paper_id": "R065",
+    "pdf_page": 3,
+    "bbox": [
+      50.400001525878906,
+      464.4033508300781,
+      297.0614318847656,
+      569.41357421875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "5. Conclusion and Scope of Future Work \nThis paper proposes a novel VLSI architecture of Walsh-\nHadamard transform with HVMA as the core of the \narchitecture. Implementation results show that the proposed \narchitecture outperforms existing implementations in key \nperformance metrics like throughput and power-latency \nproduct. Current work is going on to extend this architecture \nfor image and video watermarking.  \n \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P003-B00021",
+    "paper_id": "R065",
+    "pdf_page": 3,
+    "bbox": [
+      50.400001525878906,
+      576.123291015625,
+      301.99853515625,
+      700.7014770507812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "6. References \n \n[1]   A.Aung, B.P.Ng, and S.Rahardja, “ Performance of \nSCHT sequences in asynchronous CDMA system,” \nIEEE commun.Lett. , Vol.11, no.8,        pp.641-643,   \nAug.2007. \n[2]   A.Amira, A.Bouridane, P.Milligan and M.Roula, \n“Novel FPGA implementations of Walsh-Hadamard \ntransforms for signal rocessing”, IEE Proceedings. \nVision,Image and Signal Processing,  Vol. 148,No. 6, \npp. 377-383,2001. \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P003-B00022",
+    "paper_id": "R065",
+    "pdf_page": 3,
+    "bbox": [
+      317.51727294921875,
+      50.552520751953125,
+      564.1399536132812,
+      682.8036499023438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "[3]   Abbes Amira, Shrutisagar Chandrasekaran, “Power \nModeling and Efficient FPGA Implementation of FHT \nfor Signal Processing”, IEEE Trans. Very Large Scale \nIntegration (VLSI) System, Vol. 15, No. 3, pp. 286-\n295, 2007. \n[4]   Aye Aung, Boon Poh Ng, and  Susanto Rahardja, \n“Sequency- \nOrdered \nComplex \nHadamard \nTransform:Properties, Computational Complexity and \nApplications”, IEEE Trans. Signal Processing, Vol. \n56, No. 8, pp. 3562-3571, 2008. \n[5]   Guoan Bi, Aye Aung, and Boon Poh Ng, “Pipelined \nHardware Structure for Sequency-Ordered Complex \nHadamard Transform”, IEEE Signal Processing \nLetters, Vol. 15, pp. 401-404, 2008. \n[6]   M.Lukac and M.Perkowski, “Evolving quantum \ncircuits using genetic algorithm”,in   proc. NASA/DOD \nconf.Evolvable Hardw., pp. 177-185, 2002 \n[7]    Bogdan J.Falkowski, Shixing Yan, “Fixed Sign Walsh \nTransform and Its Iterative Hardware Architecture”, \nIEEE \nInternational \nSymposium \nCircuits \nand \nSystem(ISCAS), Vol-1,pp 484-487, 2005. \n[8]    Rafael C.Gonzalez, Richard E. Woods, “Digital Image \nProcessing” Second Edition, Pearson Education, \n(2005). \n[9] Anil K. Jain, “Fundamentals of Digital Image \nProcessings”,Pearson  Education, (2003). \n[10]  K.G. Beauchamp, “Applications of  Walsh and Related \nFunctions”, New York :    Academic,1984. \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P003-B00023",
+    "paper_id": "R065",
+    "pdf_page": 3,
+    "bbox": [
+      53.99820327758789,
+      81.27635955810547,
+      288.3192138671875,
+      99.41461944580078
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Logic \nUtilization \nAvailable \n[2] \n(SA) \n[3] \n[5] \nProposed \narchitecture \n",
+    "overlapping_table_regions": [
+      "R065-P003-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P003-B00024",
+    "paper_id": "R065",
+    "pdf_page": 3,
+    "bbox": [
+      113.51771545410156,
+      108.62834930419922,
+      273.4614562988281,
+      126.88721466064453
+    ],
+    "source_method": "pdf_text",
+    "text_raw": " \n5120 \n \n529 \n \n186 \n \n400 \n \n320 \n",
+    "overlapping_table_regions": [
+      "R065-P003-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P003-B00025",
+    "paper_id": "R065",
+    "pdf_page": 3,
+    "bbox": [
+      111.48359680175781,
+      136.708251953125,
+      273.4695129394531,
+      154.96710205078125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": " \n10240 \n \n496 \n \n183 \n \n289 \n \n200 \n",
+    "overlapping_table_regions": [
+      "R065-P003-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P003-B00026",
+    "paper_id": "R065",
+    "pdf_page": 3,
+    "bbox": [
+      51.47999954223633,
+      164.79638671875,
+      276.4582824707031,
+      201.89398193359375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Number of 4 \ninput LUTs \n \n10240 \n \n769 \n \n249 \n \n408 \n \n427 \nEquivalent \ngate count \n \n \n8,713 \n \n3,481 \n \n5,446 \n \n4,755 \n",
+    "overlapping_table_regions": [
+      "R065-P003-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P003-B00027",
+    "paper_id": "R065",
+    "pdf_page": 3,
+    "bbox": [
+      146.87998962402344,
+      286.49395751953125,
+      171.65884399414062,
+      341.49591064453125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Nos. of \nclock  \ncycles to  \ncompute \n(8×8) \n image \nmatrix \nblock \n",
+    "overlapping_table_regions": [
+      "R065-P003-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P003-B00028",
+    "paper_id": "R065",
+    "pdf_page": 3,
+    "bbox": [
+      50.881919860839844,
+      342.1563720703125,
+      291.7104797363281,
+      369.5325927734375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": " \n       [2] (SA) \n \n60.09 \n \n256 \n427 \n4260.09 \n2732.8 \n",
+    "overlapping_table_regions": [
+      "R065-P003-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P003-B00029",
+    "paper_id": "R065",
+    "pdf_page": 3,
+    "bbox": [
+      66.72071838378906,
+      370.3563232421875,
+      291.71044921875,
+      397.6119384765625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": " \n[3] \n \n121.37 \n \n296 \n395 \n2438.74 \n2923.0 \n",
+    "overlapping_table_regions": [
+      "R065-P003-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P003-B00030",
+    "paper_id": "R065",
+    "pdf_page": 3,
+    "bbox": [
+      66.72071838378906,
+      398.43634033203125,
+      289.67315673828125,
+      425.69195556640625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": " \n[5] \n \n53.63 \n \n64 \n534 \n1193.47 \n854.4 \n",
+    "overlapping_table_regions": [
+      "R065-P003-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P003-B00031",
+    "paper_id": "R065",
+    "pdf_page": 3,
+    "bbox": [
+      55.31999969482422,
+      426.5176696777344,
+      289.6506042480469,
+      444.5353088378906
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Proposed \n101.00 \n \n64 \n424 \n633.66 \n678.4 \n",
+    "overlapping_table_regions": [
+      "R065-P003-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P004-B00032",
+    "paper_id": "R065",
+    "pdf_page": 4,
+    "bbox": [
+      50.400001525878906,
+      729.770263671875,
+      319.9251403808594,
+      755.5919799804688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Ghosh, A Novel VLSI Architecture for ...                               149  \n \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P004-B00033",
+    "paper_id": "R065",
+    "pdf_page": 4,
+    "bbox": [
+      50.40252685546875,
+      271.5656433105469,
+      566.4898681640625,
+      721.8174438476562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": " \n \nFig 1: Proposed addition algorithm for HVMA. \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n                                                                                                                            \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P004-B00034",
+    "paper_id": "R065",
+    "pdf_page": 4,
+    "bbox": [
+      324.0,
+      306.2663269042969,
+      544.4273071289062,
+      719.5186767578125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": " \n \n \n \n \n \n \n \n \n \n \n \n \n \nFig. 5: Top level block diagram of the Fast WHT \narchitecture for 8x8 image matrix block. \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \nFig. 6: Datapath for the Fast WHT architecture \n \n \n \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P004-B00035",
+    "paper_id": "R065",
+    "pdf_page": 4,
+    "bbox": [
+      64.43639373779297,
+      373.1163635253906,
+      116.23774719238281,
+      415.50335693359375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "     4:2 Comp.   \n      Cell (W) \n \n    ICO        ICI    \nICI\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P004-B00036",
+    "paper_id": "R065",
+    "pdf_page": 4,
+    "bbox": [
+      59.7599983215332,
+      340.1163635253906,
+      118.8853759765625,
+      349.0166320800781
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "A3   A2   A1   A0 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P004-B00037",
+    "paper_id": "R065",
+    "pdf_page": 4,
+    "bbox": [
+      224.5164031982422,
+      372.7563781738281,
+      276.317626953125,
+      415.0233459472656
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "     4:2 Comp.   \n      Cell (1) \n \n    ICO        ICI    \nICI\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P004-B00038",
+    "paper_id": "R065",
+    "pdf_page": 4,
+    "bbox": [
+      219.9600067138672,
+      339.7563781738281,
+      279.0853271484375,
+      348.6566467285156
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "A3   A2   A1   A0 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P004-B00039",
+    "paper_id": "R065",
+    "pdf_page": 4,
+    "bbox": [
+      151.0826416015625,
+      339.39324951171875,
+      210.20797729492188,
+      348.29351806640625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "A3   A2   A1   A0 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P004-B00040",
+    "paper_id": "R065",
+    "pdf_page": 4,
+    "bbox": [
+      155.6363983154297,
+      372.516357421875,
+      207.44041442871094,
+      414.7833557128906
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "     4:2 Comp.   \n      Cell (2) \n \n    ICO         ICI   \nICI\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P004-B00041",
+    "paper_id": "R065",
+    "pdf_page": 4,
+    "bbox": [
+      47.279998779296875,
+      392.4539794921875,
+      51.779998779296875,
+      405.93597412109375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "0 \n \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P004-B00042",
+    "paper_id": "R065",
+    "pdf_page": 4,
+    "bbox": [
+      56.7599983215332,
+      458.6456298828125,
+      285.58551025390625,
+      491.6966247558594
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig 3: Interconnection W numbers of 4:2 Compressor \ncell in a 4:2 Compressor block. \n \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P004-B00043",
+    "paper_id": "R065",
+    "pdf_page": 4,
+    "bbox": [
+      503.8799133300781,
+      326.5080261230469,
+      529.8359985351562,
+      339.7920227050781
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "(8x8)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P004-B00044",
+    "paper_id": "R065",
+    "pdf_page": 4,
+    "bbox": [
+      439.79998779296875,
+      330.1080017089844,
+      448.79998779296875,
+      343.3919982910156
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "3 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P004-B00045",
+    "paper_id": "R065",
+    "pdf_page": 4,
+    "bbox": [
+      318.9599914550781,
+      369.22802734375,
+      509.159912109375,
+      384.072021484375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "rdadd 16 \n8 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P004-B00046",
+    "paper_id": "R065",
+    "pdf_page": 4,
+    "bbox": [
+      556.7999267578125,
+      405.1080017089844,
+      571.7999267578125,
+      418.3919982910156
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "11 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P004-B00047",
+    "paper_id": "R065",
+    "pdf_page": 4,
+    "bbox": [
+      339.47991943359375,
+      456.8280029296875,
+      348.47991943359375,
+      470.11199951171875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "8 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P004-B00048",
+    "paper_id": "R065",
+    "pdf_page": 4,
+    "bbox": [
+      516.6000366210938,
+      368.5080261230469,
+      564.7176513671875,
+      382.27203369140625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "wradd\n16 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P004-B00049",
+    "paper_id": "R065",
+    "pdf_page": 4,
+    "bbox": [
+      409.79998779296875,
+      390.9480285644531,
+      466.3176574707031,
+      446.7120056152344
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "3\ndinaddr\ndinload \nshadowld \ni0 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P004-B00050",
+    "paper_id": "R065",
+    "pdf_page": 4,
+    "bbox": [
+      85.80000305175781,
+      561.036376953125,
+      171.08108520507812,
+      569.9366455078125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "  A0             A1            A2 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P004-B00051",
+    "paper_id": "R065",
+    "pdf_page": 4,
+    "bbox": [
+      200.16900634765625,
+      561.5187377929688,
+      211.8977508544922,
+      570.4190063476562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "A3 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P004-B00052",
+    "paper_id": "R065",
+    "pdf_page": 4,
+    "bbox": [
+      100.80000305175781,
+      684.8280029296875,
+      241.8765869140625,
+      698.1119995117188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig 4: Single 4:2 Compressor Cell \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P004-B00053",
+    "paper_id": "R065",
+    "pdf_page": 4,
+    "bbox": [
+      370.9184265136719,
+      517.4763793945312,
+      393.4537353515625,
+      535.7351684570312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "8 × 8  \nHrom \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P004-B00054",
+    "paper_id": "R065",
+    "pdf_page": 4,
+    "bbox": [
+      408.7200012207031,
+      516.7586059570312,
+      536.5794067382812,
+      526.7462158203125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "8 \ni0 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P004-B00055",
+    "paper_id": "R065",
+    "pdf_page": 4,
+    "bbox": [
+      385.55999755859375,
+      580.6138916015625,
+      388.55999755859375,
+      587.2559204101562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "8\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P004-B00056",
+    "paper_id": "R065",
+    "pdf_page": 4,
+    "bbox": [
+      385.91998291015625,
+      570.8938598632812,
+      388.91998291015625,
+      577.535888671875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "8\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P004-B00057",
+    "paper_id": "R065",
+    "pdf_page": 4,
+    "bbox": [
+      385.91998291015625,
+      559.8538818359375,
+      388.91998291015625,
+      566.4959106445312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "8\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P004-B00058",
+    "paper_id": "R065",
+    "pdf_page": 4,
+    "bbox": [
+      385.1999816894531,
+      591.8938598632812,
+      388.1999816894531,
+      598.535888671875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "8\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P004-B00059",
+    "paper_id": "R065",
+    "pdf_page": 4,
+    "bbox": [
+      385.67999267578125,
+      602.2139282226562,
+      388.67999267578125,
+      608.85595703125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "8\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P004-B00060",
+    "paper_id": "R065",
+    "pdf_page": 4,
+    "bbox": [
+      385.1999816894531,
+      612.5338745117188,
+      388.1999816894531,
+      619.1759033203125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "8\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P004-B00061",
+    "paper_id": "R065",
+    "pdf_page": 4,
+    "bbox": [
+      385.3199768066406,
+      623.3699340820312,
+      388.6559753417969,
+      630.06591796875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "8\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P004-B00062",
+    "paper_id": "R065",
+    "pdf_page": 4,
+    "bbox": [
+      411.1199951171875,
+      563.2499389648438,
+      417.17999267578125,
+      580.2632446289062
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "0\n1 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P004-B00063",
+    "paper_id": "R065",
+    "pdf_page": 4,
+    "bbox": [
+      411.9599914550781,
+      584.1956787109375,
+      417.17999267578125,
+      602.2220458984375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2 \n3 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P004-B00064",
+    "paper_id": "R065",
+    "pdf_page": 4,
+    "bbox": [
+      411.9599914550781,
+      605.07568359375,
+      417.17999267578125,
+      612.7803955078125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "4 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P004-B00065",
+    "paper_id": "R065",
+    "pdf_page": 4,
+    "bbox": [
+      411.9599914550781,
+      616.1141967773438,
+      417.17999267578125,
+      623.8189086914062
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "5 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P004-B00066",
+    "paper_id": "R065",
+    "pdf_page": 4,
+    "bbox": [
+      411.9599914550781,
+      627.8766479492188,
+      417.17999267578125,
+      635.5813598632812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "6 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P004-B00067",
+    "paper_id": "R065",
+    "pdf_page": 4,
+    "bbox": [
+      411.9599914550781,
+      638.5532836914062,
+      417.17999267578125,
+      646.2579956054688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "7 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P004-B00068",
+    "paper_id": "R065",
+    "pdf_page": 4,
+    "bbox": [
+      464.4035949707031,
+      562.7101440429688,
+      469.62359619140625,
+      586.6107788085938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "0 \n \n1 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P004-B00069",
+    "paper_id": "R065",
+    "pdf_page": 4,
+    "bbox": [
+      463.92333984375,
+      641.3093872070312,
+      469.1433410644531,
+      665.2100219726562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "0 \n \n1 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P004-B00070",
+    "paper_id": "R065",
+    "pdf_page": 4,
+    "bbox": [
+      431.2799987792969,
+      566.4539184570312,
+      435.7799987792969,
+      573.095947265625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "8 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P004-B00071",
+    "paper_id": "R065",
+    "pdf_page": 4,
+    "bbox": [
+      431.760009765625,
+      645.3986206054688,
+      436.9800109863281,
+      653.1033325195312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "8 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P004-B00072",
+    "paper_id": "R065",
+    "pdf_page": 4,
+    "bbox": [
+      384.7200012207031,
+      636.0538940429688,
+      387.7200012207031,
+      642.6959228515625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "8\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P004-B00073",
+    "paper_id": "R065",
+    "pdf_page": 4,
+    "bbox": [
+      438.3599853515625,
+      529.3562622070312,
+      469.2842102050781,
+      538.2565307617188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "x (0,j)(7) \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P004-B00074",
+    "paper_id": "R065",
+    "pdf_page": 4,
+    "bbox": [
+      477.9599914550781,
+      578.0786743164062,
+      483.17999267578125,
+      585.7833862304688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "8 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P004-B00075",
+    "paper_id": "R065",
+    "pdf_page": 4,
+    "bbox": [
+      502.4383239746094,
+      554.915771484375,
+      505.9183349609375,
+      562.6204833984375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P004-B00076",
+    "paper_id": "R065",
+    "pdf_page": 4,
+    "bbox": [
+      502.7998962402344,
+      633.1586303710938,
+      506.2799072265625,
+      640.8633422851562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P004-B00077",
+    "paper_id": "R065",
+    "pdf_page": 4,
+    "bbox": [
+      479.400390625,
+      656.321533203125,
+      484.6203918457031,
+      664.0262451171875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "8 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P004-B00078",
+    "paper_id": "R065",
+    "pdf_page": 4,
+    "bbox": [
+      525.3599853515625,
+      580.8385620117188,
+      530.5799560546875,
+      598.14111328125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "0 \n1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P004-B00079",
+    "paper_id": "R065",
+    "pdf_page": 4,
+    "bbox": [
+      525.3599853515625,
+      602.073486328125,
+      528.8399658203125,
+      609.7781982421875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P004-B00080",
+    "paper_id": "R065",
+    "pdf_page": 4,
+    "bbox": [
+      525.3599853515625,
+      612.9937133789062,
+      530.5799560546875,
+      620.6984252929688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "3 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P004-B00081",
+    "paper_id": "R065",
+    "pdf_page": 4,
+    "bbox": [
+      525.3599853515625,
+      623.795654296875,
+      528.8399658203125,
+      631.5003662109375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "4\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P004-B00082",
+    "paper_id": "R065",
+    "pdf_page": 4,
+    "bbox": [
+      525.3599853515625,
+      635.4328002929688,
+      530.5799560546875,
+      643.1375122070312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "5 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P004-B00083",
+    "paper_id": "R065",
+    "pdf_page": 4,
+    "bbox": [
+      525.3599853515625,
+      646.2346801757812,
+      530.5799560546875,
+      653.9393920898438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "6 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P004-B00084",
+    "paper_id": "R065",
+    "pdf_page": 4,
+    "bbox": [
+      515.6400146484375,
+      658.7139892578125,
+      528.8399658203125,
+      670.6233520507812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "7\n9 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P004-B00085",
+    "paper_id": "R065",
+    "pdf_page": 4,
+    "bbox": [
+      513.482421875,
+      574.5962524414062,
+      518.702392578125,
+      582.3009643554688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "9 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P004-B00086",
+    "paper_id": "R065",
+    "pdf_page": 4,
+    "bbox": [
+      546.2399291992188,
+      620.6099243164062,
+      562.7122802734375,
+      645.85546875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "11 \ndata\nout \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P004-B00087",
+    "paper_id": "R065",
+    "pdf_page": 4,
+    "bbox": [
+      450.4800109863281,
+      540.0385131835938,
+      455.70001220703125,
+      547.7432250976562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P004-B00088",
+    "paper_id": "R065",
+    "pdf_page": 4,
+    "bbox": [
+      439.79998779296875,
+      605.9163818359375,
+      470.7242126464844,
+      626.5861206054688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1 \nx (7,j)(7) \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P004-B00089",
+    "paper_id": "R065",
+    "pdf_page": 4,
+    "bbox": [
+      459.8437194824219,
+      544.2334594726562,
+      471.2114562988281,
+      553.1337280273438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "(0) \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P004-B00090",
+    "paper_id": "R065",
+    "pdf_page": 4,
+    "bbox": [
+      325.79998779296875,
+      619.4763793945312,
+      471.3320617675781,
+      631.0172729492188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "(7) \ndinload \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P004-B00091",
+    "paper_id": "R065",
+    "pdf_page": 4,
+    "bbox": [
+      365.3999938964844,
+      564.9986572265625,
+      370.6199951171875,
+      580.8604736328125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "0 \n1 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P004-B00092",
+    "paper_id": "R065",
+    "pdf_page": 4,
+    "bbox": [
+      365.0380859375,
+      584.5562133789062,
+      370.6199951171875,
+      611.7072143554688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2 \n3 \n4 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P004-B00093",
+    "paper_id": "R065",
+    "pdf_page": 4,
+    "bbox": [
+      364.9128112792969,
+      616.9619750976562,
+      370.37640380859375,
+      633.6659545898438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "5 \n6 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P004-B00094",
+    "paper_id": "R065",
+    "pdf_page": 4,
+    "bbox": [
+      342.6000061035156,
+      604.0139770507812,
+      345.6000061035156,
+      610.656005859375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "8\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P004-B00095",
+    "paper_id": "R065",
+    "pdf_page": 4,
+    "bbox": [
+      337.44000244140625,
+      575.6940307617188,
+      340.44000244140625,
+      582.3360595703125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "3\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P004-B00096",
+    "paper_id": "R065",
+    "pdf_page": 4,
+    "bbox": [
+      281.6400146484375,
+      524.885498046875,
+      356.608642578125,
+      547.6740112304688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "             hromaddr \n                           3 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P005-B00097",
+    "paper_id": "R065",
+    "pdf_page": 5,
+    "bbox": [
+      50.400001525878906,
+      729.770263671875,
+      327.47552490234375,
+      755.5919799804688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Ghosh, A Novel VLSI Architecture for ...                                   150 \n \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P005-B00098",
+    "paper_id": "R065",
+    "pdf_page": 5,
+    "bbox": [
+      50.39640808105469,
+      660.61572265625,
+      440.7785949707031,
+      705.47509765625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "        \n  \nFig. 2: Proposed HVMA architecture for 8x8 image matrix block. \n \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P005-B00099",
+    "paper_id": "R065",
+    "pdf_page": 5,
+    "bbox": [
+      180.36000061035156,
+      604.5478515625,
+      192.72239685058594,
+      617.8318481445312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "i0 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P005-B00100",
+    "paper_id": "R065",
+    "pdf_page": 5,
+    "bbox": [
+      443.6406555175781,
+      260.1480407714844,
+      468.3599853515625,
+      273.4320373535156
+    ],
+    "source_method": "pdf_text",
+    "text_raw": ")\n,6\n(\nj\nx\n \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P005-B00101",
+    "paper_id": "R065",
+    "pdf_page": 5,
+    "bbox": [
+      443.640625,
+      190.30799865722656,
+      468.3599853515625,
+      203.5919952392578
+    ],
+    "source_method": "pdf_text",
+    "text_raw": ")\n,5\n(\nj\nx\n \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P005-B00102",
+    "paper_id": "R065",
+    "pdf_page": 5,
+    "bbox": [
+      442.8006591796875,
+      325.90802001953125,
+      468.4800109863281,
+      339.1920166015625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": ")\n,7\n(\nj\nx\n \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P005-B00103",
+    "paper_id": "R065",
+    "pdf_page": 5,
+    "bbox": [
+      351.8399963378906,
+      119.67638397216797,
+      469.0799865722656,
+      274.97509765625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": ")\n,4\n(\nj\nx\n \n4:\n2 \nC\no\nm\npr\nes\nso\nr    \n \nBl \noc\nk \n \n \n2 \n0 \n1 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P005-B00104",
+    "paper_id": "R065",
+    "pdf_page": 5,
+    "bbox": [
+      380.5199890136719,
+      262.83636474609375,
+      395.4599914550781,
+      279.176513671875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "8\n9\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P005-B00105",
+    "paper_id": "R065",
+    "pdf_page": 5,
+    "bbox": [
+      394.32000732421875,
+      240.2762451171875,
+      456.6903076171875,
+      257.69891357421875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1\n8 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P005-B00106",
+    "paper_id": "R065",
+    "pdf_page": 5,
+    "bbox": [
+      412.79998779296875,
+      186.8763427734375,
+      418.7696838378906,
+      205.01458740234375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "0 \n1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P005-B00107",
+    "paper_id": "R065",
+    "pdf_page": 5,
+    "bbox": [
+      380.5199890136719,
+      192.8763427734375,
+      395.4599914550781,
+      209.33660888671875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "8\n9\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P005-B00108",
+    "paper_id": "R065",
+    "pdf_page": 5,
+    "bbox": [
+      394.32000732421875,
+      170.43634033203125,
+      456.6903076171875,
+      187.8590087890625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1\n8 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P005-B00109",
+    "paper_id": "R065",
+    "pdf_page": 5,
+    "bbox": [
+      380.5199890136719,
+      328.59637451171875,
+      395.4599914550781,
+      344.9366455078125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "8\n9\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P005-B00110",
+    "paper_id": "R065",
+    "pdf_page": 5,
+    "bbox": [
+      394.32000732421875,
+      306.036376953125,
+      456.6903076171875,
+      323.45904541015625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1\n8 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P005-B00111",
+    "paper_id": "R065",
+    "pdf_page": 5,
+    "bbox": [
+      381.1199951171875,
+      120.63628387451172,
+      419.36968994140625,
+      143.09661865234375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "0 \n1 \n8\n9\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P005-B00112",
+    "paper_id": "R065",
+    "pdf_page": 5,
+    "bbox": [
+      394.9200134277344,
+      104.19634246826172,
+      457.1697082519531,
+      121.61902618408203
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1\n8 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P005-B00113",
+    "paper_id": "R065",
+    "pdf_page": 5,
+    "bbox": [
+      411.956298828125,
+      321.87677001953125,
+      417.9259948730469,
+      340.2561950683594
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "0 \n1 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P005-B00114",
+    "paper_id": "R065",
+    "pdf_page": 5,
+    "bbox": [
+      423.6000061035156,
+      439.83636474609375,
+      455.0830383300781,
+      476.6917419433594
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "11 bits \nCompen-\nsating \nValue \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P005-B00115",
+    "paper_id": "R065",
+    "pdf_page": 5,
+    "bbox": [
+      194.27999877929688,
+      593.7479858398438,
+      302.2799987792969,
+      607.031982421875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "        0                        1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P005-B00116",
+    "paper_id": "R065",
+    "pdf_page": 5,
+    "bbox": [
+      355.55999755859375,
+      440.6280212402344,
+      387.9599914550781,
+      453.9120178222656
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1(LSB)  \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P005-B00117",
+    "paper_id": "R065",
+    "pdf_page": 5,
+    "bbox": [
+      302.15997314453125,
+      496.66802978515625,
+      308.15997314453125,
+      509.9520263671875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "9\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P005-B00118",
+    "paper_id": "R065",
+    "pdf_page": 5,
+    "bbox": [
+      273.8399658203125,
+      676.0679931640625,
+      279.8399658203125,
+      689.3519897460938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "9\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P005-B00119",
+    "paper_id": "R065",
+    "pdf_page": 5,
+    "bbox": [
+      221.0399932861328,
+      460.78802490234375,
+      370.7159729003906,
+      474.072021484375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Vector Merging Adder (10:1)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P005-B00120",
+    "paper_id": "R065",
+    "pdf_page": 5,
+    "bbox": [
+      194.8800048828125,
+      532.3079833984375,
+      358.1999816894531,
+      545.5919799804688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Constant operand Adder (10:2) \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P005-B00121",
+    "paper_id": "R065",
+    "pdf_page": 5,
+    "bbox": [
+      406.20001220703125,
+      676.1878662109375,
+      412.20001220703125,
+      689.4718627929688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P005-B00122",
+    "paper_id": "R065",
+    "pdf_page": 5,
+    "bbox": [
+      221.16094970703125,
+      61.476375579833984,
+      252.80999755859375,
+      70.37665557861328
+    ],
+    "source_method": "pdf_text",
+    "text_raw": ")\n7\n)(\n,\n(\nj\ni\nx\n \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P005-B00123",
+    "paper_id": "R065",
+    "pdf_page": 5,
+    "bbox": [
+      275.2799987792969,
+      119.55632781982422,
+      285.3268127441406,
+      266.6644287109375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "4:\n2 \nC\no\nm\npr\nes\nso\nr  \n \nBl\no \nck \n \n \n1 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P005-B00124",
+    "paper_id": "R065",
+    "pdf_page": 5,
+    "bbox": [
+      223.1999969482422,
+      646.5479736328125,
+      317.7959899902344,
+      659.8319702148438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Final Result (10:0)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P005-B00125",
+    "paper_id": "R065",
+    "pdf_page": 5,
+    "bbox": [
+      292.0799865722656,
+      431.7480163574219,
+      301.0799865722656,
+      445.0320129394531
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "9 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P005-B00126",
+    "paper_id": "R065",
+    "pdf_page": 5,
+    "bbox": [
+      373.0799865722656,
+      488.9879150390625,
+      379.0799865722656,
+      502.27191162109375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P005-B00127",
+    "paper_id": "R065",
+    "pdf_page": 5,
+    "bbox": [
+      183.47999572753906,
+      558.4678955078125,
+      192.47999572753906,
+      571.7518920898438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "9 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P005-B00128",
+    "paper_id": "R065",
+    "pdf_page": 5,
+    "bbox": [
+      422.3999938964844,
+      510.9480285644531,
+      437.3999938964844,
+      524.2319946289062
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "11 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P005-B00129",
+    "paper_id": "R065",
+    "pdf_page": 5,
+    "bbox": [
+      376.55999755859375,
+      675.347900390625,
+      382.55999755859375,
+      688.6318969726562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P005-B00130",
+    "paper_id": "R065",
+    "pdf_page": 5,
+    "bbox": [
+      301.91998291015625,
+      568.5478515625,
+      307.91998291015625,
+      581.8318481445312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "9\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P005-B00131",
+    "paper_id": "R065",
+    "pdf_page": 5,
+    "bbox": [
+      294.2408447265625,
+      350.9151306152344,
+      342.2959289550781,
+      368.09661865234375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "9\n9\n9\n9\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P005-B00132",
+    "paper_id": "R065",
+    "pdf_page": 5,
+    "bbox": [
+      282.12457275390625,
+      369.3990783691406,
+      365.45916748046875,
+      392.0959777832031
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1\n1\n1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P005-B00133",
+    "paper_id": "R065",
+    "pdf_page": 5,
+    "bbox": [
+      270.9650573730469,
+      367.11572265625,
+      274.98504638671875,
+      376.0159912109375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P005-B00134",
+    "paper_id": "R065",
+    "pdf_page": 5,
+    "bbox": [
+      195.3599853515625,
+      461.14801025390625,
+      407.7959899902344,
+      475.0320129394531
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "(0)\n(10) \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P005-B00135",
+    "paper_id": "R065",
+    "pdf_page": 5,
+    "bbox": [
+      316.91998291015625,
+      438.2279968261719,
+      325.91998291015625,
+      451.5119934082031
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "9 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P005-B00136",
+    "paper_id": "R065",
+    "pdf_page": 5,
+    "bbox": [
+      191.04180908203125,
+      438.036376953125,
+      212.7296905517578,
+      446.9366455078125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1 \n1 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P005-B00137",
+    "paper_id": "R065",
+    "pdf_page": 5,
+    "bbox": [
+      226.1999969482422,
+      406.95635986328125,
+      405.593994140625,
+      429.9120178222656
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "4:2 Compressor block 3 (9:1) \nHA \n(0) \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P005-B00138",
+    "paper_id": "R065",
+    "pdf_page": 5,
+    "bbox": [
+      369.9599914550781,
+      532.0679931640625,
+      406.95599365234375,
+      546.1919555664062
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "(0)\n(1)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P005-B00139",
+    "paper_id": "R065",
+    "pdf_page": 5,
+    "bbox": [
+      133.56646728515625,
+      193.13232421875,
+      236.16000366210938,
+      219.55201721191406
+    ],
+    "source_method": "pdf_text",
+    "text_raw": " \n)\n,1\n(\nj\nx\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P005-B00140",
+    "paper_id": "R065",
+    "pdf_page": 5,
+    "bbox": [
+      176.8800048828125,
+      181.7840576171875,
+      182.4902801513672,
+      190.15298461914062
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "8 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P005-B00141",
+    "paper_id": "R065",
+    "pdf_page": 5,
+    "bbox": [
+      248.51748657226562,
+      163.30615234375,
+      254.1277618408203,
+      171.67507934570312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P005-B00142",
+    "paper_id": "R065",
+    "pdf_page": 5,
+    "bbox": [
+      239.27915954589844,
+      198.9439697265625,
+      244.88943481445312,
+      207.31289672851562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "8 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P005-B00143",
+    "paper_id": "R065",
+    "pdf_page": 5,
+    "bbox": [
+      218.52000427246094,
+      190.3739776611328,
+      223.02000427246094,
+      217.6560516357422
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "0 \n \n \n1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P005-B00144",
+    "paper_id": "R065",
+    "pdf_page": 5,
+    "bbox": [
+      135.23255920410156,
+      326.09234619140625,
+      171.58287048339844,
+      338.40185546875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": ")\n,\n3\n(\nj\nx\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P005-B00145",
+    "paper_id": "R065",
+    "pdf_page": 5,
+    "bbox": [
+      178.67999267578125,
+      314.6240234375,
+      184.29026794433594,
+      322.9929504394531
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "8 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P005-B00146",
+    "paper_id": "R065",
+    "pdf_page": 5,
+    "bbox": [
+      250.31747436523438,
+      296.1462097167969,
+      255.92774963378906,
+      304.51513671875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P005-B00147",
+    "paper_id": "R065",
+    "pdf_page": 5,
+    "bbox": [
+      241.0791473388672,
+      331.7840576171875,
+      246.68942260742188,
+      340.1529846191406
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "8 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P005-B00148",
+    "paper_id": "R065",
+    "pdf_page": 5,
+    "bbox": [
+      220.32000732421875,
+      323.2139892578125,
+      224.82000732421875,
+      350.615966796875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "0 \n \n \n1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P005-B00149",
+    "paper_id": "R065",
+    "pdf_page": 5,
+    "bbox": [
+      133.32180786132812,
+      120.4122314453125,
+      169.182861328125,
+      132.72174072265625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": ")\n,\n0\n(\nj\nx\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P005-B00150",
+    "paper_id": "R065",
+    "pdf_page": 5,
+    "bbox": [
+      176.8800048828125,
+      108.94403076171875,
+      182.4902801513672,
+      117.31295013427734
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "8 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P005-B00151",
+    "paper_id": "R065",
+    "pdf_page": 5,
+    "bbox": [
+      250.43771362304688,
+      90.63634490966797,
+      258.17999267578125,
+      99.53662872314453
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "  1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P005-B00152",
+    "paper_id": "R065",
+    "pdf_page": 5,
+    "bbox": [
+      239.27999877929688,
+      126.10406494140625,
+      244.89027404785156,
+      134.47299194335938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "8 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P005-B00153",
+    "paper_id": "R065",
+    "pdf_page": 5,
+    "bbox": [
+      218.52000427246094,
+      117.53400421142578,
+      223.02000427246094,
+      144.9360809326172
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "0 \n \n \n1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P005-B00154",
+    "paper_id": "R065",
+    "pdf_page": 5,
+    "bbox": [
+      133.3171844482422,
+      263.45233154296875,
+      169.42286682128906,
+      275.7618408203125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": ")\n,\n2\n(\nj\nx\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P005-B00155",
+    "paper_id": "R065",
+    "pdf_page": 5,
+    "bbox": [
+      176.8800048828125,
+      251.9840087890625,
+      182.4902801513672,
+      260.3529357910156
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "8 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P005-B00156",
+    "paper_id": "R065",
+    "pdf_page": 5,
+    "bbox": [
+      248.51748657226562,
+      233.62713623046875,
+      254.1277618408203,
+      241.99606323242188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  },
+  {
+    "evidence_id": "R065-P005-B00157",
+    "paper_id": "R065",
+    "pdf_page": 5,
+    "bbox": [
+      239.27915954589844,
+      269.14404296875,
+      244.88943481445312,
+      277.5129699707031
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "8 \n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "references/RM/R065-2010.pdf",
+    "source_sha256": "5c53cc01316e4e67c6b3626ad44a57540d3bbc2f23dc6533a693d6cebd41db85"
+  }
+]

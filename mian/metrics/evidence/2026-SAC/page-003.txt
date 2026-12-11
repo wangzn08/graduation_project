@@ -1,0 +1,46 @@
+Performance Analysis of Parameterizable HQC Hardware Architecture
+3
+ageable. This strategy allows our architecture to achieve superior area-delay
+products while maintaining frequency stability even at maximum widths.
+Contributions The main contributions of this work are as follows:
+1. We present a constant-time, parameterizable hardware implementation of
+HQC targeting FPGAs. The design supports synthesis-time configurability,
+specifically,
+– We introduce a parameter W that represents the width of the datapath,
+which inherently helps is scaling the time and area of the design.
+– Our design supports all three security levels (HQC-1, HQC-3, HQC-5)
+specified in [15].
+2. We implement all three cryptographic primitives, key generation, encapsu-
+lation, and decapsulation, which can operate as standalone modules or as
+a unified architecture with shared components to minimize overall area uti-
+lization.
+3. We propose an improved sparse-dense polynomial multiplication unit that
+achieves up to 67% better performance in terms of Area-Time (AT) product
+compared to the implementations presented in [7,12].
+4. We further propose a faster, improved Fixed-Weight Vector generation mod-
+ule that improves the performance of [12]’s design by 6.7–13× across different
+parameter sets.
+5. Our unified HQC hardware design achieves a 11–35% reduction in AT prod-
+uct compared to previously reported designs, demonstrating superior effi-
+ciency across the performance-area trade-off space.
+6. To support reproducibility, we make our implementation available as open
+source at https://github.com/dbroy-iitk/HQC_SAC.
+1.1
+Paper Organization
+This paper is organized as follows. Section 2 gives a brief background on the
+HQC primitives. Section 3 presents a summary of the works related to HQC.
+Section 4 gives a detailed description of our hardware designs. Section 5 presents
+a comparison of our HQC designs to other existing designs for all primitives.
+Section 6 concludes the paper.
+2
+Preliminaries
+Hamming Quasi-Cyclic (HQC) is a code-based Key Encapsulation Mechanism
+(KEM) that achieves IND-CCA2 security under the hardness assumption of the
+Quasi-Cyclic Syndrome Decoding (QCSD) problem [15]. A distinguishing fea-
+ture of HQC is that, unlike many code-based cryptosystems, it does not rely on
+the indistinguishability of structured codes from random codes. The construc-
+tion follows a standard paradigm: an underlying IND-CPA secure Public Key
+Encryption (PKE) scheme [3] is transformed into an IND-CCA2 secure KEM
+via the HHK transform [17].
+Table 1 presents the HQC parameters that we will use in the rest of the
+paper. We also tabulate the key and ciphertext sizes for reference.

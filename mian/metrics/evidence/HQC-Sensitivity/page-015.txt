@@ -1,0 +1,31 @@
+Goy G. et al.
+15
+(a) with masks set to zero.
+(b) with random masks.
+Figure 8: TVLA of the masked Barrett reduction with mask conversions.
+5.3
+Benchmark of HQC masked implementation
+We performed a series of benchmarks on our masked implementations to compare the
+execution times for different numbers of shares and different security models. We conducted
+these experiments on a laptop equipped with an Intel Core Ultra 7 165U processor (14
+logical CPUs), 16 GB of RAM, a 512 GB SSD, and running a Windows operating system.
+The processor was configured to maintain a fixed frequency of 2.69GHz, ensuring stable
+experimental conditions. To measure executions times, we directly accessed the processor’s
+time-stamp counter unsing the rdtsc instruction, which directly provides the number of
+CPU clock cycles. We compiled our HQC masked implementations using gcc 11.4.0 with
+the -O3 optimization flag. We also performed a series of additionnal benchmark with -O0
+optimization flag, which can be found in Appendix A.
+For each masking order from 0 to 7 (1 to 8 shares) we repeated the experiment 120
+times, preceded by a warm-up step, to obtain an average time for KeyGen, Encaps, and
+Decaps. We did a benchmark for two different HQC implementations with two security
+models, NI and MIMO-SNI, to estimate the impact of increased security on performance.
+The results of the benchmarks are shown in Table 4 for the MIMO-SNI security model and
+in Table 5 for the NI security model. We also provide scaled values, with reference 1 for
+masking order 0, for easier comparison of the impact of masking orders.
+The order-0 masking configuration corresponds to an implementation using a single
+share per variable. While this configuration provides no protection for sensitive variables,
+it serves as a baseline for comparing execution time scaling across implementations with
+masking structures.
+As expected, increasing the security requirements introduces additional performance
+and computational overhead. We observe an overhead of approximately 5 to 10% for the
+MIMO-SNI implementation compared to the NI version. In this performance-security trade-

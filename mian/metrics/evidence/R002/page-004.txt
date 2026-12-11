@@ -1,0 +1,127 @@
+In Figure 3 the implementation of X component for a 
+single row is given. Since there are five rows of five lanes, 
+the X component uses 25 NOT, 25 AND and 25 XOR of 64-
+bit logic gates. The next component, I, implement a XOR 
+operation between the first lane (1599 1536) and the round 
+constant value. These values are fixed and are given from the 
+function specifications. At the end of the round a register is 
+used in order to synchronize the data path. The design needs 
+one clock cycle to operate one round. This means that the 
+hash value will be ready after twenty five clock cycles. The 
+last component is the Truncating component which simply 
+truncates its input data to the hash output desired length. 
+Also applies the inverse procedure of padding, as described 
+previously. 
+ 
+ 
+Figure 3. X component for a single row. 
+ 
+IV. 
+FPGA-BASED DESIGN CONSIDATIONS 
+Some design techniques were proposed in the previous 
+architecture in order to achieve better time performance. So, 
+in this chapter the different implementations according to the 
+proposed techniques are presented. The basic objective was a 
+comparison between the different implementations in order 
+to examine their efficiency in Keccak implementation. For 
+the implementations a device from Virtex-5 family was used. 
+The first technique uses DSPs slices (the implementation 
+is symbolized as Kec_DSP). With this technique better time 
+performance of the FPGA implementations were achieved. 
+The major scope was to examine if this method is 
+appropriate for high throughputs in Keccak implementation. 
+The component’s name is DSP48E [6] and it has an I/O 
+interface with two inputs of 48-bit each of them, one output 
+and also some control signals. The DSP48E could be useful 
+for many digital signal procedures. However, in the proposed 
+implementation the DSP48E was used in order to implement 
+the logic operations which are used by the algorithm. As it is 
+mentioned in previous, the logic operations (NOT, AND and 
+XOR operations) are used in  and  components. So, the 
+VHDL code was modified appropriately in order to 
+implement these functions through DSPs components.  
+In addition, the DSP48E provide the capability for internal 
+pipelining stages. So, it is possible to choose the pipelining 
+mode from one to four pipelining levels. After some 
+experiments three pipelining levels were used. This is 
+because the best tradeoff between area and time performance 
+was achieved. This implementation is symbolized as 
+Kec_DSP2. 
+The next technique which is used is inner pipelining 
+between the rounds of the hash function. This technique is 
+utilized in order to reduce the critical path; so a better time 
+performance it will have achieved by the design. After some 
+measurements a positive edge triggered register between  
+and X components is used. Now the design has two 
+pipelining levels. This implementation is symbolized as 
+Kec_Pip. 
+In the last design some instructions by the Xilinx's [9] are 
+adopted for high performance designs. According to Xilinx 
+rules a FPGA design should used only synchronized control 
+signals. In addition, the control signals such as reset signals 
+should avoided (when is possible). Resets signals were used 
+only were really necessary and also all control signals into 
+counters 
+and 
+registers 
+were 
+synchronized. 
+The 
+implementation in this case is symbolized as Kec_Sync. 
+ 
+V. 
+SYNTHESIS RESULTS 
+The designs were implemented and synthesized with 
+Xilinx ISE 11 tool. The target FPGA device was 
+XC5VSX240T-2FF1738. The measurements were focused in 
+design output throughput and the consumed FPGA area 
+resources. In Table 1 the measurements results from the 
+proposed architectures are shown. In DSP implementations 
+were used 201 DSP48E components. For the throughput 
+measurement a 512-bit data output was used. 
+ 
+TABLE I.  
+EXPERIMENTAL RESULTS 
+Device: XC5VSX240T - 2FF1738 
+Architectures 
+Slices 
+Clock 
+Cycles 
+Freq 
+(MHz) 
+Throughput 
+(Gbps) 
+Keccak 
+2573 
+25 
+285 
+5,70 
+Kec_DSP 
+3176 
+25 
+58 
+1,16 
+Kec_DSP2 
+3009 
+384 
+334 
+0,43 
+Kec_Pip 
+2326 
+49 
+306 
+3,12 
+Kec_Sync 
+2517 
+25 
+278 
+5,56 
+ 
+In first row the measurements the FPGA resources of the 
+hardware implementation (Figure 1) are shown. This design 
+achieves a maximum operating frequency at 258 MHz. With 
+output of 512-bit per 25 clock cycles gives a throughput of 
+790
+651
+651
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 11:04:12 UTC from IEEE Xplore.  Restrictions apply. 

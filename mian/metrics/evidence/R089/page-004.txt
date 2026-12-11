@@ -1,0 +1,244 @@
+B.
+Block turbo decoder prototype
+block turbo decoding speed [4]. The idea is to use several
+A system level design flow using SystemC language
+elementary decoders in parallel that correct different rows or
+was applied to validate the elementary decoder description
+columns independently. An appropriate data organization of
+and to simultaneously involve hardware and software design
+the memory allows simultaneous reading of the required
+elements [11]. The SystemC description of the elementary
+symbols by all the decoders. This approach can be applied
+decoder functional blocks was synthesized with SystemC
+in our architecture. The RS elementary decoder is duplicated
+Compiler tool from Synopsys and then integrated into a
+and a Nios processor
+is used to
+organize the symbol
+Stratix EPi S40 FPGA device by the Altera Quartus® 1
+communication between the memory and the decoders. In
+design software. The RS block turbo decoder features are:
+this case, several elementary decoders can be integrated into
+31 codeword length, 8 iterations and single error correction
+a Stratix EPIS40 device. Moreover, high-density FPGA
+powers. In fact, the same elementary decoder is used for the
+devices can be used for high-speed block turbo decoding.
+sixteen
+half-iterations
+of
+the
+decoding
+process.
+The
+CONCLUSION
+reconstruction of the 31 x 31 m_ary symbols matrix between
+A
+block
+turbo
+decoder
+architecture
+using
+Reed-
+each decoding is carried out by the Nios processor that
+Solomon (31,29,3) component codes with a single error
+assigned four memory blocks of 24,025 bits. Table 2 gives
+correction power has been presented in this paper. This
+complexity and characteristics of the different blocks of the
+architecture
+consists
+of two
+design
+innovations:
+novel
+elementary RS decoder (31,29,3).
+1998 and 4563
+logic
+implementation of the key equation solver for the algebraic
+elements
+are necessary
+for the integration of the three
+decoding of Reed-Solomon codes and iterative soft input
+functional
+blocks
+and the
+control unit respectively. A
+soft output decoding of Reed-Solomon product code. To the
+complexity
+comparison
+with
+a
+block
+turbo
+decoder
+authors' knowledge, this is the first published architecture
+architecture using BCH (128,120,4)
+can be
+done. The
+implementing a Reed-Solomon block turbo decoder. This
+number of logic
+elements
+increases by
+13
+00
+for the
+family of error correction coding
+is
+a very promising
+elementary RS decoder (31,29,3). On the other hand, the
+solution especially for high code rate applications. In fact,
+number
+of memory
+bits
+decreases
+by
+67 %
+for
+the
+many potential applications such as optical transmission,
+elementary RS
+decoder
+(31,29,3).
+This
+result
+is
+very
+data storage and mobile communications, can benefit from
+interesting from the architecture point of view because it
+this new class of block turbo code. Moreover, architectural
+allows a considerable reduction in memory complexity.
+solutions
+are
+currently
+investigated
+for
+increasing
+the
+FPGA device:
+block turbo decoder
+number of
+throughput of our block turbo decoder. The objective is to
+StratixEPlS40F780C5
+functions
+logic elements
+design parallel turbo decoding of product code for gigabit
+reception block
+syndrome
+49
+per second applications.
+reception block
+sydoe4
+least reliable bits
+288
+REFERENCES
+test pattern processing
+640
+[1]
+C. Berrou, A. Glavieux, P. Thitimajshima, Near Shannon limit error
+test
+PGZ algorithm
+correcting coding and decoding: Turbo Codes, IEEE International
+processing
+block
+pattern
+error value
+88
+Conference on Communication ICC93, vol. 2/3, May 1993.
+processing block
+pattern
+error value
+decoding
+codeword
+41
+[2]
+R. Pyndiah, A. Glavieux, A. Picart, S. Jacq, Near optimum decoding
+wdand w, selection
+430
+ofproduct codes, GLOBECOM94, November 1994.
+reliw6,abiWcSelty
+iv
+4372
+[3]
+S. Kerouedan, P. Adde, R. Pyndiah, How we implemented Block
+reliability
+372
+Turbo Codes, Annals of Telecommunication, Vol. 56, N° 7-8, pp.
+transmission block
+extrinsic information
+62
+447-454, July-August 2001.
+codeword correction
+28
+[4]
+J. Cuevas, P. Adde, S. Kerouedan, R. Pyndiah, New architecture for
+Nios processor: 32-bits data
+4563
+high data rate turbo decoding ofproduct codes, GLOBECOM 2002,
+paths and 16-bits instruction set
+pp. 139-143, November 2002.
+decoder complexityl|
+6561 / 41,250 (16 %)
+[5]
+R. Pyndiah, P. Adde, R. Zhou, Block Turbo Codes: Ten years later,
+L____________IEE Seminar on Sparse Graph Codes, October 2004.
+FPGA device:
+block turbo decoder
+number of
+[6]
+R. Zhou, A. Picart, R. Pyndiah, A. Goalic, Reliable transmission with
+StratixEPiS40F780C5
+functions
+memory bits
+low
+complexity
+Reed Solomon
+block
+turbo
+codes,
+ISWCS
+memory unit
+Galois field ROM
+32 x 5 x 2
+Conference, pp 193-197, September 2004.
+symbols-codeword RAM
+6 x 31 x 5 x 5
+[7]
+P. Elias, Error-free coding, IRE Trans. on Inf. Theory, vol. IT-4, pp.
+boot germs monitor
+2,000 x 8
+29-37, September 1954.
+control unit
+blockturbodecoderRAM 4x31x3lx5x5
+[8]
+D. Chase, A class of algorithms for decoding block codes with
+Nios processor CPU
+123,136
+channel measurement information, IEEE Trans. Inform. Theory, vol
+decoder complexityl|
+240,206 / 3,423,744 (7 %)
+IT-18, pp 170-182, January 1972.
+Table 2:
+Complexity of the block turbo decoder (31,29,3)2
+[9]
+W. W. Peterson, Encoding and error correcting procedures for the
+Table2'
+CmlxtofteboktrBose-Chaudhuri codes, IRE Transf. Theory, vol IT-6, pp. 459-470,
+The clock frequency of the Nios processor is 100 MHz
+September 1960.
+but the data system bus transfer throughput between the
+[10] E. R. Berlekiamp, Algebraic C.oding Theorie, revised edition, Aegean
+processor and the hardware blocks iS 25 Mbps. However,
+PakPes
+94
+'
+[11]
+E. Piriou C. Jego, P. Adde, M. Jezequel, System level design using
+specific
+applications
+require
+high-speed
+decoders.
+SystemC: a case study of block turbo decoder, XIX Conference on
+Innovative solutions have been proposed for increasing the
+DCIS2004, November 2004.
+3685
+Authorized licensed use limited to: Southeast University. Downloaded on December 11,2026 at 11:07:09 UTC from IEEE Xplore.  Restrictions apply. 

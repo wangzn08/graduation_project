@@ -1,0 +1,3622 @@
+[
+  {
+    "evidence_id": "2024-HOST-P001-B00001",
+    "paper_id": "2024-HOST",
+    "pdf_page": 1,
+    "bbox": [
+      65.17552947998047,
+      190.74298095703125,
+      301.81787109375,
+      387.2044372558594
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Abstract—In this work, we present the ﬁrst high-performance\nyet compact RTL design of the HQC cryptographic algorithm,\nfully compatible with the last speciﬁcation revision of April 2023,\nwhich added implicit rejection calling. Our design improves on\nthe state of the art of the specialized polynomial multipliers and\nReed-Solomon/Reed-Muller decoder components, which take the\nlargest share of the HQC computation time. Furthermore, we\ncompare the efﬁciency of the sparse polynomial sampler proposed\nby the HQC team with different approaches proposed by the\nresearch community. We benchmarked our design employing\nthe Xilinx Artix-7 FPGA line, selected by the US NIST as\nthe reference benchmarking platform for post-quantum cipher\nimplementation. We report improvements in the latency for\nkeygen, encapsulation, and decapsulation operations between\n1.58× and 2.93×, and efﬁciency improvements (in terms of\nexecution time per hardware resources) from 1.23× to 1.62×,\nwith respect to the current state of the art RTL implementations\nof HQC components. When compared with the speciﬁcation\ncompliant HLS implementation provided by the HQC team, we\nachieve speedups between 7.41× and 10.67×, and improve the\noverall efﬁciency by a factor between 6.05× and 10.98×.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P001-B00002",
+    "paper_id": "2024-HOST",
+    "pdf_page": 1,
+    "bbox": [
+      65.18060302734375,
+      430.24810791015625,
+      301.8359375,
+      665.0093994140625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Post-quantum cryptosystems have been the subject of a\nsigniﬁcant amount of research, both in terms of their math-\nematical design and concrete realization. This interest was\ndriven by the large amount of effort put into the engineering\nof large scale quantum computers which, besides providing\nsubstantial speedups in useful computations, would also break\nwell established asymmetric cryptographic primitives relying\non the hardness of the discrete logarithm problem and the\ninteger factorization problem. To this end, the US National\nInstitute of Standards and Technology (NIST) started the\nPost-Quantum Cryptography (PQC) standardization process,\naiming to assess and select the most promising asymmetric\ncryptographic algorithms based on different classes of compu-\ntationally hard problems not easily solvable even by quantum\ncomputers. Through two rounds of this evaluation process,\nNIST selected seven ﬁnalists and eight alternate candidates,\nwhich were then thinned down to two standard candidates and\nfour alternates for a ﬁnal round and possible standardization.\nNotably NTRU [1], [2], one among the said ﬁnalists, was\nadopted by Google to secure its internal cloud communi-\ncations [3], [4]. The current NIST standardization-elected\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P001-B00003",
+    "paper_id": "2024-HOST",
+    "pdf_page": 1,
+    "bbox": [
+      313.08544921875,
+      192.1495361328125,
+      549.7275390625,
+      348.0369567871094
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "candidate Key Encapsulation Method (KEM) is Kyber [5],\na lattice-based cryptosystem, while selected four alternates\nrelying on different computationally hard problems to obtain\nresilience against potentially disruptive attacks on lattice-based\ncryptosystems. Nonetheless, a polynomial-time cryptanalytic\nattack eliminated SIKE, leaving only three KEMs that are\nbased on the hardness of the syndrome decoding problem, i.e.,\nClassic McEliece [6], BIKE [7] and HQC [8]. Among these,\nonly HQC exhibits a security proof based on a polynomial\nreduction of the solution of a computationally hard problem to\nthe breaking of the cryptosystem. In particular, any successful\nbreak of HQC implies a faster way to solve the syndrome\ndecoding problem on a random Quasi-Cyclic (QC) code of\nrate 1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P001-B00004",
+    "paper_id": "2024-HOST",
+    "pdf_page": 1,
+    "bbox": [
+      313.08612060546875,
+      338.63720703125,
+      549.73583984375,
+      663.5472412109375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2. By contrast, Classic McEliece relies on an additional\nassumption, namely the indistinguishability of a hidden Goppa\ncode from a random code, while BIKE relies on the indis-\ntinguishability of a hidden QC-MDPC code from a random\nQC code (no proof that link them to computationally hard\nproblems is known).\nHamming Quasi-Cyclic (HQC) [8] is\na code-based IND-CCA secure KEM whose security relies\non the syndrome decoding problem for QC codes. It is\nobtained by applying the Hofheinz-H¨ovelmanns-Kiltz (HHK)\ntransform [9] to an IND-CPA public-key encryption scheme,\nwhich is denoted as HQC.PKE. Only in recent times HQC\nreceived some research effort on efﬁcient hardware implemen-\ntations, particularly to accelerate the polynomial multiplication\noperation [10] or the sample of random polynomials [11]. For\nthe complete design of the algorithm updated to the speciﬁ-\ncation submitted for the third selection round, apart from the\nearly designs resulting from the High Level Synthesis (HLS)\nprovided by the HQC authors [12], the ﬁrst design described at\nRegister Transfer Level (RTL) is presented in [13]. Moreover,\nthe hardware/software co-design in [14] provides a RISC-\nV instruction set extension to accelerate various algorithms\ncomposing the cryptographic scheme.\nContributions. We present the ﬁrst constant-time hardware\ndesign at the Register Transfer Level (RTL) of the HQC\nKEM, fully compliant with the latest speciﬁcation of April\n30th, 2023. In doing so, our contributions are the follow-\ning: i) we provide the ﬁrst, fully detailed design, of the\nReed-Solomon/Reed-Muller concatenated code encoder and\ndecoder, the most demanding operation in HQC.PKE de-\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P001-B00005",
+    "paper_id": "2024-HOST",
+    "pdf_page": 1,
+    "bbox": [
+      57.240638732910156,
+      763.817138671875,
+      316.7414245605469,
+      774.7401123046875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "431\n979-8-3503-7394-3/24/$31.00 ©2024 IEEE\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P001-B00006",
+    "paper_id": "2024-HOST",
+    "pdf_page": 1,
+    "bbox": [
+      11.0,
+      166.93630981445312,
+      19.0,
+      732.0
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2024 IEEE International Symposium on Hardware Oriented Security and Trust (HOST) | 979-8-3503-7394-3/24/$31.00 ©2024 IEEE | DOI: 10.1109/HOST55342.2024.10545409\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P002-B00007",
+    "paper_id": "2024-HOST",
+    "pdf_page": 2,
+    "bbox": [
+      65.1436996459961,
+      43.01930236816406,
+      299.99224853515625,
+      186.53680419921875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "cryption, tailored to the cryptographic-size code parameters\nrequired in HQC, ii) we design a ﬂexible architecture for\nthe speciﬁc binary polynomial arithmetic, iii) we report a\nnew approach implementing the critical modulo operation in\nthe hardware design of the sampling algorithm for sparse\npolynomials introduced in the latest revision of the ofﬁcial\nHQC speciﬁcation [8] that does not require Digital Signal\nProcessing (DSP) units, and compare it with other techniques\nproposed by the research community, and iv) we propose a\nsimple modiﬁcation to the HQC speciﬁcation which, without\nany security loss, improves the latency in our designs across\nall primitives between 32% (hqc128) and 13% (hqc256), but\nsoftware implementations would also gain some beneﬁts.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P002-B00008",
+    "paper_id": "2024-HOST",
+    "pdf_page": 2,
+    "bbox": [
+      65.13996887207031,
+      188.52552795410156,
+      299.9921875,
+      320.9942932128906
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Our design is intended for deployment on an ASIC target,\nhowever, to provide a fair efﬁciency comparison to the current\nstate of the art, we report the results of our benchmarks on the\nXilinx Artix-7 FPGA series, which was chosen by NIST as\nthe reference platform for hardware development. We achieve\na speedup between 1.58× and 2.93× with respect to the fastest\nRTL solution in the current state of the art, and between\n7.41× and 10.67× when compared with the HLS realization\nproposed by the HQC team. Concerning efﬁciency in terms\nof area-time product, we obtain gains in the 1.23× to 1.62×\nrange against the current RTL implementations, and between\n6.05× and 10.98× against the current HLS implementations.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P002-B00009",
+    "paper_id": "2024-HOST",
+    "pdf_page": 2,
+    "bbox": [
+      65.14409637451172,
+      344.83709716796875,
+      299.99365234375,
+      488.3555603027344
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The main characteristic of HQC is the use of two linear\ncodes, a (quasi-cyclic) random one providing the security\nof the scheme, and a ﬁxed public one with an efﬁcient\ndecoding algorithm and high correction capacity. HQC uses\nthe public code to encode a small random string, from which\nthe shared session key is derived, and employ the secret key to\n(intentionally) corrupt the resulting codeword way beyond the\nerror-correcting capability of the public code. Only the agent\nwho has generated the cryptographic key pair can reduce the\ncorruption and retrieve the original message. In the following,\nwe detail the structure of the HQC.KEM, starting from the\nunderlying HQC.PKE primitives, and describing how the HHK\ntransformation [9] is applied to it to obtain the full KEM.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P002-B00010",
+    "paper_id": "2024-HOST",
+    "pdf_page": 2,
+    "bbox": [
+      65.13987731933594,
+      489.880859375,
+      299.9930725097656,
+      634.236083984375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Let F2 be the binary ﬁnite ﬁeld, and R be the polynomial\nring F2[x]/⟨xp −1⟩, where p > 3 is a prime number such that\nord2(p) = p −1. In this way xp −1 ∈F2[x] admits only two\nirreducible factors (mod p) and mathematical attacks based\non the ring structure are thwarted. Given an element a ∈R,\nwe denote its Hamming weight (i.e., the number of non-zero\nbinary coefﬁcients) as ω(a). The set containing all polynomials\nin R with Hamming weight w ≥1, is denoted as Rw. We\nconsider a polynomial a = a0 + a1x + . . . + ap−1xp−1 ∈R\nas a p-dimensional binary vector composed by its coefﬁcients\nlisted in the little-endian format (i.e., from the constant term\na0 onwards) and denote it with a lowercase bold letter:\na = [a0, a1, . . . , ap−1] ∈Fp\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P002-B00011",
+    "paper_id": "2024-HOST",
+    "pdf_page": 2,
+    "bbox": [
+      65.14308166503906,
+      624.5387573242188,
+      299.99298095703125,
+      667.5430297851562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2. While the addition of two\npolynomials a, b ∈R corresponds to a component-wise\nBoolean xor between their vector representations (i.e., ai⊕bi,\n0 ≤i < p), it is useful to note that the vector representation\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P002-B00012",
+    "paper_id": "2024-HOST",
+    "pdf_page": 2,
+    "bbox": [
+      311.17138671875,
+      42.46522521972656,
+      514.74609375,
+      73.15928649902344
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Algorithm 1 HQC.PKE-KEYGEN\nRequire: None\nEnsure: pk = (ϕ ∈{0, 1}320 , s ∈R) sk = σ ∈{0, 1}320\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P002-B00013",
+    "paper_id": "2024-HOST",
+    "pdf_page": 2,
+    "bbox": [
+      315.43499755859375,
+      76.407958984375,
+      346.33935546875,
+      84.97786712646484
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1: (σ, ϕ)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P002-B00014",
+    "paper_id": "2024-HOST",
+    "pdf_page": 2,
+    "bbox": [
+      348.7395935058594,
+      72.421142578125,
+      433.4013366699219,
+      84.79525756835938
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "$←{0, 1}320 × {0, 1}320\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P002-B00015",
+    "paper_id": "2024-HOST",
+    "pdf_page": 2,
+    "bbox": [
+      315.43499755859375,
+      85.63397216796875,
+      445.8626403808594,
+      122.11430358886719
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2: h ←CSPRNG(ϕ, R)\n3: (x, y) ←CSPRNG(σ, Rw × Rw)\n4: s ←x + h · y\n5: return pk = (ϕ, s), sk = σ\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P002-B00016",
+    "paper_id": "2024-HOST",
+    "pdf_page": 2,
+    "bbox": [
+      311.17138671875,
+      132.9107208251953,
+      439.8885192871094,
+      142.3883514404297
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Algorithm 2 HQC.PKE-ENCRYPT\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P002-B00017",
+    "paper_id": "2024-HOST",
+    "pdf_page": 2,
+    "bbox": [
+      311.17138671875,
+      143.63812255859375,
+      525.3743896484375,
+      156.4272918701172
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Require: pk=(ϕ∈{0, 1}320 , s∈R), m∈{0, 1}k, θ∈{0, 1}512\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P002-B00018",
+    "paper_id": "2024-HOST",
+    "pdf_page": 2,
+    "bbox": [
+      315.4360046386719,
+      156.85089111328125,
+      493.6043395996094,
+      211.75413513183594
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2\n)\n1: (e, ra, rb) ←CSPRNG(θ, Rwe × Rwr × Rwr)\n2: h ←CSPRNG(ϕ, R)\n3: u ←ra + h · rb\n4: v ←ENCODEG(m) + TRUNC (s · rb + e)\n5: return ctx = (u, v)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P002-B00019",
+    "paper_id": "2024-HOST",
+    "pdf_page": 2,
+    "bbox": [
+      311.1730651855469,
+      233.08090209960938,
+      545.4689331054688,
+      265.1453857421875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "j+k≡i mod p(aj and bk), with i, j, k ∈{0, 1, . . . , p −1}.\nA [n, k, d] binary linear (forward error-correcting) code C\nis deﬁned as a subspace of Fn\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P002-B00020",
+    "paper_id": "2024-HOST",
+    "pdf_page": 2,
+    "bbox": [
+      311.1712646484375,
+      255.5777130126953,
+      546.0206298828125,
+      298.69384765625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2 of dimension k, where any\ntwo (row) vectors differ by at least d coordinates (thus, d\nis also known as the minimum distance of C). We denote\nwith G ∈Fk×n\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P002-B00021",
+    "paper_id": "2024-HOST",
+    "pdf_page": 2,
+    "bbox": [
+      311.1715087890625,
+      289.37432861328125,
+      546.0079345703125,
+      310.0117492675781
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2\nthe generator matrix of the code, which\nallows to generate all the 2k codewords c ∈C ⊂Fn\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P002-B00022",
+    "paper_id": "2024-HOST",
+    "pdf_page": 2,
+    "bbox": [
+      311.1707458496094,
+      300.55718994140625,
+      546.0155029296875,
+      321.0594482421875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2 from\nthe information words m ∈Fk\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P002-B00023",
+    "paper_id": "2024-HOST",
+    "pdf_page": 2,
+    "bbox": [
+      433.5069885253906,
+      311.2789001464844,
+      472.51861572265625,
+      323.3726501464844
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2 as C =\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P002-B00024",
+    "paper_id": "2024-HOST",
+    "pdf_page": 2,
+    "bbox": [
+      533.6638793945312,
+      314.524169921875,
+      537.3756713867188,
+      321.0475769042969
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P002-B00025",
+    "paper_id": "2024-HOST",
+    "pdf_page": 2,
+    "bbox": [
+      311.1710510253906,
+      324.73492431640625,
+      546.0130615234375,
+      345.3732604980469
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2\nthe parity-check matrix\nof C such that C =\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P002-B00026",
+    "paper_id": "2024-HOST",
+    "pdf_page": 2,
+    "bbox": [
+      429.07879638671875,
+      332.2893981933594,
+      478.7232360839844,
+      347.0892028808594
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2 | HcT = 0\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P002-B00027",
+    "paper_id": "2024-HOST",
+    "pdf_page": 2,
+    "bbox": [
+      374.2156982421875,
+      344.7857360839844,
+      433.0949401855469,
+      357.1758117675781
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2\nof v ∈Fn\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P002-B00028",
+    "paper_id": "2024-HOST",
+    "pdf_page": 2,
+    "bbox": [
+      311.17083740234375,
+      347.2353820800781,
+      546.0128173828125,
+      368.1988525390625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2 with respect to H the result\nof HvT for a generic v ∈Fn\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P002-B00029",
+    "paper_id": "2024-HOST",
+    "pdf_page": 2,
+    "bbox": [
+      311.16937255859375,
+      358.8795166015625,
+      546.0196533203125,
+      580.5946044921875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2.\nHQC uses a random quasi-cyclic [2p, p, d] code with a\npublic parity-check matrix H = [Ip | rot(h)]. Ip is the p × p\nidentity matrix, while rot(h) is the p × p matrix obtained\nfrom the juxtaposition of the column vector h representing\nthe binary coefﬁcients of a random polynomial h ∈R, and a\nsequence of columns each of which obtained through a vertical\nrotation of the previous one by one cell. The public ﬁxed\ncode is generated by the concatenation of a shortened Reed-\nSolomon (RS) [ne, ke, de] (external) code with a duplicated\nReed-Muller (RM) [ni, ki, di] (internal) code, thus its length,\ndimension and minimum distance are [neni, keki, dedi]. In the\nfollowing, we denote the publicly known RS-RM generator\nmatrix as G. We denote as CSPRNG(η, S) the procedure to\npick an item from the set S applying a statistically uniform\nsampling strategy that makes use of a Cryptographically\nSecure PseudoRandom Number Generator (CSPRNG), which\nin turn takes as input a seed η ∈{0, 1}l , l ≥1. In particular,\nin HQC, the SHAKE256 algorithm, from the SHA-3 NIST\nstandard [15], is used to implement the CSPRNG.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P002-B00030",
+    "paper_id": "2024-HOST",
+    "pdf_page": 2,
+    "bbox": [
+      311.1720886230469,
+      602.1732177734375,
+      546.02294921875,
+      667.5430297851562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The key generation procedure of HQC.PKE (Algorithm 1)\nstarts by sampling two random seeds σ and ϕ of 320 bits each.\nϕ is used to sample the parity-check matrix of the random QC\ncode H = [Ip, rot(h)], using a random polynomial h sampled\nfrom R. The seed σ is used to sample the secret polynomials\nx and y, both with ﬁxed Hamming weight ω(x) = ω(y) =\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P003-B00031",
+    "paper_id": "2024-HOST",
+    "pdf_page": 3,
+    "bbox": [
+      65.1436996459961,
+      42.46522521972656,
+      194.03826904296875,
+      51.94285202026367
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Algorithm 3 HQC.PKE-DECRYPT\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P003-B00032",
+    "paper_id": "2024-HOST",
+    "pdf_page": 3,
+    "bbox": [
+      65.1436996459961,
+      55.06842803955078,
+      260.7393798828125,
+      65.70219421386719
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Require: sk = σ ∈{0, 1}320, ctx = (u ∈R, v ∈Fneni\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P003-B00033",
+    "paper_id": "2024-HOST",
+    "pdf_page": 3,
+    "bbox": [
+      65.14433288574219,
+      56.8997802734375,
+      265.021240234375,
+      75.67308044433594
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2\n)\nEnsure: m′ ∈{0, 1}k\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P003-B00034",
+    "paper_id": "2024-HOST",
+    "pdf_page": 3,
+    "bbox": [
+      69.4083023071289,
+      76.1263427734375,
+      248.9441680908203,
+      103.35795593261719
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1: (x, y) ←CSPRNG(σ, Rw × Rw)\n2: m′ ←DECODEG(TRUNC([v∥0p−neni] −u · y))\n3: return m′\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P003-B00035",
+    "paper_id": "2024-HOST",
+    "pdf_page": 3,
+    "bbox": [
+      65.14163970947266,
+      184.19630432128906,
+      299.9945068359375,
+      339.0312194824219
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The HQC.PKE encryption procedure (Algorithm 2) receives\nas input the public key (ϕ, s), the random message m to be\ntransmitted, encoded with k ∈{128, 192, 256} bits, and a 512-\nbit public salt θ employed to randomize the ciphertext and\nachieve the IND-CPA property. Three random polynomials\ne, ra, rb ∈R, are randomly sampled using the seed θ such\nthat ω(e) = we and ω(ra) = ω(rb) = wr. The parity-check\nmatrix H is regenerated from the public seed ϕ and used to\ncompute the syndrome polynomial u of the bit vector [ra | rb]\nas u ←ra+h·rb ⇔u = H[ra | rb]⊤. The codeword resulting\nfrom the encoding of the message m with the public RS-RM\ncode with generator matrix G is then corrupted adding the ﬁrst\nneni bits of the p bits obtained from the s · rb + e operation\n(p > neni). The resulting vector v ∈Fneni\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P003-B00036",
+    "paper_id": "2024-HOST",
+    "pdf_page": 3,
+    "bbox": [
+      65.14366912841797,
+      329.57666015625,
+      299.98480224609375,
+      372.5802001953125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2\ncannot be used\nto obtain m using the public RS-RM decoding algorithm\nalone, since we added far more error bits than its maximum\ncorrecting capability. The ciphertext is deﬁned as (u, v).\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P003-B00037",
+    "paper_id": "2024-HOST",
+    "pdf_page": 3,
+    "bbox": [
+      65.1455307006836,
+      378.513671875,
+      299.9736633300781,
+      399.1510925292969
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The HQC.PKE decryption algorithm (Algorithm 3) starts\nby expanding the secret vector [x | y] ∈F2p\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P003-B00038",
+    "paper_id": "2024-HOST",
+    "pdf_page": 3,
+    "bbox": [
+      65.1420669555664,
+      389.6949462890625,
+      299.9963684082031,
+      667.4078369140625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2\nfrom the\nsecret key sk = σ and subtracts from the polynomial de-\nrived from the second component v of the ciphertext, v,\nthe product of the ﬁrst one u, by the second element of\nthe secret vector y. The resulting quantity, v −u · y can\nbe shown to be close to a codeword of the RS-RM public\ncode G as v −u · y = mG + (s · rb + e −h · rb · y −ra · y),\nand, since h · y = s −x from the keygen algorithm, we\nhave: mG + (s · rb + e −s · rb + x · rb −ra · y) = mG +\n(e + x · rb −ra · y). Subsequently, the errors added to the\ncodeword mG are removed by applying the RS-RM decoding\nalgorithm for the given generation matrix G, and the original\nmessage is derived. The HQC.PKE parameters (i.e., p, w,\nwe, wr, ni, ne, ki, ke, di, de, with k = kike) are tuned\nso that this decoding action has a negligible failure rate.\nIn the call for post-quantum cryptographic schemes, NIST\nprovided a security level classiﬁcation to categorize each\ncipher. Speciﬁcally, security levels 1, 3, and 5 correspond to\nthe lowest computational efforts needed to derive the secret\nkey of AES-128, AES-192, AES-256 via the best classical\nand quantum cryptanalytic attacks, respectively. The designers\nof HQC provided parameters for the cryptosystem, reported in\ntable Table I, so that the decryption failures take place with a\nprobability of 2−λ, where λ is the bit-length of the key of the\nAES cipher considered at the corresponding security level.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P003-B00039",
+    "paper_id": "2024-HOST",
+    "pdf_page": 3,
+    "bbox": [
+      313.6597900390625,
+      78.6958999633789,
+      543.0591430664062,
+      104.9359130859375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Sec. Param.\nPublic concatenated code\nPolynomial ring R\nDFR\nlevel\nset\nReed-Solomon Reed-Muller\np\nw\nwe=wr\n1\nhqc128\n[46, 16, 31]\n[384, 8, 192] 17669 66\n75\n2−128\n",
+    "overlapping_table_regions": [
+      "2024-HOST-P003-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P003-B00040",
+    "paper_id": "2024-HOST",
+    "pdf_page": 3,
+    "bbox": [
+      318.8334045410156,
+      104.70807647705078,
+      543.0591430664062,
+      113.66156005859375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "3\nhqc192\n[56, 24, 33]\n[640, 8, 320] 35851 100\n114\n2−192\n",
+    "overlapping_table_regions": [
+      "2024-HOST-P003-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P003-B00041",
+    "paper_id": "2024-HOST",
+    "pdf_page": 3,
+    "bbox": [
+      318.8334045410156,
+      113.43378448486328,
+      543.0591430664062,
+      122.38702392578125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "5\nhqc256\n[90, 32, 59]\n[640, 8, 320] 57637 131\n149\n2−256\n",
+    "overlapping_table_regions": [
+      "2024-HOST-P003-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P003-B00042",
+    "paper_id": "2024-HOST",
+    "pdf_page": 3,
+    "bbox": [
+      311.17138671875,
+      130.07081604003906,
+      461.160400390625,
+      139.54844665527344
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Algorithm 4 HQC.KEM-ENCAPSULATE\n",
+    "overlapping_table_regions": [
+      "2024-HOST-P003-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P003-B00043",
+    "paper_id": "2024-HOST",
+    "pdf_page": 3,
+    "bbox": [
+      311.16998291015625,
+      140.51849365234375,
+      448.9582214355469,
+      162.9657440185547
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Require: pk = (ϕ ∈{0, 1}320 , s ∈R)\nEnsure: ctx=(u∈R, v∈Fneni\n",
+    "overlapping_table_regions": [
+      "2024-HOST-P003-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P003-B00044",
+    "paper_id": "2024-HOST",
+    "pdf_page": 3,
+    "bbox": [
+      402.83660888671875,
+      152.44232177734375,
+      524.8486938476562,
+      164.1514434814453
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2\n, salt∈{0, 1}128), K∈{0, 1}512\n",
+    "overlapping_table_regions": [
+      "2024-HOST-P003-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P003-B00045",
+    "paper_id": "2024-HOST",
+    "pdf_page": 3,
+    "bbox": [
+      315.4360046386719,
+      166.2490234375,
+      333.6988525390625,
+      174.81893920898438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1: m\n",
+    "overlapping_table_regions": [
+      "2024-HOST-P003-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P003-B00046",
+    "paper_id": "2024-HOST",
+    "pdf_page": 3,
+    "bbox": [
+      336.0946044921875,
+      163.68511962890625,
+      389.1412353515625,
+      175.0514373779297
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "$←{0, 1}k, salt\n",
+    "overlapping_table_regions": [
+      "2024-HOST-P003-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P003-B00047",
+    "paper_id": "2024-HOST",
+    "pdf_page": 3,
+    "bbox": [
+      391.534912109375,
+      163.68511962890625,
+      433.8719482421875,
+      174.63632202148438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "$←{0, 1}128\n",
+    "overlapping_table_regions": [
+      "2024-HOST-P003-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P003-B00048",
+    "paper_id": "2024-HOST",
+    "pdf_page": 3,
+    "bbox": [
+      315.4360046386719,
+      175.4749755859375,
+      471.13629150390625,
+      211.9554901123047
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2: θ ←HASH-G(m∥ϕ∥salt)\n3: (u, v) ←HQC.PKE-ENCRYPT(pk, m, θ)\n4: K ←HASH-K(m∥u∥v)\n5: return ctx = (u, v, salt), K\n",
+    "overlapping_table_regions": [
+      "2024-HOST-P003-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P003-B00049",
+    "paper_id": "2024-HOST",
+    "pdf_page": 3,
+    "bbox": [
+      311.17138671875,
+      222.75184631347656,
+      461.3463134765625,
+      232.22947692871094
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Algorithm 5 HQC.KEM-DECAPSULATE\n",
+    "overlapping_table_regions": [
+      "2024-HOST-P003-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P003-B00050",
+    "paper_id": "2024-HOST",
+    "pdf_page": 3,
+    "bbox": [
+      311.1704406738281,
+      235.43621826171875,
+      522.3568115234375,
+      265.6473083496094
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2\n, salt∈{0, 1}128),\nsk=(σ∈{0, 1}320 , δ∈{0, 1}k), pk=(ϕ∈{0, 1}320 , s∈R)\nEnsure: K ∈{0, 1}512\n",
+    "overlapping_table_regions": [
+      "2024-HOST-P003-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P003-B00051",
+    "paper_id": "2024-HOST",
+    "pdf_page": 3,
+    "bbox": [
+      315.43499755859375,
+      262.5369873046875,
+      468.7157287597656,
+      348.6813049316406
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1: m′ ←HQC.PKE-DECRYPT(sk, (u, v))\n2: θ′ ←HASH-G(m′∥ϕ∥salt)\n3: ctx′ ←HQC.PKE-ENCRYPT(pk, m′, θ′)\n4: if ctx ̸= ctx′ then\n5:\nK′ ←HASH-K(δ∥ctx)\n6: else\n7:\nK′ ←HASH-K(m′∥ctx)\n8: end if\n9: return K′\n",
+    "overlapping_table_regions": [
+      "2024-HOST-P003-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P003-B00052",
+    "paper_id": "2024-HOST",
+    "pdf_page": 3,
+    "bbox": [
+      311.1695251464844,
+      377.00482177734375,
+      546.0189819335938,
+      520.6585083007812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The HQC.KEM is obtained wrapping the HQC.PKE with\nthe HHK transformation [9] which, from a functional stand-\npoint, feeds the HQC.PKE with a random message, from\nwhich the secret to be employed as a session key K is derived,\nand adds to the ciphertext additional information which allows\nto check if a decryption error took place. In this case, to\navoid information leakage, the construction emits a random\nstring, deterministically derived with a CSPRNG from the\nciphertext and a secret seed stored with the private key. As\na consequence, the key generation of HQC.KEM matches the\none of HQC.PKE, save for the generation of an additional\nseed, denoted as δ, of 128, 192, or 256 bits (depending on the\nsecurity level), stored together with the private key seed σ.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P003-B00053",
+    "paper_id": "2024-HOST",
+    "pdf_page": 3,
+    "bbox": [
+      311.171142578125,
+      523.14013671875,
+      546.017822265625,
+      644.2879638671875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The HQC.KEM encapsulation algorithm (Algorithm 4)\nstarts by picking a uniformly distributed random message\nm encoded with 128, 192, or 256 bits, depending on the\nsecurity level, and a 128-bit public salt. The two quantities\nare concatenated with the seed value ϕ of the HQC public key\nand hashed via the HASH-G function to get a digest θ, which\nis subsequently employed as the ephemeral value required as\nan input by the HQC.PKE encryption algorithm. After calling\nthe routine HQC.PKE-ENCRYPT, the shared secret session key\nK is derived through a different hash function, HASH-K, fed\nwith the concatenation of the message m and the ciphertext.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P003-B00054",
+    "paper_id": "2024-HOST",
+    "pdf_page": 3,
+    "bbox": [
+      311.1713562011719,
+      646.9057006835938,
+      546.0137329101562,
+      667.407958984375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The HQC.KEM decapsulation procedure (Algorithm 5)\nstarts by computing the output value m′ of the routine\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P004-B00055",
+    "paper_id": "2024-HOST",
+    "pdf_page": 4,
+    "bbox": [
+      65.14334869384766,
+      43.01930236816406,
+      300.00390625,
+      276.00177001953125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "HQC.PKE-DECRYPT fed with the secret key and the received\nciphertext, retrieving the original conﬁdential message m\nunless a decryption failure occurs. To distinguish between the\ntwo possible scenarios and also provide security against active\nattackers, which may have mangled the received ciphertext\nctx, the HHK transformation followed by the decapsulation\nprocedure mandates to compare the ctx value with the output\nobtained from the (re-)computation of the routine HQC.PKE-\nENCRYPT, which in turn requires also the re-computation of\nthe ephemeral value θ fed to it as last input parameter. If\nthe retrieved secret message m′ matches the one that was\nactually encrypted, the outcome of such process (lines 2 and\n3 of Algorithm 5) will yield a value ctx′ matching the actual\nciphertext ctx (check performed at line 4). In case the recom-\nputed ciphertext ctx′ does not match the received one, the last\nversion of the ofﬁcial HQC speciﬁcation (Apr. 2023) forces the\nso-called implicit rejection, that is computation of the HASH-K\nfunction fed with the concatenation of the received ciphertext\nand the binary string δ included in the secret key, instead of\nthe conﬁdential message chosen randomly by the party which\nperformed the HQC.KEM encapsulation procedure.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P004-B00056",
+    "paper_id": "2024-HOST",
+    "pdf_page": 4,
+    "bbox": [
+      65.14302825927734,
+      311.4136962890625,
+      299.9981994628906,
+      555.5781860351562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "In this section, we describe our design to realize the\nfull HQC KEM hardware module. Our RTL design is\norganized with a Finite State Machine (FSM) orchestrat-\ning accesses to memories as well as computations of\narithmetic functional units, RS-RM encoders and decoders,\nHash functions and CSPRNG modules. We ﬁrst describe\nthe design of each computational unit/module (see Sub-\nsections III-A, III-B, III-C), and subsequently provide a de-\nscription of the optimized schedule followed by our FSM-\nbased controllers (see Sub-section III-D) to compute the\nHQC.KEM-KEYGEN, -ENCAPSULATE, and -DECAPSULATE\nprimitives, which in turn use the HQC.PKE-KEYGEN, -\nENCRYPT, and -DECRYPT primitives (that include the execu-\ntion of speciﬁc CSPRNG algorithms), as well as the HASH-G\nand HASH-K hash functions. HQC.PKE primitives use poly-\nnomial multiplications between elements in R=F2[x]/(xp −\n1). In particular, the algorithm executed by the HQC.PKE-\nKEYGEN requires one multiplication between elements in R,\nwhere the polynomial employed as a second factor has only\nw non-null coefﬁcients, with w ≪p. Thus, we realize the ﬁrst\nfactor as a dense polynomial, i.e., a sequence of p binary coef-\nﬁcients in little-endian format organized as a list of ⌈p\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P004-B00057",
+    "paper_id": "2024-HOST",
+    "pdf_page": 4,
+    "bbox": [
+      65.14176177978516,
+      545.7963256835938,
+      299.9893493652344,
+      667.4075927734375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "B ⌉words\nwith a conﬁgurable bit-length B (e.g., B ∈{32, 64, 128}), and\nthe second one as a sparse polynomial, i.e., a sequence of 16-\nbit unsigned integers each of which is the exponent of the non-\nnull monomial term xi, 0 ≤i ≤p−1. The algorithm executed\nby the HQC.PKE-ENCRYPT requires two multiplications in\nR to compute the ciphertext. Each multiplication exhibits the\nﬁrst factor as a dense polynomial, while the second one is\na sparse polynomial with a number of coefﬁcients wr ≪p.\nFinally, the algorithm executed by the HQC.PKE-DECRYPT\nrequires one multiplication in R, where the ﬁrst factor is a\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P004-B00058",
+    "paper_id": "2024-HOST",
+    "pdf_page": 4,
+    "bbox": [
+      311.1733703613281,
+      87.33772277832031,
+      546.0285034179688,
+      119.15869140625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "HQC.KEM requires only additions and multiplications be-\ntween polynomials in R, as the single required subtraction is\nrealized as an addition due to the arithmetic in F2[x].\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P004-B00059",
+    "paper_id": "2024-HOST",
+    "pdf_page": 4,
+    "bbox": [
+      311.167724609375,
+      121.01504516601562,
+      546.0171508789062,
+      152.91558837890625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1) Polynomial Adder.: We add/subtract two dense poly-\nnomials xor-ing them coefﬁcient-wise. As the operands are\nstored in memories as sequences of B-bit wide words, ⌈p\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P004-B00060",
+    "paper_id": "2024-HOST",
+    "pdf_page": 4,
+    "bbox": [
+      311.1708068847656,
+      142.99935913085938,
+      546.0242919921875,
+      331.7108154296875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "B ⌉\nword-wise xors are carried out. HQC.PKE-ENCRYPT requires\ntwo additions between a sparse and a dense polynomial,\nproducing a dense result, while HQC.PKE-keygen performs\none such operation. We realize such an addition by ﬂipping\nthe bits of the dense operand in the positions indicated by the\nsparse one. Each index of the sparse polynomial is stored as\n16-bits unsigned integer: we thus split it determining the dense\noperand word address (as the highest 16−log2(B) bits of the\nindex encoding), and the position of the bit to be ﬂipped within\nthe word (as the lowest log2(B) bits of the index encoding).\nSince two consecutive indexes may ﬂip bits in the same result\nword, creating a read-after-write data dependency, pipelining\nthe adder circuit would not improve its performance, when\nmemory access latencies are taken into account. We therefore\nemploy a sequential architecture, also motivated by the low\nweight of the sparse polynomials (see Table I).\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P004-B00061",
+    "paper_id": "2024-HOST",
+    "pdf_page": 4,
+    "bbox": [
+      311.1695556640625,
+      333.70330810546875,
+      546.0174560546875,
+      600.446044921875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2) Polynomial Multiplier.: The HQC.KEM primitives re-\nquire only multiplications where one operand is a sparse\npolynomial and the other is dense one. While sub-quadratic\napproaches for generic polynomial multiplication exist, we\nnote that, in the HQC case, where the amount of non-null\ncoefﬁcients of one of the factors is w ≈O(√p) out of p,\nthe schoolbook approach has an asymptotic complexity of\nO(p1.5), which is already better than the one of the Karatsuba\napproach. Furthermore, the schoolbook method does not hide\nlarge constants within the asymptotic notation, and allows for\na resource-sparing implementation. In particular, we adopt a\nshift-and-add approach for our multiplier, where the dense\noperand is shifted by an amount speciﬁed by each index\nof the sparse operand, and added to the result. We reduce\nthe memory requirements to the minimum possible by im-\nmediately reducing modulo xp −1 the shifted polynomial to\nbe added. This is possible through a simple change in the\nlocation where the coefﬁcients of the dense polynomial are\nadded, as the polynomial modular reduction modulo xp −1\namounts to a bit-wise xor of the coefﬁcients of degrees\ngreater or equal than p onto the coefﬁcients of the monomials\nof the result having a degree lower by exactly p units. Our\nword-wise shift-and-add approach rotates and accumulates a\nB-bit word at a time, in turn taking w · ⌈p\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P005-B00062",
+    "paper_id": "2024-HOST",
+    "pdf_page": 5,
+    "bbox": [
+      65.14183807373047,
+      42.77240753173828,
+      299.9893798828125,
+      141.8037109375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "to l = B/16 coefﬁcients of the sparse polynomial, exploiting\nthe fact that more than one 16-bit value describing it can be\nstored in a B-bit word of our design. To this end, we employ l\nread ports accessing the dense binary polynomial operand, a\nread and write port for the accumulated result, and a read\nport for the sparse polynomial. We use a pipelined Barrel\nmodule to perform the shift operation, and we parametrized it\nin the size of the memory blocks B and the number of pipeline\nstages to break the possibly long critical path at our will.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P005-B00063",
+    "paper_id": "2024-HOST",
+    "pdf_page": 5,
+    "bbox": [
+      65.14183807373047,
+      162.89027404785156,
+      299.9866027832031,
+      272.85687255859375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "HQC uses a public concatenated code composed by a\nshortened Reed-Solomon (RS) as the external code, and a\nduplicated Reed-Muller (RM) as the internal one. The RS-RM\nencoding procedure expands each byte, taken as a message\nsymbol of the Reed-Solomon code, into a 384-bit or 640-\nbit codeword of the Reed-Muller code. While the RM and\nRS encoders can work in a pipelined fashion, processing the\noriginal input message byte-wise, this is not the case for the\nconcatenated RS-RM decoder, since the RS decoder requires\nall the codeword symbols for a correct processing.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P005-B00064",
+    "paper_id": "2024-HOST",
+    "pdf_page": 5,
+    "bbox": [
+      65.14089965820312,
+      274.3349304199219,
+      299.9894104003906,
+      317.41754150390625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1) Reed-Solomon Encoder and Decoder: The HQC of-\nﬁcial speciﬁcation reports an instantiation of a [ne, ke, de]\nRS code for each NIST security level, all able to correct\nt = de−1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P005-B00065",
+    "paper_id": "2024-HOST",
+    "pdf_page": 5,
+    "bbox": [
+      65.1415786743164,
+      307.7159729003906,
+      300.00341796875,
+      475.3782653808594
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2\nerroneous codeword symbols: RS-1=[255, 225, 31],\nRS-2=[255, 223, 33], and RS-3=[255, 197, 59]. The short-\nened versions of these codes that are actually used in the\nHQC.KEM primitives are obtained by ﬁxing 209, 199, or 165\nsymbols of the message, respectively, thus not transmitting\nthem in the codeword and exhibiting RS-S1=[46, 16, 31],\nRS-S2=[56, 24, 33], and RS-S3=[90, 32, 59]. Each code\ntreats a block of data as a set of F28 elements called\nsymbols, represented employing the irreducible polynomial\ny8 + y4 + y3 + y2 + 1 ∈F2[y]. In particular, the mes-\nsage to be encoded is used to build a message polynomial\nu(x) ∈F28[x], with degree ke −1. An ne-symbol codeword\nc(x) = u(x)g(x) ∈F28[x] is obtained multiplying the input\nmessage polynomial u(x) ∈F28[x] by the code generator\npolynomial g(x) ∈F28[x], which has degree de = ne−ke+1.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P005-B00066",
+    "paper_id": "2024-HOST",
+    "pdf_page": 5,
+    "bbox": [
+      65.14024353027344,
+      472.1734619140625,
+      299.9934997558594,
+      574.4745483398438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The RS code generator polynomial is deﬁned1 as g(x) =\n(x−α)·(x−α2)·(x−α3) · · · (x−αde−1), where α is the prim-\nitive element in F28 having representation α = x. As a conse-\nquence, the ﬁrst de powers of α are roots of both g(x) and any\nerror-free codeword c(x). A systematic encoding procedure, in\nwhich each codeword is still a multiple of g(x) and contains\nthe sequence of symbols of the message polynomial u(x) as a\npreﬁx and the error correcting symbols as a sufﬁx, is obtained\ncomputing c(x) = xne−keu(x) −\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P005-B00067",
+    "paper_id": "2024-HOST",
+    "pdf_page": 5,
+    "bbox": [
+      65.14383697509766,
+      565.0201416015625,
+      299.99151611328125,
+      599.5730590820312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": ".\na) Reed-Solomon Encoder:\nFigure 1 shows the lin-\near\nfeedback\nshift\nregister\nbased\ndesign\nto\ncompute\n\u0005\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P005-B00068",
+    "paper_id": "2024-HOST",
+    "pdf_page": 5,
+    "bbox": [
+      65.143310546875,
+      598.0150756835938,
+      299.98724365234375,
+      641.1309204101562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "in exactly ke clock cycles [16]. The\nRS codeword in systematic form is obtained as the sequence\nof the ﬁrst ke symbols produced in output (which coincide\nwith the original message) followed by the symbols read out\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P005-B00069",
+    "paper_id": "2024-HOST",
+    "pdf_page": 5,
+    "bbox": [
+      65.14376068115234,
+      649.9511108398438,
+      299.9926452636719,
+      666.9427490234375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1In the ofﬁcial HQC speciﬁcation, the constant term of the gen. polynomial\nfor the RS code employed in hqc128 is reported as 9 instead of 89\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P005-B00070",
+    "paper_id": "2024-HOST",
+    "pdf_page": 5,
+    "bbox": [
+      331.9563293457031,
+      118.89859771728516,
+      525.2213134765625,
+      131.2646484375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 1: Circuit computing u(x) · xne−ke mod g(x)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P005-B00071",
+    "paper_id": "2024-HOST",
+    "pdf_page": 5,
+    "bbox": [
+      311.1695556640625,
+      144.62562561035156,
+      546.0253295898438,
+      366.6695556640625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "from the memory elements just after the ke-th input symbol\nis consumed. We note that, in the HQC case, the ne −ke F28\nmultipliers along the feedback network have a ﬁxed operand\nvalue gi, 0 ≤i ≤ne−ke−1. Furthermore, each of these ﬁxed\noperands lies in a small subset of all possible values in F28.\nSince the fully combinatorial network of a generic multiplier\nfor F28 would include both and and xor gates and exhibit\nthe worst critical path for the execution of any multiplication,\nthe previous observations allow us to improve the overall\nperformance of the encoder specializing the Mastrovito bit-\nparallel design of binary ﬁnite ﬁelds multipliers [17] for a\nconstant operand and for each distinct value gi. Indeed, a\nnet advantage in terms of critical path will be in place as\nthere will be no need to employ and gates. As multiple F28\nspecialized multipliers will be used simultaneously for the\nrealization of the RS encoder, the absence of and gates will\nreduce the encoder cost in terms of gate count with respect\nto a generic, yet optimized, F28 multiplier. More reﬁned bit-\nparallel designs, as the ones in [18], have lower performance\ngains in the case of HQC due to the small size of F28.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P005-B00072",
+    "paper_id": "2024-HOST",
+    "pdf_page": 5,
+    "bbox": [
+      311.169189453125,
+      378.4329528808594,
+      546.0223999023438,
+      667.4080200195312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "b) Reed-Solomon Decoder: The typical algebraic RS\ndecoder takes as input an error-affected codeword and con-\nsiders it as a polynomial r(x) ∈F28[x], with degree ne,\nobtained from the addition of an error-free codeword c(x) ∈\nF28[x], with degree ne, to an unknown error polynomial\ne(x) ∈F28[x], with up to t terms. The decoder computes\nthe polynomial associated to the syndrome of the received\nword r(x) and derives both positions and values of the\ncoefﬁcients of e(x). Finally, the error-free codeword is derived\nas c(x)=r(x)−e(x). The coefﬁcients of the syndrome poly-\nnomial S(x) = S0 + S1x + . . . + S2tx2t ∈F28[x], with 2t =\nde −1, associated to the received message r(x) are derived by\nevaluating the latter at each root of the generator polynomial\ng(x) of the code, i.e., Sj = r(αj) = c(αj)+e(αj) = e(αj) for\neach j ∈{1, . . . , de−1}. The corresponding evaluation circuit,\nshown in Fig. 2, applies Horner’s method for polynomial\nevaluation [19], processing a symbol of the input polynomial\nr(x) at each clock cycle, from rne−1 to r0. Each multiplier\nis fed with a ﬁxed operand thus we applied the multiplier\ndesign optimizations discussed before. At the end of process-\ning all ne symbols of r(x), the j-th memory element, with\n1 ≤j ≤ne −ke = de −1, will store the j-th syndrome value,\ni.e., r0 + r1αj + . . . + rne−1(αj)(ne−1) = r(αj) = Sj. If all\n2t syndrome values are zero, then c(x) = r(x) and no errors\nhave occurred. Otherwise, the decoding algorithm attempts to\nsolve the following set of simultaneous equations:\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P006-B00073",
+    "paper_id": "2024-HOST",
+    "pdf_page": 6,
+    "bbox": [
+      101.33193969726562,
+      59.07117462158203,
+      241.72891235351562,
+      82.19476318359375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Y1X1 + Y2X2 + . . . + YneXne = S0\nY1X2\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P006-B00074",
+    "paper_id": "2024-HOST",
+    "pdf_page": 6,
+    "bbox": [
+      118.64412689208984,
+      69.82950592041016,
+      156.70050048828125,
+      84.50811767578125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1 + Y2X2\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P006-B00075",
+    "paper_id": "2024-HOST",
+    "pdf_page": 6,
+    "bbox": [
+      152.25808715820312,
+      69.82950592041016,
+      217.09010314941406,
+      84.50811767578125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2 + . . . + YneX2\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P006-B00076",
+    "paper_id": "2024-HOST",
+    "pdf_page": 6,
+    "bbox": [
+      101.33219909667969,
+      72.49347686767578,
+      243.19190979003906,
+      113.6287841796875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "ne = S1\n...\nY1X2t\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P006-B00077",
+    "paper_id": "2024-HOST",
+    "pdf_page": 6,
+    "bbox": [
+      118.64347076416016,
+      101.2632827758789,
+      162.33030700683594,
+      115.94189453125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1 + Y2X2t\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P006-B00078",
+    "paper_id": "2024-HOST",
+    "pdf_page": 6,
+    "bbox": [
+      155.07237243652344,
+      101.2632827758789,
+      225.5345001220703,
+      115.94189453125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2 + . . . + YneX2t\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P006-B00079",
+    "paper_id": "2024-HOST",
+    "pdf_page": 6,
+    "bbox": [
+      218.27723693847656,
+      103.92719268798828,
+      261.1768798828125,
+      116.86407470703125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "ne = S2t−1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P006-B00080",
+    "paper_id": "2024-HOST",
+    "pdf_page": 6,
+    "bbox": [
+      289.1217041015625,
+      81.39295959472656,
+      299.9879150390625,
+      90.712158203125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "(1)\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P006-B00081",
+    "paper_id": "2024-HOST",
+    "pdf_page": 6,
+    "bbox": [
+      65.14311981201172,
+      121.22858428955078,
+      299.9914855957031,
+      197.89337158203125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "where each X1, X2, . . . , Xne variable indicates the presence\nof an error in the i-th received symbol, i.e., Xi ∈{0, 1},\nwhile Y1, Y2, . . . , Yne are the values of the error symbols\n(assuming that when Xi = 0 then also Yi = 0). An alternate\nstrategy to obtain the same information captured by Eq. (1)\nconsiders the methods for solving the following key equation,\nwhich is based on the deﬁnitions of error locator polynomial\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P006-B00082",
+    "paper_id": "2024-HOST",
+    "pdf_page": 6,
+    "bbox": [
+      101.28919982910156,
+      217.45791625976562,
+      113.35814666748047,
+      223.9813232421875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "i=1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P006-B00083",
+    "paper_id": "2024-HOST",
+    "pdf_page": 6,
+    "bbox": [
+      113.36070251464844,
+      205.53005981445312,
+      299.98724365234375,
+      217.64068603515625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "(1 −Xix) = 1 + Λ1x + . . . + Λne and error\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P006-B00084",
+    "paper_id": "2024-HOST",
+    "pdf_page": 6,
+    "bbox": [
+      185.4832000732422,
+      244.87857055664062,
+      197.55213928222656,
+      251.4019775390625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "i=1\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P006-B00085",
+    "paper_id": "2024-HOST",
+    "pdf_page": 6,
+    "bbox": [
+      220.6923065185547,
+      245.09188842773438,
+      247.61959838867188,
+      252.91998291015625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "j=1,j̸=i\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P006-B00086",
+    "paper_id": "2024-HOST",
+    "pdf_page": 6,
+    "bbox": [
+      247.62100219726562,
+      232.95083618164062,
+      299.9759521484375,
+      242.866455078125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "(1 −Xjx) =\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P006-B00087",
+    "paper_id": "2024-HOST",
+    "pdf_page": 6,
+    "bbox": [
+      65.14106750488281,
+      251.49581909179688,
+      299.9905090332031,
+      387.3427734375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Ω0 +Ω1x+. . .+Ωne−1xne−1: Ω(x) = Λ(x)S(x) mod x2t. It\nis well-known that the coefﬁcients of both Λ(x) and Ω(x) can\nbe computed in O(t2) F28 operations through the so called\nBerlekamp–Massey algorithm [20]. We employed the design\nof the Enhanced Parallel Inversionless Berlekamp–Massey\nAlgorithm (ePIBMA) introduced in [21] to derive Λ(x) and\nbeneﬁted from the small size of the ﬁnite ﬁeld required for the\nRS code employed by HQC to realize the ﬁnite ﬁeld inversions\nnecessary to compute Ω(x), via a 2 KiB read-only memory.\nThe ePIBMA architecture achieves a high clock frequency,\nsince its critical path contains only one multiplication and one\naddition, and requires only 4t + 2 multipliers and registers.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P006-B00088",
+    "paper_id": "2024-HOST",
+    "pdf_page": 6,
+    "bbox": [
+      65.14476013183594,
+      389.2010498046875,
+      299.99139404296875,
+      477.01593017578125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2) Reed-Muller Encoder and Decoder: The HQC speciﬁca-\ntion describes a binary 1-st order Reed-Muller (RM) code with\nparameters [ni= 2l, ki=l, di=2l−1] = [128, 8, 64], with l=7,\nextended with a repetition code having each codeword com-\nposed by m replicas of the same RM original codeword. For\nthe NIST security level 1, the extended RM code [384, 8, 192]\nis obtained with m=3; for the security levels 3 and 5, the\nextended RM code [640, 8, 320] is obtained with m=5.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P006-B00089",
+    "paper_id": "2024-HOST",
+    "pdf_page": 6,
+    "bbox": [
+      65.14212799072266,
+      478.8741760253906,
+      299.99615478515625,
+      622.7207641601562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "a) Reed-Muller Encoder: To derive the codewords cor-\nresponding to each 8-bit input message, our design considers\nthe RM generation matrix speciﬁed by the authors of HQC and\nfollows the traditional vector-matrix multiplication strategy. A\nstraightforward realization would employ ki = 8 multiplexers\nwith 128 input bits, and ki −1 = 7 xor gates 128-bits\nwide. A simple, yet effective optimization, we applied in our\ndesign of the RM encoder considers each row in the (ﬁxed)\ngeneration matrix as a sequence of 32-bits words and observes\nthe presence during the multiplication computations yielding\nthe same intermediate values. As a consequence, we realize\nthe vector-matrix multiplication with only 9 multiplexers, with\n32 input bits, and 9, 32-bits, banks of xor gates.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P006-B00090",
+    "paper_id": "2024-HOST",
+    "pdf_page": 6,
+    "bbox": [
+      347.3813171386719,
+      101.00770568847656,
+      509.8047790527344,
+      110.326904296875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 2: Syndrome polynomial computation\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P006-B00091",
+    "paper_id": "2024-HOST",
+    "pdf_page": 6,
+    "bbox": [
+      311.1712951660156,
+      118.10658264160156,
+      546.0200805664062,
+      239.39166259765625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "design. Therefore, in designing the RM decoder we prioritized\nperformance over resource reuse. The extended RM codeword\nis initially de-duplicated accumulating in a ﬂip-ﬂop-based\nbuffer the bitwise sum of the m-fold 128-bit replicas, via\n128 independent adders, to the end of dealing with the plain\n1st order RM code [ni= 2l, ki=l, di=2l−1]=[128, 8, 64].\nOur design of the RM decoder follows the implementation\nof the Maximum Likelihood (ML) decoder computing a fast\nHadamard transform, ﬁrstly introduced by [22], which requires\nonly O(ni log(ni)) binary operations and log(ni) clock cycles\nin contrast with the O(n2\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P006-B00092",
+    "paper_id": "2024-HOST",
+    "pdf_page": 6,
+    "bbox": [
+      311.1700134277344,
+      311.4158935546875,
+      546.0166625976562,
+      667.54931640625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "In the ofﬁcial speciﬁcation of HQC.KEM, the Cryptographi-\ncally Secure Pseudo Random Number Generators (CSPRNGs)\nand the cryptographic hash functions (HASH-G and HASH-K)\nthat appear in the deﬁnition of KEYGEN, ENCAPSULATE\nand DECAPSULATE algorithms must be based on building\nblocks that are compliant with the ones detailed in the SHA-3\nNIST standard speciﬁcation [15]. We employ a high perfor-\nmance design for the the Keccak [23] sponge function [15],\ncomputing a mapping between any variable-length bitstring\ntaken as input and a conﬁgurable(variable)-length bitstring\nyielded as output. Our design realizes Keccak[r, c](. . .), with\nr=1088, c=512, which has a b-bit wide inner state, with\nb=r+c=1600 bits, and an r-bit auxiliary buffer, both realized\nas ﬂip-ﬂops. The r parameter deﬁnes the size of the blocks\ninto which input and output data streams are partitioned to\nbe processed or yielded, while the c parameter denotes the\nadditional portion of the Keccak state which is never output,\nproviding its security margin. The input data stream is padded\nso it is segmented into blocks of the same size, while the\nsequential processing of every input block, a.k.a. absorption\noperation, is carried out computing for each of them a bitwise\nxor with the ﬁrst r bits of the internal state, followed by\nthe application of a ﬁxed transformation, denoted as Keccak-\nf[b], built with xor, and and not Boolean operations,\niterated 24 times. The output data stream is obtained one r\nbit block at a time, copying the ﬁrst r-bits of the internal\nstate of the sponge function, and applying the Keccak-f\ntransformation on the entire state after its emission if more\noutput is needed. If the length of the output stream is not a\nmultiple of r, the last output block is truncated. The SHA-\n3 standard deﬁnes four hash functions, named as SHA3-\n224, SHA3-256, SHA3-384, and SHA3-512, depending on\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P007-B00093",
+    "paper_id": "2024-HOST",
+    "pdf_page": 7,
+    "bbox": [
+      65.14183807373047,
+      43.01930236816406,
+      300.0005798339844,
+      343.2429504394531
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "the length of the digest, and two eXtensible Output Functions\n(XOFs) named as Secure Hash Algorithm Keccak (SHAKE)\nwith either a 128-bit or a 256-bit security level (against\nall attacks), with conﬁgurable output length d. In particular,\nSHAKE128 and SHAKE256 take a variable-length bitstring\nm as input and concatenate it with a ﬁxed string, while\nyielding a d-bit string as output using the said sponge function\nas follows: SHAKE128(m, d)=Keccak[1344, 256](m||1111)\nand SHAKE256(m, d)=Keccak[1088, 512](m||1111). The\nHQC.KEM speciﬁcation employs only SHAKE256: we de-\nsigned a hardware component with 64-bit wide input and\noutput data ports, computing the Keccak-f transformation in\n24 clock cycles, as the SHAKE module is in the critical\nscheduling path of all HQC.KEM primitives. Realizing the\nKeccak-f[1600] transformation acting on the whole internal\nstate memory with a latency of 24 clock cycles provides a\ndesign that exhibits the minimum latency with the maximum\npossible working frequency. Indeed, in [24] the authors realize\nthe Keccak-f function in less than 24 clock cycles, at the\ncost of reducing the working frequency, while [13] saves\nhardware resources via sequential processing of the internal\nstate, also resulting in a reduction of the working frequency\n(in addition to requiring more than 24 clock cycles per Keccak-\nf computation). The size of the input/ouput (I/O) ports of the\nSHAKE256 module is computed considering that an r-bit I/O\nblock must be accessed via a shared buffer in 24 cycles at\nmost (while the Keccak-f is computed) to avoid stalls.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P007-B00094",
+    "paper_id": "2024-HOST",
+    "pdf_page": 7,
+    "bbox": [
+      65.14320373535156,
+      344.97161865234375,
+      299.9926452636719,
+      454.9300231933594
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "We\nfollow\nthe\nHQC\nspeciﬁcation\nbuilding\nall\nCSPRNG(η, S)\nCSPRNGs\nexpanding\na\nseed\nwith\na\nSHAKE256 module, and employing the output stream as\nthe pseudorandomness source. This fulﬁlls the requirements\nof drawing pseudorandom bitstrings, such as the dense\npolynomials. We provide domain separation between the two\nhash functions HASH-G and HASH-K (realized as SHA-3),\nfrom the realization of the CSPRNG as a seed expander,\nappending one-byte constants 0x02, 0x03, 0x04, respectively,\nto the original input message to each primitive.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P007-B00095",
+    "paper_id": "2024-HOST",
+    "pdf_page": 7,
+    "bbox": [
+      65.14334869384766,
+      456.7147216796875,
+      299.9900207519531,
+      667.4080200195312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "a) Sparse\nPolynomial\nSampler:\nBesides\nsampling\npolynomials\nuniformly\nfrom\nR,\nHQC\nrequire\nto\nsample\ntwo\nor\nmore\n(p−1)-degree\npolynomials\nfrom\nR,\neach\nwith\na\nﬁxed\nnumber\nof\nnon-null\ncoefﬁcients\n(i.e.,\nCSPRNG({0, 1}320, Rw × Rw),\nand\nCSPRNG({0, 1}512, Rwe × Rwr × Rwr)). To this end, the\nconstant-time algorithm appeared in [25], has been included\nin the ofﬁcial speciﬁcation of HQC starting from fourth\nrevision. We note that changing this sampling approach\nwill lead to non interoperable HQC implementations, as the\npseudorandom sampling is repeated by both the encapsulation\nand decapsulation module. Furthermore, in [26] the authors\nproved that the a straightforward, non-constant time rejection\nsampling\napproach\nallows\nto\nobserve\ntiming\nvariations\ndependent on the secret key in the deterministic re-encryption\nexecuted in the HQC.KEM-DECAPSULATE primitive, leading\nto a successful key recovery attack based on such a side\nchannel. Thus, previous HQC implementations adopting a\nrejection-sampling based approach for the generation of sparse\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P007-B00096",
+    "paper_id": "2024-HOST",
+    "pdf_page": 7,
+    "bbox": [
+      311.1636962890625,
+      43.01881408691406,
+      546.01513671875,
+      242.45343017578125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "polynomials, as the HLS HQC implementation presented\nin [12], do not provide timing-side channel immunity. From\nan hardware design perspective, the notable aspects of the\nsampling algorithm for sparse polynomials with Hamming\nweight w, described in [25], are the use of an exact amount\nof randomness, 32 · w bits, and the requirement to perform\nmodulo operations between a 32-bit dividend and a 16-bit\ndivisor, for which we used a shift-and-subtract algorithm.\nIn our design, we realized a pipelined divisor, aiming at\nreducing the 16 clock cycles latency a straightforward\ndesign, by realizing a sequence of stages, where each of\nthem can be conﬁgured to merge multiple iterations of the\nshift-and-subtract algorithm. We evaluated the maximum\nworking frequency of the design, while varying the number\nof merged iterations, and obtained that, for the divisor not to\nbe the element lowering the working frequency of the overall\ndesign, we need to have each stage compute a single iteration\nof the shift-and-subtract algorithm.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P007-B00097",
+    "paper_id": "2024-HOST",
+    "pdf_page": 7,
+    "bbox": [
+      311.1636962890625,
+      266.45318603515625,
+      546.0203247070312,
+      465.8877868652344
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "To provide a hardware design aimed at a ﬁnal ASIC\ndeployment, we limited the number of memories to an indus-\ntrially reasonable quantity of 5 trading-off some performance\nadvantages coming from the concurrent execution of some op-\nerations (e.g., polynomial multiplications). Furthermore, each\nmemory port is exclusively bound to a single memory module\nduring the execution of a speciﬁc state of the global FSA, using\nthe simplest arbitration logic. We opted for a ﬂattened HDL\nmodule hierarchy, including the components of the HQC.PKE\nmodules in the ones implementing the HQC.KEM, beneﬁting\nfrom the reduced latency provided by the manually routed\ncrossbar interconnecting the computing modules to both mem-\nories and the SHAKE256 component. Given the constraints\nnoted above, the schedule of the operations executed by each\ntop-level module resulted to be the same, regardless of the\ndistinct parameters reported in the ofﬁcial documentation of\nHQC for the NIST security levels 1, 3, and 5, denoted as\nhqc128, hqc192, hqc256, respectively.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P007-B00098",
+    "paper_id": "2024-HOST",
+    "pdf_page": 7,
+    "bbox": [
+      311.16729736328125,
+      467.90264892578125,
+      546.0205688476562,
+      667.5431518554688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1) HQC.KEM Key Generation Module: The HQC.KEM-\nKEYGEN schedule, reported in Figure 3c, starts by expanding\nthe seed ϕ into the dense public polynomial h (step K0 and\nK1), and expanding the seed σ into the two private polynomi-\nals x and y (step K2 and K3). Devising the scheduling of the\nHQC.KEM-KEYGEN, allowed us to propose a variation to the\nHQC speciﬁcation to speed up the algorithm, at no resource\ncost or security loss. Since the sparse polynomial y can be em-\nployed before the polynomial x, and may need to be stored by\nthe decapsulation module, if present, it makes sense to sample\nit as the ﬁrst element without taking time discarding the ﬁrst\nw · 32-bits linked to x squeezed from the SHAKE module, as\nper the HQC speciﬁcation. The HQC.KEM-KEYGEN schedule\ngoes on by sampling the sparse polynomial y in step K3, and\nmultiplying it by h in step K4, while x is being sampled.\nFinally in step K5 we construct the syndrome s adding the\nsparse polynomial x to the result of the multiplication. The\nsparse polynomials x and y are sampled sequentially with\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P008-B00099",
+    "paper_id": "2024-HOST",
+    "pdf_page": 8,
+    "bbox": [
+      128.8136749267578,
+      314.85498046875,
+      482.3460693359375,
+      324.1741638183594
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Fig. 3: Operation schedules for HQC.KEM scheme. A white box represents an output value\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P008-B00100",
+    "paper_id": "2024-HOST",
+    "pdf_page": 8,
+    "bbox": [
+      65.1418685913086,
+      354.56878662109375,
+      299.9925231933594,
+      598.9458618164062
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2) HQC.KEM Encapsulation Module: The module starts by\nabsorbing with SHAKE the message m, the salt and the public\nkey seed ϕ (step E0), squeezing out the intermediate seed θ\n(step E1). Subsequently, while the parity-check polynomial\nh is expanded from ϕ, the message m is encoded by the\nRS-RM encoder (steps E2 and E3). After absorbing the\nencryption salt θ in the seed-expander SHAKE domain, the\nsparse polynomials ra, rb, and e are sampled. Scheduling\nthese operations, we propose a further optimization of the\nHQC speciﬁcation, in the same line of thought as the one\nin HQC.KEM-KEYGEN. We sample the values rb, e, and ra\nin this order, allowing the parallel execution of two sparse-\nto-dense multiplications during the ﬁrst two sampling actions\n(steps E5 to E7). The sparse polynomial e is added to result of\nthe multiplication of s by rb in step E8 by ﬂipping the binary\ncoefﬁcients at the index locations speciﬁed by e, and the result\nis added to the codeword obtaining v. Finally, the addition of\nthe sparse polynomial ra to the result of the multiplication of\nh by rb is carried out producing the polynomial u (step E10).\nAfter absorbing the message m and the ciphertext u∥v in the\nK domain (step E11), the ﬁrst 512-bits of SHAKE’s internal\nstate will contain the session key K, stored then in memory.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P008-B00101",
+    "paper_id": "2024-HOST",
+    "pdf_page": 8,
+    "bbox": [
+      65.14276885986328,
+      602.0938720703125,
+      299.98760986328125,
+      667.5438842773438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "3) HQC.KEM Decapsulation Module: The scheduling of\nthis module starts beneﬁting from the optimization of the\nHQC.KEM-KEYGEN procedure, as it is possible to sample the\nsparse polynomial y (step D0) without discarding any output\nfrom the SHAKE based CSPRNG, as it would have been\nnecessary if the x polynomial were sampled ﬁrst. The sampled\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P008-B00102",
+    "paper_id": "2024-HOST",
+    "pdf_page": 8,
+    "bbox": [
+      311.169921875,
+      330.7833251953125,
+      546.02001953125,
+      474.4344787597656
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "sparse polynomial is multiplied by the ﬁrst portion of the\nciphertext u (step D2) and added to the second portion v (step\nD3). After step D3, the result is a decodable message m′, fed\nto the concatenated RS-RM decoder in step D4, concluding the\nHQC.PKE decryption. Due to the Hofheinz-H¨ovelmanns-Kiltz\nframework, the steps from E0 to E10 repeat the encapsulation\nprocedure using the decoded message m′, obtaining u′∥v′:\nif these values do not match received ciphertext u∥v, or\nthe decoding of the message was not successful, the secret\nvalue δ from HQC’s private key is employed to derive a fake\nsession key through SHAKE, instead of m′. The session key is\ngenerated absorbing the ciphertext u∥v (step D6), and storing\nthe ﬁrst 512-bits of SHAKE’s internal state (step D7).\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P008-B00103",
+    "paper_id": "2024-HOST",
+    "pdf_page": 8,
+    "bbox": [
+      311.1716003417969,
+      501.52484130859375,
+      546.0211181640625,
+      667.4122314453125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "We realized our designs as register transfer level (RTL)\ndescriptions using the SystemVerilog language (sources avail-\nable at DOI:10.5281/zenodo.10135379), parametrizing our\ncode to explore different values for the memory word size\nB. All modules were validated via a behavioral simula-\ntion using the Python language with the cocotb frame-\nwork [27] and following the IEEE 1800.2 Universal Veriﬁ-\ncation Methodology (UVM) [28]. During the development,\nwe targeted the Artix-7 FPGA line; in particular, we em-\nployed the xc7a200tfbg484-3 target. We validated it\non a physical board (Digilent’s Arty A7-100T), with the\nsmaller xc7a100tcsg324-1 chip, as our designs still ﬁt it,\nemploying the Known Answer Tests (KAT) distributed with\nthe latest HQC speciﬁcation, and communicating via a UART\nmodule.\nWilling to compare fairly our results with other\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P009-B00104",
+    "paper_id": "2024-HOST",
+    "pdf_page": 9,
+    "bbox": [
+      65.1436996459961,
+      39.58625793457031,
+      299.9876403808594,
+      71.04779052734375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "TABLE II: Performance of polynomial samplers (memory\nblock size B = 128 bits). Area-Time product in eSlices · μs.\n⋆Contribution of DSP units not present in the AT product\n",
+    "overlapping_table_regions": [
+      "2024-HOST-P009-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P009-B00105",
+    "paper_id": "2024-HOST",
+    "pdf_page": 9,
+    "bbox": [
+      66.2614974975586,
+      109.86650085449219,
+      87.66151428222656,
+      116.55298614501953
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "hqc128\n",
+    "overlapping_table_regions": [
+      "2024-HOST-P009-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P009-B00106",
+    "paper_id": "2024-HOST",
+    "pdf_page": 9,
+    "bbox": [
+      91.98652648925781,
+      95.27821350097656,
+      299.28143310546875,
+      101.8017349243164
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "dense\nour\n86\n330\n1.0\n0\n150\n359\n592\n1.65\n0.25\n",
+    "overlapping_table_regions": [
+      "2024-HOST-P009-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P009-B00107",
+    "paper_id": "2024-HOST",
+    "pdf_page": 9,
+    "bbox": [
+      113.4506607055664,
+      103.87013244628906,
+      300.7632751464844,
+      117.77481842041016
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "our\n1055 1189\n2.0\n0\n520\n230\n2335 10.15\n5.28\n[13] CWW 201\n229\n1.0\n4\n179\n201\n3062 15.23 2.73⋆\n",
+    "overlapping_table_regions": [
+      "2024-HOST-P009-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P009-B00108",
+    "paper_id": "2024-HOST",
+    "pdf_page": 9,
+    "bbox": [
+      115.44010162353516,
+      118.63191223144531,
+      299.28143310546875,
+      132.5359344482422
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "[13] FNB\n316\n124\n2.0\n0\n335\n223\n1479\n6.63\n2.22\n[11]\n1560 766\n2.0\n0\n646\n170\n976\n5.74\n3.71\n",
+    "overlapping_table_regions": [
+      "2024-HOST-P009-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P009-B00109",
+    "paper_id": "2024-HOST",
+    "pdf_page": 9,
+    "bbox": [
+      66.2614974975586,
+      149.38023376464844,
+      87.66151428222656,
+      156.06671142578125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "hqc192\n",
+    "overlapping_table_regions": [
+      "2024-HOST-P009-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P009-B00110",
+    "paper_id": "2024-HOST",
+    "pdf_page": 9,
+    "bbox": [
+      91.98652648925781,
+      134.7912139892578,
+      299.28143310546875,
+      141.3146209716797
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "dense\nour\n89\n333\n1.0\n0\n151\n347\n1160\n3.34\n0.50\n",
+    "overlapping_table_regions": [
+      "2024-HOST-P009-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P009-B00111",
+    "paper_id": "2024-HOST",
+    "pdf_page": 9,
+    "bbox": [
+      113.45075988769531,
+      143.38392639160156,
+      300.9117126464844,
+      157.28794860839844
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "our\n1010 1178\n2.0\n0\n509\n237\n5207 21.97 11.18\n[13] CWW 211\n245\n1.0\n5\n181\n200\n6817 34.08 6.17⋆\n",
+    "overlapping_table_regions": [
+      "2024-HOST-P009-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P009-B00112",
+    "paper_id": "2024-HOST",
+    "pdf_page": 9,
+    "bbox": [
+      115.44010162353516,
+      158.14576721191406,
+      299.28143310546875,
+      172.0497283935547
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "[13] FNB\n295\n125\n2.0\n0\n330\n236\n2226\n9.43\n3.11\n[11]\n1553 761\n3.0\n0\n773\n185\n1636\n8.84\n6.84\n",
+    "overlapping_table_regions": [
+      "2024-HOST-P009-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P009-B00113",
+    "paper_id": "2024-HOST",
+    "pdf_page": 9,
+    "bbox": [
+      66.2614974975586,
+      188.89414978027344,
+      87.66151428222656,
+      195.58062744140625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "hqc256\n",
+    "overlapping_table_regions": [
+      "2024-HOST-P009-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P009-B00114",
+    "paper_id": "2024-HOST",
+    "pdf_page": 9,
+    "bbox": [
+      91.98652648925781,
+      174.3051300048828,
+      299.28143310546875,
+      180.8285369873047
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "dense\nour\n89\n333\n1.0\n0\n151\n357\n1840\n5.15\n0.78\n",
+    "overlapping_table_regions": [
+      "2024-HOST-P009-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P009-B00115",
+    "paper_id": "2024-HOST",
+    "pdf_page": 9,
+    "bbox": [
+      113.45075988769531,
+      182.89784240722656,
+      302.3936767578125,
+      196.8018035888672
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "our\n1027 1172\n2.0\n0\n513\n225\n8834 39.26 20.14\n[13] CWW 216\n248\n1.0\n5\n182\n204 11487 56.31 10.25⋆\n",
+    "overlapping_table_regions": [
+      "2024-HOST-P009-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P009-B00116",
+    "paper_id": "2024-HOST",
+    "pdf_page": 9,
+    "bbox": [
+      115.44010162353516,
+      197.6596221923828,
+      299.28143310546875,
+      211.5636444091797
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "[13] FNB\n314\n192\n2.5\n0\n399\n242\n3248 13.42\n5.36\n[11]\n1569 779\n3.0\n0\n777\n181\n2268 12.53\n9.74\n",
+    "overlapping_table_regions": [
+      "2024-HOST-P009-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P009-B00117",
+    "paper_id": "2024-HOST",
+    "pdf_page": 9,
+    "bbox": [
+      65.14335632324219,
+      227.00112915039062,
+      299.9951477050781,
+      426.5125732421875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "works, we introduce an equivalent slices (eSlice) synthetic\nindicator to summarize the use of lookup tables (LUT), ﬂip-\nﬂops (FF), and block memories (BRAM) speciﬁc to a chosen\ntarget. Considering that a slice in a Xilinx 7-Series FPGA\nincludes four 6-input LUTs and eight FFs, and that each\nBRAM36 contains up to 32 Kib of data, we derive the\nnumber of eSlices as max{⌈LUT/4⌉+BRAM×128, ⌈FF/8⌉}.\nThe conversion of BRAMs in LUTs is achieved considering\nonly the data storage without the extra logic incurred for\neach read or write port, since each LUT can contain\n26 bits. While we acknowledge that this metric does not\nmatch exactly the number of slices the design occupies after\nthe implementation phase, we believe that it allows a fair\ncomparison of different FPGA-tailored designs considering the\nheterogeneous resources present in modern devices. As for\nthe efﬁciency metric, we employ the usual Area-Time (AT)\nproduct, computed as the number of eSlices times the latency\nin either microseconds or nanoseconds for readability’s sake.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P009-B00118",
+    "paper_id": "2024-HOST",
+    "pdf_page": 9,
+    "bbox": [
+      65.14055633544922,
+      434.3482360839844,
+      299.9900207519531,
+      667.4129638671875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "a) Polynomial Samplers: In Table II, we report the area\nand performance results for our polynomial samplers, and\ncompared with other works. The dense polynomial sampler\nperformance is bounded by the one of the SHAKE256 module,\nwhich limits the sampling of polynomials for values of B\ngreater than 64. The 16-stage fully-pipelined modulo operator\ndoes not limit the working frequency, while taking 848 LUTs\nand 808 FFs, which is roughly 80% of the resources of the\nsparse polynomial sampler. Our design compares favourably\nto the Constant Weight Word (CWW) solution of [13], which\nimplements the same sampling algorithm but performs the\nmodulo operation with a generic Barrett reduction requiring 4\nto 5 Digital Signal Processing (DSP) units. Despite employing\ndedicated resources, their realization achieves a lower working\nfrequency, and is 50% slower than our design. Comparing\nour solution with other constant-time implementations based\non different algorithms from the one in the ofﬁcial HQC\nspeciﬁcation, the Fast and Non-Biased (FNB) variant in [13]\nachieves comparable frequencies with less hardware resources;\nthe implementation in [11] achieves failure-free constant time\nexecution, although with better performance than ours.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P009-B00119",
+    "paper_id": "2024-HOST",
+    "pdf_page": 9,
+    "bbox": [
+      311.1683654785156,
+      39.34278106689453,
+      546.0057373046875,
+      59.98004150390625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "TABLE III: Performance of hqc256 polynomial multipliers.\nArea-Time (AT) product in eSlices · ns\n",
+    "overlapping_table_regions": [
+      "2024-HOST-P009-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P009-B00120",
+    "paper_id": "2024-HOST",
+    "pdf_page": 9,
+    "bbox": [
+      324.3804016113281,
+      110.03932189941406,
+      330.9037780761719,
+      116.5627212524414
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "32\n",
+    "overlapping_table_regions": [
+      "2024-HOST-P009-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P009-B00121",
+    "paper_id": "2024-HOST",
+    "pdf_page": 9,
+    "bbox": [
+      345.8932800292969,
+      95.27821350097656,
+      349.15496826171875,
+      101.8016128540039
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1\n",
+    "overlapping_table_regions": [
+      "2024-HOST-P009-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P009-B00122",
+    "paper_id": "2024-HOST",
+    "pdf_page": 9,
+    "bbox": [
+      366.1340637207031,
+      84.20661926269531,
+      532.6668701171875,
+      112.8725357055664
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1\n403\n405\n4.5\n677\n248\n236723 954\n646\n2\n466\n411\n4.5\n693\n249\n236724 950\n658\n3\n483\n448\n4.5\n697\n243\n236725 974\n679\n4\n487\n487\n4.5\n698\n262\n236726 903\n630\n",
+    "overlapping_table_regions": [
+      "2024-HOST-P009-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P009-B00123",
+    "paper_id": "2024-HOST",
+    "pdf_page": 9,
+    "bbox": [
+      345.8930969238281,
+      126.01234436035156,
+      349.15478515625,
+      132.53575134277344
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "4\n",
+    "overlapping_table_regions": [
+      "2024-HOST-P009-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P009-B00124",
+    "paper_id": "2024-HOST",
+    "pdf_page": 9,
+    "bbox": [
+      366.1339111328125,
+      114.94148254394531,
+      532.6668701171875,
+      143.60752868652344
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1\n1127\n803\n7.0\n1178\n210\n59637\n283\n334\n2\n1341\n922\n7.0\n1232\n238\n59638\n250\n308\n3\n1417 1065\n7.0\n1251\n234\n59639\n254\n314\n4\n1408 1205\n7.0\n1248\n232\n59640\n257\n322\n",
+    "overlapping_table_regions": [
+      "2024-HOST-P009-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P009-B00125",
+    "paper_id": "2024-HOST",
+    "pdf_page": 9,
+    "bbox": [
+      324.3804016113281,
+      171.69532775878906,
+      330.9037780761719,
+      178.21873474121094
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "64\n",
+    "overlapping_table_regions": [
+      "2024-HOST-P009-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P009-B00126",
+    "paper_id": "2024-HOST",
+    "pdf_page": 9,
+    "bbox": [
+      345.8932800292969,
+      156.93421936035156,
+      349.15496826171875,
+      163.45762634277344
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1\n",
+    "overlapping_table_regions": [
+      "2024-HOST-P009-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P009-B00127",
+    "paper_id": "2024-HOST",
+    "pdf_page": 9,
+    "bbox": [
+      366.1340637207031,
+      145.86268615722656,
+      532.6668701171875,
+      174.5286102294922
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1\n696\n655\n4.5\n750\n227\n118692 522\n392\n2\n848\n665\n4.5\n788\n251\n118693 472\n372\n3\n828\n744\n4.5\n783\n267\n118694 444\n348\n4\n825\n808\n4.5\n783\n261\n118695 454\n356\n",
+    "overlapping_table_regions": [
+      "2024-HOST-P009-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P009-B00128",
+    "paper_id": "2024-HOST",
+    "pdf_page": 9,
+    "bbox": [
+      345.8930969238281,
+      187.6684112548828,
+      349.15478515625,
+      194.1918182373047
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "4\n",
+    "overlapping_table_regions": [
+      "2024-HOST-P009-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P009-B00129",
+    "paper_id": "2024-HOST",
+    "pdf_page": 9,
+    "bbox": [
+      366.1339111328125,
+      176.5976104736328,
+      532.6668701171875,
+      205.2635955810547
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1\n2615 1306\n7.0\n1550\n183\n29904\n163\n253\n2\n2566 1529\n7.0\n1538\n237\n29905\n126\n194\n3\n2538 1829\n7.0\n1531\n222\n29906\n134\n206\n4\n2552 2099\n7.0\n1534\n250\n29907\n119\n183\n",
+    "overlapping_table_regions": [
+      "2024-HOST-P009-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P009-B00130",
+    "paper_id": "2024-HOST",
+    "pdf_page": 9,
+    "bbox": [
+      322.75,
+      233.3523712158203,
+      332.5364074707031,
+      239.8757781982422
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "128\n",
+    "overlapping_table_regions": [
+      "2024-HOST-P009-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P009-B00131",
+    "paper_id": "2024-HOST",
+    "pdf_page": 9,
+    "bbox": [
+      345.89306640625,
+      218.5905303955078,
+      349.1547546386719,
+      225.1139373779297
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1\n",
+    "overlapping_table_regions": [
+      "2024-HOST-P009-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P009-B00132",
+    "paper_id": "2024-HOST",
+    "pdf_page": 9,
+    "bbox": [
+      366.134521484375,
+      207.51893615722656,
+      532.6668701171875,
+      236.1847381591797
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1\n963\n1161\n6.5\n1073\n173\n59742\n345\n370\n2\n1435 1173\n6.5\n1191\n211\n59743\n283\n337\n3\n1442 1315\n6.5\n1193\n254\n59744\n235\n280\n4\n1572 1464\n6.5\n1225\n258\n59745\n231\n283\n",
+    "overlapping_table_regions": [
+      "2024-HOST-P009-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P009-B00133",
+    "paper_id": "2024-HOST",
+    "pdf_page": 9,
+    "bbox": [
+      345.8930969238281,
+      249.3255157470703,
+      349.15478515625,
+      255.8489227294922
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "4\n",
+    "overlapping_table_regions": [
+      "2024-HOST-P009-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P009-B00134",
+    "paper_id": "2024-HOST",
+    "pdf_page": 9,
+    "bbox": [
+      366.1339111328125,
+      238.25392150878906,
+      532.6668701171875,
+      266.9197082519531
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "1\n4962 2333\n11.0\n2649\n155\n15054\n97\n257\n2\n4779 2747\n11.0\n2603\n194\n15055\n77\n202\n3\n4544 3304\n11.0\n2544\n214\n15056\n70\n178\n4\n5101 3903\n11.0\n2684\n233\n15057\n64\n173\n",
+    "overlapping_table_regions": [
+      "2024-HOST-P009-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P009-B00135",
+    "paper_id": "2024-HOST",
+    "pdf_page": 9,
+    "bbox": [
+      311.1702575683594,
+      274.79254150390625,
+      546.0225219726562,
+      429.572265625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "b) Polynomial Adders: Our design space exploration for\nthe polynomial adders conﬁrmed the expectation that dense\nadders increase their efﬁciency when the value of B grows;\nby contrast, sparse adders yield a constant efﬁciency. We\nalso note that, with B=128, the dense polynomial adder\nrequires less cycles than the sparse one. Our approach yields\npolynomial adders taking ≤164 LUTs and ≤313 FFs for all\nHQC security parameters, attaining frequencies ≥499 MHz.\nComparing our approach with the one of [13], we employ a\nhigher number of FFs, as this allows us to boost the maximum\nachievable frequency by 1.5× to 2×. We note that the latencies\nin [13] suggest the use of pipelining in the sparse polynomial\nadder, leading to results affected by rare computation errors\ndue to read-after-write dependencies.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P009-B00136",
+    "paper_id": "2024-HOST",
+    "pdf_page": 9,
+    "bbox": [
+      311.1702575683594,
+      432.9850158691406,
+      546.0234985351562,
+      532.017333984375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "c) Polynomial Multipliers: Table III reports for hqc256\nthe results of our parameter exploration for the polynomial\nmultipliers varying: the memory word size B∈{32, 64, 128},\nthe number of read ports to the memories containing the\ndense operand (1 or 4), and the number of pipeline stages for\neach Barrel shifter (1 to 4) – results for hqc128, hqc192\nfollow similar trends. The demands on the logic resources\nscale linearly with the number of read ports, due to the\nreplication of the independent logic rotating the received data.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P009-B00137",
+    "paper_id": "2024-HOST",
+    "pdf_page": 9,
+    "bbox": [
+      311.1730651855469,
+      533.881103515625,
+      546.016845703125,
+      588.0676879882812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Increasing the number of stages in the pipelined Barrel\nshifter, we obtain substantial improvements in the maximum\nfrequency achieved for the designs using either memory words\nas large as possible or more read ports. We note that the AT\nproduct worsens for simpler designs, e.g., the ones with B=32.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P009-B00138",
+    "paper_id": "2024-HOST",
+    "pdf_page": 9,
+    "bbox": [
+      311.172119140625,
+      590.9938354492188,
+      546.0216674804688,
+      667.4140625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "The number of FFs required by the input buffers (each\nrealized as a FIFO queue with depth 3) ranges between 1/2\nand 5/6 of the total number of FFs employed for the whole\nmultiplier. Using four read ports improves the latency by\n≈4× and substantially increases the efﬁciency, at the cost of\na small frequency drop. An extra pipeline stage would further\nreduce the penalty in frequency, although analyzing the overall\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P010-B00139",
+    "paper_id": "2024-HOST",
+    "pdf_page": 10,
+    "bbox": [
+      65.1436996459961,
+      39.58625793457031,
+      299.98760986328125,
+      60.111881256103516
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "TABLE IV: Performance of RS-RM en- and decoder. RM dec.\ncompares 16 elements at a time. AT product in eSlices · ns\n",
+    "overlapping_table_regions": [
+      "2024-HOST-P010-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P010-B00140",
+    "paper_id": "2024-HOST",
+    "pdf_page": 10,
+    "bbox": [
+      113.32805633544922,
+      84.03398132324219,
+      134.7280731201172,
+      90.72046661376953
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "hqc128\n",
+    "overlapping_table_regions": [
+      "2024-HOST-P010-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P010-B00141",
+    "paper_id": "2024-HOST",
+    "pdf_page": 10,
+    "bbox": [
+      113.32826232910156,
+      84.20661926269531,
+      294.9775390625,
+      105.4919204711914
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "246\n322\n2.0\n318\n434\n194\n0.45\n0.14\nhqc192\n247\n329\n2.0\n318\n396\n336\n0.85\n0.27\nhqc256\n255\n329\n2.0\n320\n411\n506\n1.23\n0.39\n",
+    "overlapping_table_regions": [
+      "2024-HOST-P010-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P010-B00142",
+    "paper_id": "2024-HOST",
+    "pdf_page": 10,
+    "bbox": [
+      113.3281021118164,
+      107.38761901855469,
+      134.72811889648438,
+      114.07410430908203
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "hqc128\n",
+    "overlapping_table_regions": [
+      "2024-HOST-P010-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P010-B00143",
+    "paper_id": "2024-HOST",
+    "pdf_page": 10,
+    "bbox": [
+      113.32826232910156,
+      107.56031799316406,
+      294.9775390625,
+      128.84556579589844
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "299\n299\n0.5\n139\n419\n52\n0.12\n0.02\nhqc192\n317\n316\n0.5\n144\n397\n62\n0.16\n0.02\nhqc256\n527\n526\n0.5\n196\n396\n96\n0.24\n0.05\n",
+    "overlapping_table_regions": [
+      "2024-HOST-P010-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P010-B00144",
+    "paper_id": "2024-HOST",
+    "pdf_page": 10,
+    "bbox": [
+      113.3278579711914,
+      138.12254333496094,
+      134.72787475585938,
+      144.80902099609375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "hqc128\n",
+    "overlapping_table_regions": [
+      "2024-HOST-P010-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P010-B00145",
+    "paper_id": "2024-HOST",
+    "pdf_page": 10,
+    "bbox": [
+      141.66360473632812,
+      130.9148712158203,
+      294.9775390625,
+      152.20005798339844
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "our\n532\n620\n2.0\n389\n374\n148\n0.40\n0.15\n[13]\n858\n922\n2.0\n471\n270\n97\n0.36\n0.17\n[12]\n2019 603\n0.0\n505\n-\n7244\n-\n-\n",
+    "overlapping_table_regions": [
+      "2024-HOST-P010-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P010-B00146",
+    "paper_id": "2024-HOST",
+    "pdf_page": 10,
+    "bbox": [
+      113.3280029296875,
+      154.26856994628906,
+      294.9775390625,
+      168.1732635498047
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "hqc192\nour\n570\n644\n2.0\n399\n394\n290\n0.74\n0.29\n[13]\n1011 1088\n2.0\n509\n298\n131\n0.44\n0.22\n",
+    "overlapping_table_regions": [
+      "2024-HOST-P010-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P010-B00147",
+    "paper_id": "2024-HOST",
+    "pdf_page": 10,
+    "bbox": [
+      113.3280029296875,
+      170.2416534423828,
+      294.9775390625,
+      184.14646911621094
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "hqc256\nour\n743\n854\n2.0\n442\n386\n460\n1.19\n0.53\n[13]\n1503 1689\n2.0\n632\n293\n189\n0.65\n0.41\n",
+    "overlapping_table_regions": [
+      "2024-HOST-P010-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P010-B00148",
+    "paper_id": "2024-HOST",
+    "pdf_page": 10,
+    "bbox": [
+      113.32805633544922,
+      186.22886657714844,
+      134.7280731201172,
+      192.91534423828125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "hqc128\n",
+    "overlapping_table_regions": [
+      "2024-HOST-P010-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P010-B00149",
+    "paper_id": "2024-HOST",
+    "pdf_page": 10,
+    "bbox": [
+      113.32826232910156,
+      186.4019317626953,
+      296.60882568359375,
+      207.68626403808594
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "2761 1642\n1.0\n819\n219\n1244 5.68\n4.65\nhqc192\n3606 1850\n1.0\n1030\n193\n1626 8.42\n8.68\nhqc256\n3599 1835\n1.0\n1028\n217\n2612 12.04 12.37\n",
+    "overlapping_table_regions": [
+      "2024-HOST-P010-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P010-B00150",
+    "paper_id": "2024-HOST",
+    "pdf_page": 10,
+    "bbox": [
+      113.3281021118164,
+      209.58262634277344,
+      134.72811889648438,
+      216.26910400390625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "hqc128\n",
+    "overlapping_table_regions": [
+      "2024-HOST-P010-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P010-B00151",
+    "paper_id": "2024-HOST",
+    "pdf_page": 10,
+    "bbox": [
+      113.32826232910156,
+      209.7555694580078,
+      294.9775390625,
+      231.04075622558594
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "3184 1250\n0.5\n860\n273\n97\n0.36\n0.31\nhqc192\n3512 1378\n0.5\n942\n265\n117\n0.44\n0.42\nhqc256\n6009 2309\n0.5\n1567\n249\n185\n0.74\n1.16\n",
+    "overlapping_table_regions": [
+      "2024-HOST-P010-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P010-B00152",
+    "paper_id": "2024-HOST",
+    "pdf_page": 10,
+    "bbox": [
+      113.3278579711914,
+      240.31773376464844,
+      134.72787475585938,
+      247.00421142578125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "hqc128\n",
+    "overlapping_table_regions": [
+      "2024-HOST-P010-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P010-B00153",
+    "paper_id": "2024-HOST",
+    "pdf_page": 10,
+    "bbox": [
+      141.66360473632812,
+      233.10914611816406,
+      296.60882568359375,
+      254.39451599121094
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "our\n5896 3364\n2.5\n1794\n212\n1293 6.10 10.94\n[13]\n2817 3779\n2.5\n1025\n205\n4611 22.49 23.06\n[12] 10154 2569\n3.0\n2923\n-\n68619\n-\n-\n",
+    "overlapping_table_regions": [
+      "2024-HOST-P010-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P010-B00154",
+    "paper_id": "2024-HOST",
+    "pdf_page": 10,
+    "bbox": [
+      113.3280029296875,
+      256.4637756347656,
+      296.60882568359375,
+      270.3677062988281
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "hqc192\nour\n7219 3561\n2.5\n2125\n219\n1685 7.69 16.35\n[13]\n3257 4727\n2.5\n1135\n212\n5485 25.87 29.37\n",
+    "overlapping_table_regions": [
+      "2024-HOST-P010-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P010-B00155",
+    "paper_id": "2024-HOST",
+    "pdf_page": 10,
+    "bbox": [
+      113.3280029296875,
+      272.4368591308594,
+      296.60882568359375,
+      286.3407897949219
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "hqc256\nour\n10090 4472\n2.5\n2843\n225\n2705 12.02 34.18\n[13]\n3679 5574\n2.5\n1240\n206\n9199 44.66 55.37\n",
+    "overlapping_table_regions": [
+      "2024-HOST-P010-T01"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P010-B00156",
+    "paper_id": "2024-HOST",
+    "pdf_page": 10,
+    "bbox": [
+      65.1436996459961,
+      311.02288818359375,
+      299.9903564453125,
+      521.717041015625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "d) RM-RS Encoder and Decoder: The RM-RS encoders\nproved remarkably compact, fast, and efﬁcient. As depicted\nin Table IV, their concatenation produced a slower design\nwith respect to [13]. However, we did not apply any further\noptimizations since the latency of the module is fully hidden\nby the dense polynomial sampler, which is run in parallel in the\noperation schedule. For the Reed-Muller decoder, we explored\nthe speed/area trade-off given by the parallel comparison of\nmultiple elements. As the comparison tree is fully pipelined,\nthe number of FFs used quickly rises with the size of compar-\nison block: we obtain the best efﬁciency with 16 parallel com-\nparisons, with a comparatively small resource increment. For\nthe Reed-Solomon decoder, the ePIBMA module contributes\nfor the vast majority to the logic resource usage (≈75% of\nLUTs) due to the large amount of general F(28) multipliers\nrequired. Comparing the concatenated decoder with [13], our\ndesign uses more (2× to 2.74×) LUTs, while requiring less\nFFs; however, our solution from 3.36× to 3.71× faster and\nabout twice more efﬁcient in the AT metric.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P010-B00157",
+    "paper_id": "2024-HOST",
+    "pdf_page": 10,
+    "bbox": [
+      65.14302825927734,
+      523.81298828125,
+      299.99359130859375,
+      667.4124755859375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "e) Full HQC.KEM: The HQC.KEM modules interact\nwith true dual-port RAMs, mapped to Block RAMs (BRAMs),\nproviding two 128-bits wide ports conﬁgurable to perform\neither a read or a write operation per port. For modules\naccessing the memory with a smaller word size, we used a\nbus adapter translating addresses and performing the sub-word\nselection. We recall that we limited the number of memories\nused to 5 in any top-level design, to provide plausible ﬁgures\nfor a ﬁnal ASIC deployment. The maximum memory space\nis required by the decapsulation procedure, which uses 22.28,\n44.73, and 71.48 KiB when targeting the hqc128, hqc192,\nand hqc256 parameters set, respectively. Table V provides a\ncomparison of our design with the current ones in the state of\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P010-B00158",
+    "paper_id": "2024-HOST",
+    "pdf_page": 10,
+    "bbox": [
+      311.1717834472656,
+      39.34223175048828,
+      546.015625,
+      60.114749908447266
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "TABLE V: Performance of HQC top-modules w/o SHAKE256\n(5520 LUTs and 2810 FFs). AT product in eSlices · ns\n",
+    "overlapping_table_regions": [
+      "2024-HOST-P010-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P010-B00159",
+    "paper_id": "2024-HOST",
+    "pdf_page": 10,
+    "bbox": [
+      334.65106201171875,
+      91.41429138183594,
+      356.0510559082031,
+      98.10077667236328
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "hqc128\n",
+    "overlapping_table_regions": [
+      "2024-HOST-P010-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P010-B00160",
+    "paper_id": "2024-HOST",
+    "pdf_page": 10,
+    "bbox": [
+      359.9123229980469,
+      84.20655822753906,
+      545.8552856445312,
+      105.4919204711914
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "[13]\n2396\n901\n10.0\n1879 179\n15759\n88\n165\n[12] (HLS, perf.) 8324 5273\n6.0\n2849 150\n40427 270\n768\nour\n6827 5444\n20.0\n4267 208\n6203\n30\n127\n",
+    "overlapping_table_regions": [
+      "2024-HOST-P010-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P010-B00161",
+    "paper_id": "2024-HOST",
+    "pdf_page": 10,
+    "bbox": [
+      334.65130615234375,
+      107.56031799316406,
+      545.8552856445312,
+      121.4650650024414
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "hqc192\n[13]\n2342\n926\n10.0\n1866 189\n42106 222\n415\nour\n7150 5462\n20.0\n4348 207\n14940\n72\n314\n",
+    "overlapping_table_regions": [
+      "2024-HOST-P010-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P010-B00162",
+    "paper_id": "2024-HOST",
+    "pdf_page": 10,
+    "bbox": [
+      334.65130615234375,
+      123.53352355957031,
+      545.8552856445312,
+      137.4382781982422
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "hqc256\n[13]\n2342\n942\n10.0\n1866 188\n82331 437\n817\nour\n6845 5457\n20.0\n4272 201\n27825 138\n591\n",
+    "overlapping_table_regions": [
+      "2024-HOST-P010-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P010-B00163",
+    "paper_id": "2024-HOST",
+    "pdf_page": 10,
+    "bbox": [
+      334.6514892578125,
+      150.59178161621094,
+      356.0514831542969,
+      157.27825927734375
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "hqc128\n",
+    "overlapping_table_regions": [
+      "2024-HOST-P010-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P010-B00164",
+    "paper_id": "2024-HOST",
+    "pdf_page": 10,
+    "bbox": [
+      359.72900390625,
+      139.69374084472656,
+      547.4844970703125,
+      168.3594207763672
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "[13] (balanced)\n4145 2128\n13.0\n2701 179\n33438 186\n504\n[13] (high speed) 5828 2531\n15.0\n3377 179\n22423 125\n423\n[12] (HLS, perf.) 13179 9851\n10.0\n4575 152\n89110 586 2682\nour\n7064 6378\n20.0\n4326 168\n13314\n79\n343\n",
+    "overlapping_table_regions": [
+      "2024-HOST-P010-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P010-B00165",
+    "paper_id": "2024-HOST",
+    "pdf_page": 10,
+    "bbox": [
+      334.65130615234375,
+      177.63633728027344,
+      356.0513000488281,
+      184.32281494140625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "hqc192\n",
+    "overlapping_table_regions": [
+      "2024-HOST-P010-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P010-B00166",
+    "paper_id": "2024-HOST",
+    "pdf_page": 10,
+    "bbox": [
+      359.7292175292969,
+      170.4285430908203,
+      547.4844970703125,
+      191.7129364013672
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "[13] (balanced)\n4278 2412\n15.0\n2990 182\n90346 496 1484\n[13] (high speed) 6434 2821\n17.0\n3785 196\n57314 292 1106\nour\n7629 6427\n20.0\n4468 175\n31460 180\n803\n",
+    "overlapping_table_regions": [
+      "2024-HOST-P010-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P010-B00167",
+    "paper_id": "2024-HOST",
+    "pdf_page": 10,
+    "bbox": [
+      334.65130615234375,
+      200.9900360107422,
+      356.0513000488281,
+      207.676513671875
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "hqc256\n",
+    "overlapping_table_regions": [
+      "2024-HOST-P010-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P010-B00168",
+    "paper_id": "2024-HOST",
+    "pdf_page": 10,
+    "bbox": [
+      359.7292175292969,
+      193.78224182128906,
+      547.4844970703125,
+      215.0676727294922
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "[13] (balanced)\n4809 3041\n15.0\n3123 182 177154 973 3039\n[13] (high speed) 6898 3417\n17.0\n3901 196 108527 553 2160\nour\n7406 6631\n20.0\n4412 187\n58588 313 1382\n",
+    "overlapping_table_regions": [
+      "2024-HOST-P010-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P010-B00169",
+    "paper_id": "2024-HOST",
+    "pdf_page": 10,
+    "bbox": [
+      334.6514892578125,
+      228.2209930419922,
+      356.0514831542969,
+      234.907470703125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "hqc128\n",
+    "overlapping_table_regions": [
+      "2024-HOST-P010-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P010-B00170",
+    "paper_id": "2024-HOST",
+    "pdf_page": 10,
+    "bbox": [
+      359.7292175292969,
+      217.3229522705078,
+      547.4844970703125,
+      245.98863220214844
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "[13] (balanced)\n8984 6596\n20.0\n4806 192\n48212 251 1206\n[13] (high speed) 10959 7003\n22.0\n5556 179\n37192 207 1154\n[12] (HLS, perf.) 15304 11704\n18.0\n6130 152 193082 1270 7787\nour\n13327 9488\n20.5\n5956 167\n19880 119\n709\n",
+    "overlapping_table_regions": [
+      "2024-HOST-P010-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P010-B00171",
+    "paper_id": "2024-HOST",
+    "pdf_page": 10,
+    "bbox": [
+      334.65130615234375,
+      255.26573181152344,
+      356.0513000488281,
+      261.95220947265625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "hqc192\n",
+    "overlapping_table_regions": [
+      "2024-HOST-P010-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P010-B00172",
+    "paper_id": "2024-HOST",
+    "pdf_page": 10,
+    "bbox": [
+      359.7292175292969,
+      248.05799865722656,
+      547.4844970703125,
+      269.3423156738281
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "[13] (balanced)\n9969 7911\n22.0\n5309 186 125805 676 3590\n[13] (high speed) 11915 8320\n24.0\n6051 186\n92773 498 3018\nour\n15982 9878\n24.0\n7068 161\n46160 287 2026\n",
+    "overlapping_table_regions": [
+      "2024-HOST-P010-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P010-B00173",
+    "paper_id": "2024-HOST",
+    "pdf_page": 10,
+    "bbox": [
+      334.65130615234375,
+      278.6192932128906,
+      356.0513000488281,
+      285.3057861328125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "hqc256\n",
+    "overlapping_table_regions": [
+      "2024-HOST-P010-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P010-B00174",
+    "paper_id": "2024-HOST",
+    "pdf_page": 10,
+    "bbox": [
+      359.7292175292969,
+      271.4115905761719,
+      547.4844970703125,
+      292.69683837890625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "[13] (balanced) 10931 9424\n22.0\n5549 186 248338 1335 7408\n[13] (high speed) 12868 9794\n24.0\n6289 186 179711 966 6076\nour\n18310 10989\n27.5\n8098 151\n86028 570 4614\n",
+    "overlapping_table_regions": [
+      "2024-HOST-P010-T02"
+    ],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P010-B00175",
+    "paper_id": "2024-HOST",
+    "pdf_page": 10,
+    "bbox": [
+      311.1583557128906,
+      300.1082763671875,
+      546.0209350585938,
+      589.0040283203125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "the art; we use the same convention of [13], and extract the\nresources required by the SHAKE module. While our high ef-\nﬁciency design for HQC.KEM keygen employs more hardware\nresources than [13], we are able to improve the efﬁciency, as\nshown by the AT product, thanks to a 2.93× improvement\nin the computation time. When compared with the ofﬁcial\nHLS implementation [12] we use ≈20% less LUTs and a\nsimilar number of FFs. The considerable savings on the block\nRAMs in [12] are likely due to the high count of distributed\nmemories they used. The maximum frequency attained in [12]\nis 1.4× lower in turn giving our solution a 6.05× better area\nefﬁciency. For the encapsulation and decapsulation modules,\nthe difference in the resource usage decreases when compared\nwith the fastest RTL implementation of [13]. At the same time,\nour performance improvements remain in the 1.58× to 1.76×\nrange. Similar results are obtained for the efﬁciency gain,\nwhich ranges from 1.23× to 1.62×. Comparing with the HLS\nimplementation of [12], we used less eSlices, and completed\nthe encapsulation and decapsulation 7.41× and 10.67× faster,\nrespectively. Our solution improves the efﬁciency of [12] by\n7.82× for the encapsulation, and 10.98× for the decapsulation.\nChanging the sequence of sparse polynomial sampling (i.e.,\ny before x during the key generation, or only x during the\ndecapsulation, and rb, e before ra during the encapsulation)\nmade us save from 13% (hqc256) to 32% (hqc128) of latency\nw.r.t. an implementation abiding to the HQC speciﬁcation.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P010-B00176",
+    "paper_id": "2024-HOST",
+    "pdf_page": 10,
+    "bbox": [
+      311.1717224121094,
+      611.1651611328125,
+      546.0147094726562,
+      665.2174682617188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "We presented a full HQC.KEM RTL design, improving on\nthe current state of the art in both latency and efﬁciency. Our\ndesign achieves encapsulation and decapsulation each in less\nthen 120μs for hqc128 on a budget Xilinx Artix A7-100T\nFPGA.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P011-B00177",
+    "paper_id": "2024-HOST",
+    "pdf_page": 11,
+    "bbox": [
+      68.87066650390625,
+      57.31812286376953,
+      299.986572265625,
+      64.77352142333984
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "[1] C. Chen et. al., “NTRU: A submission to the NIST post-quantum\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P011-B00178",
+    "paper_id": "2024-HOST",
+    "pdf_page": 11,
+    "bbox": [
+      68.87066650390625,
+      65.62122344970703,
+      299.9880676269531,
+      131.20266723632812
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "standardization effort,” 2022. [Online]. Available: https://ntru.org/\n[2] F.\nAntognazza,\nA.\nBarenghi,\nG.\nPelosi,\nand\nR.\nSusella,\n“A\nFlexible ASIC-Oriented Design for a Full NTRU Accelerator,” in\nProceedings of the 28th Asia and South Paciﬁc Design Automation\nConference, ASPDAC 2023, Tokyo, Japan, January 16-19, 2023,\nA. Takahashi, Ed.\nACM, 2023, pp. 591–597. [Online]. Available:\nhttps://doi.org/10.1145/3566097.3567916\n[3] S. Schmieg, “PQC at Google,” Invited talk at The 14th International\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P011-B00179",
+    "paper_id": "2024-HOST",
+    "pdf_page": 11,
+    "bbox": [
+      68.87066650390625,
+      132.05108642578125,
+      299.9911193847656,
+      156.11337280273438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Conference on Post-Quantum Cryptography, PQCrypto 2023 https://\npqcrypto2023.umiacs.io/slides/Invited.3.pdf.\n[4] ISE Crypto PQC working group, “Securing tomorrow today: Why\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P011-B00180",
+    "paper_id": "2024-HOST",
+    "pdf_page": 11,
+    "bbox": [
+      68.87066650390625,
+      156.9617919921875,
+      300.2959899902344,
+      189.32870483398438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Google now protects its internal communications from quantum\nthreats,”\nhttps://cloud.google.com/blog/products/identity-security/\nwhy-google-now-uses-post-quantum-cryptography-for-internal-comms.\n[5] V. Lyubashevsky, L. Ducas, E. Kiltz, T. Lepoint, P. Schwabe,\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P011-B00181",
+    "paper_id": "2024-HOST",
+    "pdf_page": 11,
+    "bbox": [
+      68.87066650390625,
+      190.17706298828125,
+      299.9949035644531,
+      230.84707641601562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "G.\nSeiler,\nD.\nStehle,\nand\nS.\nBai,\n“Kyber\nSupporting\nDoc-\numentation,”\n[Online].\nAvailable:\nhttps://pq-crystals.org/kyber/data/\nkyber-speciﬁcation-round3-20210804.pdf, (Last accessed on 4 Sept.\n2023), 2021.\n[6] D. J. Bernstein, T. Chou, C. Cid, J. Gilcher, T. Lange, V. Maram,\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P011-B00182",
+    "paper_id": "2024-HOST",
+    "pdf_page": 11,
+    "bbox": [
+      68.87066650390625,
+      231.69549560546875,
+      299.994873046875,
+      280.6700134277344
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "I. von Maurich, R. Misoczki, R. Niederhagen, E. Persichetti, C. Peters,\nN. Sendrier, J. Szefer, C. J. Tjhai, M. Tomlinson, and W. Wang,\n“Classic McEliece Supporting Documentation,” [Online]. Available:\nhttps://classic.mceliece.org/mceliece-spec-20221023.pdf, (Last accessed\non 4 Sept. 2023), 2022.\n[7] N. Aragon, P. Barreto, S. Bettaieb, L. Bidoux, O. Blazy, J.-C. Deneuville,\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P011-B00183",
+    "paper_id": "2024-HOST",
+    "pdf_page": 11,
+    "bbox": [
+      68.87069702148438,
+      281.5176696777344,
+      299.98809814453125,
+      330.4848327636719
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "P. Gaborit, S. Gueron, T. Guneysu, C. A. Melchor, R. Misoczki,\nE. Persichetti, N. Sendrier, J.-P. Tillich, G. Zemor, V. Vasseur, S. Ghosh,\nand J. Richter-Brokmann, “BIKE Supporting Documentation,” [On-\nline]. Available: https://bikesuite.org/ﬁles/v5.0/BIKE Spec.2022.10.10.\n1.pdf, (Last accessed on 4 Sept. 2023), 2022.\n[8] C. A. Melchor, N. Aragon, S. Bettaieb, L. Bidoux, O. Blazy, J.-C.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P011-B00184",
+    "paper_id": "2024-HOST",
+    "pdf_page": 11,
+    "bbox": [
+      68.87162017822266,
+      331.29595947265625,
+      299.98681640625,
+      372.002197265625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Deneuville, P. Gaborit, E. Persichetti, G. Z´emor, J. Bos, A. Dion,\nJ. Lacan, J.-M. Robert, and P. V. and, “HQC Supporting Documen-\ntation,” [Online]. Available: http://pqc-hqc.org/doc/hqc-speciﬁcation\n2023-04-30.pdf, (Last accessed on 4 Sept. 2023), 2023.\n[9] D. Hofheinz, K. H¨ovelmanns, and E. Kiltz, “A Modular Analysis\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P011-B00185",
+    "paper_id": "2024-HOST",
+    "pdf_page": 11,
+    "bbox": [
+      65.1434326171875,
+      372.78729248046875,
+      299.988525390625,
+      430.1260986328125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "of the Fujisaki-Okamoto Transformation,” in Theory of Cryptography\n- 15th International Conference, TCC 2017, Baltimore, MD, USA,\nNovember 12-15, 2017, Proceedings, Part I, ser. Lecture Notes\nin Computer Science, Y. Kalai and L. Reyzin, Eds., vol. 10677.\nSpringer, 2017, pp. 341–371. [Online]. Available: https://doi.org/10.\n1007/978-3-319-70500-2 12\n[10] Y. Tu, P. He, C¸ . K. Koc¸, and J. Xie, “LEAP: Lightweight and\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P011-B00186",
+    "paper_id": "2024-HOST",
+    "pdf_page": 11,
+    "bbox": [
+      65.14418029785156,
+      430.9745178222656,
+      299.9886474609375,
+      463.3414001464844
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Efﬁcient Accelerator for Sparse Polynomial Multiplication of HQC,”\nIEEE Trans. Very Large Scale Integr. Syst., vol. 31, no. 6, pp. 892–896,\n2023. [Online]. Available: https://doi.org/10.1109/TVLSI.2023.3246923\n[11] P. He, Y. Tu, and J. Xie, “LOCS: LOw-Latency and ConStant-Timing\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P011-B00187",
+    "paper_id": "2024-HOST",
+    "pdf_page": 11,
+    "bbox": [
+      65.14418029785156,
+      464.1264953613281,
+      299.9907531738281,
+      504.8597717285156
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Implementation of Fixed-Weight Sampler for HQC,” 2023 IEEE\nInternational Symposium on Circuits and Systems (ISCAS), pp. 1–\n5, 2023. [Online]. Available: https://api.semanticscholar.org/CorpusID:\n260004183\n[12] C. A. Melchor, J. Deneuville, A. Dion, J. Howe, R. Malmain,\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P011-B00188",
+    "paper_id": "2024-HOST",
+    "pdf_page": 11,
+    "bbox": [
+      82.22376251220703,
+      505.70819091796875,
+      299.9886169433594,
+      546.3788452148438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "V. Migliore, M.\nNawan,\nand K.\nNawaz, “Towards\nAutomating\nCryptographic Hardware Implementations: A Case Study of HQC,” in\nCode-Based Cryptography - 10th International Workshop, CBCrypto\n2022,\nTrondheim,\nNorway,\nMay\n29-30,\n2022,\nRevised\nSelected\nPapers, ser. Lecture Notes in Computer Science, J. Deneuville,\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P011-B00189",
+    "paper_id": "2024-HOST",
+    "pdf_page": 11,
+    "bbox": [
+      311.17047119140625,
+      44.41950225830078,
+      546.015869140625,
+      68.4809799194336
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Ed., vol. 13839.\nSpringer, 2022, pp. 62–76. [Online]. Available:\nhttps://doi.org/10.1007/978-3-031-29689-5 4\n[13] S. Deshpande, M. Nawan, K. Nawaz, J. Szefer, and C. Xu, “Fast and\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P011-B00190",
+    "paper_id": "2024-HOST",
+    "pdf_page": 11,
+    "bbox": [
+      311.17047119140625,
+      69.26609802246094,
+      546.0220947265625,
+      93.3917465209961
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Efﬁcient Hardware Implementation of HQC,” IACR Cryptol. ePrint\nArch., 2023. [Online]. Available: https://eprint.iacr.org/2022/1183\n[14] M. Sch¨offel, J. Feldmann, and N. Wehn, “Code-based Cryptography\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P011-B00191",
+    "paper_id": "2024-HOST",
+    "pdf_page": 11,
+    "bbox": [
+      311.1719665527344,
+      94.17686462402344,
+      546.0162353515625,
+      158.20675659179688
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "in IoT: A HW/SW Co-Design of HQC,” CoRR, vol. abs/2301.04888,\n2023. [Online]. Available: https://doi.org/10.48550/arXiv.2301.04888\n[15] M.\nDworkin,\n“SHA-3\nStandard:\nPermutation-Based\nHash\nand\nExtendable-Output Functions,” Federal Inf. Process. Stds. (NIST FIPS),\nNational Institute of Standards and Technology, Gaithersburg, MD,\nUnited States, [Online]. Available: https://doi.org/10.6028/NIST.FIPS.\n202, (Last accessed on 4 Sept. 2023), 2015.\n[16] S. Lin and D. J. Costello Jr., Error control coding - fundamentals\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P011-B00192",
+    "paper_id": "2024-HOST",
+    "pdf_page": 11,
+    "bbox": [
+      311.1719665527344,
+      158.9918670654297,
+      546.0148315429688,
+      183.11746215820312
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "and applications, ser. Prentice Hall computer applications in electrical\nengineering series.\nPrentice Hall, 1983.\n[17] E. D. Mastrovito, “VLSI Designs for Multiplication over Finite Fields\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P011-B00193",
+    "paper_id": "2024-HOST",
+    "pdf_page": 11,
+    "bbox": [
+      311.17059326171875,
+      181.3341064453125,
+      546.0186767578125,
+      232.93661499023438
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "GF (2m),” in Applied Algebra, Algebraic Algorithms and Error-\nCorrecting Codes, 6th International Conference, AAECC-6, Rome,\nItaly, July 4-8, 1988, Proceedings, ser. Lecture Notes in Computer\nScience, T. Mora, Ed., vol. 357.\nSpringer, 1988, pp. 297–309.\n[Online]. Available: https://doi.org/10.1007/3-540-51083-4 67\n[18] H. Fan and M. A. Hasan, “A survey of some recent bit-parallel\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P011-B00194",
+    "paper_id": "2024-HOST",
+    "pdf_page": 11,
+    "bbox": [
+      311.17059326171875,
+      231.15472412109375,
+      546.0165405273438,
+      257.8480529785156
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "GF(2n) multipliers,” Finite Fields Their Appl., vol. 32, pp. 5–43, 2015.\n[Online]. Available: https://doi.org/10.1016/j.ffa.2014.10.008\n[19] V. Y. Pan, “Methods of Computing Values of Polynomilas,” Russian\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P011-B00195",
+    "paper_id": "2024-HOST",
+    "pdf_page": 11,
+    "bbox": [
+      311.17059326171875,
+      258.6331481933594,
+      546.0142822265625,
+      282.7588195800781
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Mathematical Surveys, vol. 21, pp. 105 – 136, 1966. [Online].\nAvailable: https://api.semanticscholar.org/CorpusID:250869179\n[20] J. Massey, “Shift-register synthesis and BCH decoding,” IEEE Transac-\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P011-B00196",
+    "paper_id": "2024-HOST",
+    "pdf_page": 11,
+    "bbox": [
+      311.17059326171875,
+      283.54388427734375,
+      546.0144653320312,
+      299.366455078125
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "tions on Information Theory, vol. 15, no. 1, pp. 122–127, 1969.\n[21] Y. Wu, “New Scalable Decoder Architectures for Reed-Solomon\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P011-B00197",
+    "paper_id": "2024-HOST",
+    "pdf_page": 11,
+    "bbox": [
+      311.1698303222656,
+      300.15155029296875,
+      546.013427734375,
+      324.2779235839844
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Codes,” IEEE Trans. Commun., vol. 63, no. 8, pp. 2741–2761, 2015.\n[Online]. Available: https://doi.org/10.1109/TCOMM.2015.2445759\n[22] Y. Be’ery and J. Snyders, “Optimal soft decision block decoders\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P011-B00198",
+    "paper_id": "2024-HOST",
+    "pdf_page": 11,
+    "bbox": [
+      311.1698303222656,
+      325.0630187988281,
+      546.014892578125,
+      357.49322509765625
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "based\non\nfast\nHadamard\ntransform,”\nIEEE\nTrans.\nInf.\nTheory,\nvol.\n32,\nno.\n3,\npp.\n355–364,\n1986.\n[Online].\nAvailable:\nhttps:\n//doi.org/10.1109/TIT.1986.1057189\n[23] G. Bertorni, J. Daemen, M. Peeters, and G. V. Assche, “The\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P011-B00199",
+    "paper_id": "2024-HOST",
+    "pdf_page": 11,
+    "bbox": [
+      311.1698303222656,
+      358.3416442871094,
+      546.014404296875,
+      382.4039611816406
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Keccak\nreference,”\n[Online].\nAvailable:\nhttps://keccak.team/ﬁles/\nKeccak-reference-3.0.pdf, (Last accessed on 4 Sept. 2023), 2011.\n[24] G. Bertorni, J. Daemen, M. Peeters, G. V. Assche, and R. V. Keer,\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P011-B00200",
+    "paper_id": "2024-HOST",
+    "pdf_page": 11,
+    "bbox": [
+      311.1698303222656,
+      383.2523498535156,
+      546.014404296875,
+      415.6192321777344
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "“Keccak implementation overview,” [Online]. Available: https://keccak.\nteam/ﬁles/Keccak-implementation-3.2.pdf, (Last accessed on 4 Sept.\n2023), 2012.\n[25] N. Sendrier, “Secure Sampling of Constant-Weight Words - Application\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P011-B00201",
+    "paper_id": "2024-HOST",
+    "pdf_page": 11,
+    "bbox": [
+      311.1698303222656,
+      416.4043273925781,
+      546.0150146484375,
+      440.5307312011719
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "to BIKE,” IACR Cryptol. ePrint Arch., p. 1631, 2021. [Online].\nAvailable: https://eprint.iacr.org/2021/1631\n[26] Q. Guo, C. Hlauschek, T. Johansson, N. Lahr, A. Nilsson, and R. L.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P011-B00202",
+    "paper_id": "2024-HOST",
+    "pdf_page": 11,
+    "bbox": [
+      311.1683349609375,
+      441.34185791015625,
+      546.0185546875,
+      482.0498352050781
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "Schr¨oder, “Don’t Reject This: Key-Recovery Timing Attacks Due to\nRejection-Sampling in HQC and BIKE,” IACR Trans. Cryptogr. Hardw.\nEmbed. Syst., vol. 2022, no. 3, pp. 223–263, 2022. [Online]. Available:\nhttps://doi.org/10.46586/tches.v2022.i3.223-263\n[27] FOSSi Foundation, “cocotb - coroutine-based cosimulation testbench en-\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P011-B00203",
+    "paper_id": "2024-HOST",
+    "pdf_page": 11,
+    "bbox": [
+      311.1683349609375,
+      482.89752197265625,
+      546.0121459960938,
+      515.2643432617188
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "vironment for verifying VHDL and SystemVerilog RTL using Python,”\n[Online]. Available: https://www.cocotb.org, (Last accessed on 4 Sept.\n2023), 2019.\n[28] R. Salemi and Siemens EDA, “PyUVM - Universal Veriﬁcation Method-\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  },
+  {
+    "evidence_id": "2024-HOST-P011-B00204",
+    "paper_id": "2024-HOST",
+    "pdf_page": 11,
+    "bbox": [
+      328.2479248046875,
+      516.112060546875,
+      546.009033203125,
+      540.1758422851562
+    ],
+    "source_method": "pdf_text",
+    "text_raw": "ology based on the IEEE 1800.2 speciﬁcation implemented in Python,”\n[Online]. Available: https://github.com/pyuvm/pyuvm, (Last accessed on\n4 Sept. 2023), 2018.\n",
+    "overlapping_table_regions": [],
+    "classification": "unclassified_numeric_source_block; may include bibliography, labels, formulas or measurements",
+    "source_pdf": "2024/2024-HOST.pdf",
+    "source_sha256": "f14c84a134959a29388de8b8fe1ad28d6fc5dffce33de35c98552b7898ad65e4"
+  }
+]
