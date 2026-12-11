@@ -10,9 +10,10 @@ param([ValidateRange(1,100)][int]$Cases = 100, [switch]$Encaps, [switch]$Decaps,
       [switch]$DirectX, [switch]$PublicRelease, [switch]$StressSupport2, [switch]$DecoderStress, [int]$ProbeXAttempts,
       [ValidateSet('OnTime','MissX','YAtRelease','YAfterRelease','BothAtRelease','BothLateX')][string]$SupportJoinProbe,
       [switch]$S1Lookahead,[switch]$CommitOverlap,[ValidateRange(0,8000)][int]$KeygenStallY,
-      [switch]$ExpectKeygenStallMiss,
+      [switch]$ExpectKeygenStallMiss,[switch]$SharedJoin,
       [ValidateSet('control','mul','decode','joint','joint_split_bram','joint_radix4','joint_fo_retire','joint_fo_retire_r2','joint_fo_tap','joint_s1_word','joint_s1_fixed','joint_s1_fold','joint_parallel_h','joint_wide_h','joint_early_r2_mul','joint_enc_deadline','joint_lowpipe','joint_output_isolation','joint_public_r2','joint_public_support2','joint_public_support2_trim')][string]$Ablation)
 $ErrorActionPreference = 'Stop'
+if ($SharedJoin -and !($PairH -and $CommitOverlap -and $PublicRelease)) { throw 'SharedJoin requires the paired release/commit baseline' }
 if ($KeygenStallY -and ($Decaps -or $Encaps -or !$PublicRelease -or $InjectLateCommit)) {
     throw 'KeygenStallY requires KeyGen with PublicRelease and no late-commit injection'
 }
@@ -201,6 +202,7 @@ if ($Ablation) {
     if ($PublicRelease) { $reportAblation += '_release' }
     if ($S1Lookahead) { $reportAblation += '_s1fifo' }
     if ($CommitOverlap) { $reportAblation += '_commit' }
+    if ($SharedJoin) { $reportAblation += '_join' }
     $out = Join-Path $root "reports/thesis_v51/modelsim_ablation_$reportAblation"
     # ModelSim also appends internal database paths to the library directory.
     $library = $(if ($S1Lookahead) { 'hqc51s1fifo' } elseif ($PublicRelease) { 'hqc51release' } elseif ($DirectX) { 'hqc51dx' }
@@ -262,6 +264,7 @@ if ($DirectX) { $defines += 'HQC51_DIRECT_X' }
 if ($PublicRelease) { $defines += 'HQC51_ENCAPS_DEADLINE','HQC51_KEM_RELEASE' }
 if ($S1Lookahead) { $defines += 'HQC51_S1_LOOKAHEAD' }
 if ($CommitOverlap) { $defines += 'HQC51_S1_COMMIT_OVERLAP' }
+if ($SharedJoin) { $defines += 'HQC51_JOIN_INTEGRATED' }
 if ($Ablation -eq 'joint_enc_deadline') { $defines += 'HQC51_ENCAPS_DEADLINE','HQC51_OUTPUT_ISOLATION' }
 $defines = $defines | ForEach-Object { "+define+$_" }
 $files = foreach ($line in Get-Content (Join-Path $root 'sim/modelsim_filelist_kem_entropy.f')) {
@@ -270,6 +273,7 @@ $files = foreach ($line in Get-Content (Join-Path $root 'sim/modelsim_filelist_k
     }
 }
 if ($RootGrid) { $files += Join-Path $root 'src/rtl/codec/hqc_wb_recover_root_grid.sv' }
+if ($SharedJoin) { $files += Join-Path $root 'sim/hqc51_join_core.sv' }
 if ($Ablation -in 'joint_fo_retire_r2','joint_fo_tap','joint_s1_word','joint_s1_fixed','joint_s1_fold','joint_parallel_h','joint_wide_h','joint_early_r2_mul','joint_public_r2','joint_public_support2','joint_public_support2_trim') {
     $files += 'hqc_fast_range_const.sv','hqc_support2_public_scan.sv' |
         ForEach-Object { Join-Path $root "src/rtl/sampler/$_" }

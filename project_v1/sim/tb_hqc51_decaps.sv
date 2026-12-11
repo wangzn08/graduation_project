@@ -360,6 +360,9 @@ module tb_hqc51_decaps;
                 default: ;
             endcase
         prior_state=`SEQ.state_q;
+        if (profile && rst_n && `SEQ.dec_reenc_q && `SEQ.samp_done &&
+            (`SEQ.state_q==`SEQ.EC_R1_SAMPLE || `SEQ.state_q==`SEQ.EC_R1_CLEAR))
+            $display("DECAPS EVENT %s cycle=%0d residual_fo_r1_ready",prefix,phase_cycle-phase_start);
         if (profile && rst_n && `SEQ.state_q == `SEQ.DC_CODEC_FEED) begin
             if (`SEQ.codec_out_valid && `SEQ.codec_out_ready)
                 $display("DECAPS EVENT %s cycle=%0d codec_message",prefix,phase_cycle-phase_start);

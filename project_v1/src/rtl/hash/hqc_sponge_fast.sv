@@ -5,6 +5,10 @@ module hqc_sponge_fast import hqc_kem_pkg::*; #(
     parameter bit PAIR_ROUNDS=0
 ) (
     input  logic        clk,
+`ifdef HQC51_JOIN_INTEGRATED
+    input wire join_start, input wire [255:0] secret_seed,public_seed,
+    output wire join_h_we, output wire [7:0] join_h_addr, output wire [127:0] join_h_data,
+`endif
     input  logic        rst_n,
     input  logic        start,
     input  hdom_e       domain,
@@ -111,10 +115,35 @@ module hqc_sponge_fast import hqc_kem_pkg::*; #(
         endcase
     endfunction
 
+`ifdef HQC51_JOIN_INTEGRATED
+    logic join_live;
+    wire js,jr,jl,jc,jvalid;
+    wire [4:0] ji;
+    wire [1:0] jlane;
+    wire [63:0] jseed,jword;
+    wire [1599:0] parked;
+    always_ff @(posedge clk or negedge rst_n)
+        if(!rst_n) join_live<=0;
+        else if(join_start) join_live<=1;
+        else if(sq_stop) join_live<=0;
+    hqc51_join_core joiner(.clk,.rst_n(rst_n && (join_start || join_live)),.start(join_start),.secret_seed,.public_seed,
+        .active_state(state_flat),.round_result(first_round),.join_round(ji),.join_step(js),
+        .join_restore(jr),.join_load(jl),.join_clear(jc),.join_lane(jlane),.join_seed(jseed),
+        .parked,.take(join_live && sq_ready && !sq_stop),.valid(jvalid),.secret_word(jword),
+        .h_we(join_h_we),.h_done(),.h_addr(join_h_addr),.h_data(join_h_data));
+`endif
     generate
         for (genvar lane = 0; lane < 25; lane++) begin : g_state_lanes
             assign state_flat[64*lane +: 64] = state_lane_q[lane];
             always_ff @(posedge clk) begin
+`ifdef HQC51_JOIN_INTEGRATED
+                if(join_live) begin
+                    if(jr) state_lane_q[lane]<=parked[lane*64+:64];
+                    else if(jl && lane<4 && jlane==lane) state_lane_q[lane]<=jseed;
+                    else if(jc) state_lane_q[lane]<=lane==4?64'h1f:lane==16?64'h8000000000000000:0;
+                    else if(js) state_lane_q[lane]<=first_round[lane*64+:64];
+                end else
+`endif
                 if (sponge_state_q == SP_CLEAR)
                     state_lane_q[lane] <= '0;
                 else if (sponge_state_q == SP_PERMUTE ||
@@ -128,9 +157,16 @@ module hqc_sponge_fast import hqc_kem_pkg::*; #(
 
     hqc_keccak_round #(.PACKED_UPDATE(PACKED_UPDATE)) u_round (
         .state_in(state_flat),
+`ifdef HQC51_JOIN_INTEGRATED
+        .round_index(join_live?ji:round_q),.permute(join_live || sponge_state_q==SP_PERMUTE),
+`else
         .round_index(round_q),
         .state_out(first_round),
         .permute(sponge_state_q == SP_PERMUTE),
+`endif
+`ifdef HQC51_JOIN_INTEGRATED
+        .state_out(first_round),
+`endif
         .absorb_data(lane_xor_data)
     );
     if (PAIR_ROUNDS) begin : g_pair_rounds
@@ -177,9 +213,17 @@ module hqc_sponge_fast import hqc_kem_pkg::*; #(
         endcase
     end
 
-    assign msg_ready = (sponge_state_q == SP_ABSORB) &&
+    assign msg_ready =
+`ifdef HQC51_JOIN_INTEGRATED
+                       (join_live && msg_remaining_q != 0) ||
+`endif
+                       (sponge_state_q == SP_ABSORB) &&
                        (msg_remaining_q != 0);
-    assign sq_valid = (sponge_state_q == SP_SQUEEZE) && !sq_stop &&
+    assign sq_valid =
+`ifdef HQC51_JOIN_INTEGRATED
+                      (join_live && jvalid && !sq_stop) ||
+`endif
+                      (sponge_state_q == SP_SQUEEZE) && !sq_stop &&
                       (sq_continuous_q || (sq_remaining_q != 0));
     wire [4:0] squeeze_next_lane = squeeze_lane_q+1'b1;
     assign sq_two = WIDE_SQUEEZE && sq_valid && !sq_continuous_q &&
@@ -200,11 +244,19 @@ module hqc_sponge_fast import hqc_kem_pkg::*; #(
             assert (!squeeze_lane_q[0]) else $fatal(1,"Wide squeeze pair is not lane-aligned");
 `endif
     end else begin : g_squeeze_single
-        assign sq_data = state_lane_q[squeeze_lane_q];
+        assign sq_data =
+`ifdef HQC51_JOIN_INTEGRATED
+                         join_live ? jword :
+`endif
+                         state_lane_q[squeeze_lane_q];
         assign sq_data_hi = '0;
     end
     wire [15:0] squeeze_bytes = sq_two ? 16'd16 : 16'd8;
-    assign busy = (sponge_state_q != SP_IDLE);
+    assign busy =
+`ifdef HQC51_JOIN_INTEGRATED
+        join_live ||
+`endif
+        (sponge_state_q != SP_IDLE);
 
     always_ff @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
@@ -224,6 +276,16 @@ module hqc_sponge_fast import hqc_kem_pkg::*; #(
             done <= 1'b0;
         end else begin
             done <= 1'b0;
+`ifdef HQC51_JOIN_INTEGRATED
+            if(join_start || join_live) begin
+                sponge_state_q<=SP_IDLE;
+                done<=join_live && sq_stop;
+                if(join_start) sq_continuous_q<=sq_continuous;
+                else if(sq_stop) sq_continuous_q<=0;
+                if(join_start) msg_remaining_q<=msg_len_bytes;
+                else if(msg_fire) msg_remaining_q<=msg_remaining_q-8;
+            end else
+`endif
             if (sq_stop && sq_continuous_q &&
                 ((sponge_state_q == SP_SQUEEZE) ||
                  ((sponge_state_q == SP_PERMUTE) &&
@@ -357,7 +419,11 @@ module hqc_sponge_fast import hqc_kem_pkg::*; #(
         end
         if (rst_n && sq_stop)
             assert (sq_continuous_q &&
-                    ((sponge_state_q == SP_SQUEEZE) ||
+                    (
+`ifdef HQC51_JOIN_INTEGRATED
+                     (join_live && msg_remaining_q == 0) ||
+`endif
+                     (sponge_state_q == SP_SQUEEZE) ||
                      ((sponge_state_q == SP_PERMUTE) &&
                       (perm_target_q == PERM_TO_SQUEEZE))))
                 else $error("Sponge stop outside continuous squeeze");

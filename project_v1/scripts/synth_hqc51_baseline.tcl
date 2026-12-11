@@ -1,6 +1,8 @@
 set root [file normalize [file join [file dirname [info script]] ..]]
 set variant [expr {$argc == 0 ? "baseline" : [lindex $argv 0]}]
 set output_variant $variant
+set shared_join [expr {$variant eq "shared_join"}]
+if {$shared_join} {set variant ablation_joint_early_r2_mul_pair_h_direct_word_early_fold_query_fold_direct_x_release_s1fifo_commit}
 set commit_overlap [expr {$variant in {ablation_joint_early_r2_mul_pair_h_direct_word_early_fold_query_fold_direct_x_release_s1fifo_commit ablation_joint_early_r2_mul_pair_h_direct_word_early_fold_query_fold_direct_x_s1fifo_commit}}]
 if {$commit_overlap} { set variant [string range $variant 0 end-7] }
 set s1_lookahead [expr {$variant in {ablation_joint_early_r2_mul_pair_h_direct_word_early_fold_query_fold_direct_x_release_s1fifo ablation_joint_early_r2_mul_pair_h_direct_word_early_fold_query_fold_direct_x_s1fifo}}]
@@ -89,6 +91,10 @@ if {$s1_lookahead} { lappend defines HQC51_S1_LOOKAHEAD }
 if {$commit_overlap} { lappend defines HQC51_S1_COMMIT_OVERLAP }
 if {$report_variant eq "ablation_joint_enc_deadline"} { lappend defines HQC51_ENCAPS_DEADLINE HQC51_OUTPUT_ISOLATION }
 set rtl {}
+if {$shared_join} {
+    lappend defines HQC51_JOIN_INTEGRATED
+    lappend rtl [file join $root sim hqc51_join_core.sv]
+}
 set input [open [file join $root sim modelsim_filelist_kem_entropy.f] r]
 foreach line [split [read $input] \n] {
     if {![regexp {^\.\./\.\./project_v1/(src/rtl/.+\.sv)$} [string trim $line] _ path]} { continue }

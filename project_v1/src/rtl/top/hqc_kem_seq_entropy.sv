@@ -592,6 +592,14 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
             if (kg_h_sq_valid && hash_lane_q==9'd276) kg_h_ready_q <= 1'b1;
         end
     end
+`ifdef HQC51_JOIN_INTEGRATED
+    wire [7:0] join_addr;
+    wire [127:0] join_data;
+    assign kg_h_msg_ready=0;
+    assign kg_h_sq_two=join_addr!=138;
+    assign kg_h_sq_data=join_data[63:0];
+    assign kg_h_sq_hi=join_data[127:64];
+`else
     hqc_sponge_fast #(
 `ifdef HQC51_PAIR_H
         .PAIR_ROUNDS(1),
@@ -611,6 +619,7 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
         .sq_data_hi(kg_h_sq_hi),.sq_two(kg_h_sq_two),
         .sq_ready(1'b1),.busy(),.done()
     );
+`endif
 `else
     localparam bit PARALLEL_H=1'b0;
     wire kg_h_ready_q=1'b1, kg_h_sq_valid=1'b0, kg_h_sq_two=1'b0;
@@ -719,6 +728,10 @@ module hqc_kem_seq_fast import hqc_kem_pkg::*; #(
     assign sp_sq_valid = !seed_owner && sponge_sq_valid;
     assign sp_launch = seed_owner ? seed_start : sp_start_q;
     hqc_sponge_fast u_sponge (
+`ifdef HQC51_JOIN_INTEGRATED
+        .join_start(kg_h_start),.secret_seed(seed_dk),.public_seed(seed_ek),
+        .join_h_we(kg_h_sq_valid),.join_h_addr(join_addr),.join_h_data(join_data),
+`endif
         .clk, .rst_n, .start(sp_launch),
         .domain(seed_owner ? seed_domain : active_desc.hash_domain),
         .msg_len_bytes(seed_owner ? seed_msg_len : active_desc.length),
