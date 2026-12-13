@@ -29,7 +29,11 @@ vivado -mode batch -source latest/scripts/implement_ooc.tcl
 vivado -mode batch -source latest/scripts/implement_multiplier_ooc.tcl
 ```
 
-整机布线后的分层资源报告为 `latest/build/ooc_area_hier.rpt`，按实例层级查看；目录名不决定资源归属。乘法器脚本单独实现 `hqc_sparse_mul_b128_l8`，采用 KEM 实例参数和 125 MHz 约束，输出 `latest/build/mul_at_area.rpt` 与 `mul_at_timing.rpt`。该面积只覆盖乘法器实例，向量库、索引存储和 KEM 控制器由外部提供。
+整机布线后的分层资源报告为 `latest/build/ooc_area_hier.rpt`，按实例层级查看；目录名不决定资源归属。乘法器脚本单独实现 [二抽头直接型 FIR](latest/rtl/shared/multiplier/hqc_mul_fir.v)，每拍处理两个稀疏位置并归约一个 512 位输出块的部分和，采用 KEM 实例参数和 125 MHz 约束，输出 `latest/build/fir_release_area.rpt` 与 `fir_release_timing.rpt`。该面积只覆盖乘法器实例，向量库、索引存储和 KEM 控制器由外部提供。
+
+[单通路 W=1024 稀疏环乘候选](latest/rtl/shared/multiplier/experiments/hqc_mul_sac1024.sv) 的独立仿真和乘法器布线入口见[实验说明](latest/experiments/multiplier/README.md#单通路-w1024-对照实验)。
+
+[融合候选](latest/rtl/shared/multiplier/experiments/hqc_mul_fused1024.sv) 将顺序预装载与按稀疏指数扫描结合，使用独立的 [fused1024 实验入口](latest/experiments/multiplier/README.md#fused1024)。
 
 ## 运行验证
 

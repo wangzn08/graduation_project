@@ -11,6 +11,11 @@ def replace_once(text, key, replacement):
     return text.replace(key, replacement)
 
 
+def legacy_controller(text):
+    return replace_once(text,"hqc_mul_fir #(\n\t\t.TAPS(2), .NATIVE_LOAD(1), .ONE_STORE(1), .SERIAL_RESULT(1),",
+                        "hqc_sparse_mul_b128_l8 #(")
+
+
 def generate(variant="write_window_mul"):
     hybrid = variant in {"write_window_hybrid","write_window_guarded"}
     guarded = variant=="write_window_guarded"
@@ -68,7 +73,7 @@ def generate(variant="write_window_mul"):
     candidate.write_text(text,encoding="utf-8")
 
     seq = ROOT/"rtl/kem/hqc_kem_seq_fast.v"
-    text = seq.read_text(encoding="utf-8")
+    text = legacy_controller(seq.read_text(encoding="utf-8"))
     if guarded:
         for port in ("ct","key"):
             key = "assign "+port+"_ready = "

@@ -32,7 +32,8 @@ rtl/decaps/decoding/rs/hqc_rs_coeff_rf.v
 rtl/shared/codec/rs/hqc_rs_fast.v
 rtl/shared/sampler/hqc_sampler_fast.v
 rtl/shared/sampler/hqc_sampler_idx_ram.v
-rtl/shared/multiplier/hqc_sparse_mul_b128_l8.v
+rtl/shared/multiplier/hqc_fir9_window.v
+rtl/shared/multiplier/hqc_mul_fir.v
 rtl/shared/hash/hqc_sponge_fast.v
 rtl/shared/sampler/hqc_support2_public_scan.v
 rtl/platform/memory/hqc_vec128_bram.v

@@ -2,7 +2,7 @@
 // 作用：调度 KeyGen、Encaps、Decaps 的共享运算单元、访存和结果提交。
 // 迭代：v5.1 源快照 b10fdf6，经 sv2v v0.0.13 转换。
 
-// 迭代：向量存储和计算共用主时钟。
+// 迭代：向量存储和计算共用主时钟；乘法改用二抽头 FIR，启动至完成期间由乘法器持有结果存储。
 module hqc_kem_seq_fast (
 	clk,
 	rst_n,
@@ -1350,7 +1350,8 @@ module hqc_kem_seq_fast (
 	initial if (HASH_MUL_OVERLAP)
 		$error("Direct residual requires HJ/codec overlap");
 	localparam [0:0] RESIDENT_PRODUCT = 1;
-	hqc_sparse_mul_b128_l8 #(
+	hqc_mul_fir #(
+		.TAPS(2), .NATIVE_LOAD(1), .ONE_STORE(1), .SERIAL_RESULT(1),
 		.N(N),
 		.B(128),
 		.WORDS(WORDS),

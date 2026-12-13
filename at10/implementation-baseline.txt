@@ -1106,3 +1106,1356 @@ Finished Applying XDC Timing Constraints : Time (s): cpu = 00:01:42 ; elapsed = 
 ---------------------------------------------------------------------------------
 Start Timing Optimization
 ---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Timing Optimization : Time (s): cpu = 00:03:32 ; elapsed = 00:03:46 . Memory (MB): peak = 3122.371 ; gain = 1273.207
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start ROM, RAM, DSP, Shift Register and Retiming Reporting
+---------------------------------------------------------------------------------
+
+Block RAM: Final Mapping Report
++----------------------------+---------------------------------------+------------------------+---+---+------------------------+---+---+------------------+--------+--------+
+|Module Name                 | RTL Object                            | PORT A (Depth x Width) | W | R | PORT B (Depth x Width) | W | R | Ports driving FF | RAMB18 | RAMB36 | 
++----------------------------+---------------------------------------+------------------------+---+---+------------------------+---+---+------------------+--------+--------+
+|hqc_sparse_mul_b128_l8__GB0 | g_window.result_mem_reg               | 139 x 128(READ_FIRST)  | W |   | 139 x 128(WRITE_FIRST) |   | R | Port A and B     | 0      | 2      | 
+|u_codec/\u_impl/u_rm        | u_stage2/memory_reg                   | 16 x 40(READ_FIRST)    | W |   | 16 x 40(WRITE_FIRST)   |   | R | Port A and B     | 0      | 1      | 
+|\u_mem/u_vectors            | g_bank[7].mem_reg                     | 128 x 128(READ_FIRST)  | W | R | 128 x 128(WRITE_FIRST) |   | R | Port A and B     | 0      | 4      | 
+|\u_mem/u_vectors            | g_bank[6].mem_reg                     | 128 x 128(READ_FIRST)  | W | R | 128 x 128(WRITE_FIRST) |   | R | Port A and B     | 0      | 4      | 
+|\u_mem/u_vectors            | g_bank[5].mem_reg                     | 128 x 128(READ_FIRST)  | W | R | 128 x 128(WRITE_FIRST) |   | R | Port A and B     | 0      | 4      | 
+|\u_mem/u_vectors            | g_bank[4].mem_reg                     | 128 x 128(READ_FIRST)  | W | R | 128 x 128(WRITE_FIRST) |   | R | Port A and B     | 0      | 4      | 
+|\u_mem/u_vectors            | g_bank[3].mem_reg                     | 128 x 128(READ_FIRST)  | W | R | 128 x 128(WRITE_FIRST) |   | R | Port A and B     | 0      | 4      | 
+|\u_mem/u_vectors            | g_bank[2].mem_reg                     | 128 x 128(READ_FIRST)  | W | R | 128 x 128(WRITE_FIRST) |   | R | Port A and B     | 0      | 4      | 
+|\u_mem/u_vectors            | g_bank[1].mem_reg                     | 128 x 128(READ_FIRST)  | W | R | 128 x 128(WRITE_FIRST) |   | R | Port A and B     | 0      | 4      | 
+|\u_mem/u_vectors            | g_bank[0].mem_reg                     | 128 x 128(READ_FIRST)  | W | R | 128 x 128(WRITE_FIRST) |   | R | Port A and B     | 0      | 4      | 
+|u_sampler                   | g_scan_read_banks[0].u_mem/mem_reg    | 128 x 15(READ_FIRST)   | W |   | 128 x 15(WRITE_FIRST)  |   | R | Port A and B     | 1      | 0      | 
+|u_sampler                   | g_bitmap.g_half[1].words_reg          | 139 x 64(READ_FIRST)   | W |   | 139 x 64(WRITE_FIRST)  |   | R | Port A and B     | 0      | 1      | 
+|u_sampler                   | g_bitmap.g_half[0].words_reg          | 139 x 64(READ_FIRST)   | W |   | 139 x 64(WRITE_FIRST)  |   | R | Port A and B     | 0      | 1      | 
+|hqc_kem_seq_fast__GCB13     | g_packed_output.u_host_result/mem_reg | 512 x 128(READ_FIRST)  | W |   | 512 x 128(WRITE_FIRST) |   | R | Port A and B     | 0      | 2      | 
++----------------------------+---------------------------------------+------------------------+---+---+------------------------+---+---+------------------+--------+--------+
+
+
+Distributed RAM: Final Mapping Report
++---------------------------------------+-------------------------------+----------------+----------------------+--------------+
+|Module Name                            | RTL Object                    | Inference      | Size (Depth x Width) | Primitives   | 
++---------------------------------------+-------------------------------+----------------+----------------------+--------------+
+|u_y_idx                                | g_read_data[7].mem_reg        | User Attribute | 16 x 15              | RAM32M x 3   | 
+|u_y_idx                                | g_read_data[6].mem_reg        | User Attribute | 16 x 15              | RAM32M x 3   | 
+|u_y_idx                                | g_read_data[5].mem_reg        | User Attribute | 16 x 15              | RAM32M x 3   | 
+|u_y_idx                                | g_read_data[4].mem_reg        | User Attribute | 16 x 15              | RAM32M x 3   | 
+|u_y_idx                                | g_read_data[3].mem_reg        | User Attribute | 16 x 15              | RAM32M x 3   | 
+|u_y_idx                                | g_read_data[2].mem_reg        | User Attribute | 16 x 15              | RAM32M x 3   | 
+|u_y_idx                                | g_read_data[1].mem_reg        | User Attribute | 16 x 15              | RAM32M x 3   | 
+|u_y_idx                                | g_read_data[0].mem_reg        | User Attribute | 16 x 15              | RAM32M x 3   | 
+|u_codec/\u_impl/u_rm                   | g_prefix_memory[3].memory_reg | User Attribute | 16 x 32              | RAM32M x 6   | 
+|u_codec/\u_impl/u_rm                   | g_prefix_memory[2].memory_reg | User Attribute | 16 x 32              | RAM32M x 6   | 
+|u_codec/\u_impl/u_rm                   | g_prefix_memory[1].memory_reg | User Attribute | 16 x 32              | RAM32M x 6   | 
+|u_codec/\u_impl/u_rs/u_front /u_anchor | g_bank[3].values_reg          | User Attribute | 8 x 8                | RAM32M x 2   | 
+|u_codec/\u_impl/u_rs/u_front /u_anchor | g_bank[2].values_reg          | User Attribute | 8 x 8                | RAM32M x 2   | 
+|u_codec/\u_impl/u_rs/u_front /u_anchor | g_bank[1].values_reg          | User Attribute | 8 x 8                | RAM32M x 2   | 
+|u_codec/\u_impl/u_rs/u_front /u_anchor | g_bank[0].values_reg          | User Attribute | 8 x 8                | RAM32M x 2   | 
+|u_codec/\u_impl/u_rs/u_front /u_basis  | g_coefficients[0].memory_reg  | User Attribute | 32 x 16              | RAM32M x 3   | 
+|u_codec/\u_impl/u_rs/u_front /u_basis  | g_coefficients[1].memory_reg  | User Attribute | 32 x 16              | RAM32M x 3   | 
+|u_codec/\u_impl/u_rs/u_front           | queue_reg                     | User Attribute | 16 x 8               | RAM32M x 2   | 
+|u_codec/\u_impl/u_rs/u_recover         | e_reg                         | Implied        | 16 x 8               | RAM32M x 8   | 
+|u_codec                                | u_impl/symbol_fifo_reg        | User Attribute | 8 x 8                | RAM32M x 2   | 
+|u_sponge/joiner                        | lo_reg                        | Implied        | 32 x 64              | RAM32M x 11  | 
+|u_sponge/joiner                        | hi_reg                        | Implied        | 32 x 64              | RAM32M x 11  | 
+|hqc_kem_seq_fast__GCB12                | g_s1_lookahead.words_reg      | User Attribute | 4 x 64               | RAM32M x 11  | 
+|hqc_kem_seq_fast__GCB12                | g_residual_queue.data_mem_reg | User Attribute | 4 x 128              | RAM32M x 22  | 
+|hqc_kem_seq_fast__GCB12                | g_hash_credits.queue_mem_reg  | User Attribute | 4 x 128              | RAM32M x 22  | 
++---------------------------------------+-------------------------------+----------------+----------------------+--------------+
+
+---------------------------------------------------------------------------------
+Finished ROM, RAM, DSP, Shift Register and Retiming Reporting
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Technology Mapping
+---------------------------------------------------------------------------------
+INFO: [Synth 8-7052] The timing for the instance u_fast_core/u_seq/i_2/u_fast_core/u_seq/u_mul/g_window.result_mem_reg_0 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_fast_core/u_seq/i_2/u_fast_core/u_seq/u_mul/g_window.result_mem_reg_1 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_fast_core/u_seq/u_codec/u_impl/u_rm/u_stage2/memory_reg (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_fast_core/u_seq/u_codec/u_impl/u_rs/u_front/u_anchor/matrix_q_reg (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_fast_core/u_seq/u_codec/u_impl/u_rs/u_front/u_anchor/matrix_q_reg (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_seqi_1/u_fast_core/u_seq/u_mem/u_vectors/g_bank[7].mem_reg_0 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_seqi_1/u_fast_core/u_seq/u_mem/u_vectors/g_bank[7].mem_reg_0 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_seqi_1/u_fast_core/u_seq/u_mem/u_vectors/g_bank[7].mem_reg_1 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_seqi_1/u_fast_core/u_seq/u_mem/u_vectors/g_bank[7].mem_reg_1 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_seqi_1/u_fast_core/u_seq/u_mem/u_vectors/g_bank[7].mem_reg_2 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_seqi_1/u_fast_core/u_seq/u_mem/u_vectors/g_bank[7].mem_reg_2 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_seqi_1/u_fast_core/u_seq/u_mem/u_vectors/g_bank[7].mem_reg_3 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_seqi_1/u_fast_core/u_seq/u_mem/u_vectors/g_bank[7].mem_reg_3 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_seqi_1/u_fast_core/u_seq/u_mem/u_vectors/g_bank[6].mem_reg_0 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_seqi_1/u_fast_core/u_seq/u_mem/u_vectors/g_bank[6].mem_reg_0 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_seqi_1/u_fast_core/u_seq/u_mem/u_vectors/g_bank[6].mem_reg_1 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_seqi_1/u_fast_core/u_seq/u_mem/u_vectors/g_bank[6].mem_reg_1 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_seqi_1/u_fast_core/u_seq/u_mem/u_vectors/g_bank[6].mem_reg_2 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_seqi_1/u_fast_core/u_seq/u_mem/u_vectors/g_bank[6].mem_reg_2 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_seqi_1/u_fast_core/u_seq/u_mem/u_vectors/g_bank[6].mem_reg_3 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_seqi_1/u_fast_core/u_seq/u_mem/u_vectors/g_bank[6].mem_reg_3 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_seqi_1/u_fast_core/u_seq/u_mem/u_vectors/g_bank[5].mem_reg_0 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_seqi_1/u_fast_core/u_seq/u_mem/u_vectors/g_bank[5].mem_reg_0 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_seqi_1/u_fast_core/u_seq/u_mem/u_vectors/g_bank[5].mem_reg_1 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_seqi_1/u_fast_core/u_seq/u_mem/u_vectors/g_bank[5].mem_reg_1 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_seqi_1/u_fast_core/u_seq/u_mem/u_vectors/g_bank[5].mem_reg_2 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_seqi_1/u_fast_core/u_seq/u_mem/u_vectors/g_bank[5].mem_reg_2 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_seqi_1/u_fast_core/u_seq/u_mem/u_vectors/g_bank[5].mem_reg_3 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_seqi_1/u_fast_core/u_seq/u_mem/u_vectors/g_bank[5].mem_reg_3 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_seqi_1/u_fast_core/u_seq/u_mem/u_vectors/g_bank[4].mem_reg_0 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_seqi_1/u_fast_core/u_seq/u_mem/u_vectors/g_bank[4].mem_reg_0 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_seqi_1/u_fast_core/u_seq/u_mem/u_vectors/g_bank[4].mem_reg_1 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_seqi_1/u_fast_core/u_seq/u_mem/u_vectors/g_bank[4].mem_reg_1 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_seqi_1/u_fast_core/u_seq/u_mem/u_vectors/g_bank[4].mem_reg_2 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_seqi_1/u_fast_core/u_seq/u_mem/u_vectors/g_bank[4].mem_reg_2 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_seqi_1/u_fast_core/u_seq/u_mem/u_vectors/g_bank[4].mem_reg_3 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_seqi_1/u_fast_core/u_seq/u_mem/u_vectors/g_bank[4].mem_reg_3 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_seqi_1/u_fast_core/u_seq/u_mem/u_vectors/g_bank[3].mem_reg_0 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_seqi_1/u_fast_core/u_seq/u_mem/u_vectors/g_bank[3].mem_reg_0 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_seqi_1/u_fast_core/u_seq/u_mem/u_vectors/g_bank[3].mem_reg_1 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_seqi_1/u_fast_core/u_seq/u_mem/u_vectors/g_bank[3].mem_reg_1 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_seqi_1/u_fast_core/u_seq/u_mem/u_vectors/g_bank[3].mem_reg_2 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_seqi_1/u_fast_core/u_seq/u_mem/u_vectors/g_bank[3].mem_reg_2 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_seqi_1/u_fast_core/u_seq/u_mem/u_vectors/g_bank[3].mem_reg_3 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_seqi_1/u_fast_core/u_seq/u_mem/u_vectors/g_bank[3].mem_reg_3 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_seqi_1/u_fast_core/u_seq/u_mem/u_vectors/g_bank[2].mem_reg_0 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_seqi_1/u_fast_core/u_seq/u_mem/u_vectors/g_bank[2].mem_reg_0 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_seqi_1/u_fast_core/u_seq/u_mem/u_vectors/g_bank[2].mem_reg_1 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_seqi_1/u_fast_core/u_seq/u_mem/u_vectors/g_bank[2].mem_reg_1 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_seqi_1/u_fast_core/u_seq/u_mem/u_vectors/g_bank[2].mem_reg_2 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_seqi_1/u_fast_core/u_seq/u_mem/u_vectors/g_bank[2].mem_reg_2 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_seqi_1/u_fast_core/u_seq/u_mem/u_vectors/g_bank[2].mem_reg_3 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_seqi_1/u_fast_core/u_seq/u_mem/u_vectors/g_bank[2].mem_reg_3 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_seqi_1/u_fast_core/u_seq/u_mem/u_vectors/g_bank[1].mem_reg_0 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_seqi_1/u_fast_core/u_seq/u_mem/u_vectors/g_bank[1].mem_reg_0 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_seqi_1/u_fast_core/u_seq/u_mem/u_vectors/g_bank[1].mem_reg_1 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_seqi_1/u_fast_core/u_seq/u_mem/u_vectors/g_bank[1].mem_reg_1 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_seqi_1/u_fast_core/u_seq/u_mem/u_vectors/g_bank[1].mem_reg_2 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_seqi_1/u_fast_core/u_seq/u_mem/u_vectors/g_bank[1].mem_reg_2 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_seqi_1/u_fast_core/u_seq/u_mem/u_vectors/g_bank[1].mem_reg_3 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_seqi_1/u_fast_core/u_seq/u_mem/u_vectors/g_bank[1].mem_reg_3 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_seqi_1/u_fast_core/u_seq/u_mem/u_vectors/g_bank[0].mem_reg_0 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_seqi_1/u_fast_core/u_seq/u_mem/u_vectors/g_bank[0].mem_reg_0 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_seqi_1/u_fast_core/u_seq/u_mem/u_vectors/g_bank[0].mem_reg_1 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_seqi_1/u_fast_core/u_seq/u_mem/u_vectors/g_bank[0].mem_reg_1 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_seqi_1/u_fast_core/u_seq/u_mem/u_vectors/g_bank[0].mem_reg_2 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_seqi_1/u_fast_core/u_seq/u_mem/u_vectors/g_bank[0].mem_reg_2 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_seqi_1/u_fast_core/u_seq/u_mem/u_vectors/g_bank[0].mem_reg_3 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_seqi_1/u_fast_core/u_seq/u_mem/u_vectors/g_bank[0].mem_reg_3 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_seqi_1/u_fast_core/u_seq/u_sampler/g_scan_read_banks[0].u_mem/mem_reg (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_seqi_1/u_fast_core/u_seq/u_sampler/g_bitmap.g_half[1].words_reg (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_seqi_1/u_fast_core/u_seq/u_sampler/g_bitmap.g_half[0].words_reg (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_seqi_1/u_fast_core/u_seq/g_packed_output.u_host_result/mem_reg_0 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_seqi_1/u_fast_core/u_seq/g_packed_output.u_host_result/mem_reg_1 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+---------------------------------------------------------------------------------
+Finished Technology Mapping : Time (s): cpu = 00:03:40 ; elapsed = 00:04:00 . Memory (MB): peak = 3122.371 ; gain = 1273.207
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start IO Insertion
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Flattening Before IO Insertion
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Flattening Before IO Insertion
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Final Netlist Cleanup
+---------------------------------------------------------------------------------
+INFO: [Synth 8-7052] The timing for the instance u_fast_core/u_seq/u_mul/g_window.result_mem_reg_0 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_fast_core/u_seq/u_mul/g_window.result_mem_reg_1 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_fast_core/u_seq/u_codec/u_impl/u_rm/u_stage2/memory_reg (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_fast_core/u_seq/u_codec/u_impl/u_rs/u_front/u_anchor/matrix_q_reg (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_fast_core/u_seq/u_codec/u_impl/u_rs/u_front/u_anchor/matrix_q_reg (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_fast_core/u_seq/u_mem/u_vectors/g_bank[7].mem_reg_0 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_fast_core/u_seq/u_mem/u_vectors/g_bank[7].mem_reg_0 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_fast_core/u_seq/u_mem/u_vectors/g_bank[7].mem_reg_1 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_fast_core/u_seq/u_mem/u_vectors/g_bank[7].mem_reg_1 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_fast_core/u_seq/u_mem/u_vectors/g_bank[7].mem_reg_2 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_fast_core/u_seq/u_mem/u_vectors/g_bank[7].mem_reg_2 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_fast_core/u_seq/u_mem/u_vectors/g_bank[7].mem_reg_3 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_fast_core/u_seq/u_mem/u_vectors/g_bank[7].mem_reg_3 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_fast_core/u_seq/u_mem/u_vectors/g_bank[6].mem_reg_0 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_fast_core/u_seq/u_mem/u_vectors/g_bank[6].mem_reg_0 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_fast_core/u_seq/u_mem/u_vectors/g_bank[6].mem_reg_1 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_fast_core/u_seq/u_mem/u_vectors/g_bank[6].mem_reg_1 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_fast_core/u_seq/u_mem/u_vectors/g_bank[6].mem_reg_2 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_fast_core/u_seq/u_mem/u_vectors/g_bank[6].mem_reg_2 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_fast_core/u_seq/u_mem/u_vectors/g_bank[6].mem_reg_3 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_fast_core/u_seq/u_mem/u_vectors/g_bank[6].mem_reg_3 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_fast_core/u_seq/u_mem/u_vectors/g_bank[5].mem_reg_0 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_fast_core/u_seq/u_mem/u_vectors/g_bank[5].mem_reg_0 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_fast_core/u_seq/u_mem/u_vectors/g_bank[5].mem_reg_1 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_fast_core/u_seq/u_mem/u_vectors/g_bank[5].mem_reg_1 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_fast_core/u_seq/u_mem/u_vectors/g_bank[5].mem_reg_2 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Common 17-14] Message 'Synth 8-7052' appears 100 times and further instances of the messages will be disabled. Use the Tcl command set_msg_config to change the current settings.
+---------------------------------------------------------------------------------
+Finished Final Netlist Cleanup
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished IO Insertion : Time (s): cpu = 00:03:47 ; elapsed = 00:04:07 . Memory (MB): peak = 3122.371 ; gain = 1273.207
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Renaming Generated Instances
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Renaming Generated Instances : Time (s): cpu = 00:03:47 ; elapsed = 00:04:07 . Memory (MB): peak = 3122.371 ; gain = 1273.207
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Rebuilding User Hierarchy
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Rebuilding User Hierarchy : Time (s): cpu = 00:03:53 ; elapsed = 00:04:13 . Memory (MB): peak = 3122.371 ; gain = 1273.207
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Renaming Generated Ports
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Renaming Generated Ports : Time (s): cpu = 00:03:53 ; elapsed = 00:04:13 . Memory (MB): peak = 3122.371 ; gain = 1273.207
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Handling Custom Attributes
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Handling Custom Attributes : Time (s): cpu = 00:03:56 ; elapsed = 00:04:16 . Memory (MB): peak = 3122.371 ; gain = 1273.207
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Renaming Generated Nets
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Renaming Generated Nets : Time (s): cpu = 00:03:56 ; elapsed = 00:04:16 . Memory (MB): peak = 3122.371 ; gain = 1273.207
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start ROM, RAM, DSP, Shift Register and Retiming Reporting
+---------------------------------------------------------------------------------
+
+Static Shift Register Report:
++------------+------------------------------------------------------------+--------+-------+--------------+--------------------+-------------------+--------+---------+
+|Module Name | RTL Name                                                   | Length | Width | Reset Signal | Pull out first Reg | Pull out last Reg | SRL16E | SRLC32E | 
++------------+------------------------------------------------------------+--------+-------+--------------+--------------------+-------------------+--------+---------+
+|hqc_kem_top | u_fast_core/u_seq/u_codec/u_impl/u_rm/phase_pipe_reg[6][3] | 6      | 4     | NO           | NO                 | YES               | 4      | 0       | 
++------------+------------------------------------------------------------+--------+-------+--------------+--------------------+-------------------+--------+---------+
+
+---------------------------------------------------------------------------------
+Finished ROM, RAM, DSP, Shift Register and Retiming Reporting
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Writing Synthesis Report
+---------------------------------------------------------------------------------
+
+Report BlackBoxes: 
++-+--------------+----------+
+| |BlackBox name |Instances |
++-+--------------+----------+
++-+--------------+----------+
+
+Report Cell Usage: 
++------+---------+------+
+|      |Cell     |Count |
++------+---------+------+
+|1     |CARRY4   |   597|
+|2     |LUT1     |   414|
+|3     |LUT2     |  3284|
+|4     |LUT3     |  6257|
+|5     |LUT4     |  5155|
+|6     |LUT5     |  5608|
+|7     |LUT6     | 18319|
+|9     |MUXF7    |   691|
+|10    |MUXF8    |   191|
+|11    |RAM32M   |   387|
+|12    |RAM32X1D |    24|
+|13    |RAMB18E1 |     2|
+|15    |RAMB36E1 |    39|
+|17    |SRL16E   |     4|
+|18    |FDCE     |  6735|
+|19    |FDPE     |     4|
+|20    |FDRE     | 15167|
+|21    |FDSE     |    69|
++------+---------+------+
+---------------------------------------------------------------------------------
+Finished Writing Synthesis Report : Time (s): cpu = 00:03:56 ; elapsed = 00:04:16 . Memory (MB): peak = 3122.371 ; gain = 1273.207
+---------------------------------------------------------------------------------
+Synthesis finished with 0 errors, 0 critical warnings and 212 warnings.
+Synthesis Optimization Runtime : Time (s): cpu = 00:03:29 ; elapsed = 00:04:07 . Memory (MB): peak = 3122.371 ; gain = 1000.090
+Synthesis Optimization Complete : Time (s): cpu = 00:03:56 ; elapsed = 00:04:18 . Memory (MB): peak = 3122.371 ; gain = 1273.207
+INFO: [Project 1-571] Translating synthesized netlist
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.567 . Memory (MB): peak = 3122.371 ; gain = 0.000
+INFO: [Netlist 29-17] Analyzing 3083 Unisim elements for replacement
+INFO: [Netlist 29-28] Unisim Transformation completed in 1 CPU seconds
+INFO: [Project 1-570] Preparing netlist for logic optimization
+Parsing XDC File [E:/graduation_project/hqc_prj/at10/constraints/hqc_kem_top.xdc]
+INFO: [Vivado 12-4761] HD.CLK_SRC property is set on port clk. The net connecting to the port drives either clock PIN or hierarchical black box. Use the create_clock constraint to create a clock on this port prior to setting HD.CLK_SRC.  [E:/graduation_project/hqc_prj/at10/constraints/hqc_kem_top.xdc:4]
+Finished Parsing XDC File [E:/graduation_project/hqc_prj/at10/constraints/hqc_kem_top.xdc]
+INFO: [Opt 31-138] Pushed 1 inverter(s) to 3 load pin(s).
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.015 . Memory (MB): peak = 3136.930 ; gain = 0.000
+INFO: [Project 1-111] Unisim Transformation Summary:
+  A total of 1563 instances were transformed.
+  LUT6_2 => LUT6_2 (LUT5, LUT6): 1152 instances
+  RAM32M => RAM32M (RAMD32(x6), RAMS32(x2)): 387 instances
+  RAM32X1D => RAM32X1D (RAMD32(x2)): 24 instances
+
+Synth Design complete, checksum: 571b4631
+INFO: [Common 17-83] Releasing license: Synthesis
+369 Infos, 294 Warnings, 0 Critical Warnings and 0 Errors encountered.
+synth_design completed successfully
+synth_design: Time (s): cpu = 00:04:09 ; elapsed = 00:04:33 . Memory (MB): peak = 3136.930 ; gain = 1743.566
+INFO: [Common 17-600] The following parameters have non-default value.
+general.maxThreads
+# opt_design
+Command: opt_design
+Attempting to get a license for feature 'Implementation' and/or device 'xc7a200t'
+INFO: [Common 17-349] Got license for feature 'Implementation' and/or device 'xc7a200t'
+Running DRC as a precondition to command opt_design
+
+Starting DRC Task
+INFO: [DRC 23-27] Running DRC with 4 threads
+INFO: [Project 1-461] DRC finished with 0 Errors
+INFO: [Project 1-462] Please refer to the DRC report (report_drc) for more information.
+
+Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.756 . Memory (MB): peak = 3136.930 ; gain = 0.000
+
+Starting Cache Timing Information Task
+INFO: [Timing 38-35] Done setting XDC timing constraints.
+Ending Cache Timing Information Task | Checksum: 12d0bc24a
+
+Time (s): cpu = 00:00:05 ; elapsed = 00:00:04 . Memory (MB): peak = 3136.930 ; gain = 0.000
+
+Starting Logic Optimization Task
+
+Phase 1 Retarget
+INFO: [Opt 31-1287] Pulled Inverter u_fast_core/u_seq/dense_issue_q[7]_i_2 into driver instance u_fast_core/u_seq/g_packed_output.u_host_result/mem_reg_0_i_96, which resulted in an inversion of 5 pins
+INFO: [Opt 31-1287] Pulled Inverter u_fast_core/u_seq/release_age_q[0]_i_3 into driver instance u_fast_core/u_seq/u_seed/seed_kem_q[255]_i_2, which resulted in an inversion of 63 pins
+INFO: [Opt 31-1287] Pulled Inverter u_fast_core/u_seq/u_codec/u_impl/u_rm/symbol_out[7]_i_2 into driver instance u_fast_core/u_seq/u_codec/u_impl/u_rm/i___4_i_2, which resulted in an inversion of 2 pins
+INFO: [Opt 31-1287] Pulled Inverter u_fast_core/u_seq/u_codec/u_impl/u_rs/u_front/u_basis/g_coefficients[0].memory_reg_0_31_0_5_i_8 into driver instance u_fast_core/u_seq/u_codec/u_impl/u_rs/u_front/u_basis/g_coefficients[0].read_zero_q_i_8, which resulted in an inversion of 2 pins
+INFO: [Opt 31-1287] Pulled Inverter u_fast_core/u_seq/u_codec/u_impl/u_rs/u_front/u_basis/g_coefficients[1].memory_reg_0_31_0_5_i_8 into driver instance u_fast_core/u_seq/u_codec/u_impl/u_rs/u_front/u_basis/g_coefficients[1].memory_reg_0_31_0_5_i_13, which resulted in an inversion of 3 pins
+INFO: [Opt 31-1287] Pulled Inverter u_fast_core/u_seq/u_mem/u_vectors/g_fo_pipeline.pending_q_i_1 into driver instance u_fast_core/u_seq/u_mem/u_vectors/g_fo_pipeline.pending_q_i_2, which resulted in an inversion of 2 pins
+INFO: [Opt 31-1287] Pulled Inverter u_fast_core/u_seq/u_mul/g_window.g_bank[0].g_ram_word[0].u_ram_i_7 into driver instance u_fast_core/u_seq/u_mul/g_window.g_bank[0].g_ram_word[0].u_ram_i_26, which resulted in an inversion of 20 pins
+INFO: [Opt 31-1287] Pulled Inverter u_fast_core/u_seq/u_mul/g_window.g_bank[0].g_ram_word[0].u_ram_i_8 into driver instance u_fast_core/u_seq/u_mul/g_window.g_bank[0].g_ram_word[0].u_ram_i_27, which resulted in an inversion of 45 pins
+INFO: [Opt 31-1287] Pulled Inverter u_fast_core/u_seq/u_mul/g_window.g_bank[0].g_ram_word[0].u_ram_i_9 into driver instance u_fast_core/u_seq/g_window.g_bank[0].g_ram_word[0].u_ram_i_28, which resulted in an inversion of 52 pins
+INFO: [Opt 31-1287] Pulled Inverter u_fast_core/u_seq/u_mul/g_window.g_bank[1].g_ram_word[0].u_ram_i_10 into driver instance u_fast_core/u_seq/g_window.g_bank[1].g_ram_word[0].u_ram_i_22, which resulted in an inversion of 8 pins
+INFO: [Opt 31-1287] Pulled Inverter u_fast_core/u_seq/u_mul/g_window.g_bank[1].g_ram_word[0].u_ram_i_7 into driver instance u_fast_core/u_seq/g_window.g_bank[1].g_ram_word[0].u_ram_i_19, which resulted in an inversion of 3 pins
+INFO: [Opt 31-1287] Pulled Inverter u_fast_core/u_seq/u_mul/g_window.g_bank[1].g_ram_word[0].u_ram_i_9 into driver instance u_fast_core/u_seq/g_window.g_bank[1].g_ram_word[0].u_ram_i_21, which resulted in an inversion of 7 pins
+INFO: [Opt 31-1287] Pulled Inverter u_fast_core/u_seq/u_mul/g_window.g_bank[2].g_ram_word[0].u_ram_i_6 into driver instance u_fast_core/u_seq/g_window.g_bank[2].g_ram_word[0].u_ram_i_20, which resulted in an inversion of 6 pins
+INFO: [Opt 31-1287] Pulled Inverter u_fast_core/u_seq/u_mul/g_window.g_bank[2].g_ram_word[0].u_ram_i_8 into driver instance u_fast_core/u_seq/g_window.g_bank[2].g_ram_word[0].u_ram_i_21, which resulted in an inversion of 6 pins
+INFO: [Opt 31-1287] Pulled Inverter u_fast_core/u_seq/u_mul/g_window.g_bank[2].g_ram_word[0].u_ram_i_9 into driver instance u_fast_core/u_seq/g_window.g_bank[2].g_ram_word[0].u_ram_i_22, which resulted in an inversion of 8 pins
+INFO: [Opt 31-1287] Pulled Inverter u_fast_core/u_seq/u_mul/g_window.g_bank[3].g_ram_word[0].u_ram_i_10 into driver instance u_fast_core/u_seq/g_window.g_bank[3].g_ram_word[0].u_ram_i_22, which resulted in an inversion of 8 pins
+INFO: [Opt 31-1287] Pulled Inverter u_fast_core/u_seq/u_mul/g_window.g_bank[3].g_ram_word[0].u_ram_i_9 into driver instance u_fast_core/u_seq/g_window.g_bank[3].g_ram_word[0].u_ram_i_21, which resulted in an inversion of 6 pins
+INFO: [Opt 31-1287] Pulled Inverter u_fast_core/u_seq/u_mul/g_window.g_bank[4].g_ram_word[0].u_ram_i_8 into driver instance u_fast_core/u_seq/g_window.g_bank[4].g_ram_word[0].u_ram_i_21, which resulted in an inversion of 7 pins
+INFO: [Opt 31-1287] Pulled Inverter u_fast_core/u_seq/u_mul/g_window.g_bank[4].g_ram_word[0].u_ram_i_9 into driver instance u_fast_core/u_seq/g_window.g_bank[4].g_ram_word[0].u_ram_i_22, which resulted in an inversion of 9 pins
+INFO: [Opt 31-1287] Pulled Inverter u_fast_core/u_seq/u_mul/g_window.g_bank[5].g_ram_word[0].u_ram_i_10 into driver instance u_fast_core/u_seq/g_window.g_bank[5].g_ram_word[0].u_ram_i_21, which resulted in an inversion of 7 pins
+INFO: [Opt 31-1287] Pulled Inverter u_fast_core/u_seq/u_mul/g_window.g_bank[5].g_ram_word[0].u_ram_i_11 into driver instance u_fast_core/u_seq/g_window.g_bank[5].g_ram_word[0].u_ram_i_22, which resulted in an inversion of 9 pins
+INFO: [Opt 31-1287] Pulled Inverter u_fast_core/u_seq/u_mul/g_window.g_bank[6].g_ram_word[0].u_ram_i_8 into driver instance u_fast_core/u_seq/g_window.g_bank[6].g_ram_word[0].u_ram_i_19, which resulted in an inversion of 7 pins
+INFO: [Opt 31-1287] Pulled Inverter u_fast_core/u_seq/u_mul/g_window.g_bank[6].g_ram_word[0].u_ram_i_9 into driver instance u_fast_core/u_seq/g_window.g_bank[6].g_ram_word[0].u_ram_i_20, which resulted in an inversion of 9 pins
+INFO: [Opt 31-1287] Pulled Inverter u_fast_core/u_seq/u_mul/g_window.g_bank[7].g_ram_word[0].u_ram_i_8 into driver instance u_fast_core/u_seq/g_window.g_bank[7].g_ram_word[0].u_ram_i_23, which resulted in an inversion of 7 pins
+INFO: [Opt 31-1287] Pulled Inverter u_fast_core/u_seq/u_mul/g_window.g_bank[7].g_ram_word[0].u_ram_i_9 into driver instance u_fast_core/u_seq/g_window.g_bank[7].g_ram_word[0].u_ram_i_24, which resulted in an inversion of 8 pins
+INFO: [Opt 31-1287] Pulled Inverter u_fast_core/u_seq/u_mul/payload_q[1][175]_i_1 into driver instance u_fast_core/u_seq/u_mul/payload_q[1][175]_i_3, which resulted in an inversion of 8 pins
+INFO: [Opt 31-1287] Pulled Inverter u_fast_core/u_seq/u_mul/payload_q[6][175]_i_2 into driver instance u_fast_core/u_seq/u_mul/payload_q[6][175]_i_5, which resulted in an inversion of 2 pins
+INFO: [Opt 31-1287] Pulled Inverter u_fast_core/u_seq/u_mul/payload_q[7][175]_i_2 into driver instance u_fast_core/u_seq/u_mul/payload_q[7][175]_i_5, which resulted in an inversion of 2 pins
+INFO: [Opt 31-1287] Pulled Inverter u_fast_core/u_seq/u_sampler/g_packed_output.write_addr_q[7]_i_1 into driver instance u_fast_core/u_seq/u_sampler/g_packed_output.write_addr_q[7]_i_2, which resulted in an inversion of 2 pins
+INFO: [Opt 31-1287] Pulled Inverter u_fast_core/u_seq/u_sampler/u_fold_reduce/sum_q[15]_i_1 into driver instance u_fast_core/u_seq/u_sampler/u_fold_reduce/sum_q[15]_i_3, which resulted in an inversion of 3 pins
+INFO: [Opt 31-1287] Pulled Inverter u_fast_core/u_seq/u_sponge/joiner/pub_i_1 into driver instance u_fast_core/u_seq/u_sponge/joiner/i__i_4, which resulted in an inversion of 970 pins
+INFO: [Opt 31-1287] Pulled Inverter u_fast_core/u_seq/u_sponge/joiner/scalar_row_q[5]_i_1 into driver instance u_fast_core/u_seq/u_sponge/joiner/scalar_row_q[2]_i_2, which resulted in an inversion of 7 pins
+INFO: [Opt 31-138] Pushed 5 inverter(s) to 6 load pin(s).
+INFO: [Opt 31-49] Retargeted 0 cell(s).
+Phase 1 Retarget | Checksum: d0790fb5
+
+Time (s): cpu = 00:00:04 ; elapsed = 00:00:02 . Memory (MB): peak = 3306.887 ; gain = 0.000
+INFO: [Opt 31-389] Phase Retarget created 7 cells and removed 48 cells
+
+Phase 2 Constant propagation
+INFO: [Opt 31-138] Pushed 0 inverter(s) to 0 load pin(s).
+Phase 2 Constant propagation | Checksum: bbc0f272
+
+Time (s): cpu = 00:00:04 ; elapsed = 00:00:03 . Memory (MB): peak = 3306.887 ; gain = 0.000
+INFO: [Opt 31-389] Phase Constant propagation created 4 cells and removed 4 cells
+
+Phase 3 Sweep
+Phase 3 Sweep | Checksum: 10b3fd359
+
+Time (s): cpu = 00:00:05 ; elapsed = 00:00:03 . Memory (MB): peak = 3306.887 ; gain = 0.000
+INFO: [Opt 31-389] Phase Sweep created 0 cells and removed 0 cells
+
+Phase 4 BUFG optimization
+Phase 4 BUFG optimization | Checksum: 10b3fd359
+
+Time (s): cpu = 00:00:05 ; elapsed = 00:00:04 . Memory (MB): peak = 3306.887 ; gain = 0.000
+INFO: [Opt 31-662] Phase BUFG optimization created 0 cells of which 0 are BUFGs and removed 0 cells.
+
+Phase 5 Shift Register Optimization
+INFO: [Opt 31-1064] SRL Remap converted 0 SRLs to 0 registers and converted 0 registers of register chains to 0 SRLs
+Phase 5 Shift Register Optimization | Checksum: 10b3fd359
+
+Time (s): cpu = 00:00:05 ; elapsed = 00:00:04 . Memory (MB): peak = 3306.887 ; gain = 0.000
+INFO: [Opt 31-389] Phase Shift Register Optimization created 0 cells and removed 0 cells
+
+Phase 6 Post Processing Netlist
+Phase 6 Post Processing Netlist | Checksum: 10b3fd359
+
+Time (s): cpu = 00:00:05 ; elapsed = 00:00:04 . Memory (MB): peak = 3306.887 ; gain = 0.000
+INFO: [Opt 31-389] Phase Post Processing Netlist created 0 cells and removed 0 cells
+Opt_design Change Summary
+=========================
+
+
+-------------------------------------------------------------------------------------------------------------------------
+|  Phase                        |  #Cells created  |  #Cells Removed  |  #Constrained objects preventing optimizations  |
+-------------------------------------------------------------------------------------------------------------------------
+|  Retarget                     |               7  |              48  |                                              0  |
+|  Constant propagation         |               4  |               4  |                                              0  |
+|  Sweep                        |               0  |               0  |                                              0  |
+|  BUFG optimization            |               0  |               0  |                                              0  |
+|  Shift Register Optimization  |               0  |               0  |                                              0  |
+|  Post Processing Netlist      |               0  |               0  |                                              0  |
+-------------------------------------------------------------------------------------------------------------------------
+
+
+
+Starting Connectivity Check Task
+
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.120 . Memory (MB): peak = 3306.887 ; gain = 0.000
+Ending Logic Optimization Task | Checksum: 5bbcfe64
+
+Time (s): cpu = 00:00:06 ; elapsed = 00:00:04 . Memory (MB): peak = 3306.887 ; gain = 0.000
+
+Starting Power Optimization Task
+INFO: [Pwropt 34-132] Skipping clock gating for clocks with a period < 2.00 ns.
+INFO: [Timing 38-35] Done setting XDC timing constraints.
+INFO: [Pwropt 34-9] Applying IDT optimizations ...
+INFO: [Pwropt 34-10] Applying ODC optimizations ...
+Running Vector-less Activity Propagation...
+
+Finished Running Vector-less Activity Propagation
+
+
+Starting PowerOpt Patch Enables Task
+INFO: [Pwropt 34-162] WRITE_MODE attribute of 0 BRAM(s) out of a total of 41 has been updated to save power. Run report_power_opt to get a complete listing of the BRAMs updated.
+INFO: [Pwropt 34-201] Structural ODC has moved 0 WE to EN ports
+Number of BRAM Ports augmented: 0 newly gated: 33 Total Ports: 82
+Ending PowerOpt Patch Enables Task | Checksum: d55e8e39
+
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.269 . Memory (MB): peak = 3521.938 ; gain = 0.000
+Ending Power Optimization Task | Checksum: d55e8e39
+
+Time (s): cpu = 00:00:16 ; elapsed = 00:00:07 . Memory (MB): peak = 3521.938 ; gain = 215.051
+
+Starting Final Cleanup Task
+Ending Final Cleanup Task | Checksum: d55e8e39
+
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.006 . Memory (MB): peak = 3521.938 ; gain = 0.000
+
+Starting Netlist Obfuscation Task
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.041 . Memory (MB): peak = 3521.938 ; gain = 0.000
+Ending Netlist Obfuscation Task | Checksum: 1a4aa3237
+
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.046 . Memory (MB): peak = 3521.938 ; gain = 0.000
+INFO: [Common 17-83] Releasing license: Implementation
+54 Infos, 0 Warnings, 0 Critical Warnings and 0 Errors encountered.
+opt_design completed successfully
+opt_design: Time (s): cpu = 00:00:30 ; elapsed = 00:00:18 . Memory (MB): peak = 3521.938 ; gain = 385.008
+INFO: [Common 17-600] The following parameters have non-default value.
+general.maxThreads
+# place_design
+Command: place_design
+Attempting to get a license for feature 'Implementation' and/or device 'xc7a200t'
+INFO: [Common 17-349] Got license for feature 'Implementation' and/or device 'xc7a200t'
+INFO: [DRC 23-27] Running DRC with 4 threads
+INFO: [Vivado_Tcl 4-198] DRC finished with 0 Errors
+INFO: [Vivado_Tcl 4-199] Please refer to the DRC report (report_drc) for more information.
+Running DRC as a precondition to command place_design
+INFO: [DRC 23-27] Running DRC with 4 threads
+INFO: [Vivado_Tcl 4-198] DRC finished with 0 Errors, 42 Warnings
+INFO: [Vivado_Tcl 4-199] Please refer to the DRC report (report_drc) for more information.
+
+Starting Placer Task
+INFO: [Place 30-611] Multithreading enabled for place_design using a maximum of 4 CPUs
+
+Phase 1 Placer Initialization
+
+Phase 1.1 Placer Initialization Netlist Sorting
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.025 . Memory (MB): peak = 3521.938 ; gain = 0.000
+Phase 1.1 Placer Initialization Netlist Sorting | Checksum: cdbb13d6
+
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.040 . Memory (MB): peak = 3521.938 ; gain = 0.000
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.018 . Memory (MB): peak = 3521.938 ; gain = 0.000
+
+Phase 1.2 IO Placement/ Clock Placement/ Build Placer Device
+INFO: [Timing 38-35] Done setting XDC timing constraints.
+Phase 1.2 IO Placement/ Clock Placement/ Build Placer Device | Checksum: f2d755b6
+
+Time (s): cpu = 00:00:05 ; elapsed = 00:00:03 . Memory (MB): peak = 3521.938 ; gain = 0.000
+
+Phase 1.3 Build Placer Netlist Model
+Phase 1.3 Build Placer Netlist Model | Checksum: 1ba4f1c9b
+
+Time (s): cpu = 00:00:17 ; elapsed = 00:00:10 . Memory (MB): peak = 3521.938 ; gain = 0.000
+
+Phase 1.4 Constrain Clocks/Macros
+Phase 1.4 Constrain Clocks/Macros | Checksum: 1ba4f1c9b
+
+Time (s): cpu = 00:00:18 ; elapsed = 00:00:10 . Memory (MB): peak = 3521.938 ; gain = 0.000
+Phase 1 Placer Initialization | Checksum: 1ba4f1c9b
+
+Time (s): cpu = 00:00:18 ; elapsed = 00:00:10 . Memory (MB): peak = 3521.938 ; gain = 0.000
+
+Phase 2 Global Placement
+
+Phase 2.1 Floorplanning
+Phase 2.1 Floorplanning | Checksum: 16eb6d4c5
+
+Time (s): cpu = 00:00:22 ; elapsed = 00:00:12 . Memory (MB): peak = 3521.938 ; gain = 0.000
+
+Phase 2.2 Update Timing before SLR Path Opt
+Phase 2.2 Update Timing before SLR Path Opt | Checksum: f7f623e7
+
+Time (s): cpu = 00:00:25 ; elapsed = 00:00:13 . Memory (MB): peak = 3521.938 ; gain = 0.000
+
+Phase 2.3 Post-Processing in Floorplanning
+Phase 2.3 Post-Processing in Floorplanning | Checksum: f7f623e7
+
+Time (s): cpu = 00:00:25 ; elapsed = 00:00:13 . Memory (MB): peak = 3521.938 ; gain = 0.000
+
+Phase 2.4 Global Placement Core
+
+Phase 2.4.1 UpdateTiming Before Physical Synthesis
+Phase 2.4.1 UpdateTiming Before Physical Synthesis | Checksum: 19fb34f30
+
+Time (s): cpu = 00:01:20 ; elapsed = 00:00:39 . Memory (MB): peak = 3521.938 ; gain = 0.000
+
+Phase 2.4.2 Physical Synthesis In Placer
+INFO: [Physopt 32-1035] Found 1029 LUTNM shape to break, 602 LUT instances to create LUTNM shape
+INFO: [Physopt 32-1044] Break lutnm for timing: one critical 352, two critical 677, total 1000, new lutff created 11
+INFO: [Physopt 32-1138] End 1 Pass. Optimized 1255 nets or LUTs. Breaked 1000 LUTs, combined 255 existing LUTs and moved 0 existing LUT
+INFO: [Physopt 32-1132] Very high fanout net 'u_fast_core/u_seq/g_window.g_bank[0].g_ram_word[0].u_ram_i_28_n_0' is not considered as a candidate in VHFN optimzation. The fanout considered for this optimization is changed from 1073 to 562 due to a timing constraint that prevent optimization on all of the loads. To force replication, set the FORCE_MAX_FANOUT property on the net to a number less than 562.
+INFO: [Physopt 32-1132] Very high fanout net 'u_fast_core/u_seq/u_mul/g_window.g_bank[0].g_ram_word[0].u_ram_i_7_n_0' is not considered as a candidate in VHFN optimzation. The fanout considered for this optimization is changed from 1041 to 530 due to a timing constraint that prevent optimization on all of the loads. To force replication, set the FORCE_MAX_FANOUT property on the net to a number less than 530.
+INFO: [Physopt 32-1132] Very high fanout net 'u_fast_core/u_seq/u_mul/g_window.g_bank[0].g_ram_word[0].u_ram_i_8_n_0' is not considered as a candidate in VHFN optimzation. The fanout considered for this optimization is changed from 1066 to 555 due to a timing constraint that prevent optimization on all of the loads. To force replication, set the FORCE_MAX_FANOUT property on the net to a number less than 555.
+INFO: [Physopt 32-76] Pass 1. Identified 1 candidate net for fanout optimization.
+INFO: [Physopt 32-81] Processed net u_fast_core/u_seq/u_sponge/join_live. Replicated 11 times.
+INFO: [Physopt 32-232] Optimized 1 net. Created 11 new instances.
+INFO: [Physopt 32-775] End 1 Pass. Optimized 1 net or cell. Created 11 new cells, deleted 0 existing cell and moved 0 existing cell
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.101 . Memory (MB): peak = 3521.938 ; gain = 0.000
+INFO: [Physopt 32-456] No candidate cells for DSP register optimization found in the design.
+INFO: [Physopt 32-775] End 2 Pass. Optimized 0 net or cell. Created 0 new cell, deleted 0 existing cell and moved 0 existing cell
+INFO: [Physopt 32-1123] No candidate cells found for Shift Register to Pipeline optimization
+INFO: [Physopt 32-775] End 2 Pass. Optimized 0 net or cell. Created 0 new cell, deleted 0 existing cell and moved 0 existing cell
+INFO: [Physopt 32-677] No candidate cells for Shift Register optimization found in the design
+INFO: [Physopt 32-775] End 1 Pass. Optimized 0 net or cell. Created 0 new cell, deleted 0 existing cell and moved 0 existing cell
+INFO: [Physopt 32-526] No candidate cells for BRAM register optimization found in the design
+INFO: [Physopt 32-775] End 1 Pass. Optimized 0 net or cell. Created 0 new cell, deleted 0 existing cell and moved 0 existing cell
+INFO: [Physopt 32-846] No candidate cells for URAM register optimization found in the design
+INFO: [Physopt 32-775] End 2 Pass. Optimized 0 net or cell. Created 0 new cell, deleted 0 existing cell and moved 0 existing cell
+INFO: [Physopt 32-949] No candidate nets found for dynamic/static region interface net replication
+INFO: [Physopt 32-775] End 1 Pass. Optimized 0 net or cell. Created 0 new cell, deleted 0 existing cell and moved 0 existing cell
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.017 . Memory (MB): peak = 3521.938 ; gain = 0.000
+INFO: [Physopt 32-68] No nets found for critical-cell optimization.
+INFO: [Physopt 32-232] Optimized 0 net. Created 0 new instance.
+INFO: [Physopt 32-775] End 1 Pass. Optimized 0 net or cell. Created 0 new cell, deleted 0 existing cell and moved 0 existing cell
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.015 . Memory (MB): peak = 3521.938 ; gain = 0.000
+
+Summary of Physical Synthesis Optimizations
+============================================
+
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------
+|  Optimization                                     |  Added Cells  |  Removed Cells  |  Optimized Cells/Nets  |  Dont Touch  |  Iterations  |  Elapsed   |
+-----------------------------------------------------------------------------------------------------------------------------------------------------------
+|  LUT Combining                                    |         1000  |            255  |                  1255  |           0  |           1  |  00:00:01  |
+|  Retime                                           |            0  |              0  |                     0  |           0  |           1  |  00:00:00  |
+|  Very High Fanout                                 |           11  |              0  |                     1  |           0  |           1  |  00:00:01  |
+|  DSP Register                                     |            0  |              0  |                     0  |           0  |           1  |  00:00:00  |
+|  Shift Register to Pipeline                       |            0  |              0  |                     0  |           0  |           1  |  00:00:00  |
+|  Shift Register                                   |            0  |              0  |                     0  |           0  |           1  |  00:00:00  |
+|  BRAM Register                                    |            0  |              0  |                     0  |           0  |           1  |  00:00:00  |
+|  URAM Register                                    |            0  |              0  |                     0  |           0  |           1  |  00:00:00  |
+|  Dynamic/Static Region Interface Net Replication  |            0  |              0  |                     0  |           0  |           1  |  00:00:00  |
+|  Critical Cell                                    |            0  |              0  |                     0  |           0  |           1  |  00:00:00  |
+|  Total                                            |         1011  |            255  |                  1256  |           0  |          10  |  00:00:02  |
+-----------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+Phase 2.4.2 Physical Synthesis In Placer | Checksum: 18cf57044
+
+Time (s): cpu = 00:01:27 ; elapsed = 00:00:43 . Memory (MB): peak = 3521.938 ; gain = 0.000
+Phase 2.4 Global Placement Core | Checksum: 11579b2f4
+
+Time (s): cpu = 00:01:38 ; elapsed = 00:00:49 . Memory (MB): peak = 3521.938 ; gain = 0.000
+Phase 2 Global Placement | Checksum: 11579b2f4
+
+Time (s): cpu = 00:01:38 ; elapsed = 00:00:49 . Memory (MB): peak = 3521.938 ; gain = 0.000
+
+Phase 3 Detail Placement
+
+Phase 3.1 Commit Multi Column Macros
+Phase 3.1 Commit Multi Column Macros | Checksum: 13799fc25
+
+Time (s): cpu = 00:01:43 ; elapsed = 00:00:51 . Memory (MB): peak = 3521.938 ; gain = 0.000
+
+Phase 3.2 Commit Most Macros & LUTRAMs
+Phase 3.2 Commit Most Macros & LUTRAMs | Checksum: 25ebfbd49
+
+Time (s): cpu = 00:01:52 ; elapsed = 00:00:56 . Memory (MB): peak = 3521.938 ; gain = 0.000
+
+Phase 3.3 Area Swap Optimization
+Phase 3.3 Area Swap Optimization | Checksum: 21a909bc6
+
+Time (s): cpu = 00:01:54 ; elapsed = 00:00:56 . Memory (MB): peak = 3521.938 ; gain = 0.000
+
+Phase 3.4 Pipeline Register Optimization
+Phase 3.4 Pipeline Register Optimization | Checksum: 251c113b1
+
+Time (s): cpu = 00:01:54 ; elapsed = 00:00:57 . Memory (MB): peak = 3521.938 ; gain = 0.000
+
+Phase 3.5 Fast Optimization
+Phase 3.5 Fast Optimization | Checksum: 1f8530261
+
+Time (s): cpu = 00:02:11 ; elapsed = 00:01:08 . Memory (MB): peak = 3521.938 ; gain = 0.000
+
+Phase 3.6 Small Shape Detail Placement
+Phase 3.6 Small Shape Detail Placement | Checksum: 1b1df590c
+
+Time (s): cpu = 00:02:26 ; elapsed = 00:01:22 . Memory (MB): peak = 3521.938 ; gain = 0.000
+
+Phase 3.7 Re-assign LUT pins
+Phase 3.7 Re-assign LUT pins | Checksum: 1b1b2b49e
+
+Time (s): cpu = 00:02:28 ; elapsed = 00:01:24 . Memory (MB): peak = 3521.938 ; gain = 0.000
+
+Phase 3.8 Pipeline Register Optimization
+Phase 3.8 Pipeline Register Optimization | Checksum: 184dbff8f
+
+Time (s): cpu = 00:02:28 ; elapsed = 00:01:25 . Memory (MB): peak = 3521.938 ; gain = 0.000
+
+Phase 3.9 Fast Optimization
+Phase 3.9 Fast Optimization | Checksum: 1aef1d7cb
+
+Time (s): cpu = 00:02:47 ; elapsed = 00:01:36 . Memory (MB): peak = 3521.938 ; gain = 0.000
+Phase 3 Detail Placement | Checksum: 1aef1d7cb
+
+Time (s): cpu = 00:02:47 ; elapsed = 00:01:36 . Memory (MB): peak = 3521.938 ; gain = 0.000
+
+Phase 4 Post Placement Optimization and Clean-Up
+
+Phase 4.1 Post Commit Optimization
+INFO: [Timing 38-35] Done setting XDC timing constraints.
+
+Phase 4.1.1 Post Placement Optimization
+Post Placement Optimization Initialization | Checksum: 20040edac
+
+Phase 4.1.1.1 BUFG Insertion
+
+Starting Physical Synthesis Task
+
+Phase 1 Physical Synthesis Initialization
+INFO: [Physopt 32-721] Multithreading enabled for phys_opt_design using a maximum of 4 CPUs
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-3.059 | TNS=-9024.320 |
+Phase 1 Physical Synthesis Initialization | Checksum: 17f98bb2c
+
+Time (s): cpu = 00:00:02 ; elapsed = 00:00:00.863 . Memory (MB): peak = 3521.938 ; gain = 0.000
+INFO: [Place 46-33] Processed net u_fast_core/u_seq/rst1, BUFG insertion was skipped due to placement/routing conflicts.
+INFO: [Place 46-33] Processed net u_fast_core/u_seq/u_sponge/joiner/parked[1599]_i_1_n_0, BUFG insertion was skipped due to placement/routing conflicts.
+INFO: [Place 46-33] Processed net u_fast_core/u_seq/u_sponge/joiner/rate_q[959]_i_1_n_0, BUFG insertion was skipped due to placement/routing conflicts.
+INFO: [Place 46-56] BUFG insertion identified 3 candidate nets. Inserted BUFG: 0, Replicated BUFG Driver: 0, Skipped due to Placement/Routing Conflicts: 3, Skipped due to Timing Degradation: 0, Skipped due to Illegal Netlist: 0.
+Ending Physical Synthesis Task | Checksum: 1e8912e51
+
+Time (s): cpu = 00:00:02 ; elapsed = 00:00:02 . Memory (MB): peak = 3521.938 ; gain = 0.000
+Phase 4.1.1.1 BUFG Insertion | Checksum: 20040edac
+
+Time (s): cpu = 00:03:00 ; elapsed = 00:01:43 . Memory (MB): peak = 3521.938 ; gain = 0.000
+
+Phase 4.1.1.2 Post Placement Timing Optimization
+INFO: [Place 30-746] Post Placement Timing Summary WNS=-2.689. For the most accurate timing information please run report_timing.
+Phase 4.1.1.2 Post Placement Timing Optimization | Checksum: cbbf4328
+
+Time (s): cpu = 00:03:16 ; elapsed = 00:01:57 . Memory (MB): peak = 3521.938 ; gain = 0.000
+
+Time (s): cpu = 00:03:16 ; elapsed = 00:01:57 . Memory (MB): peak = 3521.938 ; gain = 0.000
+Phase 4.1 Post Commit Optimization | Checksum: cbbf4328
+
+Time (s): cpu = 00:03:16 ; elapsed = 00:01:57 . Memory (MB): peak = 3521.938 ; gain = 0.000
+
+Phase 4.2 Post Placement Cleanup
+Phase 4.2 Post Placement Cleanup | Checksum: cbbf4328
+
+Time (s): cpu = 00:03:17 ; elapsed = 00:01:57 . Memory (MB): peak = 3521.938 ; gain = 0.000
+
+Phase 4.3 Placer Reporting
+
+Phase 4.3.1 Print Estimated Congestion
+INFO: [Place 30-612] Post-Placement Estimated Congestion 
+ ____________________________________________________
+|           | Global Congestion | Short Congestion  |
+| Direction | Region Size       | Region Size       |
+|___________|___________________|___________________|
+|      North|                4x4|              16x16|
+|___________|___________________|___________________|
+|      South|                2x2|                4x4|
+|___________|___________________|___________________|
+|       East|                8x8|                8x8|
+|___________|___________________|___________________|
+|       West|                4x4|                4x4|
+|___________|___________________|___________________|
+
+Phase 4.3.1 Print Estimated Congestion | Checksum: cbbf4328
+
+Time (s): cpu = 00:03:17 ; elapsed = 00:01:58 . Memory (MB): peak = 3521.938 ; gain = 0.000
+Phase 4.3 Placer Reporting | Checksum: cbbf4328
+
+Time (s): cpu = 00:03:17 ; elapsed = 00:01:58 . Memory (MB): peak = 3521.938 ; gain = 0.000
+
+Phase 4.4 Final Placement Cleanup
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.030 . Memory (MB): peak = 3521.938 ; gain = 0.000
+
+Time (s): cpu = 00:03:17 ; elapsed = 00:01:58 . Memory (MB): peak = 3521.938 ; gain = 0.000
+Phase 4 Post Placement Optimization and Clean-Up | Checksum: 1165acff5
+
+Time (s): cpu = 00:03:17 ; elapsed = 00:01:58 . Memory (MB): peak = 3521.938 ; gain = 0.000
+Ending Placer Task | Checksum: c47f5d77
+
+Time (s): cpu = 00:03:18 ; elapsed = 00:01:58 . Memory (MB): peak = 3521.938 ; gain = 0.000
+INFO: [Common 17-83] Releasing license: Implementation
+44 Infos, 0 Warnings, 0 Critical Warnings and 0 Errors encountered.
+place_design completed successfully
+place_design: Time (s): cpu = 00:03:21 ; elapsed = 00:01:59 . Memory (MB): peak = 3521.938 ; gain = 0.000
+INFO: [Common 17-600] The following parameters have non-default value.
+general.maxThreads
+# phys_opt_design
+Command: phys_opt_design
+Attempting to get a license for feature 'Implementation' and/or device 'xc7a200t'
+INFO: [Common 17-349] Got license for feature 'Implementation' and/or device 'xc7a200t'
+
+Starting Initial Update Timing Task
+
+Time (s): cpu = 00:00:08 ; elapsed = 00:00:04 . Memory (MB): peak = 3521.938 ; gain = 0.000
+INFO: [Vivado_Tcl 4-1435] PhysOpt_Tcl_Interface Runtime Before Starting Physical Synthesis Task | CPU: 8.00s |  WALL: 4.18s
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.010 . Memory (MB): peak = 3521.938 ; gain = 0.000
+
+Starting Physical Synthesis Task
+
+Phase 1 Physical Synthesis Initialization
+INFO: [Physopt 32-721] Multithreading enabled for phys_opt_design using a maximum of 4 CPUs
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.689 | TNS=-8337.869 |
+Phase 1 Physical Synthesis Initialization | Checksum: 1525f67e5
+
+Time (s): cpu = 00:00:04 ; elapsed = 00:00:02 . Memory (MB): peak = 3521.938 ; gain = 0.000
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.689 | TNS=-8337.869 |
+
+Phase 2 DSP Register Optimization
+INFO: [Physopt 32-456] No candidate cells for DSP register optimization found in the design.
+INFO: [Physopt 32-775] End 2 Pass. Optimized 0 net or cell. Created 0 new cell, deleted 0 existing cell and moved 0 existing cell
+Phase 2 DSP Register Optimization | Checksum: 1525f67e5
+
+Time (s): cpu = 00:00:04 ; elapsed = 00:00:02 . Memory (MB): peak = 3521.938 ; gain = 0.000
+
+Phase 3 Critical Path Optimization
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.689 | TNS=-8337.869 |
+INFO: [Physopt 32-663] Processed net u_fast_core/u_seq/hash_ek_q_reg_n_0_[31].  Re-placed instance u_fast_core/u_seq/hash_ek_q_reg[31]
+INFO: [Physopt 32-735] Processed net u_fast_core/u_seq/hash_ek_q_reg_n_0_[31]. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.689 | TNS=-8337.775 |
+INFO: [Physopt 32-663] Processed net u_fast_core/u_seq/hash_ek_q_reg_n_0_[41].  Re-placed instance u_fast_core/u_seq/hash_ek_q_reg[41]
+INFO: [Physopt 32-735] Processed net u_fast_core/u_seq/hash_ek_q_reg_n_0_[41]. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.689 | TNS=-8338.816 |
+INFO: [Physopt 32-663] Processed net u_fast_core/u_seq/hash_ek_q_reg_n_0_[42].  Re-placed instance u_fast_core/u_seq/hash_ek_q_reg[42]
+INFO: [Physopt 32-735] Processed net u_fast_core/u_seq/hash_ek_q_reg_n_0_[42]. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.654 | TNS=-8339.091 |
+INFO: [Physopt 32-663] Processed net u_fast_core/u_seq/hash_ek_q_reg_n_0_[3].  Re-placed instance u_fast_core/u_seq/hash_ek_q_reg[3]
+INFO: [Physopt 32-735] Processed net u_fast_core/u_seq/hash_ek_q_reg_n_0_[3]. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.654 | TNS=-8339.047 |
+INFO: [Physopt 32-663] Processed net u_fast_core/u_seq/hash_ek_q_reg_n_0_[56].  Re-placed instance u_fast_core/u_seq/hash_ek_q_reg[56]
+INFO: [Physopt 32-735] Processed net u_fast_core/u_seq/hash_ek_q_reg_n_0_[56]. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.654 | TNS=-8339.003 |
+INFO: [Physopt 32-663] Processed net u_fast_core/u_seq/hash_ek_q_reg_n_0_[57].  Re-placed instance u_fast_core/u_seq/hash_ek_q_reg[57]
+INFO: [Physopt 32-735] Processed net u_fast_core/u_seq/hash_ek_q_reg_n_0_[57]. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.654 | TNS=-8339.118 |
+INFO: [Physopt 32-663] Processed net u_fast_core/u_seq/hash_ek_q_reg_n_0_[8].  Re-placed instance u_fast_core/u_seq/hash_ek_q_reg[8]
+INFO: [Physopt 32-735] Processed net u_fast_core/u_seq/hash_ek_q_reg_n_0_[8]. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.615 | TNS=-8339.462 |
+INFO: [Physopt 32-702] Processed net u_fast_core/u_seq/hash_ek_q_reg_n_0_[12]. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net u_fast_core/u_seq/u_sampler/g_bitmap.g_half[1].rdata_q[35]. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-710] Processed net u_fast_core/u_seq/u_sampler/state_q_reg[3]_rep_2. Critical path length was reduced through logic transformation on cell u_fast_core/u_seq/u_sampler/hash_ek_q[63]_i_1_comp.
+INFO: [Physopt 32-735] Processed net u_fast_core/u_seq/u_sampler/hash_ek_q[63]_i_4_n_0. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.560 | TNS=-8332.863 |
+INFO: [Physopt 32-663] Processed net u_fast_core/u_seq/hash_ek_q_reg_n_0_[203].  Re-placed instance u_fast_core/u_seq/hash_ek_q_reg[203]
+INFO: [Physopt 32-735] Processed net u_fast_core/u_seq/hash_ek_q_reg_n_0_[203]. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.560 | TNS=-8332.756 |
+INFO: [Physopt 32-663] Processed net u_fast_core/u_seq/hash_ek_q_reg_n_0_[204].  Re-placed instance u_fast_core/u_seq/hash_ek_q_reg[204]
+INFO: [Physopt 32-735] Processed net u_fast_core/u_seq/hash_ek_q_reg_n_0_[204]. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.560 | TNS=-8332.649 |
+INFO: [Physopt 32-663] Processed net u_fast_core/u_seq/hash_ek_q_reg_n_0_[205].  Re-placed instance u_fast_core/u_seq/hash_ek_q_reg[205]
+INFO: [Physopt 32-735] Processed net u_fast_core/u_seq/hash_ek_q_reg_n_0_[205]. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.560 | TNS=-8332.542 |
+INFO: [Physopt 32-663] Processed net u_fast_core/u_seq/hash_ek_q_reg_n_0_[212].  Re-placed instance u_fast_core/u_seq/hash_ek_q_reg[212]
+INFO: [Physopt 32-735] Processed net u_fast_core/u_seq/hash_ek_q_reg_n_0_[212]. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.560 | TNS=-8332.435 |
+INFO: [Physopt 32-702] Processed net u_fast_core/u_seq/hash_ek_q_reg_n_0_[216]. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-710] Processed net u_fast_core/u_seq/u_sampler/hash_lane_q_reg[0]_rep__4_2. Critical path length was reduced through logic transformation on cell u_fast_core/u_seq/u_sampler/hash_ek_q[254]_i_1_comp.
+INFO: [Physopt 32-735] Processed net u_fast_core/u_seq/u_sampler/hash_ek_q[254]_i_3_n_0. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.510 | TNS=-8324.444 |
+INFO: [Physopt 32-663] Processed net u_fast_core/u_seq/k_theta_q_reg_n_0_[84].  Re-placed instance u_fast_core/u_seq/k_theta_q_reg[84]
+INFO: [Physopt 32-735] Processed net u_fast_core/u_seq/k_theta_q_reg_n_0_[84]. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.510 | TNS=-8324.039 |
+INFO: [Physopt 32-663] Processed net u_fast_core/u_seq/k_theta_q_reg_n_0_[89].  Re-placed instance u_fast_core/u_seq/k_theta_q_reg[89]
+INFO: [Physopt 32-735] Processed net u_fast_core/u_seq/k_theta_q_reg_n_0_[89]. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.510 | TNS=-8323.635 |
+INFO: [Physopt 32-663] Processed net u_fast_core/u_seq/k_theta_q_reg_n_0_[95].  Re-placed instance u_fast_core/u_seq/k_theta_q_reg[95]
+INFO: [Physopt 32-735] Processed net u_fast_core/u_seq/k_theta_q_reg_n_0_[95]. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.499 | TNS=-8323.229 |
+INFO: [Physopt 32-702] Processed net u_fast_core/u_seq/u_sampler/hash_ek_q[63]_i_3_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-710] Processed net u_fast_core/u_seq/u_sampler/hash_ek_q[63]_i_3_n_0. Critical path length was reduced through logic transformation on cell u_fast_core/u_seq/u_sampler/hash_ek_q[63]_i_3_comp.
+INFO: [Physopt 32-735] Processed net u_fast_core/u_seq/u_sampler/hash_ek_q[254]_i_6_n_0. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.496 | TNS=-8312.385 |
+INFO: [Physopt 32-663] Processed net u_fast_core/u_seq/k_theta_q_reg_n_0_[85].  Re-placed instance u_fast_core/u_seq/k_theta_q_reg[85]
+INFO: [Physopt 32-735] Processed net u_fast_core/u_seq/k_theta_q_reg_n_0_[85]. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.496 | TNS=-8311.995 |
+INFO: [Physopt 32-663] Processed net u_fast_core/u_seq/k_theta_q_reg_n_0_[92].  Re-placed instance u_fast_core/u_seq/k_theta_q_reg[92]
+INFO: [Physopt 32-735] Processed net u_fast_core/u_seq/k_theta_q_reg_n_0_[92]. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.486 | TNS=-8311.613 |
+INFO: [Physopt 32-663] Processed net u_fast_core/u_seq/u_mem/u_vectors/write_data_q[109].  Re-placed instance u_fast_core/u_seq/u_mem/u_vectors/write_data_q_reg[109]
+INFO: [Physopt 32-735] Processed net u_fast_core/u_seq/u_mem/u_vectors/write_data_q[109]. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.486 | TNS=-8311.888 |
+INFO: [Physopt 32-663] Processed net u_fast_core/u_seq/u_mem/u_vectors/write_data_q[33].  Re-placed instance u_fast_core/u_seq/u_mem/u_vectors/write_data_q_reg[33]
+INFO: [Physopt 32-735] Processed net u_fast_core/u_seq/u_mem/u_vectors/write_data_q[33]. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.473 | TNS=-8312.061 |
+INFO: [Physopt 32-663] Processed net u_fast_core/u_seq/k_theta_q_reg_n_0_[194].  Re-placed instance u_fast_core/u_seq/k_theta_q_reg[194]
+INFO: [Physopt 32-735] Processed net u_fast_core/u_seq/k_theta_q_reg_n_0_[194]. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.473 | TNS=-8311.774 |
+INFO: [Physopt 32-663] Processed net u_fast_core/u_seq/k_theta_q_reg_n_0_[242].  Re-placed instance u_fast_core/u_seq/k_theta_q_reg[242]
+INFO: [Physopt 32-735] Processed net u_fast_core/u_seq/k_theta_q_reg_n_0_[242]. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.473 | TNS=-8311.487 |
+INFO: [Physopt 32-663] Processed net u_fast_core/u_seq/k_theta_q_reg_n_0_[245].  Re-placed instance u_fast_core/u_seq/k_theta_q_reg[245]
+INFO: [Physopt 32-735] Processed net u_fast_core/u_seq/k_theta_q_reg_n_0_[245]. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.467 | TNS=-8311.449 |
+INFO: [Physopt 32-663] Processed net u_fast_core/u_seq/u_mem/u_vectors/write_data_q[44].  Re-placed instance u_fast_core/u_seq/u_mem/u_vectors/write_data_q_reg[44]
+INFO: [Physopt 32-735] Processed net u_fast_core/u_seq/u_mem/u_vectors/write_data_q[44]. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.467 | TNS=-8311.724 |
+INFO: [Physopt 32-663] Processed net u_fast_core/u_seq/u_mem/u_vectors/write_data_q[69].  Re-placed instance u_fast_core/u_seq/u_mem/u_vectors/write_data_q_reg[69]
+INFO: [Physopt 32-735] Processed net u_fast_core/u_seq/u_mem/u_vectors/write_data_q[69]. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.467 | TNS=-8311.917 |
+INFO: [Physopt 32-663] Processed net u_fast_core/u_seq/u_mem/u_vectors/write_data_q[72].  Re-placed instance u_fast_core/u_seq/u_mem/u_vectors/write_data_q_reg[72]
+INFO: [Physopt 32-735] Processed net u_fast_core/u_seq/u_mem/u_vectors/write_data_q[72]. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.467 | TNS=-8312.062 |
+INFO: [Physopt 32-663] Processed net u_fast_core/u_seq/u_mem/u_vectors/write_data_q[8].  Re-placed instance u_fast_core/u_seq/u_mem/u_vectors/write_data_q_reg[8]
+INFO: [Physopt 32-735] Processed net u_fast_core/u_seq/u_mem/u_vectors/write_data_q[8]. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.466 | TNS=-8312.204 |
+INFO: [Physopt 32-663] Processed net u_fast_core/u_seq/k_theta_q_reg_n_0_[207].  Re-placed instance u_fast_core/u_seq/k_theta_q_reg[207]
+INFO: [Physopt 32-735] Processed net u_fast_core/u_seq/k_theta_q_reg_n_0_[207]. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.466 | TNS=-8311.925 |
+INFO: [Physopt 32-663] Processed net u_fast_core/u_seq/k_theta_q_reg_n_0_[211].  Re-placed instance u_fast_core/u_seq/k_theta_q_reg[211]
+INFO: [Physopt 32-735] Processed net u_fast_core/u_seq/k_theta_q_reg_n_0_[211]. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.466 | TNS=-8311.716 |
+INFO: [Physopt 32-663] Processed net u_fast_core/u_seq/k_theta_q_reg_n_0_[243].  Re-placed instance u_fast_core/u_seq/k_theta_q_reg[243]
+INFO: [Physopt 32-735] Processed net u_fast_core/u_seq/k_theta_q_reg_n_0_[243]. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.466 | TNS=-8311.506 |
+INFO: [Physopt 32-663] Processed net u_fast_core/u_seq/k_theta_q_reg_n_0_[244].  Re-placed instance u_fast_core/u_seq/k_theta_q_reg[244]
+INFO: [Physopt 32-735] Processed net u_fast_core/u_seq/k_theta_q_reg_n_0_[244]. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.466 | TNS=-8311.569 |
+INFO: [Physopt 32-663] Processed net u_fast_core/u_seq/k_theta_q_reg_n_0_[216].  Re-placed instance u_fast_core/u_seq/k_theta_q_reg[216]
+INFO: [Physopt 32-735] Processed net u_fast_core/u_seq/k_theta_q_reg_n_0_[216]. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.466 | TNS=-8311.360 |
+INFO: [Physopt 32-663] Processed net u_fast_core/u_seq/k_theta_q_reg_n_0_[219].  Re-placed instance u_fast_core/u_seq/k_theta_q_reg[219]
+INFO: [Physopt 32-735] Processed net u_fast_core/u_seq/k_theta_q_reg_n_0_[219]. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.466 | TNS=-8311.160 |
+INFO: [Physopt 32-663] Processed net u_fast_core/u_seq/k_theta_q_reg_n_0_[220].  Re-placed instance u_fast_core/u_seq/k_theta_q_reg[220]
+INFO: [Physopt 32-735] Processed net u_fast_core/u_seq/k_theta_q_reg_n_0_[220]. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.466 | TNS=-8310.960 |
+INFO: [Physopt 32-663] Processed net u_fast_core/u_seq/k_theta_q_reg_n_0_[223].  Re-placed instance u_fast_core/u_seq/k_theta_q_reg[223]
+INFO: [Physopt 32-735] Processed net u_fast_core/u_seq/k_theta_q_reg_n_0_[223]. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.464 | TNS=-8310.760 |
+INFO: [Physopt 32-702] Processed net u_fast_core/u_seq/hash_ek_q_reg_n_0_[73]. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net u_fast_core/u_seq/u_sampler/g_bitmap.g_half[1].rdata_q[35]. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net u_fast_core/u_seq/u_sampler/hash_ek_q[126]_i_4_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net u_fast_core/u_seq/u_sampler/hash_ek_q[254]_i_9_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-608] Optimized 1 net.  Swapped 23 pins.
+INFO: [Physopt 32-735] Processed net u_fast_core/u_seq/u_sampler/state_q134_out. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.458 | TNS=-8195.148 |
+INFO: [Physopt 32-663] Processed net u_fast_core/u_seq/u_mem/u_vectors/write_data_q[43].  Re-placed instance u_fast_core/u_seq/u_mem/u_vectors/write_data_q_reg[43]
+INFO: [Physopt 32-735] Processed net u_fast_core/u_seq/u_mem/u_vectors/write_data_q[43]. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.458 | TNS=-8195.375 |
+INFO: [Physopt 32-663] Processed net u_fast_core/u_seq/u_mem/u_vectors/write_data_q[51].  Re-placed instance u_fast_core/u_seq/u_mem/u_vectors/write_data_q_reg[51]
+INFO: [Physopt 32-735] Processed net u_fast_core/u_seq/u_mem/u_vectors/write_data_q[51]. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.458 | TNS=-8195.585 |
+INFO: [Physopt 32-663] Processed net u_fast_core/u_seq/u_mem/u_vectors/write_data_q[81].  Re-placed instance u_fast_core/u_seq/u_mem/u_vectors/write_data_q_reg[81]
+INFO: [Physopt 32-735] Processed net u_fast_core/u_seq/u_mem/u_vectors/write_data_q[81]. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.454 | TNS=-8196.221 |
+INFO: [Physopt 32-663] Processed net u_fast_core/u_seq/u_sponge/squeeze_lane_q_reg[1]_rep__0_n_0.  Re-placed instance u_fast_core/u_seq/u_sponge/squeeze_lane_q_reg[1]_rep__0
+INFO: [Physopt 32-735] Processed net u_fast_core/u_seq/u_sponge/squeeze_lane_q_reg[1]_rep__0_n_0. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.452 | TNS=-8200.542 |
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.452 | TNS=-8200.542 |
+Phase 3 Critical Path Optimization | Checksum: 15be172a9
+
+Time (s): cpu = 00:00:12 ; elapsed = 00:00:06 . Memory (MB): peak = 3521.938 ; gain = 0.000
+
+Phase 4 Critical Path Optimization
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.452 | TNS=-8200.542 |
+INFO: [Physopt 32-663] Processed net u_fast_core/u_seq/u_mem/u_vectors/write_data_q[25].  Re-placed instance u_fast_core/u_seq/u_mem/u_vectors/write_data_q_reg[25]
+INFO: [Physopt 32-735] Processed net u_fast_core/u_seq/u_mem/u_vectors/write_data_q[25]. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.452 | TNS=-8200.794 |
+INFO: [Physopt 32-663] Processed net u_fast_core/u_seq/u_mem/u_vectors/write_data_q[35].  Re-placed instance u_fast_core/u_seq/u_mem/u_vectors/write_data_q_reg[35]
+INFO: [Physopt 32-735] Processed net u_fast_core/u_seq/u_mem/u_vectors/write_data_q[35]. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.452 | TNS=-8201.123 |
+INFO: [Physopt 32-663] Processed net u_fast_core/u_seq/u_mem/u_vectors/write_data_q[5].  Re-placed instance u_fast_core/u_seq/u_mem/u_vectors/write_data_q_reg[5]
+INFO: [Physopt 32-735] Processed net u_fast_core/u_seq/u_mem/u_vectors/write_data_q[5]. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.452 | TNS=-8201.457 |
+INFO: [Physopt 32-663] Processed net u_fast_core/u_seq/u_mem/u_vectors/write_data_q[90].  Re-placed instance u_fast_core/u_seq/u_mem/u_vectors/write_data_q_reg[90]
+INFO: [Physopt 32-735] Processed net u_fast_core/u_seq/u_mem/u_vectors/write_data_q[90]. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.439 | TNS=-8201.856 |
+INFO: [Physopt 32-702] Processed net u_fast_core/u_seq/u_sampler/u_fold_reduce/sum_q_reg_n_0_[15]. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net u_fast_core/u_seq/u_sponge/squeeze_lane_q_reg[1]_rep__2_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net u_fast_core/u_seq/u_sampler/u_fold_reduce/sum_q_reg[11]_i_1_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net u_fast_core/u_seq/u_sampler/u_fold_reduce/sum_q_reg[7]_i_1_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net u_fast_core/u_seq/u_sampler/u_fold_reduce/sum_q[7]_i_6_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net u_fast_core/u_seq/u_sampler/u_fold_reduce/sum_q[7]_i_2_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-663] Processed net u_fast_core/u_seq/u_sampler/u_fold_reduce/p_0_out[6].  Re-placed instance u_fast_core/u_seq/u_sampler/u_fold_reduce/g0_b6
+INFO: [Physopt 32-735] Processed net u_fast_core/u_seq/u_sampler/u_fold_reduce/p_0_out[6]. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.432 | TNS=-8201.616 |
+INFO: [Physopt 32-663] Processed net u_fast_core/u_seq/u_sponge/squeeze_lane_q_reg_n_0_[0].  Re-placed instance u_fast_core/u_seq/u_sponge/squeeze_lane_q_reg[0]
+INFO: [Physopt 32-735] Processed net u_fast_core/u_seq/u_sponge/squeeze_lane_q_reg_n_0_[0]. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.432 | TNS=-8200.974 |
+INFO: [Physopt 32-663] Processed net u_fast_core/u_seq/u_sponge/squeeze_lane_q_reg[0]_rep__1_n_0.  Re-placed instance u_fast_core/u_seq/u_sponge/squeeze_lane_q_reg[0]_rep__1
+INFO: [Physopt 32-735] Processed net u_fast_core/u_seq/u_sponge/squeeze_lane_q_reg[0]_rep__1_n_0. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.432 | TNS=-8201.005 |
+INFO: [Physopt 32-663] Processed net u_fast_core/u_seq/u_sponge/squeeze_lane_q_reg[1]_rep__1_n_0.  Re-placed instance u_fast_core/u_seq/u_sponge/squeeze_lane_q_reg[1]_rep__1
+INFO: [Physopt 32-735] Processed net u_fast_core/u_seq/u_sponge/squeeze_lane_q_reg[1]_rep__1_n_0. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.432 | TNS=-8200.952 |
+INFO: [Physopt 32-702] Processed net u_fast_core/u_seq/u_sampler/g_bitmap.g_half[1].rdata_q[35]. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-710] Processed net u_fast_core/u_seq/u_sponge/joiner/squeeze_lane_q. Critical path length was reduced through logic transformation on cell u_fast_core/u_seq/u_sponge/joiner/squeeze_lane_q[4]_i_1_comp.
+INFO: [Physopt 32-735] Processed net u_fast_core/u_seq/u_sponge/joiner/round_q[4]_i_6_n_0. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.431 | TNS=-8200.918 |
+INFO: [Physopt 32-663] Processed net u_fast_core/u_seq/u_mem/u_vectors/write_data_q[118].  Re-placed instance u_fast_core/u_seq/u_mem/u_vectors/write_data_q_reg[118]
+INFO: [Physopt 32-735] Processed net u_fast_core/u_seq/u_mem/u_vectors/write_data_q[118]. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.431 | TNS=-8201.677 |
+INFO: [Physopt 32-663] Processed net u_fast_core/u_seq/u_mem/u_vectors/write_data_q[73].  Re-placed instance u_fast_core/u_seq/u_mem/u_vectors/write_data_q_reg[73]
+INFO: [Physopt 32-735] Processed net u_fast_core/u_seq/u_mem/u_vectors/write_data_q[73]. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.431 | TNS=-8201.950 |
+INFO: [Physopt 32-663] Processed net u_fast_core/u_seq/u_mem/u_vectors/write_data_q[79].  Re-placed instance u_fast_core/u_seq/u_mem/u_vectors/write_data_q_reg[79]
+INFO: [Physopt 32-735] Processed net u_fast_core/u_seq/u_mem/u_vectors/write_data_q[79]. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.431 | TNS=-8202.300 |
+INFO: [Physopt 32-663] Processed net u_fast_core/u_seq/u_mem/u_vectors/write_data_q[89].  Re-placed instance u_fast_core/u_seq/u_mem/u_vectors/write_data_q_reg[89]
+INFO: [Physopt 32-735] Processed net u_fast_core/u_seq/u_mem/u_vectors/write_data_q[89]. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.430 | TNS=-8202.586 |
+INFO: [Physopt 32-663] Processed net u_fast_core/u_seq/u_mem/u_vectors/write_data_q[66].  Re-placed instance u_fast_core/u_seq/u_mem/u_vectors/write_data_q_reg[66]
+INFO: [Physopt 32-735] Processed net u_fast_core/u_seq/u_mem/u_vectors/write_data_q[66]. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.430 | TNS=-8202.931 |
+INFO: [Physopt 32-663] Processed net u_fast_core/u_seq/u_mem/u_vectors/write_data_q[74].  Re-placed instance u_fast_core/u_seq/u_mem/u_vectors/write_data_q_reg[74]
+INFO: [Physopt 32-735] Processed net u_fast_core/u_seq/u_mem/u_vectors/write_data_q[74]. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.430 | TNS=-8203.220 |
+INFO: [Physopt 32-663] Processed net u_fast_core/u_seq/u_mem/u_vectors/write_data_q[77].  Re-placed instance u_fast_core/u_seq/u_mem/u_vectors/write_data_q_reg[77]
+INFO: [Physopt 32-735] Processed net u_fast_core/u_seq/u_mem/u_vectors/write_data_q[77]. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.424 | TNS=-8203.598 |
+INFO: [Physopt 32-663] Processed net u_fast_core/u_seq/u_mem/u_vectors/write_data_q[104].  Re-placed instance u_fast_core/u_seq/u_mem/u_vectors/write_data_q_reg[104]
+INFO: [Physopt 32-735] Processed net u_fast_core/u_seq/u_mem/u_vectors/write_data_q[104]. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.424 | TNS=-8203.908 |
+INFO: [Physopt 32-663] Processed net u_fast_core/u_seq/u_mem/u_vectors/write_data_q[111].  Re-placed instance u_fast_core/u_seq/u_mem/u_vectors/write_data_q_reg[111]
+INFO: [Physopt 32-735] Processed net u_fast_core/u_seq/u_mem/u_vectors/write_data_q[111]. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.424 | TNS=-8204.321 |
+INFO: [Physopt 32-663] Processed net u_fast_core/u_seq/u_mem/u_vectors/write_data_q[84].  Re-placed instance u_fast_core/u_seq/u_mem/u_vectors/write_data_q_reg[84]
+INFO: [Physopt 32-735] Processed net u_fast_core/u_seq/u_mem/u_vectors/write_data_q[84]. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.424 | TNS=-8204.606 |
+INFO: [Physopt 32-663] Processed net u_fast_core/u_seq/u_mem/u_vectors/write_data_q[92].  Re-placed instance u_fast_core/u_seq/u_mem/u_vectors/write_data_q_reg[92]
+INFO: [Physopt 32-735] Processed net u_fast_core/u_seq/u_mem/u_vectors/write_data_q[92]. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.420 | TNS=-8204.894 |
+INFO: [Physopt 32-663] Processed net u_fast_core/u_seq/u_mem/u_vectors/mul_q_reg_n_0_[0].  Re-placed instance u_fast_core/u_seq/u_mem/u_vectors/mul_q_reg[0]
+INFO: [Physopt 32-735] Processed net u_fast_core/u_seq/u_mem/u_vectors/mul_q_reg_n_0_[0]. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.420 | TNS=-8205.168 |
+INFO: [Physopt 32-663] Processed net u_fast_core/u_seq/u_mem/u_vectors/p_1_in11_in.  Re-placed instance u_fast_core/u_seq/u_mem/u_vectors/mul_q_reg[1]
+INFO: [Physopt 32-735] Processed net u_fast_core/u_seq/u_mem/u_vectors/p_1_in11_in. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.420 | TNS=-8205.533 |
+INFO: [Physopt 32-663] Processed net u_fast_core/u_seq/u_mem/u_vectors/p_1_in7_in.  Re-placed instance u_fast_core/u_seq/u_mem/u_vectors/mul_q_reg[3]
+INFO: [Physopt 32-735] Processed net u_fast_core/u_seq/u_mem/u_vectors/p_1_in7_in. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.420 | TNS=-8205.810 |
+INFO: [Physopt 32-663] Processed net u_fast_core/u_seq/u_mem/u_vectors/p_1_in3_in.  Re-placed instance u_fast_core/u_seq/u_mem/u_vectors/mul_q_reg[5]
+INFO: [Physopt 32-735] Processed net u_fast_core/u_seq/u_mem/u_vectors/p_1_in3_in. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.420 | TNS=-8206.192 |
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.420 | TNS=-8206.192 |
+Phase 4 Critical Path Optimization | Checksum: 1367f22e0
+
+Time (s): cpu = 00:00:20 ; elapsed = 00:00:10 . Memory (MB): peak = 3521.938 ; gain = 0.000
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.069 . Memory (MB): peak = 3521.938 ; gain = 0.000
+INFO: [Physopt 32-603] Post Physical Optimization Timing Summary | WNS=-2.420 | TNS=-8206.192 |
+
+Summary of Physical Synthesis Optimizations
+============================================
+
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------
+|  Optimization   |  WNS Gain (ns)  |  TNS Gain (ns)  |  Added Cells  |  Removed Cells  |  Optimized Cells/Nets  |  Dont Touch  |  Iterations  |  Elapsed   |
+-------------------------------------------------------------------------------------------------------------------------------------------------------------
+|  DSP Register   |          0.000  |          0.000  |            0  |              0  |                     0  |           0  |           1  |  00:00:00  |
+|  Critical Path  |          0.269  |        131.677  |            0  |              0  |                    65  |           0  |           2  |  00:00:07  |
+|  Total          |          0.269  |        131.677  |            0  |              0  |                    65  |           0  |           3  |  00:00:07  |
+-------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.013 . Memory (MB): peak = 3521.938 ; gain = 0.000
+Ending Physical Synthesis Task | Checksum: 16fb45bfe
+
+Time (s): cpu = 00:00:21 ; elapsed = 00:00:10 . Memory (MB): peak = 3521.938 ; gain = 0.000
+INFO: [Common 17-83] Releasing license: Implementation
+223 Infos, 0 Warnings, 0 Critical Warnings and 0 Errors encountered.
+phys_opt_design completed successfully
+phys_opt_design: Time (s): cpu = 00:00:29 ; elapsed = 00:00:14 . Memory (MB): peak = 3521.938 ; gain = 0.000
+INFO: [Common 17-600] The following parameters have non-default value.
+general.maxThreads
+# route_design
+Command: route_design
+Attempting to get a license for feature 'Implementation' and/or device 'xc7a200t'
+INFO: [Common 17-349] Got license for feature 'Implementation' and/or device 'xc7a200t'
+INFO: [DRC 23-27] Running DRC with 4 threads
+INFO: [Vivado_Tcl 4-198] DRC finished with 0 Errors
+INFO: [Vivado_Tcl 4-199] Please refer to the DRC report (report_drc) for more information.
+Running DRC as a precondition to command route_design
+INFO: [DRC 23-27] Running DRC with 4 threads
+INFO: [Vivado_Tcl 4-198] DRC finished with 0 Errors
+INFO: [Vivado_Tcl 4-199] Please refer to the DRC report (report_drc) for more information.
+
+
+Starting Routing Task
+INFO: [Route 35-254] Multithreading enabled for route_design using a maximum of 4 CPUs
+
+Phase 1 Build RT Design
+Checksum: PlaceDB: 66c98254 ConstDB: 0 ShapeSum: 464502b3 RouteDB: 0
+WARNING: [Route 35-198] Port "rst_n" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "rst_n". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed_ek_in[191]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed_ek_in[191]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed_ek_in[192]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed_ek_in[192]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed_ek_in[124]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed_ek_in[124]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed_ek_in[125]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed_ek_in[125]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed_ek_in[126]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed_ek_in[126]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed_ek_in[127]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed_ek_in[127]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed_ek_in[203]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed_ek_in[203]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed_ek_in[204]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed_ek_in[204]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed_ek_in[61]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed_ek_in[61]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed_ek_in[62]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed_ek_in[62]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed_ek_in[213]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed_ek_in[213]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed_ek_in[214]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed_ek_in[214]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed_ek_in[217]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed_ek_in[217]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed_ek_in[218]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed_ek_in[218]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed_ek_in[219]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed_ek_in[219]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed_ek_in[220]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed_ek_in[220]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed_ek_in[57]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed_ek_in[57]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed_ek_in[58]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed_ek_in[58]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed_ek_in[59]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed_ek_in[59]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed_ek_in[60]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed_ek_in[60]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed_ek_in[102]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed_ek_in[102]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed_ek_in[103]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed_ek_in[103]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed_ek_in[108]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed_ek_in[108]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed_ek_in[109]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed_ek_in[109]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed_ek_in[116]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed_ek_in[116]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed_ek_in[117]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed_ek_in[117]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed_ek_in[120]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed_ek_in[120]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed_ek_in[121]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed_ek_in[121]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed_ek_in[187]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed_ek_in[187]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed_ek_in[188]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed_ek_in[188]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed_ek_in[37]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed_ek_in[37]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed_ek_in[38]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed_ek_in[38]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed_ek_in[55]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed_ek_in[55]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed_ek_in[56]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed_ek_in[56]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed[122]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed[122]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed[249]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed[249]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed[58]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed[58]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed_ek_in[225]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed_ek_in[225]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed_ek_in[226]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed_ek_in[226]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed[119]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed[119]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed[55]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed[55]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed_ek_in[128]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed_ek_in[128]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed_ek_in[129]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed_ek_in[129]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed_ek_in[130]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed_ek_in[130]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed_ek_in[131]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed_ek_in[131]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed_ek_in[132]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed_ek_in[132]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed_ek_in[133]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed_ek_in[133]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed_ek_in[136]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed_ek_in[136]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed_ek_in[137]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed_ek_in[137]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed[123]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed[123]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed[56]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed[56]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed[59]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed[59]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed_ek_in[179]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed_ek_in[179]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed_ek_in[180]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed_ek_in[180]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed_ek_in[207]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed_ek_in[207]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed_ek_in[208]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed_ek_in[208]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed_ek_in[209]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed_ek_in[209]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed_ek_in[210]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed_ek_in[210]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed_ek_in[215]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed_ek_in[215]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed_ek_in[216]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed_ek_in[216]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed_ek_in[114]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed_ek_in[114]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed_ek_in[115]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed_ek_in[115]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed_ek_in[221]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed_ek_in[221]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed_ek_in[222]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed_ek_in[222]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed[252]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed[252]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed[120]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed[120]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed[188]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed[188]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed[121]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed[121]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed[57]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed[57]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed[185]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed[185]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed[118]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed[118]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed[54]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed[54]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed_ek_in[49]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed_ek_in[49]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed_ek_in[50]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed_ek_in[50]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed_ek_in[51]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed_ek_in[51]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed_ek_in[52]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed_ek_in[52]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed_ek_in[106]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed_ek_in[106]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed_ek_in[107]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed_ek_in[107]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed_ek_in[39]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed_ek_in[39]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed_ek_in[40]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed_ek_in[40]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed[184]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed[184]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed[248]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed[248]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed_ek_in[162]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed_ek_in[162]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed_ek_in[163]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed_ek_in[163]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed_ek_in[171]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed_ek_in[171]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed_ek_in[172]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed_ek_in[172]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed_ek_in[243]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed_ek_in[243]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed_ek_in[244]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed_ek_in[244]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed_ek_in[5]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed_ek_in[5]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed_ek_in[69]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed_ek_in[69]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed_ek_in[6]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed_ek_in[6]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed_ek_in[70]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed_ek_in[70]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed_ek_in[142]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed_ek_in[142]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed_ek_in[143]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed_ek_in[143]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed_ek_in[156]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed_ek_in[156]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed_ek_in[157]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed_ek_in[157]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed[125]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed[125]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed[61]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed[61]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "seed_ek_in[235]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "seed_ek_in[235]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+INFO: [Common 17-14] Message 'Route 35-198' appears 100 times and further instances of the messages will be disabled. Use the Tcl command set_msg_config to change the current settings.
+Post Restoration Checksum: NetGraph: 6bfabb80 NumContArr: 52e80516 Constraints: 0 Timing: 0
+Phase 1 Build RT Design | Checksum: bee2c096
+
+Time (s): cpu = 00:00:51 ; elapsed = 00:00:43 . Memory (MB): peak = 3569.422 ; gain = 47.484
+
+Phase 2 Router Initialization
+
+Phase 2.1 Fix Topology Constraints
+Phase 2.1 Fix Topology Constraints | Checksum: bee2c096
+
+Time (s): cpu = 00:00:51 ; elapsed = 00:00:44 . Memory (MB): peak = 3569.422 ; gain = 47.484
+
+Phase 2.2 Pre Route Cleanup
+Phase 2.2 Pre Route Cleanup | Checksum: bee2c096
+
+Time (s): cpu = 00:00:52 ; elapsed = 00:00:44 . Memory (MB): peak = 3569.422 ; gain = 47.484
+ Number of Nodes with overlaps = 0
+
+Phase 2.3 Update Timing
+Phase 2.3 Update Timing | Checksum: fd0845f1
+
+Time (s): cpu = 00:01:06 ; elapsed = 00:00:51 . Memory (MB): peak = 3625.395 ; gain = 103.457
+INFO: [Route 35-416] Intermediate Timing Summary | WNS=-2.123 | TNS=-5672.694| WHS=-0.250 | THS=-830.884|
+
+
+Router Utilization Summary
+  Global Vertical Routing Utilization    = 0 %
+  Global Horizontal Routing Utilization  = 0 %
+  Routable Net Status*
+  *Does not include unroutable nets such as driverless and loadless.
+  Run report_route_status for detailed report.
+  Number of Failed Nets               = 54566
+    (Failed Nets is the sum of unrouted and partially routed nets)
+  Number of Unrouted Nets             = 54566
+  Number of Partially Routed Nets     = 0
+  Number of Node Overlaps             = 0
+
+Phase 2 Router Initialization | Checksum: a0222db3
+
+Time (s): cpu = 00:01:16 ; elapsed = 00:00:55 . Memory (MB): peak = 3673.250 ; gain = 151.312
+
+Phase 3 Initial Routing
+
+Phase 3.1 Global Routing
+Phase 3.1 Global Routing | Checksum: a0222db3
+
+Time (s): cpu = 00:01:16 ; elapsed = 00:00:55 . Memory (MB): peak = 3673.250 ; gain = 151.312
+Phase 3 Initial Routing | Checksum: 26676dff6
+
+Time (s): cpu = 00:01:28 ; elapsed = 00:01:00 . Memory (MB): peak = 3708.832 ; gain = 186.895
+INFO: [Route 35-580] Design has 1098 pins with tight setup and hold constraints.
+
+The top 5 pins with tight setup and hold constraints:
+
++====================+===================+====================================================+
+| Launch Setup Clock | Launch Hold Clock | Pin                                                |
++====================+===================+====================================================+
+| clk                | clk               | u_fast_core/u_seq/pc_q_reg[1]/D                    |
+| clk                | clk               | u_fast_core/u_seq/slot_valid_q_reg[0]/D            |
+| clk                | clk               | u_fast_core/u_seq/pc_q_reg[0]_rep/D                |
+| clk                | clk               | u_fast_core/u_seq/pc_q_reg[2]/D                    |
+| clk                | clk               | u_fast_core/u_seq/u_sponge/sponge_state_q_reg[2]/D |
++--------------------+-------------------+----------------------------------------------------+
+
+File with complete list of pins: tight_setup_hold_pins.txt
+
+
+Phase 4 Rip-up And Reroute
+
+Phase 4.1 Global Iteration 0
+ Number of Nodes with overlaps = 13369
+ Number of Nodes with overlaps = 2191
+ Number of Nodes with overlaps = 427
+ Number of Nodes with overlaps = 88
+ Number of Nodes with overlaps = 28
+ Number of Nodes with overlaps = 14
+ Number of Nodes with overlaps = 6
+ Number of Nodes with overlaps = 2
+ Number of Nodes with overlaps = 1
+ Number of Nodes with overlaps = 1
+ Number of Nodes with overlaps = 0
+INFO: [Route 35-416] Intermediate Timing Summary | WNS=-3.032 | TNS=-8887.318| WHS=N/A    | THS=N/A    |
+
+Phase 4.1 Global Iteration 0 | Checksum: ab677040
+
+Time (s): cpu = 00:02:31 ; elapsed = 00:01:54 . Memory (MB): peak = 3708.832 ; gain = 186.895
+
+Phase 4.2 Global Iteration 1
+ Number of Nodes with overlaps = 752
+ Number of Nodes with overlaps = 191
+ Number of Nodes with overlaps = 102
+ Number of Nodes with overlaps = 60
+ Number of Nodes with overlaps = 10
+ Number of Nodes with overlaps = 11
+ Number of Nodes with overlaps = 7
+ Number of Nodes with overlaps = 4
+ Number of Nodes with overlaps = 0
+INFO: [Route 35-416] Intermediate Timing Summary | WNS=-2.830 | TNS=-8741.726| WHS=N/A    | THS=N/A    |
+
+Phase 4.2 Global Iteration 1 | Checksum: 50d8e1c5
+
+Time (s): cpu = 00:02:57 ; elapsed = 00:02:17 . Memory (MB): peak = 3708.832 ; gain = 186.895
+
+Phase 4.3 Global Iteration 2
+ Number of Nodes with overlaps = 557
+ Number of Nodes with overlaps = 265
+ Number of Nodes with overlaps = 66
+ Number of Nodes with overlaps = 26
+ Number of Nodes with overlaps = 11
+ Number of Nodes with overlaps = 6
+ Number of Nodes with overlaps = 1
+ Number of Nodes with overlaps = 2
+ Number of Nodes with overlaps = 0
+INFO: [Route 35-416] Intermediate Timing Summary | WNS=-3.197 | TNS=-8921.157| WHS=N/A    | THS=N/A    |
+
+Phase 4.3 Global Iteration 2 | Checksum: 28cdf87a5
+
+Time (s): cpu = 00:03:20 ; elapsed = 00:02:33 . Memory (MB): peak = 3708.832 ; gain = 186.895
+Phase 4 Rip-up And Reroute | Checksum: 28cdf87a5
+
+Time (s): cpu = 00:03:20 ; elapsed = 00:02:33 . Memory (MB): peak = 3708.832 ; gain = 186.895
+
+Phase 5 Delay and Skew Optimization
+
+Phase 5.1 Delay CleanUp
+
+Phase 5.1.1 Update Timing
+Phase 5.1.1 Update Timing | Checksum: 19750589a
+
+Time (s): cpu = 00:03:23 ; elapsed = 00:02:35 . Memory (MB): peak = 3708.832 ; gain = 186.895
+INFO: [Route 35-416] Intermediate Timing Summary | WNS=-2.830 | TNS=-8490.171| WHS=N/A    | THS=N/A    |
+
+ Number of Nodes with overlaps = 0
+Phase 5.1 Delay CleanUp | Checksum: 291c52b5f
+
+Time (s): cpu = 00:03:23 ; elapsed = 00:02:35 . Memory (MB): peak = 3708.832 ; gain = 186.895
+
+Phase 5.2 Clock Skew Optimization
+Phase 5.2 Clock Skew Optimization | Checksum: 291c52b5f
+
+Time (s): cpu = 00:03:24 ; elapsed = 00:02:36 . Memory (MB): peak = 3708.832 ; gain = 186.895
+Phase 5 Delay and Skew Optimization | Checksum: 291c52b5f
+
+Time (s): cpu = 00:03:24 ; elapsed = 00:02:36 . Memory (MB): peak = 3708.832 ; gain = 186.895
+
+Phase 6 Post Hold Fix
+
+Phase 6.1 Hold Fix Iter
+
+Phase 6.1.1 Update Timing
+Phase 6.1.1 Update Timing | Checksum: 275c1cd02
+
+Time (s): cpu = 00:03:27 ; elapsed = 00:02:37 . Memory (MB): peak = 3708.832 ; gain = 186.895
+INFO: [Route 35-416] Intermediate Timing Summary | WNS=-2.820 | TNS=-8442.502| WHS=0.071  | THS=0.000  |
+
+Phase 6.1 Hold Fix Iter | Checksum: 275c1cd02
+
+Time (s): cpu = 00:03:27 ; elapsed = 00:02:37 . Memory (MB): peak = 3708.832 ; gain = 186.895
+Phase 6 Post Hold Fix | Checksum: 275c1cd02
+
+Time (s): cpu = 00:03:27 ; elapsed = 00:02:38 . Memory (MB): peak = 3708.832 ; gain = 186.895
+
+Phase 7 Route finalize
+
+Router Utilization Summary
+  Global Vertical Routing Utilization    = 7.85397 %
+  Global Horizontal Routing Utilization  = 10.583 %
+  Routable Net Status*
+  *Does not include unroutable nets such as driverless and loadless.
+  Run report_route_status for detailed report.
+  Number of Failed Nets               = 0
+    (Failed Nets is the sum of unrouted and partially routed nets)
+  Number of Unrouted Nets             = 0
+  Number of Partially Routed Nets     = 0
+  Number of Node Overlaps             = 0
+
+Congestion Report
+North Dir 1x1 Area, Max Cong = 81.0811%, No Congested Regions.
+South Dir 1x1 Area, Max Cong = 86.4865%, Congestion bounded by tiles (Lower Left Tile -> Upper Right Tile):
+   INT_L_X44Y107 -> INT_L_X44Y107
+East Dir 2x2 Area, Max Cong = 88.9706%, Congestion bounded by tiles (Lower Left Tile -> Upper Right Tile):
+   INT_L_X28Y72 -> INT_R_X29Y73
+West Dir 2x2 Area, Max Cong = 87.5%, Congestion bounded by tiles (Lower Left Tile -> Upper Right Tile):
+   INT_L_X48Y150 -> INT_R_X49Y151
+   INT_L_X48Y148 -> INT_R_X49Y149
+
+------------------------------
+Reporting congestion hotspots
+------------------------------
+Direction: North
+----------------
+Congested clusters found at Level 0
+Effective congestion level: 0 Aspect Ratio: 1 Sparse Ratio: 0
+Direction: South
+----------------
+Congested clusters found at Level 0
+Effective congestion level: 0 Aspect Ratio: 1 Sparse Ratio: 1
+Direction: East
+----------------
+Congested clusters found at Level 0
+Effective congestion level: 1 Aspect Ratio: 0.5 Sparse Ratio: 1.25
+Direction: West
+----------------
+Congested clusters found at Level 0
+Effective congestion level: 2 Aspect Ratio: 0.666667 Sparse Ratio: 0.9375
+
+Phase 7 Route finalize | Checksum: 218ee8992
+
+Time (s): cpu = 00:03:28 ; elapsed = 00:02:38 . Memory (MB): peak = 3708.832 ; gain = 186.895
+
+Phase 8 Verifying routed nets
+
+ Verification completed successfully
+Phase 8 Verifying routed nets | Checksum: 218ee8992
+
+Time (s): cpu = 00:03:28 ; elapsed = 00:02:38 . Memory (MB): peak = 3708.832 ; gain = 186.895
+
+Phase 9 Depositing Routes
+Phase 9 Depositing Routes | Checksum: 18d55d79a
+
+Time (s): cpu = 00:03:31 ; elapsed = 00:02:41 . Memory (MB): peak = 3708.832 ; gain = 186.895
+
+Phase 10 Post Router Timing
+INFO: [Route 35-57] Estimated Timing Summary | WNS=-2.820 | TNS=-8442.502| WHS=0.071  | THS=0.000  |
+
+WARNING: [Route 35-328] Router estimated timing not met.
+Resolution: For a complete and accurate timing signoff, report_timing_summary must be run after route_design. Alternatively, route_design can be run with the -timing_summary option to enable a complete timing signoff at the end of route_design.
+Phase 10 Post Router Timing | Checksum: 18d55d79a
+
+Time (s): cpu = 00:03:34 ; elapsed = 00:02:43 . Memory (MB): peak = 3708.832 ; gain = 186.895
+INFO: [Route 35-16] Router Completed Successfully
+
+Time (s): cpu = 00:03:34 ; elapsed = 00:02:43 . Memory (MB): peak = 3708.832 ; gain = 186.895
+
+Routing Is Done.
+INFO: [Common 17-83] Releasing license: Implementation
+19 Infos, 101 Warnings, 0 Critical Warnings and 0 Errors encountered.
+route_design completed successfully
+route_design: Time (s): cpu = 00:03:37 ; elapsed = 00:02:45 . Memory (MB): peak = 3708.832 ; gain = 186.895
+INFO: [Common 17-600] The following parameters have non-default value.
+general.maxThreads
+# report_route_status -file ooc_route.rpt
+# report_timing_summary -report_unconstrained -file ooc_timing.rpt
+INFO: [Timing 38-91] UpdateTimingParams: Speed grade: -3, Delay Type: min_max.
+INFO: [Timing 38-191] Multithreading enabled for timing update using a maximum of 4 CPUs
+# report_utilization -file ooc_area.rpt
+# report_utilization -hierarchical -file ooc_area_hier.rpt
+INFO: [Common 17-206] Exiting Vivado at Fri Dec 11 22:43:12 2026...

@@ -5,7 +5,9 @@
 `define EXPERIMENT_MUL hqc_mul_phase4
 `endif
 module tb_mul_phase4;
-    bit clk,rst_n,start,product_re;
+    bit clk,rst_n,start,product_re,product_we;
+    bit [7:0] write_addr;
+    bit [127:0] write_data;
     always #4 clk=~clk;
 `ifdef TEST_FOLD512
     bit clk_fast;
@@ -41,6 +43,27 @@ module tb_mul_phase4;
 `endif
 `endif
     `EXPERIMENT_MUL #(
+`ifdef TEST_SERIAL
+                    .SERIAL_RESULT(1),
+`endif
+`ifdef TEST_TRIPLE
+                    .TRIPLE(1),
+`endif
+`ifdef TEST_NINE
+                    .NINE_BANK(1),
+`endif
+`ifdef TEST_ONE_STORE
+                    .ONE_STORE(1),
+`endif
+`ifdef TEST_NATIVE
+                    .NATIVE_LOAD(1),
+`endif
+`ifdef TEST_SPLICE
+                    .SPLICE(1),
+`endif
+`ifdef TEST_TWO_TAPS
+                    .TAPS(2),
+`endif
 `ifdef TEST_COMPACT
                     .COMPACT(1),
 `endif
@@ -72,8 +95,8 @@ module tb_mul_phase4;
         .idx_rvalid(idx_valid),.src_re(requests),.src_row(rows),.src_rdata(data_pipe[2]),
         .src_rvalid(valid_pipe[2]),.result_we(we),.result_waddr(wa),.result_wdata(wd),
         .result_preview_valid(preview),.result_preview_addr(pa),.stream_result(previews!=0 && !product_re),
-        .product_re,.product_we(1'b0),.product_raddr(product_addr),.product_waddr(8'b0),
-        .product_wdata(128'b0),.product_rvalid(pv),.product_rdata(pd),.busy,.done);
+        .product_re,.product_we,.product_raddr(product_addr),.product_waddr(write_addr),
+        .product_wdata(write_data),.product_rvalid(pv),.product_rdata(pd),.busy,.done);
     always @(posedge clk) begin
         idx_valid<={8{idx_re}};
         for(int b=0;b<8;b++) begin
@@ -153,7 +176,28 @@ module tb_mul_phase4;
                 product_re=1;product_addr=j;@(negedge clk);
                 if(!pv || pd!==gold[j]) $fatal(1,"resident result %0d",j);
             end
-            product_re=0;total++;
+            product_re=0;
+`ifdef TEST_ONE_STORE
+`define CHECK_RESIDENT_WRITE
+`endif
+`ifdef TEST_SAC1024
+`define CHECK_RESIDENT_WRITE
+`endif
+`ifdef CHECK_RESIDENT_WRITE
+            if(total==0) begin
+                foreach(gold[j]) begin
+                    write_addr=j; write_data=~gold[j]; product_we=1;
+                    @(negedge clk);
+                end
+                product_we=0;
+                for(int j=138;j>=0;j--) begin
+                    product_addr=j; product_re=1; @(negedge clk);
+                    if(!pv || pd!==~gold[j]) $fatal(1,"host result write at word %0d",j);
+                end
+                product_re=0;
+            end
+`endif
+            total++;
         end
 `ifdef EDGE_CASE_COUNT
         if(total!=`EDGE_CASE_COUNT) $fatal;

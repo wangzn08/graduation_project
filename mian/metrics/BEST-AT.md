@@ -1,6 +1,6 @@
 # 当前归档证据中的最小整机 AT 候选
 
-结论：在已核对的 Artix-7、HQC-1/128、支持 KeyGen/Encaps/Decaps 的统一全硬件配置中，当前最小候选是 Zhang 等人的 **An Area-Efficient HQC Accelerator With Unified Parallel Modules and Fine-Grained Scheduling**，TVLSI 2026。原文 Table IV 报告 **1,283.80 EqS·ms**。不能把这个结论扩展为全部 190 条文献均已核完后的全球最优证明。
+当前有可比资源和三项延迟的 Artix-7 HQC-1/128 整机记录共 27 条，最低值为 **1,283.80 EqS·ms**，来自 2026-Zhang-TVLSI 的 This work（Z26-T4-01）。
 
 ## 数据与复算
 
@@ -37,7 +37,7 @@ AT = 9491.5 × T_total = 1283.798762887 EqS·ms
 
 ## 跨论文口径及固定周期限制
 
-[同口径复算清单](best-at.json)包含 24 个已转录配置（有原文行和引用行重复观测）。面积按 TC 2025 第 12 页给出的 BRAM=848 LUT+548 FF、DSP=538 LUT+232 FF 折算，并保留小数 EqS 以匹配 Zhang 表格口径。它是资源等价指标，不是布线后实际物理面积；BRAM 单位按各表的 BRAM36 等效计数处理。
+[同口径复算清单](best-at.json)包含 27 个已转录配置（有原文行和引用行重复观测）。面积按 TC 2025 第 12 页给出的 BRAM=848 LUT+548 FF、DSP=538 LUT+232 FF 折算，并保留小数 EqS 以匹配 Zhang 表格口径。它是资源等价指标，不是布线后实际物理面积；BRAM 单位按各表的 BRAM36 等效计数处理。
 
 SAC 2026 的 eSlice 公式为 max(LUT/4+128×BRAM+100×DSP, FF/8)，与上述 EqS 不同。SAC 的 1,997 不能直接与 Zhang 的 1,283.80 相除；其 W=512/P/无密钥压缩行还有 11,661×0.179=2,087.319 与报告 1,997 不一致的问题。该配置按 Zhang 口径和 SAC 原文总耗时复算为 2,625.3035 EqS·ms。统一口径后仍高于 Zhang 候选。
 

@@ -39,7 +39,7 @@ def run_test(variant, top, files, marker, defines=(), generics=(), fixture=None)
 
 
 if __name__ == "__main__":
-    variants={"compact":("gather",["+define+TEST_COMPACT","+define+TEST_GATHER_DIGIT=64"]),
+    variants={"fused1024":("fused1024",[]), "sac1024":("sac1024",[]), "firserial":("fir",["+define+TEST_SERIAL","+define+TEST_ONE_STORE","+define+TEST_NATIVE","+define+TEST_TWO_TAPS"]), "fir9x3":("fir",["+define+TEST_TRIPLE","+define+TEST_NINE","+define+TEST_ONE_STORE","+define+TEST_TWO_TAPS"]), "fir9":("fir",["+define+TEST_NINE","+define+TEST_ONE_STORE","+define+TEST_TWO_TAPS"]), "firmem":("fir",["+define+TEST_ONE_STORE","+define+TEST_NATIVE","+define+TEST_TWO_TAPS"]), "firnative":("fir",["+define+TEST_NATIVE","+define+TEST_TWO_TAPS"]), "firsplice":("fir",["+define+TEST_SPLICE","+define+TEST_TWO_TAPS"]), "fir":("fir",[]), "fir2":("fir",["+define+TEST_TWO_TAPS"]), "compact":("gather",["+define+TEST_COMPACT","+define+TEST_GATHER_DIGIT=64"]),
               "burst":("gather",["+define+TEST_BURST"]), "single":("single",[]), "chunk":("chunk",[]),
               "chunk32":("chunk",["+define+TEST_CHUNK_BITS=32"]), "gather":("gather",[]),
               "gather32":("gather",["+define+TEST_GATHER_DIGIT=32"]),
@@ -47,7 +47,11 @@ if __name__ == "__main__":
     name=sys.argv[1] if len(sys.argv)>1 else ""
     if name in variants:
         top, options=variants[name]
-        files=[HERE/f"hqc_mul_{top}.sv",HERE/"tb_mul_phase4.sv"]
+        core=ROOT/"rtl/shared/multiplier/hqc_mul_fir.v" if top=="fir" else HERE/f"hqc_mul_{top}.sv"
+        if top in {"sac1024","fused1024"}:
+            core=ROOT/f"rtl/shared/multiplier/experiments/hqc_mul_{top}.sv"
+            options=["+define+TEST_SAC1024"]
+        files=([ROOT/"rtl/shared/multiplier/hqc_fir9_window.v"] if top=="fir" else [])+[core,HERE/"tb_mul_phase4.sv"]
         defines=[f"+define+EXPERIMENT_MUL=hqc_mul_{top}",*options]
         if len(sys.argv)==2:
             run_test(name,"tb_mul_phase4",files,"MULTIPLIER PASS cases=400",defines)
@@ -59,10 +63,13 @@ if __name__ == "__main__":
         positions=[0,1,4,5,127,128,250,251,260,261,511,512,1023,1024,17407,17408,N-2,N-1]
         tests=[(bits,[]), (MASK,positions), (0,positions), (bits,[0,N-1,512,N-512]),
                *((bits,[index]) for index in positions)]
-        if name=="compact":
+        if name in {"fused1024","sac1024","compact","fir","fir2","firnative","firmem","firserial","fir9","fir9x3","firsplice"}:
             # Exercise a single bucket, collisions, and the short-weight retire boundary.
             tests.extend((bits,[(i*128+31)%N for i in range(w)]) for w in (15,16,17,66,67,75,76))
             tests.extend([(bits,[1024+i for i in range(76)]),(bits,[N-1-i for i in range(76)])])
+        if name in {"sac1024","fused1024"}:
+            tests.extend((bits, indices) for indices in ([260,261,262], [763,764,765],
+                         [17407,17408,17409], [17668,0,1024,1023], [0,1023,2046,3069]))
         fixture=BUILD/f"{name}_edges_vectors.txt"
         with fixture.open("w") as out:
             for operand,indices in tests:

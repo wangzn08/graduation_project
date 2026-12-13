@@ -1,6 +1,81 @@
 # HQC-1 稀疏乘法器架构实验
 
-两种候选都使用现有 KEM 的八个操作数 bank 和索引接口，支持结果预告、流式输出和常驻结果回读。实验脚本在独立的 ModelSim 库中替换乘法器。正式工程使用八路实现。
+## 当前正式乘法器
+
+[直接型稀疏 FIR](../../rtl/shared/multiplier/hqc_mul_fir.v) 在 `latest/rtl/sources.f` 内。KEM 选用两个 512 位抽头，参数为 `TAPS=2, NATIVE_LOAD=1, ONE_STORE=1, SERIAL_RESULT=1`。一个输出块的第 j 位等于所有稀疏位置 s 对应的 `A[(512 × block + j − s) mod 17669]` 的异或。硬件每拍处理两个位置，35 个输出块按次序完成，权重为奇数时屏蔽最后一个无效抽头。
+
+共享向量 RAM 顺序接受 18 个读请求，末组有 3 个有效 bank。两个抽头各保存一份稠密输入以提供独立读地址，奇、偶两个 512 位字存储体在同一上升沿装载。输入末尾拼接环首 511 位。完成一个块时锁存 512 位结果，计算下一块期间逐拍写入同一份 139 × 128 位结果 RAM。每块最多写四拍，末字仅五位有效。从 `start` 到 `done` 由乘法器持有结果 RAM，主机随后可读写。流接口连续发布 139 个字。
+
+```powershell
+python latest/experiments/multiplier/run_units.py firserial
+python latest/experiments/multiplier/run_units.py firserial --edges
+python latest/scripts/simulate.py --operation all --cases 100
+vivado -mode batch -source latest/scripts/implement_multiplier_ooc.tcl
+vivado -mode batch -source latest/experiments/multiplier/route_single.tcl -tclargs firserial 6.667
+```
+
+### 单时钟布线实测
+
+目标器件为 xc7a200tfbg484-3。面积包含乘法器的输入副本、抽头、结果 RAM 和流接口。上游向量库、索引存储及 KEM 控制器在边界外。最后两列依次为权重 67 / 76 的结果，AT 单位为 eSlice·ms。
+
+| 架构 | MHz | LUT | FF | BRAM36 / DSP | TC eSlice | 周期 | AT |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 旧八路 | 125 | 10053 | 2678 | 2 / 0 | 2938 | 1388 / 1541 | 32.62 / 36.22 |
+| 上轮 compact | 125 | 10222 | 4956 | 0 / 0 | 2556 | 1305 / 1458 | 26.68 / 29.81 |
+| 双抽头 FIR，结果暂存与常驻存储分开 | 125 | 10211 | 5956 | 0 / 0 | 2553 | 1308 / 1461 | 26.71 / 29.84 |
+| 双抽头 FIR，四个结果 bank 并写 | 125 | 10664 | 5917 | 0 / 0 | 2666 | 1308 / 1461 | 27.90 / 31.16 |
+| 九个输入 bank，每拍装两段 | 125 | 11013 | 5692 | 0 / 0 | 2754 | 1385 / 1513 | 30.51 / 33.33 |
+| 九个输入 bank，每拍装三段 | 125 | 11254 | 5799 | 0 / 0 | 2814 | 1337 / 1465 | 30.10 / 32.98 |
+| **正式双抽头 FIR，逐字写回** | **125** | **9474** | **6425** | **0 / 0** | **2369** | **1305 / 1458** | **24.73 / 27.63** |
+| 上轮 compact | 150 | 10228 | 4961 | 0 / 0 | 2557 | 1305 / 1458 | 22.25 / 24.86 |
+| **正式双抽头 FIR，逐字写回** | **150** | **9473** | **6425** | **0 / 0** | **2369** | **1305 / 1458** | **20.61 / 23.03** |
+
+125 MHz 下，四个结果 bank 并写的版本用了 8452 个逻辑 LUT、2212 个存储 LUT。逐字写回使这两项降至 7432、2042，FF 增加 508 个。与 compact 相比节省 748 个 LUT，增加 1469 个 FF，TC eSlice 仍由 LUT 决定。建立 / 保持裕量在 125 MHz 为 +1.005 / +0.064 ns，在 150 MHz 为 +0.339 / +0.076 ns。[125 MHz 资源](../../build/firserial_mul_area.rpt) · [125 MHz 时序](../../build/firserial_mul_timing.rpt) · [150 MHz 时序](../../build/firserial_150m_mul_timing.rpt)
+
+SAC 表 4 的 W=512 点为 3052 LUT、1618 FF、0 BRAM、763 eSlice，2611 拍 @ 211 MHz，折算 AT 为 9.44。W=1024 点为 4579 LUT、3146 FF、0 BRAM、1145 eSlice，1472 拍 @ 206 MHz，AT 为 8.18。以上两组论文周期均对应权重 66。按论文公式推算权重 76 时，两个论文点的 AT 分别为 10.85 和 9.40；本工程双抽头 FIR 在 150 MHz 的 AT 为 23.03。[SAC 表 4](https://sacworkshop.org/SAC26/preproceedings/SAC2026_1-final51.pdf#page=15) · [TC 面积口径](https://doi.org/10.1109/TC.2025.3558044)
+
+正式配置通过 400 个独立环乘积和 31 个边界用例，包括流式结果以及主机对常驻结果 RAM 的覆写和读回。整机回归按 100 组 KAT 检查 KeyGen、Encaps、有效 Decaps 和拒绝 Decaps，逐项固定为 2000、5000、8000 和 8000 拍。[乘积测试](../../build/firserial_unit.txt) · [边界测试](../../build/firserial_edges.txt) · [整机记录](../../build/fir_serial_release_kem100.txt)
+
+## 单通路 W=1024 对照实验
+
+[候选 RTL](../../rtl/shared/multiplier/experiments/hqc_mul_sac1024.sv) 采用指数外循环，一个指数用 18 拍更新 18 行部分和。控制器从该指数之后的第一个输出块边界起步，沿环扫描全部输出块。两级移位器共用相邻输入行，累加器按 18 行 × 1024 位组织，首个指数直接覆盖旧值。输入端从 KEM 共享向量库读取，保留首行以拼接环尾。末行只有 261 个有效位，跨越输出末行时输入位置递增 261。扫描顺序和外部请求地址取决于指数，给定权重时周期固定。结果通过现有的 128 位 KEM 接口连续发布并写入常驻 RAM。
+
+125 MHz 布线后，候选使用 10647 LUT、5772 FF、0 BRAM、0 DSP，对应 2662 TC eSlice。权重 67 / 76 分别耗时 1360 / 1522 拍，AT 为 28.96 / 32.41 eSlice·ms。与同频正式 FIR 相比，权重 76 的 AT 上升 17.3%。存储 LUT 从 2042 降至 1364，逻辑 LUT 从 7432 增至 9283。在候选布线网表中按单元名前缀统计，粗移、细移分别关联 3772、3084 个 LUT 原语，相邻行选择与保存关联 2065 个。原语计数可包含映射到同一物理 LUT 的逻辑。[面积](../../build/sac1024_mul_area.rpt) · [时序](../../build/sac1024_mul_timing.rpt) · [原语名称](../../build/sac1024_logic_names.txt)
+
+125、150 和 206 MHz 的 WNS 分别为 +0.365、−0.197 和 −1.437 ns，三个约束中只有 125 MHz 达到时序。后两次布线的最差建立路径都是从状态寄存器到输入位置寄存器。400 个参考乘积和 36 个边界用例通过。100 组整机 KAT 中，KeyGen、Encaps、有效与拒绝 Decaps 分别固定为 2000、5000、8000 和 8000 拍。[150 MHz 报告](../../build/sac1024_150m_mul_timing.rpt) · [206 MHz 报告](../../build/sac1024_206m_mul_timing.rpt) · [整机回归](../../build/sac1024_kem100.txt)
+
+复现实验时在工程根目录运行以下命令。候选通过独立入口替换测试实例，正式 KEM 的 `rtl/sources.f` 仍选择双抽头 FIR。
+
+```powershell
+python latest/experiments/multiplier/run_units.py sac1024
+python latest/experiments/multiplier/run_units.py sac1024 --edges
+python latest/experiments/multiplier/integration.py sac1024 --cases 100
+vivado -mode batch -source latest/experiments/multiplier/route_single.tcl -tclargs sac1024 8.000
+vivado -mode batch -source latest/experiments/multiplier/route_single.tcl -tclargs sac1024 6.667
+vivado -mode batch -source latest/experiments/multiplier/route_single.tcl -tclargs sac1024 4.854
+```
+
+SAC 公式为 `L = w × (D + 4) + D + 2`，其中 `D = ceil(n/W)`。W=1024 的 1472 拍对应 w=66，在 w=76 时推算为 1692 拍；使用论文的 1145 eSlice 与 206 MHz，分别得到 8.18 与 9.40 eSlice·ms。同权重下正式 FIR 在 150 MHz 的 AT 是论文 W=1024 点的 2.45 倍。[论文第 4.1 节与表 4](https://sacworkshop.org/SAC26/preproceedings/SAC2026_1-final51.pdf#page=14)
+
+## fused1024
+
+[融合候选 RTL](../../rtl/shared/multiplier/experiments/hqc_mul_fused1024.sv) 沿用 SAC 候选的指数外循环和 18 × 1024 位原位累加器。输入端从双抽头 FIR 借用顺序预装载和环首补位。每次非零权重的乘法顺序读取共享向量库 18 行，随后仅访问本地存储。32 个物理列各读本列和相邻列的 32 位数据，完成列内细移后按整列循环置换，输出一个 1024 位片段。每个指数遍历 18 个输出片段，首个指数覆盖累加器。完整乘积经过现有的 139 字连续流和主机常驻读写接口交付。
+
+权重 67 / 76 分别实测 1376 / 1538 拍。125 MHz 的布线结果为 10800 LUT、3648 FF、0 BRAM、0 DSP（2700 TC eSlice），对应 AT 为 29.72 / 33.22 eSlice·ms。相对上一个直接读取外部 RAM 的单通路候选，组合逻辑从 9283 降至 8039 LUT，存储从 1364 增至 2761 LUT，总计多用 153 LUT 和 16 拍。150 MHz 约束下为 10821 LUT、3655 FF、2706 TC eSlice，权重 76 的 AT 为 27.75。125 / 150 MHz 的建立裕量分别为 +0.200 / +0.113 ns，保持裕量分别为 +0.146 / +0.108 ns。相同频率下正式 FIR 的权重 76 AT 为 27.63 / 23.03，继续作为默认实现。[125 MHz 资源](../../build/fused1024_mul_area.rpt) · [150 MHz 时序](../../build/fused1024_150m_mul_timing.rpt)
+
+在工程根目录调用以下独立入口。资源边界包括输入预装载存储、对齐电路、累加器和输出接口，外部共享向量库由 KEM 提供。
+
+```powershell
+python latest/experiments/multiplier/run_units.py fused1024
+python latest/experiments/multiplier/run_units.py fused1024 --edges
+python latest/experiments/multiplier/integration.py fused1024 --cases 100
+vivado -mode batch -source latest/experiments/multiplier/route_single.tcl -tclargs fused1024 8.000
+vivado -mode batch -source latest/experiments/multiplier/route_single.tcl -tclargs fused1024 6.667
+```
+
+## 历史八路对照与候选
+
+下列早期候选使用 KEM 的八个操作数 bank 和索引接口，支持结果预告、流式输出和常驻结果回读。历史八路实现通过独立仿真库的 `reference` 入口复现。
 
 | 综合对象 | LUT | FF | BRAM tile | DSP |
 |---|---:|---:|---:|---:|
@@ -89,9 +164,42 @@ python latest/experiments/multiplier/integration.py reference --interleaved-host
 python latest/experiments/multiplier/integration.py write_window_guarded --interleaved-host
 ```
 
+## 单时钟输出块求和实验
+
+`chunk` / `chunk32` 顺序装入一个 1024 位稠密块，让所有稀疏项复用它，以读地址完成粗对齐。为赶上 Decaps 的 8000 拍期限，按奇偶行并行初始化累加器。`gather` 系列改为逐块生成环内输出，每次乘法按序读取稠密操作数的 18 个块，在末尾拼接环首。输出起点按 `(1024 * tile − index) mod 17669` 寻址。各物理 bank 将结果按粗偏移分别 XOR，再按输出字次序归并。最后一个块的计算与连续 139 字的输出重叠。该轮测试以原八路乘法器为正式对照。
+
+下表为 xc7a200tfbg484-3 乘法器独立布线，面积包含本地缓存、累加和常驻结果存储。所有配置 DSP 均为 0。周期和 AT 两栏按权重 67 / 76 排列。单时钟 150 MHz 使用工程现有 6.667 ns 约束，未进行整机布线。
+
+| 乘法器 | MHz | LUT | FF | BRAM36 | TC eSlice | 周期 | AT（eSlice·ms） | 建立 / 保持裕量 ns |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 上轮 single | 125 | 10373 | 3436 | 0 | 2594 | 1358 / 1520 | 28.18 / 31.54 | +0.385 / +0.089 |
+| chunk，64 位 | 125 | 11971 | 4149 | 0 | 2993 | 1374 / 1536 | 32.90 / 36.78 | +0.201 / +0.059 |
+| chunk32，32 位 | 125 | 12245 | 4261 | 0 | 3062 | 1374 / 1536 | 33.66 / 37.63 | +0.415 / +0.063 |
+| gather，128 位 | 125 | 10831 | 4884 | 2 | 3132 | 1305 / 1458 | 32.70 / 36.53 | +0.120 / +0.081 |
+| gather64，64 位 | 125 | 10142 | 4956 | 2 | 2960 | 1305 / 1458 | 30.90 / 34.53 | +0.703 / +0.057 |
+| gather32，32 位 | 125 | 10431 | 4984 | 2 | 3032 | 1305 / 1458 | 31.65 / 35.37 | +0.219 / +0.061 |
+| compact，64 位，索引使用 LUTRAM | 125 | 10222 | 4956 | 0 | 2556 | 1305 / 1458 | 26.68 / 29.81 | +0.501 / +0.080 |
+| 上轮 single | 150 | 10400 | 3441 | 0 | 2600 | 1358 / 1520 | 23.54 / 26.35 | +0.207 / +0.088 |
+| compact | 150 | 10228 | 4961 | 0 | 2557 | 1305 / 1458 | 22.25 / 24.86 | +0.148 / +0.072 |
+
+`gather64` 的 2 个 RAMB36E1 用于存储 10 组 120 位索引。`compact` 明确使用分布式 RAM，综合映射为 20 个 RAM32M。独立测试通过 400 个参考乘积与 31 个边界用例，含零权重、中途复位、环尾、同桶碰撞和短权重交界。100 组整机 KeyGen / Encaps / 有效及拒绝 Decaps 保持 2000 / 5000 / 8000 / 8000 拍。直接分块发布的 `burst` 在第一组 Decaps 的 FO 比较第 0 字失败；提前开始连续发布的中间版本在 Decaps 状态 37 超时。上表使用通过固定期限验收的连续发布时机。
+
+细移位诊断使用独立的两次综合。保持全部运算时使用 11728 个综合 LUT；把可变 64 位细移位替换为固定选段后为 7651 个，相差 4077 个，其中组合逻辑差 3373、存储 LUT 差 704。该差值包含综合工具同时删除的跨字输入路径。固定选段无法生成正确乘积。可工作的 compact 在 125 MHz 布线后仍有 3965 个 LUT 用于存储。按权重 76 的 1458 拍，即使在 150 MHz，达到 SAC W=512 的 9.44 eSlice·ms 也要求面积约在 971 eSlice 以内，折合约 3884 个 LUT（0 BRAM、0 DSP 且 LUT 主导）。[SAC 表 4](https://sacworkshop.org/SAC26/preproceedings/SAC2026_1-final51.pdf#page=15)
+
+在仓库根目录执行下列命令可复现最终候选。布线报告位于 `latest/build/compact_mul_*.rpt` 和 `latest/build/compact_150m_mul_*.rpt`，诊断报告位于 `latest/build/arch_trials/gather_diagnosis/`。
+
+```powershell
+python latest/experiments/multiplier/run_units.py compact
+python latest/experiments/multiplier/run_units.py compact --edges
+python latest/experiments/multiplier/integration.py compact --cases 100
+vivado -mode batch -source latest/experiments/multiplier/route_single.tcl -tclargs compact 8.0
+vivado -mode batch -source latest/experiments/multiplier/route_single.tcl -tclargs compact 6.667
+vivado -mode batch -source latest/experiments/multiplier/diagnose_gather.tcl
+```
+
 ## 当前单时钟实验
 
-`single` 在一个 `clk` 上并行处理相邻的两个 512 位半行。稀疏位置的第 9 位选择偶、奇半行的目的地址，其余低位控制两条移位通路。最后一块仅有 261 个有效输入位，同拍的第二条通路可处理剩余进位。每个指数扫描 18 拍。正式源列表使用单时钟向量库和原八路乘法器，实验入口单独替换乘法器。
+`single` 在一个 `clk` 上并行处理相邻的两个 512 位半行。稀疏位置的第 9 位选择偶、奇半行的目的地址，其余低位控制两条移位通路。最后一块仅有 261 个有效输入位，同拍的第二条通路可处理剩余进位。每个指数扫描 18 拍。该轮对照使用单时钟向量库和原八路乘法器，实验入口单独替换乘法器。
 
 | 乘法器，125 MHz 布线 | LUT | FF | BRAM36 | DSP | TC eSlice | 权重 67 / 76 周期 | 对应 AT（eSlice·ms） |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -133,7 +241,7 @@ vivado -mode batch -source latest/experiments/multiplier/route_single.tcl
 
 将 `ring512` 放入正式 KEM 测试台的独立库，100 组 KeyGen、Encaps、有效和拒绝 Decaps 均通过，发布周期为 2000 / 5000 / 8000 / 8000。完整结果记录在 `latest/build/arch_trials/ring512_kem100.txt`。
 
-在仓库根目录运行以下命令。正式工程的源列表继续选择原八路乘法器。
+在仓库根目录运行以下命令。此处为历次架构的独立复现入口。
 
 ```powershell
 python latest/experiments/multiplier/prepare.py

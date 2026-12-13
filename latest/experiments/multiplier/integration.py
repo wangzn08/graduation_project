@@ -11,13 +11,32 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import simulate
 
 
+# Non-default FIR parameters used in the isolated KEM builds.
+FIR_PARAMETERS = {
+    "fir": {},
+    "fir2": {"TAPS": 2},
+    "firsplice": {"TAPS": 2, "SPLICE": 1},
+    "firnative": {"TAPS": 2, "NATIVE_LOAD": 1},
+    "firmem": {"TAPS": 2, "NATIVE_LOAD": 1, "ONE_STORE": 1},
+    "firserial": {"TAPS": 2, "NATIVE_LOAD": 1, "ONE_STORE": 1, "SERIAL_RESULT": 1},
+    "fir9": {"TAPS": 2, "NINE_BANK": 1, "ONE_STORE": 1},
+    "fir9x3": {"TAPS": 2, "NINE_BANK": 1, "ONE_STORE": 1, "TRIPLE": 1},
+}
+
+
 def run(variant,cases=1,interleave=False):
     build = ROOT / "build/arch_trials" / (variant+("_host" if interleave else "")) / "run"
     build.mkdir(parents=True, exist_ok=True)
     shutil.copytree(ROOT / "rtl/data", build.parent / "rtl/data", dirs_exist_ok=True)
     simulate.BUILD = build
-    sources = simulate.sources()
+    # Historical candidates keep their original module interface in a private library.
+    from integrate_windows import legacy_controller, replace_once
+    release_seq = ROOT/"rtl/kem/hqc_kem_seq_fast.v"
+    release_fir = ROOT/"rtl/shared/multiplier/hqc_mul_fir.v"
+    legacy_seq = build/"legacy_controller.v"
+    legacy_seq.write_text(legacy_controller(release_seq.read_text("utf-8")),encoding="utf-8")
     old = ROOT / "rtl/shared/multiplier/hqc_sparse_mul_b128_l8.v"
+    sources = [legacy_seq if p==release_seq else p for p in simulate.sources() if p!=release_fir]+[old]
     simulate.sources = lambda: [p for p in sources if p != old]
     if not (build / "work").exists():
         simulate.invoke("vlib", "work")
@@ -26,22 +45,28 @@ def run(variant,cases=1,interleave=False):
     elif variant in {"write_window_mul","write_window_hybrid","write_window_guarded"}:
         from integrate_windows import generate
         core,seq = generate(variant)
-        schedule = ROOT/"rtl/kem/hqc_kem_seq_fast.v"
+        schedule = legacy_seq
         simulate.sources = lambda: [seq if p==schedule else p for p in sources if p!=old]
         simulate.invoke("vlog","-sv",HERE/"hqc_window_slot_bank.sv")
         simulate.invoke("vlog","-vlog01compat",core)
-    elif variant in {"phase4","wide","single","gather","compact","burst","gather64","gather32","chunk","chunk32","fold512","ring512"}:
-        module="hqc_mul_"+(variant if variant in {"phase4","single","gather","chunk"} else "wide")
+    elif variant in {"fused1024","sac1024","phase4","wide","single","fir","fir2","firnative","firmem","firserial","fir9","fir9x3","firsplice","gather","compact","burst","gather64","gather32","chunk","chunk32","fold512","ring512"}:
+        module="hqc_mul_"+(variant if variant in {"fused1024","sac1024","phase4","single","gather","chunk"} else "wide")
+        if variant in FIR_PARAMETERS: module="hqc_mul_fir"
         if variant=="chunk32": module="hqc_mul_chunk"
         if variant in {"compact","burst","gather64","gather32"}: module="hqc_mul_gather"
-        code = (HERE / (module+".sv")).read_text("utf-8-sig")
+        path=ROOT/"rtl/shared/multiplier/hqc_mul_fir.v" if module=="hqc_mul_fir" else HERE/(module+".sv")
+        if variant in {"sac1024","fused1024"}: path=ROOT/f"rtl/shared/multiplier/experiments/{module}.sv"
+        code=path.read_text("utf-8-sig")
+        for parameter, value in FIR_PARAMETERS.get(variant, {}).items():
+            default = 4 if parameter == "TAPS" else 0
+            code = replace_once(code, f"{parameter}={default}", f"{parameter}={value}")
         if variant=="compact": code=code.replace("DIGIT=128","DIGIT=64").replace("COMPACT=0","COMPACT=1")
         if variant=="burst": code=code.replace("DIRECT_RETIRE=0","DIRECT_RETIRE=1")
         if variant in {"gather64","gather32"}: code=code.replace("DIGIT=128","DIGIT="+variant[6:])
         if variant=="chunk32": code=code.replace("CHUNK_BITS=64","CHUNK_BITS=32")
         if variant in {"fold512","ring512"}:
             from integrate_windows import replace_once
-            schedule = ROOT/"rtl/kem/hqc_kem_seq_fast.v"
+            schedule = legacy_seq
             seq = build/"wide_seq.v"
             # Reconstruct the experimental clock only for archived two-clock variants.
             clock = ROOT/"rtl/platform/clock/hqc_sdp_clock.v"
@@ -125,7 +150,7 @@ def data_only(variant):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("variant", choices=("reference","four", "phase4","wide","single","gather","compact","burst","gather64","gather32","chunk","chunk32","fold512","ring512", "coarse_first","write_window_mul","write_window_hybrid","write_window_guarded"))
+    parser.add_argument("variant", choices=("reference","four", "fused1024","sac1024","phase4","wide","single","fir","fir2","firnative","firmem","firserial","fir9","fir9x3","firsplice","gather","compact","burst","gather64","gather32","chunk","chunk32","fold512","ring512", "coarse_first","write_window_mul","write_window_hybrid","write_window_guarded"))
     parser.add_argument("--cases", type=int, choices=range(1,101),default=1)
     parser.add_argument("--interleaved-host",action="store_true",help="Encaps case with alternating host ciphertext and key beats.")
     parser.add_argument("--data-only", action="store_true", help="Requires a prior strict run.")

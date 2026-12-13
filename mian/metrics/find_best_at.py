@@ -11,7 +11,8 @@ records=json.loads((OUT/'reviewed-configurations.json').read_text(encoding='utf8
 ranking=[]
 for record in records:
     if record.get('parameter_set') not in ['HQC-1','HQC-128']:continue
-    if record['reporting_paper'] not in ['2026-Zhang-TVLSI','2026-SAC','2025-UnifiedRTL']:continue
+    platform=record.get('platform') or record.get('conditions',{}).get('platform','')
+    if 'artix-7' not in platform.lower() or record['measurement_scope'].replace('_',' ').lower()!='unified kem':continue
     m=record['raw_metrics']
     if not all(k in m for k in ['LUT','FF','BRAM','DSP']):continue
     # TC 2025 PDF p12: BRAM -> 848 LUT, 548 FF; DSP -> 538 LUT, 232 FF.
@@ -28,24 +29,26 @@ for record in records:
         total_ms=m['total_time_ms_reported'];timing_basis='published total time rounded to 0.001 ms'
     elif 'time_us_KG_E_D' in m:
         total_ms=sum(m['time_us_KG_E_D'])/1000;timing_basis='sum of published operation latencies'
+    elif len(m.get('reported_time_ms_in_header_order',[]))==3:
+        total_ms=sum(m['reported_time_ms_in_header_order']);timing_basis='sum of three published millisecond latencies, independent of column order'
     else:continue
     source=record['source']
     assert hashlib.sha256((OUT.parent/source['pdf']).read_bytes()).hexdigest()==source['pdf_sha256']
     ranking.append({'record_id':record['record_id'],'reporting_paper':record['reporting_paper'],'design':record['design_label_raw'],'result_origin':record['result_origin'],'parameter_set':record['parameter_set'],'area_EqS_recomputed':area,'time_total_ms':total_ms,'AT_EqS_ms_recomputed':area*total_ms,'timing_basis':timing_basis,'raw_metrics':m,'source':source,'comparison_limitations':['BRAM entries treated as the same BRAM36-equivalent resource unit; no cross-process comparison','Algorithm/specification versions and compression support are retained, not assumed identical','Source boundaries and source-citation discrepancies remain applicable','Full-input fixed-cycle KEM property is not established by this ranking']})
 ranking.sort(key=lambda r:r['AT_EqS_ms_recomputed'])
 winner=ranking[0]
-assert winner['record_id']=='Z26-T4-01'
-assert abs(winner['AT_EqS_ms_recomputed']-1283.80)<.01
+zhang=next(r for r in ranking if r['record_id']=='Z26-T4-01')
+assert abs(zhang['AT_EqS_ms_recomputed']-1283.80)<.01
 data={'scope':'checked unified full-hardware HQC-1/128 Artix-7 configurations; currently archived evidence, not a worldwide optimum certificate','formula_area':'max((LUT + 848*BRAM + 538*DSP)/4, (FF + 548*BRAM + 232*DSP)/8); fractional EqS without ceiling to match Zhang Table IV','formula_time':'T = T_KeyGen + T_Encaps + T_Decaps, milliseconds','formula_AT':'EqS * total milliseconds','formula_source':{'pdf':'2025/2025-UnifiedRTL.pdf','pdf_page':12},'winner_record_id':winner['record_id'],'configurations_screened':len(ranking),'ranking':ranking}
 (OUT/'best-at.json').write_text(json.dumps(data,ensure_ascii=False,indent=2),encoding='utf8')
 table_rows=[r for r in ranking if r['reporting_paper']=='2026-Zhang-TVLSI']
 lines=['# 当前归档证据中的最小整机 AT 候选\n\n',
-'结论：在已核对的 Artix-7、HQC-1/128、支持 KeyGen/Encaps/Decaps 的统一全硬件配置中，当前最小候选是 Zhang 等人的 **An Area-Efficient HQC Accelerator With Unified Parallel Modules and Fine-Grained Scheduling**，TVLSI 2026。原文 Table IV 报告 **1,283.80 EqS·ms**。不能把这个结论扩展为全部 190 条文献均已核完后的全球最优证明。\n\n',
+f"当前有可比资源和三项延迟的 Artix-7 HQC-1/128 整机记录共 {len(ranking)} 条，最低值为 **{winner['AT_EqS_ms_recomputed']:,.2f} EqS·ms**，来自 {winner['reporting_paper']} 的 {winner['design']}（{winner['record_id']}）。\n\n",
 '## 数据与复算\n\n',
 '来源：[原文 PDF 第 12 页 Table IV](../2026/2026-Zhang-TVLSI.pdf#page=12)，印刷页 3843；[完整原页图](zhang-at-page12.png)。器件 xc7a200tfbg484-3，194 MHz。资源 22,702 LUT、12,350 FF、0 DSP、18 BRAM；原文报告 9,491.50 EqS。\n\n',
 '| 操作 | RTL 周期数 | 原文延迟（µs） |\n| --- | ---: | ---: |\n| KeyGen | 4,767 | 24.57 |\n| Encaps | 9,112 | 46.97 |\n| Decaps | 12,361 | 63.72 |\n\n',
 'Table IV 脚注定义 AT = 10⁻³ × EqS × (KeyGen µs + Encaps µs + Decaps µs)。使用整数周期复算可避免延迟列舍入：\n\n',
-f"```text\nT_total = (4767 + 9112 + 12361) / 194000 = {winner['time_total_ms']:.12f} ms\nAT = 9491.5 × T_total = {winner['AT_EqS_ms_recomputed']:.9f} EqS·ms\n```\n\n",
+f"```text\nT_total = (4767 + 9112 + 12361) / 194000 = {zhang['time_total_ms']:.12f} ms\nAT = 9491.5 × T_total = {zhang['AT_EqS_ms_recomputed']:.9f} EqS·ms\n```\n\n",
 '结果四舍五入为 1,283.80，与原文一致。直接相加已舍入的延迟得到 135.26 µs，乘积为 1,283.82；该微小差异来自延迟列舍入。理论调度分析的 17,531 周期不是整机 RTL 总周期，不能代替此处 26,240 周期。\n\n',
 '## 同一张表的比较\n\n引用行保留 Zhang 的报告值，不能当作已完成原始论文独立复核。\n\n',
 '| Table IV 配置 | 作者报告 EqS | 作者报告总 AT（EqS·ms） |\n| --- | ---: | ---: |\n']
