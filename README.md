@@ -1,5 +1,7 @@
 # HQC Verilog RTL
 
+[实验源码归档](archive/README.md) 包含 74 套 AT10 工程目录、四个优化版的完整 RTL 与复现入口，以及历史架构试验和测试向量。
+
 | 目录 | 原始提交 | 配置 |
 | --- | --- | --- |
 | [fastest/](fastest/) | `4e2ab7b` | HQC-128，125 MHz OOC 的 `pkanc` 配置 |
