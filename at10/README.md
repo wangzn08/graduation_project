@@ -1,4 +1,16 @@
-# HQC 固定周期单时钟 AT 优化
+# HQC 高性能单时钟硬件研究
+
+[第 36 轮零 DSP 三档整机](experiments/ring/reuse/thirtysixth/README.md)为当前推荐实现。ahead 在同一布线上使用 223.464 MHz、20,753 LUT、18,624 FF、10 个 BRAM36、0 DSP。HQC‑1 三项合计 54.650 µs，AT 为 399.44 eSlice·ms。[结果表](experiments/ring/reuse/thirtysixth/RESULTS.md) · [交互对照](experiments/ring/reuse/thirtysixth/dashboard.html) · [逐步对照](experiments/ring/reuse/thirtysixth/ABLATION.md)
+
+**三档主线已冻结第 36 轮六库双路乘法器。** 后续整机从 `ahead` 继续，HQC‑1/3/5 共用 [一个环乘实例](experiments/ring/reuse/thirtysixth/rtl/kem/hqc_tri_pke.sv#L53)，保持单时钟、零 DSP、无 MAP。[第 37 轮](experiments/ring/reuse/thirtyseventh/RESULTS.md) 的单读和八库版本仅作对照。
+
+冻结范围为 [乘法器目录](experiments/ring/reuse/thirtysixth/rtl/shared/multiplier/) 中的取数、位置规划、移位选择和乘积累加四个源文件。整机调度、编解码和哈希可独立迭代。从 `pair384-work/` 运行 `bash at10/experiments/ring/reuse/check_multiplier.sh`，核对编译清单和 [SHA-256](experiments/ring/reuse/multiplier.sha256)。检查新候选时，追加含 `rtl/sources.f` 的设计根目录。
+
+[第 35 轮零 DSP 三档整机](experiments/ring/reuse/thirtyfifth/README.md)采用流式采样。lut 在同一布线上使用 21,815 LUT、18,518 FF、12 个 BRAM36、0 DSP，达到 207.254 MHz。HQC‑1 三项合计 62.376 µs、498.88 eSlice·ms。[结果表](experiments/ring/reuse/thirtyfifth/RESULTS.md) · [交互对照](experiments/ring/reuse/thirtyfifth/dashboard.html) · [握手复核](experiments/ring/reuse/thirtyfifth/physical/READY.md)
+
+[第 34 轮三档六库整机](experiments/ring/reuse/thirtyfourth/README.md)在请求启动时锁存档位，三项运算的七次环乘共用一套双路硬件。zeta 在同一份三档布线上使用 22,008 LUT、19,398 FF、13 BRAM36、3 DSP，内部单时钟复核到 203.046 MHz。与 Zhang 表 IV 相比，三档核心 AT 降低 55.94%、59.46%、61.33%。计时和版本差异见[实测](experiments/ring/reuse/thirtyfourth/RESULTS.md) · [交互对照](experiments/ring/reuse/thirtyfourth/dashboard.html) · [单变量消融](experiments/ring/reuse/thirtyfourth/ablation/README.md) · [论文实验稿](experiments/ring/reuse/thirtyfourth/PAPER.md)
+
+[第 33 轮运行时三档 KEM](experiments/ring/reuse/thirtythird/README.md)的原版和并行版共通过 4,200 条 RTL 命令。重加密与拒绝函数 J 并行后，三档等效 AT 比原版降低 5.45%、6.21%、5.46%。并行版使用 46,708 LUT、87.527 MHz，三档均未达到 Zhang 表 IV 的 AT。[实测对比](experiments/ring/reuse/thirtythird/physical/PARALLEL.md) · [存储写口实验](experiments/ring/reuse/thirtythird/memory/README.md) · [论文初稿](experiments/ring/reuse/thirtythird/PAPER.md)
 
 ## 20,000 LUT 内的 AT 优化
 

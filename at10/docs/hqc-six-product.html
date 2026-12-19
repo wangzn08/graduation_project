@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>六库双路环乘 · 位置配对与共享细移</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f0f4f5;color:#132f46;font:15px/1.6 "Segoe UI","Noto Sans CJK SC","WenQuanYi Micro Hei",sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1080px,95%);margin:22px auto}h1,h2,p{margin:0}h1{font-size:clamp(22px,3vw,31px)}h2{font-size:19px}small,.note,footer{font-size:13px;color:#4b6475}
+header,.row,nav,.metrics,.controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+nav{gap:4px;padding:4px;background:#dfe7eb;border-radius:10px}button,select,input{font:inherit;color:inherit;cursor:pointer}button{background:transparent;font-weight:700;border:0;border-radius:7px;padding:5px 13px}button[aria-pressed=true]{background:#183751;color:white}
+section{border-radius:14px;padding:18px 22px;background:white;border:1px solid #dce4e9;margin:14px 0}select{padding:5px;border:1px solid #c9d6df;background:white;border-radius:6px;max-width:100%}strong,.mint{color:#006f64}input{vertical-align:middle;accent-color:#00786a;max-width:100%}.controls{padding:12px 0}.steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px;margin:10px 0}.box{padding:7px;text-align:center;border:1px solid #dce4ea;border-radius:8px;background:#f7f9fa}.box b{display:block;letter-spacing:2px}.lit{color:#00665d;border-color:#3aa69b;background:#e5f7f2}
+.n{color:#00786a;display:inline-block;font:700 14px monospace;padding-right:9px}.chip{font-size:13px;font-weight:700;color:#00695f;background:#e7f7f3;padding:4px 9px;border-radius:6px}
+.lanes{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:14px 0 0}.lane{border-radius:10px;background:#eaf3ff;border-left:4px solid #3262ad;padding:10px 16px;color:#224e8c}.lane:nth-child(2){border-color:#008072;color:#00695f;background:#e6f6f1}.math{font-family:ui-monospace,monospace;font-size:17px;font-weight:700}.join{width:50%;height:16px;margin:auto;border:2px solid #89a2b1;border-top:0}
+.common{border-radius:9px;text-align:center;padding:11px;background:#15374f;color:white}.common b{color:#88f1d7}.common span{white-space:nowrap}
+#bitbox{text-align:center;margin-top:12px}.metrics{margin:12px 0;gap:12px}.metrics b{font-size:20px;display:block}
+.bar{display:flex;height:13px;border-radius:7px;overflow:hidden;margin:12px 0}.bar i:nth-child(1){background:#426daa}.bar i:nth-child(2){background:#00786a}.bar i:nth-child(3){background:#d78c24}
+#breakdown{display:flex;gap:8px 22px;flex-wrap:wrap;font-weight:700;font-size:14px}footer{padding:0 10px 16px}a{color:#235799}
+@media(max-width:700px){section{padding:14px}.steps{grid-template-columns:repeat(3,1fr)}.lanes{grid-template-columns:1fr;gap:8px}.join{height:10px;border:0;border-left:2px solid #89a2b1;width:0}.math{font-size:15px}.metrics>div{width:45%}h2{font-size:17px}}
+</style>
+<main>
+<header><div><small>HQC v5.1　/　第 36 轮　/　hqc_six_product</small><h1>两个位置，怎样共用一次细移？</h1></div><nav aria-label="档位"><button data-mode="0">HQC-1</button><button data-mode="1">HQC-3</button><button data-mode="2">HQC-5</button></nav></header>
+<section>
+<div class="row"><h2><span class="n">01</span>把两个稀疏位置分给 A、B 两路</h2><b class="chip" id="shape"></b></div>
+<div class="controls">
+<label>位置对　<select id="example"><option>746 与 0 · 回绕示例</option><option>10 与 0 · 同桶</option><option>16 与 0 · 同码</option><option>0 与 11 · 跨桶补配</option></select></label>
+<label>行号　<input type="range" id="row" min="0" max="48" value="1"> <output id="rowNum"></output></label><button id="last">跳到末行</button>
+</div>
+<div class="note">编码 j = 13p mod 16，桶号为 ⌊j/3⌋。格中是编码值。绿色标出所选位置的桶。</div>
+<div class="steps" id="buckets"></div>
+<div id="pair"></div>
+</section>
+<section>
+<div class="row"><h2><span class="n">02</span>分别粗移与局部修正，异或后共享细移</h2><b class="chip" id="delta"></b></div>
+<div class="note">读窗起点 s = (行首 − 位置) mod n。依次拆成页基址、16 位整组粗移、局部修正和公共细移。粗移借位时在 768 位页内循环。</div>
+<div id="lanes" class="lanes"></div><div class="join"></div>
+<div class="common" id="shared"></div>
+<div id="bitbox"><label>行内输出位　<input id="bit" type="range" min="0" value="0" max="735"> <output id="bitNum"></output></label><div id="tap"></div></div>
+</section>
+<section>
+<div class="row"><h2><span class="n">03</span>从单个发射槽到完整环乘</h2><select aria-label="位置数" id="weight"><option>表 III 标注重量</option><option>v5.1 密钥重量</option><option>v5.1 加密重量</option><option>HSPA 表 2 所列重量</option></select></div>
+<div class="metrics" id="stats"></div>
+<div class="bar" id="widths"></div><div id="breakdown"></div>
+<p class="note" id="why"></p>
+</section>
+<footer>位序从 0 开始。上图只跟踪一对位置的贡献，位置组合用于演示。下表按当前档位和重量统计整次独立环乘，输入连续、完整装载、不复用，包含延拓与输出。计拍由 VCS RTL 和布线后功能网表核对，时间按独立 solo2 的 3.575 ns 换算。HSPA 选项仅改变重量，环长沿用本设计。完整 KEM 的 ahead 时钟为 223.464 MHz。<br>
+<a href="../experiments/ring/reuse/thirtysixth/ARCHITECTURE.md">架构说明</a>　<a href="../experiments/ring/reuse/thirtysixth/rtl/shared/multiplier/hqc_six_select.sv">选移 RTL</a>　<a href="../experiments/ring/reuse/thirtysixth/RESULTS.md">实测报告</a></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id),mod=(v,m)=>(v%m+m)%m,code=p=>(p*13)%16;
+const spec=[
+  [17669,24,5,7,[66,67,76,75],[1003,1027,1123,1123]],
+  [35851,49,5,5,[100,101,114,114],[2851,2900,3194,3194]],
+  [57637,79,6,3,[131,132,150,149],[5844,5844,6555,6555]]];
+let mode=1;
+function calc(m,r,e){
+  const [n,R]=spec[m],o=r*736;
+  let [a,b]=[[746,0],[10,0],[16,0],[0,11]][e];
+  if(e===2&&m!==1)[a,b]=[b,a];
+  const p=[a,b],j=p.map(code),s=p.map(x=>mod(o-x,n)),d=mod(s[1]-s[0],16);
+  const k=[d>=8?6:0,d%2?5:0],f=mod(s[0]-k[0],16),q=s.map((x,i)=>x-k[i]-f);
+  if(![0,5,10,15].includes(d)||q.some(v=>v%16))throw Error('shift');
+  return {n,R,o,p,j,s,d,k,f,q,valid:r===R-1?n-o:736};
+}
+function render(){
+ const [n,R,pad,tail,W,verified]=spec[mode],e=$('example').selectedIndex;
+ $('row').max=R-1;
+ const r=+$('row').value,{o,p,j,s,d,k,f,q,valid}=calc(mode,r,e);
+ document.querySelectorAll('[data-mode]').forEach(el=>el.setAttribute('aria-pressed',Number(el.dataset.mode)===mode));
+ $('shape').textContent='n = '+n+'　·　行首 '+o+'　·　本行输出 '+valid+' 位';
+ $('rowNum').textContent=r+' / '+(R-1);
+ $('buckets').innerHTML=Array.from({length:6},(_,i)=>'<div class="box '+(j.some(x=>Math.floor(x/3)===i)?'lit':'')+'">桶 '+i+'<b>'+[0,1,2].map(t=>i*3+t).filter(t=>t<16).join(' · ')+'</b></div>').join('');
+ $('pair').textContent='A 路位置 '+p[0]+' → 编码 '+j[0]+'，B 路位置 '+p[1]+' → 编码 '+j[1]+'。';
+ if(e===3)$('pair').textContent='A 路位置 0 → 编码 0，B 路位置 11 → 编码 15。假设六桶各余 0、3、6、9、12、15，沿环形从 15 到 0 距离为 1。';
+ else $('pair').textContent+=e===2?'同码时，HQC-3 把大位置给 A，另两档将小位置给 A。':'同桶配对时，将大码交给 A。';
+ $('delta').textContent='δ = ('+s[1]+' − '+s[0]+') mod 16 = '+d;
+ $('lanes').innerHTML=p.map((x,i)=>{
+  const base=Math.floor(s[i]/768)*768, shift=q[i]-base;
+  return '<div class="lane"><b>'+('AB'[i])+' 路 · '+(o<x?'发生回绕':'直接寻址')+'</b><div>s = '+o+' − '+x+(o<x?' + '+n:'')+' = '+s[i]+'</div><div class="math">'+s[i]+' = '+base+(shift<0?' − ':' + ')+Math.abs(shift)+' + '+k[i]+' + '+f+'</div><div>页基址 '+base+'　·　粗移 '+mod(shift,768)+' 位　·　局部修正 '+k[i]+' 位</div></div>';
+ }).join('');
+ $('shared').innerHTML='两路异或　⊕　<span>共用细移 <b>'+f+' 位</b></span>　→　<span>742 位异或累加</span>';
+ $('bit').max=valid-1;
+ const i=+$('bit').value;
+ $('bitNum').textContent=i;
+ $('tap').innerHTML='这一对对输出位 <b>C['+(o+i)+']</b> 的贡献为 <strong>H['+((s[0]+i)%n)+'] ⊕ H['+((s[1]+i)%n)+']</strong>。';
+ const idx=$('weight').selectedIndex,w=W[idx],slots=Math.ceil(w/2)+2,load=Math.max(w+9,Math.ceil(n/128)+pad),issue=R*slots,end=12+tail,T=load+issue+end;
+ if(T!==verified[idx])throw Error('cycles');
+ $('stats').innerHTML=[['稀疏位置',w+' 项'],['每行发射',slots+' 拍'],['整次发射',R+' × '+slots],['完整计拍',T+' 拍'],['独立耗时',(T*0.003575).toFixed(3)+' µs']].map(([key,v])=>'<div><small>'+key+'</small><b>'+v+'</b></div>').join('');
+ $('widths').innerHTML=[load,issue,end].map(x=>'<i style="width:'+100*x/T+'%"></i>').join('');
+ $('breakdown').innerHTML='<span style="color:#275289">并行装载 '+load+' 拍</span><span class="mint">双路发射 '+issue+' 拍</span><span style="color:#985006">流水与末行输出 '+end+' 拍</span>';
+ $('why').textContent='每行固定用 ⌈'+w+'/2⌉ + 2 个槽。按相同行宽、每拍一个位置的理论基线计算，发射阶段减少 '+(100*(1-slots/w)).toFixed(1)+'%。位置和行号会改变读窗，不改变总拍数。';
+}
+document.querySelectorAll('[data-mode]').forEach(el=>el.onclick=()=>{mode=Number(el.dataset.mode);render()});
+for(const id of ['row','bit','weight','example'])$(id).oninput=render;
+$('last').onclick=()=>{$('row').value=spec[mode][1]-1;render()};render();
+</script>
+</html>

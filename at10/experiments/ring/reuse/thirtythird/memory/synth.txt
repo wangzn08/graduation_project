@@ -1,0 +1,402 @@
+MEM_AVAILABLE_KIB 21078268
+
+****** Vivado v2019.1 (64-bit)
+  **** SW Build 2552052 on Fri May 24 14:47:09 MDT 2019
+  **** IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
+    ** Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+
+source synth.tcl
+# set_param general.maxThreads 2
+# create_project -in_memory -part xc7a200tfbg484-3
+# read_verilog -sv hqc_memory_probe.sv
+# read_xdc clock.xdc
+# synth_design -mode out_of_context -top hqc_memory_probe -part xc7a200tfbg484-3 -flatten_hierarchy none
+Command: synth_design -mode out_of_context -top hqc_memory_probe -part xc7a200tfbg484-3 -flatten_hierarchy none
+Starting synth_design
+Attempting to get a license for feature 'Synthesis' and/or device 'xc7a200t'
+INFO: [Common 17-349] Got license for feature 'Synthesis' and/or device 'xc7a200t'
+INFO: [Device 21-403] Loading part xc7a200tfbg484-3
+INFO: Launching helper process for spawning children vivado processes
+INFO: Helper process launched with PID 118952 
+---------------------------------------------------------------------------------
+Starting RTL Elaboration : Time (s): cpu = 00:00:03 ; elapsed = 00:00:05 . Memory (MB): peak = 1724.137 ; gain = 154.707 ; free physical = 9775 ; free virtual = 30038
+---------------------------------------------------------------------------------
+INFO: [Synth 8-6157] synthesizing module 'hqc_memory_probe' [/home/ICer/hqc/pair384-work/at10/build/reuse/thirtythird/memory/hqc_memory_probe.sv:33]
+INFO: [Synth 8-6157] synthesizing module 'hqc_ram_branch' [/home/ICer/hqc/pair384-work/at10/build/reuse/thirtythird/memory/hqc_memory_probe.sv:3]
+	Parameter AW bound to: 9 - type: integer 
+INFO: [Synth 8-5534] Detected attribute (* ram_style = "block" *) [/home/ICer/hqc/pair384-work/at10/build/reuse/thirtythird/memory/hqc_memory_probe.sv:9]
+INFO: [Synth 8-6155] done synthesizing module 'hqc_ram_branch' (1#1) [/home/ICer/hqc/pair384-work/at10/build/reuse/thirtythird/memory/hqc_memory_probe.sv:3]
+INFO: [Synth 8-6157] synthesizing module 'hqc_ram_mux' [/home/ICer/hqc/pair384-work/at10/build/reuse/thirtythird/memory/hqc_memory_probe.sv:17]
+	Parameter AW bound to: 9 - type: integer 
+INFO: [Synth 8-5534] Detected attribute (* ram_style = "block" *) [/home/ICer/hqc/pair384-work/at10/build/reuse/thirtythird/memory/hqc_memory_probe.sv:23]
+INFO: [Synth 8-6155] done synthesizing module 'hqc_ram_mux' (2#1) [/home/ICer/hqc/pair384-work/at10/build/reuse/thirtythird/memory/hqc_memory_probe.sv:17]
+INFO: [Synth 8-6157] synthesizing module 'hqc_ram_branch__parameterized0' [/home/ICer/hqc/pair384-work/at10/build/reuse/thirtythird/memory/hqc_memory_probe.sv:3]
+	Parameter AW bound to: 10 - type: integer 
+INFO: [Synth 8-6155] done synthesizing module 'hqc_ram_branch__parameterized0' (2#1) [/home/ICer/hqc/pair384-work/at10/build/reuse/thirtythird/memory/hqc_memory_probe.sv:3]
+INFO: [Synth 8-6157] synthesizing module 'hqc_ram_mux__parameterized0' [/home/ICer/hqc/pair384-work/at10/build/reuse/thirtythird/memory/hqc_memory_probe.sv:17]
+	Parameter AW bound to: 10 - type: integer 
+INFO: [Synth 8-6155] done synthesizing module 'hqc_ram_mux__parameterized0' (2#1) [/home/ICer/hqc/pair384-work/at10/build/reuse/thirtythird/memory/hqc_memory_probe.sv:17]
+INFO: [Synth 8-6155] done synthesizing module 'hqc_memory_probe' (3#1) [/home/ICer/hqc/pair384-work/at10/build/reuse/thirtythird/memory/hqc_memory_probe.sv:33]
+---------------------------------------------------------------------------------
+Finished RTL Elaboration : Time (s): cpu = 00:00:04 ; elapsed = 00:00:06 . Memory (MB): peak = 1776.891 ; gain = 207.461 ; free physical = 9798 ; free virtual = 30061
+---------------------------------------------------------------------------------
+
+Report Check Netlist: 
++------+------------------+-------+---------+-------+------------------+
+|      |Item              |Errors |Warnings |Status |Description       |
++------+------------------+-------+---------+-------+------------------+
+|1     |multi_driven_nets |      0|        0|Passed |Multi driven nets |
++------+------------------+-------+---------+-------+------------------+
+---------------------------------------------------------------------------------
+Start Handling Custom Attributes
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Handling Custom Attributes : Time (s): cpu = 00:00:04 ; elapsed = 00:00:07 . Memory (MB): peak = 1782.824 ; gain = 213.395 ; free physical = 9794 ; free virtual = 30058
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished RTL Optimization Phase 1 : Time (s): cpu = 00:00:04 ; elapsed = 00:00:07 . Memory (MB): peak = 1782.824 ; gain = 213.395 ; free physical = 9794 ; free virtual = 30058
+---------------------------------------------------------------------------------
+INFO: [Project 1-570] Preparing netlist for logic optimization
+
+Processing XDC Constraints
+Initializing timing engine
+Parsing XDC File [/home/ICer/hqc/pair384-work/at10/build/reuse/thirtythird/memory/clock.xdc]
+Finished Parsing XDC File [/home/ICer/hqc/pair384-work/at10/build/reuse/thirtythird/memory/clock.xdc]
+Completed Processing XDC Constraints
+
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 1915.457 ; gain = 0.000 ; free physical = 9694 ; free virtual = 29957
+INFO: [Project 1-111] Unisim Transformation Summary:
+No Unisim elements were transformed.
+
+Constraint Validation Runtime : Time (s): cpu = 00:00:00.02 ; elapsed = 00:00:00.04 . Memory (MB): peak = 1915.457 ; gain = 0.000 ; free physical = 9694 ; free virtual = 29957
+---------------------------------------------------------------------------------
+Finished Constraint Validation : Time (s): cpu = 00:00:09 ; elapsed = 00:00:14 . Memory (MB): peak = 1915.457 ; gain = 346.027 ; free physical = 9776 ; free virtual = 30039
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Loading Part and Timing Information
+---------------------------------------------------------------------------------
+Loading part: xc7a200tfbg484-3
+---------------------------------------------------------------------------------
+Finished Loading Part and Timing Information : Time (s): cpu = 00:00:09 ; elapsed = 00:00:14 . Memory (MB): peak = 1915.457 ; gain = 346.027 ; free physical = 9776 ; free virtual = 30039
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Applying 'set_property' XDC Constraints
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished applying 'set_property' XDC Constraints : Time (s): cpu = 00:00:09 ; elapsed = 00:00:14 . Memory (MB): peak = 1915.457 ; gain = 346.027 ; free physical = 9776 ; free virtual = 30039
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished RTL Optimization Phase 2 : Time (s): cpu = 00:00:09 ; elapsed = 00:00:14 . Memory (MB): peak = 1915.461 ; gain = 346.031 ; free physical = 9766 ; free virtual = 30030
+---------------------------------------------------------------------------------
+
+Report RTL Partitions: 
++-+--------------+------------+----------+
+| |RTL Partition |Replication |Instances |
++-+--------------+------------+----------+
++-+--------------+------------+----------+
+---------------------------------------------------------------------------------
+Start RTL Component Statistics 
+---------------------------------------------------------------------------------
+Detailed RTL Component Info : 
++---Registers : 
+	              128 Bit    Registers := 4     
++---RAMs : 
+	             128K Bit         RAMs := 2     
+	              64K Bit         RAMs := 2     
++---Muxes : 
+	   2 Input    128 Bit        Muxes := 6     
+	   2 Input     10 Bit        Muxes := 2     
+	   2 Input      9 Bit        Muxes := 2     
+---------------------------------------------------------------------------------
+Finished RTL Component Statistics 
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start RTL Hierarchical Component Statistics 
+---------------------------------------------------------------------------------
+Hierarchical RTL Component report 
+Module hqc_ram_branch 
+Detailed RTL Component Info : 
++---Registers : 
+	              128 Bit    Registers := 1     
++---RAMs : 
+	              64K Bit         RAMs := 1     
++---Muxes : 
+	   2 Input    128 Bit        Muxes := 2     
+	   2 Input      9 Bit        Muxes := 1     
+Module hqc_ram_mux 
+Detailed RTL Component Info : 
++---Registers : 
+	              128 Bit    Registers := 1     
++---RAMs : 
+	              64K Bit         RAMs := 1     
++---Muxes : 
+	   2 Input    128 Bit        Muxes := 1     
+	   2 Input      9 Bit        Muxes := 1     
+Module hqc_ram_branch__parameterized0 
+Detailed RTL Component Info : 
++---Registers : 
+	              128 Bit    Registers := 1     
++---RAMs : 
+	             128K Bit         RAMs := 1     
++---Muxes : 
+	   2 Input    128 Bit        Muxes := 2     
+	   2 Input     10 Bit        Muxes := 1     
+Module hqc_ram_mux__parameterized0 
+Detailed RTL Component Info : 
++---Registers : 
+	              128 Bit    Registers := 1     
++---RAMs : 
+	             128K Bit         RAMs := 1     
++---Muxes : 
+	   2 Input    128 Bit        Muxes := 1     
+	   2 Input     10 Bit        Muxes := 1     
+---------------------------------------------------------------------------------
+Finished RTL Hierarchical Component Statistics
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Part Resource Summary
+---------------------------------------------------------------------------------
+Part Resources:
+DSPs: 740 (col length:100)
+BRAMs: 730 (col length: RAMB18 100 RAMB36 50)
+---------------------------------------------------------------------------------
+Finished Part Resource Summary
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Cross Boundary and Area Optimization
+---------------------------------------------------------------------------------
+Warning: Parallel synthesis criteria is not met 
+WARNING: [Synth 8-6849] Infeasible attribute ram_style = "block" set for RAM "branch_512/mem_reg",trying to implement using LUTRAM
+WARNING: [Synth 8-6849] Infeasible attribute ram_style = "block" set for RAM "branch_512/mem_reg",trying to implement using LUTRAM
+WARNING: [Synth 8-6849] Infeasible attribute ram_style = "block" set for RAM "branch_512/mem_reg",trying to implement using LUTRAM
+WARNING: [Synth 8-6849] Infeasible attribute ram_style = "block" set for RAM "branch_512/mem_reg",trying to implement using LUTRAM
+WARNING: [Synth 8-6849] Infeasible attribute ram_style = "block" set for RAM "branch_512/mem_reg",trying to implement using LUTRAM
+WARNING: [Synth 8-6849] Infeasible attribute ram_style = "block" set for RAM "branch_512/mem_reg",trying to implement using LUTRAM
+WARNING: [Synth 8-6849] Infeasible attribute ram_style = "block" set for RAM "branch_1024/mem_reg",trying to implement using LUTRAM
+WARNING: [Synth 8-6849] Infeasible attribute ram_style = "block" set for RAM "branch_1024/mem_reg",trying to implement using LUTRAM
+WARNING: [Synth 8-6849] Infeasible attribute ram_style = "block" set for RAM "branch_1024/mem_reg",trying to implement using LUTRAM
+WARNING: [Synth 8-6849] Infeasible attribute ram_style = "block" set for RAM "branch_1024/mem_reg",trying to implement using LUTRAM
+WARNING: [Synth 8-6849] Infeasible attribute ram_style = "block" set for RAM "branch_1024/mem_reg",trying to implement using LUTRAM
+WARNING: [Synth 8-6849] Infeasible attribute ram_style = "block" set for RAM "branch_1024/mem_reg",trying to implement using LUTRAM
+INFO: [Synth 8-4652] Swapped enable and write-enable on 4 RAM instances of RAM mem_reg to conserve power
+---------------------------------------------------------------------------------
+Finished Cross Boundary and Area Optimization : Time (s): cpu = 00:00:12 ; elapsed = 00:00:17 . Memory (MB): peak = 1915.461 ; gain = 346.031 ; free physical = 9739 ; free virtual = 30006
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start ROM, RAM, DSP and Shift Register Reporting
+---------------------------------------------------------------------------------
+
+Block RAM: Preliminary Mapping  Report (see note below)
++-----------------------------+------------+------------------------+---+---+------------------------+---+---+------------------+--------+--------+
+|Module Name                  | RTL Object | PORT A (Depth x Width) | W | R | PORT B (Depth x Width) | W | R | Ports driving FF | RAMB18 | RAMB36 | 
++-----------------------------+------------+------------------------+---+---+------------------------+---+---+------------------+--------+--------+
+|hqc_ram_mux:                 | mem_reg    | 512 x 128(READ_FIRST)  | W |   | 512 x 128(WRITE_FIRST) |   | R | Port A and B     | 0      | 2      | 
+|hqc_ram_mux__parameterized0: | mem_reg    | 1 K x 128(READ_FIRST)  | W |   | 1 K x 128(WRITE_FIRST) |   | R | Port A and B     | 0      | 4      | 
++-----------------------------+------------+------------------------+---+---+------------------------+---+---+------------------+--------+--------+
+
+Note: The table above is a preliminary report that shows the Block RAMs at the current stage of the synthesis flow. Some Block RAMs may be reimplemented as non Block RAM primitives later in the synthesis flow. Multiple instantiated Block RAMs are reported only once. 
+
+Distributed RAM: Preliminary Mapping  Report (see note below)
++------------+------------+-----------+----------------------+--------------------------------+
+|Module Name | RTL Object | Inference | Size (Depth x Width) | Primitives                     | 
++------------+------------+-----------+----------------------+--------------------------------+
+|branch_512  | mem_reg    | Implied   | 512 x 128            | RAM64X1D x 32  RAM64M x 672    | 
+|branch_1024 | mem_reg    | Implied   | 1 K x 128            | RAM64X1D x 64  RAM64M x 1344   | 
++------------+------------+-----------+----------------------+--------------------------------+
+
+Note: The table above is a preliminary report that shows the Distributed RAMs at the current stage of the synthesis flow. Some Distributed RAMs may be reimplemented as non Distributed RAM primitives later in the synthesis flow. Multiple instantiated RAMs are reported only once.
+---------------------------------------------------------------------------------
+Finished ROM, RAM, DSP and Shift Register Reporting
+---------------------------------------------------------------------------------
+INFO: [Synth 8-6837] The timing for the instance mux_512/i_0/mem_reg_0 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the block ram. Providing additional output register may help in improving timing.
+INFO: [Synth 8-6837] The timing for the instance mux_512/i_0/mem_reg_1 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the block ram. Providing additional output register may help in improving timing.
+INFO: [Synth 8-6837] The timing for the instance mux_1024/i_0/mem_reg_0 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the block ram. Providing additional output register may help in improving timing.
+INFO: [Synth 8-6837] The timing for the instance mux_1024/i_0/mem_reg_1 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the block ram. Providing additional output register may help in improving timing.
+INFO: [Synth 8-6837] The timing for the instance mux_1024/i_0/mem_reg_2 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the block ram. Providing additional output register may help in improving timing.
+INFO: [Synth 8-6837] The timing for the instance mux_1024/i_0/mem_reg_3 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the block ram. Providing additional output register may help in improving timing.
+
+Report RTL Partitions: 
++-+--------------+------------+----------+
+| |RTL Partition |Replication |Instances |
++-+--------------+------------+----------+
++-+--------------+------------+----------+
+---------------------------------------------------------------------------------
+Start Applying XDC Timing Constraints
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Applying XDC Timing Constraints : Time (s): cpu = 00:00:17 ; elapsed = 00:00:22 . Memory (MB): peak = 1915.461 ; gain = 346.031 ; free physical = 9616 ; free virtual = 29883
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Timing Optimization
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Timing Optimization : Time (s): cpu = 00:00:18 ; elapsed = 00:00:23 . Memory (MB): peak = 1915.461 ; gain = 346.031 ; free physical = 9593 ; free virtual = 29861
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start ROM, RAM, DSP and Shift Register Reporting
+---------------------------------------------------------------------------------
+
+Block RAM: Final Mapping  Report
++-----------------------------+------------+------------------------+---+---+------------------------+---+---+------------------+--------+--------+
+|Module Name                  | RTL Object | PORT A (Depth x Width) | W | R | PORT B (Depth x Width) | W | R | Ports driving FF | RAMB18 | RAMB36 | 
++-----------------------------+------------+------------------------+---+---+------------------------+---+---+------------------+--------+--------+
+|hqc_ram_mux:                 | mem_reg    | 512 x 128(READ_FIRST)  | W |   | 512 x 128(WRITE_FIRST) |   | R | Port A and B     | 0      | 2      | 
+|hqc_ram_mux__parameterized0: | mem_reg    | 1 K x 128(READ_FIRST)  | W |   | 1 K x 128(WRITE_FIRST) |   | R | Port A and B     | 0      | 4      | 
++-----------------------------+------------+------------------------+---+---+------------------------+---+---+------------------+--------+--------+
+
+
+Distributed RAM: Final Mapping  Report
++------------+------------+-----------+----------------------+--------------------------------+
+|Module Name | RTL Object | Inference | Size (Depth x Width) | Primitives                     | 
++------------+------------+-----------+----------------------+--------------------------------+
+|branch_512  | mem_reg    | Implied   | 512 x 128            | RAM64X1D x 32  RAM64M x 672    | 
+|branch_1024 | mem_reg    | Implied   | 1 K x 128            | RAM64X1D x 64  RAM64M x 1344   | 
++------------+------------+-----------+----------------------+--------------------------------+
+
+---------------------------------------------------------------------------------
+Finished ROM, RAM, DSP and Shift Register Reporting
+---------------------------------------------------------------------------------
+
+Report RTL Partitions: 
++-+--------------+------------+----------+
+| |RTL Partition |Replication |Instances |
++-+--------------+------------+----------+
++-+--------------+------------+----------+
+---------------------------------------------------------------------------------
+Start Technology Mapping
+---------------------------------------------------------------------------------
+INFO: [Synth 8-6837] The timing for the instance mux_512/mem_reg_0 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the block ram. Providing additional output register may help in improving timing.
+INFO: [Synth 8-6837] The timing for the instance mux_512/mem_reg_1 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the block ram. Providing additional output register may help in improving timing.
+INFO: [Synth 8-6837] The timing for the instance mux_1024/mem_reg_0 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the block ram. Providing additional output register may help in improving timing.
+INFO: [Synth 8-6837] The timing for the instance mux_1024/mem_reg_1 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the block ram. Providing additional output register may help in improving timing.
+INFO: [Synth 8-6837] The timing for the instance mux_1024/mem_reg_2 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the block ram. Providing additional output register may help in improving timing.
+INFO: [Synth 8-6837] The timing for the instance mux_1024/mem_reg_3 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the block ram. Providing additional output register may help in improving timing.
+---------------------------------------------------------------------------------
+Finished Technology Mapping : Time (s): cpu = 00:00:20 ; elapsed = 00:00:25 . Memory (MB): peak = 1934.492 ; gain = 365.062 ; free physical = 9590 ; free virtual = 29857
+---------------------------------------------------------------------------------
+
+Report RTL Partitions: 
++-+--------------+------------+----------+
+| |RTL Partition |Replication |Instances |
++-+--------------+------------+----------+
++-+--------------+------------+----------+
+---------------------------------------------------------------------------------
+Start IO Insertion
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Final Netlist Cleanup
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Final Netlist Cleanup
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished IO Insertion : Time (s): cpu = 00:00:21 ; elapsed = 00:00:26 . Memory (MB): peak = 1934.496 ; gain = 365.066 ; free physical = 9588 ; free virtual = 29855
+---------------------------------------------------------------------------------
+
+Report Check Netlist: 
++------+------------------+-------+---------+-------+------------------+
+|      |Item              |Errors |Warnings |Status |Description       |
++------+------------------+-------+---------+-------+------------------+
+|1     |multi_driven_nets |      0|        0|Passed |Multi driven nets |
++------+------------------+-------+---------+-------+------------------+
+---------------------------------------------------------------------------------
+Start Renaming Generated Instances
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Renaming Generated Instances : Time (s): cpu = 00:00:21 ; elapsed = 00:00:26 . Memory (MB): peak = 1934.496 ; gain = 365.066 ; free physical = 9588 ; free virtual = 29855
+---------------------------------------------------------------------------------
+
+Report RTL Partitions: 
++-+--------------+------------+----------+
+| |RTL Partition |Replication |Instances |
++-+--------------+------------+----------+
++-+--------------+------------+----------+
+---------------------------------------------------------------------------------
+Start Handling Custom Attributes
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Handling Custom Attributes : Time (s): cpu = 00:00:21 ; elapsed = 00:00:26 . Memory (MB): peak = 1934.496 ; gain = 365.066 ; free physical = 9588 ; free virtual = 29855
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Writing Synthesis Report
+---------------------------------------------------------------------------------
+
+Report BlackBoxes: 
++-+--------------+----------+
+| |BlackBox name |Instances |
++-+--------------+----------+
++-+--------------+----------+
+
+Report Cell Usage: 
++------+-----------+------+
+|      |Cell       |Count |
++------+-----------+------+
+|1     |LUT2       |     2|
+|2     |LUT3       |   382|
+|3     |LUT5       |   258|
+|4     |LUT6       |  1560|
+|5     |MUXF7      |   768|
+|6     |MUXF8      |   256|
+|7     |RAM64M     |  2016|
+|8     |RAM64X1D   |    96|
+|9     |RAMB36E1   |     2|
+|10    |RAMB36E1_1 |     4|
+|11    |FDRE       |   256|
++------+-----------+------+
+
+Report Instance Areas: 
++------+--------------+-------------------------------+------+
+|      |Instance      |Module                         |Cells |
++------+--------------+-------------------------------+------+
+|1     |top           |                               |  5600|
+|2     |  branch_512  |hqc_ram_branch                 |  1773|
+|3     |  mux_512     |hqc_ram_mux                    |   140|
+|4     |  branch_1024 |hqc_ram_branch__parameterized0 |  3544|
+|5     |  mux_1024    |hqc_ram_mux__parameterized0    |   143|
++------+--------------+-------------------------------+------+
+---------------------------------------------------------------------------------
+Finished Writing Synthesis Report : Time (s): cpu = 00:00:21 ; elapsed = 00:00:26 . Memory (MB): peak = 1934.496 ; gain = 365.066 ; free physical = 9588 ; free virtual = 29855
+---------------------------------------------------------------------------------
+Synthesis finished with 0 errors, 0 critical warnings and 12 warnings.
+Synthesis Optimization Runtime : Time (s): cpu = 00:00:20 ; elapsed = 00:00:24 . Memory (MB): peak = 1934.496 ; gain = 232.434 ; free physical = 9645 ; free virtual = 29912
+Synthesis Optimization Complete : Time (s): cpu = 00:00:22 ; elapsed = 00:00:26 . Memory (MB): peak = 1934.500 ; gain = 365.066 ; free physical = 9645 ; free virtual = 29912
+INFO: [Project 1-571] Translating synthesized netlist
+INFO: [Netlist 29-17] Analyzing 3142 Unisim elements for replacement
+INFO: [Netlist 29-28] Unisim Transformation completed in 1 CPU seconds
+INFO: [Project 1-570] Preparing netlist for logic optimization
+Parsing XDC File [/home/ICer/hqc/pair384-work/at10/build/reuse/thirtythird/memory/clock.xdc]
+INFO: [Vivado 12-4761] HD.CLK_SRC property is set on port clk. The net connecting to the port drives either clock PIN or hierarchical black box. Use the create_clock constraint to create a clock on this port prior to setting HD.CLK_SRC.  [/home/ICer/hqc/pair384-work/at10/build/reuse/thirtythird/memory/clock.xdc:2]
+Finished Parsing XDC File [/home/ICer/hqc/pair384-work/at10/build/reuse/thirtythird/memory/clock.xdc]
+INFO: [Opt 31-138] Pushed 0 inverter(s) to 0 load pin(s).
+Netlist sorting complete. Time (s): cpu = 00:00:00.01 ; elapsed = 00:00:00.01 . Memory (MB): peak = 1978.184 ; gain = 0.000 ; free physical = 9563 ; free virtual = 29830
+INFO: [Project 1-111] Unisim Transformation Summary:
+  A total of 2112 instances were transformed.
+  RAM64M => RAM64M (RAMD64E, RAMD64E, RAMD64E, RAMD64E): 2016 instances
+  RAM64X1D => RAM64X1D (RAMD64E, RAMD64E): 96 instances
+
+INFO: [Common 17-83] Releasing license: Synthesis
+37 Infos, 12 Warnings, 0 Critical Warnings and 0 Errors encountered.
+synth_design completed successfully
+synth_design: Time (s): cpu = 00:00:29 ; elapsed = 00:00:36 . Memory (MB): peak = 1978.184 ; gain = 599.836 ; free physical = 9677 ; free virtual = 29944
+INFO: [Common 17-600] The following parameters have non-default value.
+general.maxThreads
+# report_utilization -hierarchical -file hierarchy.rpt
+# foreach inst {branch_512 mux_512 branch_1024 mux_1024} {
+#     if {[llength [get_cells -quiet $inst]] != 1} {error "Missing instance $inst"}
+# }
+# foreach cell [get_cells -quiet -hierarchical -filter {REF_NAME =~ RAMB*}] {
+#     set modes {}
+#     foreach port {WRITE_MODE_A WRITE_MODE_B} {
+#         if {[lsearch -exact [list_property $cell] $port]>=0} {lappend modes [get_property $port $cell]}
+#     }
+#     puts "BLOCK $cell [get_property REF_NAME $cell] $modes"
+# }
+BLOCK mux_1024/mem_reg_0 RAMB36E1 READ_FIRST WRITE_FIRST
+BLOCK mux_1024/mem_reg_1 RAMB36E1 READ_FIRST WRITE_FIRST
+BLOCK mux_1024/mem_reg_2 RAMB36E1 READ_FIRST WRITE_FIRST
+BLOCK mux_1024/mem_reg_3 RAMB36E1 READ_FIRST WRITE_FIRST
+BLOCK mux_512/mem_reg_0 RAMB36E1 READ_FIRST READ_FIRST
+BLOCK mux_512/mem_reg_1 RAMB36E1 READ_FIRST READ_FIRST
+# puts "MEMORY_SYNTH_COMPLETE"
+MEMORY_SYNTH_COMPLETE
+INFO: [Common 17-206] Exiting Vivado at Fri Dec 18 21:32:54 2026...

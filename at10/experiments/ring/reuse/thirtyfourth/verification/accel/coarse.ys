@@ -1,0 +1,9 @@
+read_verilog -sv cells.sv original_coarse.sv vector_coarse.sv coarse.sv
+prep -flatten -top compare_coarse
+memory_map
+opt -full
+techmap
+opt -full
+abc -g simple
+opt -full
+sat -seq 4 -prove-skip 3 -verify -prove bad 0

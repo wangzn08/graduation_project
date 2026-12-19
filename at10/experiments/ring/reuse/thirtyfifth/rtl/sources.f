@@ -1,0 +1,15 @@
+rtl/decaps/decoding/rs/hqc_rs_inverse.sv
+rtl/decaps/decoding/rs/hqc_rs_forward.sv
+rtl/shared/multiplier/hqc_six_fetch.sv
+rtl/shared/multiplier/hqc_six_plan.sv
+rtl/shared/multiplier/hqc_six_product.sv
+rtl/shared/multiplier/hqc_six_select.sv
+rtl/shared/codec/hqc_tri_generator.sv
+rtl/shared/codec/hqc_tri_encode.sv
+rtl/kem/hqc_tri_pke.sv
+rtl/decaps/decoding/rm/hqc_tri_rm.sv
+rtl/kem/hqc_tri_receive.sv
+rtl/shared/hash/hqc_keccak_round.v
+rtl/shared/hash/hqc_tri_sponge.sv
+rtl/shared/sampler/hqc_tri_support.sv
+rtl/kem/hqc_tri_kem.sv

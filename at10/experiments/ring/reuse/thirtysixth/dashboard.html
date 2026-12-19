@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HQC 三档硬件对照 · 第 36 轮</title>
+<style>
+:root{--ink:#142e44;--muted:#51677a;--line:#dbe3e7;--teal:#006e65;--mist:#e6f6f2;--rust:#a64019;--blue:#295bb1}
+*{box-sizing:border-box}
+body{margin:0;background:#f2f5f6;color:var(--ink);font:14px/1.55 Inter,"Segoe UI",Arial,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC","WenQuanYi Micro Hei",sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1240px,95%);margin:auto;padding:22px 0}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(23px,2.2vw,32px);letter-spacing:-.02em}
+h2{font-size:18px}h3{font-size:16px}
+a{color:var(--blue);text-underline-offset:3px}
+header,.flex,.tools,.brand,.switch,.meter{display:flex;align-items:center;gap:10px}
+header,.flex,.tools{justify-content:space-between;flex-wrap:wrap}
+header{margin-bottom:16px}
+small,.sub,th,footer{font-size:13px;color:var(--muted)}
+.brand svg{width:40px;color:var(--teal)}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0;border-radius:6px}
+button:focus-visible,summary:focus-visible{outline:3px solid #d47c07;outline-offset:2px}
+.switch{gap:4px;background:#dfe7ea;padding:4px;border-radius:10px}
+.switch button{padding:5px 13px;font-weight:600}
+.switch button[aria-pressed=true]{background:var(--ink);color:white}
+.switch button:hover:not([aria-pressed=true]){background:#f0f5f6}
+#scope{margin:0 0 15px}
+.grid{display:grid;grid-template-columns:minmax(0,1.95fr) minmax(334px,1fr);gap:16px}
+section{background:white;border:1px solid var(--line);border-radius:14px;padding:18px 21px;min-width:0}
+.pill{font-size:12px;padding:3px 8px;border-radius:5px;font-weight:600;background:var(--mist);color:var(--teal)}
+.blue{color:var(--blue);background:#eaf0fc}
+.lead{font-size:15px;margin:7px 0 10px}
+strong{color:var(--teal)}.warn{color:var(--rust)}
+.scroll{overflow-x:auto}
+table{width:100%;border-spacing:0;white-space:nowrap;text-align:right;font-size:14px}
+th,td{padding:9px 6px;border-bottom:1px solid var(--line)}
+th{font-weight:500}
+th:first-child,td:first-child{text-align:left}
+td:first-child,td:last-child{font-weight:600}
+tbody tr:last-child td{border-bottom:0}
+.choices tr{cursor:pointer}
+.choices tr:hover td{background:#edf2fb}
+.chosen{background:var(--mist)}
+.chosen td:first-child{box-shadow:inset 3px 0 var(--teal)}
+.choices button{font-weight:bold;color:var(--blue);text-decoration:underline dotted;text-underline-offset:4px;padding:0 3px}
+.ref{color:var(--muted);background:#f5f7f9}
+.metric{font-weight:700}
+.delta{color:var(--teal)}
+.meter{gap:8px;justify-content:end}
+.track{display:block;background:#edf1f5;height:7px;border-radius:3px;overflow:hidden}
+.track i{display:block;background:var(--teal);height:100%}
+.meter .track{flex:1;min-width:36px}.meter b{min-width:67px}
+.ref i{background:#8897a5}
+#ring .track{margin:4px 0 10px;height:10px}
+#ring .track i{background:var(--blue)}
+#ring .track.base i{background:#91a1b6}
+#ring .metric{font-size:18px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 12px;margin:14px 0;padding:11px 0;border-block:1px solid var(--line)}
+.stats b{display:block;font-size:17px}
+#detail{margin-top:16px;padding:0;overflow:hidden}
+.strip{background:#17364c;color:white;padding:14px 21px}
+.strip small{color:#d1e3ee}
+.strip button{color:white;border:1px solid #91aab9;padding:4px 10px;font-size:13px}
+.strip button:hover{background:#315369}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;padding:16px 21px 10px}
+.pair>div{min-width:0}
+.rule{padding:0 21px 13px}
+footer{padding:13px 4px}
+details{padding:7px 0}
+summary{color:var(--ink);font-weight:600;cursor:pointer}
+details p{margin-top:6px}
+#proof{overflow-wrap:anywhere}
+@media(max-width:1080px){main{width:97%}.grid{grid-template-columns:minmax(0,1.9fr) minmax(290px,1fr)}section{padding:15px 13px}td,th{padding:8px 4px}.meter .track{display:none}.pair{gap:16px}.meter b{min-width:0}}
+@media(max-width:940px){.grid,.pair{grid-template-columns:1fr}.tools{justify-content:flex-start}.stats{grid-template-columns:repeat(6,1fr)}.meter .track{display:block}.pair{padding:14px}}
+@media(max-width:620px){main{width:94%;padding-top:15px}header{gap:12px}.switch button{padding:5px 10px}.brand svg{width:32px}.tools{gap:6px}.stats{grid-template-columns:repeat(3,1fr)}.strip,.rule{padding:10px 14px}.strip h2{font-size:15px}.strip small{font-size:12px}.meter .track{display:none}table{font-size:13px}.optional{display:none}.choices button{padding:1px 3px}.scroll table{min-width:315px}td,th{padding:8px 3px}.lead{font-size:14px}h2{font-size:17px}}
+@media print{body{background:white}main{width:100%}.grid,.pair{display:block}section,.pair>div{break-inside:avoid;margin-bottom:8px}.strip,.strip small{background:white;color:#123}.strip button,.tools{display:none}}
+#schedule{margin-top:16px}
+.phase{display:grid;grid-template-columns:54px minmax(150px,1fr) 90px;align-items:center;gap:9px;margin:.6em 0}
+.phase b{text-align:right}
+.flow{display:flex;background:#edf2f5;border-radius:4px;overflow:hidden;height:22px}
+.flow span{display:block}
+.legend{display:flex;gap:6px 20px;flex-wrap:wrap;padding-top:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
+</style>
+<main>
+<header>
+<div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.5">
+<path d="M3 14V7h12l10 10h12v-7M3 23v-7h10l10 10h14v-5M3 32v-7h9l10 10h15v-5"/></svg>
+<div><small>第 36 轮　/　HQC v5.1　/　XC7A200T-3　/　0 DSP</small><h1>零 DSP 三档整机与环乘实测</h1></div></div>
+<div class="tools">
+<div class="switch" role="group" aria-label="安全档位"><button data-level="1">HQC-1</button><button data-level="3">HQC-3</button><button data-level="5">HQC-5</button></div>
+<div class="switch" role="group" aria-label="整机计时口径"><button data-mode="core">核心</button><button data-mode="ports">含端口</button></div>
+</div></header>
+<noscript>请使用支持 JavaScript 的浏览器打开本页。</noscript>
+<p id="scope" class="sub"></p>
+<div class="grid">
+<section><div class="flex"><h2 id="kem"></h2><span class="pill">表 IV · AT 单位 eSlice·ms</span></div>
+<div id="decision" class="lead" role="status"></div>
+<div class="scroll"><table aria-label="整机版次比较">
+<thead><tr><th>版次</th><th class="optional">LUT</th><th class="optional">MHz</th><th>耗时 µs</th><th>总 AT</th><th>较表 IV</th><th>筛选</th></tr></thead>
+<tbody id="rows" class="choices"></tbody><tbody id="baseline"></tbody>
+</table></div>
+<p class="sub">lut 为上轮推荐。lead 从上轮 theta 开始，后续六版逐项叠加。按 DSP = 0、LUT ≤ 22,702 且频率 ≥ 200 MHz 筛选，再取当前档三项合计 AT 最小值。点击版次查看同一布线的三档数据。</p>
+</section>
+<section><div class="flex"><h2 id="soloTitle">独立环乘</h2><span class="pill blue">表 III · 单次</span></div>
+<div id="ring"></div>
+<p class="sub">与 ring、pack、ahead、quarter 共用乘法器源码，独立布线。支撑位置与稠密字并行输入，从启动到末字有效。切换整机计时口径不改变独立环乘结果。</p>
+</section></div>
+<section id="detail">
+<div class="strip flex"><div id="identity"></div><button type="button" id="reset">跟随本档优选</button></div>
+<div class="pair"><div><h3>同版三档 · 每档三项合计</h3><div id="tiers" class="scroll"></div></div>
+<div><h3 id="opTitle"></h3><div id="ops" class="scroll"></div></div></div>
+<p class="sub rule">表 IV 仅列总 AT。各项参考 AT 按论文周期 × 9,491.5 EqS ÷ 194,000 推算。总值直接取论文原列，存在取整差异。</p>
+</section>
+<section id="schedule">
+<div class="flex"><h2 id="phaseTitle">解封装计拍</h2><span class="pill blue">第 0 组 · 有效密文</span></div>
+<div id="phasePlot"></div>
+<p id="phaseInfo" class="sub"></p>
+</section>
+<footer>
+<p>AT 单位为 eSlice·ms，越低越好。每档取 100 组均值。论文与本项目的版本、接口和计时边界有差异，百分比仅作工程参考。</p>
+<details><summary>查看计时、整机内乘法与验证范围</summary>
+<p id="trace"></p>
+<p>每版三档共用一份布线。AT = eSlice × 耗时（µs）÷ 1,000。B 为 BRAM36 等效块，D 为 DSP 个数。eSlice 取 (LUT + 848B + 538D) / 4 和 (FF + 548B + 232D) / 8 中较大者向上取整。实占 Slice 单列。</p>
+<p>Vivado 2019.1 仅约束 OOC 内部单时钟。计拍乘复核周期得到延迟。未约束板级 I/O，门级功能仿真未做 SDF 反标，未上板。仅比较完成布线的整机版次。</p>
+<p id="proof"></p></details>
+<a href="https://doi.org/10.1109/TVLSI.2026.3729873" target="_blank" rel="noopener noreferrer">Zhang 等 · TVLSI 2026 · 表 III 与表 IV ↗</a>
+</footer></main>
+<script>
+const db={"designs":[{"area":{"BRAM36":12.0,"DSP":0,"FF":18518,"LUT":21815,"LUTRAM":4146,"SRL":153,"Slice":7857,"eSlice":7998,"logic":17516},"levels":{"1":{"core":{"at":498.8821522739999,"ops":[10.474206500000001,19.893475,32.0081815],"us":62.375862999999995},"cycles":[1583,1679,1125,1583,1028,1124,1125],"ports":{"at":531.7997208239999,"ops":[11.1786565,21.939275,33.373656499999996],"us":66.491588}},"3":{"core":{"at":1177.0025877720002,"ops":[23.2587195,47.478,76.4253945],"us":147.162114},"cycles":[3982,4276,3196,3982,2901,3195,3196],"ports":{"at":1242.837724872,"ops":[24.6483195,51.584075,79.1611695],"us":155.393564}},"5":{"core":{"at":2215.713569091,"ops":[41.765827249999994,88.697975,146.56965225000002],"us":277.0334545},"cycles":[7576,8287,6557,7576,5845,6556,6557],"ports":{"at":2320.9108631910003,"ops":[43.97567725,95.26480000000001,150.94592725],"us":290.18640450000004}}},"mhz":207.2538860103627,"tag":"lut"},{"area":{"BRAM36":12.0,"DSP":0,"FF":18496,"LUT":21732,"LUTRAM":4146,"SRL":153,"Slice":8022,"eSlice":7977,"logic":17433},"levels":{"1":{"core":{"at":458.90084004600004,"ops":[9.660149,18.347350000000002,29.520499],"us":57.527998000000004},"cycles":[1583,1679,1125,1583,1028,1124,1125],"ports":{"at":489.180335496,"ops":[10.309849000000002,20.23415,30.779849],"us":61.323848}},"3":{"core":{"at":1082.675485188,"ops":[21.451047000000003,43.788000000000004,70.485597],"us":135.724644},"cycles":[3982,4276,3196,3982,2901,3195,3196],"ports":{"at":1143.234476088,"ops":[22.732647,47.57495,73.008747],"us":143.316344}},"5":{"core":{"at":2038.1423017890002,"ops":[38.5197785,81.80435,135.17822850000002],"us":255.50235700000002},"cycles":[7576,8287,6557,7576,5845,6556,6557],"ports":{"at":2134.908895689,"ops":[40.5578785,87.86080000000001,139.2143785],"us":267.633057}}},"mhz":224.7191011235955,"tag":"lead"},{"area":{"BRAM36":10.0,"DSP":0,"FF":18518,"LUT":21561,"LUTRAM":4146,"SRL":153,"Slice":8095,"eSlice":7511,"logic":17262},"levels":{"1":{"core":{"at":419.64844049100003,"ops":[9.931501500000001,18.862725,27.0769545],"us":55.871181},"cycles":[1583,1679,1125,1028,1583,1064,1125],"ports":{"at":448.95993021600003,"ops":[10.5994515,20.802525,28.3716795],"us":59.773656}},"3":{"core":{"at":1010.558451756,"ops":[22.0536045,45.018,67.47219150000001],"us":134.543796},"cycles":[3982,4276,3196,2901,3982,3031,3196],"ports":{"at":1069.181431206,"ops":[23.3712045,48.911325,70.0662165],"us":142.348746}},"5":{"core":{"at":1903.7712924195,"ops":[39.601794749999996,84.102225,129.76040475],"us":253.46442449999998},"cycles":[7576,8287,6557,5845,7576,6257,6557],"ports":{"at":1997.4443533695,"ops":[41.69714475,90.3288,133.90992975],"us":265.9358745}}},"mhz":218.5792349726776,"tag":"retain"},{"area":{"BRAM36":10.0,"DSP":0,"FF":18465,"LUT":21286,"LUTRAM":4110,"SRL":116,"Slice":7983,"eSlice":7442,"logic":17060},"levels":{"1":{"core":{"at":408.97704492,"ops":[9.768690000000001,18.5535,26.63307],"us":54.95526},"cycles":[1583,1679,1125,1028,1583,1064,1125],"ports":{"at":437.54316192,"ops":[10.425690000000001,20.4615,27.90657],"us":58.79376}},"3":{"core":{"at":984.8605867199999,"ops":[21.69207,44.28,66.36609],"us":132.33816},"cycles":[3982,4276,3196,2901,3982,3031,3196],"ports":{"at":1041.9928207199998,"ops":[22.98807,48.1095,68.91759],"us":140.01515999999998}},"5":{"core":{"at":1855.35958734,"ops":[38.95258499999999,82.7235,127.633185],"us":249.30926999999997},"cycles":[7576,8287,6557,5845,7576,6257,6557],"ports":{"at":1946.6506013399999,"ops":[41.01358499999999,88.848,131.714685],"us":261.57626999999997}}},"mhz":222.22222222222223,"tag":"codec"},{"area":{"BRAM36":10.0,"DSP":0,"FF":18321,"LUT":21004,"LUTRAM":4110,"SRL":116,"Slice":7953,"eSlice":7371,"logic":16778},"levels":{"1":{"core":{"at":414.076893048,"ops":[9.985772,18.965799999999998,27.224916],"us":56.176488},"cycles":[1583,1679,1125,1028,1583,1064,1125],"ports":{"at":442.999222848,"ops":[10.657372,20.9162,28.526716],"us":60.100288}},"3":{"core":{"at":997.1415679680001,"ops":[22.174115999999998,45.263999999999996,67.840892],"us":135.279008},"cycles":[3982,4276,3196,2901,3982,3031,3196],"ports":{"at":1054.986227568,"ops":[23.498916,49.178599999999996,70.449092],"us":143.126608}},"5":{"core":{"at":1878.4954875959997,"ops":[39.818197999999995,84.56179999999999,130.469478],"us":254.84947599999998},"cycles":[7576,8287,6557,5845,7576,6257,6557],"ports":{"at":1970.924879196,"ops":[41.924997999999995,90.8224,134.64167799999998],"us":267.389076}}},"mhz":217.3913043478261,"tag":"ring"},{"area":{"BRAM36":10.0,"DSP":0,"FF":18595,"LUT":20811,"LUTRAM":4110,"SRL":116,"Slice":7929,"eSlice":7323,"logic":16585},"levels":{"1":{"core":{"at":429.26652691199996,"ops":[10.419936,19.790399999999998,28.408607999999997],"us":58.618944},"cycles":[1583,1679,1125,1028,1583,1064,1125],"ports":{"at":459.249818112,"ops":[11.120736,21.825599999999998,29.767008],"us":62.713344}},"3":{"core":{"at":1033.7198353919998,"ops":[23.138208,47.232,70.790496],"us":141.16070399999998},"cycles":[3982,4276,3196,2901,3982,3031,3196],"ports":{"at":1093.686417792,"ops":[24.520608,51.3168,73.512096],"us":149.349504}},"5":{"core":{"at":1947.4045698239997,"ops":[41.549423999999995,88.2384,136.142064],"us":265.92988799999995},"cycles":[7576,8287,6557,5845,7576,6257,6557],"ports":{"at":2043.2245602239998,"ops":[43.747823999999994,94.7712,140.495664],"us":279.014688}}},"mhz":208.33333333333334,"tag":"pack"},{"area":{"BRAM36":10.0,"DSP":0,"FF":18624,"LUT":20753,"LUTRAM":4110,"SRL":116,"Slice":7911,"eSlice":7309,"logic":16527},"levels":{"1":{"core":{"at":399.436506477,"ops":[9.714419500000002,18.450425,26.4851085],"us":54.649953000000004},"cycles":[1583,1679,1125,1028,1583,1064,1125],"ports":{"at":427.336238552,"ops":[10.367769500000001,20.347825,27.7515335],"us":58.467128}},"3":{"core":{"at":961.885946932,"ops":[21.571558500000002,44.034,65.9973895],"us":131.602948},"cycles":[3982,4276,3196,2901,3982,3031,3196],"ports":{"at":1017.6854110820001,"ops":[22.8603585,47.842225,68.5347145],"us":139.237298}},"5":{"core":{"at":1812.0781130164999,"ops":[38.73618175,82.263925,126.92411175000001],"us":247.9242185},"cycles":[7576,8287,6557,5845,7576,6257,6557],"ports":{"at":1901.2395076664998,"ops":[40.78573175,88.3544,130.98293675],"us":260.1230685}}},"mhz":223.46368715083798,"tag":"ahead"},{"area":{"BRAM36":10.0,"DSP":0,"FF":18632,"LUT":20781,"LUTRAM":4110,"SRL":116,"Slice":7803,"eSlice":7316,"logic":16555},"levels":{"1":{"core":{"at":403.0283219720001,"ops":[9.8229605,18.656575,26.609081500000002],"us":55.088617000000006},"cycles":[1583,1679,1125,1028,1583,1064,1125],"ports":{"at":431.26680167200004,"ops":[10.483610500000001,20.575175,27.8896565],"us":58.94844200000001}},"3":{"core":{"at":971.710915152,"ops":[21.8125815,44.526,66.4813905],"us":132.819972},"cycles":[3982,4276,3196,2901,3982,3031,3196],"ports":{"at":1028.187874552,"ops":[23.1157815,48.376775,69.0470655],"us":140.539622}},"5":{"core":{"at":1831.629893494,"ops":[39.16898825,83.183075,128.00740825],"us":250.35947149999998},"cycles":[7576,8287,6557,5845,7576,6257,6557],"ports":{"at":1921.8738508939998,"ops":[41.241438249999995,89.3416,132.11158325],"us":262.6946215}}},"mhz":220.99447513812154,"tag":"quarter"}],"hash":"09b982050a2a708cec77312fb2e00191313d35ada97f62d4c2b8c3fe13a3b295","paper":{"1":{"at":1283.8,"ops":[233.22670360824742,445.80694845360824,604.7651108247422],"us":135.2577319587629},"3":{"at":3250.01,"ops":[546.6419046391752,1152.091969072165,1551.2731469072164],"us":342.41237113402065},"5":{"at":6369.97,"ops":[1065.7388891752578,2233.4380154639175,3070.793801546392],"us":671.1237113402062}},"quarter":{"1":{"committed":19,"last_read_to_done":38,"next_index":56,"quarter_to_done":115,"quarter_to_half":38,"r2_reads":7904,"trials":104,"weight":76},"3":{"committed":29,"last_read_to_done":56,"next_index":84,"quarter_to_done":171,"quarter_to_half":56,"r2_reads":11856,"trials":104,"weight":114},"5":{"committed":38,"last_read_to_done":74,"next_index":111,"quarter_to_done":225,"quarter_to_half":74,"r2_reads":15600,"trials":104,"weight":150}},"ring":{"area":{"BRAM36":0.0,"DSP":0,"FF":11365,"LUT":10055,"LUTRAM":3276,"SRL":13,"Slice":4607,"eSlice":2514,"logic":6766},"levels":{"1":{"AT":9.01451265,"AT_reduction":69.13895,"all_rows":true,"best":29.21,"cycles":1003,"first":192,"us":3.585725,"weight":66},"3":{"AT":25.62350505,"AT_reduction":69.85825,"all_rows":true,"best":85.01,"cycles":2851,"first":351,"us":10.192325,"weight":100},"5":{"AT":52.5232422,"AT_reduction":70.52568,"all_rows":true,"best":178.2,"cycles":5844,"first":538,"us":20.8923,"weight":131}},"mhz":279.72027972027973,"tag":"solo2"},"timeline":{"1":{"gain":{"early_y":234,"overlap":497,"reenc_wait":-77,"resident":60,"tail":0},"lead":{"core":6631,"elapsed":6914,"events":{"fo_done":6629,"g_start":3761,"h_done":2865,"h_start":2169,"j_done":5753,"j_start":4375,"loaded":0,"output":6632,"public_done":1273,"public_start":580,"r1_early":4373,"r1_half":4450,"reenc_start":3806,"rs_done":3759,"s_first":1332,"s_last":2166,"s_submit":2175,"secret_done":578,"y_ready":345},"first_output":6912,"last_load":280,"phases":{"early_y":579,"overlap":3181,"reenc_wait":614,"resident":1125,"tail":1132},"products":{"decrypt":{"end":3197,"first":2363,"issue":2315,"resident":false,"start":2169,"words":139},"rebuild":{"end":2163,"first":1329,"issue":1281,"resident":false,"start":580,"words":139},"u":{"end":5499,"first":4573,"issue":4521,"resident":false,"start":4375,"words":139},"v":{"end":6625,"first":5699,"issue":5647,"resident":false,"start":5500,"words":139}}},"retain":{"core":5917,"elapsed":6200,"events":{"fo_done":5915,"g_start":3030,"h_done":3028,"h_start":2074,"j_done":5119,"j_start":3721,"loaded":0,"output":5918,"public_done":2073,"public_start":1380,"r1_early":3642,"r1_half":3719,"reenc_start":3075,"rs_done":1936,"s_first":2132,"s_last":2966,"s_submit":2134,"secret_done":578,"y_ready":345},"first_output":6198,"last_load":280,"phases":{"early_y":345,"overlap":2684,"reenc_wait":691,"resident":1065,"tail":1132},"products":{"decrypt":{"end":1374,"first":540,"issue":492,"resident":false,"start":346,"words":139},"rebuild":{"end":2963,"first":2129,"issue":2081,"resident":false,"start":1380,"words":139},"u":{"end":4785,"first":3859,"issue":3807,"resident":true,"start":3721,"words":0},"v":{"end":5911,"first":4985,"issue":4933,"resident":false,"start":4786,"words":139}}},"saved":714},"3":{"gain":{"early_y":357,"overlap":683,"reenc_wait":-115,"resident":164,"tail":0},"lead":{"core":15836,"elapsed":16403,"events":{"fo_done":15834,"g_start":8467,"h_done":6206,"h_start":4818,"j_done":12316,"j_start":9438,"loaded":0,"output":15837,"public_done":2191,"public_start":830,"r1_early":9436,"r1_half":9551,"reenc_start":8537,"rs_done":8465,"s_first":2267,"s_last":4815,"s_submit":4824,"secret_done":828,"y_ready":472},"first_output":16401,"last_load":564,"phases":{"early_y":829,"overlap":7637,"reenc_wait":971,"resident":3196,"tail":3203},"products":{"decrypt":{"end":7719,"first":5171,"issue":5106,"resident":false,"start":4818,"words":281},"rebuild":{"end":4812,"first":2264,"issue":2199,"resident":false,"start":830,"words":281},"u":{"end":12633,"first":9797,"issue":9726,"resident":false,"start":9438,"words":281},"v":{"end":15830,"first":12994,"issue":12923,"resident":false,"start":12634,"words":281}}},"retain":{"core":14747,"elapsed":15314,"events":{"fo_done":14745,"g_start":7427,"h_done":7425,"h_start":4742,"j_done":11392,"j_start":8513,"loaded":0,"output":14748,"public_done":4741,"public_start":3380,"r1_early":8396,"r1_half":8511,"reenc_start":7497,"rs_done":4120,"s_first":4817,"s_last":7365,"s_submit":4819,"secret_done":828,"y_ready":472},"first_output":15312,"last_load":564,"phases":{"early_y":472,"overlap":6954,"reenc_wait":1086,"resident":3032,"tail":3203},"products":{"decrypt":{"end":3374,"first":826,"issue":761,"resident":false,"start":473,"words":281},"rebuild":{"end":7362,"first":4814,"issue":4749,"resident":false,"start":3380,"words":281},"u":{"end":11544,"first":8708,"issue":8637,"resident":true,"start":8513,"words":0},"v":{"end":14741,"first":11905,"issue":11834,"resident":false,"start":11545,"words":281}}},"saved":1089},"5":{"gain":{"early_y":495,"overlap":1370,"reenc_wait":-151,"resident":299,"tail":0},"lead":{"core":30374,"elapsed":31281,"events":{"fo_done":30372,"g_start":15932,"h_done":10862,"h_start":8654,"j_done":21739,"j_start":17254,"loaded":0,"output":30375,"public_done":3253,"public_start":1072,"r1_early":17252,"r1_half":17403,"reenc_start":16003,"rs_done":15930,"s_first":3345,"s_last":8651,"s_submit":8660,"secret_done":1070,"y_ready":576},"first_output":31279,"last_load":904,"phases":{"early_y":1071,"overlap":14860,"reenc_wait":1322,"resident":6557,"tail":6564},"products":{"decrypt":{"end":14499,"first":9193,"issue":9113,"resident":false,"start":8654,"words":451},"rebuild":{"end":8648,"first":3342,"issue":3262,"resident":false,"start":1072,"words":451},"u":{"end":23810,"first":17802,"issue":17713,"resident":false,"start":17254,"words":451},"v":{"end":30368,"first":24360,"issue":24271,"resident":false,"start":23811,"words":451}}},"retain":{"core":28361,"elapsed":29268,"events":{"fo_done":28359,"g_start":14067,"h_done":14065,"h_start":8610,"j_done":20034,"j_start":15540,"loaded":0,"output":28362,"public_done":8609,"public_start":6428,"r1_early":15387,"r1_half":15538,"reenc_start":14138,"rs_done":7853,"s_first":8701,"s_last":14007,"s_submit":8703,"secret_done":1070,"y_ready":576},"first_output":29266,"last_load":904,"phases":{"early_y":576,"overlap":13490,"reenc_wait":1473,"resident":6258,"tail":6564},"products":{"decrypt":{"end":6422,"first":1116,"issue":1036,"resident":false,"start":577,"words":451},"rebuild":{"end":14004,"first":8698,"issue":8618,"resident":false,"start":6428,"words":451},"u":{"end":21797,"first":15789,"issue":15700,"resident":true,"start":15540,"words":0},"v":{"end":28355,"first":22347,"issue":22258,"resident":false,"start":21798,"words":451}}},"saved":2013}}};
+const byId=id=>document.getElementById(id);
+const show=(id,html)=>byId(id).innerHTML=html;
+const fmt=(x,n=2)=>x.toLocaleString("en-US",{minimumFractionDigits:n,maximumFractionDigits:n});
+const diff=(x,ref)=>`<span class="${x<=ref?'delta':'warn'}">${x===ref?'':x<ref?'−':'+'}${fmt(Math.abs(x/ref-1)*100)}%</span>`;
+const reasons=d=>[d.area.DSP!==0?'含 DSP':'',d.area.LUT>22702?'LUT 超限':'',d.mhz<200?'频率低':''].filter(Boolean);
+const bar=(x,cap,extra='')=>`<span class="track ${extra}" aria-hidden="true"><i style="width:${100*x/cap}%"></i></span>`;
+const table=(first,ref,body)=>`<table><thead><tr><th>${first}</th><th>耗时 µs</th><th>本版 AT</th><th>${ref}</th><th>较参考</th></tr></thead><tbody>${body}</tbody></table>`;
+const line=(name,us,at,ref,highlight=false)=>`<tr class="${highlight?'chosen':''}"><td>${name}</td><td>${fmt(us,3)}</td><td>${fmt(at)}</td><td>${fmt(ref)}</td><td>${diff(at,ref)}</td></tr>`;
+let level='1', mode='core', pinned='';
+function render(){
+    const ref=db.paper[level], core=mode==='core', scope=core?'核心':'含端口';
+    const at=d=>d.levels[level][mode].at;
+    const fits=db.designs.filter(d=>!reasons(d).length).sort((a,b)=>at(a)-at(b));
+    const best=fits[0], chosen=db.designs.find(d=>d.tag===pinned)||best||db.designs[0];
+    const cap=Math.max(ref.at,...db.designs.map(at));
+    document.querySelectorAll('[data-level]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.level===level));
+    document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode));
+    byId('scope').textContent=core?'核心计时从末次输入握手后至首次输出有效前，含内部等待。每档各计一次 KeyGen、Encaps 与有效 Decaps。':
+        '含端口计时包括启动、传输和内部等待，扣除外部主动停顿。表 IV 未提供同口径端口数据，仍显示原文参考值。';
+    byId('kem').textContent=`HQC-${level} 整机 · ${scope}`;
+    show('decision',best?`<strong>本档优选 ${best.tag}</strong>　总 AT ${fmt(at(best))}　较表 IV ${diff(at(best),ref.at)}`:
+         '<b class="warn">无版次同时满足面积与频率要求，暂不推荐。</b>');
+    show('rows',db.designs.map(d=>{
+        const status=reasons(d).join('、') || (d===best?'优选':'通过');
+        return `<tr data-tag="${d.tag}" class="${d===chosen?'chosen':''}"><td><button aria-pressed="${d===chosen}">${d.tag}</button></td>
+        <td class="optional">${fmt(d.area.LUT,0)}</td><td class="optional">${fmt(d.mhz,3)}</td>
+        <td>${fmt(d.levels[level][mode].us,3)}</td><td><span class="meter">${bar(at(d),cap)}<b>${fmt(at(d))}</b></span></td>
+        <td>${diff(at(d),ref.at)}</td><td class="${reasons(d).length?'warn':'delta'}">${status}</td></tr>`;
+    }).join(''));
+    show('baseline',`<tr class="ref"><td>Zhang IV</td><td class="optional">22,702</td><td class="optional">194</td>
+    <td>${fmt(ref.us,3)}</td><td><span class="meter">${bar(ref.at,cap)}<b>${fmt(ref.at)}</b></span></td><td>—</td><td>参考</td></tr>`);
+    const tm=db.timeline[level];
+    const labels=[['early_y','首次环乘前','#67859a'],['overlap','前两乘至 G','#2856a2'],['reenc_wait','G 至重加密','#d19527'],['resident','重加密首乘','#077569'],['tail','尾段','#83bcb8']];
+    byId('phaseTitle').textContent='HQC-'+level+' 解封装 · lead → retain 节省 '+fmt(tm.saved,0)+' 拍';
+    show('phasePlot',['lead','retain'].map(name=>{
+        const row=tm[name];
+        const cells=labels.map(([k,label,color])=>`<span title="${label} ${row.phases[k]} 拍" style="width:${100*row.phases[k]/tm.lead.core}%;background:${color}"></span>`).join('');
+        return `<div class="phase"><strong>${name}</strong><div class="flow">${cells}</div><b>${fmt(row.core,0)} 拍</b></div>`;
+    }).join('')+'<div class="legend">'+labels.map(([k,label,color])=>
+        `<span><i style="background:${color}"></i>${label}　${tm.gain[k]<0?'增加':'节省'} ${Math.abs(tm.gain[k])} 拍</span>`).join('')+'</div>');
+    const net=tm.gain.resident+tm.gain.reenc_wait, earlier=db.quarter[level].quarter_to_half;
+    byId('phaseInfo').textContent=`两行共用核心周期刻度。retain 先解密，RS 译码尾段与重建公钥所需的 h 展开并行。复用 h 省下 ${tm.gain.resident} 拍，同时为了等位图就绪，首乘推迟 ${-tm.gain.reenc_wait} 拍。两项合计${net<0?'增加':'节省'} ${Math.abs(net)} 拍。quarter 在此基础上再提前 ${earlier} 拍，重加密两项合计净省 ${net+earlier} 拍。`;
+    const r=db.ring, x=r.levels[level], limit=Math.max(x.AT,x.best);
+    byId('soloTitle').textContent='独立环乘 · '+r.tag;
+    const stats=[['LUT',fmt(r.area.LUT,0)],['MHz',fmt(r.mhz,3)],['eSlice',fmt(r.area.eSlice,0)],['权重',x.weight],['周期',fmt(x.cycles,0)],['耗时 µs',fmt(x.us,3)]];
+    show('ring',`<p class="lead">HQC-${level}　较表 III 最低值 ${diff(x.AT,x.best)}</p>
+    <div class="flex">${r.tag} AT <b class="metric">${fmt(x.AT,3)}</b></div>${bar(x.AT,limit)}
+    <div class="flex">表 III 最低 AT <b class="metric">${fmt(x.best)}</b></div>${bar(x.best,limit,'base')}
+    <div class="stats">${stats.map(([k,v])=>`<div><small>${k}</small><b>${v}</b></div>`).join('')}</div>`);
+    const a=chosen.area, unit=chosen.levels[level], y=unit[mode];
+    show('identity',`<h2>${pinned?'锁定':best?'查看':'浏览'} ${chosen.tag}　·　${fmt(chosen.mhz,3)}&nbsp;MHz　·　${fmt(a.eSlice,0)}&nbsp;eSlice</h2>
+    <small>${fmt(a.LUT,0)} LUT　 ${fmt(a.FF,0)} FF　 ${a.BRAM36} BRAM36　 ${a.DSP} DSP　 实占 ${fmt(a.Slice,0)}&nbsp;Slice</small>`);
+    byId('reset').hidden=!pinned;
+    byId('reset').textContent=best?'跟随本档优选':'取消锁定';
+    show('tiers',table('档位','表 IV AT',['1','3','5'].map(l=>{
+        const z=chosen.levels[l][mode];
+        return line('HQC-'+l,z.us,z.at,db.paper[l].at,l===level);
+    }).join('')));
+    byId('opTitle').textContent=`HQC-${level} · ${scope}分项`;
+    show('ops',table('操作','推算 AT',['KeyGen','Encaps','Decaps'].map((op,i)=>
+        line(op,y.ops[i],y.ops[i]*a.eSlice/1000,ref.ops[i])).join('')));
+    byId('trace').textContent=`${chosen.tag} 的 HQC-${level} 第 0 组只使用一个环乘实例。密钥生成、封装 u/v、${['lut','lead'].includes(chosen.tag)?'密钥重建、解密':'解密、密钥重建'}、重加密 u/v 七笔依次耗时 ${unit.cycles.join(' / ')} 拍，含等待。独立 ${r.tag} 采用论文权重，单次数据不能直接相加得到整机耗时。`;
+}
+document.querySelectorAll('[data-level]').forEach(b=>b.onclick=()=>{level=b.dataset.level; render()});
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=b.dataset.mode; render()});
+byId('rows').onclick=e=>{
+    const row=e.target.closest('[data-tag]');
+    if(row){pinned=row.dataset.tag; render(); document.querySelector(`[data-tag="${pinned}"] button`).focus({preventScroll:true})}
+};
+byId('reset').onclick=()=>{pinned='';render()};
+byId('proof').textContent='汇总数据 results.json · SHA-256 '+db.hash;
+render();
+</script>
+</html>

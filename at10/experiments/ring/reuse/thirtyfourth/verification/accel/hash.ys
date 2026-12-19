@@ -1,0 +1,9 @@
+read_verilog -sv cells.sv original.v vector.v hash.sv
+prep -flatten -top compare_hash
+memory_map
+opt -full
+techmap
+opt -full
+abc -g simple
+opt -full
+sat -verify -prove bad 0 -show-inputs

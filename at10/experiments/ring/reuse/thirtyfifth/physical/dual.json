@@ -1,0 +1,109 @@
+{
+  "tag": "dual",
+  "top": "hqc_tri_kem",
+  "rtl": "d314ce2bcc6cd5cb173d959b6c880430e8761c16b01a2a7f37a541a3163caf08",
+  "sources": {
+    "build.tcl": "b021742bdc8c9a3517a06cb669a33e6f9de38d38f6e9bd509a546baa1366b9cc",
+    "top": "1dee01f443688724ca6e86790c6f80539a414a1a7bad01b295677ae92dfca656",
+    "clock.xdc": "522c36accd1cc62e04f5d5cb85f18efd87f188b2f56f883b318d515202dc33a6",
+    "rtl/sources.f": "81b9e850b9e4f88df4cf837cc813b779872ee6787c406aa4ecfd80b9142c34af",
+    "guide": "7c1c85a6c6dbc50a6360580638030e309e76771ddaf93a8e54384f8d785084dd",
+    "rtl/decaps/decoding/rs/hqc_rs_inverse.sv": "37b92e13b645ff37825f8471ed81ead8006a43b43efbb65d24b918d8c5387afa",
+    "rtl/decaps/decoding/rs/hqc_rs_forward.sv": "bde28eedb82f16270433655ad0e6c1c4f2d53a728ddb5f908212861f6a102ea9",
+    "rtl/shared/multiplier/hqc_six_fetch.sv": "8a85d6b137bf0e88be9bc51f1b014c61d3e69779a7303217e6d597968ab2e9df",
+    "rtl/shared/multiplier/hqc_six_plan.sv": "47962e70fb7629bf02598fdbc2d172e5fac62bc0be0a3741a6622150b4ebb4f8",
+    "rtl/shared/multiplier/hqc_six_product.sv": "c1d14e4ade16b580dbe733178c910d243913b58546b88a04af03e44b0f691604",
+    "rtl/shared/multiplier/hqc_six_select.sv": "00645f8299548130b62e4253a592607f8e7d84af57a2f8ea14aedefff8b645fb",
+    "rtl/shared/codec/hqc_tri_generator.sv": "b49abd3b4f4dafbdf0f0e99c499293e6e5e3289a4b5f49fe440a6ea28789029a",
+    "rtl/shared/codec/hqc_tri_encode.sv": "3bd2eda5f3e490d1657b577939ed86848ccb56694696788b28e39ddd2966f9da",
+    "rtl/kem/hqc_tri_pke.sv": "aebac194960ca220de2ee109d5112a8813e9f0ea27fbab5fc65cb4771002aa74",
+    "rtl/decaps/decoding/rm/hqc_tri_rm.sv": "b821076505ec546c0e699636795b7ddad457259161d478cb0e4b05c124c69f47",
+    "rtl/kem/hqc_tri_receive.sv": "b045c335ede1514c440cc6c52268b43b6ba586b221791fe9ed0c465c9497d163",
+    "rtl/shared/hash/hqc_keccak_round.v": "f3f6f9a406f91a76e14dae4329f21a2e4775b5a78b2aaf8f94bc2bea8be95b21",
+    "rtl/shared/hash/hqc_tri_sponge.sv": "8a6738d0cd483b7ce37d5ce25b3547abc2f40b468c934df0f12d7fb23ed3da46",
+    "rtl/shared/sampler/hqc_tri_support.sv": "22948eb568460c5a15d6f8e2ef6e70c997b9c6b07bc9b9af6c2f9a694337c449",
+    "rtl/kem/hqc_tri_kem.sv": "48acbe6174f6d2c5846b6976128009320ce6405dbfa66b48a2f83c3f53fd4938"
+  },
+  "synthesis": {
+    "hqc_tri_kem": {
+      "LUT": 22591,
+      "logic": 18271,
+      "LUTRAM": 4022,
+      "SRL": 298,
+      "FF": 19672,
+      "BRAM36": 13.0,
+      "DSP": 0,
+      "eSlice": 8404
+    },
+    "sampler": {
+      "LUT": 1974,
+      "logic": 1787,
+      "LUTRAM": 154,
+      "SRL": 33,
+      "FF": 861,
+      "BRAM36": 4.0,
+      "DSP": 0,
+      "eSlice": 1342
+    },
+    "(hqc_tri_kem)": {
+      "LUT": 2387,
+      "logic": 2343,
+      "LUTRAM": 44,
+      "SRL": 0,
+      "FF": 2561,
+      "BRAM36": 8.0,
+      "DSP": 0,
+      "eSlice": 2293
+    },
+    "sponge": {
+      "LUT": 3576,
+      "logic": 3576,
+      "LUTRAM": 0,
+      "SRL": 0,
+      "FF": 1621,
+      "BRAM36": 0.0,
+      "DSP": 0,
+      "eSlice": 894
+    },
+    "mul": {
+      "LUT": 10322,
+      "logic": 7033,
+      "LUTRAM": 3276,
+      "SRL": 13,
+      "FF": 11381,
+      "BRAM36": 0.0,
+      "DSP": 0,
+      "eSlice": 2581
+    }
+  },
+  "estimate": {
+    "period_ps": 5000,
+    "wns_ps": 654,
+    "whs_ps": 187,
+    "wpws_ps": 1450,
+    "failures": 0,
+    "endpoints": 73645,
+    "source": "sampler/threshold_reg[15]/C",
+    "destination": "sampler/span_reg[12]/R",
+    "logic_ns": 1.339,
+    "route_ns": 2.553,
+    "missing_input_delay": 136,
+    "missing_output_delay": 132
+  },
+  "no_dsp": [
+    "synth"
+  ],
+  "receipts": {
+    "sources.sha": "194818062a00b46d02df0e2a806b298c9e2054b3262d3d9d047b6d7a68fb75af",
+    "synth.log": "acbec177f1802f49764c7f33fb295b88ea31b49f8309bdbce05050988c2048b0",
+    "synth_area.rpt": "72e8443caaef3ec4224d83be081ed5a6b3eceedef7686bc67edea3e8cb8461f2",
+    "synth_hier.rpt": "4036f1ce8f7a04f0ae504bba55c2d3d5c5e50c7119de4282bb8658466af5d932",
+    "synth_timing.rpt": "54a2525246b0d3996accd647d26d65066b74ee597d87d1c57685122660f8e456"
+  },
+  "summary": "7a6d0cf5b059363e934ab53c39a0c707150f97064cd16e78a05815970baa59a5",
+  "cycles": [
+    13278.14,
+    30902.82,
+    57740.96
+  ]
+}

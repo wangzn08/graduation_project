@@ -1,0 +1,5 @@
+read_verilog -sv original_fine.sv vector_fine.sv fine.sv
+prep -flatten -top compare_fine
+techmap
+opt -full
+sat -seq 3 -prove-skip 2 -verify -prove bad 0

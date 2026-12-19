@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HQC 三档硬件对照 · 第 34 轮</title>
+<style>
+:root{--ink:#142e44;--muted:#51677a;--line:#dbe3e7;--teal:#006e65;--mist:#e6f6f2;--rust:#a64019;--blue:#295bb1}
+*{box-sizing:border-box}
+body{margin:0;background:#f2f5f6;color:var(--ink);font:14px/1.55 Inter,"Segoe UI",Arial,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC","WenQuanYi Micro Hei",sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1240px,95%);margin:auto;padding:22px 0}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(23px,2.2vw,32px);letter-spacing:-.02em}
+h2{font-size:18px}h3{font-size:16px}
+a{color:var(--blue);text-underline-offset:3px}
+header,.flex,.tools,.brand,.switch,.meter{display:flex;align-items:center;gap:10px}
+header,.flex,.tools{justify-content:space-between;flex-wrap:wrap}
+header{margin-bottom:16px}
+small,.sub,th,footer{font-size:13px;color:var(--muted)}
+.brand svg{width:40px;color:var(--teal)}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0;border-radius:6px}
+button:focus-visible,summary:focus-visible{outline:3px solid #d47c07;outline-offset:2px}
+.switch{gap:4px;background:#dfe7ea;padding:4px;border-radius:10px}
+.switch button{padding:5px 13px;font-weight:600}
+.switch button[aria-pressed=true]{background:var(--ink);color:white}
+.switch button:hover:not([aria-pressed=true]){background:#f0f5f6}
+#scope{margin:0 0 15px}
+.grid{display:grid;grid-template-columns:minmax(0,1.95fr) minmax(334px,1fr);gap:16px}
+section{background:white;border:1px solid var(--line);border-radius:14px;padding:18px 21px;min-width:0}
+.pill{font-size:12px;padding:3px 8px;border-radius:5px;font-weight:600;background:var(--mist);color:var(--teal)}
+.blue{color:var(--blue);background:#eaf0fc}
+.lead{font-size:15px;margin:7px 0 10px}
+strong{color:var(--teal)}.warn{color:var(--rust)}
+.scroll{overflow-x:auto}
+table{width:100%;border-spacing:0;white-space:nowrap;text-align:right;font-size:14px}
+th,td{padding:9px 6px;border-bottom:1px solid var(--line)}
+th{font-weight:500}
+th:first-child,td:first-child{text-align:left}
+td:first-child,td:last-child{font-weight:600}
+tbody tr:last-child td{border-bottom:0}
+.choices tr{cursor:pointer}
+.choices tr:hover td{background:#edf2fb}
+.chosen{background:var(--mist)}
+.chosen td:first-child{box-shadow:inset 3px 0 var(--teal)}
+.choices button{font-weight:bold;color:var(--blue);text-decoration:underline dotted;text-underline-offset:4px;padding:0 3px}
+.ref{color:var(--muted);background:#f5f7f9}
+.metric{font-weight:700}
+.delta{color:var(--teal)}
+.meter{gap:8px;justify-content:end}
+.track{display:block;background:#edf1f5;height:7px;border-radius:3px;overflow:hidden}
+.track i{display:block;background:var(--teal);height:100%}
+.meter .track{flex:1;min-width:36px}.meter b{min-width:67px}
+.ref i{background:#8897a5}
+#ring .track{margin:4px 0 10px;height:10px}
+#ring .track i{background:var(--blue)}
+#ring .track.base i{background:#91a1b6}
+#ring .metric{font-size:18px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 12px;margin:14px 0;padding:11px 0;border-block:1px solid var(--line)}
+.stats b{display:block;font-size:17px}
+#detail{margin-top:16px;padding:0;overflow:hidden}
+.strip{background:#17364c;color:white;padding:14px 21px}
+.strip small{color:#d1e3ee}
+.strip button{color:white;border:1px solid #91aab9;padding:4px 10px;font-size:13px}
+.strip button:hover{background:#315369}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;padding:16px 21px 10px}
+.pair>div{min-width:0}
+.rule{padding:0 21px 13px}
+footer{padding:13px 4px}
+details{padding:7px 0}
+summary{color:var(--ink);font-weight:600;cursor:pointer}
+details p{margin-top:6px}
+#proof{overflow-wrap:anywhere}
+@media(max-width:1080px){main{width:97%}.grid{grid-template-columns:minmax(0,1.9fr) minmax(290px,1fr)}section{padding:15px 13px}td,th{padding:8px 4px}.meter .track{display:none}.pair{gap:16px}.meter b{min-width:0}}
+@media(max-width:940px){.grid,.pair{grid-template-columns:1fr}.tools{justify-content:flex-start}.stats{grid-template-columns:repeat(6,1fr)}.meter .track{display:block}.pair{padding:14px}}
+@media(max-width:620px){main{width:94%;padding-top:15px}header{gap:12px}.switch button{padding:5px 10px}.brand svg{width:32px}.tools{gap:6px}.stats{grid-template-columns:repeat(3,1fr)}.strip,.rule{padding:10px 14px}.strip h2{font-size:15px}.strip small{font-size:12px}.meter .track{display:none}table{font-size:13px}.optional{display:none}.choices button{padding:1px 3px}.scroll table{min-width:315px}td,th{padding:8px 3px}.lead{font-size:14px}h2{font-size:17px}}
+@media print{body{background:white}main{width:100%}.grid,.pair{display:block}section,.pair>div{break-inside:avoid;margin-bottom:8px}.strip,.strip small{background:white;color:#123}.strip button,.tools{display:none}}
+</style>
+<main>
+<header>
+<div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.5">
+<path d="M3 14V7h12l10 10h12v-7M3 23v-7h10l10 10h14v-5M3 32v-7h9l10 10h15v-5"/></svg>
+<div><small>第 34 轮　/　HQC v5.1　/　XC7A200T-3</small><h1>三档整机与环乘实测</h1></div></div>
+<div class="tools">
+<div class="switch" role="group" aria-label="安全档位"><button data-level="1">HQC-1</button><button data-level="3">HQC-3</button><button data-level="5">HQC-5</button></div>
+<div class="switch" role="group" aria-label="整机计时口径"><button data-mode="core">核心</button><button data-mode="ports">含端口</button></div>
+</div></header>
+<noscript>请使用支持 JavaScript 的浏览器打开本页。</noscript>
+<p id="scope" class="sub"></p>
+<div class="grid">
+<section><div class="flex"><h2 id="kem"></h2><span class="pill">表 IV · AT 单位 eSlice·ms</span></div>
+<div id="decision" class="lead" role="status"></div>
+<div class="scroll"><table aria-label="整机版次比较">
+<thead><tr><th>版次</th><th class="optional">LUT</th><th class="optional">MHz</th><th>耗时 µs</th><th>总 AT</th><th>较表 IV</th><th>筛选</th></tr></thead>
+<tbody id="rows" class="choices"></tbody><tbody id="baseline"></tbody>
+</table></div>
+<p class="sub">按 LUT ≤ 22,702 且频率 ≥ 200 MHz 筛选，再取当前档三项合计 AT 最小值。点击版次查看同一布线的三档数据。</p>
+</section>
+<section><div class="flex"><h2>独立环乘 · ring2</h2><span class="pill blue">表 III · 单次</span></div>
+<div id="ring"></div>
+<p class="sub">独立布线。支撑位置与稠密字并行输入，从启动到末字有效。切换整机计时口径不改变独立环乘结果。</p>
+</section></div>
+<section id="detail">
+<div class="strip flex"><div id="identity"></div><button type="button" id="reset">跟随本档优选</button></div>
+<div class="pair"><div><h3>同版三档 · 每档三项合计</h3><div id="tiers" class="scroll"></div></div>
+<div><h3 id="opTitle"></h3><div id="ops" class="scroll"></div></div></div>
+<p class="sub rule">表 IV 仅列总 ATP。各项参考 AT 按论文周期 × 9,491.5 EqS ÷ 194,000 推算。总值直接取论文原列，存在取整差异。</p>
+</section>
+<footer>
+<p>AT 单位为 eSlice·ms，越低越好。每档取 100 组均值。论文与本项目的版本、接口和计时边界有差异，百分比仅作工程参考。</p>
+<details><summary>查看计时、整机内乘法与验证范围</summary>
+<p id="trace"></p>
+<p>每版三档共用一份布线。AT = eSlice × 耗时（µs）÷ 1,000。B 为 BRAM36 等效块，D 为 DSP 个数。eSlice 取 (LUT + 848B + 538D) / 4 和 (FF + 548B + 232D) / 8 中较大者向上取整。实占 Slice 单列。</p>
+<p>Vivado 2019.1 仅约束 OOC 内部单时钟。计拍乘复核周期得到延迟。未约束板级 I/O，门级功能仿真未做 SDF 反标，未上板。仅比较完成布线的整机版次。</p>
+<p id="proof"></p></details>
+<a href="https://doi.org/10.1109/TVLSI.2026.3729873" target="_blank" rel="noopener noreferrer">Zhang 等 · TVLSI 2026 · 表 III 与表 IV ↗</a>
+</footer></main>
+<script>
+const db={"designs":[{"area":{"BRAM36":13.0,"DSP":3,"FF":19138,"LUT":22012,"LUTRAM":4014,"SRL":170,"Slice":7940,"eSlice":8663,"logic":17828},"levels":{"1":{"core":{"at":589.880701458,"ops":[10.9033455,22.2909,34.8977205],"us":68.091966},"cycles":[1582,1678,1124,1582,1027,1123,1124],"ports":{"at":627.0131349330001,"ops":[11.6369955,24.4215,36.3197955],"us":72.378291}},"3":{"core":{"at":1363.7101674990001,"ops":[24.2177865,51.531375,81.6686115],"us":157.417773},"cycles":[3981,4275,3195,3981,2900,3194,3195],"ports":{"at":1437.9750344489998,"ops":[25.6649865,55.80765,84.5177865],"us":165.990423}},"5":{"core":{"at":2538.9904300845,"ops":[43.48197824999999,94.676025,154.92642825],"us":293.0844315},"cycles":[7575,8286,6556,7575,5844,6555,6556],"ports":{"at":2657.6575035345,"ops":[45.78342824999999,101.51505,159.48410325],"us":306.7825815}}},"mhz":199.00497512437812,"tag":"gamma"},{"area":{"BRAM36":13.0,"DSP":3,"FF":19396,"LUT":22102,"LUTRAM":4014,"SRL":170,"Slice":7957,"eSlice":8685,"logic":17918},"levels":{"1":{"core":{"at":578.7006873975,"ops":[10.91967675,21.542175,34.17035175],"us":66.6322035},"cycles":[1583,1679,1125,1583,1028,1124,1125],"ports":{"at":615.9274200225,"ops":[11.65332675,23.672775,35.59242675],"us":70.9185285}},"3":{"core":{"at":1347.8652095625,"ops":[24.23431875,50.40075,80.55954375],"us":155.1946125},"cycles":[3982,4276,3196,3982,2901,3195,3196],"ports":{"at":1422.3186748125,"ops":[25.68151875,54.677025,83.40871875],"us":163.7672625}},"5":{"core":{"at":2519.8439269500004,"ops":[43.49841,93.1836,153.45546],"us":290.13747},"cycles":[7576,8287,6557,7576,5845,6556,6557],"ports":{"at":2638.8123597,"ops":[45.79986,100.022625,158.013135],"us":303.83562}}},"mhz":199.00497512437812,"tag":"delta"},{"area":{"BRAM36":13.0,"DSP":3,"FF":19381,"LUT":22077,"LUTRAM":4014,"SRL":169,"Slice":7971,"eSlice":8679,"logic":17894},"levels":{"1":{"core":{"at":595.5636074355,"ops":[11.24563725,22.185225,35.19036225],"us":68.6212245},"cycles":[1583,1679,1125,1583,1028,1124,1125],"ports":{"at":633.8751001605,"ops":[12.00118725,24.379425,36.65488725],"us":73.0354995}},"3":{"core":{"at":1387.1410282125,"ops":[24.95773125,51.90525,82.96430625],"us":159.8272875},"cycles":[3982,4276,3196,3982,2901,3195,3196],"ports":{"at":1463.7640136624998,"ops":[26.44813125,56.309175,85.89853125],"us":168.6558375}},"5":{"core":{"at":2593.27035891,"ops":[44.79687,95.9652,158.03622],"us":298.79829},"cycles":[7576,8287,6557,7576,5845,6556,6557],"ports":{"at":2715.7054458600005,"ops":[47.16702,103.008375,162.729945],"us":312.90534}}},"mhz":193.23671497584542,"tag":"epsilon"},{"area":{"BRAM36":13.0,"DSP":3,"FF":19398,"LUT":22008,"LUTRAM":4014,"SRL":170,"Slice":8129,"eSlice":8662,"logic":17824},"levels":{"1":{"core":{"at":565.6822134490001,"ops":[10.70236975,21.113475,33.49034475],"us":65.3061895},"cycles":[1583,1679,1125,1583,1028,1124,1125],"ports":{"at":602.071491999,"ops":[11.42141975,23.201675,34.88411975],"us":69.5072145}},"3":{"core":{"at":1317.5435795750002,"ops":[23.75204375,49.39775,78.95636875],"us":152.1061625},"cycles":[3982,4276,3196,3982,2901,3195,3196],"ports":{"at":1390.3221366750001,"ops":[25.17044375,53.588925,81.74884375],"us":160.5082125}},"5":{"core":{"at":2463.15741658,"ops":[42.63277,91.3292,150.40162],"us":284.36359},"cycles":[7576,8287,6557,7576,5845,6556,6557],"ports":{"at":2579.44953068,"ops":[44.88842,98.032125,154.868595],"us":297.78914}}},"mhz":203.0456852791878,"tag":"zeta"}],"hash":"408cd2131cf7f76ab444dc0e00ff26699cfbd3982c6ec41ada148f5adf42fd29","paper":{"1":{"at":1283.8,"ops":[233.22670360824742,445.80694845360824,604.7651108247422],"us":135.2577319587629},"3":{"at":3250.01,"ops":[546.6419046391752,1152.091969072165,1551.2731469072164],"us":342.41237113402065},"5":{"at":6369.97,"ops":[1065.7388891752578,2233.4380154639175,3070.793801546392],"us":671.1237113402062}},"ring":{"area":{"BRAM36":0.0,"DSP":0,"FF":11504,"LUT":10324,"LUTRAM":3276,"SRL":13,"Slice":4659,"eSlice":2581,"logic":7035},"levels":{"1":{"AT":9.3194748,"AT_reduction":68.09492,"all_rows":true,"best":29.21,"cycles":1003,"first":192,"us":3.6108,"weight":66},"3":{"AT":26.4903516,"AT_reduction":68.83855,"all_rows":true,"best":85.01,"cycles":2851,"first":351,"us":10.2636,"weight":100},"5":{"AT":54.3001104,"AT_reduction":69.52856,"all_rows":true,"best":178.2,"cycles":5844,"first":538,"us":21.0384,"weight":131}},"mhz":277.77777777777777}};
+const byId=id=>document.getElementById(id);
+const show=(id,html)=>byId(id).innerHTML=html;
+const fmt=(x,n=2)=>x.toLocaleString("en-US",{minimumFractionDigits:n,maximumFractionDigits:n});
+const diff=(x,ref)=>`<span class="${x<=ref?'delta':'warn'}">${x===ref?'':x<ref?'−':'+'}${fmt(Math.abs(x/ref-1)*100)}%</span>`;
+const reasons=d=>[d.area.LUT>22702?'LUT 超限':'',d.mhz<200?'频率低':''].filter(Boolean);
+const bar=(x,cap,extra='')=>`<span class="track ${extra}" aria-hidden="true"><i style="width:${100*x/cap}%"></i></span>`;
+const table=(first,ref,body)=>`<table><thead><tr><th>${first}</th><th>耗时 µs</th><th>本版 AT</th><th>${ref}</th><th>较参考</th></tr></thead><tbody>${body}</tbody></table>`;
+const line=(name,us,at,ref,highlight=false)=>`<tr class="${highlight?'chosen':''}"><td>${name}</td><td>${fmt(us,3)}</td><td>${fmt(at)}</td><td>${fmt(ref)}</td><td>${diff(at,ref)}</td></tr>`;
+let level='1', mode='core', pinned='';
+function render(){
+    const ref=db.paper[level], core=mode==='core', scope=core?'核心':'含端口';
+    const at=d=>d.levels[level][mode].at;
+    const fits=db.designs.filter(d=>!reasons(d).length).sort((a,b)=>at(a)-at(b));
+    const best=fits[0], chosen=db.designs.find(d=>d.tag===pinned)||best||db.designs[0];
+    const cap=Math.max(ref.at,...db.designs.map(at));
+    document.querySelectorAll('[data-level]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.level===level));
+    document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode));
+    byId('scope').textContent=core?'核心计时从末次输入握手到首次输出有效，含内部等待。每档各计一次 KeyGen、Encaps 与有效 Decaps。':
+        '含端口计时包括启动、传输和内部等待，扣除外部主动停顿。表 IV 未提供同口径端口数据，仍显示原文参考值。';
+    byId('kem').textContent=`HQC-${level} 整机 · ${scope}`;
+    show('decision',best?`<strong>本档优选 ${best.tag}</strong>　总 AT ${fmt(at(best))}　较表 IV ${diff(at(best),ref.at)}`:
+         '<b class="warn">无版次同时满足面积与频率要求，暂不推荐。</b>');
+    show('rows',db.designs.map(d=>{
+        const status=reasons(d).join('、') || (d===best?'优选':'通过');
+        return `<tr data-tag="${d.tag}" class="${d===chosen?'chosen':''}"><td><button aria-pressed="${d===chosen}">${d.tag}</button></td>
+        <td class="optional">${fmt(d.area.LUT,0)}</td><td class="optional">${fmt(d.mhz,3)}</td>
+        <td>${fmt(d.levels[level][mode].us,3)}</td><td><span class="meter">${bar(at(d),cap)}<b>${fmt(at(d))}</b></span></td>
+        <td>${diff(at(d),ref.at)}</td><td class="${reasons(d).length?'warn':'delta'}">${status}</td></tr>`;
+    }).join(''));
+    show('baseline',`<tr class="ref"><td>Zhang IV</td><td class="optional">22,702</td><td class="optional">194</td>
+    <td>${fmt(ref.us,3)}</td><td><span class="meter">${bar(ref.at,cap)}<b>${fmt(ref.at)}</b></span></td><td>—</td><td>参考</td></tr>`);
+    const r=db.ring, x=r.levels[level], limit=Math.max(x.AT,x.best);
+    const stats=[['LUT',fmt(r.area.LUT,0)],['MHz',fmt(r.mhz,3)],['eSlice',fmt(r.area.eSlice,0)],['权重',x.weight],['周期',fmt(x.cycles,0)],['耗时 µs',fmt(x.us,3)]];
+    show('ring',`<p class="lead">HQC-${level}　较表 III 最低值 ${diff(x.AT,x.best)}</p>
+    <div class="flex">ring2 AT <b class="metric">${fmt(x.AT,3)}</b></div>${bar(x.AT,limit)}
+    <div class="flex">表 III 最低 AT <b class="metric">${fmt(x.best)}</b></div>${bar(x.best,limit,'base')}
+    <div class="stats">${stats.map(([k,v])=>`<div><small>${k}</small><b>${v}</b></div>`).join('')}</div>`);
+    const a=chosen.area, unit=chosen.levels[level], y=unit[mode];
+    show('identity',`<h2>${pinned?'锁定':best?'查看':'浏览'} ${chosen.tag}　·　${fmt(chosen.mhz,3)}&nbsp;MHz　·　${fmt(a.eSlice,0)}&nbsp;eSlice</h2>
+    <small>${fmt(a.LUT,0)} LUT　 ${fmt(a.FF,0)} FF　 ${a.BRAM36} BRAM36　 ${a.DSP} DSP　 实占 ${fmt(a.Slice,0)}&nbsp;Slice</small>`);
+    byId('reset').hidden=!pinned;
+    byId('reset').textContent=best?'跟随本档优选':'取消锁定';
+    show('tiers',table('档位','表 IV AT',['1','3','5'].map(l=>{
+        const z=chosen.levels[l][mode];
+        return line('HQC-'+l,z.us,z.at,db.paper[l].at,l===level);
+    }).join('')));
+    byId('opTitle').textContent=`HQC-${level} · ${scope}分项`;
+    show('ops',table('操作','推算 AT',['KeyGen','Encaps','Decaps'].map((op,i)=>
+        line(op,y.ops[i],y.ops[i]*a.eSlice/1000,ref.ops[i])).join('')));
+    byId('trace').textContent=`${chosen.tag} 的 HQC-${level} 第 0 组只使用一个环乘实例。密钥生成、封装 u/v、密钥重建、解密、重加密 u/v 七笔依次耗时 ${unit.cycles.join(' / ')} 拍，含等待。独立 ring2 采用论文权重，单次数据不能直接相加得到整机耗时。`;
+}
+document.querySelectorAll('[data-level]').forEach(b=>b.onclick=()=>{level=b.dataset.level; render()});
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=b.dataset.mode; render()});
+byId('rows').onclick=e=>{
+    const row=e.target.closest('[data-tag]');
+    if(row){pinned=row.dataset.tag; render(); document.querySelector(`[data-tag="${pinned}"] button`).focus({preventScroll:true})}
+};
+byId('reset').onclick=()=>{pinned='';render()};
+byId('proof').textContent='汇总数据 results.json · SHA-256 '+db.hash;
+render();
+</script>
+</html>
